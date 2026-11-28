@@ -147,7 +147,7 @@ gerade geht.
 - `Mitwirkende`
 - `Auf Updates prüfen: AN -> ausschalten`
 
-### Wartung (15 Eintraege)
+### Wartung (16 Eintraege)
 
 - `MiSTer-OSD öffnen (Settings/Buttons)`
 - `ROM-Wächter: AN`
@@ -161,6 +161,7 @@ gerade geht.
 - `Anzeige neu aufbauen`
 - `Computer-Check (C64, Amiga, CPC, DOS)`
 - `Sicherung & Umzug`
+- `Vorige Version zurückholen`
 - `Fehler melden (Bericht erstellen)`
 - `MiSTer neu starten`
 - `Frontend beenden`
@@ -423,6 +424,7 @@ Quelltext selbst beschrieben ist.
 - **reset_trigger** - Reset im laufenden Core ueber F5 - Nutzerwunsch, gilt fuer
 - **retroachievements** - RetroAchievements-Integration (optional - komplett unsichtbar, solange nicht eingerichtet): Konfiguration, Fortschritts-/Erfolgs-Abruf per RA-Web-API, Erfolgs-Cache, Name/System-Zuordnung zwischen unseren Spielenamen und RAs ...
 - **romwacht** - Der ROM-Waechter (Build 258)
+- **rueckfall** - Update mit Rueckfall: die vorige Programmfassung zurueckholen (Build 357)
 - **schriften** - MiSTers eigene OSD-Schriften, in Ordnern durchblaettert (Build 228)
 - **seasonal** - Saisonale Deko (Easter Egg): kleine, rein optische Jahreszeiten- Anzeige am 24.12./31.12
 - **sicherung** - Sicherung & Umzug (Build 356)

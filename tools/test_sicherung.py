@@ -21,7 +21,9 @@ GEPRUEFT WIRD:
      passwort=..., ?y=...), alles drin, was es gibt, das Ende langer
      Protokolle, Steckbrief mit Namen statt Inhalten, fuenf bleiben.
   6. Frontend: Menue (Wartung, vor dem Neustart), Vorfuehrung, der
-     Bildschirm mit Rueckfrage, Neustart nur nach dem Zurueckspielen,
+     Bildschirm mit Rueckfrage (seit Build 357 steht in Zeile 1 der
+     Schalter fuer die automatische Sicherung, die Sicherungen ab
+     Zeile 2), Neustart nur nach dem Zurueckspielen,
      die Seite zum Fehlerbericht - bei 1280x720 und 320x240.
   7. Nie: MiSTers /media/fat/retroachievements.cfg, /media/fat/docs,
      /media/fat/zaparoo.
@@ -412,15 +414,16 @@ erg, rest = bildschirm(["ok", "back"])
 check("A auf 'Jetzt sichern' legt eine Sicherung an",
       erg is None and len(SI.liste()) == 1, SI.liste())
 schreiben(os.path.join(SI.ORDNER, "favorites.json"), '["zwei"]')
-erg, rest = bildschirm(["down", "ok", "back", "back"])
+erg, rest = bildschirm(["down", "down", "ok", "back", "back"])
 check("A, dann B: Rueckfrage abgebrochen, nichts zurueckgespielt",
       erg is None and lesen(os.path.join(SI.ORDNER, "favorites.json"))
       == b'["zwei"]' and rest == [])
-erg, rest = bildschirm(["down", "ok", "up", "down", "ok", "back"])
+erg, rest = bildschirm(["down", "down", "ok", "up", "down", "ok",
+                        "back"])
 check("Zeile gewechselt: die Rueckfrage gilt nicht mehr",
       erg is None and lesen(os.path.join(SI.ORDNER, "favorites.json"))
       == b'["zwei"]')
-erg, rest = bildschirm(["down", "ok", "ok"])
+erg, rest = bildschirm(["down", "down", "ok", "ok"])
 check("zweimal A: zurueckgespielt, Rueckgabe 'neustart'",
       erg == "neustart"
       and lesen(os.path.join(SI.ORDNER, "favorites.json")) == b'["eins"]')

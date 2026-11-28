@@ -64,9 +64,22 @@ ART = "dragend-sicherung"
 FASSUNG = 1
 PRAEFIX = "Dragend_Sicherung_"
 PRAEFIX_VORHER = "Dragend_vor_Zurueckspielen_"
+# Build 357: die automatischen Sicherungen - einmal je Woche und vor
+# jedem Update. Eigene Namen, eigene Grenzen: von Hand Gesichertes wird
+# NIE von selbst geloescht, von den automatischen bleiben die letzten.
+PRAEFIX_AUTO = "Dragend_Auto_"
+PRAEFIX_UPDATE = "Dragend_vor_Update_"
 MAX_DATEI = 2 * 1024 * 1024
 MAX_GESAMT = 32 * 1024 * 1024
 VORHER_BEHALTEN = 5
+AUTO_BEHALTEN = 4
+UPDATE_BEHALTEN = 3
+AUTO_ABSTAND = 7 * 24 * 3600
+# MiSTer hat keine Uhr mit Batterie: vor dem Zeitabgleich steht sie
+# nahe 1970. Davor wird nichts "faellig" - sonst entstuende bei jedem
+# Start ohne Netz eine Sicherung mit falschem Datum.
+UHR_GUELTIG_AB = 1735689600          # 01.01.2025
+AUTO_AUS = "sicherung_auto_aus"
 ENDUNGEN = ("", ".json", ".txt")
 
 DRAUSSEN = frozenset((
@@ -74,9 +87,10 @@ DRAUSSEN = frozenset((
     "retroachievements.cfg", "stream_config.json",
     # nur lesen, nie anlegen
     "cover_basis.txt",
-    # gehoert zu dieser einen Karte
+    # gehoert zu dieser einen Karte ("disable" schaltet Dragend ab -
+    # auf eine neue Karte mitgenommen, startete es dort nicht)
     "crt_menu_by_frontend", "crt_menu_pending_confirm", "core_neu.json",
-    "core_stand.json", "setup_wizard_done",
+    "core_stand.json", "setup_wizard_done", "disable",
     # baut Dragend selbst neu
     "games_cache.json", "art_leer.json", "zeitmaschine_jahre.json",
     "ra_achievements_cache.json", "ra_progress_summary.json",
@@ -232,6 +246,7 @@ def liste(ziel=None):
                      "anzahl": len(m["dateien"]),
                      "build": str(m.get("build", "?")),
                      "vorher": name.startswith(PRAEFIX_VORHER),
+                     "art": art(name),
                      "_mtime": mtime})
     raus.sort(key=lambda e: (e["erstellt"], e["_mtime"], e["datei"]),
               reverse=True)
@@ -266,13 +281,107 @@ def _lesen(pfad):
     return inhalt, uebergangen
 
 
-def _aufraeumen(ziel):
-    alte = [e for e in liste(ziel) if e["vorher"]]
-    for e in alte[VORHER_BEHALTEN:]:
+def art(datei):
+    """Woher eine Sicherung stammt: hand, auto, update oder vorher."""
+    for praefix, a in ((PRAEFIX_VORHER, "vorher"), (PRAEFIX_AUTO, "auto"),
+                       (PRAEFIX_UPDATE, "update")):
+        if datei.startswith(praefix):
+            return a
+    return "hand"
+
+
+def _aufraeumen(ziel, welche="vorher", behalten=None):
+    """Von einer Art nur die neuesten behalten. "hand" nie."""
+    if welche == "hand":
+        return
+    if behalten is None:
+        behalten = {"vorher": VORHER_BEHALTEN, "auto": AUTO_BEHALTEN,
+                    "update": UPDATE_BEHALTEN}[welche]
+    alte = [e for e in liste(ziel) if e["art"] == welche]
+    for e in alte[behalten:]:
         try:
             os.remove(e["pfad"])
         except OSError:
             pass
+
+
+# ======================================================================
+# BUILD 357: AUTOMATISCH - JEDE WOCHE UND VOR JEDEM UPDATE
+# ======================================================================
+def _ziel_fuer(ordner, ziel):
+    """Der Sicherungsordner zu einem Frontend-Ordner: der eingestellte
+    fuer den eingestellten, sonst <ordner>/sicherung (Installer)."""
+    if ziel:
+        return ziel
+    if ordner == ORDNER:
+        return ZIEL
+    return os.path.join(ordner, "sicherung")
+
+
+def auto_an(ordner=None):
+    """Vorgabe AN. Der Schalter ist eine Datei, die mitgesichert wird."""
+    return not os.path.exists(os.path.join(ordner or ORDNER, AUTO_AUS))
+
+
+def auto_umschalten(ordner=None):
+    """-> neuer Stand (True = an)."""
+    flag = os.path.join(ordner or ORDNER, AUTO_AUS)
+    try:
+        if auto_an(ordner):
+            os.makedirs(os.path.dirname(flag), exist_ok=True)
+            open(flag, "w").close()
+        else:
+            os.remove(flag)
+    except OSError:
+        pass
+    return auto_an(ordner)
+
+
+def woechentlich_faellig(ziel=None, jetzt=None):
+    """Ist eine Wochen-Sicherung faellig? Nicht, wenn die Uhr noch nicht
+    gestellt ist, und nicht, wenn die letzte in der Zukunft liegt (Uhr
+    zurueckgesprungen) - lieber eine Woche Pause als jeden Start eine."""
+    jetzt = time.time() if jetzt is None else jetzt
+    if jetzt < UHR_GUELTIG_AB:
+        return False
+    letzte = None
+    for e in liste(ziel or ZIEL):
+        if e["art"] == "auto":
+            letzte = e["_mtime"] if letzte is None else max(letzte,
+                                                            e["_mtime"])
+    if letzte is None:
+        return True
+    return letzte <= jetzt and jetzt - letzte >= AUTO_ABSTAND
+
+
+def woechentlich(ordner=None, ziel=None, jetzt=None):
+    """Die Wochen-Sicherung, wenn sie an und faellig ist. -> Pfad/None."""
+    ordner = ordner or ORDNER
+    ziel = _ziel_fuer(ordner, ziel)
+    if not auto_an(ordner) or not dateien(ordner) \
+            or not woechentlich_faellig(ziel, jetzt):
+        return None
+    pfad, _n = sichern(ordner, ziel, PRAEFIX_AUTO, jetzt)
+    if jetzt is not None:
+        # Mit vorgegebener Zeit (Pruefstand): die Datei bekommt genau
+        # diese - woechentlich_faellig() liest das Datum der Datei.
+        try:
+            os.utime(pfad, (jetzt, jetzt))
+        except OSError:
+            pass
+    _aufraeumen(ziel, "auto")
+    return pfad
+
+
+def vor_update(ordner=None, ziel=None, jetzt=None):
+    """Vor einem Update (aus dem Installer). -> Pfad/None."""
+    ordner = ordner or ORDNER
+    ziel = _ziel_fuer(ordner, ziel)
+    if not auto_an(ordner) or not dateien(ordner):
+        return None
+    pfad, _n = sichern(ordner, ziel, PRAEFIX_UPDATE, jetzt)
+    _aufraeumen(ziel, "update")
+    return pfad
 
 
 def zurueckspielen(pfad, ordner=None, ziel=None, jetzt=None):
@@ -301,6 +410,6 @@ def zurueckspielen(pfad, ordner=None, ziel=None, jetzt=None):
                 entfernt += 1
             except OSError:
                 pass
-    _aufraeumen(ziel)
+    _aufraeumen(ziel, "vorher")
     return {"geschrieben": geschrieben, "entfernt": entfernt,
             "uebergangen": uebergangen, "vorher": vorher}

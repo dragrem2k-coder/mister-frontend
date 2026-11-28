@@ -718,6 +718,8 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
             # Neustart: beides sind Dinge, die man tut, bevor man etwas
             # Groesseres tut.
             (t("sys_sicherung"), "sicherung", None),
+            # Build 357: Update mit Rueckfall (fe/rueckfall.py).
+            (t("sys_rueckfall"), "rueckfall", None),
             (t("sys_fehlerbericht"), "fehlerbericht", None),
             (t("sys_reboot"), "reboot", None),
             (t("sys_quit"), "quit", None),

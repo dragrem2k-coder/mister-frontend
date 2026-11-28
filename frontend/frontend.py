@@ -1278,6 +1278,7 @@ import fe.reiseeffekt as RE    # Build 352: Blitz, Wirbel, Sound
 import fe.zufallsauswahl as ZA  # Build 354: Zufalls-Zock nur aus ...
 import fe.sicherung as SICHERUNG          # Build 356: Sicherung & Umzug
 import fe.fehlerbericht as FEHLERBERICHT  # Build 356: Fehler melden
+import fe.rueckfall as RUECKFALL          # Build 357: Update mit Rueckfall
 import fe.schriften as SCHRIFTEN
 import fe.hintergrund as HG
 from fe.framebuffer import (FBDEV, Framebuffer,
@@ -23046,9 +23047,13 @@ class Frontend:
         fe/sicherung.py).
 
             Zeile 0          Jetzt sichern
-            darunter         jede Sicherung, neueste zuerst
-            A                sichern / zurueckspielen (zweimal A, mit
-                             Rueckfrage in der Statuszeile)
+            Zeile 1          Automatisch (jede Woche und vor jedem
+                             Update): AN/AUS - seit Build 357
+            darunter         jede Sicherung, neueste zuerst; die
+                             automatischen gedimmt und benannt
+            A                sichern / umschalten / zurueckspielen
+                             (zweimal A, mit Rueckfrage in der
+                             Statuszeile)
             B                Rueckfrage abbrechen, sonst zurueck
 
         Rueckgabe "neustart", wenn zurueckgespielt wurde - der Aufrufer
@@ -23065,10 +23070,15 @@ class Frontend:
         meldung = None
         leer = 0
         eintraege = SICHERUNG.liste()
+        kopf = 2                      # Jetzt sichern, Automatisch
+        woher = {"vorher": "sich_vorher", "auto": "sich_art_auto",
+                 "update": "sich_art_update"}
         while True:
-            zeilen = [t("sich_jetzt")] + [
+            zeilen = [t("sich_jetzt"),
+                      t("sich_auto_an") if SICHERUNG.auto_an()
+                      else t("sich_auto_aus")] + [
                 t("sich_eintrag", e["erstellt"], e["anzahl"])
-                + (" - " + t("sich_vorher") if e["vorher"] else "")
+                + (" - " + t(woher[e["art"]]) if e["art"] in woher else "")
                 for e in eintraege]
             zeile = max(0, min(zeile, len(zeilen) - 1))
             fb.clear(C_BG)
@@ -23085,10 +23095,10 @@ class Frontend:
                 if markiert:
                     fb.rect_rounded(ox - 2 * s, y - 3 * s, breite + 4 * s,
                                     15 * s, C_PANEL)
-                vorher = i > 0 and eintraege[i - 1]["vorher"]
+                von_selbst = i >= kopf and eintraege[i - kopf]["art"] != "hand"
                 fb.text(ox + 2 * s, y, zeilen[i][:maxc], s,
                         C_TITLE if markiert else
-                        (C_DIM if vorher else C_TEXT))
+                        (C_DIM if von_selbst else C_TEXT))
                 y += 17 * s
             if not eintraege:
                 fb.text(ox + 2 * s, y + 2 * s, t("sich_keine")[:maxc], s,
@@ -23125,10 +23135,17 @@ class Frontend:
                         meldung = t("sich_fehler", e)
                         LOG("Sicherung fehlgeschlagen: %s" % e)
                     eintraege = SICHERUNG.liste()
+                elif zeile == 1:
+                    frage = None
+                    an = SICHERUNG.auto_umschalten()
+                    meldung = t("sich_auto_meldung_an") if an \
+                        else t("sich_auto_meldung_aus")
+                    LOG("Sicherung: automatisch %s" % ("AN" if an else "AUS"))
                 elif frage != zeile:
                     frage, meldung = zeile, None
                 else:
-                    if self._sicherung_zurueckspielen(eintraege[zeile - 1]):
+                    if self._sicherung_zurueckspielen(
+                            eintraege[zeile - kopf]):
                         return "neustart"
                     frage = None
                     eintraege = SICHERUNG.liste()
@@ -23170,6 +23187,175 @@ class Frontend:
             ("", None), (t("sich_neustart"), C_TITLE)])
         self.inp.read_action(timeout=8.0)
         return True
+
+    def rueckfall_bildschirm(self):
+        """System -> Wartung -> Vorige Version zurueckholen (Build 357,
+        fe/rueckfall.py).
+
+            Kopf         Installiert: Build ...
+            Zeilen       jede gesicherte Fassung, neueste zuerst
+            A, A         zurueckholen (Rueckfrage in der Statuszeile)
+            B            Rueckfrage abbrechen, sonst zurueck
+
+        Die installierte Fassung steht gedimmt dabei und laesst sich
+        nicht waehlen - sie noch einmal "zurueckzuholen" hiesse nichts
+        zu tun und danach neu zu starten. Rueckgabe "neustart" nach dem
+        Zurueckholen, sonst None."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        s = _skala(W, H)
+        ox, oy = 12 * s, 10 * s
+        zeile = 0
+        frage = None
+        meldung = None
+        leer = 0
+        installiert = RUECKFALL.installiert()
+        eintraege = RUECKFALL.liste()
+        while True:
+            zeilen = [t("rf_eintrag", e["build"], e["erstellt"])
+                      + (" - " + t("rf_ist_installiert")
+                         if e["build"] == installiert else "")
+                      for e in eintraege]
+            if zeilen:
+                zeile = max(0, min(zeile, len(zeilen) - 1))
+            fb.clear(C_BG)
+            fb.text(ox, oy, t("rf_titel"), 2 * s, C_TITLE)
+            breite = W - 2 * ox
+            maxc = max(10, breite // (8 * s))
+            fb.text(ox, oy + 24 * s, t("rf_installiert", installiert)[:maxc],
+                    s, C_DIM)
+            y = oy + 42 * s
+            fuss = self._wrap(t("rf_hinweis"), maxc, max_lines=3)
+            unten = H - oy - (len(fuss) + 1) * 11 * s - 4 * s
+            platz = max(1, (unten - y - 6 * s) // (17 * s))
+            erste = max(0, min(zeile - platz // 2, len(zeilen) - platz))
+            for i in range(erste, min(erste + platz, len(zeilen))):
+                markiert = (i == zeile)
+                if markiert:
+                    fb.rect_rounded(ox - 2 * s, y - 3 * s, breite + 4 * s,
+                                    15 * s, C_PANEL)
+                ist = eintraege[i]["build"] == installiert
+                fb.text(ox + 2 * s, y, zeilen[i][:maxc], s,
+                        C_TITLE if markiert else (C_DIM if ist else C_TEXT))
+                y += 17 * s
+            if not eintraege:
+                for _i, _z in enumerate(self._wrap(t("rf_keine"), maxc,
+                                                   max_lines=3)):
+                    fb.text(ox + 2 * s, y + _i * 11 * s, _z, s, C_DIM)
+            if frage is not None:
+                status, farbe = t("rf_nochmal"), accent_for(None)
+            elif meldung:
+                status, farbe = meldung, accent_for(None)
+            else:
+                status, farbe = t("sich_tasten"), C_DIM
+            fb.text(ox, unten, status[:maxc], s, farbe)
+            for _i, _z in enumerate(fuss):
+                fb.text(ox, unten + (_i + 1) * 11 * s + 4 * s, _z, s, C_DIM)
+            fb.flip()
+
+            akt = self.inp.read_action(timeout=1.0)
+            if akt is None:
+                leer += 1
+                if leer > 300:
+                    break
+                continue
+            leer = 0
+            if akt in ("up", "down"):
+                if zeilen:
+                    zeile = (zeile + (-1 if akt == "up" else 1)) % len(zeilen)
+                frage = meldung = None
+            elif akt == "ok":
+                if not eintraege:
+                    continue
+                e = eintraege[zeile]
+                if e["build"] == installiert:
+                    frage, meldung = None, t("rf_schon")
+                elif frage != zeile:
+                    frage, meldung = zeile, None
+                else:
+                    if self._rueckfall_ausfuehren(e):
+                        return "neustart"
+                    frage = None
+                    installiert = RUECKFALL.installiert()
+                    eintraege = RUECKFALL.liste()
+            elif akt in ("back", "exit", "select"):
+                if frage is not None:
+                    frage = None
+                    continue
+                break
+        self._force_full_redraw = True
+        self.draw()
+        return None
+
+    def _rueckfall_ausfuehren(self, eintrag):
+        """Eine Fassung zurueckholen und das Ergebnis zeigen.
+        True = zurueckgeholt (dann folgt der Neustart)."""
+        rot = (230, 80, 70)
+        try:
+            erg = RUECKFALL.zurueckholen(eintrag["pfad"])
+        except RUECKFALL.RueckfallFehler as e:
+            LOG("Rueckfall %s abgebrochen: %s" % (eintrag.get("datei"), e))
+            self._textseite(t("rf_titel"), [(t("rf_abgebrochen", e), rot)])
+            self.inp.read_action(timeout=30.0)
+            return False
+        except Exception as e:                           # noqa: BLE001
+            LOG("Rueckfall %s: Schreibfehler: %s\n%s"
+                % (eintrag.get("datei"), e, traceback.format_exc()))
+            self._textseite(t("rf_titel"), [(t("rf_schreibfehler", e), rot)])
+            self.inp.read_action(timeout=30.0)
+            return False
+        LOG("Rueckfall: Build %s zurueck (%d Dateien), vorher -> %s"
+            % (erg["build"], erg["geschrieben"], erg["vorher"]))
+        self._textseite(t("rf_fertig_titel"), [
+            (t("rf_fertig", erg["build"], erg["geschrieben"]), C_TEXT),
+            ("", None), (t("rf_daten_bleiben"), C_DIM), ("", None),
+            (t("sich_neustart"), C_TITLE)])
+        self.inp.read_action(timeout=8.0)
+        return True
+
+    # Build 357: was nach dem Start von selbst gesichert wird - die
+    # laufende Programmfassung (einmal je Build, fe/rueckfall.py) und
+    # die Wochen-Sicherung der Einstellungen (fe/sicherung.py). Nur in
+    # Ruhe: MiSTer-Menue vorne (kein Spiel, das von der Karte laedt) und
+    # AUTO_SICHERUNG_RUHE Sekunden keine Taste. Sonst spaeter noch
+    # einmal, hoechstens AUTO_SICHERUNG_VERSUCHE mal.
+    AUTO_SICHERUNG_NACH = 90.0
+    AUTO_SICHERUNG_RUHE = 5.0
+    AUTO_SICHERUNG_WIEDER = 30.0
+    AUTO_SICHERUNG_VERSUCHE = 40
+
+    def _auto_sicherung_planen(self, nach=None, versuch=0):
+        zeit = threading.Timer(
+            self.AUTO_SICHERUNG_NACH if nach is None else nach,
+            self._auto_sicherung_lauf, kwargs={"versuch": versuch})
+        zeit.daemon = True
+        zeit.name = "auto-sicherung"
+        zeit.start()
+        return zeit
+
+    def _auto_sicherung_lauf(self, versuch=0):
+        """-> {"programm": ..., "woche": ...} oder None (verschoben)."""
+        ruhig = (current_core() in ("", "MENU")
+                 and time.monotonic() - getattr(self, "_last_input_time", 0.0)
+                 >= self.AUTO_SICHERUNG_RUHE)
+        if not ruhig:
+            if versuch < self.AUTO_SICHERUNG_VERSUCHE:
+                self._auto_sicherung_planen(self.AUTO_SICHERUNG_WIEDER,
+                                            versuch + 1)
+            return None
+        erg = {"programm": None, "woche": None}
+        try:
+            erg["programm"] = RUECKFALL.sichern()[0]
+        except Exception as e:                           # noqa: BLE001
+            LOG("Rueckfall: Programm nicht gesichert: %s" % e)
+        try:
+            erg["woche"] = SICHERUNG.woechentlich()
+        except Exception as e:                           # noqa: BLE001
+            LOG("Sicherung: Wochen-Sicherung fehlgeschlagen: %s" % e)
+        if erg["programm"] or erg["woche"]:
+            LOG("Auto-Sicherung: Programm %s, Woche %s"
+                % (erg["programm"] or "-", erg["woche"] or "-"))
+        return erg
 
     def cores_bildschirm(self):
         """Welche Core-Fassung startet welches System? (Build 174)
@@ -30532,6 +30718,19 @@ class Frontend:
                             if _sich == "neustart":
                                 os.system("sync; reboot")
                                 return
+                        elif kind == "rueckfall":
+                            # Build 357: vorige Version zurueckholen.
+                            try:
+                                _rf = self.rueckfall_bildschirm()
+                            except Exception:            # noqa: BLE001
+                                LOG("rueckfall_bildschirm CRASH:\n"
+                                    + traceback.format_exc())
+                                _rf = None
+                                self._force_full_redraw = True
+                                self.draw()
+                            if _rf == "neustart":
+                                os.system("sync; reboot")
+                                return
                         elif kind == "fehlerbericht":
                             # Build 356: Fehler melden.
                             try:
@@ -32229,6 +32428,13 @@ if __name__ == "__main__":
                 print("(Vorfuehrung beendet - Details im Log)")
             _fe._beenden()
             sys.exit(0)
+        # Build 357: Programmfassung und Wochen-Sicherung - im Faden,
+        # in Ruhe, nur im normalen Betrieb (nicht bei --bench, der
+        # nichts auf der Karte anfasst, nicht bei --show/--demo).
+        try:
+            _fe._auto_sicherung_planen()
+        except Exception as _e:                          # noqa: BLE001
+            LOG("Auto-Sicherung nicht geplant: %s" % _e)
         _fe.run()
     except Exception:
         _tb = traceback.format_exc()

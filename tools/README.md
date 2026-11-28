@@ -12592,3 +12592,56 @@ melden, HD Bilder fuer die zwei Kategorien, die anderen merken wir uns".
   RA_HUNTER ueber den Kategorienamen), `tools/test_leere_bildordner.py`
   (Bench-Nummer "mindestens 27" statt "genau 27").
 - Volle Suite gruen (218 Tests), 30 von 30 Mutationsproben rot.
+
+## Nachtrag Build 357 - Update mit Rueckfall, automatische Sicherung, "Das Systemmenue erklaert"
+
+**Stand:** 28.11.2026, `Dragend_Build_357.zip` (build_id
+`2026-11-28-357`). Version bleibt 5.1. C-Bibliothek unveraendert
+(Fassung 9). Bench 28 unveraendert.
+
+Nutzerwunsch (Vorschlaege nach Build 356): "Punkt 2 machen wir, Punkt 3
+auch, PDF als Variante C - fehlerfrei!"
+
+- `fe/rueckfall.py` (neu, nur Standardbibliothek, auch als eigenes
+  Skript lauffaehig): sichert die installierte Programmfassung -
+  `frontend/*.py|*.sh|*.html`, `LATEST_BUILD.json`, `libdragend*.so`,
+  `fe/*.py`, die Skripte des Pakets (sonst `Scripts/Frontend_*.sh`) - je
+  Build als `rueckfall/Dragend_Programm_<build>.zip`, die letzten drei.
+  `zurueckholen()` liest und prueft erst alles (fremde Namen, fehlendes
+  `frontend.py`, neuere Fassung, kaputte ZIP brechen ab, bevor etwas
+  geaendert ist), sichert dann die jetzige Fassung (die zurueckgeholte
+  wird beim Aufraeumen geschont), schreibt je Datei ueber `.tmp` und
+  `os.replace()` und loescht die `__pycache__`-Ordner. Aufruf von
+  aussen: `vor-update`, `zeigen`, `zurueck` (Rueckgabe 0/3/2).
+- `Scripts/Frontend_Rueckfall.sh` (neu): der Notweg aus dem MiSTer-Menue,
+  wenn Dragend nicht mehr startet; fragt einmal (J/Enter), danach
+  `sync; reboot`. Pruefbar mit `DRAGEND_FRONTEND_DIR`,
+  `DRAGEND_SCRIPTS_DIR`, `DRAGEND_KEIN_NEUSTART`, `DRAGEND_ANTWORT`.
+- Die drei Installer rufen vor dem Kopieren
+  `python3 <neues Paket>/frontend/fe/rueckfall.py vor-update` - das
+  sichert auch die Einstellungen (`Dragend_vor_Update_`), wenn die
+  Automatik an ist; ein Fehler bricht die Installation nie ab.
+  `Frontend_Uninstall.sh` entfernt auch `Frontend_Rueckfall.sh`.
+- `fe/sicherung.py`: `woechentlich()` (nicht vor 2025 auf der Uhr, nicht
+  wenn die letzte in der Zukunft liegt), `vor_update()`, Schalter
+  `sicherung_auto_aus`, `art()` (hand/auto/update/vorher), Grenzen
+  4 Wochen-, 3 Update-, 5 Vorher-Sicherungen; von Hand Gesichertes nie.
+  "disable" gehoert jetzt zu DRAUSSEN.
+- `frontend.py`: `rueckfall_bildschirm()` (installierte Fassung gedimmt,
+  nicht waehlbar; zweimal A), `_rueckfall_ausfuehren()`; in
+  "Sicherung & Umzug" Zeile 1 = Automatik AN/AUS; `_auto_sicherung_planen()`
+  vor `run()` (nicht bei `--bench/--show/--demo`): nach 90 s, nur wenn
+  das MiSTer-Menue vorne ist und 5 s keine Taste kam, sonst alle 30 s
+  neu, hoechstens 40 mal.
+- `tools/system_erklaert.py` (Texte je Aktion) und
+  `tools/system_pdf_erzeugen.py` (HTML, mit `--pdf` die PDF ueber
+  Playwright; ein Skript in der Seite verteilt die Karten auf A4 und
+  meldet ueberlaufende Seiten) -> `docs/Dragend_System_erklaert.html`
+  und `.pdf` (25 Seiten, Variante C).
+- `tools/test_rueckfall.py` und `tools/test_system_erklaert.py` neu;
+  `tools/test_sicherung.py` an die neue Zeile 1 angepasst;
+  `tools/_harness.py` leitet `fe/rueckfall` um.
+- Volle Suite gruen (220 Tests), 28 von 28 Mutationsproben rot (eine
+  ueberlebte zuerst - "Uhr egal" -, weil schon vorhandene Sicherungen
+  den Fall verdeckten; der Test prueft jetzt auch die allererste
+  Sicherung bei ungestellter Uhr).

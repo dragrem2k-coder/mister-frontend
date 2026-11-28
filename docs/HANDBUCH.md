@@ -201,6 +201,7 @@ Nachlesen (`CHANGELOG.md`).
 13. Fehlerbehebung
    - 13b. MiSTer-Linux ab 07.09.2026 (Kernel 6.18)
    - 13c. Sicherung & Umzug (seit Build 356)
+   - 13d. Vorige Version zurückholen (seit Build 357)
 14. Bekannte Grenzen
 15. Startoptionen (`--show`, `--bench`, `--demo`, `--help`)
 16. Das Systemmenü von A bis Z — alles an einer Stelle
@@ -394,7 +395,7 @@ weiter unten erklärt werden, aber nirgends beisammenstehen:
 | Optionen | Autostart, **ROM-Filter**, **Attract-Verzögerung**, Miniaturen vorbereiten |
 | Eingabe & Sprache | Sprache, Tastenbelegungs-Assistent, A/B tauschen, **Controller-Test** |
 | Info | Hilfe/Übersicht, Einrichtung erneut starten, Auf Updates prüfen, Mitwirkende, Geheimnisse |
-| Wartung | **Boxarts nachladen**, **Spieledaten nachladen**, Miniaturen-Zwischenspeicher leeren (CRT/HDMI), Anzeige neu aufbauen, MiSTer neu starten, als Gimmick **Invade-a-Load** auf dem C64-Core, der **Computer-Check** (siehe unten), **Sicherung & Umzug** und **Fehler melden** (Abschnitt 13c und 13) |
+| Wartung | **Boxarts nachladen**, **Spieledaten nachladen**, Miniaturen-Zwischenspeicher leeren (CRT/HDMI), Anzeige neu aufbauen, MiSTer neu starten, als Gimmick **Invade-a-Load** auf dem C64-Core, der **Computer-Check** (siehe unten), **Sicherung & Umzug**, **Vorige Version zurückholen** und **Fehler melden** (Abschnitt 13c, 13d und 13) |
 
 **"Weiterspielen" ganz oben im Hauptmenü** (falls vorhanden): schlägt
 gezielt das Spiel vor, das du zuletzt gestartet, aber noch nicht als
@@ -3411,6 +3412,59 @@ installieren, die ZIP von der alten Karte in denselben Ordner
 `frontend/sicherung/` der neuen kopieren, dann **Sicherung & Umzug** →
 die Sicherung wählen → zweimal A.
 
+**Automatisch (seit Build 357).** Die zweite Zeile im Bildschirm,
+*„Automatisch (jede Woche und vor jedem Update): AN“*, sorgt dafür, dass
+du nicht daran denken musst:
+
+- **Jede Woche** sichert Dragend die Einstellungen von selbst – etwa
+  anderthalb Minuten nach dem Start, und nur in Ruhe: das MiSTer-Menü
+  ist vorne (kein Spiel lädt gerade von der Karte) und du hast ein paar
+  Sekunden nichts gedrückt. Solange die Uhr noch nicht aus dem Netz
+  gestellt ist, wartet sie lieber eine Woche, als jeden Start eine
+  Sicherung mit falschem Datum anzulegen.
+- **Vor jedem Update** sichert der Installer die Einstellungen
+  (`Dragend_vor_Update_…`).
+- Es bleiben die letzten **vier** Wochen- und die letzten **drei**
+  Update-Sicherungen; in der Liste stehen sie gedimmt mit „automatisch“
+  bzw. „vor Update“. Was du **von Hand** gesichert hast, löscht Dragend
+  nie.
+- **A** auf der Zeile schaltet die Automatik aus und wieder an.
+
+## 13d. Vorige Version zurückholen (seit Build 357)
+
+Läuft ein neuer Build nicht rund, holst du unter **System → Wartung →
+„Vorige Version zurückholen“** die vorige Fassung zurück: oben steht,
+welcher Build installiert ist, darunter jede gesicherte Fassung. Eine
+wählen, **A**, zur Bestätigung noch einmal **A** (B bricht ab). Danach
+startet der MiSTer neu. **Wertungen, Favoriten und Einstellungen
+bleiben, wie sie sind** – zurück kommen nur die Programmdateien.
+
+**Wann gesichert wird:**
+
+- **Vor jedem Update** – der Installer sichert die laufende Fassung,
+  bevor er etwas überschreibt (`Frontend_Install.sh`,
+  `Frontend_Install_Remote.sh`, `Frontend_Install_Offline.sh`). Er tut
+  das mit dem Code des **neuen** Pakets, greift also schon beim ersten
+  Update. Klappt das Sichern nicht, läuft die Installation trotzdem
+  weiter.
+- **Einmal je Fassung von Dragend selbst**, kurz nach dem Start in Ruhe –
+  für jeden anderen Weg auf das Gerät (WinSCP, ein älterer Installer).
+
+Gesichert wird je Build eine ZIP in `/media/fat/frontend/rueckfall/`,
+die letzten **drei** bleiben. Darin stehen `frontend.py`, `fe/`, die
+Skripte und `libdragend` – keine Bilder, keine Daten.
+
+**Startet Dragend gar nicht mehr:** im MiSTer-Menü **Scripts →
+Frontend_Rueckfall**. Das Skript nennt installierte und vorige Fassung
+und fragt einmal nach (J oder Enter: zurückholen, jede andere Taste:
+abbrechen); danach startet der MiSTer neu. Es braucht nur Python,
+nicht das Frontend.
+
+**Und wieder vorwärts:** vor dem Zurückholen sichert Dragend die
+Fassung, von der du kommst. Sie steht danach als „die vorige“ in der
+Liste – ein zweites Zurückholen bringt dich also wieder auf den neuen
+Stand.
+
 ## 14. Bekannte Grenzen
 
 - ROM-Suche geht beliebig tief, keine Ebenen-Begrenzung - die
@@ -3475,6 +3529,11 @@ jedem Bild einen Zugriff auf die SD-Karte — auch dann, wenn er aus war.
 ---
 
 ## 16. Das Systemmenü von A bis Z
+
+**Jeder Punkt mit Erklärung zum Ausdrucken:**
+[Das Systemmenü erklärt (PDF)](Dragend_System_erklaert.pdf) – je
+Menüpunkt eine Karte mit dem Bildschirmausschnitt, was er tut, der
+Vorgabe und ob er sofort oder erst nach einem Neustart wirkt.
 
 Alles, was das Frontend kann, an einer Stelle — in der Reihenfolge der
 Gruppen, wie sie im Menü stehen. Die Spalte *Aktion* nennt den internen
@@ -3618,7 +3677,8 @@ umgekehrt läuft niemand in ein Menü, das nichts bewirken kann).
 | Anzeige neu aufbauen | `redraw` |
 | Gimmick: Invade-a-Load (C64) - nur wenn Datei und C64-Core da sind (seit Build 329) | `invade_a_load` |
 | Computer-Check (C64, Amiga, CPC, DOS): was da ist und was fehlt (seit Build 330) | `computer_check` |
-| Sicherung & Umzug: sichern und zurückspielen (seit Build 356, Abschnitt 13c) | `sicherung` |
+| Sicherung & Umzug: sichern und zurückspielen, automatisch jede Woche und vor Updates (seit Build 356/357, Abschnitt 13c) | `sicherung` |
+| Vorige Version zurückholen (seit Build 357, Abschnitt 13d) | `rueckfall` |
 | Fehler melden: Bericht als ZIP, geschwärzt (seit Build 356, Abschnitt 13) | `fehlerbericht` |
 | MiSTer neu starten | `reboot` |
 | Frontend beenden | `quit` |

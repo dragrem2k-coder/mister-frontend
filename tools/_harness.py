@@ -144,6 +144,11 @@ _FB.CRASHLOG = os.path.join(_SICH_ORDNER, "frontend_crash.log")
 _FB.BENCH = os.path.join(_SICH_ORDNER, "dragend_bench.txt")
 _FB.RA_CFG = os.path.join(_SICH_ORDNER, "retroachievements.cfg")
 _FB.STREAM_CFG = os.path.join(_SICH_ORDNER, "stream_config.json")
+# Build 357: die Programmsicherung (Update mit Rueckfall) ebenso.
+import fe.rueckfall as _RF                               # noqa: E402
+_RF.ORDNER = _SICH_ORDNER
+_RF.SCRIPTS = os.path.join(_SICH_ORDNER, "Scripts")
+_RF.ZIEL = os.path.join(_SICH_ORDNER, "rueckfall")
 
 # BUILD 342: die Weihnachts-Deko AUS - sonst sehen im Dezember alle
 # Bild-Vergleiche Schnee, Muetze und Lichterkette. Wer sie pruefen will,

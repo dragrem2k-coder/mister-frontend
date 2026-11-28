@@ -13,6 +13,23 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.1 — noch nicht veröffentlicht
 
+- **Vorige Version zurückholen.** Läuft ein neuer Build nicht rund,
+  holt System → Wartung → „Vorige Version zurückholen“ die vorige
+  Fassung zurück (zweimal A, dann Neustart); Wertungen und
+  Einstellungen bleiben. Gesichert wird vor jedem Update vom Installer
+  und einmal je Fassung von Dragend selbst, die letzten drei bleiben.
+  Startet Dragend gar nicht mehr: MiSTer-Menü → Scripts →
+  Frontend_Rueckfall.
+
+- **Automatische Sicherung.** „Sicherung & Umzug“ läuft jetzt von
+  selbst jede Woche (in Ruhe, nie während eines Spiels) und vor jedem
+  Update; abschaltbar in derselben Liste. Von Hand Gesichertes wird nie
+  gelöscht.
+
+- **Das Systemmenü erklärt (PDF).** Jeder Menüpunkt unter System auf
+  einer Karte – Bildschirmausschnitt, was er tut, Vorgabe, ob er sofort
+  oder nach einem Neustart wirkt: `docs/Dragend_System_erklaert.pdf`.
+
 - **Sicherung & Umzug.** Unter System → Wartung sichert „Jetzt
   sichern“ Wertungen, Favoriten, Sammlungen, Spielzeiten, Merker und alle
   Einstellungen in eine ZIP-Datei (`frontend/sicherung/`). Zurückspielen

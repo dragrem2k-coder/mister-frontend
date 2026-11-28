@@ -5,6 +5,7 @@
 🇬🇧 [English](README_EN.md) · 📖 [Handbuch](docs/HANDBUCH.md) ·
 📄 [Anleitung als PDF](docs/Dragend_Anleitung.pdf) ·
 🔰 [Für Einsteiger (PDF)](docs/Dragend_Einsteiger.pdf) ·
+🧭 [Das Systemmenü erklärt (PDF)](docs/Dragend_System_erklaert.pdf) ·
 📝 [Changelog](CHANGELOG.md)
 
 Ein Spiele-Browser für den MiSTer FPGA: Boxart, Spielinfos, Gamepad- und

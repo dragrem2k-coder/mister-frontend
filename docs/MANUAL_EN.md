@@ -196,6 +196,7 @@ history to read up on (`CHANGELOG.md`).
 13. Troubleshooting
    - 13b. MiSTer Linux from 2026-09-07 (kernel 6.18)
    - 13c. Backup & move (since build 356)
+   - 13d. Bring back the previous version (since build 357)
 14. Known limitations
 15. Start options (`--show`, `--bench`, `--demo`, `--help`)
 16. The system menu from A to Z — everything in one place
@@ -3001,6 +3002,56 @@ everything takes effect.
 the ZIP from the old card into the same folder `frontend/sicherung/` on
 the new one, then **Backup & move** → pick the backup → A twice.
 
+**Automatic (since build 357).** The second line on the screen,
+*"Automatic (every week and before each update): ON"*, means you do not
+have to remember it:
+
+- **Every week** Dragend backs up the settings by itself – about a
+  minute and a half after startup, and only when things are quiet: the
+  MiSTer menu is in front (no game loading from the card) and you have
+  not pressed anything for a few seconds. Until the clock has been set
+  from the network it rather waits a week than create a backup with a
+  wrong date on every start.
+- **Before every update** the installer backs up the settings
+  (`Dragend_vor_Update_…`).
+- The last **four** weekly and the last **three** update backups are
+  kept; in the list they are dimmed and marked "automatic" or "before
+  update". Backups you made **by hand** are never deleted.
+- **A** on that line switches the automatic backup off and on again.
+
+## 13d. Bring back the previous version (since build 357)
+
+If a new build does not run well, **System → Maintenance → "Bring back
+the previous version"** restores the previous one: the top line shows
+the installed build, below it every saved version. Pick one, press
+**A**, then **A** again to confirm (B cancels). The MiSTer restarts
+afterwards. **Ratings, favorites and settings stay as they are** – only
+the program files come back.
+
+**When versions are saved:**
+
+- **Before every update** – the installer saves the running version
+  before it overwrites anything (`Frontend_Install.sh`,
+  `Frontend_Install_Remote.sh`, `Frontend_Install_Offline.sh`). It uses
+  the code of the **new** package, so it works from the first update
+  on. If saving fails, the installation still goes on.
+- **Once per version by Dragend itself**, shortly after startup when
+  things are quiet – for every other way onto the device (WinSCP, an
+  older installer).
+
+One ZIP per build in `/media/fat/frontend/rueckfall/`; the last
+**three** are kept. They hold `frontend.py`, `fe/`, the scripts and
+`libdragend` – no pictures, no data.
+
+**If Dragend does not start at all:** MiSTer menu → **Scripts →
+Frontend_Rueckfall**. The script shows the installed and the previous
+version and asks once (J or Enter: bring back, any other key: cancel);
+then the MiSTer restarts. It only needs Python, not the frontend.
+
+**And forward again:** before restoring, Dragend saves the version you
+come from. Afterwards it is "the previous one" in the list – restoring
+once more takes you back to the new state.
+
 ## 14. Known limitations
 
 - ROM search goes arbitrarily deep, no level limit - but for speed
@@ -3060,6 +3111,11 @@ when it was off.
 ---
 
 ## 16. The system menu from A to Z
+
+**Every entry explained, ready to print (German):**
+[Das Systemmenü erklärt (PDF)](Dragend_System_erklaert.pdf) – one card
+per menu entry with the screen excerpt, what it does, its default and
+whether it takes effect at once or after a restart.
 
 Everything the frontend can do, in one place — in the order of the groups
 as they appear in the menu. The *Action* column names the internal
@@ -3202,7 +3258,8 @@ conversely nobody ends up in a menu that cannot do anything).
 | Redraw the display | `redraw` |
 | Gimmick: Invade-a-Load (C64) - only when the file and the C64 core are present (since build 329) | `invade_a_load` |
 | Computer check (C64, Amiga, CPC, DOS): what is there and what is missing (since build 330) | `computer_check` |
-| Backup & move: back up and restore (since build 356, section 13c) | `sicherung` |
+| Backup & move: back up and restore, automatically every week and before updates (since build 356/357, section 13c) | `sicherung` |
+| Bring back the previous version (since build 357, section 13d) | `rueckfall` |
 | Report a bug: report as ZIP, blacked out (since build 356, section 13) | `fehlerbericht` |
 | Reboot the MiSTer | `reboot` |
 | Quit the frontend | `quit` |

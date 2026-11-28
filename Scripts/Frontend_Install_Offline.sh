@@ -231,6 +231,21 @@ if [ "$MODE" = "Aktualisierung" ]; then
     say "Gesichert nach: $BACKUP"
 fi
 
+# --- Build 357: vor dem Update sichern (Update mit Rueckfall) ---
+# Die installierte Programmfassung (fuer System -> Wartung -> "Vorige
+# Version zurueckholen" bzw. Scripts -> Frontend_Rueckfall) und, wenn
+# die automatische Sicherung an ist, die Einstellungen. Mit dem Code des
+# NEUEN Pakets - so greift es schon beim ersten Update. Klappt es nicht,
+# geht die Installation trotzdem weiter: Sichern darf nie das Update
+# verhindern.
+if [ -f "$FRONTEND_DIR/frontend.py" ] && [ -f "$SRC/frontend/fe/rueckfall.py" ] \
+   && command -v python3 >/dev/null 2>&1; then
+    echo "Sichere die bisherige Fassung ..."
+    python3 "$SRC/frontend/fe/rueckfall.py" vor-update \
+        --frontend "$FRONTEND_DIR" --scripts "$SCRIPTS_DIR" \
+        --quelle "$SRC" || echo "Hinweis: Sicherung nicht vollstaendig - Installation geht weiter."
+fi
+
 # ------------------------------------------------------------
 # 4. Programmdateien kopieren
 # ------------------------------------------------------------

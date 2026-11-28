@@ -5,6 +5,7 @@
 🇩🇪 [Deutsch](README.md) · 📖 [Manual](docs/MANUAL_EN.md) ·
 📄 [Manual as PDF](docs/Dragend_Manual_EN.pdf) ·
 🔰 [For beginners (PDF)](docs/Dragend_Beginners_EN.pdf) ·
+🧭 [The system menu explained (PDF, German)](docs/Dragend_System_erklaert.pdf) ·
 📝 [Changelog](CHANGELOG_EN.md)
 
 A game browser for the MiSTer FPGA: cover art, game info, gamepad and

@@ -121,6 +121,7 @@ fi
 # aktualisiert wurde.
 for s in Frontend_Start.sh Frontend_Update.sh Frontend_Boxart_Download.sh \
          Frontend_Gameinfo_Download.sh Frontend_Stream_Toggle.sh \
+         Frontend_Rueckfall.sh \
          start_frontend.sh update_frontend.sh boxart_download.sh \
          gameinfo_download.sh stream_toggle.sh; do
     rm -f "$SCRIPTS_DIR/$s"

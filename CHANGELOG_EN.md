@@ -13,6 +13,23 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.1 — not released yet
 
+- **Bring back the previous version.** If a new build does not run
+  well, System → Maintenance → "Bring back the previous version"
+  restores the previous one (A twice, then restart); ratings and
+  settings stay. Versions are saved before every update by the
+  installer and once per version by Dragend itself; the last three are
+  kept. If Dragend does not start at all: MiSTer menu → Scripts →
+  Frontend_Rueckfall.
+
+- **Automatic backup.** "Backup & move" now runs by itself every week
+  (when things are quiet, never during a game) and before every update;
+  it can be switched off in the same list. Backups made by hand are
+  never deleted.
+
+- **The system menu explained (PDF, German).** Every entry under System
+  on a card – screen excerpt, what it does, default, whether it takes
+  effect at once or after a restart: `docs/Dragend_System_erklaert.pdf`.
+
 - **Backup & move.** Under System → Maintenance, "Back up now" saves
   ratings, favorites, collections, play times, bookmarks and all
   settings into one ZIP file (`frontend/sicherung/`). Restoring (with a
