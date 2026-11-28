@@ -11,7 +11,8 @@ gespielt, Custom Cores, Sammlung, Testarchiv, Zeitmaschine,
 Zufalls-Zock, System fuer den HD-Modus ... dort werden ja noch die
 alten angezeigt ... der Look passt nicht zu den HD-Bildern von den
 Konsolen-Kategorien" - und nach den Entwuerfen: "Wir nehmen die, damit
-es besser zusammenpasst."
+es besser zusammenpasst." Build 356 dazu: Favoriten (goldener Stern
+mit Herz) und RA-Erfolgsjaeger (Pokal vor einem Zielkreis, kein Logo).
 
 WAS ENTSTEHT: je Kategorie eine Kachel 420x320 auf C_PANEL - dasselbe
 Format wie die Geraetefotos in frontend/sysart_foto (siehe
@@ -101,6 +102,18 @@ def glanz(bild, box, staerke=70, weich=20):
     maske = Image.new("L", (W, H), 0)
     ImageDraw.Draw(maske).ellipse(box, fill=staerke)
     maske = maske.filter(ImageFilter.GaussianBlur(weich))
+    bild.paste(Image.new("RGBA", (W, H), (255, 255, 255, 255)), (0, 0), maske)
+
+
+def glanz_in(bild, box, form, staerke=70, weich=20):
+    """Wie glanz(), aber nur innerhalb des Polygons form (Build 356) -
+    sonst leuchtet der Hintergrund neben dem Gegenstand mit."""
+    maske = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(maske).ellipse(box, fill=staerke)
+    maske = maske.filter(ImageFilter.GaussianBlur(weich))
+    innen = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(innen).polygon(form, fill=255)
+    maske = Image.fromarray(np.minimum(np.asarray(maske), np.asarray(innen)))
     bild.paste(Image.new("RGBA", (W, H), (255, 255, 255, 255)), (0, 0), maske)
 
 
@@ -401,11 +414,113 @@ def system():
     return fertig(b, "system")
 
 
+def _stern(cx, cy, r, innen=0.45, kippen=0.80, n=5, drehung=-90):
+    pts = []
+    for k in range(n * 2):
+        a = math.radians(drehung + k * 180.0 / n)
+        rr = r if k % 2 == 0 else r * innen
+        pts.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr * kippen))
+    return pts
+
+
+def favoriten():
+    """Build 356: ein goldener Stern mit Dicke, davor ein rotes Herz."""
+    b = leinwand()
+    cx, cy, r = W * 0.46, H * 0.46, 118 * SS
+    ellipse_schatten(b, (W * 0.16, H * 0.70, W * 0.80, H * 0.92))
+    stern = _stern(cx, cy, r)
+    # Dicke: dieselbe Form tiefer und dunkler, Schritt fuer Schritt
+    for k in range(16, 0, -2):
+        flaeche(b, [(x, y + k * SS) for x, y in stern], (150, 96, 10), (110, 66, 6))
+    flaeche(b, stern, (255, 232, 120), (230, 150, 20), (0.6, 1))
+    # Facetten: jede Zacke hat eine helle und eine dunkle Haelfte
+    for k in range(0, 10, 2):
+        spitze = stern[k]
+        links, rechts = stern[k - 1], stern[(k + 1) % 10]
+        flaeche(b, [(cx, cy), spitze, rechts], (240, 170, 30), (210, 130, 10))
+        flaeche(b, [(cx, cy), links, spitze], (255, 240, 150), (250, 205, 70))
+    glanz_in(b, (cx - r * 0.55, cy - r * 0.75, cx + r * 0.05, cy - r * 0.30), stern, 110, 12 * SS)
+    # Herz unten rechts, glaenzend
+    hx, hy, hr = W * 0.71, H * 0.66, 40 * SS
+    ellipse_schatten(b, (hx - hr * 1.1, hy + hr * 0.6, hx + hr * 1.2, hy + hr * 1.3), weich=24)
+    herz = []
+    for k in range(120):
+        t = 2 * math.pi * k / 120
+        x = 16 * math.sin(t) ** 3
+        y = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
+        herz.append((hx + x * hr / 16.0, hy - y * hr / 16.0))
+    flaeche(b, [(x, y + 8 * SS) for x, y in herz], (120, 14, 24))
+    flaeche(b, herz, (255, 90, 100), (190, 20, 40), (0.4, 1))
+    glanz_in(b, (hx - hr * 0.85, hy - hr * 0.85, hx - hr * 0.15, hy - hr * 0.35), herz, 120, 6 * SS)
+    return fertig(b, "favoriten")
+
+
+def ra_jaeger():
+    """Build 356: ein Pokal auf einem Sockel, dahinter ein Zielkreis -
+    Erfolge jagen. Bewusst kein Logo von RetroAchievements."""
+    b = leinwand()
+    cx = W * 0.42
+    # Zielkreis dahinter, ruhig und dunkel
+    d = ImageDraw.Draw(b)
+    zx, zy, zr = W * 0.75, H * 0.40, 66 * SS
+    for i, (f, rr) in enumerate((((150, 40, 50), 1.0), ((40, 44, 58), 0.78),
+                                 ((150, 40, 50), 0.56), ((40, 44, 58), 0.34),
+                                 ((200, 60, 70), 0.14))):
+        d.ellipse((zx - zr * rr, zy - zr * rr, zx + zr * rr, zy + zr * rr), fill=f + (255,))
+    for a_, b_ in (((-1.2, 0), (-0.2, 0)), ((0.2, 0), (1.2, 0)),
+                   ((0, -1.2), (0, -0.2)), ((0, 0.2), (0, 1.2))):
+        d.line([(zx + zr * a_[0], zy + zr * a_[1]), (zx + zr * b_[0], zy + zr * b_[1])],
+               fill=(230, 230, 236, 255), width=2 * SS)
+    ellipse_schatten(b, (W * 0.18, H * 0.74, W * 0.78, H * 0.95))
+    # Sockel
+    iso = Iso(cx, H * 0.80, 2.1 * SS)
+    quader(b, iso, -26, -26, 0, 52, 52, 16, (70, 46, 30), kante=(50, 32, 20))
+    quader(b, iso, -18, -18, 16, 36, 36, 8, (90, 60, 38))
+    P = iso.p
+    fuss_y = P(0, 0, 24)[1]
+    gold_hell, gold_dunkel = (255, 226, 110), (190, 120, 14)
+    # Stiel und Fuss
+    flaeche(b, [(cx - 34 * SS, fuss_y), (cx + 34 * SS, fuss_y),
+                (cx + 22 * SS, fuss_y - 14 * SS), (cx - 22 * SS, fuss_y - 14 * SS)],
+            gold_hell, gold_dunkel, (1, 0))
+    flaeche(b, [(cx - 9 * SS, fuss_y - 14 * SS), (cx + 9 * SS, fuss_y - 14 * SS),
+                (cx + 6 * SS, fuss_y - 52 * SS), (cx - 6 * SS, fuss_y - 52 * SS)],
+            gold_hell, gold_dunkel, (1, 0))
+    # Kelch
+    oben = fuss_y - 168 * SS
+    breite = 78 * SS
+    kelch = [(cx - breite, oben)]
+    for k in range(1, 21):
+        t = k / 20.0
+        kelch.append((cx - breite * (1 - t) ** 1.6 - 10 * SS * t, oben + (116 * SS) * t))
+    for k in range(20, -1, -1):
+        t = k / 20.0
+        kelch.append((cx + breite * (1 - t) ** 1.6 + 10 * SS * t, oben + (116 * SS) * t))
+    # Henkel
+    for seite in (-1, 1):
+        hx = cx + seite * breite * 0.92
+        box = (hx - 30 * SS, oben + 14 * SS, hx + 30 * SS, oben + 74 * SS)
+        d.arc(box, 270 if seite > 0 else 90, 90 if seite > 0 else 270,
+              fill=(170, 110, 14, 255), width=10 * SS)
+        d.arc(box, 280 if seite > 0 else 100, 80 if seite > 0 else 260,
+              fill=(250, 205, 80, 255), width=4 * SS)
+    flaeche(b, kelch, gold_hell, gold_dunkel, (1, 0.25))
+    d.ellipse((cx - breite, oben - 14 * SS, cx + breite, oben + 14 * SS), fill=(120, 72, 8, 255))
+    d.ellipse((cx - breite + 6 * SS, oben - 10 * SS, cx + breite - 6 * SS, oben + 8 * SS), fill=(80, 46, 6, 255))
+    # Stern auf dem Kelch
+    stern = _stern(cx, oben + 52 * SS, 24 * SS, innen=0.45, kippen=1.0)
+    flaeche(b, stern, (255, 250, 220), (250, 210, 90))
+    glanz_in(b, (cx - breite * 0.75, oben + 8 * SS, cx - breite * 0.30, oben + 90 * SS), kelch, 120, 8 * SS)
+    return fertig(b, "ra_jaeger")
+
+
 # Kategorie-Schluessel (fe/art._category_art_key) -> Motiv
 MOTIVE = (("CONTINUE", weiterspielen), ("RECENT", zuletzt),
           ("CUSTOM_CORES", custom_cores), ("COLLECTIONS", sammlung),
           ("TESTARCHIV", testarchiv), ("ZEITMASCHINE", zeitmaschine),
-          ("ZUFALLSZOCK", zufallszock), ("SYSTEM", system))
+          ("ZUFALLSZOCK", zufallszock), ("SYSTEM", system),
+          # Build 356: "HD Bilder fuer die zwei Kategorien"
+          ("FAVORITES", favoriten), ("RA_HUNTER", ra_jaeger))
 
 
 def main(argv=None):
@@ -424,7 +539,8 @@ def main(argv=None):
         print("%-18s 420x320  %.1f KB" % (schluessel + ".art", n / 1024.0))
         fertig_.append(bild)
     if a.vorschau:
-        bogen = Image.new("RGB", (420 * 4, 320 * 2), BG)
+        zeilen = (len(fertig_) + 3) // 4
+        bogen = Image.new("RGB", (420 * 4, 320 * zeilen), BG)
         for i, im in enumerate(fertig_):
             bogen.paste(im, ((i % 4) * 420, (i // 4) * 320))
         bogen.save(a.vorschau)

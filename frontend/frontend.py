@@ -1276,6 +1276,8 @@ import fe.kultboy as KB     # Build 350: Heft-Tests von kultboy.com
 import fe.zeitmaschine as ZM   # Build 351: die Zeitmaschine
 import fe.reiseeffekt as RE    # Build 352: Blitz, Wirbel, Sound
 import fe.zufallsauswahl as ZA  # Build 354: Zufalls-Zock nur aus ...
+import fe.sicherung as SICHERUNG          # Build 356: Sicherung & Umzug
+import fe.fehlerbericht as FEHLERBERICHT  # Build 356: Fehler melden
 import fe.schriften as SCHRIFTEN
 import fe.hintergrund as HG
 from fe.framebuffer import (FBDEV, Framebuffer,
@@ -22971,6 +22973,204 @@ class Frontend:
         self._force_full_redraw = True
         self.draw(message=meldung)
 
+    # ------------------------------------------------------------------
+    # Build 356: Sicherung & Umzug, Fehler melden
+    # ------------------------------------------------------------------
+    def _textseite(self, titel, zeilen, hint=None):
+        """Eine schlichte Seite: Titel, Zeilen [(text, farbe)], unten ein
+        Hinweis. Umgebrochen statt abgeschnitten (Roehre); eine leere
+        Zeile ist ein kleiner Abstand. Wartet NICHT auf eine Taste."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        s = _skala(W, H)
+        ox = W * OVERSCAN_X // 100
+        oy = H * OVERSCAN_Y // 100
+        maxc = max(8, (W - 2 * ox) // (8 * s))
+        fb.clear(C_BG)
+        ts = self._fit_scale(titel, W - 2 * ox, s + 1)
+        fb.text(ox, oy, titel, ts, C_TITLE, C_BG)
+        y = oy + 10 * ts + 10 * s
+        hint = t("ra_bilanz_hinweis") if hint is None else hint
+        sc = s - 1 if s > 1 else 1
+        unten = H - oy - (self._hinweis_hoehe(hint, sc) if hint else 0)
+        for text, farbe in zeilen:
+            if not text:
+                y += 6 * s
+                continue
+            for z in self._wrap_text(text, maxc):
+                if y + 10 * s > unten:
+                    break
+                fb.text(ox, y, z, s, farbe, C_BG)
+                y += 11 * s
+        if hint:
+            self._hinweis_unten(hint, sc)
+        fb.flip()
+
+    def fehlerbericht_erstellen(self):
+        """System -> Wartung -> Fehler melden (Build 356,
+        fe/fehlerbericht.py): Protokoll, Absturzprotokoll und den letzten
+        Bench geschwaerzt in eine ZIP-Datei auf der Karte, und zeigen,
+        wo sie liegt. -> Pfad oder None."""
+        W, H = self.fb.width, self.fb.height
+        self._textseite(t("fb_titel"), [(t("fb_wird"), C_DIM)], hint="")
+        try:
+            spiele = sum(_count_tree_items(node)
+                         for _n, node, sk in self.cats if sk)
+        except Exception:                                # noqa: BLE001
+            spiele = "?"
+        try:
+            ansicht = self.aktuelle_ansicht_haupt()
+        except Exception:                                # noqa: BLE001
+            ansicht = "?"
+        info = {"Aufloesung": "%dx%d" % (W, H), "Spiele": spiele,
+                "Kategorien": len(self.cats), "Ansicht": ansicht,
+                "Sprache": current_lang()}
+        try:
+            pfad, teile = FEHLERBERICHT.erstellen(info)
+        except Exception as e:                           # noqa: BLE001
+            LOG("Fehlerbericht fehlgeschlagen: %s" % e)
+            self._textseite(t("fb_titel"), [(t("fb_fehler", e),
+                                            (230, 80, 70))])
+            return None
+        LOG("Fehlerbericht: %s (%s)" % (pfad, ", ".join(teile)))
+        ordner, datei = os.path.split(pfad)
+        self._textseite(t("fb_titel"), [
+            (t("fb_gespeichert"), C_TEXT), (ordner + "/", C_TITLE),
+            (datei, C_TITLE), ("", None),
+            (t("fb_inhalt", ", ".join(teile)), C_DIM), ("", None),
+            (t("fb_hinweis"), C_TEXT)])
+        return pfad
+
+    def sicherung_bildschirm(self):
+        """System -> Wartung -> Sicherung & Umzug (Build 356,
+        fe/sicherung.py).
+
+            Zeile 0          Jetzt sichern
+            darunter         jede Sicherung, neueste zuerst
+            A                sichern / zurueckspielen (zweimal A, mit
+                             Rueckfrage in der Statuszeile)
+            B                Rueckfrage abbrechen, sonst zurueck
+
+        Rueckgabe "neustart", wenn zurueckgespielt wurde - der Aufrufer
+        startet dann den MiSTer neu. Das Frontend haelt Favoriten,
+        Spielzeiten und Schalter im Speicher; ohne Neustart wuerde es
+        sie beim naechsten Speichern mit dem alten Stand ueberschreiben.
+        Sonst None."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        s = _skala(W, H)
+        ox, oy = 12 * s, 10 * s
+        zeile = 0
+        frage = None
+        meldung = None
+        leer = 0
+        eintraege = SICHERUNG.liste()
+        while True:
+            zeilen = [t("sich_jetzt")] + [
+                t("sich_eintrag", e["erstellt"], e["anzahl"])
+                + (" - " + t("sich_vorher") if e["vorher"] else "")
+                for e in eintraege]
+            zeile = max(0, min(zeile, len(zeilen) - 1))
+            fb.clear(C_BG)
+            fb.text(ox, oy, t("sich_titel"), 2 * s, C_TITLE)
+            y = oy + 30 * s
+            breite = W - 2 * ox
+            maxc = max(10, breite // (8 * s))
+            fuss = self._wrap(t("sich_hinweis"), maxc, max_lines=3)
+            unten = H - oy - (len(fuss) + 1) * 11 * s - 4 * s
+            platz = max(1, (unten - y - 6 * s) // (17 * s))
+            erste = max(0, min(zeile - platz // 2, len(zeilen) - platz))
+            for i in range(erste, min(erste + platz, len(zeilen))):
+                markiert = (i == zeile)
+                if markiert:
+                    fb.rect_rounded(ox - 2 * s, y - 3 * s, breite + 4 * s,
+                                    15 * s, C_PANEL)
+                vorher = i > 0 and eintraege[i - 1]["vorher"]
+                fb.text(ox + 2 * s, y, zeilen[i][:maxc], s,
+                        C_TITLE if markiert else
+                        (C_DIM if vorher else C_TEXT))
+                y += 17 * s
+            if not eintraege:
+                fb.text(ox + 2 * s, y + 2 * s, t("sich_keine")[:maxc], s,
+                        C_DIM)
+            if frage is not None:
+                status, farbe = t("sich_nochmal"), accent_for(None)
+            elif meldung:
+                status, farbe = meldung, accent_for(None)
+            else:
+                status, farbe = t("sich_tasten"), C_DIM
+            fb.text(ox, unten, status[:maxc], s, farbe)
+            for _i, _z in enumerate(fuss):
+                fb.text(ox, unten + (_i + 1) * 11 * s + 4 * s, _z, s, C_DIM)
+            fb.flip()
+
+            akt = self.inp.read_action(timeout=1.0)
+            if akt is None:
+                leer += 1
+                if leer > 300:
+                    break
+                continue
+            leer = 0
+            if akt in ("up", "down"):
+                zeile = (zeile + (-1 if akt == "up" else 1)) % len(zeilen)
+                frage = meldung = None
+            elif akt == "ok":
+                if zeile == 0:
+                    frage = None
+                    try:
+                        pfad, n = SICHERUNG.sichern()
+                        meldung = t("sich_gesichert", n)
+                        LOG("Sicherung: %s (%d Dateien)" % (pfad, n))
+                    except Exception as e:               # noqa: BLE001
+                        meldung = t("sich_fehler", e)
+                        LOG("Sicherung fehlgeschlagen: %s" % e)
+                    eintraege = SICHERUNG.liste()
+                elif frage != zeile:
+                    frage, meldung = zeile, None
+                else:
+                    if self._sicherung_zurueckspielen(eintraege[zeile - 1]):
+                        return "neustart"
+                    frage = None
+                    eintraege = SICHERUNG.liste()
+            elif akt in ("back", "exit", "select"):
+                if frage is not None:
+                    frage = None
+                    continue
+                break
+        self._force_full_redraw = True
+        self.draw()
+        return None
+
+    def _sicherung_zurueckspielen(self, eintrag):
+        """Eine Sicherung zurueckspielen und das Ergebnis zeigen.
+        True = zurueckgespielt (dann folgt der Neustart)."""
+        rot = (230, 80, 70)
+        try:
+            erg = SICHERUNG.zurueckspielen(eintrag["pfad"])
+        except SICHERUNG.SicherungsFehler as e:
+            LOG("Sicherung %s nicht zurueckgespielt: %s"
+                % (eintrag.get("datei"), e))
+            self._textseite(t("sich_titel"), [(t("sich_abgebrochen", e), rot)])
+            self.inp.read_action(timeout=30.0)
+            return False
+        except Exception as e:                           # noqa: BLE001
+            LOG("Sicherung %s: Schreibfehler: %s\n%s"
+                % (eintrag.get("datei"), e, traceback.format_exc()))
+            self._textseite(t("sich_titel"), [(t("sich_schreibfehler", e),
+                                               rot)])
+            self.inp.read_action(timeout=30.0)
+            return False
+        LOG("Sicherung %s zurueckgespielt: %d geschrieben, %d entfernt, "
+            "%d uebergangen, vorher -> %s"
+            % (eintrag.get("datei"), erg["geschrieben"], erg["entfernt"],
+               erg["uebergangen"], erg["vorher"]))
+        self._textseite(t("sich_zurueck_titel"), [
+            (t("sich_zurueck_zahlen", erg["geschrieben"], erg["entfernt"]),
+             C_TEXT), ("", None), (t("sich_zurueck_vorher"), C_DIM),
+            ("", None), (t("sich_neustart"), C_TITLE)])
+        self.inp.read_action(timeout=8.0)
+        return True
+
     def cores_bildschirm(self):
         """Welche Core-Fassung startet welches System? (Build 174)
 
@@ -30319,6 +30519,29 @@ class Frontend:
                                     + traceback.format_exc())
                                 self._force_full_redraw = True
                                 self.draw()
+                        elif kind == "sicherung":
+                            # Build 356: Sicherung & Umzug.
+                            try:
+                                _sich = self.sicherung_bildschirm()
+                            except Exception:            # noqa: BLE001
+                                LOG("sicherung_bildschirm CRASH:\n"
+                                    + traceback.format_exc())
+                                _sich = None
+                                self._force_full_redraw = True
+                                self.draw()
+                            if _sich == "neustart":
+                                os.system("sync; reboot")
+                                return
+                        elif kind == "fehlerbericht":
+                            # Build 356: Fehler melden.
+                            try:
+                                self.fehlerbericht_erstellen()
+                                self.inp.read_action(timeout=60.0)
+                            except Exception:            # noqa: BLE001
+                                LOG("fehlerbericht CRASH:\n"
+                                    + traceback.format_exc())
+                            self._force_full_redraw = True
+                            self.draw()
                         elif kind == "zufall_systeme":
                             # Build 354: aus welchen Systemen der
                             # Zufalls-Zock zieht.
@@ -31850,7 +32073,22 @@ if __name__ == "__main__":
         WEIHNACHT.ERZWUNGEN = False
     try:
         _fe = Frontend()
-        _startdauer = time.monotonic() - _t_boot
+        _t_bereit = time.monotonic()
+        _startdauer = _t_bereit - _t_boot
+        # Build 356: das letzte Stueck - von der letzten Marke bis hier -
+        # bekommt eine eigene Zeile. Bench 27 meldete dafuer 68 ms als
+        # "nicht zugeordnet": nach "Musikstart angestossen" laufen die
+        # Faeden an (Musik, Vorwaermer, Vorarbeit) und der Hauptfaden
+        # wartet auf die GIL, bevor er aus __init__() zurueckkommt.
+        # Gemessen statt vermutet; der Name sagt genau das.
+        try:
+            _rest = _t_bereit - _fe._t_letzte_marke
+            if _rest > 0 and isinstance(
+                    getattr(_fe, "_startposten_fertig", None), list):
+                _fe._startposten_fertig.append(
+                    ("Rueckkehr aus dem Konstruktor", _rest))
+        except Exception:                                # noqa: BLE001
+            pass
         # Build 345: fuer die Vorfuehrung (Kapitel 4 nennt die Startzeit).
         _fe._startdauer = _startdauer
         LOG("Start-Dauer bis Kategorien-Menue bereit: %.2fs" % _startdauer)

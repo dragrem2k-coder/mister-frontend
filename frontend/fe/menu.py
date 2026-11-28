@@ -713,6 +713,12 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
               if GIMMICK.verfuegbar() else []),
             # Build 330: was den Computern noch fehlt (fe/computer.py).
             (t("sys_computer_check"), "computer_check", None),
+            # Build 356: Sicherung & Umzug, Fehler melden
+            # (fe/sicherung.py, fe/fehlerbericht.py). Direkt vor dem
+            # Neustart: beides sind Dinge, die man tut, bevor man etwas
+            # Groesseres tut.
+            (t("sys_sicherung"), "sicherung", None),
+            (t("sys_fehlerbericht"), "fehlerbericht", None),
             (t("sys_reboot"), "reboot", None),
             (t("sys_quit"), "quit", None),
         ),

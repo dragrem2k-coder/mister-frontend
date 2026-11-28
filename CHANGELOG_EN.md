@@ -13,6 +13,27 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.1 — not released yet
 
+- **Backup & move.** Under System → Maintenance, "Back up now" saves
+  ratings, favorites, collections, play times, bookmarks and all
+  settings into one ZIP file (`frontend/sicherung/`). Restoring (with a
+  confirmation) brings back exactly that state; the current one is
+  backed up first. Credentials stay out. To move, copy the ZIP to the
+  same folder on the new card.
+
+- **Report a bug.** System → Maintenance packs the log, the crash log,
+  the last bench and a profile of the device into one ZIP file
+  (`frontend/fehlerbericht/`) – RA name, key and passwords blacked out
+  first. No SSH needed any more.
+
+- **HD pictures for Favorites and RA Achievement Hunter too** (golden
+  star with a heart, trophy in front of a target).
+
+- **USB access re-measured.** The slow access from bench 26 (0.4 s for a
+  picture folder next to the ROMs on USB) has been fixed since build 347,
+  bench 27 confirms it: longest chunk 434 → 128 ms. Section P of the
+  bench now lists every access outside the SD card, and startup has one
+  more line instead of "not assigned".
+
 - **HD pictures for the special categories.** In tile wall, dashboard
   and carousel, continue, recently played, custom cores, collections,
   test archive, time machine, Zufalls-Zock and System now have a picture

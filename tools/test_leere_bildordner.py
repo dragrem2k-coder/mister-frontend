@@ -29,6 +29,7 @@ Ausfuehren:
 import errno
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -261,7 +262,11 @@ try:
     bq = open(os.path.join(_REPO, "frontend", "fe", "bench.py"),
               encoding="utf-8").read()
     check("der Bench nennt die Zahlen",
-          "LEER_UEBERSPRUNGEN" in bq and "BENCH_VERSION = 27" in bq)
+          "LEER_UEBERSPRUNGEN" in bq
+          # ab 27 (Build 347); Build 356 hob auf 28 - "mindestens" statt
+          # "genau", sonst bricht jede spaetere Bench-Nummer diesen Test.
+          and int(re.search(r"^BENCH_VERSION = (\d+)$", bq, re.M).group(1))
+          >= 27)
     hq = open(os.path.join(_HIER, "_harness.py"), encoding="utf-8").read()
     check("der Pruefstand lenkt die Merker-Datei um",
           "LEER_MERKER_FILE" in hq)

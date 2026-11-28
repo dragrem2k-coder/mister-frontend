@@ -104,7 +104,12 @@ import fe.messwerte as MESS    # Build 343, Abschnitte S und T
 # den Vorarbeit-Faden ab; Abschnitt S kennt das Vorzeichnen.
 # 27 ab Build 347: Abschnitt P nennt die als fehlend/leer gemerkten
 # Bildordner, die ohne Dateizugriff uebersprungen wurden.
-BENCH_VERSION = 27
+# 28 ab Build 356: Abschnitt P zaehlt in 2c alle Zugriffe ausserhalb
+# der SD-Karte (USB, Netz) ueber ALLE Systeme und nennt die langsamsten -
+# 2b sah nur die drei laengsten Happen. Abschnitt A hat eine Zeile mehr
+# ("Rueckkehr aus dem Konstruktor"), die bisher als "nicht zugeordnet"
+# uebrig blieb.
+BENCH_VERSION = 28
 
 # Feste Masse fuer die vergleichbaren Messungen. Bewusst KEINE
 # Ableitung aus der Aufloesung: sonst misst ein 1080p-Geraet etwas
@@ -5455,6 +5460,9 @@ def _abschnitt_o(b, fe, S, A, fm):
         fe._last_input_time = _s_zeit
 
 
+SD_WURZEL = "/media/fat/"
+
+
 class _FsUhr(object):
     """Stoppt die Dateisystem-Aufrufe EINES Fadens (Build 344, Abschnitt
     P) und bucht sie auf den gerade laufenden Happen.
@@ -5475,8 +5483,21 @@ class _FsUhr(object):
         self.happen = 0
         self.je = {}        # happen -> [fs_ms, anzahl, [(ms, was, pfad)]]
         self._alt = {}
+        # Build 356: alles ausserhalb der SD-Karte, ueber alle Happen
+        # (und, wenn der Aufrufer dieselbe Liste weiterreicht, ueber
+        # alle Systeme): [ms, anzahl, [(ms, was, pfad)]]
+        self.aussen = None
 
     def buchen(self, was, pfad, ms):
+        if self.aussen is not None and not str(pfad).startswith(
+                SD_WURZEL):
+            a = self.aussen
+            a[0] += ms
+            a[1] += 1
+            if len(a[2]) < 5 or ms > a[2][-1][0]:
+                a[2].append((ms, was, str(pfad)))
+                a[2].sort(reverse=True)
+                del a[2][5:]
         eintrag = self.je.setdefault(self.happen, [0.0, 0, []])
         eintrag[0] += ms
         eintrag[1] += 1
@@ -5661,6 +5682,7 @@ def _abschnitt_p(b, fe, S, A, fm):
     luecke_max = [0.0]
 
     aufschluss = {}      # sk -> (happen_ms, fs_ms, anzahl, top, wo)
+    aussen = [0.0, 0, []]   # Build 356, siehe _FsUhr.aussen
 
     def _bauen(sk):
         marke = [time.perf_counter()]
@@ -5669,6 +5691,7 @@ def _abschnitt_p(b, fe, S, A, fm):
         wo = ["Anfang"]
         stelle = ["Anfang"]
         uhr = _FsUhr()
+        uhr.aussen = aussen
 
         def _zw():
             jetzt = time.perf_counter()
@@ -5724,6 +5747,20 @@ def _abschnitt_p(b, fe, S, A, fm):
         b("         Python/Warten  %7.1f ms   endete in: %s"
           % (max(0.0, hm - fsm), wo_))
         for ms_, was, pfad in top:
+            b("         %8.1f ms  %-13s %s" % (ms_, was, _kurz(pfad)))
+    # --- Build 356: was ausserhalb der Karte liegt ------------------
+    # NUTZERWUNSCH "langsamer USB-Zugriff": Bench 26 fand ihn nur, weil
+    # er zufaellig im laengsten Happen steckte (402 ms, ein stat auf
+    # einen Bildordner neben den ROMs auf usb0). Hier steht jetzt jeder
+    # Zugriff ausserhalb von /media/fat - ueber alle Systeme. Steht da
+    # "keiner", liegt beim Vorbereiten nichts mehr auf USB oder im Netz.
+    b("")
+    b("   2c) Zugriffe ausserhalb der SD-Karte (USB, Netz) - Build 356")
+    if not aussen[1]:
+        b("      keiner - beim Vorbereiten wird nur die Karte gelesen")
+    else:
+        b("      zusammen %9.1f ms in %d Aufrufen" % (aussen[0], aussen[1]))
+        for ms_, was, pfad in aussen[2]:
             b("         %8.1f ms  %-13s %s" % (ms_, was, _kurz(pfad)))
     b("")
     b("   3) gemessen %d von %d Systemen" % (gemessen, len(systeme)))

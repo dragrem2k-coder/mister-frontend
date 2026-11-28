@@ -186,8 +186,10 @@ _GERAETE = ["NES", "SNES", "GAMEBOY", "GBC", "GBA", "N64", "Genesis",
             "S32X", "VIRTUALBOY", "COMPUTER"]
 # Build 355: Weiterspielen, Zuletzt gespielt, Sammlungen und System
 # haben jetzt ein eigenes HD-Bild (PC-Tools/sysart_foto_eigene.py).
-MIT_FOTO = _GERAETE + ["CONTINUE", "RECENT", "COLLECTIONS", "SYSTEM"]
-OHNE_FOTO = ["FAVORITES", "GAMEGEAR", "ATARILYNX", "COLECOVISION"]
+# Build 356: dazu Favoriten (und RA-Erfolgsjaeger, hier nicht dabei).
+MIT_FOTO = _GERAETE + ["FAVORITES", "CONTINUE", "RECENT", "COLLECTIONS",
+                       "SYSTEM"]
+OHNE_FOTO = ["GAMEGEAR", "ATARILYNX", "COLECOVISION"]
 # Die Reihenfolge der Kacheln bleibt wie bis Build 354.
 KEYS = (["FAVORITES", "CONTINUE", "RECENT", "COLLECTIONS"] + _GERAETE
         + ["GAMEGEAR", "ATARILYNX", "COLECOVISION", "SYSTEM"])
@@ -674,7 +676,10 @@ EIGENE = {"CONTINUE": fm.t("continue_cat"), "RECENT": fm.t("recent_cat"),
           "COLLECTIONS": fm.t("collections_cat") + " (3)",
           "CUSTOM_CORES": "Custom Cores", "TESTARCHIV": fm.t("testarchiv_cat"),
           "ZEITMASCHINE": fm.t("zm_cat") + " \xb7 1991",
-          "ZUFALLSZOCK": fm.t("zufallszock_title"), "SYSTEM": "System"}
+          "ZUFALLSZOCK": fm.t("zufallszock_title"), "SYSTEM": "System",
+          # Build 356: die zwei, die noch fehlten.
+          "FAVORITES": fm.t("favorites_cat"),
+          "RA_HUNTER": fm.t("ra_hunter_cat") + " (7)"}
 f = seite(1920, 1080, "kachelwand")
 for key, name in EIGENE.items():
     pfad = f._kat_logo_pfad(name, None, foto=True)

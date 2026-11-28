@@ -98,8 +98,10 @@ _GERAETE = ["NES", "SNES", "GAMEBOY", "GBC", "GBA", "N64", "Genesis",
             "S32X", "VIRTUALBOY", "COMPUTER"]
 # Build 355: Weiterspielen, Zuletzt gespielt, Sammlungen und System
 # haben ein eigenes HD-Bild (PC-Tools/sysart_foto_eigene.py).
-MIT_FOTO = _GERAETE + ["CONTINUE", "RECENT", "COLLECTIONS", "SYSTEM"]
-OHNE_FOTO = ["FAVORITES", "GAMEGEAR", "ATARILYNX", "COLECOVISION"]
+# Build 356: dazu Favoriten (und RA-Erfolgsjaeger, hier nicht dabei).
+MIT_FOTO = _GERAETE + ["FAVORITES", "CONTINUE", "RECENT", "COLLECTIONS",
+                       "SYSTEM"]
+OHNE_FOTO = ["GAMEGEAR", "ATARILYNX", "COLECOVISION"]
 KEYS = (["FAVORITES", "CONTINUE", "RECENT", "COLLECTIONS"] + _GERAETE
         + ["GAMEGEAR", "ATARILYNX", "COLECOVISION", "SYSTEM"])
 

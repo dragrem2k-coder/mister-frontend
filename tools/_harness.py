@@ -130,6 +130,20 @@ _ZA.vergessen()
 import fe.reiseeffekt as _RE                            # noqa: E402
 _RE.AUS_FLAG = os.path.join(_WT_ORDNER, "zeitreise_effekt_aus")
 _RE._aus[0] = None
+# Build 356: Sicherung und Fehlerbericht schreiben nie auf die echte
+# Karte und lesen nie die echten Protokolle dieses Rechners.
+import fe.sicherung as _SICH                             # noqa: E402
+_SICH_ORDNER = _tempfile.mkdtemp(prefix="harness_sicherung_")
+_SICH.ORDNER = _SICH_ORDNER
+_SICH.ZIEL = os.path.join(_SICH_ORDNER, "sicherung")
+import fe.fehlerbericht as _FB                           # noqa: E402
+_FB.ORDNER = _SICH_ORDNER
+_FB.ZIEL = os.path.join(_SICH_ORDNER, "fehlerbericht")
+_FB.LOG = os.path.join(_SICH_ORDNER, "frontend.log")
+_FB.CRASHLOG = os.path.join(_SICH_ORDNER, "frontend_crash.log")
+_FB.BENCH = os.path.join(_SICH_ORDNER, "dragend_bench.txt")
+_FB.RA_CFG = os.path.join(_SICH_ORDNER, "retroachievements.cfg")
+_FB.STREAM_CFG = os.path.join(_SICH_ORDNER, "stream_config.json")
 
 # BUILD 342: die Weihnachts-Deko AUS - sonst sehen im Dezember alle
 # Bild-Vergleiche Schnee, Muetze und Lichterkette. Wer sie pruefen will,

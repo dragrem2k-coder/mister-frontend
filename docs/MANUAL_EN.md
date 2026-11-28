@@ -195,6 +195,7 @@ history to read up on (`CHANGELOG.md`).
 12. Stream overlay for OBS (optional)
 13. Troubleshooting
    - 13b. MiSTer Linux from 2026-09-07 (kernel 6.18)
+   - 13c. Backup & move (since build 356)
 14. Known limitations
 15. Start options (`--show`, `--bench`, `--demo`, `--help`)
 16. The system menu from A to Z — everything in one place
@@ -2859,6 +2860,20 @@ affected or delayed by it.
 
 ## 13. Troubleshooting
 
+**Report a bug (since build 356).** **System → Maintenance → Report a
+bug** packs everything needed to track a problem down into one file:
+`/media/fat/frontend/fehlerbericht/Dragend_Fehlerbericht_<date>.zip`.
+It holds `info.txt` (build, Python, kernel, memory, free space, drives,
+resolution, number of games and categories, the names of your settings
+files – not their content), the log of this session
+(`/tmp/frontend.log`), the end of the crash log
+(`/media/fat/frontend_crash.log`) and, if there is one, the last bench.
+**Blacked out before packing:** the RetroAchievements name and key, the
+OBS password and anything that looks like `password=…`, `token: …` or
+`?y=…`. Fetch the file from the SD card on your PC or over the network;
+the last five reports are kept. No SSH needed. Tip: create it right
+after the problem – the log in `/tmp` is gone after a restart.
+
 - **The key-mapping assistant freezes while configuring "Open OSD" / the
   screen goes black with a login prompt**: F9 is reserved on MiSTer for
   switching between console and graphics mode - if your pad sends a real
@@ -2954,6 +2969,38 @@ cause is:
 /media/fat/Scripts/Frontend_FB_Probe.sh
 ```
 
+## 13c. Backup & move (since build 356)
+
+**System → Maintenance → Backup & move to a new card** → **Back up now**
+saves everything Dragend remembers about you – ratings, favorites,
+collections, play times, bookmarks, saved filters, hidden entries and all
+settings – into one ZIP file:
+`/media/fat/frontend/sicherung/Dragend_Sicherung_<date>.zip`.
+
+**What is left out, and why:**
+
+- **Credentials** (`retroachievements.cfg` in the frontend folder with
+  the RA name and key, `stream_config.json` with the OBS password). A
+  backup is meant to be carried around; after a move you enter the key
+  once more. MiSTer's own `/media/fat/retroachievements.cfg` is never
+  touched.
+- `cover_basis.txt` (read only), whatever belongs to **this** card (CRT
+  marker, seen cores, "first setup done" – on a new card the setup
+  should run) and caches Dragend rebuilds itself.
+- Subfolders (covers, thumbnails, backgrounds) – large and reloadable.
+
+**Restore:** pick a backup in the same list, press **A**, then **A**
+again to confirm (B cancels). Afterwards everything is **as it was** –
+a switch that is on today but was off back then is off again. Dragend
+first backs up the current state itself ("before restore", the last
+five are kept), so any mistake can be undone. A broken or foreign file
+stops **before** anything is changed. Then the MiSTer restarts so that
+everything takes effect.
+
+**Moving to a new card or a second MiSTer:** install Dragend there, copy
+the ZIP from the old card into the same folder `frontend/sicherung/` on
+the new one, then **Backup & move** → pick the backup → A twice.
+
 ## 14. Known limitations
 
 - ROM search goes arbitrarily deep, no level limit - but for speed
@@ -2991,7 +3038,7 @@ The frontend is normally started without options (autostart, or
 | Option | What it does |
 |---|---|
 | `--show` | Says **what is installed, how it is configured and how fast it runs** — as a file in `/tmp/dragend_show.txt` and on the console; since build 345 the **presentation** (see `--demo`) then runs on screen, with the numbers just measured. The fastest way to report a state without hunting over SSH |
-| `--bench` | A **fixed, repeatable measurement** across all drawing paths; report on screen and in `/tmp/dragend_bench.txt`. Since build 308 the bench **presses keys itself** (section M): 5 to 8 taps up/down, alternating, through the very same input path a real pad uses — so what happens during fast tapping is on record. Since build 319 it measures **every view** (six on the main page, four in the game list) and reports, next to the mean, the **median, the slowest step and the number of full-screen flips** per view — so a single hitch no longer vanishes in the average. Since build 320 section L lists every input device **by name** (including skipped motion sensors), section N measures **garbage collection** and section O the **list view with covers while the key is held** — before versus now. Since build 321 section P measures the **preparation work after startup** (how long a press falling into it waits at most), and section L counts how often the kernel **dropped** input. Since build 323 section Q measures **scrolling through the main page** when the window moves along. Since build 343: section R measures **opening the largest category**, section S **returning from a game** and section T **memory** (after startup, peak, while a game runs). The frontend measures every real return itself and keeps the last 20 in `/media/fat/frontend/rueckkehr_zeiten.json`; the log has one `RUECKKEHR:` line per return. Since build 344 the work after a game runs inside the pause, the first picture is drawn during the F9 delay, the frontend frees most of the cover memory when a game starts (log line `SPIEL:`), and section P breaks down its longest chunk (filesystem versus Python, the slowest calls). The bench itself deliberately touches **nothing** on the SD card |
+| `--bench` | A **fixed, repeatable measurement** across all drawing paths; report on screen and in `/tmp/dragend_bench.txt`. Since build 308 the bench **presses keys itself** (section M): 5 to 8 taps up/down, alternating, through the very same input path a real pad uses — so what happens during fast tapping is on record. Since build 319 it measures **every view** (six on the main page, four in the game list) and reports, next to the mean, the **median, the slowest step and the number of full-screen flips** per view — so a single hitch no longer vanishes in the average. Since build 320 section L lists every input device **by name** (including skipped motion sensors), section N measures **garbage collection** and section O the **list view with covers while the key is held** — before versus now. Since build 321 section P measures the **preparation work after startup** (how long a press falling into it waits at most), and section L counts how often the kernel **dropped** input. Since build 323 section Q measures **scrolling through the main page** when the window moves along. Since build 343: section R measures **opening the largest category**, section S **returning from a game** and section T **memory** (after startup, peak, while a game runs). The frontend measures every real return itself and keeps the last 20 in `/media/fat/frontend/rueckkehr_zeiten.json`; the log has one `RUECKKEHR:` line per return. Since build 344 the work after a game runs inside the pause, the first picture is drawn during the F9 delay, the frontend frees most of the cover memory when a game starts (log line `SPIEL:`), and section P breaks down its longest chunk (filesystem versus Python, the slowest calls). Since build 356 section P lists under 2c **every access outside the SD card** (USB, network) across all systems, with the five slowest. The bench itself deliberately touches **nothing** on the SD card |
 | `--demo` | **The presentation** (since build 345, before that four minutes of stations without explanation): Dragend in **six chapters** — welcome, your game collection, design and settings, how fast is Dragend?, your Dragend, the result. Every chapter has designed pages in the colours of your scheme (progress bar "4 / 6") plus the **real frontend** live: main page and game list in their views, search, context menu, Zufalls-Zock, the colour schemes one after another, the system menu, help, trophy room, milestones, top 10, year in review and diary. Chapter 4 **measures** every view visibly and shows as bars how many lines per second arrive while a button is held — measured, not rated. The settings are shown in six groups (appearance, navigation, game library, performance, controls, system) with their current values, the colour schemes as small sample screens. Controls: **right/A** next, **left/B** back, **up/down** scroll, **Select** restart, **hold B for a second** or **Esc** ends; without a key everything runs by itself, the first key switches to manual. Also without SSH: **System → Info → Presentation**. Afterwards everything is as before; colour scheme and views are only shown, never saved |
 | `--help` | This list. The check runs **before** everything else: a typo gets you three lines and nothing more — no half start, no lock left behind |
 
@@ -3155,6 +3202,8 @@ conversely nobody ends up in a menu that cannot do anything).
 | Redraw the display | `redraw` |
 | Gimmick: Invade-a-Load (C64) - only when the file and the C64 core are present (since build 329) | `invade_a_load` |
 | Computer check (C64, Amiga, CPC, DOS): what is there and what is missing (since build 330) | `computer_check` |
+| Backup & move: back up and restore (since build 356, section 13c) | `sicherung` |
+| Report a bug: report as ZIP, blacked out (since build 356, section 13) | `fehlerbericht` |
 | Reboot the MiSTer | `reboot` |
 | Quit the frontend | `quit` |
 

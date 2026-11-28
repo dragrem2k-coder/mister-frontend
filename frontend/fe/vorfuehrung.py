@@ -153,7 +153,7 @@ GRUPPEN = (
       "Start-up, updates, clock, stream and everything about the MiSTer."),
      ("timezone", "autostart", "update_check", "update_all", "osd",
       "reboot", "quit", "redraw", "secrets", "credits", "stream_overlay",
-      "screen_mirror", "vorfuehrung"),
+      "screen_mirror", "vorfuehrung", "sicherung", "fehlerbericht"),
      ("autostart", "update_check", "timezone")),
 )
 

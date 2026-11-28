@@ -12533,3 +12533,62 @@ Konsolen-Kategorien". Nach den Entwuerfen: "Wir nehmen die."
   SYSTEM jetzt mit Foto; fuer alle acht der Weg ueber den echten
   Kategorienamen (auch "Zeitmaschine · 1991", "Sammlungen (3)") und dass
   ohne `foto=True` das Abzeichen bleibt.
+
+## Nachtrag Build 356 - Sicherung & Umzug, Fehler melden, zwei HD-Bilder, USB nachgemessen
+
+**Stand:** 28.11.2026, `Dragend_Build_356.zip` (build_id
+`2026-11-28-356`). Version bleibt 5.1. C-Bibliothek unveraendert
+(Fassung 9). Bench 28.
+
+Nutzerwunsch: "Langsamer USB Zugriff, Sicherung und Umzug, Fehler
+melden, HD Bilder fuer die zwei Kategorien, die anderen merken wir uns".
+
+- `fe/sicherung.py` (neu): was hineingehoert, entscheidet eine Regel
+  (Dateien direkt in `/media/fat/frontend`, ohne Endung/.json/.txt,
+  hoechstens 2 MB, nichts mit "cache", nichts aus `DRAUSSEN`). Draussen:
+  Zugangsdaten (`retroachievements.cfg` im Frontend-Ordner,
+  `stream_config.json`), `cover_basis.txt`, was zu dieser Karte gehoert
+  (CRT-Merker, `core_neu.json`, `core_stand.json`, `setup_wizard_done`)
+  und Zwischenspeicher. ZIP mit Verzeichnis `dragend_sicherung.json`,
+  ueber .tmp. Zurueckspielen liest erst alles, sichert dann den
+  jetzigen Stand ("Dragend_vor_Zurueckspielen_", fuenf bleiben),
+  schreibt je Datei ueber .tmp und entfernt Dateien der Regel, die in
+  der Sicherung fehlen - danach ist es wie damals. Fremde Namen in der
+  ZIP werden nie geschrieben.
+- `fe/fehlerbericht.py` (neu): `info.txt` (Steckbrief, Einstellungen nur
+  mit Namen), `/tmp/frontend.log`, das Ende von
+  `/media/fat/frontend_crash.log`, `/tmp/dragend_bench.txt`. Geschwaerzt
+  VOR dem Packen: RA-Name und -Schluessel (aus der Frontend-cfg), das
+  OBS-Passwort, `passwort=`, `token:`, `?y=` usw. MiSTers
+  `/media/fat/retroachievements.cfg` wird nicht geoeffnet. Fuenf
+  Berichte bleiben.
+- `frontend.py`: `sicherung_bildschirm()` (Zeile 0 "Jetzt sichern",
+  darunter die Sicherungen; zweimal A mit Rueckfrage in der Statuszeile,
+  B bricht ab), `_sicherung_zurueckspielen()`, `fehlerbericht_erstellen()`,
+  `_textseite()`. Nach dem Zurueckspielen `sync; reboot` - das Frontend
+  haelt Favoriten und Spielzeiten im Speicher und wuerde sie sonst mit
+  dem alten Stand ueberschreiben. Menue: System -> Wartung, vor dem
+  Neustart; Vorfuehrung: Gruppe System.
+- HD-Bilder: `PC-Tools/sysart_foto_eigene.py` hat `favoriten()` (Stern
+  mit Dicke und Facetten, Herz) und `ra_jaeger()` (Pokal auf Sockel vor
+  einem Zielkreis, kein RA-Logo); neu `glanz_in()`, damit ein Glanzlicht
+  nicht neben dem Gegenstand leuchtet. Die anderen acht Dateien sind
+  bytegleich neu erzeugt.
+- USB: der Befund aus Bench 26 (402 ms fuer ein `stat` auf
+  `/media/usb0/games/MegaDrive/Artwork`) ist seit Build 347 behoben;
+  Bench 27 zeigt den laengsten Happen bei 127,5 statt 433,6 ms, Genesis
+  und MegaCD sind aus den zehn teuersten Systemen verschwunden. Neu:
+  Abschnitt P 2c zaehlt jeden Zugriff ausserhalb von `/media/fat/` ueber
+  alle Systeme (`_FsUhr.aussen`), Abschnitt A hat die Zeile "Rueckkehr
+  aus dem Konstruktor" (Bench 27: 68 ms "nicht zugeordnet"). Die
+  schwankende "Restfrist fuer MiSTer" (239/288/296 ms) ist Warten auf
+  MiSTer, nicht eigene Arbeit: Restfrist + "Erstes Bild gezeigt" liegt
+  in allen drei Laeufen bei 318 bis 331 ms.
+- `tools/_harness.py`: leitet `fe/sicherung` und `fe/fehlerbericht` in
+  einen Temp-Ordner um.
+- `tools/test_sicherung.py` (neu), `tools/test_messwerte.py` (2c,
+  Konstruktor-Zeile), `tools/test_hauptseite_stil.py` und
+  `tools/test_vorwaermen_alle_ansichten.py` (FAVORITES mit Foto,
+  RA_HUNTER ueber den Kategorienamen), `tools/test_leere_bildordner.py`
+  (Bench-Nummer "mindestens 27" statt "genau 27").
+- Volle Suite gruen (218 Tests), 30 von 30 Mutationsproben rot.

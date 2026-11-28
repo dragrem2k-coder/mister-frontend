@@ -399,7 +399,40 @@ try:
           (anzahl_eigen, gebucht))
     check("P gibt os danach wieder frei",
           (os.listdir, os.stat, os.lstat, os.scandir) == echt)
+    # Build 356 ("langsamer USB-Zugriff"): 2c zaehlt alles ausserhalb
+    # der Karte, ueber alle Happen, und behaelt die fuenf langsamsten.
+    check("Bench-Nummer 28 (2c, Rueckkehr aus dem Konstruktor)",
+          B.BENCH_VERSION >= 28, B.BENCH_VERSION)
+    uhr = B._FsUhr()
+    uhr.aussen = [0.0, 0, []]
+    uhr.buchen("stat", "/media/fat/frontend/art/Genesis", 1.0)
+    uhr.buchen("stat", "/media/usb0/games/MegaDrive/Artwork", 402.3)
+    for i in range(6):
+        uhr.happen = i + 1
+        uhr.buchen("scandir-lesen", "/media/usb0/games/MegaCD", float(i))
+    check("2c: die Karte zaehlt nicht, USB schon",
+          uhr.aussen[1] == 7 and abs(uhr.aussen[0] - 417.3) < 1e-6,
+          uhr.aussen[:2])
+    check("2c: die fuenf langsamsten, der langsamste zuerst",
+          len(uhr.aussen[2]) == 5 and uhr.aussen[2][0][0] == 402.3
+          and "usb0/games/MegaDrive" in uhr.aussen[2][0][2]
+          and [x[0] for x in uhr.aussen[2]][1:] == [5.0, 4.0, 3.0, 2.0],
+          uhr.aussen[2])
+    uhr2 = B._FsUhr()
+    uhr2.buchen("stat", "/media/usb0/x", 9.0)
+    check("2c: ohne Sammelliste bucht die Uhr wie bisher",
+          uhr2.aussen is None and uhr2.je[0][1] == 1)
     p_quelle = open(B.__file__, encoding="utf-8").read()
+    _fq = open(os.path.join(os.path.dirname(B.__file__), os.pardir,
+                            "frontend.py"), encoding="utf-8").read()
+    check("A: das letzte Stueck hat eine eigene Zeile, mit derselben Uhr "
+          "wie die Startdauer",
+          '("Rueckkehr aus dem Konstruktor", _rest)' in _fq
+          and "_startdauer = _t_bereit - _t_boot" in _fq
+          and "_rest = _t_bereit - _fe._t_letzte_marke" in _fq)
+    check("2c steht im Bericht, die Liste geht an jede Uhr",
+          "2c) Zugriffe ausserhalb der SD-Karte" in p_quelle
+          and "uhr.aussen = aussen" in p_quelle)
     check("P schluesselt den laengsten Happen auf und wartet die "
           "Vorarbeit ab",
           "2b) die drei laengsten Happen" in p_quelle

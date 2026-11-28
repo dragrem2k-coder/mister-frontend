@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-355",
-  "summary": "HD-Bilder im Look der Gerätefotos für Weiterspielen, Zuletzt gespielt, Custom Cores, Sammlungen, Testarchiv, Zeitmaschine, Zufalls-Zock und System.",
-  "details": "BUILD 355. NEU PC-Tools/sysart_foto_eigene.py: acht selbst gezeichnete Kacheln 420x320 auf C_PANEL (isometrisch, Verlaeufe, Schatten, 4x gerechnet), Ecken geprueft. frontend/sysart_foto/: CONTINUE, RECENT, CUSTOM_CORES, COLLECTIONS, TESTARCHIV, ZEITMASCHINE, ZUFALLSZOCK, SYSTEM. Frontend unveraendert - die Schluessel aus _category_art_key() greifen. PRUEFUNGEN: test_hauptseite_stil angepasst und erweitert."
+  "build_id": "2026-11-28-356",
+  "summary": "Sicherung & Umzug (alles in eine ZIP, zurückspielen mit Rückfrage), Fehler melden (Bericht als ZIP, geschwärzt), HD-Bilder für Favoriten und RA-Erfolgsjäger, USB-Zugriff nachgemessen.",
+  "details": "BUILD 356. NEU fe/sicherung.py (Regel statt Liste, ohne Zugangsdaten, Zurueckspielen liest erst alles, sichert vorher, danach wie damals, Neustart) und fe/fehlerbericht.py (Log, Absturz, Bench, Steckbrief; RA-Name/-Schluessel und Passwoerter geschwaerzt). System -> Wartung. HD-Bilder FAVORITES, RA_HUNTER. Bench 28: P 2c alle Zugriffe ausserhalb der SD-Karte, A 'Rueckkehr aus dem Konstruktor'. PRUEFUNGEN: test_sicherung neu, test_messwerte, test_hauptseite_stil, test_vorwaermen_alle_ansichten."
 }

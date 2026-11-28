@@ -13,6 +13,27 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.1 — noch nicht veröffentlicht
 
+- **Sicherung & Umzug.** Unter System → Wartung sichert „Jetzt
+  sichern“ Wertungen, Favoriten, Sammlungen, Spielzeiten, Merker und alle
+  Einstellungen in eine ZIP-Datei (`frontend/sicherung/`). Zurückspielen
+  mit Rückfrage stellt genau den damaligen Stand her; vorher wird der
+  jetzige selbst gesichert. Zugangsdaten bleiben draußen. Für den Umzug
+  die ZIP auf die neue Karte in denselben Ordner kopieren.
+
+- **Fehler melden.** System → Wartung packt Protokoll,
+  Absturzprotokoll, den letzten Bench und einen Steckbrief des Geräts in
+  eine ZIP-Datei (`frontend/fehlerbericht/`) – RA-Name, Schlüssel und
+  Passwörter vorher geschwärzt. Kein SSH mehr nötig.
+
+- **HD-Bilder auch für Favoriten und RA-Erfolgsjäger** (goldener Stern
+  mit Herz, Pokal vor einem Zielkreis).
+
+- **USB-Zugriff nachgemessen.** Der langsame Zugriff aus Bench 26 (0,4 s
+  für einen Bildordner neben den ROMs auf USB) ist seit Build 347
+  behoben, Bench 27 bestätigt es: längster Happen 434 → 128 ms. Der
+  Bench nennt jetzt in Abschnitt P alle Zugriffe außerhalb der SD-Karte,
+  und der Start hat eine Zeile mehr statt „nicht zugeordnet“.
+
 - **HD-Bilder für die Sonderkategorien.** In Kachelwand, Dashboard und
   Karussell haben jetzt auch Weiterspielen, Zuletzt gespielt, Custom
   Cores, Sammlungen, Testarchiv, Zeitmaschine, Zufalls-Zock und System

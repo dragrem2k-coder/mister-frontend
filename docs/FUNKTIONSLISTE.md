@@ -147,7 +147,7 @@ gerade geht.
 - `Mitwirkende`
 - `Auf Updates prüfen: AN -> ausschalten`
 
-### Wartung (13 Eintraege)
+### Wartung (15 Eintraege)
 
 - `MiSTer-OSD öffnen (Settings/Buttons)`
 - `ROM-Wächter: AN`
@@ -160,6 +160,8 @@ gerade geht.
 - `Spieledaten nachladen (braucht Netz, dauert etwas)`
 - `Anzeige neu aufbauen`
 - `Computer-Check (C64, Amiga, CPC, DOS)`
+- `Sicherung & Umzug`
+- `Fehler melden (Bericht erstellen)`
 - `MiSTer neu starten`
 - `Frontend beenden`
 
@@ -402,6 +404,7 @@ Quelltext selbst beschrieben ist.
 - **computer** - Die Computer-Systeme mit Spielen (Build 330): Commodore 64, Amiga, Amstrad CPC und DOS (ao486)
 - **cores** - Core-Verwaltung: welcher Core startet ein System? (Build 174)
 - **corestand** - Was hat update_all geaendert? (Build 250) Idee aus dem Vergleich mit Degauss: dort sieht man nach einem Update, was neu ist
+- **fehlerbericht** - Fehler melden (Build 356)
 - **filter** - Listenfilter nach Genre, Jahr, Spielerzahl und Entwickler (Build 142)
 - **game_state** - Persistenter Spielstatus pro Nutzer: Durchgespielt-Markierung, "Zuletzt gespielt", Favoriten, zuletzt tatsaechlich verwendete Core- Wahl pro Spiel
 - **gimmick** - Das Gimmick unter System -> Wartung: Invade-a-Load auf dem C64-Core (Build 329)
@@ -422,6 +425,7 @@ Quelltext selbst beschrieben ist.
 - **romwacht** - Der ROM-Waechter (Build 258)
 - **schriften** - MiSTers eigene OSD-Schriften, in Ordnern durchblaettert (Build 228)
 - **seasonal** - Saisonale Deko (Easter Egg): kleine, rein optische Jahreszeiten- Anzeige am 24.12./31.12
+- **sicherung** - Sicherung & Umzug (Build 356)
 - **versteckt** - Ausgeblendete Eintraege (Build 256)
 - **vorfuehrung** - Die Vorfuehrung: Dragend in sechs Kapiteln (Build 345)
 - **weihnacht_bilder** - Bilder der Weihnachts-Deko (Build 342) - ERZEUGT, nicht von Hand bearbeiten

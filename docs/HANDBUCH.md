@@ -200,6 +200,7 @@ Nachlesen (`CHANGELOG.md`).
 12. Stream-Overlay für OBS (optional)
 13. Fehlerbehebung
    - 13b. MiSTer-Linux ab 07.09.2026 (Kernel 6.18)
+   - 13c. Sicherung & Umzug (seit Build 356)
 14. Bekannte Grenzen
 15. Startoptionen (`--show`, `--bench`, `--demo`, `--help`)
 16. Das Systemmenü von A bis Z — alles an einer Stelle
@@ -393,7 +394,7 @@ weiter unten erklärt werden, aber nirgends beisammenstehen:
 | Optionen | Autostart, **ROM-Filter**, **Attract-Verzögerung**, Miniaturen vorbereiten |
 | Eingabe & Sprache | Sprache, Tastenbelegungs-Assistent, A/B tauschen, **Controller-Test** |
 | Info | Hilfe/Übersicht, Einrichtung erneut starten, Auf Updates prüfen, Mitwirkende, Geheimnisse |
-| Wartung | **Boxarts nachladen**, **Spieledaten nachladen**, Miniaturen-Zwischenspeicher leeren (CRT/HDMI), Anzeige neu aufbauen, MiSTer neu starten, als Gimmick **Invade-a-Load** auf dem C64-Core und der **Computer-Check** (siehe unten) |
+| Wartung | **Boxarts nachladen**, **Spieledaten nachladen**, Miniaturen-Zwischenspeicher leeren (CRT/HDMI), Anzeige neu aufbauen, MiSTer neu starten, als Gimmick **Invade-a-Load** auf dem C64-Core, der **Computer-Check** (siehe unten), **Sicherung & Umzug** und **Fehler melden** (Abschnitt 13c und 13) |
 
 **"Weiterspielen" ganz oben im Hauptmenü** (falls vorhanden): schlägt
 gezielt das Spiel vor, das du zuletzt gestartet, aber noch nicht als
@@ -3248,6 +3249,21 @@ Rückkehr zum Menü selbst wird davon nie beeinträchtigt oder verzögert.
 
 ## 13. Fehlerbehebung
 
+**Fehler melden (seit Build 356).** Unter **System → Wartung → Fehler
+melden** packt Dragend alles, was man zur Fehlersuche braucht, in eine
+Datei: `/media/fat/frontend/fehlerbericht/Dragend_Fehlerbericht_<Datum>.zip`.
+Darin liegen `info.txt` (Build, Python, Kernel, Speicher, freier Platz,
+Laufwerke, Auflösung, Zahl der Spiele und Kategorien, die Namen deiner
+Einstellungsdateien – nicht ihr Inhalt), das Protokoll dieser Sitzung
+(`/tmp/frontend.log`), das Ende des Absturzprotokolls
+(`/media/fat/frontend_crash.log`) und, falls vorhanden, der letzte Bench.
+**Vor dem Packen wird geschwärzt:** der RetroAchievements-Name und
+-Schlüssel, das OBS-Passwort und alles, was wie `passwort=…`,
+`token: …` oder `?y=…` aussieht. Die Datei holst du am PC von der
+SD-Karte oder übers Netzwerk ab; es bleiben die letzten fünf Berichte
+liegen. Kein SSH nötig. Tipp: direkt nach dem Fehler erstellen – das
+Protokoll in `/tmp` ist nach einem Neustart weg.
+
 - **Tastenbelegungs-Assistent friert beim Konfigurieren von "OSD
   öffnen" ein / Bildschirm wird schwarz mit Login-Prompt**: F9 ist
   bei MiSTer für den Wechsel zwischen Konsole und Grafikmodus
@@ -3361,6 +3377,40 @@ Klartext, woran es liegt:
 /media/fat/Scripts/Frontend_FB_Probe.sh
 ```
 
+## 13c. Sicherung & Umzug (seit Build 356)
+
+Unter **System → Wartung → Sicherung & Umzug** sicherst du mit
+**Jetzt sichern** alles, was Dragend sich über dich merkt – Wertungen,
+Favoriten, Sammlungen, Spielzeiten, Merker, gemerkte Filter,
+ausgeblendete Einträge und alle Einstellungen – in eine ZIP-Datei:
+`/media/fat/frontend/sicherung/Dragend_Sicherung_<Datum>.zip`.
+
+**Was nicht hineingeht, und warum:**
+
+- **Zugangsdaten** (`retroachievements.cfg` im Frontend-Ordner mit
+  RA-Name und Schlüssel, `stream_config.json` mit dem OBS-Passwort). Eine
+  Sicherung ist zum Herumtragen da; nach einem Umzug trägst du den
+  Schlüssel einmal neu ein. MiSTers eigene `/media/fat/retroachievements.cfg`
+  wird nie angefasst.
+- `cover_basis.txt` (wird nur gelesen), was zu **dieser** Karte gehört
+  (CRT-Merker, gesehene Cores, „Ersteinrichtung erledigt“ – auf einer
+  neuen Karte soll die Einrichtung laufen) und Zwischenspeicher, die
+  Dragend selbst neu baut.
+- Unterordner (Cover, Miniaturen, Hintergründe) – groß und neu ladbar.
+
+**Zurückspielen:** in derselben Liste eine Sicherung wählen, **A**, dann
+zur Bestätigung noch einmal **A** (B bricht ab). Danach ist es **wie
+damals** – auch ein Schalter, der heute an ist und damals aus war, ist
+wieder aus. Vorher sichert Dragend den jetzigen Stand selbst („vor dem
+Zurückspielen“, die letzten fünf bleiben), du kannst also jeden Irrtum
+zurückholen. Eine kaputte oder fremde Datei bricht ab, **bevor** etwas
+geändert ist. Danach startet der MiSTer neu, damit alles gilt.
+
+**Umzug auf eine neue Karte oder einen zweiten MiSTer:** Dragend dort
+installieren, die ZIP von der alten Karte in denselben Ordner
+`frontend/sicherung/` der neuen kopieren, dann **Sicherung & Umzug** →
+die Sicherung wählen → zweimal A.
+
 ## 14. Bekannte Grenzen
 
 - ROM-Suche geht beliebig tief, keine Ebenen-Begrenzung - die
@@ -3403,7 +3453,7 @@ Das Frontend wird normalerweise ohne Optionen gestartet (Autostart oder
 | Option | Was sie tut |
 |---|---|
 | `--show` | Sagt, **was drin ist, wie es eingestellt ist und wie schnell es läuft** — als Datei in `/tmp/dragend_show.txt` und auf der Konsole; seit Build 345 läuft danach auf dem Bildschirm die **Vorführung** (siehe `--demo`), mit den eben gemessenen Zahlen. Der schnellste Weg, einen Zustand zu melden, ohne per SSH zu suchen |
-| `--bench` | Eine **feste, wiederholbare Messung** über alle Zeichenwege; Bericht auf dem Bildschirm und in `/tmp/dragend_bench.txt`. Seit Build 308 **drückt der Bench auch selbst** (Abschnitt M): 5 bis 8 Tastendrücke hoch/runter im Wechsel, über denselben Eingabeweg wie ein echtes Pad — damit steht schwarz auf weiß, was beim schnellen Tippen passiert. Seit Build 319 misst er **jede Ansicht** (sechs auf der Hauptseite, vier in der Spieleliste) und nennt je Ansicht neben dem Mittelwert auch **Median, langsamsten Schritt und die Zahl der Vollbild-Flips** — ein einzelner Hänger verschwindet damit nicht mehr im Durchschnitt. Seit Build 320 nennt Abschnitt L jedes Eingabegerät **beim Namen** (samt der übersprungenen Bewegungssensoren), Abschnitt N misst die **Speicherbereinigung** und Abschnitt O die **Listenansicht mit Cover bei gehaltener Taste** — vorher gegen jetzt. Seit Build 321 misst Abschnitt P die **Vorarbeit nach dem Start** (wie lange ein Druck hineinfallend höchstens wartet), und Abschnitt L zählt, wie oft der Kernel Eingaben **verworfen** hat. Seit Build 323 misst Abschnitt Q das **Durchblättern der Hauptseite**, wenn das Fenster mitwandert. Seit Build 343: Abschnitt R misst das **Öffnen der größten Kategorie**, Abschnitt S die **Rückkehr aus einem Spiel** und Abschnitt T den **Speicher** (nach dem Start, Spitze, während eines Spiels). Die Rückkehr misst das Frontend bei jedem echten Spiel selbst und merkt sich die letzten 20 in `/media/fat/frontend/rueckkehr_zeiten.json`; im Log steht je Rückkehr eine Zeile `RUECKKEHR:`. Seit Build 344 läuft die Nacharbeit nach dem Spiel in der Pause, das erste Bild entsteht während der F9-Frist, beim Spielstart gibt das Frontend den größten Teil des Cover-Speichers frei (Logzeile `SPIEL:`), und Abschnitt P schlüsselt seinen längsten Happen auf (Dateisystem gegen Python, die langsamsten Aufrufe). Der Bench selbst fasst bewusst **nichts** auf der SD-Karte an |
+| `--bench` | Eine **feste, wiederholbare Messung** über alle Zeichenwege; Bericht auf dem Bildschirm und in `/tmp/dragend_bench.txt`. Seit Build 308 **drückt der Bench auch selbst** (Abschnitt M): 5 bis 8 Tastendrücke hoch/runter im Wechsel, über denselben Eingabeweg wie ein echtes Pad — damit steht schwarz auf weiß, was beim schnellen Tippen passiert. Seit Build 319 misst er **jede Ansicht** (sechs auf der Hauptseite, vier in der Spieleliste) und nennt je Ansicht neben dem Mittelwert auch **Median, langsamsten Schritt und die Zahl der Vollbild-Flips** — ein einzelner Hänger verschwindet damit nicht mehr im Durchschnitt. Seit Build 320 nennt Abschnitt L jedes Eingabegerät **beim Namen** (samt der übersprungenen Bewegungssensoren), Abschnitt N misst die **Speicherbereinigung** und Abschnitt O die **Listenansicht mit Cover bei gehaltener Taste** — vorher gegen jetzt. Seit Build 321 misst Abschnitt P die **Vorarbeit nach dem Start** (wie lange ein Druck hineinfallend höchstens wartet), und Abschnitt L zählt, wie oft der Kernel Eingaben **verworfen** hat. Seit Build 323 misst Abschnitt Q das **Durchblättern der Hauptseite**, wenn das Fenster mitwandert. Seit Build 343: Abschnitt R misst das **Öffnen der größten Kategorie**, Abschnitt S die **Rückkehr aus einem Spiel** und Abschnitt T den **Speicher** (nach dem Start, Spitze, während eines Spiels). Die Rückkehr misst das Frontend bei jedem echten Spiel selbst und merkt sich die letzten 20 in `/media/fat/frontend/rueckkehr_zeiten.json`; im Log steht je Rückkehr eine Zeile `RUECKKEHR:`. Seit Build 344 läuft die Nacharbeit nach dem Spiel in der Pause, das erste Bild entsteht während der F9-Frist, beim Spielstart gibt das Frontend den größten Teil des Cover-Speichers frei (Logzeile `SPIEL:`), und Abschnitt P schlüsselt seinen längsten Happen auf (Dateisystem gegen Python, die langsamsten Aufrufe). Seit Build 356 nennt Abschnitt P unter 2c **jeden Zugriff außerhalb der SD-Karte** (USB, Netz) über alle Systeme, mit den fünf langsamsten. Der Bench selbst fasst bewusst **nichts** auf der SD-Karte an |
 | `--demo` | **Die Vorführung** (seit Build 345, vorher vier Minuten Stationen ohne Erklärung): Dragend in **sechs Kapiteln** — Willkommen, deine Spielesammlung, Gestaltung und Einstellungen, wie schnell ist Dragend?, dein Dragend, das Ergebnis. Jedes Kapitel hat gestaltete Seiten in den Farben deines Schemas (Fortschrittsbalken „4 / 6“) und dazu das **echte Frontend** live: Hauptseite und Spieleliste in ihren Ansichten, Suche, Kontextmenü, Zufalls-Zock, die Farbschemata nacheinander, das Systemmenü, Hilfe, Trophäenraum, Meilensteine, Top 10, Jahresrückblick und Tagebuch. Kapitel 4 **misst** jede Ansicht sichtbar und zeigt als Balken, wie viele Zeilen je Sekunde beim Halten einer Taste kommen — gemessen, keine Bewertung. Die Einstellungen stehen in sechs Gruppen (Darstellung, Navigation, Spielebibliothek, Performance, Bedienung, System) mit ihren aktuellen Werten, die Farbschemata als kleine Beispieloberflächen. Bedienung: **rechts/A** weiter, **links/B** zurück, **hoch/runter** blättern, **Select** von vorn, **B eine Sekunde halten** oder **Esc** beendet; ohne Taste läuft alles von selbst, die erste Taste schaltet auf Handbetrieb. Auch ohne SSH: **System → Info → Vorführung**. Danach steht alles wie vorher; Farbschema und Ansichten werden nur gezeigt, nie gespeichert |
 | `--help` | Diese Liste. Die Prüfung steht **vor** allem anderen: wer sich vertippt, bekommt drei Zeilen und sonst nichts — kein halber Start, keine Sperre, die liegenbleibt |
 
@@ -3568,6 +3618,8 @@ umgekehrt läuft niemand in ein Menü, das nichts bewirken kann).
 | Anzeige neu aufbauen | `redraw` |
 | Gimmick: Invade-a-Load (C64) - nur wenn Datei und C64-Core da sind (seit Build 329) | `invade_a_load` |
 | Computer-Check (C64, Amiga, CPC, DOS): was da ist und was fehlt (seit Build 330) | `computer_check` |
+| Sicherung & Umzug: sichern und zurückspielen (seit Build 356, Abschnitt 13c) | `sicherung` |
+| Fehler melden: Bericht als ZIP, geschwärzt (seit Build 356, Abschnitt 13) | `fehlerbericht` |
 | MiSTer neu starten | `reboot` |
 | Frontend beenden | `quit` |
 
