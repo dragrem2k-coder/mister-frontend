@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-364",
-  "summary": "OSD beim Einschalten deutlich kürzer: der Schnellstart schickt F9 sofort, vor dem Laden des Programms (gemessen waren 3,7 s). Saß es nicht, drückt das Frontend wie bisher.",
-  "details": "BUILD 364. dragend_frontend.py: frueh_f9() (nur mit DRAGEND_FRUEH_F9=1 aus frontend_boot.sh, CORENAME=MENU, MiSTer-PID fuer die Messung, Tastatur aus /proc/bus/input/devices), merkt Zeit und MiSTer-CPU. frontend.py: _start_f9() misst die Last seit dem fruehen F9 (<25 % -> kein zweites F9). frontend_boot.sh: sleep 0.5 statt 1. fe/startweg.py: frueh. PRUEFUNGEN: test_schnellstart Test 9."
+  "build_id": "2026-11-28-365",
+  "summary": "Das frühe F9 im richtigen Moment: der Schnellstart wartet, bis MiSTer die Tastatur wirklich geöffnet hat, statt zu früh zu drücken (Build 364: „sitzt nicht, 103 %“).",
+  "details": "BUILD 365. dragend_frontend.py: FruehF9 (eigener Faden, wartet bis /proc/<MiSTer>/fd das Tastaturgeraet zeigt, FRIST 4 s, dann F9), main_hat_offen(), f9_schreiben(). frontend.py _start_f9(): holt das Ergebnis ab (hoechstens 1,5 s, sonst abbrechen und selbst druecken), loggt Geraet und Wartezeit oder den Grund. PRUEFUNGEN: test_schnellstart Test 9 erweitert."
 }

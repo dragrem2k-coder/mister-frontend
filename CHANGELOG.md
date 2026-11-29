@@ -13,6 +13,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.1 — noch nicht veröffentlicht
 
+- **Das frühe F9 kommt jetzt im richtigen Moment.** In Build 364 kam es
+  zu früh („sitzt nicht, MiSTer bei 103 %“): MiSTer meldet „Menü bereit“,
+  bevor er die Tastatur öffnet. Jetzt wartet der Schnellstart, bis
+  MiSTer sie wirklich geöffnet hat, und drückt dann – das Programm lädt
+  währenddessen weiter.
+
 - **Das OSD beim Einschalten deutlich kürzer.** Gemessen waren 3,7 s:
   das F9, das MiSTers OSD wegschaltet, kam erst, als das ganze Programm
   geladen war. Jetzt schickt es der Schnellstart sofort, und das

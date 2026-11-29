@@ -2310,6 +2310,15 @@ Was Dragend tut, damit die Zeit kurz ist und schon nach Dragend aussieht:
   bisher gedrückt. Schlimmstenfalls ist es also wie vorher. Nur beim
   Einschalten (`frontend_boot.sh`), nicht beim Start aus dem
   Skript-Menü.
+  **Build 365:** In Build 364 kam das F9 zu früh - beim Nutzer stand
+  "sitzt nicht (MiSTer bei 103%)". MiSTer meldet "Menü bereit", bevor er
+  seine Eingabegeräte öffnet; ein F9 davor drückt auf eine Tastatur, die
+  noch niemand liest. Jetzt wartet der Schnellstart in einem eigenen
+  Faden, bis MiSTer die Tastatur wirklich geöffnet hat (zu sehen in
+  `/proc/<pid>/fd`), und drückt erst dann - währenddessen lädt er das
+  Programm weiter. Im Protokoll steht, nach wie vielen Sekunden MiSTer
+  so weit war ("fruehes F9 auf /dev/input/eventN ...") oder warum es
+  keines gab.
 - **Gemessen statt geschätzt.** Das Startskript notiert, wann MiSTers
   Menü bereit war; das Frontend rechnet daraus, wie lange das OSD zu
   sehen war. Steht im Protokoll (`STARTWEG: ...`) und im Bench unter

@@ -51,7 +51,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 QUELLE = os.path.join(HIER, "frontend.py")
 
 # ---------------------------------------------------------------------------
-# BUILD 364: DAS FRUEHE F9
+# BUILD 364/365: DAS FRUEHE F9
 #
 # Beim Nutzer stand nach Build 362 im Log:
 #     STARTWEG: Menue bereit -> Python 1.41 s, Programm geladen 0.68 s
@@ -138,11 +138,147 @@ def mister_cpu(pid, proc="/proc"):
         return None
 
 
+def main_hat_offen(pid, ziel, proc="/proc"):
+    """Hat MiSTers Hauptprogramm das Geraet `ziel` geoeffnet? (Build 365)
+
+    Erst dann liest es von dort - und erst dann ist es so weit, dass
+    seine Hauptschleife laeuft: die Eingabegeraete oeffnet es in
+    input_poll(), und das wird erst in der Hauptschleife gerufen, NACH
+    user_io_init() (wo /tmp/CORENAME schon auf MENU gesetzt wird)."""
+    ordner = os.path.join(proc, str(pid), "fd")
+    try:
+        namen = os.listdir(ordner)
+    except OSError:
+        return False
+    for n in namen:
+        try:
+            if os.readlink(os.path.join(ordner, n)) == ziel:
+                return True
+        except OSError:
+            continue
+    return False
+
+
+def f9_schreiben(ziel, schlaf=time.sleep):
+    """F9 auf das evdev-Geraet schreiben - wie fe/input.py inject()."""
+    import struct
+    fd = os.open(ziel, os.O_WRONLY)
+    try:
+        for wert in (1, 0):
+            os.write(fd, struct.pack(EVENT_FMT, 0, 0, EV_KEY, KEY_F9, wert)
+                     + struct.pack(EVENT_FMT, 0, 0, EV_SYN, 0, 0))
+            schlaf(F9_HALTEN)
+    finally:
+        os.close(fd)
+
+
+class FruehF9(object):
+    """Das fruehe F9, in einem eigenen Faden (Build 365).
+
+    BUILD 364 HAT ES ZU FRUEH GESCHICKT: beim Nutzer stand
+        Start: F9 vom Schnellstart sitzt nicht (MiSTer bei 103%)
+    Gedrueckt wurde 0,9 s nach "Menue bereit" - MiSTer setzt
+    /tmp/CORENAME aber schon in user_io_init(), und die Eingabegeraete
+    oeffnet er erst danach, in seiner Hauptschleife. Wer vorher drueckt,
+    drueckt auf eine Tastatur, die noch niemand liest.
+
+    Jetzt wartet der Faden, bis MiSTer das Geraet wirklich geoeffnet hat
+    (/proc/<pid>/fd), und drueckt dann. Der Hauptfaden laedt derweil das
+    Programm weiter; der Konstruktor holt das Ergebnis ab
+    (Frontend._start_f9()) und misst, ob es sass."""
+
+    FRIST = 4.0            # so lange wird hoechstens gewartet
+    TAKT = 0.05
+    NACH_OEFFNEN = 0.1     # MiSTer einen Moment, das Geraet einzurichten
+
+    def __init__(self, pid, ziel, proc="/proc", schreiben=None,
+                 uhr=time.monotonic, schlaf=time.sleep):
+        import threading
+        self.pid = pid
+        self.ziel = ziel
+        self.proc = proc
+        self.schreiben = schreiben or f9_schreiben
+        self.uhr = uhr
+        self.schlaf = schlaf
+        self.beginn = uhr()
+        self.frist_ende = self.beginn + self.FRIST
+        self.abbrechen = threading.Event()
+        self.fertig = threading.Event()
+        self.ergebnis = None
+        self.grund = "laeuft"
+        self.gewartet = None
+        self._faden = None
+
+    def starten(self):
+        import threading
+        self._faden = threading.Thread(target=self.lauf, name="frueh-f9",
+                                       daemon=True)
+        self._faden.start()
+        return self
+
+    def lauf(self):
+        try:
+            self._lauf()
+        except Exception as e:                           # noqa: BLE001
+            self.grund = "Fehler: %s" % e
+        finally:
+            self.fertig.set()
+
+    def _lauf(self):
+        while not main_hat_offen(self.pid, self.ziel, self.proc):
+            if self.abbrechen.is_set():
+                self.grund = "abgebrochen (MiSTer hatte %s noch nicht offen)" \
+                    % self.ziel
+                return
+            if self.uhr() >= self.frist_ende:
+                self.grund = ("MiSTer hat %s in %.1f s nicht geoeffnet"
+                              % (self.ziel, self.FRIST))
+                return
+            self.schlaf(self.TAKT)
+        self.gewartet = self.uhr() - self.beginn
+        self.schlaf(self.NACH_OEFFNEN)
+        if self.abbrechen.is_set():
+            self.grund = "abgebrochen"
+            return
+        cpu = mister_cpu(self.pid, self.proc)
+        if cpu is None:
+            self.grund = "keine Messung moeglich"
+            return
+        self.schreiben(self.ziel)
+        try:
+            with open("/sys/class/graphics/fbcon/cursor_blink", "w") as f:
+                f.write("0")
+        except OSError:
+            pass
+        try:
+            boot = time.clock_gettime(time.CLOCK_BOOTTIME)
+        except (AttributeError, OSError):
+            boot = None
+        self.ergebnis = {"t": self.uhr(), "cpu": cpu, "pid": self.pid,
+                         "boot": boot, "geraet": self.ziel,
+                         "gewartet": self.gewartet}
+        self.grund = "gedrueckt"
+
+    def abwarten(self, hoechstens):
+        """Fuer den Konstruktor: auf das Ergebnis warten, hoechstens bis
+        zur eigenen Frist und hoechstens `hoechstens` Sekunden. Was dann
+        noch nicht gedrueckt ist, wird abgebrochen - der Konstruktor
+        drueckt dann selbst."""
+        rest = min(hoechstens, max(0.0, self.frist_ende - self.uhr()))
+        self.fertig.wait(rest)
+        if not self.fertig.is_set():
+            self.abbrechen.set()
+            # Steckt er gerade im Druecken, das noch zu Ende kommen lassen.
+            self.fertig.wait(0.5)
+        return self.ergebnis
+
+
 def frueh_f9(umgebung=None, proc="/proc",
              geraete="/proc/bus/input/devices", corename="/tmp/CORENAME",
-             schreiben=None, schlaf=time.sleep):
-    """F9 jetzt schon schicken (siehe oben). Liefert, was der Konstruktor
-    zum Nachmessen braucht, oder None, wenn nicht gedrueckt wurde."""
+             schreiben=None, faden=True):
+    """Das fruehe F9 vorbereiten und den Faden starten (siehe oben und
+    FruehF9). Liefert das FruehF9-Objekt, oder None, wenn es nicht in
+    Frage kommt."""
     umgebung = os.environ if umgebung is None else umgebung
     if umgebung.get(FRUEH_ENV) != "1":
         return None
@@ -162,8 +298,7 @@ def frueh_f9(umgebung=None, proc="/proc",
     pid = mister_pid(proc)
     if pid is None:
         return None
-    cpu = mister_cpu(pid, proc)
-    if cpu is None:
+    if mister_cpu(pid, proc) is None:
         return None
     try:
         with open(geraete, "r") as f:
@@ -172,36 +307,12 @@ def frueh_f9(umgebung=None, proc="/proc",
         return None
     if not ziel:
         return None
-    import struct
-    try:
-        if schreiben is None:
-            fd = os.open(ziel, os.O_WRONLY)
-            try:
-                for wert in (1, 0):
-                    os.write(fd, struct.pack(EVENT_FMT, 0, 0, EV_KEY, KEY_F9,
-                                             wert)
-                             + struct.pack(EVENT_FMT, 0, 0, EV_SYN, 0, 0))
-                    schlaf(F9_HALTEN)
-            finally:
-                os.close(fd)
-        else:
-            schreiben(ziel)
-    except OSError:
-        return None
-    # Bis zum ersten Bild steht jetzt die geleerte Konsole - ohne
-    # blinkenden Strich (dasselbe tut Frontend.set_cursor_blink(False)
-    # gleich darauf ohnehin).
-    try:
-        with open("/sys/class/graphics/fbcon/cursor_blink", "w") as f:
-            f.write("0")
-    except OSError:
-        pass
-    try:
-        boot = time.clock_gettime(time.CLOCK_BOOTTIME)
-    except (AttributeError, OSError):
-        boot = None
-    return {"t": time.monotonic(), "cpu": cpu, "pid": pid, "boot": boot,
-            "geraet": ziel}
+    ff = FruehF9(pid, ziel, proc=proc, schreiben=schreiben)
+    if faden:
+        ff.starten()
+    else:
+        ff.lauf()
+    return ff
 
 
 def zwischenspeicher_pfad(quelle=QUELLE):

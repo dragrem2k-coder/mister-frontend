@@ -35,6 +35,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 _HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HIER)
@@ -432,6 +433,11 @@ try:
     sys.path.insert(0, _FE)
     import importlib
     DF = importlib.import_module("dragend_frontend")
+    # Der Pruefstand friert time.monotonic() ein - der Faden des fruehen
+    # F9 braucht eine laufende Uhr fuer seine Frist.
+    _d = list(DF.FruehF9.__init__.__defaults__)
+    _d[2] = time.perf_counter
+    DF.FruehF9.__init__.__defaults__ = tuple(_d)
     GERAETE = (
         'I: Bus=0003\nN: Name="MiSTer virtual input"\n'
         'H: Handlers=sysrq kbd event0\n\n'
@@ -452,6 +458,18 @@ try:
         fh.write(b"/media/fat/MiSTer\0")
     with open(os.path.join(proc, "77", "stat"), "w") as fh:
         fh.write("77 (MiSTer) S 1 1 1 1 1 1 1 1 1 1 250 50 0 0\n")
+    # Build 365: MiSTers offene Dateien - erst einmal OHNE die Tastatur.
+    fd_ordner = os.path.join(proc, "77", "fd")
+    os.makedirs(fd_ordner)
+    os.symlink("/dev/null", os.path.join(fd_ordner, "0"))
+    os.symlink("/dev/input/event3", os.path.join(fd_ordner, "7"))
+
+    def tastatur_offen(ja):
+        p_ = os.path.join(fd_ordner, "9")
+        if ja and not os.path.lexists(p_):
+            os.symlink("/dev/input/event5", p_)
+        if not ja and os.path.lexists(p_):
+            os.remove(p_)
     cn = os.path.join(TMP, "CORENAME")
     gd = os.path.join(TMP, "devices")
     with open(gd, "w") as fh:
@@ -461,9 +479,9 @@ try:
         with open(cn, "w") as fh:
             fh.write(core)
         geschrieben = []
-        erg = DF.frueh_f9(umgebung=env, proc=proc, geraete=gd, corename=cn,
-                          schreiben=geschrieben.append, **kw)
-        return erg, geschrieben
+        ff = DF.frueh_f9(umgebung=env, proc=proc, geraete=gd, corename=cn,
+                         schreiben=geschrieben.append, faden=False, **kw)
+        return (ff.ergebnis if ff is not None else None), geschrieben
     erg, ge = frueh({})
     check("ohne Erlaubnis aus frontend_boot.sh: kein F9",
           erg is None and ge == [])
@@ -472,6 +490,51 @@ try:
     check("nicht im Menue: kein F9", erg is None and ge == [])
     check("die Erlaubnis gilt nur einmal (vererbt sich nicht)",
           DF.FRUEH_ENV not in env)
+    # Build 365: MiSTer hat die Tastatur noch nicht geoeffnet (beim Nutzer
+    # mit Build 364: "sitzt nicht (MiSTer bei 103%)") - dann wird gewartet
+    # und nach der Frist NICHT gedrueckt.
+    check("MiSTer liest die Tastatur noch nicht",
+          not DF.main_hat_offen("77", "/dev/input/event5", proc)
+          and DF.main_hat_offen("77", "/dev/input/event3", proc))
+    with open(cn, "w") as fh:
+        fh.write("MENU")
+    _frist = DF.FruehF9.FRIST
+    DF.FruehF9.FRIST = 0.3
+    ge = []
+    try:
+        ff = DF.frueh_f9(umgebung={DF.FRUEH_ENV: "1"}, proc=proc, geraete=gd,
+                         corename=cn, schreiben=ge.append, faden=False)
+    finally:
+        DF.FruehF9.FRIST = _frist
+    check("hat MiSTer sie nach der Frist nicht offen: kein F9, mit Grund",
+          ff is not None and ff.ergebnis is None and ge == []
+          and "nicht geoeffnet" in ff.grund, ff and ff.grund)
+    # Im Faden: erst druecken, wenn MiSTer sie oeffnet.
+    gesehen = []
+    ff = DF.frueh_f9(umgebung={DF.FRUEH_ENV: "1"}, proc=proc, geraete=gd,
+                     corename=cn, schreiben=gesehen.append)
+    import time as _t
+    _t.sleep(0.3)
+    check("im Faden: solange sie zu ist, wird nicht gedrueckt",
+          gesehen == [] and not ff.fertig.is_set())
+    tastatur_offen(True)
+    erg_f = ff.abwarten(3.0)
+    check("... sobald MiSTer sie oeffnet, schon",
+          gesehen == ["/dev/input/event5"] and erg_f is not None
+          and erg_f["gewartet"] >= 0.25, (gesehen, erg_f))
+    tastatur_offen(False)
+    ff = DF.frueh_f9(umgebung={DF.FRUEH_ENV: "1"}, proc=proc, geraete=gd,
+                     corename=cn, schreiben=gesehen.append)
+    gesehen[:] = []
+    check("der Konstruktor bricht ab, wenn es zu lange dauert: kein F9",
+          ff.abwarten(0.2) is None and ff.abbrechen.is_set()
+          and gesehen == [])
+    check("und der Faden endet gleich, nicht erst nach der Frist",
+          ff.fertig.wait(1.0) and "abgebrochen" in ff.grund, ff.grund)
+    tastatur_offen(True)
+    _t.sleep(0.2)
+    check("... auch nicht nachtraeglich", gesehen == [] and "abgebrochen"
+          in ff.grund, ff.grund)
     env = {DF.FRUEH_ENV: "1"}
     erg, ge = frueh(env)
     check("im Menue: F9 auf die Tastatur",
@@ -498,8 +561,7 @@ try:
     try:
         with open(cn, "w") as fh:
             fh.write("MENU")
-        DF.frueh_f9(umgebung={DF.FRUEH_ENV: "1"}, proc=proc, geraete=gd,
-                    corename=cn, schlaf=lambda _d: None)
+        DF.f9_schreiben("/dev/input/event5", schlaf=lambda _d: None)
     finally:
         DF.os.open, DF.os.write, DF.os.close = _open, _write, _close
     gr = _st.calcsize(DF.EVENT_FMT)
@@ -517,7 +579,7 @@ try:
           not in start_sh)
     q = open(os.path.join(_FE, "dragend_frontend.py"), encoding="utf-8").read()
     i = q.index("def starten(")
-    check("der Schnellstart drueckt, BEVOR er frontend.py laedt",
+    check("der Schnellstart startet das F9, BEVOR er frontend.py laedt",
           q.index("frueh_f9()", i) < q.index("code_holen(quelle)", i))
 
     # Der Konstruktor: zweites F9 nur, wenn das erste nicht sass.
@@ -550,6 +612,36 @@ try:
             f._start_f9()
             check(name, (gerufen == [False]) == soll_f9
                   and f._frueh_f9_genutzt == (not soll_f9), (gerufen,))
+        # Build 365: so kommt es wirklich an - als Faden-Objekt, dessen
+        # Ergebnis der Konstruktor abholt.
+        class FF(object):
+            grund = "gedrueckt"
+
+            def __init__(self, erg):
+                self.erg = erg
+                self.gewartet_auf = None
+
+            def abwarten(self, hoechstens):
+                self.gewartet_auf = hoechstens
+                return self.erg
+        werte["cpu"] = 3.04
+        ff_ok = FF({"t": fm.time.monotonic() - 2.0, "cpu": 3.0, "pid": "77",
+                    "boot": 12.0, "geraet": "/dev/input/event5",
+                    "gewartet": 1.1})
+        gerufen[:] = []
+        sys._dragend_schnellstart = {"frueh_f9": ff_ok}
+        f._start_f9()
+        check("Faden-Objekt, gedrueckt und gesessen: abgeholt, kein zweites "
+              "F9", gerufen == [] and f._frueh_f9_genutzt
+              and ff_ok.gewartet_auf == f.FRUEH_F9_WARTEN_MAX
+              and f._frueh_f9_boot == 12.0, (gerufen, ff_ok.gewartet_auf))
+        ff_nein = FF(None)
+        ff_nein.grund = "MiSTer hat /dev/input/event5 in 4.0 s nicht geoeffnet"
+        gerufen[:] = []
+        sys._dragend_schnellstart = {"frueh_f9": ff_nein}
+        f._start_f9()
+        check("Faden-Objekt ohne Druck: der Konstruktor drueckt selbst",
+              gerufen == [False] and not f._frueh_f9_genutzt)
         gerufen[:] = []
         sys._dragend_schnellstart = {}
         f._start_f9()

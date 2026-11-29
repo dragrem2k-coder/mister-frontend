@@ -28642,6 +28642,9 @@ class Frontend:
     # Mindestens so lange muss seit dem fruehen F9 gemessen werden, bevor
     # die Last etwas sagt (Build 364). Normal liegen 2 s dazwischen.
     FRUEH_F9_MINDESTENS = 0.6
+    # So lange wartet der Konstruktor hoechstens auf das fruehe F9 aus dem
+    # Faden des Schnellstarts (Build 365). Normal ist es laengst da.
+    FRUEH_F9_WARTEN_MAX = 1.5
 
     def _start_f9(self):
         """Das F9 beim Start - oder keines, wenn der Schnellstart es schon
@@ -28653,8 +28656,27 @@ class Frontend:
         OSD, laeuft er auf Anschlag; liegt die Konsole oben, schlaeft er.
         Ohne Messung, oder wenn er arbeitet: wie bisher F9."""
         self._frueh_f9_genutzt = False
+        self._frueh_f9_boot = None
         frueh = (getattr(sys, "_dragend_schnellstart", None) or {}).get(
             "frueh_f9")
+        # Build 365: der Schnellstart drueckt in einem eigenen Faden,
+        # sobald MiSTer die Tastatur geoeffnet hat. Hier das Ergebnis
+        # abholen - hoechstens FRUEH_F9_WARTEN_MAX warten, sonst drueckt
+        # der Konstruktor selbst.
+        if frueh is not None and hasattr(frueh, "abwarten"):
+            try:
+                ff = frueh
+                frueh = ff.abwarten(self.FRUEH_F9_WARTEN_MAX)
+                if frueh:
+                    LOG("Start: fruehes F9 auf %s - MiSTer hatte das Geraet "
+                        "nach %.2f s offen"
+                        % (frueh.get("geraet"), frueh.get("gewartet") or 0.0))
+                else:
+                    LOG("Start: kein fruehes F9 (%s)" % ff.grund)
+            except Exception:                            # noqa: BLE001
+                LOG("Start: fruehes F9 nicht abgeholt:\n"
+                    + traceback.format_exc())
+                frueh = None
         if frueh:
             last = None
             dauer = 0.0
@@ -28678,6 +28700,7 @@ class Frontend:
                 self.inp.grab(False)
                 self._f9_frist = time.monotonic()
                 self._frueh_f9_genutzt = True
+                self._frueh_f9_boot = frueh.get("boot")
                 return
             LOG("Start: F9 vom Schnellstart sitzt nicht (MiSTer bei %s) - "
                 "F9 wie bisher" % ("?" if last is None else "%.0f%%" % last))
@@ -28692,7 +28715,6 @@ class Frontend:
         try:
             info = getattr(sys, "_dragend_schnellstart", None) or {}
             sb = getattr(self, "_start_boot", None) or {}
-            frueh = info.get("frueh_f9") or {}
             weg = STARTWEG.berechnen(
                 menu=STARTWEG.menu_bereit_lesen(),
                 python=info.get("python"),
@@ -28700,7 +28722,7 @@ class Frontend:
                 f9=sb.get("F9 eingespeist"),
                 bild=sb.get("Erstes Bild gezeigt"),
                 passte=info.get("passte"),
-                frueh=(frueh.get("boot")
+                frueh=(getattr(self, "_frueh_f9_boot", None)
                        if getattr(self, "_frueh_f9_genutzt", False)
                        else None))
             LOG(STARTWEG.logzeile(weg))

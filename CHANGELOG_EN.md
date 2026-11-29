@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.1 — not released yet
 
+- **The early F9 now comes at the right moment.** In build 364 it came
+  too early ("did not take, MiSTer at 103 %"): MiSTer reports "menu
+  ready" before it opens the keyboard. Now the fast start waits until
+  MiSTer has really opened it and presses then – the program keeps
+  loading meanwhile.
+
 - **The OSD at power-on is much shorter.** It measured 3.7 s: the F9
   that switches MiSTer's OSD away only came once the whole program was
   loaded. Now the fast start sends it at once and the start script waits

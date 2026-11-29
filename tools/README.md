@@ -13044,3 +13044,33 @@ sehen ca. 3.73 s` - "das MiSTer-OSD sehe ich immer noch beim Starten".
   ebenso). Mutationen (`mut364`): 14 von 15 rot; "ohne PID trotzdem" ist
   gleichwertig (ohne PID liefert mister_cpu() None, und das bricht
   ebenso ab).
+
+## Nachtrag Build 365 - das fruehe F9 im richtigen Moment
+
+**Stand:** 29.11.2026, `Dragend_Build_365.zip` (build_id
+`2026-11-28-365`). Version bleibt 5.1. Bench 32.
+
+Nutzer, nach Build 364:
+`Start: F9 vom Schnellstart sitzt nicht (MiSTer bei 103%) - F9 wie bisher`
+`STARTWEG: Menue bereit -> Python 0.92 s, ... OSD zu sehen ca. 3.35 s`
+
+- Das fruehe F9 ging 0,92 s nach "Menue bereit" raus und MiSTer zeichnete
+  danach 2,4 s lang weiter sein OSD (103 %) - es ist nicht angekommen.
+  MiSTer-Quelltext: CORENAME schreibt `SetUARTMode()` in `user_io_init()`;
+  die Eingabegeraete oeffnet `input_poll()` (input.cpp, opendir
+  /dev/input, open "/dev/input/eventN") erst in der Hauptschleife.
+- `dragend_frontend.py`: `FruehF9` - eigener Faden "frueh-f9", prueft
+  alle 50 ms `main_hat_offen()` (readlink auf /proc/<pid>/fd/*), dann
+  0,1 s warten, MiSTer-CPU merken, `f9_schreiben()`. FRIST 4 s, danach
+  ohne F9 mit Grund. `abwarten()` fuer den Konstruktor (bricht ab, wenn
+  es zu lange dauert; laesst ein laufendes Druecken zu Ende kommen).
+- `frontend.py` `_start_f9()`: holt das Ergebnis ab (`FRUEH_F9_WARTEN_MAX`
+  1,5 s), Log "Start: fruehes F9 auf ... nach x s offen" oder "kein
+  fruehes F9 (Grund)"; danach wie Build 364 (Lastmessung, kein zweites
+  F9, wenn es sass).
+- PRUEFUNGEN: `test_schnellstart.py` Test 9: falsches /proc mit fd-Links;
+  nach der Frist kein F9; im Faden erst nach dem Oeffnen; Abbruch durch
+  den Konstruktor auch nicht nachtraeglich.
+- Suite: 230 gruen. Mutationen (`mut365`): 7 von 7 rot ("Abbruch egal"
+  erst nach einer zusaetzlichen Pruefung: der Faden endet nach dem
+  Abbruch sofort, nicht erst nach der Frist).

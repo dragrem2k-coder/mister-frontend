@@ -1454,6 +1454,14 @@ already:
   worked and there is no second one; if it still draws its OSD, F9 is
   pressed as before. At worst it is as before. Only at power-on
   (`frontend_boot.sh`), not when started from the scripts menu.
+  **Build 365:** in build 364 the F9 came too early - the user's log
+  said "sitzt nicht (MiSTer bei 103%)". MiSTer reports "menu ready"
+  before it opens its input devices; an F9 before that presses a
+  keyboard nobody reads yet. Now the fast start waits in its own thread
+  until MiSTer has really opened the keyboard (visible in
+  `/proc/<pid>/fd`) and only then presses - loading the program
+  meanwhile. The log says after how many seconds MiSTer was ready
+  ("fruehes F9 auf /dev/input/eventN ...") or why there was none.
 - **Measured, not guessed.** The start script notes when MiSTer's menu
   was ready; the frontend works out how long the OSD was visible. It is
   in the log (`STARTWEG: ...`) and in the bench under section A
