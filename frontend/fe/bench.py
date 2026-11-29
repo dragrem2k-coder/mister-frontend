@@ -109,7 +109,10 @@ import fe.messwerte as MESS    # Build 343, Abschnitte S und T
 # 2b sah nur die drei laengsten Happen. Abschnitt A hat eine Zeile mehr
 # ("Rueckkehr aus dem Konstruktor"), die bisher als "nicht zugeordnet"
 # uebrig blieb.
-BENCH_VERSION = 28
+# 29 ab Build 358: Abschnitt U misst die Spieleliste, wenn das Fenster
+# mitwandert (Taste gehalten ueber den Listenrand) - J pendelt mit
+# Absicht im Fenster, L laeuft quer durch und mischt beides.
+BENCH_VERSION = 29
 
 # Feste Masse fuer die vergleichbaren Messungen. Bewusst KEINE
 # Ableitung aus der Aufloesung: sonst misst ein 1080p-Geraet etwas
@@ -5871,6 +5874,107 @@ def _abschnitt_q(b, fe, S, A, fm):
 # ======================================================================
 # BUILD 343: KATEGORIE OEFFNEN (R), RUECKKEHR AUS DEM CORE (S), SPEICHER (T)
 # ======================================================================
+def _abschnitt_u(b, fe, S, A, fm):
+    """Die Spieleliste, wenn das Fenster mitwandert (Build 358).
+
+    DER ANLASS: haelt man in einer langen Liste die Taste, ist ab dem
+    Listenrand JEDER Schritt einer, bei dem das Fenster eine Zeile
+    weiterrueckt. Abschnitt J misst das mit Absicht nicht (er pendelt
+    im Fenster), Abschnitt L laeuft quer durch und mischt beides. Bench
+    28 zeigte den Unterschied nur indirekt: J "Liste liste" 31 ms, L
+    45 ms im Mittel, die Frist 62 ms.
+
+    Gemessen wird je Ansicht der Spieleliste: vom unteren Rand des
+    Fensters 40 Schritte nach unten, jeder davon wandert. Dazu, wie oft
+    das GANZE Bild hinausging und wie viele MB je Schritt - seit Build
+    358 gehen in der Listenansicht nur Kopf, Listenblock, Fusszeile und
+    das Panel hinaus."""
+    b("")
+    b("-" * 62)
+    b(" U  Spieleliste - das Fenster wandert (Build 358)")
+    b("-" * 62)
+    kat_i, kat_n, kat_name = _groesste_kategorie(fe)
+    if kat_i is None or kat_n < 60:
+        b("   -- keine Kategorie mit mindestens 60 Eintraegen")
+        return
+    fbo = fe.fb
+    _s = (fe.page, fe.cat_i, fe.item_i, getattr(fe, "scroll", 0),
+          list(getattr(fe, "nav_path", []) or []))
+    _s_ansicht = fe.aktuelle_ansicht() if hasattr(fe, "aktuelle_ansicht") \
+        else None
+    echt_voll = fbo.flip
+    echt_rect = getattr(fbo, "flip_rechtecke", None)
+    echt_rows = fbo.flip_rows
+    konto = {"voll": 0, "bytes": 0}
+
+    def h_voll(skip_vsync=False):
+        konto["voll"] += 1
+        konto["bytes"] += fbo.size
+        return echt_voll(skip_vsync)
+
+    def h_rect(rechtecke, skip_vsync=False):
+        n = echt_rect(rechtecke, skip_vsync=skip_vsync)
+        konto["bytes"] += n or 0
+        return n
+
+    def h_rows(y, h, skip_vsync=False):
+        konto["bytes"] += max(0, h) * fbo.stride
+        return echt_rows(y, h, skip_vsync)
+
+    b("   gemessen in: %s (%d Eintraege), je Ansicht 40 Schritte"
+      % (kat_name, kat_n))
+    b("   %-12s %9s %9s %9s %10s %9s"
+      % ("Ansicht", "Mittel", "Median", "langsam", "Vollbild", "MB/Schr"))
+    try:
+        fe.page = 1
+        fe.cat_i = kat_i
+        fe.nav_path = []
+        fbo.flip = h_voll
+        if echt_rect is not None:
+            fbo.flip_rechtecke = h_rect
+        fbo.flip_rows = h_rows
+        for ansicht in ansichten_der_seite(S, 1):
+            if ansicht_einstellen(fe, 1, ansicht) != ansicht:
+                continue
+            fe.item_i = 0
+            fe.scroll = 0
+            fe._force_full_redraw = True
+            fe.draw()
+            sichtbar = max(1, int(getattr(fe, "items_visible", 1) or 1))
+            schritt = schritt_funktion(fe, 1)
+            start = sichtbar - 1
+            for k in range(start - 3, start + 1):
+                schritt(max(0, k))
+            zeiten = []
+            konto["voll"] = 0
+            konto["bytes"] = 0
+            for k in range(start + 1, start + 41):
+                t0 = time.perf_counter()
+                schritt(k)
+                zeiten.append((time.perf_counter() - t0) * 1000.0)
+            b("   %-12s %7.2f ms %7.2f ms %7.2f ms %6d/%d %8.2f"
+              % (ansicht, sum(zeiten) / len(zeiten), _median(zeiten),
+                 max(zeiten), konto["voll"], len(zeiten),
+                 konto["bytes"] / 1048576.0 / len(zeiten)))
+    finally:
+        fbo.flip = echt_voll
+        if echt_rect is not None:
+            fbo.flip_rechtecke = echt_rect
+        fbo.flip_rows = echt_rows
+        (fe.page, fe.cat_i, fe.item_i, fe.scroll, fe.nav_path) = _s
+        if _s_ansicht:
+            try:
+                fe.ansicht_setzen(_s_ansicht)
+            except Exception:                            # noqa: BLE001
+                pass
+    b("")
+    b("   ZU LESEN ALS: 'Mittel' ist, was ein Schritt beim Halten der")
+    b("   Taste ueber den Listenrand kostet - der Normalfall in langen")
+    b("   Listen. 'Vollbild' sollte in der Liste 0 sein (seit Build")
+    b("   358); 'MB/Schr' ist, was dabei auf den Schirm geht (das ganze")
+    b("   Bild sind %.2f MB)." % (fbo.size / 1048576.0))
+
+
 def _mb(kb):
     return "%7.1f MB" % (kb / 1024.0) if isinstance(kb, (int, float)) \
         else "      -   "
@@ -6132,6 +6236,12 @@ def lauf(fe, fm, A, S, startdauer=None, log=None, mister_last=None):
             _abschnitt_q(b, fe, S, A, fm)
     except Exception as e:                               # noqa: BLE001
         b("   ABSCHNITT Q ABGEBROCHEN: %s: %s" % (type(e).__name__, e))
+    try:
+        hdu = getattr(fe, "fb", None) is not None and fe.fb.height >= 720
+        with _Messbedingungen(A, fm, fe, hdu):
+            _abschnitt_u(b, fe, S, A, fm)
+    except Exception as e:                               # noqa: BLE001
+        b("   ABSCHNITT U ABGEBROCHEN: %s: %s" % (type(e).__name__, e))
     try:
         hd9 = getattr(fe, "fb", None) is not None and fe.fb.height >= 720
         with _Messbedingungen(A, fm, fe, hd9):

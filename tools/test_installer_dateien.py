@@ -32,6 +32,10 @@ Ein pauschales "*.json" waere deshalb der falsche Fix: es wuerde diese
 Dateien in dem Moment mit ueberschreiben, in dem jemand eine
 gleichnamige ins Repo legt. Der Test prueft beide Richtungen.
 
+Seit Build 358 auch: jeder Installer nimmt libdragend.so mit (der
+Offline-Installer tat es nicht), und der Offline-Installer laeuft hier
+einmal wirklich durch.
+
 Ausfuehren:
     python3 tools/test_installer_dateien.py
 """
@@ -122,6 +126,48 @@ if os.path.exists(lb):
     check("die Zusammenfassung ist keine leere Floskel",
           len(daten.get("summary", "")) > 40,
           "%d Zeichen" % len(daten.get("summary", "")))
+
+print()
+print("Test 5: jeder Installer nimmt die C-Bibliothek mit (Build 358)")
+# Der Offline-Installer tat es bis Build 357 nicht - wer offline
+# installierte, bekam ein Frontend, das alles in Python rechnet.
+for rel, text in quellen.items():
+    check("%-38s kopiert libdragend.so" % os.path.basename(rel),
+          re.search(r'cp -f "\$SRC(_DIR)?/frontend/libdragend\.so"', text)
+          is not None)
+
+print()
+print("Test 6: der Offline-Installer wirklich ausgefuehrt")
+import shutil                                            # noqa: E402
+import subprocess                                        # noqa: E402
+import tempfile                                          # noqa: E402
+_tmp = tempfile.mkdtemp(prefix="offline_inst_")
+try:
+    paket = os.path.join(_tmp, "MiSTer_Frontend")
+    shutil.copytree(os.path.join(_REPO, "frontend"),
+                    os.path.join(paket, "frontend"),
+                    ignore=shutil.ignore_patterns("__pycache__", "c"))
+    shutil.copytree(os.path.join(_REPO, "Scripts"),
+                    os.path.join(paket, "Scripts"))
+    wurzel = os.path.join(_tmp, "fat")
+    os.makedirs(os.path.join(wurzel, "linux"))
+    r = subprocess.run(
+        ["bash", os.path.join(paket, "Scripts", "Frontend_Install_Offline.sh"),
+         "--yes", "--no-autostart", "--no-stream"],
+        capture_output=True, text=True, timeout=300,
+        env=dict(os.environ, MISTER_ROOT=wurzel))
+    ziel = os.path.join(wurzel, "frontend", "libdragend.so")
+    check("Installation laeuft durch", r.returncode == 0,
+          (r.stdout + r.stderr)[-300:])
+    check("libdragend.so liegt danach im Frontend-Ordner",
+          os.path.exists(ziel)
+          and open(ziel, "rb").read() == open(os.path.join(
+              _REPO, "frontend", "libdragend.so"), "rb").read())
+    check("und frontend.py, fe/ und LATEST_BUILD.json",
+          all(os.path.exists(os.path.join(wurzel, "frontend", n))
+              for n in ("frontend.py", "fe/art.py", "LATEST_BUILD.json")))
+finally:
+    shutil.rmtree(_tmp, ignore_errors=True)
 
 print()
 if fails:

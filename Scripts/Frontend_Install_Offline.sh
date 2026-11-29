@@ -449,6 +449,20 @@ if [ -d "$SRC/frontend/fe" ]; then
     done
     say "  $FE Modul(e) kopiert."
 fi
+# BUILD 358: die C-Bibliothek - wie in Frontend_Install.sh und
+# Frontend_Install_Remote.sh seit Build 153. Hier fehlte sie: wer offline
+# installierte, bekam ein Frontend, das alles in Python rechnet - bei
+# Flaechen, Text und Verkleinern um ein Vielfaches langsamer (Bench,
+# Abschnitt C: Faktor 100 und mehr). Ohne Abbruch, wenn sie im Paket
+# fehlt: dann rechnet das Frontend wie bisher in Python weiter.
+if [ -f "$SRC/frontend/libdragend.so" ]; then
+    step "C-Bibliothek (libdragend.so)"
+    if cp -f "$SRC/frontend/libdragend.so" "$FRONTEND_DIR/"; then
+        say "  kopiert - Zeichnen und Verkleinern laufen in C."
+    else
+        say "  FEHLER beim Kopieren - das Frontend rechnet dann in Python."
+    fi
+fi
 # ------------------------------------------------------------
 step "Hilfsskripte nach $SCRIPTS_DIR"
 mkdir -p "$SCRIPTS_DIR"

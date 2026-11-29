@@ -220,8 +220,11 @@ check("erst zeichnen, dann eintragen",
       0 < _i_zeichnen < _i_spur,
       "vorher weiss niemand, was das Panel anfassen wird - genau "
       "deshalb stand dort die ganze Spalte")
-check("ohne Meldung bleibt es bei der ganzen Spalte",
-      "art_x0 + art_w + _rand" in _block,
+# Build 358: seit dort die ganze KARTE (_rk = Karte + Schatten statt
+# _rand = 4*s) - also mehr als die Spalte, nie weniger.
+check("ohne Meldung bleibt es bei der ganzen Spalte (seit 358: Karte)",
+      "art_x0 + art_w + _rk" in _block
+      and "_rk = (ART_CARD_PAD + 4) * s" in _block,
       "ein unbekannter Bereich muss immer der ganze sein")
 check("die Meldung wird vor dem Zeichnen zurueckgesetzt",
       _block.find("self._panel_bereiche = None") < _i_zeichnen,

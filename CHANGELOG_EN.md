@@ -13,6 +13,20 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.1 — not released yet
 
+- **Offline installer with the C library.** `Frontend_Install_Offline.sh`
+  now copies `libdragend.so` too – like the other two installers. An
+  offline installation used to get a frontend that does everything in
+  Python.
+
+- **Game list: holding past the edge without a full-screen copy.** When
+  the window moves along while a key is held, only the header, the list
+  block, the footer and the panel go to the screen instead of the whole
+  picture; if the panel is skipped while scrolling fast, it is less than
+  half. Two small leftovers fixed on the way: in portrait mode 6 pixel
+  rows of the card, and during a message the card's shadow in the
+  footer, stayed in the buffer. Bench 29 measures the moving window in
+  section U.
+
 - **Bring back the previous version.** If a new build does not run
   well, System → Maintenance → "Bring back the previous version"
   restores the previous one (A twice, then restart); ratings and

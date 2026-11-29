@@ -13,6 +13,20 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.1 — noch nicht veröffentlicht
 
+- **Offline-Installer mit C-Bibliothek.** `Frontend_Install_Offline.sh`
+  kopiert jetzt `libdragend.so` mit – wie die beiden anderen Installer.
+  Wer offline installiert hatte, bekam bisher ein Frontend, das alles in
+  Python rechnet.
+
+- **Spieleliste: Halten über den Listenrand ohne Vollbild.** Wandert
+  beim Halten der Taste das Fenster mit, gehen nur noch Kopf,
+  Listenblock, Fußzeile und das Panel auf den Schirm statt des ganzen
+  Bildes; wird das Panel beim schnellen Scrollen ausgelassen, ist es
+  weniger als die Hälfte. Dabei zwei kleine Reste behoben: hochkant
+  blieben oben 6 Bildzeilen der Karte, und während einer Meldung der
+  Kartenschatten in der Fußzeile im Puffer stehen. Bench 29 misst das
+  Wandern in Abschnitt U.
+
 - **Vorige Version zurückholen.** Läuft ein neuer Build nicht rund,
   holt System → Wartung → „Vorige Version zurückholen“ die vorige
   Fassung zurück (zweimal A, dann Neustart); Wertungen und

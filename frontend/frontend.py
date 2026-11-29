@@ -10397,6 +10397,10 @@ class Frontend:
         # Bild nicht korrekt herstellen - dann der volle, sichere Aufbau.
         if self._force_full_redraw or self._overlay_active():
             self._force_full_redraw = False
+            # Build 358: und der volle Aufbau schickt dann auch das
+            # GANZE Bild hinaus, nicht nur die Rechtecke des Wanderns
+            # (siehe _wander_rechtecke()).
+            self._voll_flip_faellig = True
             return False
         new_item_i = self.item_i
         visible = self.items_visible
@@ -10647,12 +10651,17 @@ class Frontend:
         des Aufrufers: die Fusszeile liegt am unteren Bildrand, die
         Zeilen liegen oben. Beides in EINE Region zu legen hiesse, bei
         jedem Schritt fast den ganzen Bildschirm zu kopieren. Das Band
-        ist schmal genug, dass _vsync_ueberspringen() greift."""
-        # Dieselbe Ruecksicht wie beim Laufschrift-Tick: eine gerade
-        # gezeigte Meldung teilt sich diese Zeile und darf nicht binnen
-        # Millisekunden weggeputzt werden.
-        if time.monotonic() < self._popup_message_until:
-            return
+        ist schmal genug, dass _vsync_ueberspringen() greift.
+
+        BUILD 358: AUCH WAEHREND EINER MELDUNG. Hier stand bis Build 357
+        "laeuft eine Meldung, nichts tun", damit sie nicht binnen
+        Millisekunden weggeputzt wird. Weggeputzt wird sie aber nicht:
+        _fusszeile_zeichnen() fragt _fussmeldung() (Build 137), und die
+        liefert die laufende Meldung, bis ihr Fenster abgelaufen ist -
+        sie wird also neu hineingeschrieben. Mit dem Ruecksprung blieb
+        dagegen der Schatten, den das Panel drei Zeilen tief in das
+        Fussband malt, im Puffer stehen, ohne je auf den Schirm zu
+        kommen (tools/test_liste_wandern.py, Test 3)."""
         h = 8 * s
         self._fusszeile_zeichnen(ox, footer_y, s)
         self.fb.flip_rows(footer_y, h,
@@ -10803,14 +10812,27 @@ class Frontend:
                     if _x1 > _x0 and _y1 > _y0:
                         _sp.append((_x0, _y0, _x1 - _x0, _y1 - _y0))
             else:
-                _rx = max(0, art_x0 - _rand)
-                _ry = max(0, art_y0 - _rand)
+                # Build 358: die ganze KARTE, nicht nur die Spalte. Die
+                # Karte ragt ART_CARD_PAD*s ueber die Spalte hinaus, dazu
+                # 3*s Schatten - mit 4*s blieben oben (hochkant
+                # sichtbar: 6 Bildzeilen) und unten Streifen im Puffer,
+                # die nie auf den Schirm kamen. tools/test_liste_wandern.py
+                # vergleicht deshalb nach JEDEM Schritt Schirm und Puffer.
+                _rk = (ART_CARD_PAD + 4) * s
+                _rx = max(0, art_x0 - _rk)
+                _ry = max(0, art_y0 - _rk)
                 _sp.append(
                     (_rx, _ry,
-                     min(self.fb.width, art_x0 + art_w + _rand) - _rx,
-                     min(self.fb.height, art_y0 + art_h + _rand) - _ry))
+                     min(self.fb.width, art_x0 + art_w + _rk) - _rx,
+                     min(self.fb.height, art_y0 + art_h + _rk) - _ry))
         self._panel_bereiche = None
-        return art_y0, art_y0 + art_h
+        # Build 358: die Karte, nicht die Spalte (siehe oben) - auch
+        # fuer den Bandweg, den der Aufrufer nimmt, wenn die Rechtecke
+        # die Zeilen nicht decken. Hochkant lagen sonst die obersten
+        # 2*s Zeilen der Karte ausserhalb des Bandes.
+        _rk = (ART_CARD_PAD + 4) * s
+        return (max(0, art_y0 - _rk),
+                min(self.fb.height, art_y0 + art_h + _rk))
 
     def _zeilen_platz(self, item_i):
         """Obere Bildzeile eines Eintrags auf dem Schirm - oder
@@ -11664,6 +11686,7 @@ class Frontend:
         # Vorbelegt fuer den Fall ohne Boxart-Spalte: dann gibt es
         # nichts auszulassen.
         _spalte_auslassen = False
+        _panel_flaeche = None
 
         if has_art:
             # Die Spalte beginnt jetzt auf Hoehe der Kopfzeile (oy) statt
@@ -11739,6 +11762,10 @@ class Frontend:
                 _ta = time.monotonic()
                 self.draw_art_panel(art_x0, art_w, art_y0, art_h,
                                     item_syskey, items[self.item_i], s)
+                # Build 358: was das Panel beschrieben hat - fuer den
+                # Rechteck-Flip beim Mitwandern (_wander_rechtecke()).
+                _panel_flaeche = (art_x0, art_y0, art_w, art_h,
+                                  getattr(self, "_panel_bereiche", None))
                 self._perf_art = (getattr(self, "_perf_art", 0)
                                   + (time.monotonic() - _ta))
                 # Build 320: die naechsten Cover anmelden. Derselbe
@@ -11780,6 +11807,31 @@ class Frontend:
             # nachweislich hilft und nicht auffaellt: bei den schmalen
             # Zeilenbaendern (flip_rows, siehe _vsync_ueberspringen()).
             _skip_vsync = self._vsync_ueberspringen(None)
+            # BUILD 358: BEIM MITWANDERN NUR, WAS SICH GEAENDERT HAT.
+            # Haelt man in einer langen Liste die Taste, laeuft ab dem
+            # Listenrand JEDER Schritt hier durch (der leichte Pfad
+            # lehnt ab, sobald das Fenster wandert) - und schickte bis
+            # Build 357 jedes Mal das ganze Bild hinaus: 7,91 MB auf
+            # 1080p, rund 16,6 ms nach dem Modell aus Abschnitt J. Auf
+            # dem schnellen Weg (_pgi_fast_taken: kein clear(), der
+            # Hintergrund steht seit dem letzten Vollbild) aendert sich
+            # aber nur der Listenblock, die Fusszeile und - wenn es
+            # gezeichnet wurde - das Panel. Die Notiz von Build 77
+            # direkt darunter galt dem Python-Flip; seit Build 215
+            # kopiert flip_rechtecke() in C, und der leichte Pfad
+            # benutzt genau das seit Build 218 in jedem Schritt.
+            #
+            # NUR WENN NIEMAND EINEN VOLLEN AUFBAU VERLANGT HAT: ein
+            # gesetztes _force_full_redraw (oder eines, das der leichte
+            # Pfad eben verbraucht hat - _voll_flip_faellig) heisst, der
+            # Schirm kann ausserhalb unserer Flaechen etwas anderes
+            # zeigen als der Puffer. Dann geht wie bisher alles hinaus.
+            _wander = self._wander_rechtecke(
+                L, has_art, _panel_flaeche, visible) \
+                if (getattr(self, "_pgi_fast_taken", False)
+                    and not self._force_full_redraw
+                    and not getattr(self, "_voll_flip_faellig", False)) \
+                else None
             # GEPRUEFT UND VERWORFEN (Build 77): hier stand kurzzeitig
             # ein Teil-Flip, der beim Scrollen nur die linke Bildhaelfte
             # kopiert haette (die Boxart-Spalte rechts wird ja ohnehin
@@ -11802,7 +11854,12 @@ class Frontend:
             # Nicht zu verwechseln mit flip_rows() (volle Breite, nur
             # ein Zeilenband): das ist ebenfalls eine einzige Zuweisung
             # und deshalb weiterhin sinnvoll - siehe Laufschrift.
-            fb.flip(skip_vsync=_skip_vsync)
+            if _wander:
+                fb.flip_rechtecke(_wander, skip_vsync=_skip_vsync)
+            else:
+                fb.flip(skip_vsync=_skip_vsync)
+            self._wander_flip = bool(_wander)
+            self._voll_flip_faellig = False
             _fdt = time.monotonic() - _tf
         else:
             _fdt = 0.0
@@ -12090,6 +12147,67 @@ class Frontend:
         if x1 <= x0 or e <= a:
             return None
         return (x0, a, x1 - x0, e - a)
+
+    def _wander_rechtecke(self, L, has_art, panel, visible):
+        """Die Rechtecke fuer den Flip beim Mitwandern der Spieleliste
+        (Build 358) - oder None, dann geht das ganze Bild hinaus.
+
+        NUR AUF DEM SCHNELLEN WEG (der Aufrufer prueft _pgi_fast_taken):
+        dort ist kein clear() gelaufen, und alles ausserhalb der
+        folgenden Flaechen steht unveraendert im Puffer wie auf dem
+        Schirm.
+
+            Kopf      von oben bis zum Listenblock, links der Karte -
+                      Titel, Zahl und Filter werden auf dem schnellen
+                      Weg neu geschrieben; gleich, aber mitgenommen,
+                      damit Puffer und Schirm sicher gleich sind
+            Liste     der Block, den das Freiraeumen anfasst, bis an
+                      die Karte (Scrollbalken und Trennlinie liegen
+                      darin)
+            Fusszeile die ganze Breite (Songtitel, Position, Meldung -
+                      dazu ragt der Schatten der Karte hinein)
+            Panel     nur, wenn es gezeichnet wurde: die gemeldeten
+                      Streifen (kurzer Weg) oder die ganze Karte
+
+        Nicht dabei, also auch nie: Suche (eigener Balken oben), ein
+        abgeschalteter Rechteck-Flip (rechteck_flip_enabled())."""
+        if self._search_mode or not rechteck_flip_enabled():
+            return None
+        fb = self.fb
+        if not hasattr(fb, "flip_rechtecke"):
+            return None
+        W, H = fb.width, fb.height
+        s, ox, oy = L["s"], L["ox"], L["oy"]
+        list_x, list_y = L["list_x"], L["list_y"]
+        list_right, rowh = L["list_right"], L["rowh"]
+        footer_y = L["footer_y"]
+        lm = 10 * s
+        lm_oben = min(lm, max(0, list_y - (oy + 30 * s)))
+        x1 = art_karte_x0(list_right, H, s) if has_art \
+            else min(W, list_right + lm)
+        if x1 <= 0:
+            return None
+        block_y0 = max(0, list_y - lm_oben)
+        block_y1 = min(H, list_y + visible * rowh + lm)
+        raus = [
+            (0, 0, x1, block_y0),
+            (max(0, list_x - lm), block_y0,
+             x1 - max(0, list_x - lm), block_y1 - block_y0),
+            (0, max(0, footer_y - s), W, 10 * s),
+        ]
+        if panel is not None:
+            ax, ay, aw, ah, teile = panel
+            rand = 4 * s
+            if teile:
+                for bx, by, bw, bh in teile:
+                    raus.append((bx - rand, by - rand, bw + 2 * rand,
+                                 bh + 2 * rand))
+            else:
+                kx = art_karte_x0(list_right, H, s) - s
+                ky = ay - ART_CARD_PAD * s - s
+                raus.append((kx, ky, W - kx,
+                             ah + 2 * ART_CARD_PAD * s + 6 * s))
+        return raus
 
     def _rechtecke_statt_band(self, spuren, y_min, y_max):
         """Die gesammelten Rechtecke statt EINES Bandes von y_min bis

@@ -12645,3 +12645,51 @@ auch, PDF als Variante C - fehlerfrei!"
   ueberlebte zuerst - "Uhr egal" -, weil schon vorhandene Sicherungen
   den Fall verdeckten; der Test prueft jetzt auch die allererste
   Sicherung bei ungestellter Uhr).
+
+## Nachtrag Build 358 - Offline-Installer mit C-Bibliothek, die Liste wandert ohne Vollbild
+
+**Stand:** 28.11.2026, `Dragend_Build_358.zip` (build_id
+`2026-11-28-358`). Version bleibt 5.1. C-Bibliothek unveraendert
+(Fassung 9). Bench 29.
+
+Nutzerwunsch: "Erstmal Offline-Installer ... keiner will ein langsames
+Frontend, dann 8 ms im Listenschritt, alles soll fluessig und gut
+laufen".
+
+- `Scripts/Frontend_Install_Offline.sh`: kopiert `libdragend.so` (die
+  beiden anderen Installer tun das seit Build 153). Ohne sie rechnete
+  eine Offline-Installation alles in Python.
+- DIE 8 MS STANDEN SO NICHT MEHR: "8,04 ms Rest in Python in
+  karte_mit_schatten" kam aus dem Fahrplan vom 08.11. (Bench 20). Bench
+  28 zeigt in Abschnitt K "Rest in Python (jetzt wirklich) 0,63 ms";
+  die Karte kostet 4,7 ms fuer 0,83 MB Kopie, also Speicherbandbreite.
+  Der echte Posten beim Halten ist das MITWANDERN: J (im Fenster)
+  31 ms, B "Spieleliste liste je Schritt warm" 56 ms, L Frist 62 ms.
+- `frontend.py` `_wander_rechtecke()`: auf dem schnellen Weg von
+  `_draw_page_items_impl()` (kein clear(), Ansicht Liste) gehen statt
+  des ganzen Bildes Kopf, Listenblock bis an die Karte, Fusszeile und -
+  wenn gezeichnet - das Panel (gemeldete Streifen oder ganze Karte)
+  hinaus. Nicht bei aktiver Suche, nicht bei abgeschaltetem
+  Rechteck-Flip, und nicht, wenn ein voller Aufbau verlangt wurde
+  (`_force_full_redraw`, oder eines, das der leichte Pfad eben
+  verbraucht hat: `_voll_flip_faellig`) - dann kann der Schirm
+  ausserhalb der Flaechen etwas anderes zeigen als der Puffer. Im Pruefstand 7,05 statt 7,91 MB mit Panel, 3,79 MB
+  wenn das Panel beim schnellen Scrollen ausgelassen wird.
+- Leichter Pfad, nebenbei gefunden: die Panel-Flaeche in
+  `_art_panel_aktualisieren()` endete an der Spalte statt an der Karte
+  (hochkant blieben oben 6 Bildzeilen im Puffer), und
+  `_position_auffrischen()` frischte waehrend einer Meldung nichts auf
+  (der Kartenschatten im Fussband blieb im Puffer) - die Meldung
+  schreibt `_fussmeldung()` ohnehin wieder hinein.
+- `fe/bench.py`: Abschnitt U (Spieleliste, das Fenster wandert: Mittel,
+  Median, langsamster, Vollbilder, MB je Schritt), BENCH_VERSION 29.
+- `tools/test_liste_wandern.py` (neu): durch die ganze Liste runter und
+  hoch auf 1920x1080, 1280x720, 320x240 und 1080x1920 - nach JEDEM
+  Schritt Schirm = Puffer und Schirm = voller Aufbau einer zweiten
+  Instanz; mit Meldung, ohne Cover-Spalte, Panel ausgelassen; Suche
+  und Schalter aus nehmen das ganze Bild; Gegenprobe; Bench U.
+  `tools/test_installer_dateien.py`: Test 5 (alle drei kopieren
+  libdragend.so) und Test 6 (der Offline-Installer laeuft wirklich).
+  `tools/test_panel_bereiche.py`: die Quelltextpruefung kennt die
+  Kartenflaeche (`_rk`).
+- Volle Suite gruen (221 Tests), 13 von 13 Mutationsproben rot.

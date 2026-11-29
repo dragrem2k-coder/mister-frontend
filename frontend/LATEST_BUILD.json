@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-357",
-  "summary": "Vorige Version zurückholen (Update mit Rückfall, auch über Scripts), automatische Sicherung jede Woche und vor jedem Update, PDF „Das Systemmenü erklärt“.",
-  "details": "BUILD 357. NEU fe/rueckfall.py (Programmfassung je Build sichern, die letzten drei, zurueckholen ueber .tmp/os.replace, __pycache__ weg) mit Scripts/Frontend_Rueckfall.sh als Notweg; die drei Installer sichern vor dem Kopieren mit dem neuen Paket. fe/sicherung.py: woechentlich (nur bei gestellter Uhr, in Ruhe) und vor Update, Schalter, Grenzen 4/3. tools/system_erklaert.py + system_pdf_erzeugen.py -> docs/Dragend_System_erklaert.pdf (Variante C). PRUEFUNGEN: test_rueckfall, test_system_erklaert neu; test_sicherung angepasst."
+  "build_id": "2026-11-28-358",
+  "summary": "Offline-Installer kopiert die C-Bibliothek mit; Spieleliste: Halten über den Listenrand ohne Vollbild (nur Liste, Kopf, Fußzeile, Panel); Bench 29 misst das Wandern.",
+  "details": "BUILD 358. Scripts/Frontend_Install_Offline.sh kopiert libdragend.so (vorher: alles in Python). frontend.py: _wander_rechtecke() - beim Mitwandern auf dem schnellen Weg Rechteck-Flip statt Vollbild; leichter Pfad: Panel-Flaeche = Karte (hochkant 6 Zeilen), Fusszeile auch waehrend einer Meldung. fe/bench.py: Abschnitt U, BENCH_VERSION 29. PRUEFUNGEN: test_liste_wandern neu (Schirm=Puffer und =voller Aufbau nach jedem Schritt, 4 Aufloesungen), test_installer_dateien (Offline-Installer laeuft wirklich)."
 }
