@@ -725,6 +725,76 @@ TRANSLATIONS = {
     "sys_computer_check": {"en": "Computer check (C64, Amiga, CPC, DOS)",
                            "de": "Computer-Check (C64, Amiga, CPC, DOS)"},
     "computer_check_titel": {"en": "Computer check", "de": "Computer-Check"},
+    # Build 359: die Arcade-Pruefung (siehe fe/arcade.py).
+    "sys_arcade_check": {"en": "Arcade check (core, ROMs, checksums)",
+                         "de": "Arcade-Prüfung (Core, ROMs, Prüfsummen)"},
+    "ctx_arcade_pruefen": {"en": "Check arcade game",
+                           "de": "Arcade-Spiel prüfen"},
+    "arcade_check_titel": {"en": "Arcade check", "de": "Arcade-Prüfung"},
+    "arc_fazit_ok": {"en": "Should start.", "de": "Sollte starten."},
+    "arc_fazit_unsicher": {"en": "May start - see below.",
+                           "de": "Startet vielleicht - siehe unten."},
+    "arc_fazit_fehler": {"en": "Will not start like this.",
+                         "de": "Startet so nicht."},
+    "arc_core_da": {"en": "Core: %s", "de": "Core: %s"},
+    "arc_core_fehlt": {"en": "Core missing: %s (searched in _Arcade/cores)",
+                       "de": "Core fehlt: %s (gesucht in _Arcade/cores)"},
+    "arc_zip_da": {"en": "ROM file: %s", "de": "ROM-Datei: %s"},
+    "arc_zip_fehlt": {"en": "ROM file missing: %s (games/mame or "
+                            "games/hbmame)",
+                      "de": "ROM-Datei fehlt: %s (games/mame oder "
+                            "games/hbmame)"},
+    "arc_zip_kaputt": {"en": "ROM file damaged: %s",
+                       "de": "ROM-Datei beschädigt: %s"},
+    "arc_ohne_zip": {"en": "Needs no ROM file",
+                     "de": "Braucht keine ROM-Datei"},
+    "arc_teile_ok": {"en": "All %d parts with matching checksum",
+                     "de": "Alle %d Teile mit passender Prüfsumme"},
+    "arc_teile_fehlen": {"en": "%d of %d parts missing",
+                         "de": "%d von %d Teilen fehlen"},
+    "arc_teil_fehlt": {"en": "missing: %s (CRC %s)",
+                       "de": "fehlt: %s (CRC %s)"},
+    "arc_teile_anders": {"en": "%d of %d parts from another ROM set "
+                               "version",
+                         "de": "%d von %d Teilen aus einem anderen Stand "
+                               "des ROM-Sets"},
+    "arc_teil_anders": {"en": "other version: %s (CRC %s expected)",
+                        "de": "anderer Stand: %s (erwartet CRC %s)"},
+    "arc_mra_kaputt": {"en": "MRA file not readable: %s",
+                       "de": "MRA-Datei nicht lesbar: %s"},
+    "arc_ohne_md5_kurz": {"en": "Checked: parts and their CRC, not the "
+                                "md5 of the whole ROM",
+                          "de": "Geprüft: Teile und ihre CRC, nicht die "
+                                "md5 der ganzen ROM"},
+    "arc_alle_titel": {"en": "Arcade check - all games",
+                       "de": "Arcade-Prüfung - alle Spiele"},
+    "arc_alle_laeuft": {"en": "Checking %d of %d ...",
+                        "de": "Prüfe %d von %d ..."},
+    "arc_alle_abbrechen": {"en": "Back cancels", "de": "Zurück bricht ab"},
+    "arc_alle_fertig": {"en": "%d checked: %d fine, %d with errors, "
+                              "%d uncertain",
+                        "de": "%d geprüft: %d in Ordnung, %d mit Fehlern, "
+                              "%d unsicher"},
+    "arc_alle_abbruch": {"en": "Cancelled after %d of %d",
+                         "de": "Abgebrochen nach %d von %d"},
+    "arc_alle_ergebnis": {"en": "Result", "de": "Ergebnis"},
+    "arc_alle_keine": {"en": "No arcade games (.mra) found in _Arcade",
+                       "de": "Keine Arcade-Spiele (.mra) in _Arcade "
+                             "gefunden"},
+    "arc_alle_fehler": {"en": "Will not start", "de": "Starten so nicht"},
+    "arc_alle_unsicher": {"en": "Uncertain", "de": "Unsicher"},
+    "arc_alle_zeile": {"en": "%s: %s", "de": "%s: %s"},
+    "arc_alle_bericht": {"en": "Full report: %s",
+                         "de": "Ganzer Bericht: %s"},
+    "arc_alle_bericht_fehlt": {"en": "Report could not be written",
+                               "de": "Bericht konnte nicht geschrieben "
+                                     "werden"},
+    "arc_alle_ohne_md5": {"en": "Checked: core, ROM files, every part and "
+                                "its CRC. Not checked: the md5 of the "
+                                "assembled ROM.",
+                          "de": "Geprüft: Core, ROM-Dateien, jedes Teil und "
+                                "seine CRC. Nicht geprüft: die md5 der "
+                                "fertig zusammengesetzten ROM."},
     "check_core": {"en": "Core: %s", "de": "Core: %s"},
     "check_ordner": {"en": "Folder: %s", "de": "Ordner: %s"},
     "check_spiele": {"en": "%d game files found",

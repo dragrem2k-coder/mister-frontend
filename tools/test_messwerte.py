@@ -171,6 +171,14 @@ try:
     def inject(code, *a, **k):
         ereignisse.append(("inject", code))
         return _echt_inject(code, *a, **k)
+    _echt_musik = fe.music.resume_after_core
+
+    def musik():
+        # Build 359: Musik und Overlay kosten auf dem Geraet im Median
+        # 772 ms (Bench 29) - hier 400 ms, und sie kommen NACH dem Bild.
+        H.NOW[0] += 0.4
+        ereignisse.append(("musik", bytes(fe.fb.mm) == bytes(fe.fb.buf)))
+        return _echt_musik()
     try:
         fm.current_core = cc
         fm.launch_core = lambda p: None
@@ -184,8 +192,10 @@ try:
         fe.inp.grab = grab
         fe.inp.inject = inject
         fe.draw = langsam_zeichnen
+        fe.music.resume_after_core = musik
         fe.run_core("/x/spiel.sfc", label="Spiel", syskey="SNES")
     finally:
+        fe.music.resume_after_core = _echt_musik
         (fm.current_core, fm.launch_core, fm.time.sleep, fm.LOG,
          fm.record_playtime, fm.record_yearly_playtime,
          fm.record_diary_entry, fm.check_hidden_session_achievements) = _sicher
@@ -203,11 +213,20 @@ try:
           e.get("vorgezeichnet_ms") == 80 and e.get("zeichnen_ms") == 0,
           (e.get("vorgezeichnet_ms"), e.get("zeichnen_ms")))
     teile = sum(e.get(k, 0) for k in ("nacharbeit_ms", "pause_ms",
-                                      "listen_ms", "konsole_ms",
-                                      "zeichnen_ms"))
-    check("die Abschnitte ergeben die Gesamtzeit",
+                                      "konsole_ms", "zeichnen_ms"))
+    check("die Abschnitte ergeben die Gesamtzeit (bis zum ersten Bild)",
           abs(teile - e.get("gesamt_ms", -99)) <= 2, (teile, e.get("gesamt_ms")))
+    check("Build 359: Musik/Overlay danach, 400 ms, nicht in der "
+          "Gesamtzeit",
+          e.get("listen_danach") is True and e.get("listen_ms") == 400
+          and e.get("gesamt_ms") == 300 + 700 + e.get("konsole_ms", 0)
+          + e.get("zeichnen_ms", 0), e)
     nach = [x for x in ereignisse]
+    i_musik = [i for i, x in enumerate(nach) if x[0] == "musik"]
+    check("Build 359: Musik erst, wenn das Bild auf dem Schirm steht",
+          len(i_musik) == 1 and i_musik[0] > max(
+              i for i, x in enumerate(nach) if x == ("grab", True))
+          and nach[i_musik[0]][1] is True, nach)
     i_f9 = max(i for i, x in enumerate(nach) if x[0] == "inject")
     i_draw = [i for i, x in enumerate(nach) if x[0] == "draw"]
     i_grab = max(i for i, x in enumerate(nach) if x == ("grab", True))
@@ -229,6 +248,8 @@ try:
           any(m.startswith("RUECKKEHR: %d ms" % e.get("gesamt_ms", -1))
               and "Pause 700" in m and "ab der Ausstiegs-Taste" in m
               and "vorgezeichnet 80 ms" in m
+              and "danach Musik/Overlay 400 ms" in m
+              and "Musik/Listen" not in m
               for m in meldungen), [m for m in meldungen if "RUECK" in m])
     check("eine Logzeile SPIEL: Cover-Speicher freigegeben",
           any(m.startswith("SPIEL: Cover-Speicher freigegeben")
@@ -364,6 +385,12 @@ try:
     check("gemessen wird NACH back_to_frontend()",
           rc.find("self._rueckkehr_merken(")
           > rc.find("self.back_to_frontend(vorzeichnen=True)"))
+    check("Build 359: erst das Bild, dann Musik und Overlay - beide nach "
+          "der Pause",
+          rc.find("time.sleep(_rk_rest)")
+          < rc.find("self.back_to_frontend(vorzeichnen=True)")
+          < rc.find("self.music.resume_after_core()", rc.find("_rk_rest"))
+          < rc.find("self._publish_stream()", rc.find("_rk_rest")))
     import re                                            # noqa: E402
     check("nach der Ausstiegs-Taste alle 0,1 s nach dem Menue sehen",
           re.search(r"time\.monotonic\(\) - t1 < 10:\n\s*time\.sleep\(0\.1\)",
@@ -465,6 +492,23 @@ try:
           any("Median" in z and "1500" in z for z in zeilen)
           and any("Ausstiegs-Taste" in z and "2500" in z for z in zeilen),
           zeilen)
+    # Build 359: neue Messungen (Musik nach dem Bild) und alte nicht in
+    # EINEN Median - die neuen gelten, die alten stehen als Vergleich.
+    M.rueckkehr_merken({"gesamt_ms": 900, "pause_ms": 700, "weg": "menu",
+                        "listen_ms": 650, "listen_danach": True})
+    M.rueckkehr_merken({"gesamt_ms": 700, "pause_ms": 500, "weg": "menu",
+                        "listen_ms": 750, "listen_danach": True})
+    z359 = []
+    B._abschnitt_s(z359.append)
+    t359 = " ".join(" ".join(z359).split())
+    check("S: seit Build 359 eigene Zeilen - Median der neuen, Musik "
+          "danach, die alten als Vergleich",
+          "davon seit Build 359 (Musik nach dem Bild) 2" in t359
+          and "Menue erkannt -> erstes Bild Median 800 ms" in t359
+          and "danach Musik, Overlay (Build 359) Median 700 ms" in t359
+          and "zum Vergleich: vor Build 359 Median 1500 ms" in t359
+          and "Musik, Overlay Median" not in t359.replace(
+              "danach Musik, Overlay", ""), z359)
     zeilen = []
     B._abschnitt_t(zeilen.append, fe, M.speicher())
     check("T: Speicher waehrend des Spiels aus der Datei",

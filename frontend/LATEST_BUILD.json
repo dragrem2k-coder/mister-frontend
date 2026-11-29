@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-358",
-  "summary": "Offline-Installer kopiert die C-Bibliothek mit; Spieleliste: Halten über den Listenrand ohne Vollbild (nur Liste, Kopf, Fußzeile, Panel); Bench 29 misst das Wandern.",
-  "details": "BUILD 358. Scripts/Frontend_Install_Offline.sh kopiert libdragend.so (vorher: alles in Python). frontend.py: _wander_rechtecke() - beim Mitwandern auf dem schnellen Weg Rechteck-Flip statt Vollbild; leichter Pfad: Panel-Flaeche = Karte (hochkant 6 Zeilen), Fusszeile auch waehrend einer Meldung. fe/bench.py: Abschnitt U, BENCH_VERSION 29. PRUEFUNGEN: test_liste_wandern neu (Schirm=Puffer und =voller Aufbau nach jedem Schritt, 4 Aufloesungen), test_installer_dateien (Offline-Installer laeuft wirklich)."
+  "build_id": "2026-11-28-359",
+  "summary": "Schneller zurück aus dem Spiel (Bild vor Musik, Radio-Titel nebenher); Raster, Galerie, Coverflow lesen Cover vor; neu: Arcade-Prüfung (Core, ROMs, Prüfsummen).",
+  "details": "BUILD 359. frontend.py run_core(): back_to_frontend() vor music.resume_after_core()/_publish_stream(); Messung listen_ms danach (listen_danach). rainwave.py: Titelabruf auf eigenem Faden. frontend.py: _kachel_ziele()/_vorauslesen_kacheln() fuer raster/galerie/coverflow, Einsammeln vor dem Zeichnen. fe/arcade.py neu (nur lesend), Kontextmenue arcade_pruefen, System -> Wartung arcade_check. fe/bench.py: Abschnitt V, B ohne Vorlesen, S getrennt, BENCH_VERSION 30. PRUEFUNGEN: test_kacheln_vorlesen, test_arcade_pruefung, test_radio_faden neu; test_messwerte, test_kontextmenue erweitert."
 }

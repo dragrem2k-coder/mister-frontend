@@ -13,6 +13,28 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.1 — not released yet
 
+- **Faster back from a game.** The frontend's picture now comes before
+  music and overlay – those took 0.77 s (median) on the device, and
+  until then you still saw the MiSTer menu. The pause for MiSTer is
+  unchanged. Found on the way: the radio fetched the current title from
+  the network every 15 seconds, right in the main loop – a short hitch
+  while scrolling, every 15 seconds. The fetch now runs alongside.
+
+- **Grid, gallery and cover flow read ahead.** While scrolling, a
+  thread already brings the covers of the next steps from the card into
+  memory – the next page in the grid, the next large covers and the
+  next strip in the gallery, and in the cover flow every cover in the
+  size of the slot it moves to. A cover that was only on the card used
+  to make a step about twice as expensive. Bench 30 measures it in
+  section V (with and without).
+
+- **Arcade check.** If an arcade game does not start, it says why: core
+  there, ROM file there, every part with a matching checksum (CRC).
+  Result "should start", "may start" (another version of the ROM set)
+  or "will not start like this" with the reason. One game: context menu
+  → Check arcade game. All: System → Maintenance → Arcade check, report
+  in `frontend/arcade_pruefung.txt`. Changes nothing on the card.
+
 - **Offline installer with the C library.** `Frontend_Install_Offline.sh`
   now copies `libdragend.so` too – like the other two installers. An
   offline installation used to get a frontend that does everything in

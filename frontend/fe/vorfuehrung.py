@@ -120,6 +120,8 @@ GRUPPEN = (
       "cover_basis", "multidisc", "romwacht", "romwacht_auto", "rescan",
       "nachscan", "boxart_download", "gameinfo_download", "cores",
       "core_neu", "core_uebersicht", "zaparoo", "computer_check",
+      # Build 359
+      "arcade_check",
       "invade_a_load", "ra_status", "ra_settings", "ra_settings_missing",
       "ra_toggle", "ra_profil", "top10_time", "top10_launches",
       "milestones", "trophy_room", "year_review", "diary",

@@ -397,6 +397,7 @@ import fe.cores as CORES
 # Build 329: das Gimmick unter System -> Wartung (Invade-a-Load).
 import fe.gimmick as GIMMICK
 import fe.computer as COMPUTER
+import fe.arcade as ARCADE
 import fe.mister_favs as MFAV
 import fe.mister_system as MSYS
 # ACHTUNG: NICHT mit fe/retroachievements.py verwechseln - das sind zwei
@@ -4195,6 +4196,12 @@ class Frontend:
                     kind, markiert[2] if len(markiert) > 2 else None):
                 # Build 350: die Heft-Tests von kultboy.com.
                 eintraege.append((t("ctx_kultboy"), "kultboy"))
+            if markiert is not None and WT.ist_automat(
+                    kind, markiert[2] if len(markiert) > 2 else None):
+                # Build 359: startet dieses Arcade-Spiel, und wenn
+                # nicht, warum nicht (fe/arcade.py). Nur bei .mra.
+                eintraege.append((t("ctx_arcade_pruefen"),
+                                  "arcade_pruefen"))
             if markiert is not None:
                 eintraege.append((t("ctx_verstecken"), "verstecken"))
             eintraege.append((t("ctx_suche"), "search"))
@@ -13106,13 +13113,173 @@ class Frontend:
             return False
         if self.item_i >= len(items):
             self.item_i = 0
+        # BUILD 359: was der Nachlade-Faden seit dem letzten Schritt von
+        # der Karte geholt hat, VOR dem Zeichnen eintragen - siehe
+        # _vorauslesen_kacheln().
+        self._lader_einsammeln(self.VORAUS_KACHELN_ABHOLEN)
         if ansicht == "coverflow":
             self._draw_items_galerie_flow(items, syskey, L, message, flip)
         elif ansicht == "galerie":
             self._draw_items_galerie(items, syskey, L, message, flip)
         else:
             self._draw_items_raster(items, syskey, L, message, flip)
+        try:
+            self._vorauslesen_kacheln(ansicht, items, syskey, L)
+        except Exception:                                # noqa: BLE001
+            # Vorratshaltung - darf das Zeichnen nie stoeren.
+            LOG("Vorlesen Kacheln:\n" + traceback.format_exc())
         return True
+
+    # BUILD 359: so viele fertige Cover holt ein Schritt in Raster,
+    # Galerie und Coverflow hoechstens ab, und so viele meldet er
+    # hoechstens beim Nachlade-Faden an (der nimmt ohnehin nicht mehr
+    # als MiniaturLader.MAX_OFFEN).
+    VORAUS_KACHELN_ABHOLEN = 32
+    VORAUS_KACHELN_MAX = 40
+
+    def _kachel_ziele(self, ansicht, n, L):
+        """[(index, breite, hoehe), ...] - die Cover, die die NAECHSTEN
+        Schritte in dieser Ansicht anfragen werden, in der Reihenfolge,
+        in der sie gebraucht werden (Build 359).
+
+        DIESELBEN KAESTEN WIE BEIM ZEICHNEN, aus denselben Rechnungen
+        (raster_geometrie(), galerie_geometrie(),
+        galerie_flow_geometrie()). Ein Cover unter einem anderen Kasten
+        laege im Speicher, ohne dass es je jemand abfragt - die Falle
+        aus Build 124 und 319. tools/test_kacheln_vorlesen.py prueft
+        genau das: alles, was der naechste Schritt neu anfragt, steht
+        vorher in dieser Liste.
+
+          raster     die naechste Seite in Laufrichtung - das Raster
+                     blaettert seitenweise, und beim Seitenwechsel
+                     braucht ein Schritt bis zu 28 neue Cover auf einmal
+                     (Bench 29, Abschnitt U: langsamster 259 ms).
+          galerie    das grosse Cover der naechsten zwei Eintraege, die
+                     naechste Seite der Nachbarleiste, dann der dritte.
+          coverflow  fuer die naechsten ZWEI Schritte jedes Cover in der
+                     Groesse des Platzes, auf den es rueckt - die Mitte
+                     zuerst. Hier rueckt bei jedem Schritt jedes Cover
+                     weiter und wechselt dabei die Groesse."""
+        r = 1 if getattr(self, "_last_scroll_dir", 1) >= 0 else -1
+        i = self.item_i
+        ziele = []
+
+        def dazu(idx, bb, hh):
+            if 0 <= idx < n and bb > 4 and hh > 4:
+                z = (idx, bb, hh)
+                if z not in ziele:
+                    ziele.append(z)
+
+        if ansicht == "raster":
+            g = self.raster_geometrie(L)
+            pro = max(1, g["spalten"] * g["zeilen"])
+            start = (i // pro) * pro
+            if r > 0:
+                seite = range(start + pro, min(start + 2 * pro, n))
+            else:
+                seite = range(start - 1, max(-1, start - pro - 1), -1)
+            for idx in seite:
+                dazu(idx, g["cov_b"], g["cov_h"])
+        elif ansicht == "galerie":
+            g = self.galerie_geometrie(L)
+            pro = max(1, (self.fb.width - 2 * g["ox"])
+                      // (g["klein_b"] + g["abstand"]))
+            dazu(i + r, g["gross_b"], g["gross_h"])
+            dazu(i + 2 * r, g["gross_b"], g["gross_h"])
+            start = (i // pro) * pro
+            if r > 0:
+                seite = range(start + pro, min(start + 2 * pro, n))
+            else:
+                seite = range(start - 1, max(-1, start - pro - 1), -1)
+            for idx in seite:
+                dazu(idx, g["klein_b"], g["klein_h"])
+            dazu(i + 3 * r, g["gross_b"], g["gross_h"])
+        elif ansicht == "coverflow":
+            g = self.galerie_flow_geometrie(L)
+            groesse = {}
+            for v, _x, _y, bb, hh in g["plaetze"]:
+                groesse.setdefault(abs(v), (bb, hh))
+            weit = max(groesse) if groesse else 0
+            for t in (1, 2):
+                for j in range(weit + 1):
+                    if j not in groesse:
+                        continue
+                    for d in ((t,) if j == 0 else (t - j, t + j)):
+                        dazu(i + r * d, *groesse[j])
+        return ziele[:self.VORAUS_KACHELN_MAX]
+
+    def _vorauslesen_kacheln(self, ansicht, items, syskey, L):
+        """Die Cover der naechsten Schritte in Raster, Galerie und
+        Coverflow beim Nachlade-Faden anmelden (Build 359). Rueckgabe:
+        die angemeldeten (pfad, breite, hoehe), fuer den Test.
+
+        DER ANLASS steht in Bench 29: ein Cover, das auf der Karte
+        liegt, aber nicht im Arbeitsspeicher, macht einen Schritt im
+        Coverflow doppelt so teuer (82 gegen 42 ms), in der Galerie
+        ebenso (63 gegen 31 ms). Fuer die Liste gibt es diesen
+        Vorausleser seit Build 320 (_vorauslesen()); die drei
+        Kachelansichten hatten keinen.
+
+        WAS DER FADEN TUT, steht in fe/nachladen.py: lesen und
+        auspacken (beides gibt die GIL frei), nie rechnen. Eingetragen
+        wird im Hauptfaden, vor dem naechsten Zeichnen
+        (_lader_einsammeln() in _draw_items_kacheln()).
+
+        GEMERKT WIRD JE LISTE UND ANSICHT, wie in _vorauslesen():
+        Pfad und Kasten je Eintrag, und ob die Miniatur auf der Karte
+        liegt - dort heisst Nachsehen ein Zugriff auf die Karte, und
+        beim Halten fragen aufeinanderfolgende Schritte fast dieselben
+        Eintraege. Nach einer Pause (eine Sekunde ohne Schritt) faengt
+        der Merker neu an: inzwischen kann der Vorauslader Miniaturen
+        geschrieben haben."""
+        if self.page != 1 or ansicht not in ("raster", "galerie",
+                                             "coverflow"):
+            return []
+        lader = getattr(self, "lader", None)
+        if lader is None:
+            return []
+        n = len(items)
+        if n < 2:
+            return []
+        jetzt = time.monotonic()
+        abstand = jetzt - getattr(self, "_vk_zeit", 0.0)
+        self._vk_zeit = jetzt
+        s = L["s"]
+        _schl = (ansicht, syskey, self.fb.width, self.fb.height, s)
+        _mk = getattr(self, "_vk_merk", None)
+        if (_mk is None or _mk[0] is not items or _mk[1] != _schl
+                or abstand <= 0.0 or abstand >= 1.0):
+            _mk = self._vk_merk = (items, _schl, {})
+        merk = _mk[2]
+        laeuft = getattr(lader, "in_arbeit", None)
+        auftraege = []
+        for idx, bb, hh in self._kachel_ziele(ansicht, n, L):
+            e = merk.get((idx, bb, hh))
+            if e is None:
+                try:
+                    pk = self.cover_pfad_und_kasten(
+                        items[idx], syskey, ("fest", bb, hh, s))
+                except Exception:                        # noqa: BLE001
+                    pk = None
+                if not (pk and pk[0]):
+                    pk = None
+                e = merk[(idx, bb, hh)] = [pk, None]
+            pk = e[0]
+            if pk is None or pk == laeuft or ART.im_ram(*pk):
+                continue
+            if e[1] is None:
+                # Ein Nein bleibt bis zur naechsten Pause gemerkt -
+                # sonst sahe jeder Schritt fuer jedes Cover ohne
+                # Miniatur erneut auf der Karte nach.
+                e[1] = bool(thumb_cache_has(*pk))
+            if not e[1]:
+                continue
+            if pk not in auftraege:
+                auftraege.append(pk)
+        if auftraege:
+            lader.start()
+            lader.uebergeben(auftraege)
+        return auftraege
 
     # ------------------------------------------------------------------
     # Raster- und Galerieansicht der HAUPTSEITE (Build 124)
@@ -16918,19 +17085,22 @@ class Frontend:
     VORAUS_ZAHL = 3           # so viele Eintraege je Schritt anmelden
     VORAUS_WEITESTER = 6      # weiter als so viele greift er nie vor
 
-    def _lader_einsammeln(self):
+    def _lader_einsammeln(self, hoechstens=8):
         """Was der Nachlade-Faden fertig hat, in den Arbeitsspeicher.
 
         Vorher stand das nur im Leerlauf-Zweig von next_action() - und
         dort NACH dem Nachzeichnen. Ein Cover, das der Faden eben
         geholt hatte, wurde also erst eingetragen, nachdem die Seite
-        es schon selbst von der Karte gelesen hatte."""
+        es schon selbst von der Karte gelesen hatte.
+
+        hoechstens (Build 359): Raster, Galerie und Coverflow holen vor
+        dem Zeichnen mehr ab - eine Rasterseite sind bis zu 28 Cover."""
         lader = getattr(self, "lader", None)
         if lader is None:
             return 0
         n = 0
         try:
-            for _p, _bw, _bh, _erg in lader.abholen():
+            for _p, _bw, _bh, _erg in lader.abholen(hoechstens):
                 if ART.nachgeladen_eintragen(_p, _bw, _bh, _erg):
                     n += 1
         except Exception:                            # noqa: BLE001
@@ -19489,11 +19659,17 @@ class Frontend:
         self._hinweis_unten(hint, sc)
         fb.flip()
 
-    def computer_check_bildschirm(self, ergebnis=None):
+    def computer_check_bildschirm(self, ergebnis=None, titel=None,
+                                  fuss=None):
         """Build 330, System -> Wartung: je Computer, was da ist und was
         fehlt (fe/computer.py, computer_check()). OK-Zeilen gruen, fehlende
         rot, reine Auskunft grau - auf der Roehre umgebrochen statt
-        abgeschnitten."""
+        abgeschnitten.
+
+        titel/fuss (Build 359): dieselbe Seite fuer die Arcade-Pruefung -
+        die Form ihrer Zeilen ist dieselbe, eine zweite Seite dafuer waere
+        eine zweite Stelle, an der Umbruch und Farben gepflegt werden
+        muessten. fuss ist eine Zeile ueber dem Hinweis (der Bericht)."""
         if ergebnis is None:
             try:
                 ergebnis = COMPUTER.computer_check()
@@ -19507,13 +19683,20 @@ class Frontend:
         oy = H * OVERSCAN_Y // 100
         maxc = max(8, (W - 2 * ox) // (8 * s))
         fb.clear(C_BG)
-        titel = t("computer_check_titel")
+        titel = titel or t("computer_check_titel")
         ts = self._fit_scale(titel, W - 2 * ox, s + 1)
         fb.text(ox, oy, titel, ts, C_TITLE, C_BG)
         y = oy + 10 * ts + 8 * s
         hint = t("ra_bilanz_hinweis")
         sc = s - 1 if s > 1 else 1
         unten = H - oy - self._hinweis_hoehe(hint, sc)
+        if fuss:
+            # Hoechstens zwei Zeilen - auf der Roehre passt der Pfad des
+            # Berichts nicht in eine.
+            _fz = self._wrap_text(fuss, maxc)[:2]
+            unten -= 12 * s * len(_fz)
+            for _i, _z in enumerate(_fz):
+                fb.text(ox, unten + 2 * s + 12 * s * _i, _z, s, C_DIM, C_BG)
         farben = {True: (90, 200, 110), False: (230, 80, 70), None: C_DIM}
         zeichen = {True: "+ ", False: "- ", None: "  "}
         for name, zeilen in ergebnis:
@@ -19532,6 +19715,100 @@ class Frontend:
         self._hinweis_unten(hint, sc)
         fb.flip()
         return ergebnis
+
+    def arcade_pruefen_bildschirm(self, pfad=None, pruefung=None):
+        """Build 359, Kontextmenue eines Arcade-Spiels: startet es, und
+        wenn nicht, warum nicht (fe/arcade.py). Nur lesen - die Seite
+        aendert nichts auf der Karte. Rueckgabe: das Ergebnis."""
+        if pfad is None:
+            items = self._display_items()
+            markiert = items[self.item_i] if items else None
+            arg = markiert[2] if markiert and len(markiert) > 2 else None
+            if not (markiert and WT.ist_automat(markiert[1], arg)):
+                return None
+            pfad = arg
+        erg = (pruefung or ARCADE.Pruefung()).pruefen(pfad)
+        self.computer_check_bildschirm(
+            [(erg["titel"], erg["zeilen"])], titel=t("arcade_check_titel"),
+            fuss=t("arc_ohne_md5_kurz"))
+        return erg
+
+    def arcade_alle_bildschirm(self, pruefung=None):
+        """Build 359, System -> Wartung: jedes Arcade-Spiel pruefen.
+
+        Laeuft im Hauptfaden mit einer Fortschrittsanzeige - es ist eine
+        Aktion, die man bewusst startet und abwartet, und Zurueck bricht
+        sie ab. Danach: die Zahlen, die Spiele mit Fehlern (so viele, wie
+        auf eine Seite passen) und der Bericht mit allen Einzelheiten auf
+        der Karte (fe/arcade.py, BERICHT_FILE). Rueckgabe: das Ergebnis."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        s = _skala(W, H)
+        ox = W * OVERSCAN_X // 100
+        oy = H * OVERSCAN_Y // 100
+        titel = t("arcade_check_titel")
+
+        def fortschritt(n, gesamt):
+            fb.clear(C_BG)
+            ts = self._fit_scale(titel, W - 2 * ox, s + 1)
+            fb.text(ox, oy, titel, ts, C_TITLE, C_BG)
+            y = oy + 10 * ts + 10 * s
+            fb.text(ox, y, t("arc_alle_laeuft", n, gesamt), s, C_TEXT, C_BG)
+            breite = W - 2 * ox
+            y += 16 * s
+            fb.rect(ox, y, breite, 6 * s, C_PANEL)
+            if gesamt:
+                fb.rect(ox, y, breite * n // gesamt, 6 * s, C_TITLE)
+            fb.text(ox, y + 14 * s, t("arc_alle_abbrechen"), s, C_DIM, C_BG)
+            fb.flip()
+
+        def abbrechen():
+            try:
+                return self.inp.read_action(timeout=0) == "back"
+            except Exception:                            # noqa: BLE001
+                return False
+        p = pruefung or ARCADE.Pruefung()
+        fortschritt(0, 0)
+        erg = ARCADE.alle_pruefen(p, fortschritt=fortschritt,
+                                  abbrechen=abbrechen)
+        z = erg["zaehler"]
+        if not erg["gesamt"]:
+            gruppen = [(t("arc_alle_keine"), [])]
+            pfad = None
+        else:
+            pfad = ARCADE.bericht_schreiben(ARCADE.bericht_text(erg, t))
+            kopf = [(None, "arc_alle_fertig",
+                     (erg["geprueft"], z[ARCADE.OK], z[ARCADE.FEHLER],
+                      z[ARCADE.UNSICHER]))]
+            if erg["abgebrochen"]:
+                kopf.append((None, "arc_alle_abbruch",
+                             (erg["geprueft"], erg["gesamt"])))
+            gruppen = [(t("arc_alle_ergebnis"), kopf)]
+
+            def _zeile(e, ok):
+                g = ARCADE.grund(e)
+                warum = t(g[0], *g[1]) if g else ""
+                return (ok, "arc_alle_zeile", (e["titel"][:40], warum))
+            for stand, ok in ((ARCADE.FEHLER, False),
+                              (ARCADE.UNSICHER, None)):
+                teil = [e for e in erg["ergebnisse"] if e["stand"] == stand]
+                if teil:
+                    gruppen.append((
+                        t("arc_alle_" + stand) + " (%d)" % len(teil),
+                        [_zeile(e, ok) for e in teil]))
+        # Ab der Karte gezaehlt ("frontend/arcade_pruefung.txt") - der
+        # volle Pfad passt auf der Roehre nicht in eine Zeile.
+        _zeige = pfad
+        if _zeige and _zeige.startswith(ARCADE.SD_WURZEL + "/"):
+            _zeige = _zeige[len(ARCADE.SD_WURZEL) + 1:]
+        fuss = (t("arc_alle_bericht", _zeige) if pfad
+                else (t("arc_alle_bericht_fehlt") if erg["gesamt"] else None))
+        LOG("ARCADE-PRUEFUNG: %d von %d geprueft, %d ok, %d Fehler, "
+            "%d unsicher%s" % (erg["geprueft"], erg["gesamt"], z[ARCADE.OK],
+                               z[ARCADE.FEHLER], z[ARCADE.UNSICHER],
+                               ", abgebrochen" if erg["abgebrochen"] else ""))
+        self.computer_check_bildschirm(gruppen, titel=titel, fuss=fuss)
+        return erg
 
     def _computer_hinweis(self, syskey, ext, rom, lesen=None):
         """Build 330: vor einem Computerspiel, das nicht von selbst
@@ -19925,18 +20202,26 @@ class Frontend:
         _rk_rest = self.RUECKKEHR_PAUSE - (_rk_pause - _rk_menue)
         if _rk_rest > 0:
             time.sleep(_rk_rest)
-        _rk_listen = time.monotonic()
+        _rk_btf = time.monotonic()
+        # Build 344: das erste Bild entsteht WAEHREND der F9-Frist -
+        # siehe back_to_frontend(vorzeichnen=True).
+        #
+        # BUILD 359: ERST das Bild, DANN Musik und Overlay. Bench 29,
+        # Abschnitt S: "Musik, Overlay" kostete im Median 772 ms und
+        # stand VOR dem Bild - man sah also eine Dreiviertelsekunde
+        # laenger auf das MiSTer-Menue. Beides ist Begleitung, keine
+        # Bedienung; das Bild ist, worauf man wartet. Die Zusage
+        # "mindestens RUECKKEHR_PAUSE zwischen dem Menue und Musik/F9"
+        # gilt unveraendert - beide kommen weiterhin NACH der Pause.
+        self.back_to_frontend(vorzeichnen=True)
+        _rk_bild = time.monotonic()
         self.music.resume_after_core()
         # Overlay wieder auf den (jetzt evtl. veraenderten, z.B. neue
         # Spielzeit) Menue-Stand auffrischen.
         if hasattr(self, "stream") and self.stream:
             self._stream_sig = None
             self._publish_stream()
-        _rk_btf = time.monotonic()
-        # Build 344: das erste Bild entsteht WAEHREND der F9-Frist -
-        # siehe back_to_frontend(vorzeichnen=True).
-        self.back_to_frontend(vorzeichnen=True)
-        self._rueckkehr_merken(_rk_menue, _rk_pause, _rk_listen, _rk_btf,
+        self._rueckkehr_merken(_rk_menue, _rk_pause, _rk_btf, _rk_bild,
                                _rk_weg, _rk_ausstieg, _rk_speicher)
         # NACH back_to_frontend() (das mit einem normalen draw() endet),
         # damit die Einblendung diesen Redraw ueberschreibt statt sofort
@@ -27327,7 +27612,7 @@ class Frontend:
             LOG("F9-Nachlauf: Frist war schon abgelaufen, nichts "
                 "gewartet (die Arbeit dazwischen hat gereicht)")
 
-    def _rueckkehr_merken(self, t_menue, t_pause, t_listen, t_btf, weg,
+    def _rueckkehr_merken(self, t_menue, t_pause, t_btf, t_bild, weg,
                           t_ausstieg, speicher_im_core):
         """Build 343: eine echte Rueckkehr aus einem Core messen, ins Log
         schreiben und fuer den Bench merken (fe/messwerte.py).
@@ -27337,14 +27622,16 @@ class Frontend:
                       seit Build 344 auch Weiterspielen/Zuletzt gespielt
           pause       was von RUECKKEHR_PAUSE danach noch abzuwarten war
                       (seit Build 344 zaehlt sie ab dem Menue)
-          listen      Musik, Overlay
           konsole     Bildschirm uebernehmen, Pad holen - seit Build 344
                       steckt darin auch das Vorzeichnen (vorgezeichnet_ms)
           zeichnen    was nach der Frist noch anfiel (das flip)
+          listen      Musik, Overlay - seit Build 359 NACH dem ersten
+                      Bild (danach_ms), also nicht mehr in "gesamt"
         "gesamt" zaehlt ab dem Moment, in dem das Frontend das Menue
-        ERKANNT hat; wann MiSTer es wirklich geladen hat, weiss nur
-        MiSTer. Beim Ausstieg ueber die Tastenkombination gibt es
-        zusaetzlich die Zeit ab dem Druck - das ist die, die man spuert.
+        ERKANNT hat, bis das erste Bild auf dem Schirm ist; wann MiSTer
+        das Menue wirklich geladen hat, weiss nur MiSTer. Beim Ausstieg
+        ueber die Tastenkombination gibt es zusaetzlich die Zeit ab dem
+        Druck - das ist die, die man spuert.
 
         Eine Messung darf die Rueckkehr nie stoeren: jeder Fehler hier
         wird geschluckt."""
@@ -27355,16 +27642,19 @@ class Frontend:
             def ms(a, b_):
                 return int(round((b_ - a) * 1000.0))
             e = {
-                "gesamt_ms": ms(t_menue, jetzt),
+                "gesamt_ms": ms(t_menue, t_bild),
                 "nacharbeit_ms": ms(t_menue, t_pause),
-                "pause_ms": ms(t_pause, t_listen),
-                "listen_ms": ms(t_listen, t_btf),
-                "konsole_ms": max(0, ms(t_btf, jetzt) - int(round(zeichnen))),
+                "pause_ms": ms(t_pause, t_btf),
+                "konsole_ms": max(0, ms(t_btf, t_bild)
+                                  - int(round(zeichnen))),
                 "zeichnen_ms": int(round(zeichnen)),
+                # Build 359: Musik und Overlay kommen nach dem Bild.
+                "listen_ms": ms(t_bild, jetzt),
+                "listen_danach": True,
                 "weg": weg,
             }
             if t_ausstieg is not None:
-                e["ab_ausstieg_ms"] = ms(t_ausstieg, jetzt)
+                e["ab_ausstieg_ms"] = ms(t_ausstieg, t_bild)
             # Build 344: was in der F9-Frist vorgezeichnet wurde (steckt
             # in "konsole") - None, wenn normal gezeichnet wurde.
             _vz = getattr(self, "_btf_vorgezeichnet_ms", None)
@@ -29833,6 +30123,17 @@ class Frontend:
                             self._force_full_redraw = True
                             self.draw()
                         continue
+                    if gewaehlt == "arcade_pruefen":
+                        # Build 359: die Arcade-Pruefung eines Spiels.
+                        try:
+                            if self.arcade_pruefen_bildschirm():
+                                self.inp.read_action()
+                        except Exception:                # noqa: BLE001
+                            LOG("arcade_pruefen_bildschirm CRASH:\n"
+                                + traceback.format_exc())
+                        self._force_full_redraw = True
+                        self.draw()
+                        continue
                     if gewaehlt == "bewerten":
                         try:
                             self._wertung_bearbeiten()
@@ -30415,6 +30716,17 @@ class Frontend:
                             # Build 330: siehe computer_check_bildschirm().
                             self.computer_check_bildschirm()
                             self.inp.read_action()
+                            self._force_full_redraw = True
+                            self.draw()
+                        elif kind == "arcade_check":
+                            # Build 359: alle Arcade-Spiele pruefen,
+                            # siehe arcade_alle_bildschirm().
+                            try:
+                                self.arcade_alle_bildschirm()
+                                self.inp.read_action()
+                            except Exception:            # noqa: BLE001
+                                LOG("arcade_alle_bildschirm CRASH:\n"
+                                    + traceback.format_exc())
                             self._force_full_redraw = True
                             self.draw()
                         elif kind == "rom_filter":

@@ -142,14 +142,19 @@ def median(werte):
 def rueckkehr_zeile(e):
     """Die Logzeile zu einer Messung - an EINER Stelle, damit Log und
     Bench dieselben Abschnitte nennen."""
-    teile = ", ".join("%s %d" % (name, e.get(k, 0))
-                      for name, k in (("Nacharbeit", "nacharbeit_ms"),
-                                      ("Pause", "pause_ms"),
-                                      ("Musik/Listen", "listen_ms"),
-                                      ("Konsole", "konsole_ms"),
-                                      ("Zeichnen", "zeichnen_ms")))
+    # Build 359: Musik und Overlay kommen NACH dem ersten Bild
+    # ("listen_danach") - dann stehen sie nicht mehr unter den Teilen,
+    # aus denen sich die Zeit bis zum Bild zusammensetzt.
+    danach = bool(e.get("listen_danach"))
+    stuecke = [("Nacharbeit", "nacharbeit_ms"), ("Pause", "pause_ms")]
+    if not danach:
+        stuecke.append(("Musik/Listen", "listen_ms"))
+    stuecke += [("Konsole", "konsole_ms"), ("Zeichnen", "zeichnen_ms")]
+    teile = ", ".join("%s %d" % (name, e.get(k, 0)) for name, k in stuecke)
     zeile = ("RUECKKEHR: %d ms vom erkannten Menue bis zum ersten Bild (%s)"
              % (e.get("gesamt_ms", 0), teile))
+    if danach:
+        zeile += ", danach Musik/Overlay %d ms" % e.get("listen_ms", 0)
     if isinstance(e.get("ab_ausstieg_ms"), (int, float)):
         zeile += " - %d ms ab der Ausstiegs-Taste (%s)" % (
             e["ab_ausstieg_ms"], e.get("weg", "?"))

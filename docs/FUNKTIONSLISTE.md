@@ -147,7 +147,7 @@ gerade geht.
 - `Mitwirkende`
 - `Auf Updates prüfen: AN -> ausschalten`
 
-### Wartung (16 Eintraege)
+### Wartung (17 Eintraege)
 
 - `MiSTer-OSD öffnen (Settings/Buttons)`
 - `ROM-Wächter: AN`
@@ -160,6 +160,7 @@ gerade geht.
 - `Spieledaten nachladen (braucht Netz, dauert etwas)`
 - `Anzeige neu aufbauen`
 - `Computer-Check (C64, Amiga, CPC, DOS)`
+- `Arcade-Prüfung (Core, ROMs, Prüfsummen)`
 - `Sicherung & Umzug`
 - `Vorige Version zurückholen`
 - `Fehler melden (Bericht erstellen)`
@@ -192,6 +193,7 @@ ein Ordner oder eine Kategorie.
 - Als durchgespielt merken
 - Bewerten...
 - Heft-Tests (Kultboy)
+- Arcade-Spiel prüfen
 - Diesen Eintrag ausblenden
 - Suchen
 - Filter
@@ -401,6 +403,7 @@ Quelltext selbst beschrieben ist.
 
 - **achievements** - Eigenes Erfolgssystem ("Easter Egg System"): versteckte, ereignis- basierte Erfolge (Nachteule, Marathon, Wochenend-Krieger, Comeback, Vielseitig), Profil-Statistiken, Frontend-Level, geheime Codes (Konami-artige Tastenfolgen ...
 - **anleitung** - Die Spielanleitung zum markierten Eintrag (Build 263)
+- **arcade** - Die Arcade-Pruefung (Build 359): startet dieses Arcade-Spiel, und wenn nicht - warum nicht? NUTZERWUNSCH, nach dem Blick auf andere Oberflaechen fuer den MiSTer: ein Arcade-Spiel, das nicht startet, sagt auf dem MiSTer nichts dazu
 - **audio** - Audio: Lautstaerke-Verwaltung, Navigations-Soundeffekte (selbst erzeugte WAVs), MusicPlayer (MP3 + Rainwave-Internetradio)
 - **computer** - Die Computer-Systeme mit Spielen (Build 330): Commodore 64, Amiga, Amstrad CPC und DOS (ao486)
 - **cores** - Core-Verwaltung: welcher Core startet ein System? (Build 174)

@@ -12693,3 +12693,75 @@ laufen".
   `tools/test_panel_bereiche.py`: die Quelltextpruefung kennt die
   Kartenflaeche (`_rk`).
 - Volle Suite gruen (221 Tests), 13 von 13 Mutationsproben rot.
+
+## Nachtrag Build 359 - schneller zurueck aus dem Spiel, Vorlesen in Raster/Galerie/Coverflow, Arcade-Pruefung
+
+**Stand:** 28.11.2026, `Dragend_Build_359.zip` (build_id
+`2026-11-28-359`). Version bleibt 5.1. C-Bibliothek unveraendert
+(Fassung 9). Bench 30.
+
+Nutzerwunsch nach Bench 29 und dem Blick auf FrontierMr und Pat's GUI:
+"1 2 3 machen wir los gehts fehlerfrei" - Rueckkehr aus dem Spiel,
+Coverflow/Raster/Galerie, Arcade-Pruefung.
+
+- RUECKKEHR (Bench 29, Abschnitt S: Median 2,4 s, davon "Musik,
+  Overlay" 772 ms VOR dem ersten Bild): `run_core()` ruft
+  `back_to_frontend(vorzeichnen=True)` jetzt vor
+  `music.resume_after_core()` und `_publish_stream()`. Die Zusage
+  "mindestens RUECKKEHR_PAUSE zwischen Menue und Musik/F9" gilt
+  unveraendert. Die Messung zaehlt "gesamt" bis zum ersten Bild,
+  `listen_ms` danach (`listen_danach`); Logzeile "danach Musik/Overlay".
+  Bench S trennt die neuen Messungen von den alten (ein gemeinsamer
+  Median waere eine Zahl, die keiner der beiden Wege gemessen hat).
+- EINE URSACHE DER 772 MS, wenn das Radio laeuft (bei eigenen MP3s ist
+  es der Start von mpg123 und das Overlay - nicht gemessen, deshalb
+  steht "danach Musik, Overlay" jetzt einzeln im Bench):
+  `RainwaveRadio.tick()` holte den laufenden Titel alle 15 s per HTTPS
+  DIREKT - und tick() laeuft am Ende jedes Durchgangs der
+  Hauptschleife. Nach einem Spiel war die letzte Abfrage immer aelter
+  als 15 s. Nebenbei hiess das beim Scrollen mit Radio: alle 15 s ein
+  Haenger (TLS-Handschlag auf dem ARM), bei schlechtem Netz bis 6 s.
+  Jetzt auf eigenem Faden (`_holen()`), hoechstens einer gleichzeitig,
+  ein Ergebnis fuer eine inzwischen gewechselte Station wird verworfen.
+- VORLESEN (Bench 29: Karte gegen warm 82/42 ms Coverflow, 63/31 ms
+  Galerie; Raster langsamster Schritt 259 ms beim Seitenwechsel):
+  `_kachel_ziele()` nennt die Kaesten der naechsten Schritte - Raster:
+  die naechste Seite; Galerie: grosses Cover +1/+2, naechste Leiste,
+  +3; Coverflow: zwei Schritte voraus jedes Cover in der Groesse seines
+  kuenftigen Platzes, die Mitte zuerst. `_vorauslesen_kacheln()`
+  meldet, was auf der Karte liegt und nicht im RAM, beim
+  Nachlade-Faden an (Merker je Liste wie in `_vorauslesen()`, ein Nein
+  bis zur naechsten Pause). `_draw_items_kacheln()` sammelt vor dem
+  Zeichnen bis zu 32 fertige ein (eine Rasterseite sind auf dem Geraet
+  28). "Feste Groessen" fuer den Coverflow gab es schon (Build 319:
+  drei Kaesten je Cover, alle in "Miniaturen vorbereiten") - das
+  "verkleinern 84 x" im Bench ist das einmalige Herstellen, nicht der
+  Alltag.
+- `fe/arcade.py` (neu, nur lesend): `.mra` lesen (ElementTree), Core
+  wie MiSTer (`<rbf>.rbf`/`<rbf>_<Datum>.rbf`, neuester, im Ordner, in
+  `cores/` daneben und darueber, `_Arcade/cores`), ZIPs in
+  `<games>/mame|hbmame` (alle GAMES_BASES) und `_Arcade/mame|hbmame`,
+  je Teil die CRC aus dem Inhaltsverzeichnis (zipfile.infolist, nichts
+  entpackt), Teil-eigene ZIPs, Klone ueber mehrere ZIPs. Ergebnis ok /
+  unsicher (Name da, CRC anders) / fehler. Bericht
+  `/media/fat/frontend/arcade_pruefung.txt` ueber .tmp + os.replace.
+  Die md5 der zusammengesetzten ROM wird ausdruecklich NICHT geprueft.
+  Kontextmenue `arcade_pruefen` (nur bei .mra), System -> Wartung
+  `arcade_check` (Fortschritt, Zurueck bricht ab).
+  `computer_check_bildschirm()` hat dafuer `titel`/`fuss` bekommen.
+- `fe/bench.py`: Abschnitt V (Raster/Galerie/Coverflow, RAM leer, Taste
+  gehalten: ohne Vorlesen, mit, mit im Tempo von ohne), B misst ohne
+  Vorlesen (`_ohne_vorlesen()`), S getrennt, BENCH_VERSION 30.
+- Docs: Handbuch/Manual (Arcade-Pruefung in 8k, Kontextmenue,
+  Menuetabelle, Bench), System-PDF (Eintrag Arcade-Pruefung),
+  Funktionsliste.
+- PRUEFUNGEN: `test_radio_faden.py` (neu), `test_kacheln_vorlesen.py`
+  (neu: jedes Cover, das ein Schritt NEU anfragt, stand vorher auf der
+  Liste - drei Ansichten, beide Richtungen, 1080p, hochkant, Roehre;
+  mit echtem Faden liest der Zeichenweg nichts mehr selbst, ohne
+  Vorlesen 32-49 Mal; 20 fertige Cover kommen in einem Schritt an),
+  `test_arcade_pruefung.py` (neu: nachgebauter Kartenbaum mit zehn
+  Faellen, nichts veraendert, Abbruch, Bericht, Frontend), erweitert:
+  `test_messwerte.py` (Reihenfolge Bild -> Musik, Gesamtzeit, Bench S),
+  `test_kontextmenue.py`.
+- Volle Suite gruen (224 Tests), 30 von 30 Mutationsproben rot.

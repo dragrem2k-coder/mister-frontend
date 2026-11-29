@@ -543,6 +543,13 @@ GRUPPEN = [
                    "fehlt: Core, Spieleordner, Einstellungen, Kickstart, "
                    "Boot-ROMs.",
               vorgabe=None, marken=()),
+         dict(kinds=("arcade_check",), titel="Arcade-Prüfung",
+              text="Prüft jedes Arcade-Spiel: Core da, ROM-Datei da, jedes "
+                   "Teil mit passender Prüfsumme. Zeigt, welche so nicht "
+                   "starten und warum; alles steht in "
+                   "frontend/arcade_pruefung.txt. Ändert nichts. Ein "
+                   "einzelnes Spiel: Kontextmenü → Arcade-Spiel prüfen.",
+              vorgabe=None, marken=()),
          dict(kinds=("sicherung",), titel="Sicherung & Umzug",
               text="Wertungen, Favoriten, Sammlungen, Spielzeiten, Merker und "
                    "Einstellungen in eine ZIP – ohne Passwörter und "

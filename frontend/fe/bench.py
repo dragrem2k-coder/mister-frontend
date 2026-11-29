@@ -112,7 +112,11 @@ import fe.messwerte as MESS    # Build 343, Abschnitte S und T
 # 29 ab Build 358: Abschnitt U misst die Spieleliste, wenn das Fenster
 # mitwandert (Taste gehalten ueber den Listenrand) - J pendelt mit
 # Absicht im Fenster, L laeuft quer durch und mischt beides.
-BENCH_VERSION = 29
+# 30 ab Build 359: Abschnitt V vergleicht Raster, Galerie und Coverflow
+#    mit und ohne Vorlesen in Laufrichtung; Abschnitt B misst ohne es
+#    (seine drei Zustaende kalt/Karte/warm bleiben, was sie waren), und
+#    Abschnitt S trennt Messungen mit Musik nach dem ersten Bild.
+BENCH_VERSION = 30
 
 # Feste Masse fuer die vergleichbaren Messungen. Bewusst KEINE
 # Ableitung aus der Aufloesung: sonst misst ein 1080p-Geraet etwas
@@ -5975,6 +5979,171 @@ def _abschnitt_u(b, fe, S, A, fm):
     b("   Bild sind %.2f MB)." % (fbo.size / 1048576.0))
 
 
+def _ohne_vorlesen(fe, funktion, *args):
+    """funktion(*args) mit abgeschaltetem Vorlesen der Kachelansichten
+    (Build 359). Ohne das Vorlesen im Frontend (aelter als Build 359)
+    laeuft sie einfach so."""
+    if not hasattr(fe, "_vorauslesen_kacheln"):
+        return funktion(*args)
+    fe._vorauslesen_kacheln = lambda *_a, **_k: []
+    try:
+        return funktion(*args)
+    finally:
+        try:
+            del fe._vorauslesen_kacheln
+        except AttributeError:
+            pass
+        lader = getattr(fe, "lader", None)
+        if lader is not None:
+            try:
+                lader.abbrechen()
+            except Exception:                            # noqa: BLE001
+                pass
+
+
+def _abschnitt_v(b, fe, S, A, fm):
+    """Raster, Galerie und Coverflow - mit und ohne Vorlesen (Build 359).
+
+    DER ANLASS steht in Bench 29: liegt ein Cover auf der Karte, aber
+    nicht im Arbeitsspeicher, kostet ein Schritt im Coverflow doppelt so
+    viel wie warm (82 gegen 42 ms), in der Galerie ebenso. Seit Build
+    359 meldet jeder Schritt die Cover der naechsten Schritte beim
+    Nachlade-Faden an (_vorauslesen_kacheln() im Frontend).
+
+    GEMESSEN wird wie in Abschnitt O: Arbeitsspeicher leer, die
+    Miniaturen liegen auf der Karte, Taste gehalten. Drei Laeufe je
+    Ansicht - ohne Vorlesen, mit, und mit im Tempo des ersten (dort
+    sollte 'ohne Cover' nicht groesser sein als ohne Vorlesen).
+    'ohne Cover' zaehlt die Cover, die ein Schritt auslassen musste,
+    weil sie noch nicht da waren."""
+    b("")
+    b("-" * 62)
+    b(" V  Raster, Galerie, Coverflow: Vorlesen (Build 359)")
+    b("-" * 62)
+    lader = getattr(fe, "lader", None)
+    if lader is None or not hasattr(fe, "_vorauslesen_kacheln"):
+        b("   -- kein Vorlesen (frontend.py aelter als Build 359)")
+        return
+    kat_i, kat_n, kat_name = _groesste_kategorie(fe)
+    if kat_i is None or kat_n < 40:
+        b("   -- keine Kategorie mit mindestens 40 Eintraegen")
+        return
+    _s = (fe.page, fe.cat_i, fe.item_i, getattr(fe, "scroll", 0),
+          list(getattr(fe, "nav_path", []) or []),
+          getattr(fe, "_last_input_time", 0.0),
+          getattr(fe, "_last_scroll_dir", 1))
+    _s_ansicht = fe.aktuelle_ansicht() if hasattr(fe, "aktuelle_ansicht") \
+        else None
+    ART = A.ART
+    b("   gemessen in: %s (%d Eintraege), Arbeitsspeicher vor jedem Lauf"
+      % (kat_name, kat_n))
+    b("   geleert, Taste gehalten")
+    b("   %-10s %-22s %9s %9s %11s"
+      % ("Ansicht", "Lauf", "Mittel", "langsam", "ohne Cover"))
+    try:
+        fe.page = 1
+        fe.cat_i = kat_i
+        fe.nav_path = []
+        zeichnen = zeichen_funktion(fe, 1)
+
+        def _gehe(i, gehalten):
+            alt = fe.item_i
+            fe.item_i = i
+            fe._last_scroll_dir = 1
+            fe._last_input_time = time.monotonic() if gehalten else 0.0
+            zeichnen(alt)
+
+        for ansicht in ("raster", "galerie", "coverflow"):
+            if ansicht_einstellen(fe, 1, ansicht) != ansicht:
+                continue
+            fe.item_i = 0
+            fe._force_full_redraw = True
+            fe._last_input_time = 0.0
+            fe.draw()
+            pro = max(1, int(getattr(fe, "items_visible", 1) or 1))
+            schritte = {"raster": 2 * pro + 2, "galerie": 2 * pro + 2,
+                        "coverflow": 30}[ansicht]
+            schritte = max(4, min(schritte, kat_n - 3))
+            # 1) Die Miniaturen herstellen, im Stillstand - auch die der
+            #    Seite NACH dem letzten Schritt (die liest das Vorlesen
+            #    dort schon an).
+            for i in range(0, schritte + pro + 3):
+                if i >= kat_n:
+                    break
+                _gehe(i, False)
+            _st = getattr(A, "thumb_schreib_stand", None)
+            _ende = time.monotonic() + 30.0
+            while _st is not None and time.monotonic() < _ende:
+                try:
+                    if _st()[0] <= 0:
+                        break
+                except Exception:                        # noqa: BLE001
+                    break
+                time.sleep(0.05)
+            time.sleep(0.2)
+
+            def _lauf(takt):
+                lader.abbrechen()
+                time.sleep(0.15)
+                while lader.abholen():
+                    pass
+                ART.ram_leeren()
+                fe._vk_merk = None
+                fe.item_i = 0
+                fe._last_input_time = 0.0
+                fe._force_full_redraw = True
+                fe.draw()
+                ohne0 = getattr(ART, "_defer_count", 0)
+                zeiten = []
+                for i in range(1, schritte + 1):
+                    ts = time.perf_counter()
+                    _gehe(i, True)
+                    dt = time.perf_counter() - ts
+                    zeiten.append(dt * 1000.0)
+                    if takt:
+                        rest = takt - dt
+                        if rest > 0:
+                            time.sleep(rest)
+                return (sum(zeiten) / len(zeiten), max(zeiten),
+                        getattr(ART, "_defer_count", 0) - ohne0)
+
+            fe._vorauslesen_kacheln = lambda *_a, **_k: []
+            try:
+                alt_ms, alt_max, alt_ohne = _lauf(0.0)
+            finally:
+                try:
+                    del fe._vorauslesen_kacheln
+                except AttributeError:
+                    pass
+            neu_ms, neu_max, neu_ohne = _lauf(0.0)
+            tk_ms, tk_max, tk_ohne = _lauf(alt_ms / 1000.0)
+            for titel, ms, mx, ohne in (
+                    ("ohne Vorlesen", alt_ms, alt_max, alt_ohne),
+                    ("mit Vorlesen", neu_ms, neu_max, neu_ohne),
+                    ("mit, im Tempo von ohne", tk_ms, tk_max, tk_ohne)):
+                b("   %-10s %-22s %6.2f ms %6.2f ms %6d/%d"
+                  % (ansicht, titel, ms, mx, ohne, schritte))
+    finally:
+        try:
+            lader.abbrechen()
+        except Exception:                                # noqa: BLE001
+            pass
+        (fe.page, fe.cat_i, fe.item_i, fe.scroll, fe.nav_path,
+         fe._last_input_time, fe._last_scroll_dir) = _s
+        if _s_ansicht:
+            try:
+                fe.ansicht_setzen(_s_ansicht)
+            except Exception:                            # noqa: BLE001
+                pass
+    b("")
+    b("   ZU LESEN ALS: 'ohne' gegen 'mit' ist der Gewinn je Schritt,")
+    b("   'langsam' der laengste Schritt - im Raster der Seitenwechsel.")
+    b("   Die Zeilen sind OHNE Warten auf die Taste gemessen; im Betrieb")
+    b("   hat der Faden zwischen zwei Schritten mehr Zeit, und es kommt")
+    b("   mehr an. In der dritten Zeile sollte 'ohne Cover' nicht")
+    b("   groesser sein als in der ersten.")
+
+
 def _mb(kb):
     return "%7.1f MB" % (kb / 1024.0) if isinstance(kb, (int, float)) \
         else "      -   "
@@ -6053,15 +6222,29 @@ def _abschnitt_s(b):
             return
         b("   %-34s Median %6.0f ms, laengste %6.0f ms"
           % (name, MESS.median(w), max(w)))
-    zeile("Menue erkannt -> erstes Bild", "gesamt_ms")
-    zeile("  Nacharbeit (Spielzeit, OBS, RA, Listen)", "nacharbeit_ms")
-    zeile("  Rest der Pause fuer MiSTer", "pause_ms")
-    zeile("  Musik, Overlay", "listen_ms")
-    zeile("  Bildschirm uebernehmen", "konsole_ms")
-    zeile("    darin vorgezeichnet (Build 344)", "vorgezeichnet_ms")
-    zeile("  erstes Bild auf den Schirm", "zeichnen_ms")
-    taste = [e for e in alle if isinstance(e.get("ab_ausstieg_ms"),
-                                           (int, float))]
+    # Build 359: Musik und Overlay kommen seit diesem Build NACH dem
+    # ersten Bild. Messungen davor zaehlten sie mit - beide in EINEN
+    # Median zu werfen, ergaebe eine Zahl, die keiner der beiden Wege
+    # je gemessen hat. Gibt es neue, gelten die Zeilen nur fuer sie.
+    neu = [e for e in alle if e.get("listen_danach")]
+    basis = neu or alle
+    if neu:
+        b("   davon seit Build 359 (Musik nach dem Bild) %d" % len(neu))
+    zeile("Menue erkannt -> erstes Bild", "gesamt_ms", basis)
+    zeile("  Nacharbeit (Spielzeit, OBS, RA, Listen)", "nacharbeit_ms",
+          basis)
+    zeile("  Rest der Pause fuer MiSTer", "pause_ms", basis)
+    if not neu:
+        zeile("  Musik, Overlay", "listen_ms", basis)
+    zeile("  Bildschirm uebernehmen", "konsole_ms", basis)
+    zeile("    darin vorgezeichnet (Build 344)", "vorgezeichnet_ms", basis)
+    zeile("  erstes Bild auf den Schirm", "zeichnen_ms", basis)
+    if neu:
+        zeile("danach Musik, Overlay (Build 359)", "listen_ms", neu)
+        alt_ = [e for e in alle if not e.get("listen_danach")]
+        zeile("zum Vergleich: vor Build 359", "gesamt_ms", alt_)
+    taste = [e for e in basis if isinstance(e.get("ab_ausstieg_ms"),
+                                            (int, float))]
     if taste:
         zeile("Ausstiegs-Taste -> erstes Bild (%d)" % len(taste),
               "ab_ausstieg_ms", taste)
@@ -6080,8 +6263,10 @@ def _abschnitt_s(b):
     b("   Taste' ab dem Druck selbst. SEIT BUILD 344: nachgesehen wird")
     b("   alle 0,2 s (vorher 0,7 s), die Pause von einer Sekunde zaehlt")
     b("   ab dem Menue (die Nacharbeit laeuft in ihr), und das erste")
-    b("   Bild wird waehrend der F9-Frist vorgezeichnet. Aeltere")
-    b("   Messungen stehen mit in der Liste und zaehlten noch anders.")
+    b("   Bild wird waehrend der F9-Frist vorgezeichnet. SEIT BUILD")
+    b("   359 kommen Musik und Overlay erst NACH dem ersten Bild; die")
+    b("   Zeilen oben gelten dann nur fuer diese neuen Messungen, die")
+    b("   aelteren stehen als Vergleich darunter.")
 
 
 def _abschnitt_r(b, fe, S):
@@ -6159,7 +6344,12 @@ def lauf(fe, fm, A, S, startdauer=None, log=None, mister_last=None):
     try:
         hd = getattr(fe, "fb", None) is not None and fe.fb.height >= 720
         with _Messbedingungen(A, fm, fe, hd):
-            _abschnitt_b(b, fe, S, spiele, A)
+            # Build 359: B ohne das Vorlesen der Kachelansichten - sonst
+            # holt der Faden waehrend des Durchgangs "Karte" die Cover
+            # schon in den Speicher, und aus dem Zustand "liegt auf der
+            # Karte, nicht im RAM" wuerde ein Gemisch. Was das Vorlesen
+            # bringt, misst Abschnitt V.
+            _ohne_vorlesen(fe, _abschnitt_b, b, fe, S, spiele, A)
     except Exception as e:                               # noqa: BLE001
         b("   ABSCHNITT B ABGEBROCHEN: %s: %s" % (type(e).__name__, e))
     try:
@@ -6242,6 +6432,12 @@ def lauf(fe, fm, A, S, startdauer=None, log=None, mister_last=None):
             _abschnitt_u(b, fe, S, A, fm)
     except Exception as e:                               # noqa: BLE001
         b("   ABSCHNITT U ABGEBROCHEN: %s: %s" % (type(e).__name__, e))
+    try:
+        hdv = getattr(fe, "fb", None) is not None and fe.fb.height >= 720
+        with _Messbedingungen(A, fm, fe, hdv):
+            _abschnitt_v(b, fe, S, A, fm)
+    except Exception as e:                               # noqa: BLE001
+        b("   ABSCHNITT V ABGEBROCHEN: %s: %s" % (type(e).__name__, e))
     try:
         hd9 = getattr(fe, "fb", None) is not None and fe.fb.height >= 720
         with _Messbedingungen(A, fm, fe, hd9):

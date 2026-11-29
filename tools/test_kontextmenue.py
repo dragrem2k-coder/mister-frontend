@@ -120,6 +120,10 @@ class _WT(object):
     bewertbar = staticmethod(
         lambda kind, arg: kind == "game" or (
             kind == "core" and str(arg).lower().endswith(".mra")))
+    # Build 359: dieselbe Regel wie fe/wertungen.ist_automat().
+    ist_automat = staticmethod(
+        lambda kind, arg: kind == "core" and isinstance(arg, str)
+        and arg.lower().endswith(".mra"))
 
 
 _KB_AN = [False]
@@ -194,6 +198,14 @@ check("Wertungen AN: 'Bewerten...' bei Spiel und Arcade, nicht beim Ordner",
       and TR.t("ctx_bewerten") in a_m.gezeigt
       and TR.t("ctx_bewerten") not in a_o.gezeigt)
 _WT_AN[0] = False
+# Build 359: die Arcade-Pruefung - unabhaengig von Wertungen und Kultboy,
+# nur bei einem .mra-Eintrag.
+a_m2 = Attrappe(1, [("Pac-Man", "core", "/media/fat/_Arcade/Pac-Man.mra")])
+a_m2.kontextmenue()
+check("'Arcade-Spiel pruefen' nur beim Arcade-Spiel, auch bei Wertungen AUS",
+      TR.t("ctx_arcade_pruefen") in a_m2.gezeigt
+      and TR.t("ctx_arcade_pruefen") not in a.gezeigt
+      and TR.t("ctx_arcade_pruefen") not in a_o.gezeigt)
 check("Kultboy AUS (Vorgabe): kein 'Heft-Tests'",
       TR.t("ctx_kultboy") not in a_w.gezeigt)
 _KB_AN[0] = _WT_AN[0] = True
@@ -316,7 +328,9 @@ namen = set(re.findall(r'eintraege\.append\(\s*\([^,]+,\s*"([a-z_]+)"\)',
 namen |= set(re.findall(r'"([a-z_]+)"\)\)', _quelle))
 namen = {n for n in namen if not n.startswith("ctx_")}
 EIGENE = {"verstecken", "buchstabe", "zufall_fav", "anleitung",
-          "core_spiel", "spiel_info", "bewerten", "kultboy"}
+          "core_spiel", "spiel_info", "bewerten", "kultboy",
+          "arcade_pruefen"}
+# "arcade_pruefen" (Build 359): die Arcade-Pruefung eines Spiels, nur hier.
 # "kultboy" (Build 350): die Heft-Tests, ebenfalls nur hier.
 # "bewerten" (Build 346): der Wertungskasten, ebenfalls nur hier.
 # "core_spiel" (Build 310) und "spiel_info" (Build 311) stehen aus

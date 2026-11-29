@@ -13,6 +13,7 @@ nur passiver Hoerer: moderates Poll-Intervall, eigener User-Agent, und
 eine "via Rainwave"-Nennung im UI wird empfohlen.
 """
 import json
+import threading
 import time
 import urllib.request
 
@@ -85,6 +86,8 @@ class RainwaveRadio:
         self._now = None
         self._last_poll = 0.0
         self._fail = 0
+        # Build 359: laeuft gerade ein Abruf auf seinem eigenen Faden?
+        self._holt = False
 
     def set_station(self, sid):
         if sid != self.sid and sid in RAINWAVE_STATIONS:
@@ -100,18 +103,46 @@ class RainwaveRadio:
         return self._now
 
     def tick(self):
+        """Hoechstens alle POLL_INTERVAL Sekunden einen Abruf ANSTOSSEN.
+
+        BUILD 359: der Abruf laeuft auf einem eigenen Faden. Vorher stand
+        er hier direkt - und tick() laeuft am Ende JEDES Durchgangs der
+        Hauptschleife (MusicPlayer.tick()). Alle 15 Sekunden hielt also
+        ein HTTPS-Abruf (Verbindung, TLS-Handschlag, Antwort - auf dem
+        ARM des MiSTer Hunderte Millisekunden, bei schlechtem Netz bis
+        zur Frist von 6 s) das Scrollen an. Nach einem Spiel war die
+        letzte Abfrage immer laenger als 15 s her: genau dieser Abruf
+        steckte in "Musik, Overlay" der Rueckkehr (Bench 29: Median
+        772 ms). Jetzt kehrt tick() sofort zurueck; der Titel kommt,
+        sobald er da ist."""
         now = time.monotonic()
-        if now - self._last_poll < POLL_INTERVAL:
+        if self._holt or now - self._last_poll < POLL_INTERVAL:
             return
         self._last_poll = now
+        self._holt = True
         try:
-            self._now = parse_now_playing(_fetch_info(self.sid))
+            threading.Thread(target=self._holen, args=(self.sid,),
+                             daemon=True).start()
+        except Exception as e:                           # noqa: BLE001
+            self._holt = False
+            self._log("Rainwave: Abruf nicht gestartet: %s" % e)
+
+    def _holen(self, sid):
+        """Der eigentliche Abruf, auf dem Faden aus tick(). Wurde die
+        Station inzwischen gewechselt, wird das Ergebnis verworfen - sonst
+        stuende kurz der Titel der alten Station da."""
+        try:
+            titel = parse_now_playing(_fetch_info(sid))
+            if sid == self.sid:
+                self._now = titel
             self._fail = 0
-        except Exception as e:
+        except Exception as e:                           # noqa: BLE001
             self._fail += 1
             if self._fail <= 2:
                 self._log("Rainwave: info-Abruf fehlgeschlagen: %s" % e)
             # letzten bekannten Titel behalten, nicht leeren
+        finally:
+            self._holt = False
 
 
 # ─── Direkt-Test (nur wenn man die Datei direkt startet, nicht beim Import) ───

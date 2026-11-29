@@ -13,6 +13,30 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.1 — noch nicht veröffentlicht
 
+- **Schneller zurück aus dem Spiel.** Das Bild des Frontends kommt jetzt
+  vor Musik und Overlay – die kosteten auf dem Gerät im Median 0,77 s,
+  und so lange sah man vorher noch das MiSTer-Menü. Die Pause für MiSTer
+  bleibt unverändert. Dabei gefunden: das Radio holte den laufenden
+  Titel alle 15 Sekunden direkt aus dem Netz, mitten in der
+  Hauptschleife – ein kurzer Hänger beim Scrollen, alle 15 Sekunden.
+  Der Abruf läuft jetzt nebenher.
+
+- **Raster, Galerie und Coverflow lesen in Laufrichtung vor.** Beim
+  Blättern holt ein Faden die Cover der nächsten Schritte schon von der
+  Karte in den Speicher – im Raster die nächste Seite, in der Galerie
+  die nächsten großen Cover und die nächste Leiste, im Coverflow jedes
+  Cover in der Größe des Platzes, auf den es rückt. Liegt ein Cover nur
+  auf der Karte, war ein Schritt bisher etwa doppelt so teuer. Bench 30
+  misst es in Abschnitt V (mit und ohne).
+
+- **Arcade-Prüfung.** Startet ein Arcade-Spiel nicht, sagt sie warum:
+  Core da, ROM-Datei da, jedes Teil mit passender Prüfsumme (CRC).
+  Ergebnis „sollte starten“, „startet vielleicht“ (anderer Stand des
+  ROM-Sets) oder „startet so nicht“ mit dem Grund. Ein Spiel:
+  Kontextmenü → Arcade-Spiel prüfen. Alle: System → Wartung →
+  Arcade-Prüfung, Bericht in `frontend/arcade_pruefung.txt`. Ändert
+  nichts auf der Karte.
+
 - **Offline-Installer mit C-Bibliothek.** `Frontend_Install_Offline.sh`
   kopiert jetzt `libdragend.so` mit – wie die beiden anderen Installer.
   Wer offline installiert hatte, bekam bisher ein Frontend, das alles in
