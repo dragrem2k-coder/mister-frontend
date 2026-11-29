@@ -37,10 +37,15 @@ echo "Starte Frontend..."
 # Hinweis fuehrt, sondern zu einem automatischen Neuversuch samt
 # sichtbarer Fehlermeldung, falls selbst der scheitert.
 FRONTEND_DIR="/media/fat/frontend"
+# Build 362: ueber den Schnellstart, wenn er da ist (siehe
+# frontend/dragend_frontend.py) - laedt den uebersetzten Code aus dem
+# Zwischenspeicher statt ihn jedes Mal neu zu uebersetzen.
+START="$FRONTEND_DIR/frontend.py"
+[ -f "$FRONTEND_DIR/dragend_frontend.py" ] && START="$FRONTEND_DIR/dragend_frontend.py"
 attempt=1
 while [ "$attempt" -le 2 ]; do
     START_TS=$(date +%s 2>/dev/null || echo 0)
-    /usr/bin/python3 "$FRONTEND_DIR/frontend.py"
+    /usr/bin/python3 "$START"
     RC=$?
     END_TS=$(date +%s 2>/dev/null || echo 0)
     RUNTIME=$((END_TS - START_TS))

@@ -253,6 +253,14 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
     else:
         _bl_name = boot_logo_anzeigename(_bl)
     dragend_logo_label = t("sys_boot_logo", _bl_name)
+    # Build 362: MiSTers Hintergrundbild in Dragend-Optik (fe/menu_bild.py).
+    try:
+        import fe.menu_bild as _MB
+        menu_bild_label = t({"dragend": "sys_menu_bild_dragend",
+                             "eigenes": "sys_menu_bild_eigenes"}.get(
+                                 _MB.zustand(), "sys_menu_bild_mister"))
+    except Exception:                                    # noqa: BLE001
+        menu_bild_label = t("sys_menu_bild_mister")
     fast_scroll_label = t("sys_fast_scroll_on") if fast_scroll_enabled() \
         else t("sys_fast_scroll_off")
     # Build 138: steht direkt unter "Schnelles Scrollen" - beide
@@ -516,6 +524,7 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         (t("sys_theme_eigen_bearbeiten"), "theme_eigen_bearbeiten", None),
         (sfx_label, "sfx", None),
         (dragend_logo_label, "dragend_logo", None),
+        (menu_bild_label, "menu_bild", None),
         (fast_scroll_label, "fast_scroll", None),
         (cover_sofort_label, "cover_sofort", None),
         (scharf_label, "scharf_verkleinern", None),

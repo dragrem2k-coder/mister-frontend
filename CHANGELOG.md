@@ -13,6 +13,19 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.1 — noch nicht veröffentlicht
 
+- **Schneller weg vom OSD beim Einschalten.** Dragend startet jetzt über
+  einen Schnellstart (`dragend_frontend.py`), der das Programm aus
+  Pythons Zwischenspeicher lädt, statt die über 1,6 MB Quelltext bei
+  jedem Einschalten neu zu übersetzen – das waren Sekunden, in denen noch
+  MiSTers OSD zu sehen war. Die Installer übersetzen nach einem Update
+  vorab. Wie lange das OSD wirklich zu sehen war, steht jetzt im
+  Protokoll und im Bench (Abschnitt A, „Startweg“). Ganz ohne OSD geht
+  es nicht: MiSTer zeigt es, bevor Linux unser Startskript erreicht.
+- **MiSTer-Hintergrund: Dragend** (System → Anzeige & Sound): das Bild
+  hinter MiSTers OSD in Dragend-Optik, Logo unten rechts. Nur, wenn du
+  kein eigenes `menu.png`/`menu.jpg` hast; deine Wallpaper bleiben
+  liegen. Zu sehen ab dem nächsten Einschalten.
+
 - **ROM-Wächter, flott.** Neue ROMs stehen etwa 2–3 Sekunden nach dem
   Kopieren in der Liste (Karte, USB) statt nach bis zu 45 Sekunden –
   Linux meldet jede neue Datei selbst (inotify), auf Netzlaufwerken

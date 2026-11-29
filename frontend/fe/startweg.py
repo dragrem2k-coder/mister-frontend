@@ -1,0 +1,161 @@
+# -*- coding: utf-8 -*-
+"""Der Startweg beim Einschalten: wie lange war MiSTers OSD zu sehen?
+(Build 362)
+
+NUTZERWUNSCH: "gibt es irgendeine Moeglichkeit, dass wenn ich den
+MiSTer starte, man nicht erst das normale OSD-Menue sieht, sondern
+unser Frontend gleich gezeigt wird?"
+
+Ganz ohne geht es nicht: MiSTers Hauptprogramm laedt das Menue-Core
+und zeigt das OSD, bevor Linux unser Startskript erreicht. Im Menue-Core
+verschwindet das OSD nur nach osd_timeout (mindestens 5 s) oder per F9
+- und F9 speisen wir ein (MiSTer-Quelltext, menu.cpp, HandleUI). Die
+Zeit dazwischen laesst sich aber kuerzen, und dafuer muss man sie
+kennen.
+
+DIE MESSPUNKTE, alle auf derselben Uhr (Sekunden seit dem Einschalten,
+/proc/uptime bzw. CLOCK_BOOTTIME):
+  menu    frontend_boot.sh sieht /tmp/CORENAME = MENU - ab hier steht
+          das OSD (Datei /tmp/dragend_menu_bereit)
+  python  die erste Zeile des Schnellstarts (dragend_frontend.py)
+  modul   die erste Zeile von frontend.py nach dem Laden
+  f9      F9 ist eingespeist - das OSD geht weg
+  bild    unser erstes Bild steht auf dem Schirm
+
+Gespeichert wird nur in /tmp (gilt bis zum naechsten Ausschalten), nie
+auf der Karte. Nur Standardbibliothek; Python 3.9.
+"""
+import json
+import os
+import time
+
+MENU_DATEI = "/tmp/dragend_menu_bereit"
+WEG_DATEI = "/tmp/dragend_startweg.json"
+
+# So viel Zeit darf zwischen "Menue bereit" und dem Start von Python
+# liegen, damit es als Start beim Einschalten zaehlt: eine Sekunde Pause
+# im Startskript plus der Start des Interpreters - grosszuegig, damit
+# eine langsame Karte nicht herausfaellt. Ein spaeterer Start von Hand
+# (Skript-Menue, SSH) liegt weit dahinter und ueberschreibt nichts.
+VOM_BOOT_HOECHSTENS = 120.0
+
+
+def jetzt():
+    """Sekunden seit dem Einschalten, oder None."""
+    try:
+        return time.clock_gettime(time.CLOCK_BOOTTIME)
+    except (AttributeError, OSError):
+        return None
+
+
+def menu_bereit_lesen(pfad=MENU_DATEI):
+    """Der Zeitpunkt aus frontend_boot.sh, oder None."""
+    try:
+        with open(pfad, "r") as f:
+            wert = float(f.read().strip().split()[0])
+    except (OSError, ValueError, IndexError):
+        return None
+    return wert if wert > 0 else None
+
+
+def _d(a, b):
+    if a is None or b is None:
+        return None
+    return b - a
+
+
+def berechnen(menu=None, python=None, modul=None, f9=None, bild=None,
+              passte=None):
+    """Die Abschnitte des Startwegs in Sekunden (None, wo ein Messpunkt
+    fehlt). vom_boot sagt, ob es ein Start beim Einschalten war."""
+    erster = python if python is not None else modul
+    vom_boot = (menu is not None and erster is not None
+                and 0.0 <= erster - menu <= VOM_BOOT_HOECHSTENS)
+    if not vom_boot:
+        menu = None
+    return {
+        "vom_boot": bool(vom_boot),
+        "pause": _d(menu, python),
+        "laden": _d(python, modul),
+        "bis_f9": _d(modul, f9),
+        "f9_bild": _d(f9, bild),
+        "osd": _d(menu, f9),
+        "gesamt": _d(menu, bild),
+        "passte": passte,
+        "zeit": time.time(),
+    }
+
+
+def _s(wert):
+    return "?" if wert is None else "%.2f s" % wert
+
+
+def logzeile(weg):
+    """Eine Zeile fuers Protokoll."""
+    zs = {True: "ja", False: "nein (neu uebersetzt)"}.get(
+        weg.get("passte"), "unbekannt")
+    teile = []
+    if weg.get("vom_boot"):
+        teile.append("Menue bereit -> Python %s" % _s(weg.get("pause")))
+    teile.append("Programm geladen %s (Zwischenspeicher: %s)"
+                 % (_s(weg.get("laden")), zs))
+    teile.append("bis F9 %s" % _s(weg.get("bis_f9")))
+    teile.append("F9 -> erstes Bild %s" % _s(weg.get("f9_bild")))
+    if weg.get("vom_boot"):
+        teile.append("OSD zu sehen ca. %s" % _s(weg.get("osd")))
+    return "STARTWEG: " + ", ".join(teile)
+
+
+def speichern(weg, pfad=WEG_DATEI):
+    """Nur ein Start beim Einschalten wird gespeichert - ein spaeterer
+    Start (Bench, Skript-Menue) ueberschreibt ihn nicht."""
+    if not weg.get("vom_boot"):
+        return False
+    tmp = pfad + ".tmp"
+    try:
+        with open(tmp, "w") as f:
+            json.dump(weg, f)
+        os.replace(tmp, pfad)
+        return True
+    except OSError:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        return False
+
+
+def laden(pfad=WEG_DATEI):
+    try:
+        with open(pfad, "r") as f:
+            weg = json.load(f)
+    except (OSError, ValueError):
+        return None
+    return weg if isinstance(weg, dict) else None
+
+
+def bench_zeilen(weg):
+    """Die Zeilen fuer Abschnitt A des Bench."""
+    z = ["", "   STARTWEG BEIM LETZTEN EINSCHALTEN (Build 362)"]
+    if not weg:
+        z.append("   -- noch keine Messung: sie entsteht beim naechsten "
+                 "Einschalten")
+        z.append("      (mit dem Schnellstart, ab Build 362)")
+        return z
+    zs = {True: "aus dem Zwischenspeicher",
+          False: "neu uebersetzt"}.get(weg.get("passte"), "")
+    reihen = (
+        ("MiSTer-Menue bereit -> Python laeuft", weg.get("pause"),
+         "davon 1 s Pause im Startskript"),
+        ("Programm geladen", weg.get("laden"), zs),
+        ("bis F9 (Module, Bildspeicher, Eingaben)", weg.get("bis_f9"), ""),
+        ("F9 -> erstes eigenes Bild", weg.get("f9_bild"), ""),
+        ("OSD zu sehen (Menue bereit -> F9)", weg.get("osd"), ""),
+        ("Menue bereit -> erstes eigenes Bild", weg.get("gesamt"), ""),
+    )
+    for name, wert, zusatz in reihen:
+        if wert is None:
+            continue
+        z.append("   %-38s %8.0f ms%s" % (name, wert * 1000.0,
+                                          ("   " + zusatz) if zusatz else ""))
+    return z

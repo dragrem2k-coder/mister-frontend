@@ -27,6 +27,16 @@ Start auf dem MiSTer (per SSH oder als Startscript):
 
 import os, sys, mmap, struct, fcntl, time, re, glob, subprocess, traceback, zlib, json, random, math, signal, socket, threading, termios, csv, difflib, unicodedata, wave, pickle
 
+# Build 362: wann dieses Programm zu laufen begann - Sekunden seit dem
+# Einschalten (dieselbe Uhr wie /proc/uptime). Der Abstand zum Start von
+# Python (Schnellstart, dragend_frontend.py) ist die Zeit fuer das Laden:
+# aus dem Zwischenspeicher ein Bruchteil, frisch uebersetzt Sekunden.
+# Siehe fe/startweg.py.
+try:
+    _T_MODUL_BOOT = time.clock_gettime(time.CLOCK_BOOTTIME)
+except (AttributeError, OSError):
+    _T_MODUL_BOOT = None
+
 # MODULARISIERUNG (Git-Branch 'modular-refactor'): eigenen Ordner
 # explizit in sys.path aufnehmen, damit "import fe.xyz" zuverlaessig
 # funktioniert - EGAL ob frontend.py direkt als Skript gestartet wird
@@ -1521,6 +1531,8 @@ import fe.filter as FILTER
 import fe.hauptseite as HS
 import fe.versteckt as VERSTECKT
 import fe.romwacht as ROMWACHT
+import fe.startweg as STARTWEG
+import fe.menu_bild as MENUBILD
 import fe.corestand as CSTAND
 import fe.zaparoo as ZAP
 from fe.prewarm import (PREWARMER, auftraege_bauen, Doppelkern,
@@ -1783,6 +1795,9 @@ class Frontend:
         # Die Aufteilung des Starts, siehe _startmarke(). None heisst
         # "nicht mehr sammeln" - das setzt das Startende.
         self._startposten = []
+        # Build 362: dieselben Marken auf der Uhr ab dem Einschalten,
+        # fuer den Startweg (fe/startweg.py) - nur die, die er braucht.
+        self._start_boot = {}
         # BUILD 292: die Zeit VOR dem Konstruktor bekommt eine eigene
         # Zeile, statt als "nicht zugeordnet" uebrigzubleiben. Nur
         # wenn main() den Zeitpunkt gesetzt hat und er plausibel in
@@ -2025,6 +2040,7 @@ class Frontend:
         # hinter den Griff auf die Eingabegeraete, genau wie vorher.
         self.fb.flip()
         self._startmarke("Erstes Bild gezeigt")
+        self._startweg_festhalten()
         self.music = MusicPlayer()
         # Build 291: die Anlage des Musikspielers. Der schiesst als
         # Erstes verwaiste mpg123-Prozesse ab und hat darauf bis zu
@@ -28465,6 +28481,11 @@ class Frontend:
         aufaddieren zu muessen. Beides macht man genau einmal falsch."""
         jetzt = time.monotonic()
         dauer = jetzt - self._t_letzte_marke
+        if was in ("F9 eingespeist", "Erstes Bild gezeigt"):
+            try:
+                self._start_boot[was] = STARTWEG.jetzt()
+            except Exception:                        # noqa: BLE001
+                pass
         try:
             LOG("START %-34s %6.0f ms   (gesamt %5.2f s)"
                 % (was, dauer * 1000.0, jetzt - self._t_start))
@@ -28514,6 +28535,65 @@ class Frontend:
         except AttributeError:
             pass
         self._t_letzte_marke = jetzt
+
+    def _menu_bild_png(self):
+        """Das Hintergrundbild fuer MiSTer: unser Logo, verkleinert auf
+        seinen Platz unten rechts (fe/menu_bild.py)."""
+        logo = None
+        art = ART.get(DRAGEND_LOGO_FILE)
+        if art:
+            zw, zh = MENUBILD.logo_masse(art[0], art[1])
+            if (zw, zh) == (art[0], art[1]):
+                logo = art
+            elif zw > 0 and zh > 0:
+                logo = ART.get_scaled(DRAGEND_LOGO_FILE, zw, zh) or None
+        return MENUBILD.bild_bauen(logo)
+
+    def _menu_bild_umschalten(self):
+        """Der Menuepunkt "MiSTer-Hintergrund" (Build 362). Ein eigenes
+        Bild des Nutzers wird nie angefasst - siehe fe/menu_bild.py."""
+        try:
+            z = MENUBILD.zustand()
+            if z == "dragend":
+                r = MENUBILD.ausschalten()
+                msg = t("menu_bild_fremd") if r == "fremd" \
+                    else t("menu_bild_aus")
+            elif z == "eigenes":
+                msg = t("menu_bild_eigenes")
+            else:
+                r = MENUBILD.einschalten(self._menu_bild_png())
+                msg = t("menu_bild_eigenes") if r == "eigenes" \
+                    else t("menu_bild_an")
+                if r == "gesetzt" and MENUBILD.wallpapers_anzahl():
+                    msg += " " + t("menu_bild_wallpapers")
+            LOG("MiSTer-Hintergrund: vorher %s -> %s" % (z, msg))
+        except Exception:                                # noqa: BLE001
+            LOG("MiSTer-Hintergrund nicht umgeschaltet:\n"
+                + traceback.format_exc())
+            msg = t("menu_bild_fehler")
+        self._popup_message = msg
+        self._popup_message_until = time.monotonic() + 3.5
+
+    def _startweg_festhalten(self):
+        """Wie lange war beim Einschalten MiSTers OSD zu sehen? Eine
+        Zeile ins Protokoll ("STARTWEG: ..."), und - nur bei einem Start
+        beim Einschalten - /tmp/dragend_startweg.json fuer Abschnitt A
+        des Bench (Build 362, siehe fe/startweg.py). Darf den Start nie
+        stoeren."""
+        try:
+            info = getattr(sys, "_dragend_schnellstart", None) or {}
+            sb = getattr(self, "_start_boot", None) or {}
+            weg = STARTWEG.berechnen(
+                menu=STARTWEG.menu_bereit_lesen(),
+                python=info.get("python"),
+                modul=_T_MODUL_BOOT,
+                f9=sb.get("F9 eingespeist"),
+                bild=sb.get("Erstes Bild gezeigt"),
+                passte=info.get("passte"))
+            LOG(STARTWEG.logzeile(weg))
+            STARTWEG.speichern(weg)
+        except Exception:                                # noqa: BLE001
+            pass
 
     @staticmethod
     def set_cursor_blink(on):
@@ -31554,6 +31634,11 @@ class Frontend:
                             self._refresh_system_category()
                         elif kind == "dragend_logo":
                             toggle_dragend_logo()
+                            self._refresh_system_category()
+                        elif kind == "menu_bild":
+                            # Build 362: MiSTers Hintergrundbild in
+                            # Dragend-Optik, siehe fe/menu_bild.py.
+                            self._menu_bild_umschalten()
                             self._refresh_system_category()
                         elif kind == "fast_scroll":
                             # NEUES FEATURE (Nutzerwunsch: "kann man das

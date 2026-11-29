@@ -1114,6 +1114,32 @@ TRANSLATIONS = {
                       "de": "Boot-Logo: %s -> weiter"},
     "sys_boot_logo_zufall": {"en": "random", "de": "Zufall"},
     "sys_boot_logo_neutral": {"en": "plain", "de": "neutral"},
+    # Build 362: MiSTers eigenes Hintergrundbild (das hinter dem OSD,
+    # beim Einschalten zu sehen) in Dragend-Optik - fe/menu_bild.py.
+    "sys_menu_bild_dragend": {"en": "MiSTer background: Dragend",
+                              "de": "MiSTer-Hintergrund: Dragend"},
+    "sys_menu_bild_mister": {"en": "MiSTer background: MiSTer's own",
+                             "de": "MiSTer-Hintergrund: MiSTers eigener"},
+    "sys_menu_bild_eigenes": {"en": "MiSTer background: your picture",
+                              "de": "MiSTer-Hintergrund: dein Bild"},
+    "menu_bild_an": {
+        "en": "Dragend background set - visible from the next start",
+        "de": "Dragend-Hintergrund gesetzt - zu sehen ab dem naechsten Start"},
+    "menu_bild_wallpapers": {
+        "en": "(your wallpapers stay and come back when you switch it off)",
+        "de": "(deine Wallpaper bleiben und kommen beim Ausschalten zurueck)"},
+    "menu_bild_aus": {
+        "en": "MiSTer's own background again - from the next start",
+        "de": "Wieder MiSTers eigener Hintergrund - ab dem naechsten Start"},
+    "menu_bild_eigenes": {
+        "en": "You already have your own menu.png/menu.jpg - it stays",
+        "de": "Du hast schon ein eigenes menu.png/menu.jpg - es bleibt"},
+    "menu_bild_fremd": {
+        "en": "menu.png was replaced meanwhile - it stays",
+        "de": "menu.png wurde inzwischen ersetzt - es bleibt"},
+    "menu_bild_fehler": {
+        "en": "Could not write the background (details in the log)",
+        "de": "Hintergrund nicht geschrieben (Details im Log)"},
     # Build 119: waehrend auf eine noch anlaufende USB-Platte gewartet
     # wird. Der Hinweis nennt den Grund, damit niemand den Stecker
     # zieht, weil er einen Absturz vermutet.

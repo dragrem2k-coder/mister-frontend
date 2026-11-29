@@ -13,6 +13,19 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.1 — not released yet
 
+- **Away from the OSD sooner at power-on.** Dragend now starts through a
+  fast start (`dragend_frontend.py`) that loads the program from
+  Python's cache instead of compiling more than 1.6 MB of source at
+  every power-on – seconds during which MiSTer's OSD was still visible.
+  The installers compile in advance after an update. How long the OSD
+  was really visible is now in the log and in the bench (section A,
+  "Startweg"). It cannot go away entirely: MiSTer shows it before Linux
+  reaches our start script.
+- **MiSTer background: Dragend** (System → Display & sound): the
+  picture behind MiSTer's OSD in Dragend style, logo at the bottom
+  right. Only if you have no `menu.png`/`menu.jpg` of your own; your
+  wallpapers stay. Visible from the next power-on.
+
 - **ROM watch, fast.** New ROMs are in the list about 2–3 seconds after
   copying (card, USB) instead of after up to 45 seconds – Linux reports
   every new file itself (inotify), network shares are checked every 4

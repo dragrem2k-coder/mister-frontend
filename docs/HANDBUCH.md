@@ -2276,6 +2276,43 @@ Die Datei findest du über die Netzwerkfreigabe unter
 direkt im Ordner `linux`. Es ist eine ganz normale Textdatei; die
 Autostart-Zeile heißt `frontend_boot.sh &`.
 
+## 8q-2. Der Start: schneller weg vom OSD (Build 362)
+
+Beim Einschalten steht zuerst MiSTers eigenes Menü mit dem OSD auf dem
+Schirm, dann übernimmt Dragend. **Ganz überspringen lässt sich das
+nicht:** MiSTers Hauptprogramm lädt sein Menü und zeigt das OSD, bevor
+Linux unser Startskript überhaupt erreicht. Im Menü verschwindet das OSD
+nur nach `osd_timeout` (mindestens 5 Sekunden) oder per F9 - und F9
+schickt Dragend selbst, sobald es läuft. Eine eigene `menu.rbf` könnte
+das OSD unterdrücken, würde aber bei jedem MiSTer-Update überschrieben
+und ließe bei einem Absturz nur ein leeres Bild übrig; deshalb nicht.
+
+Was Dragend tut, damit die Zeit kurz ist und schon nach Dragend aussieht:
+
+- **Der Schnellstart.** `frontend.py` sind über 1,6 MB Quelltext.
+  Bisher hat Python sie bei jedem Einschalten neu übersetzt - für ein
+  direkt gestartetes Programm legt Python keinen Zwischenspeicher an.
+  Jetzt startet `frontend_boot.sh` über `dragend_frontend.py`, das den
+  übersetzten Code aus `__pycache__` lädt. Nach einem Update wird einmal
+  neu übersetzt (die Installer tun das schon vorab), danach geht es aus
+  dem Zwischenspeicher. Ein kaputter Zwischenspeicher wird neu angelegt;
+  fehlt der Schnellstart, startet `frontend.py` wie bisher direkt.
+- **Gemessen statt geschätzt.** Das Startskript notiert, wann MiSTers
+  Menü bereit war; das Frontend rechnet daraus, wie lange das OSD zu
+  sehen war. Steht im Protokoll (`STARTWEG: ...`) und im Bench unter
+  Abschnitt A ("Startweg beim letzten Einschalten"). Nur in `/tmp`,
+  nichts auf der Karte.
+- **MiSTer-Hintergrund: Dragend** (System -> Anzeige & Sound). Das Bild
+  hinter MiSTers OSD in Dragend-Optik - fast schwarz, das Logo unten
+  rechts, wo weder das OSD noch MiSTers eigenes Logo liegen. Geschrieben
+  wird `/media/fat/menu.png`, **aber nur, wenn es dort kein eigenes
+  `menu.png` oder `menu.jpg` gibt.** Bilder in `/media/fat/wallpapers/`
+  bleiben liegen (ein `menu.png` hat nur Vorrang) und sind nach dem
+  Ausschalten wieder da. Beim Ausschalten wird `menu.png` nur gelöscht,
+  wenn es noch genau Dragends Bild ist (Prüfsumme). MiSTer lädt sein
+  Hintergrundbild beim Start - zu sehen ist es also ab dem nächsten
+  Einschalten.
+
 ## 8r. Ansichten
 
 Die **Spieleliste** hat vier Ansichten, die **Hauptseite** sechs.
@@ -3658,6 +3695,7 @@ umgekehrt läuft niemand in ein Menü, das nichts bewirken kann).
 | Eigenes Farbschema bearbeiten | `theme_eigen_bearbeiten` |
 | Navigations-Soundeffekte: AN/AUS | `sfx` |
 | Boot-Logo: Dragend / Cirdan / Zufall / neutral (seit Build 326 zum Durchschalten) | `dragend_logo` |
+| MiSTer-Hintergrund: Dragend / MiSTers eigener / dein Bild (seit Build 362, ab dem nächsten Start) | `menu_bild` |
 | Schnelles Scrollen: AN/AUS | `fast_scroll` |
 | Cover beim Scrollen: AN/AUS | `cover_sofort` |
 | Cover verkleinern: scharf / weich | `scharf_verkleinern` |

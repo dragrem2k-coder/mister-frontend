@@ -12873,3 +12873,75 @@ hinzukopierte ROMs direkt mit angezeigt werden?" - "alle zusammen".
   (u.a. Takt 20 s, keine Ruhefrist, offene Datei egal, Blick-Pflicht
   egal, nur Hauptseite, Position statt Pfad, nicht still, `erzwingen`
   egal, Ueberlauf/IGNORED/Zwischendateien, Melder nie gestartet).
+
+## Nachtrag Build 362 - schneller weg vom OSD, MiSTer-Hintergrund in Dragend-Optik
+
+**Stand:** 29.11.2026, `Dragend_Build_362.zip` (build_id
+`2026-11-28-362`). Version bleibt 5.1. C-Bibliothek unveraendert
+(Fassung 9). Bench 32.
+
+Nutzerwunsch: "gibt es irgendeine Moeglichkeit, dass wenn ich den MiSTer
+starte, man nicht erst das normale OSD-Menue sieht, sondern unser
+Frontend gleich gezeigt wird?" - dann: "eigene menu.rbf?" (abgeraten) -
+"dann versuchen wir erst deine Empfehlung".
+
+NACHGESEHEN IM MISTER-QUELLTEXT (Main_MiSTer, Stand 29.11.2026):
+- `menu.cpp` HandleUI: im Menue-Core geht das OSD nur nach
+  `osd_timeout` (mindestens 5 s) weg, oder per F9 (`video_fb_enable`,
+  `menustate = MENU_NONE1`). F12 schliesst es dort NICHT. Vorschlag B
+  ("OSD per Taste zuklappen") faellt damit mit F9 zusammen - das
+  schicken wir schon; es kann nur frueher kommen.
+- `video.cpp` load_bg(): `/media/fat/menu.png`, dann `menu.jpg`, sonst
+  zufaellig aus `wallpapers/` (bzw. `wallpapers_<alt>`); einmal geladen
+  (`static menubg`), ueber den ganzen Schirm gezogen; MiSTers Logo oben
+  links (2/7 der Breite, wenn `logo=1`).
+- `/tmp/CORENAME` schreibt `SetUARTMode()` in `user_io_init()`, vor der
+  Hauptschleife.
+
+DER GROESSTE POSTEN WAR UNSICHTBAR: `frontend.py` (1,68 MB) wurde bei
+jedem Einschalten neu uebersetzt - fuer das direkt gestartete Programm
+legt Python keinen Zwischenspeicher an. Im Bench stand das nirgends,
+weil die erste Marke erst im Konstruktor sitzt. Hier gemessen: 223 ms
+Uebersetzen gegen 5,5 ms Laden aus dem Zwischenspeicher; der MiSTer ist
+bei reinem Python etwa 40-mal langsamer (Abschnitt C, Testbild 1486 ms
+gegen 37 ms) - geschaetzt also einige Sekunden. Die Zahl vom Geraet
+liefert die neue Startweg-Messung.
+
+- `frontend/dragend_frontend.py` (neu, der Schnellstart):
+  `SourceFileLoader("__main__", frontend.py).get_code()` (Zwischenspeicher
+  lesen/schreiben wie beim Import), Ausfuehrung als `__main__` mit
+  `sys.argv[0] = frontend.py`, `__spec__ = None` wie beim direkten
+  Start. "bad marshal data" (kaputter Zwischenspeicher) -> loeschen,
+  neu uebersetzen (Python selbst bricht dort ab). Der Dateiname endet
+  auf "frontend.py": die Instanzsperre (`_pid_alive`, sucht das in
+  /proc/<pid>/cmdline) erkennt den Prozess. `sys._dragend_schnellstart`
+  = {python: CLOCK_BOOTTIME, passte: Zwischenspeicher passte}.
+- `frontend_boot.sh`: im MENU-Zweig `/proc/uptime` ->
+  `/tmp/dragend_menu_bereit`; Start ueber den Schnellstart, ohne ihn wie
+  bisher direkt. `Scripts/Frontend_Start.sh` ebenso. Die `sleep 1`
+  bleibt - erst messen.
+- Installer (alle drei): nach dem Kopieren `py_compile` fuer
+  frontend.py, `|| true`.
+- `fe/startweg.py` (neu): menu/python/modul/f9/bild auf CLOCK_BOOTTIME;
+  `vom_boot` nur bei 0..120 s zwischen Menue und Python - nur dann
+  `/tmp/dragend_startweg.json` (ein Bench von Hand ueberschreibt nichts).
+  `frontend.py`: `_T_MODUL_BOOT` direkt nach den Standard-Importen,
+  `_start_boot` fuer "F9 eingespeist"/"Erstes Bild gezeigt",
+  `_startweg_festhalten()` nach dem ersten Bild (Log "STARTWEG: ...").
+  `fe/bench.py` Abschnitt A: "STARTWEG BEIM LETZTEN EINSCHALTEN".
+- `fe/menu_bild.py` (neu) + Menuepunkt `menu_bild` (Anzeige & Sound,
+  nach dem Boot-Logo): PNG 1920x1080 aus `dragend_logo.art` (Flaeche in
+  der Farbe der Logo-Ecke, Logo 42 % der Hoehe unten rechts). Nur ohne
+  eigenes menu.png/menu.jpg; Merker `/media/fat/frontend/menu_bild.json`
+  mit SHA-1; Ausschalten loescht nur bei passender Pruefsumme; .tmp +
+  os.replace; scheitert der Merker, wird auch das Bild entfernt.
+  `fe/sicherung.py`: `menu_bild.json` bleibt draussen.
+- PRUEFUNGEN: `test_schnellstart.py` (neu: Attrappe als __main__,
+  argv, Rueckgabewert, pickle, Instanzsperre; Zwischenspeicher entsteht,
+  passt, wird WIRKLICH benutzt (getauschter Inhalt laeuft), nach Update
+  neu; kaputter Zwischenspeicher mit Gegenprobe; echtes frontend.py
+  --help gleich; frontend_boot.sh ausgefuehrt (mit/ohne Schnellstart,
+  Menue-Moment); Installer-Zeile; startweg; Frontend + Bench A),
+  `test_menu_bild.py` (neu: PNG zerlegt und geprueft, eigenes png/jpg,
+  ersetztes Bild, Wallpapers unberuehrt, Merker-Fehler, Frontend,
+  Texte, Sicherung).

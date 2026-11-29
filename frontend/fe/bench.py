@@ -119,7 +119,7 @@ import fe.messwerte as MESS    # Build 343, Abschnitte S und T
 #    mit und ohne Vorlesen in Laufrichtung; Abschnitt B misst ohne es
 #    (seine drei Zustaende kalt/Karte/warm bleiben, was sie waren), und
 #    Abschnitt S trennt Messungen mit Musik nach dem ersten Bild.
-BENCH_VERSION = 31
+BENCH_VERSION = 32
 
 # Feste Masse fuer die vergleichbaren Messungen. Bewusst KEINE
 # Ableitung aus der Aufloesung: sonst misst ein 1080p-Geraet etwas
@@ -595,6 +595,16 @@ def _abschnitt_a(b, fe, spiele, startdauer):
             b("   -> %.0f der %.0f ms hat die F9-Frist getragen (%.0f %%)"
               % ((_vd - _vw) * 1000.0, _vd * 1000.0,
                  ((_vd - _vw) / _vd * 100.0) if _vd > 0 else 0.0))
+    except Exception:                                    # noqa: BLE001
+        pass
+    # BUILD 362: DER STARTWEG BEIM EINSCHALTEN. Der Bench selbst
+    # startet von Hand und kann nicht messen, wie lange beim Einschalten
+    # das OSD zu sehen war - das hat der Start beim Einschalten in /tmp
+    # hinterlegt (fe/startweg.py). Gelesen, nicht gemessen.
+    try:
+        import fe.startweg as _SW
+        for _z in _SW.bench_zeilen(_SW.laden()):
+            b(_z)
     except Exception:                                    # noqa: BLE001
         pass
 

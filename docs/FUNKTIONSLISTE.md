@@ -71,7 +71,7 @@ gerade geht.
 - `Zeitmaschine auf der Hauptseite: AN`
 - `Reise-Effekt (Blitz, Wirbel, Sound): AN`
 
-### Anzeige & Sound (35 Eintraege)
+### Anzeige & Sound (36 Eintraege)
 
 - `Menü-Video: HDMI -> auf CRT wechseln (Neustart)`
 - `Farbschema: Dunkel (Standard) -> nächstes`
@@ -79,6 +79,7 @@ gerade geht.
 - `Eigenes Farbschema bearbeiten`
 - `Navigations-Soundeffekte: AN -> ausschalten`
 - `Boot-Logo: Dragend -> weiter`
+- `MiSTer-Hintergrund: MiSTers eigener`
 - `Schnelles Scrollen: AUS -> einschalten (etwas Bildriss-Risiko gegen kürzere Scroll-Verzögerung)`
 - `Cover beim Scrollen: AUS -> einschalten (Liste zeigt das Cover sofort, wie die Galerie)`
 - `Cover verkleinern: weich (gemittelt) -> scharf (Pixel-Look, auf der Roehre oft besser)`
@@ -419,6 +420,7 @@ Quelltext selbst beschrieben ist.
 - **hintergrund** - Ein eigenes Hintergrundbild statt der einfarbigen Flaeche (Build 235)
 - **kultboy** - Heft-Tests von kultboy.com (Build 350)
 - **masken** - MiSTers eigene Shadow Masks - gelesen, nicht mitgeliefert (Build 226)
+- **menu_bild** - MiSTers Hintergrundbild in Dragend-Optik (Build 362)
 - **messwerte** - Messwerte aus dem echten Betrieb (Build 343)
 - **mister_favs** - MiSTers
 - **obs_websocket** - Minimaler OBS-WebSocket-v5-Client (reine Python-Standardbibliothek, kein "websockets"-Paket verfuegbar auf dem MiSTer) - fuer genau
@@ -434,6 +436,7 @@ Quelltext selbst beschrieben ist.
 - **schriften** - MiSTers eigene OSD-Schriften, in Ordnern durchblaettert (Build 228)
 - **seasonal** - Saisonale Deko (Easter Egg): kleine, rein optische Jahreszeiten- Anzeige am 24.12./31.12
 - **sicherung** - Sicherung & Umzug (Build 356)
+- **startweg** - Der Startweg beim Einschalten: wie lange war MiSTers OSD zu sehen? (Build 362) NUTZERWUNSCH: "gibt es irgendeine Moeglichkeit, dass wenn ich den MiSTer starte, man nicht erst das normale OSD-Menue sieht, sondern unser Frontend ...
 - **versionen** - Regionen und Versionen unter
 - **versteckt** - Ausgeblendete Eintraege (Build 256)
 - **vorfuehrung** - Die Vorfuehrung: Dragend in sechs Kapiteln (Build 345)

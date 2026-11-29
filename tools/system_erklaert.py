@@ -193,6 +193,14 @@ GRUPPEN = [
               text="Welches Logo beim Start erscheint: eines der mitgelieferten, "
                    "jedes Mal ein zufälliges oder neutral ohne Logo.",
               vorgabe="Dragend", marken=()),
+         dict(kinds=("menu_bild",), titel="MiSTer-Hintergrund",
+              text="Das Bild, das MiSTer beim Einschalten hinter seinem OSD "
+                   "zeigt, bis Dragend übernimmt: auf Wunsch in Dragend-Optik "
+                   "(Logo unten rechts). Geschrieben wird menu.png in MiSTers "
+                   "Ordner – aber nur, wenn du dort kein eigenes menu.png oder "
+                   "menu.jpg hast; deine Wallpaper bleiben liegen. Beim "
+                   "Ausschalten verschwindet nur Dragends Bild.",
+              vorgabe="MiSTers eigener", marken=("neustart",)),
          dict(kinds=("fast_scroll",), titel="Schnelles Scrollen",
               text="Beim Blättern wartet Dragend nicht auf den Bildaufbau – "
                    "jeder Schritt kommt schneller. Dafür kann währenddessen "

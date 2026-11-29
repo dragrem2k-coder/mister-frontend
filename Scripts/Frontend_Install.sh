@@ -349,6 +349,15 @@ if [ -d "$SRC_DIR/frontend/fe" ]; then
     mkdir -p "$FRONTEND_DIR/fe"
     cp -f "$SRC_DIR"/frontend/fe/*.py "$FRONTEND_DIR/fe/" 2>/dev/null || true
 fi
+# Build 362: frontend.py einmal vorab uebersetzen. Der Schnellstart
+# (dragend_frontend.py) laedt es dann schon beim ersten Einschalten nach
+# der Installation aus dem Zwischenspeicher. Schlaegt es fehl, uebersetzt
+# Python beim Start selbst - wie bisher. Nie ein Abbruch.
+if [ -f "$FRONTEND_DIR/frontend.py" ]; then
+    echo "Uebersetze frontend.py vorab (einige Sekunden) ..."
+    python3 -c "import py_compile,sys; py_compile.compile(sys.argv[1], doraise=True)" \
+        "$FRONTEND_DIR/frontend.py" >/dev/null 2>&1 || true
+fi
 # NEU (Build 153): die C-Bibliothek, falls im Paket. Sie ist eine reine
 # Beschleunigung - fehlt sie, rechnet das Frontend wie bisher in Python
 # weiter (siehe _lib_laden() in fe/art.py). Deshalb bewusst OHNE

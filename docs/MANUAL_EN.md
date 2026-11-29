@@ -1421,6 +1421,42 @@ success.
 
 ---
 
+## 8q-2. Start-up: away from the OSD sooner (Build 362)
+
+When you switch on, MiSTer's own menu with the OSD comes first, then
+Dragend takes over. **It cannot be skipped entirely:** MiSTer's main
+program loads its menu and shows the OSD before Linux even reaches our
+start script. In the menu the OSD only goes away after `osd_timeout`
+(at least 5 seconds) or with F9 - and Dragend sends F9 itself as soon as
+it runs. A custom `menu.rbf` could suppress the OSD, but every MiSTer
+update would overwrite it and a crash would leave an empty screen; so no.
+
+What Dragend does to keep that time short and make it look like Dragend
+already:
+
+- **The fast start.** `frontend.py` is more than 1.6 MB of source code.
+  Until now Python compiled it again at every power-on - Python keeps no
+  cache for a program started directly. Now `frontend_boot.sh` starts
+  through `dragend_frontend.py`, which loads the compiled code from
+  `__pycache__`. After an update it is compiled once (the installers do
+  that in advance), after that it comes from the cache. A broken cache
+  is rebuilt; if the fast start is missing, `frontend.py` starts
+  directly as before.
+- **Measured, not guessed.** The start script notes when MiSTer's menu
+  was ready; the frontend works out how long the OSD was visible. It is
+  in the log (`STARTWEG: ...`) and in the bench under section A
+  ("Startweg beim letzten Einschalten"). Only in `/tmp`, nothing on the
+  card.
+- **MiSTer background: Dragend** (System -> Display & sound). The
+  picture behind MiSTer's OSD in Dragend style - almost black, the logo
+  at the bottom right, where neither the OSD nor MiSTer's own logo sit.
+  It writes `/media/fat/menu.png`, **but only if there is no
+  `menu.png` or `menu.jpg` of your own.** Pictures in
+  `/media/fat/wallpapers/` stay (a `menu.png` only takes precedence) and
+  are back once you switch it off. Switching off deletes `menu.png` only
+  if it is still exactly Dragend's picture (checksum). MiSTer loads its
+  background at start-up - so you see it from the next power-on.
+
 ## 8i. Playtime tracker
 
 Fully automatic, without setting anything up: the frontend remembers per
@@ -3223,6 +3259,7 @@ conversely nobody ends up in a menu that cannot do anything).
 | Edit your own colour scheme | `theme_eigen_bearbeiten` |
 | Navigation sound effects: ON/OFF | `sfx` |
 | Boot logo: Dragend / Cirdan / random / plain (cycles since build 326) | `dragend_logo` |
+| MiSTer background: Dragend / MiSTer's own / your picture (since build 362, from the next start) | `menu_bild` |
 | Fast scrolling: ON/OFF | `fast_scroll` |
 | Covers while scrolling: ON/OFF | `cover_sofort` |
 | Cover downscaling: sharp / smooth | `scharf_verkleinern` |

@@ -113,7 +113,15 @@ while [ "$i" -lt 600 ]; do
     # Firmware, die zusaetzlich ein Leerzeichen/CR anhaengt, NIE, und es
     # wird sinnlos bis zum Limit gewartet.
     CORE=$(tr -d '\000\r\n\t ' < /tmp/CORENAME 2>/dev/null)
-    [ "$CORE" = "MENU" ] && break
+    if [ "$CORE" = "MENU" ]; then
+        # Build 362: den Moment festhalten, ab dem MiSTers Menue (und
+        # damit sein OSD) auf dem Schirm steht - in Sekunden seit dem
+        # Einschalten, dieselbe Uhr wie CLOCK_BOOTTIME im Frontend. Das
+        # Frontend rechnet daraus, wie lange das OSD zu sehen war (Log
+        # "STARTWEG", Bench Abschnitt A). Nur /tmp, nichts auf der Karte.
+        cut -d' ' -f1 /proc/uptime > /tmp/dragend_menu_bereit 2>/dev/null || true
+        break
+    fi
     sleep 0.2
     i=$((i + 1))
 done
@@ -131,5 +139,12 @@ fi
 # spart eine Sekunde beim Start).
 sleep 1
 
-exec /usr/bin/python3 /media/fat/frontend/frontend.py \
+# Build 362: ueber den Schnellstart (dragend_frontend.py). Er laedt
+# frontend.py aus Pythons Zwischenspeicher fuer uebersetzten Code, statt
+# die ueber 1,6 MB Quelltext bei jedem Einschalten neu zu uebersetzen -
+# das waren Sekunden, in denen noch MiSTers OSD zu sehen war. Fehlt er
+# (von Hand eingespieltes Teil-ZIP), geht es wie bisher direkt.
+START=/media/fat/frontend/frontend.py
+[ -f /media/fat/frontend/dragend_frontend.py ] && START=/media/fat/frontend/dragend_frontend.py
+exec /usr/bin/python3 "$START" \
     >> /tmp/frontend.log 2>&1

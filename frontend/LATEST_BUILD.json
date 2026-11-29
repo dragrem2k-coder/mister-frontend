@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-361",
-  "summary": "ROM-Wächter flott: neue ROMs nach 2–3 s in der Liste (Linux meldet selbst), auch in der offenen Liste und im Unterordner, du bleibst auf deinem Spiel. Dazu Build 360.",
-  "details": "BUILD 361 (enthaelt Build 360). fe/romwacht.py: ROMWACHT_TAKT 4 s, letzte_bewegung/geaendert_sk/letzter_blick, Melder (inotify per ctypes, nicht blockierend, offene Dateien, .filepart, Ueberlauf). fe/scan.py: rom_wurzeln(), system_zu_pfad(), scan_games(erzwingen=). frontend.py: _rom_beobachten(), _rom_nachscan_pruefen() (2 s Ruhe, Seite 0 und 1), _rom_nachlesen() (Position ueber Pfad), build_categories(nachlesen, still). PRUEFUNGEN: test_rom_flott neu, test_rom_auto/test_romwacht angepasst."
+  "build_id": "2026-11-28-362",
+  "summary": "Schneller weg vom OSD beim Einschalten: Schnellstart lädt das Programm aus dem Zwischenspeicher statt es neu zu übersetzen. Dazu MiSTer-Hintergrund in Dragend-Optik.",
+  "details": "BUILD 362. Neu frontend/dragend_frontend.py (Schnellstart: SourceFileLoader.get_code, __main__, kaputter Zwischenspeicher wird neu angelegt), fe/startweg.py (Menue bereit -> F9 -> erstes Bild, /tmp/dragend_startweg.json, Bench A), fe/menu_bild.py (menu.png nur ohne eigenes Bild, Pruefsumme im Merker). frontend_boot.sh/Frontend_Start.sh ueber den Schnellstart mit Rueckfall, Installer uebersetzen vorab. Bench 32. PRUEFUNGEN: test_schnellstart, test_menu_bild neu."
 }
