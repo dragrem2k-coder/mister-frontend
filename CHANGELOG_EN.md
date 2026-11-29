@@ -13,6 +13,18 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.1 — not released yet
 
+- **No more getting stuck in the OSD after a game.** Dragend returns with
+  one F9 – if it landed in the middle of MiSTer's restart after the game,
+  it was lost and you were stuck in the OSD (the frontend holds pad and
+  keyboard). Now a watch checks after every return: if the OSD stays for
+  two seconds (MiSTer flat out), it sends another F9, at most three times.
+- **Scrolling without a pause.** Since build 361 the ROM watch checked
+  every 4 seconds – also between two steps of a held key. Now only after
+  one second without input.
+- **Start-up measurement fixed.** A bench in the first two minutes after
+  power-on overwrote the measurement ("OSD 40 s" was the bench itself).
+  Now only the first start through the fast start counts.
+
 - **Away from the OSD sooner at power-on.** Dragend now starts through a
   fast start (`dragend_frontend.py`) that loads the program from
   Python's cache instead of compiling more than 1.6 MB of source at

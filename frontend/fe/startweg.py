@@ -48,10 +48,10 @@ def jetzt():
         return None
 
 
-def menu_bereit_lesen(pfad=MENU_DATEI):
+def menu_bereit_lesen(pfad=None):
     """Der Zeitpunkt aus frontend_boot.sh, oder None."""
     try:
-        with open(pfad, "r") as f:
+        with open(pfad or MENU_DATEI, "r") as f:
             wert = float(f.read().strip().split()[0])
     except (OSError, ValueError, IndexError):
         return None
@@ -82,6 +82,7 @@ def berechnen(menu=None, python=None, modul=None, f9=None, bild=None,
         "osd": _d(menu, f9),
         "gesamt": _d(menu, bild),
         "passte": passte,
+        "menu": menu,
         "zeit": time.time(),
     }
 
@@ -106,10 +107,25 @@ def logzeile(weg):
     return "STARTWEG: " + ", ".join(teile)
 
 
-def speichern(weg, pfad=WEG_DATEI):
+def speichern(weg, pfad=None, schnellstart=True):
     """Nur ein Start beim Einschalten wird gespeichert - ein spaeterer
-    Start (Bench, Skript-Menue) ueberschreibt ihn nicht."""
-    if not weg.get("vom_boot"):
+    Start (Bench, Skript-Menue) ueberschreibt ihn nicht.
+
+    BUILD 363, DER FEHLER AUS BUILD 362: im ersten Bench vom Geraet
+    stand "OSD zu sehen 40468 ms". Das war nicht der Start beim
+    Einschalten, sondern der Bench selbst - per SSH 40 s nach dem
+    Einschalten gestartet, also innerhalb der 120 s, und damit als
+    "vom Einschalten" gezaehlt; er hat die echte Messung ueberschrieben.
+    Deshalb jetzt drei Bedingungen: gestartet ueber den Schnellstart
+    (so startet nur frontend_boot.sh und das Skript-Menue; ein Bench
+    ruft frontend.py direkt), innerhalb der 120 s, und fuer DIESES
+    Einschalten steht noch keine Messung da (der erste Start gewinnt)."""
+    if not weg.get("vom_boot") or not schnellstart:
+        return False
+    pfad = pfad or WEG_DATEI
+    alt = laden(pfad)
+    if (alt and weg.get("menu") is not None
+            and alt.get("menu") == weg.get("menu")):
         return False
     tmp = pfad + ".tmp"
     try:
@@ -125,9 +141,9 @@ def speichern(weg, pfad=WEG_DATEI):
         return False
 
 
-def laden(pfad=WEG_DATEI):
+def laden(pfad=None):
     try:
-        with open(pfad, "r") as f:
+        with open(pfad or WEG_DATEI, "r") as f:
             weg = json.load(f)
     except (OSError, ValueError):
         return None

@@ -12945,3 +12945,61 @@ liefert die neue Startweg-Messung.
   `test_menu_bild.py` (neu: PNG zerlegt und geprueft, eigenes png/jpg,
   ersetztes Bild, Wallpapers unberuehrt, Merker-Fehler, Frontend,
   Texte, Sicherung).
+
+## Nachtrag Build 363 - die Wache nach der Rueckkehr, Blaettern ohne ROM-Blick
+
+**Stand:** 29.11.2026, `Dragend_Build_363.zip` (build_id
+`2026-11-28-363`). Version bleibt 5.1 (5.2, sobald es laeuft - Wunsch
+des Nutzers). C-Bibliothek unveraendert (Fassung 9). Bench 32.
+
+Nutzer: "manchmal bleibe ich, wenn ich aus dem Spiel zurueck ins
+Frontend gehe, im OSD haengen, seitdem wir das schneller gemacht haben
+... habe den Eindruck, Scrollen ist auch etwas schlechter geworden, vor
+allem nach einem Spiel ... das mit dem kuerzeren OSD beim Einschalten
+merke ich nicht."
+
+BEFUNDE:
+- Rueckkehr: EIN F9 (back_to_frontend()), danach sah niemand nach. Beim
+  Start ist das seit Build 148 abgesichert (_konsole_sichern(), nur nach
+  dem Start), beim Beenden seit Build 169 (F12 mit Lastmessung). MiSTer
+  startet nach einem Core neu (exec, gleiche PID); CORENAME=MENU steht
+  frueh in user_io_init(), eingerichtet ist er danach. Seit Build 344
+  kommt das F9 1 s nach MENU. Haengt man im OSD, kommt man nicht heraus:
+  das Frontend hat die Eingabegeraete gegriffen.
+- Laut MiSTer-Quelltext SCHALTET F9 UM (menu.cpp:
+  video_fb_enable(!video_fb_state())) - ein Nachfassen ohne Messung
+  koennte ein sichtbares Bild wegnehmen. Deshalb Lastmessung und zwei
+  Fenster.
+- ROM-Waechter: `_rom_beobachten()` lief in JEDER Runde des Ruhemoments,
+  ohne nav_active-Pruefung - der Blick (seit Build 361 alle 4 s statt
+  20 s) also auch zwischen zwei Schritten einer gehaltenen Taste. Das
+  Handbuch versprach "nur, wenn du gerade nichts tust".
+- Startweg: Bench 32 zeigte "OSD zu sehen 40468 ms" ohne Python-Zeile -
+  das war der Bench selbst (per SSH 40 s nach dem Einschalten, also in
+  den 120 s), er hatte die echte Messung ueberschrieben.
+- Bench 32 sonst: Q/U gleich oder besser als Bench 31 (Liste 24,6 statt
+  27,1 ms; U Liste 68,5 statt 75,7 ms) - im Bench kein schlechteres
+  Scrollen; der Bench laeuft aber ohne vorheriges Spiel.
+
+AENDERUNGEN:
+- `fe/rueckkehr_wache.py` (neu): `RueckkehrWache` (FENSTER 1 s,
+  SCHWELLE 25 %, HOCH_NOETIG 2, RUHIG_NOETIG 2, MAX_F9 3, NACH_F9 0,6 s,
+  DAUER 15 s; Ergebnis ok/nachgefasst/aufgegeben/core/gestoppt/
+  ohne_messung/zeit/fehler), `MisterCPU` (PID ueber cmdline[0], neu
+  suchen, wenn weg).
+- `frontend.py`: `back_to_frontend()` ruft am Ende
+  `_rueckkehr_wache_starten()` (eigener Faden "rueckkehr-wache", F9 nur,
+  solange nicht gestoppt, danach `_f9_aufraeumen_ab`);
+  `_rueckkehr_wache_stoppen()` am Anfang von open_osd(), run_core(),
+  run_script() und vor dem F12 beim Beenden; eine neue Rueckkehr stoppt
+  die alte Wache. ROM-Waechter im Ruhemoment nur `not nav_active` und
+  nach `ROM_BLICK_RUHE` = 1 s ohne Eingabe.
+- `fe/startweg.py`: `speichern(..., schnellstart=)` - nur ueber den
+  Schnellstart, nicht mit --bench, und der erste Start je Einschalten
+  gewinnt (Feld "menu"). Pfade zur Laufzeit aufgeloest.
+- PRUEFUNGEN: `test_rueckkehr_wache.py` (neu: kuenstliche Uhr und Last,
+  Lastspitze, hoch-ruhig-hoch, MAX_F9, Core/Stopp/keine Messung/Fehler,
+  MisterCPU mit falschem /proc, Frontend mit echtem Faden, Stopp-Stellen,
+  ROM-Blick-Bedingung), `test_schnellstart.py` (Bench speichert nie,
+  erster Start gewinnt, neues Einschalten ersetzt), `test_romwacht.py`
+  (Fenster fuer die Quelltextpruefung 4500 Zeichen).

@@ -13,6 +13,19 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.1 — noch nicht veröffentlicht
 
+- **Nicht mehr im OSD hängen nach dem Spiel.** Zurück ins Frontend geht
+  es mit einem F9 – kam das mitten in MiSTers Neustart nach dem Spiel,
+  ging es verloren, und man saß im OSD fest (Pad und Tastatur hält das
+  Frontend). Jetzt sieht nach jeder Rückkehr eine Wache nach: steht das
+  OSD zwei Sekunden lang (MiSTer auf Anschlag), schiebt sie F9 nach,
+  höchstens dreimal.
+- **Blättern ohne Zwischenstopp.** Der ROM-Wächter sah seit Build 361
+  alle 4 Sekunden nach – auch zwischen zwei Schritten einer gehaltenen
+  Taste. Jetzt erst nach einer Sekunde ohne Eingabe.
+- **Startweg-Messung richtig.** Ein Bench in den ersten zwei Minuten
+  nach dem Einschalten hat die Messung überschrieben („OSD 40 s“ war der
+  Bench selbst). Jetzt zählt nur der erste Start über den Schnellstart.
+
 - **Schneller weg vom OSD beim Einschalten.** Dragend startet jetzt über
   einen Schnellstart (`dragend_frontend.py`), der das Programm aus
   Pythons Zwischenspeicher lädt, statt die über 1,6 MB Quelltext bei

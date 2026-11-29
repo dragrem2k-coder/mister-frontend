@@ -318,6 +318,23 @@ try:
     check("gespeichert wird nur der Start beim Einschalten",
           not SW.speichern(spaet, wd) and not os.path.exists(wd)
           and SW.speichern(w, wd) and SW.laden(wd)["osd"] == w["osd"])
+    # Build 363: der Bench vom Geraet hatte die Messung ueberschrieben
+    # ("OSD zu sehen 40468 ms" - das war der Bench selbst, 40 s nach dem
+    # Einschalten per SSH gestartet).
+    w2 = SW.berechnen(menu=10.0, python=11.0, modul=11.2, f9=11.6,
+                      bild=12.0)
+    check("derselbe Einschaltvorgang: der erste Start gewinnt",
+          not SW.speichern(w2, wd) and abs(SW.laden(wd)["osd"] - 1.9) < 1e-9)
+    w3 = SW.berechnen(menu=99.0, python=100.0, modul=100.2, f9=100.5,
+                      bild=101.0)
+    check("ein neues Einschalten ersetzt sie",
+          SW.speichern(w3, wd) and abs(SW.laden(wd)["osd"] - 1.5) < 1e-9)
+    bench = SW.berechnen(menu=99.0, modul=140.0, f9=140.4, bild=141.0)
+    os.remove(wd)
+    check("ohne Schnellstart (Bench, direkt gestartet): nie gespeichert",
+          bench["vom_boot"] and not SW.speichern(bench, wd,
+                                                 schnellstart=False)
+          and not os.path.exists(wd))
     with open(wd, "w") as fh:
         fh.write("{kaputt")
     check("eine kaputte Datei liefert None", SW.laden(wd) is None)
@@ -354,10 +371,6 @@ try:
     sys._dragend_schnellstart = {"python": 21.1, "passte": True}
     fm._T_MODUL_BOOT = 21.3
     f._start_boot = {"F9 eingespeist": 21.8, "Erstes Bild gezeigt": 22.3}
-    menu_alt = SW.menu_bereit_lesen.__defaults__
-    SW.menu_bereit_lesen.__defaults__ = (SW.MENU_DATEI,)
-    SW.speichern.__defaults__ = (SW.WEG_DATEI,)
-    SW.laden.__defaults__ = (SW.WEG_DATEI,)
     try:
         f._startweg_festhalten()
         g = SW.laden()
@@ -381,14 +394,27 @@ try:
         f._startweg_festhalten()
         check("ein spaeterer Start von Hand ueberschreibt sie nicht",
               abs(SW.laden()["osd"] - 1.8) < 1e-6)
+        # Der Fall vom Geraet: der Bench, 40 s nach dem Einschalten.
+        os.remove(SW.WEG_DATEI)
+        fm._T_MODUL_BOOT = 60.0
+        f._start_boot = {"F9 eingespeist": 60.4,
+                         "Erstes Bild gezeigt": 60.9}
+        _argv = list(sys.argv)
+        sys.argv.append("--bench")
+        sys._dragend_schnellstart = {"python": 59.8, "passte": True}
+        try:
+            f._startweg_festhalten()
+        finally:
+            sys.argv[:] = _argv
+            del sys._dragend_schnellstart
+        f._startweg_festhalten()
+        check("der Bench (auch 40 s nach dem Einschalten) speichert nie",
+              SW.laden() is None)
         f._start_boot = None
         f._startweg_festhalten()
         check("und ohne Marken: kein Absturz", True)
     finally:
         SW.MENU_DATEI, SW.WEG_DATEI = alt_menu, alt_weg
-        SW.menu_bereit_lesen.__defaults__ = menu_alt
-        SW.speichern.__defaults__ = (alt_weg,)
-        SW.laden.__defaults__ = (alt_weg,)
         fm._T_MODUL_BOOT = alt_modul
         if hasattr(sys, "_dragend_schnellstart"):
             del sys._dragend_schnellstart

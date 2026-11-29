@@ -1533,6 +1533,7 @@ import fe.versteckt as VERSTECKT
 import fe.romwacht as ROMWACHT
 import fe.startweg as STARTWEG
 import fe.menu_bild as MENUBILD
+import fe.rueckkehr_wache as RKWACHE
 import fe.corestand as CSTAND
 import fe.zaparoo as ZAP
 from fe.prewarm import (PREWARMER, auftraege_bauen, Doppelkern,
@@ -9715,6 +9716,9 @@ class Frontend:
     # der einen von RA_NEUBAU_RUHE: der Neuaufbau ist hier nichts, was
     # jemand erwartet, also darf er ruhig etwas mehr Abstand halten.
     ROM_AUTO_RUHE = 2.0
+    # Build 363: so lange muss die Eingabe ruhen, bevor der ROM-Waechter
+    # ueberhaupt nachsieht (Blick und inotify) - siehe die Hauptschleife.
+    ROM_BLICK_RUHE = 1.0
 
     def _rom_wurzeln_holen(self):
         """Die Systemordner mit ihrem Systemkey - gemerkt beim letzten
@@ -16533,7 +16537,16 @@ class Frontend:
                 # Grund ist derselbe wie beim Speicher-Waechter, der
                 # Menuepunkt aus Build 251 erledigt den Rest - es gibt
                 # also keinen zweiten Weg zum Nachlesen.
-                if romwacht_an():
+                # Build 363: nicht mitten im Blaettern. Der Blick (alle
+                # 4 s seit Build 361, vorher 20 s) fragt jeden
+                # Systemordner auf Karte, USB und Netz nach seiner Zeit -
+                # beim Halten einer Taste lag er zwischen zwei Schritten,
+                # und eine eingeschlafene USB-Platte haelt ihn auf (Bench
+                # P: 430 ms fuer EIN stat). inotify sammelt in der
+                # Zwischenzeit im Kernel weiter, verloren geht nichts.
+                if (romwacht_an() and not nav_active
+                        and time.monotonic() - self._last_input_time
+                        >= self.ROM_BLICK_RUHE):
                     # BUILD 361: inotify und Blick zusammen, siehe
                     # _rom_beobachten(). Ein Fehler darin darf den
                     # Ruhemoment nicht mitnehmen.
@@ -20242,6 +20255,7 @@ class Frontend:
         Start bis zur Rueckkehr ins Menue zaehlt, Ladezeiten und
         fehlgeschlagene Starts NICHT. syskey (optional): fuers
         "Entdecker"-Achievement (verschiedene Systeme ausprobiert)."""
+        self._rueckkehr_wache_stoppen()     # Build 363
         self.music.pause_for_core()
         self.inp.grab(False)
         # Overlay: den gerade gestarteten Titel noch zeigen, BEVOR wir
@@ -20487,6 +20501,7 @@ class Frontend:
         ist das dadurch nicht sauber. run_core()/back_to_frontend()
         machen diesen Wechsel bereits an vergleichbarer Stelle -
         run_script() hatte ihn bisher NICHT."""
+        self._rueckkehr_wache_stoppen()     # Build 363
         inner = ('printf "\\033[2J\\033[H"; '
                  'bash "$0" "$@"; _ec=$?; '
                  'printf "\\n-- Script beendet (Code %s) - Taste druecken --\\n" "$_ec"; '
@@ -26832,6 +26847,7 @@ class Frontend:
         Tasten-/Pad-Belegung praktisch nie mehr dauerhaft im MiSTer-OSD
         gefangen."""
         LOG("open_osd: Start")
+        self._rueckkehr_wache_stoppen()     # Build 363
         self.music.pause_for_core()
         self.draw("MiSTer OSD active - Back/Menu/ESC/F10 = back to frontend")
         self.inp.grab(False)
@@ -28103,6 +28119,54 @@ class Frontend:
         # zurueck aus Skript, Core und OSD; ein Aufruf hier deckt alle
         # drei ab.
         self._f9_aufraeumen_ab = time.monotonic() + self.NACHFASSEN_SEK
+        # Build 363: sass das eine F9? Sonst fasst die Wache nach.
+        self._rueckkehr_wache_starten()
+
+    def _rueckkehr_wache_starten(self):
+        """Nach jeder Rueckkehr ins Frontend nachsehen, ob unser Bild
+        wirklich oben liegt, und sonst F9 nachschieben (Build 363, siehe
+        fe/rueckkehr_wache.py). In einem eigenen Faden - die Dialoge nach
+        dem Spiel haben eigene Warteschleifen. Darf die Rueckkehr nie
+        stoeren."""
+        try:
+            self._rueckkehr_wache_stoppen()
+            stop = threading.Event()
+            self._rk_wache_stop = stop
+
+            def _f9():
+                if stop.is_set():
+                    return
+                self.inp.inject(KEY_F9)
+                # Den Login-Gruss danach wegwischen, wie nach jedem
+                # eingespeisten F9 (nur mit eingeschalteter Mechanik).
+                self._f9_aufraeumen_ab = time.monotonic() + 0.4
+
+            wache = RKWACHE.RueckkehrWache(
+                cpu_fn=RKWACHE.MisterCPU(self.MISTER_PFAD,
+                                         getattr(self, "_clk_tck", None)
+                                         ).sekunden,
+                core_fn=current_core, inject_fn=_f9, log_fn=LOG, stop=stop)
+            self._rk_wache = wache
+
+            def _lauf():
+                erg = wache.lauf()
+                if erg not in ("ok", "gestoppt", "core"):
+                    LOG("Rueckkehr-Wache: %s (Messungen: %s)"
+                        % (erg, ", ".join("%.0f%%" % m
+                                          for m in wache.messungen)))
+            threading.Thread(target=_lauf, name="rueckkehr-wache",
+                             daemon=True).start()
+        except Exception:                                # noqa: BLE001
+            LOG("Rueckkehr-Wache nicht gestartet:\n"
+                + traceback.format_exc())
+
+    def _rueckkehr_wache_stoppen(self):
+        """Vor allem, was MiSTers OSD ABSICHTLICH zeigt (F12 zum OSD, zum
+        Beenden, ein Core, ein Skript): die Wache haelt es sonst fuer
+        haengen geblieben und schaltet es mit F9 wieder weg."""
+        stop = getattr(self, "_rk_wache_stop", None)
+        if stop is not None:
+            stop.set()
 
     # Wie lange nach der Rueckkehr noch einmal hingesehen wird. Der
     # Login-Prozess braucht einen Moment, bis er seinen Gruss schreibt -
@@ -28591,7 +28655,9 @@ class Frontend:
                 bild=sb.get("Erstes Bild gezeigt"),
                 passte=info.get("passte"))
             LOG(STARTWEG.logzeile(weg))
-            STARTWEG.speichern(weg)
+            # Build 363: nur ueber den Schnellstart, nie aus dem Bench.
+            STARTWEG.speichern(weg, schnellstart=bool(info.get("python"))
+                               and "--bench" not in sys.argv)
         except Exception:                                # noqa: BLE001
             pass
 
@@ -32570,6 +32636,7 @@ class Frontend:
         derselbe Ablauf wie vorher, nur ohne blinde Wiederholungen.
         Eine Messung, die nichts liefert, darf kein Grund sein, dem
         Nutzer vier Sekunden zusaetzlich abzuverlangen."""
+        self._rueckkehr_wache_stoppen()     # Build 363
         for versuch in range(1, self.EXIT_F12_VERSUCHE + 1):
             LOG("Exit: injiziere F12 (%d/%d)"
                 % (versuch, self.EXIT_F12_VERSUCHE))

@@ -433,6 +433,7 @@ Quelltext selbst beschrieben ist.
 - **retroachievements** - RetroAchievements-Integration (optional - komplett unsichtbar, solange nicht eingerichtet): Konfiguration, Fortschritts-/Erfolgs-Abruf per RA-Web-API, Erfolgs-Cache, Name/System-Zuordnung zwischen unseren Spielenamen und RAs ...
 - **romwacht** - Der ROM-Waechter (Build 258)
 - **rueckfall** - Update mit Rueckfall: die vorige Programmfassung zurueckholen (Build 357)
+- **rueckkehr_wache** - Die Wache nach der Rueckkehr ins Frontend (Build 363)
 - **schriften** - MiSTers eigene OSD-Schriften, in Ordnern durchblaettert (Build 228)
 - **seasonal** - Saisonale Deko (Easter Egg): kleine, rein optische Jahreszeiten- Anzeige am 24.12./31.12
 - **sicherung** - Sicherung & Umzug (Build 356)

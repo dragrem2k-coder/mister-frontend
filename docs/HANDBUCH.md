@@ -1526,7 +1526,9 @@ rein. Dann läuft das Frontend nicht.
 
 **Was es kostet:** inotify nichts. Das Nachsehen ein `getmtime()` je
 System, bei 34 Systemen also 34 Zugriffe — alle 4 Sekunden, und nur,
-wenn du gerade nichts tust. Wer
+wenn du gerade nichts tust (seit Build 363 wirklich: erst nach einer
+Sekunde ohne Eingabe, nie beim Blättern - vorher lief es auch zwischen
+zwei Schritten einer gehaltenen Taste). Wer
 auch das vermeiden will (sehr langsame USB-Platte, Netzlaufwerk im
 Standby), schaltet ihn im Systemmenü unter *Wartung → ROM-Wächter* ab.
 
@@ -2301,7 +2303,10 @@ Was Dragend tut, damit die Zeit kurz ist und schon nach Dragend aussieht:
   Menü bereit war; das Frontend rechnet daraus, wie lange das OSD zu
   sehen war. Steht im Protokoll (`STARTWEG: ...`) und im Bench unter
   Abschnitt A ("Startweg beim letzten Einschalten"). Nur in `/tmp`,
-  nichts auf der Karte.
+  nichts auf der Karte. Gespeichert wird nur der erste Start über den
+  Schnellstart nach dem Einschalten - seit Build 363 überschreibt ein
+  Bench (direkt gestartet) die Messung nicht mehr; in Build 362 tat er
+  das, wenn er in den ersten zwei Minuten lief.
 - **MiSTer-Hintergrund: Dragend** (System -> Anzeige & Sound). Das Bild
   hinter MiSTers OSD in Dragend-Optik - fast schwarz, das Logo unten
   rechts, wo weder das OSD noch MiSTers eigenes Logo liegen. Geschrieben
@@ -2312,6 +2317,25 @@ Was Dragend tut, damit die Zeit kurz ist und schon nach Dragend aussieht:
   wenn es noch genau Dragends Bild ist (Prüfsumme). MiSTer lädt sein
   Hintergrundbild beim Start - zu sehen ist es also ab dem nächsten
   Einschalten.
+
+## 8q-3. Zurück aus dem Spiel: die Wache (Build 363)
+
+Zurück ins Frontend geht es mit einem eingespeisten F9. Beendet man ein
+Spiel, startet MiSTers Hauptprogramm neu und richtet sein Menü ein - kommt
+das F9 mitten in diese Einrichtung, geht es verloren, und man blieb im OSD
+hängen. Herauskommen ließ es sich von selbst nicht: das Frontend hält
+Pad und Tastatur fest, MiSTer sieht sie nicht.
+
+Seit Build 363 sieht nach jeder Rückkehr (aus einem Spiel, einem Skript
+oder dem OSD) eine Wache nach, ob das Bild des Frontends wirklich oben
+liegt. Das Signal ist dasselbe wie beim Start und beim Beenden: zeichnet
+MiSTer sein OSD, läuft er auf Anschlag, liegt unser Bild oben, schläft er.
+Steht das OSD zwei Sekunden lang, schiebt sie ein F9 nach - höchstens
+dreimal, längstens 15 Sekunden. Eine einzelne Lastspitze reicht dafür
+nicht, denn ein F9 schaltet um und nähme ein sichtbares Bild wieder weg.
+Öffnest du selbst das OSD (F12), startest ein Spiel oder ein Skript, hört
+die Wache sofort auf. Im Protokoll steht jede nachgeschobene Taste als
+`Rueckkehr-Wache: ...`.
 
 ## 8r. Ansichten
 

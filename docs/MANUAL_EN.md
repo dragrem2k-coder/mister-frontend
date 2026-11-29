@@ -1272,7 +1272,9 @@ frontend is not running then.
 
 **What it costs:** inotify nothing. The periodic check one `getmtime()`
 per system, so 34 calls with 34 systems — every 4 seconds, and only
-while you are doing nothing. If
+while you are doing nothing (since build 363 for real: only after one
+second without input, never while scrolling - before, it also ran
+between two steps of a held key). If
 you want to avoid even that (a very slow USB drive, a network share
 that spins down), switch it off under *Maintenance → Watch for ROM
 changes*.
@@ -1446,7 +1448,9 @@ already:
   was ready; the frontend works out how long the OSD was visible. It is
   in the log (`STARTWEG: ...`) and in the bench under section A
   ("Startweg beim letzten Einschalten"). Only in `/tmp`, nothing on the
-  card.
+  card. Only the first start through the fast start after power-on is
+  kept - since build 363 a bench (started directly) no longer overwrites
+  it; in build 362 it did when it ran within the first two minutes.
 - **MiSTer background: Dragend** (System -> Display & sound). The
   picture behind MiSTer's OSD in Dragend style - almost black, the logo
   at the bottom right, where neither the OSD nor MiSTer's own logo sit.
@@ -1456,6 +1460,23 @@ already:
   are back once you switch it off. Switching off deletes `menu.png` only
   if it is still exactly Dragend's picture (checksum). MiSTer loads its
   background at start-up - so you see it from the next power-on.
+
+## 8q-3. Back from a game: the watch (Build 363)
+
+Dragend returns with one injected F9. When you quit a game, MiSTer's main
+program restarts and sets up its menu - if the F9 lands in the middle of
+that, it is lost and you were stuck in the OSD. There was no way out on
+your own: the frontend holds pad and keyboard, MiSTer does not see them.
+
+Since build 363 a watch checks after every return (from a game, a script
+or the OSD) whether the frontend's picture is really on top. The signal
+is the same as at start-up and on exit: while MiSTer draws its OSD it runs
+flat out, while our picture is on top it sleeps. If the OSD stays for two
+seconds, it sends another F9 - at most three times, for 15 seconds at
+most. A single load spike is not enough, because F9 toggles and would take
+a visible picture away again. If you open the OSD yourself (F12), start a
+game or a script, the watch stops at once. Every extra key is in the log
+as `Rueckkehr-Wache: ...`.
 
 ## 8i. Playtime tracker
 

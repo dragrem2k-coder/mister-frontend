@@ -270,7 +270,7 @@ check("auch das automatische Nachlesen merkt sich den neuen Stand",
 
 # Gefragt wird NUR im Ruhemoment - also in demselben Block wie der
 # Speicher-Waechter.
-_ruhe = _FE.split("self._speicher.pruefen()")[1][:3000]
+_ruhe = _FE.split("self._speicher.pruefen()")[1][:4500]
 check("gefragt wird im selben Ruhemoment wie beim Speicher-Waechter",
       "self._rom_beobachten()" in _ruhe
       and "self._romwacht.pruefen(" in _methodenkoerper(

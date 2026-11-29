@@ -492,12 +492,13 @@ try:
     # Jeder Einspeise-Aufruf im Frontend ist entweder die Anleitung
     # (kurze Pause) oder ein F9/F12 (alte Pause). Ein dritter Fall
     # waere eine Taste, deren Haltedauer niemand bedacht hat.
+    # Build 363: sieben - dazu kam das F9 der Rueckkehr-Wache.
     _aufrufe = [z.strip() for z in _fe2.splitlines()
                 if "self.inp.inject(" in z]
     check("jeder Einspeise-Aufruf ist einer der beiden Faelle",
           all(("pause=self.ANLEITUNG_TASTEN_PAUSE" in z
                or "inject(KEY_F9)" in z or "inject(KEY_F12)" in z)
-              for z in _aufrufe) and len(_aufrufe) == 6,
+              for z in _aufrufe) and len(_aufrufe) == 7,
           "%d Aufrufe: %s" % (len(_aufrufe), _aufrufe))
 finally:
     shutil.rmtree(TMP, ignore_errors=True)

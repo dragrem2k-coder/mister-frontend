@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-362",
-  "summary": "Schneller weg vom OSD beim Einschalten: Schnellstart lädt das Programm aus dem Zwischenspeicher statt es neu zu übersetzen. Dazu MiSTer-Hintergrund in Dragend-Optik.",
-  "details": "BUILD 362. Neu frontend/dragend_frontend.py (Schnellstart: SourceFileLoader.get_code, __main__, kaputter Zwischenspeicher wird neu angelegt), fe/startweg.py (Menue bereit -> F9 -> erstes Bild, /tmp/dragend_startweg.json, Bench A), fe/menu_bild.py (menu.png nur ohne eigenes Bild, Pruefsumme im Merker). frontend_boot.sh/Frontend_Start.sh ueber den Schnellstart mit Rueckfall, Installer uebersetzen vorab. Bench 32. PRUEFUNGEN: test_schnellstart, test_menu_bild neu."
+  "build_id": "2026-11-28-363",
+  "summary": "Nicht mehr im OSD hängen nach dem Spiel: eine Wache schiebt F9 nach, wenn das erste nicht sitzt. Blättern ohne Zwischenstopp durch den ROM-Wächter. Startweg-Messung korrigiert.",
+  "details": "BUILD 363. Neu fe/rueckkehr_wache.py (RueckkehrWache: MiSTer-CPU-Last je 1 s, zwei Fenster >=25 % -> F9, hoechstens 3, 15 s, eigener Faden; MisterCPU). back_to_frontend() startet sie, open_osd/run_core/run_script/Beenden stoppen sie. ROM-Waechter im Ruhemoment nur ohne Navigation und nach 1 s Ruhe (ROM_BLICK_RUHE). fe/startweg.py: speichern nur ueber den Schnellstart, nie im Bench, erster Start je Einschalten. PRUEFUNGEN: test_rueckkehr_wache neu, test_schnellstart erweitert."
 }
