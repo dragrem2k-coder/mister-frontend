@@ -500,6 +500,14 @@ GRUPPEN = [
                    "als ein Eintrag da; beim Start fragt Dragend „Welche "
                    "Disc?“.",
               vorgabe="AN", marken=()),
+         dict(kinds=("versionen",),
+              titel="Ein Eintrag je Titel (Regionen, Versionen)",
+              text="Liegt ein Spiel in mehreren Fassungen vor (USA, Europe, "
+                   "Rev 1 …), steht es einmal in der Liste. Die anderen: "
+                   "Kontextmenü → Version wählen – die gewählte startet und "
+                   "steht beim nächsten Mal vorn. Hacks bleiben eigene "
+                   "Einträge.",
+              vorgabe="AN", marken=("sofort",)),
          dict(kinds=("nachscan",), titel="Nur das Geänderte nachlesen",
               text="Liest nur die Systeme neu, die sich geändert haben – nach "
                    "einem eingesteckten USB-Stick in Sekunden statt Minuten.",

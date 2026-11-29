@@ -2400,6 +2400,8 @@ dieser Stelle gerade geht:
 
 - **Spiel-Infos** — der Steckbrief (siehe unten)
 - Anleitung zum Spiel (wenn es eine gibt)
+- **Version wählen… (n)** (wenn das Spiel in mehreren Fassungen
+  vorliegt, seit Build 360 – siehe unten)
 - **Core-Fassung für dieses Spiel…** (wenn es mehr als eine gibt)
 - Als Favorit merken / Favorit entfernen
 - Als durchgespielt merken
@@ -2409,6 +2411,23 @@ dieser Stelle gerade geht:
 - Suchen, Filter, zu Buchstabe springen
 - Ansicht wechseln
 - Zufälliges Spiel, zufälliger Favorit
+
+**Version wählen (Build 360).** Liegt ein Spiel in mehreren Fassungen
+auf der Karte – „Soul Blade (USA)" und „Soul Blade (Europe)", eine
+„(Rev 1)", eine übersetzte –, steht es **einmal** in der Liste. Vorn
+steht die zuletzt gewählte Fassung, sonst eine, die Favorit ist, sonst
+nach Region (USA, World, Europe, Japan, Germany – dieselbe Reihenfolge
+wie beim Cover-Download). **Version wählen** zeigt alle Fassungen mit
+vollem Namen (die jetzige mit `*`); die gewählte **startet sofort** und
+steht beim nächsten Mal vorn (gemerkt in
+`/media/fat/frontend/versionen.json`). Zusammen gehören Einträge mit
+demselben Namen ohne Klammerzusätze **im selben System**. Eigene
+Einträge bleiben: **Hacks und Randomizer** (andere Spiele, keine
+Fassungen) und die einzelnen **Discs** (die bündelt „Mehrteilige Spiele
+bündeln"). Eingelesen wird weiter jede Fassung – Zufalls-Zock,
+Spielzeit und Favoriten sehen alle. Wer jede Fassung einzeln sehen
+will: System → **Ein Eintrag je Titel: AUS** – wirkt sofort. Im
+Steckbrief steht, wie viele Fassungen es gibt.
 
 **Spiel-Infos — der Steckbrief (Build 311).** Eine eigene Seite zu
 jedem Spiel: links das Cover groß, rechts Titel, System, Jahr, Genre
@@ -3541,7 +3560,7 @@ Das Frontend wird normalerweise ohne Optionen gestartet (Autostart oder
 | Option | Was sie tut |
 |---|---|
 | `--show` | Sagt, **was drin ist, wie es eingestellt ist und wie schnell es läuft** — als Datei in `/tmp/dragend_show.txt` und auf der Konsole; seit Build 345 läuft danach auf dem Bildschirm die **Vorführung** (siehe `--demo`), mit den eben gemessenen Zahlen. Der schnellste Weg, einen Zustand zu melden, ohne per SSH zu suchen |
-| `--bench` | Eine **feste, wiederholbare Messung** über alle Zeichenwege; Bericht auf dem Bildschirm und in `/tmp/dragend_bench.txt`. Seit Build 308 **drückt der Bench auch selbst** (Abschnitt M): 5 bis 8 Tastendrücke hoch/runter im Wechsel, über denselben Eingabeweg wie ein echtes Pad — damit steht schwarz auf weiß, was beim schnellen Tippen passiert. Seit Build 319 misst er **jede Ansicht** (sechs auf der Hauptseite, vier in der Spieleliste) und nennt je Ansicht neben dem Mittelwert auch **Median, langsamsten Schritt und die Zahl der Vollbild-Flips** — ein einzelner Hänger verschwindet damit nicht mehr im Durchschnitt. Seit Build 320 nennt Abschnitt L jedes Eingabegerät **beim Namen** (samt der übersprungenen Bewegungssensoren), Abschnitt N misst die **Speicherbereinigung** und Abschnitt O die **Listenansicht mit Cover bei gehaltener Taste** — vorher gegen jetzt. Seit Build 321 misst Abschnitt P die **Vorarbeit nach dem Start** (wie lange ein Druck hineinfallend höchstens wartet), und Abschnitt L zählt, wie oft der Kernel Eingaben **verworfen** hat. Seit Build 323 misst Abschnitt Q das **Durchblättern der Hauptseite**, wenn das Fenster mitwandert. Seit Build 343: Abschnitt R misst das **Öffnen der größten Kategorie**, Abschnitt S die **Rückkehr aus einem Spiel** und Abschnitt T den **Speicher** (nach dem Start, Spitze, während eines Spiels). Die Rückkehr misst das Frontend bei jedem echten Spiel selbst und merkt sich die letzten 20 in `/media/fat/frontend/rueckkehr_zeiten.json`; im Log steht je Rückkehr eine Zeile `RUECKKEHR:`. Seit Build 344 läuft die Nacharbeit nach dem Spiel in der Pause, das erste Bild entsteht während der F9-Frist, beim Spielstart gibt das Frontend den größten Teil des Cover-Speichers frei (Logzeile `SPIEL:`), und Abschnitt P schlüsselt seinen längsten Happen auf (Dateisystem gegen Python, die langsamsten Aufrufe). Seit Build 356 nennt Abschnitt P unter 2c **jeden Zugriff außerhalb der SD-Karte** (USB, Netz) über alle Systeme, mit den fünf langsamsten. Seit Build 358 misst Abschnitt U die **Spieleliste, wenn das Fenster mitwandert** (Taste über den Listenrand gehalten) – mit Vollbildern und MB je Schritt. Seit Build 359 misst Abschnitt V **Raster, Galerie und Coverflow mit und ohne Vorlesen** (Arbeitsspeicher leer, Taste gehalten), Abschnitt B misst dafür ohne Vorlesen, und Abschnitt S zeigt die Rückkehr seit Build 359 getrennt – Musik und Overlay kommen dort erst nach dem ersten Bild. Der Bench selbst fasst bewusst **nichts** auf der SD-Karte an |
+| `--bench` | Eine **feste, wiederholbare Messung** über alle Zeichenwege; Bericht auf dem Bildschirm und in `/tmp/dragend_bench.txt`. Seit Build 308 **drückt der Bench auch selbst** (Abschnitt M): 5 bis 8 Tastendrücke hoch/runter im Wechsel, über denselben Eingabeweg wie ein echtes Pad — damit steht schwarz auf weiß, was beim schnellen Tippen passiert. Seit Build 319 misst er **jede Ansicht** (sechs auf der Hauptseite, vier in der Spieleliste) und nennt je Ansicht neben dem Mittelwert auch **Median, langsamsten Schritt und die Zahl der Vollbild-Flips** — ein einzelner Hänger verschwindet damit nicht mehr im Durchschnitt. Seit Build 320 nennt Abschnitt L jedes Eingabegerät **beim Namen** (samt der übersprungenen Bewegungssensoren), Abschnitt N misst die **Speicherbereinigung** und Abschnitt O die **Listenansicht mit Cover bei gehaltener Taste** — vorher gegen jetzt. Seit Build 321 misst Abschnitt P die **Vorarbeit nach dem Start** (wie lange ein Druck hineinfallend höchstens wartet), und Abschnitt L zählt, wie oft der Kernel Eingaben **verworfen** hat. Seit Build 323 misst Abschnitt Q das **Durchblättern der Hauptseite**, wenn das Fenster mitwandert. Seit Build 343: Abschnitt R misst das **Öffnen der größten Kategorie**, Abschnitt S die **Rückkehr aus einem Spiel** und Abschnitt T den **Speicher** (nach dem Start, Spitze, während eines Spiels). Die Rückkehr misst das Frontend bei jedem echten Spiel selbst und merkt sich die letzten 20 in `/media/fat/frontend/rueckkehr_zeiten.json`; im Log steht je Rückkehr eine Zeile `RUECKKEHR:`. Seit Build 344 läuft die Nacharbeit nach dem Spiel in der Pause, das erste Bild entsteht während der F9-Frist, beim Spielstart gibt das Frontend den größten Teil des Cover-Speichers frei (Logzeile `SPIEL:`), und Abschnitt P schlüsselt seinen längsten Happen auf (Dateisystem gegen Python, die langsamsten Aufrufe). Seit Build 356 nennt Abschnitt P unter 2c **jeden Zugriff außerhalb der SD-Karte** (USB, Netz) über alle Systeme, mit den fünf langsamsten. Seit Build 358 misst Abschnitt U die **Spieleliste, wenn das Fenster mitwandert** (Taste über den Listenrand gehalten) – mit Vollbildern und MB je Schritt. Seit Build 359 misst Abschnitt V **Raster, Galerie und Coverflow mit und ohne Vorlesen** (Arbeitsspeicher leer, Taste gehalten), Abschnitt B misst dafür ohne Vorlesen, und Abschnitt S zeigt die Rückkehr seit Build 359 getrennt – Musik und Overlay kommen dort erst nach dem ersten Bild. Seit Build 360 rechnet Abschnitt V die Miniaturen für den Vergleich selbst und nennt, wie viele auf der Karte liegen. Der Bench selbst fasst bewusst **nichts** auf der SD-Karte an |
 | `--demo` | **Die Vorführung** (seit Build 345, vorher vier Minuten Stationen ohne Erklärung): Dragend in **sechs Kapiteln** — Willkommen, deine Spielesammlung, Gestaltung und Einstellungen, wie schnell ist Dragend?, dein Dragend, das Ergebnis. Jedes Kapitel hat gestaltete Seiten in den Farben deines Schemas (Fortschrittsbalken „4 / 6“) und dazu das **echte Frontend** live: Hauptseite und Spieleliste in ihren Ansichten, Suche, Kontextmenü, Zufalls-Zock, die Farbschemata nacheinander, das Systemmenü, Hilfe, Trophäenraum, Meilensteine, Top 10, Jahresrückblick und Tagebuch. Kapitel 4 **misst** jede Ansicht sichtbar und zeigt als Balken, wie viele Zeilen je Sekunde beim Halten einer Taste kommen — gemessen, keine Bewertung. Die Einstellungen stehen in sechs Gruppen (Darstellung, Navigation, Spielebibliothek, Performance, Bedienung, System) mit ihren aktuellen Werten, die Farbschemata als kleine Beispieloberflächen. Bedienung: **rechts/A** weiter, **links/B** zurück, **hoch/runter** blättern, **Select** von vorn, **B eine Sekunde halten** oder **Esc** beendet; ohne Taste läuft alles von selbst, die erste Taste schaltet auf Handbetrieb. Auch ohne SSH: **System → Info → Vorführung**. Danach steht alles wie vorher; Farbschema und Ansichten werden nur gezeigt, nie gespeichert |
 | `--help` | Diese Liste. Die Prüfung steht **vor** allem anderen: wer sich vertippt, bekommt drei Zeilen und sonst nichts — kein halber Start, keine Sperre, die liegenbleibt |
 
@@ -3637,6 +3656,7 @@ umgekehrt läuft niemand in ein Menü, das nichts bewirken kann).
 | ROM-Wächter: AN/AUS | `romwacht` |
 | ROM-Änderungen automatisch nachlesen: AN/AUS | `romwacht_auto` |
 | Mehrteilige Spiele bündeln: AN/AUS | `multidisc` |
+| Ein Eintrag je Titel (Regionen, Versionen): AN/AUS (seit Build 360) | `versionen` |
 | Ordner: zuerst / hinter den Spielen | `ordner_zuerst` |
 | Favoriten zuerst: AN/AUS | `favoriten_zuerst` |
 | Spielzahl am Ordner: AN/AUS | `ordner_zahlen` |

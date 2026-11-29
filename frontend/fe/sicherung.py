@@ -96,6 +96,10 @@ DRAUSSEN = frozenset((
     "ra_achievements_cache.json", "ra_progress_summary.json",
     "ra_spielnummern.json", "update_check_state.json",
     "miniatur_auftrag.json", "rueckkehr_zeiten.json",
+    # Build 360: der Bericht der Arcade-Pruefung (Build 359) - ein
+    # Ergebnis, das jede Pruefung neu schreibt, und auf einer anderen
+    # Karte stimmt er nicht.
+    "arcade_pruefung.txt",
     # gehoert zum Programm, nicht zum Nutzer
     "LATEST_BUILD.json", "VERSION", "package.json", "package-lock.json",
     "zufallszock_aliases_sample.json",

@@ -944,6 +944,22 @@ TRANSLATIONS = {
     "multidisc_hinweis": {
         "en": "Takes effect at the next read of the game list",
         "de": "Wirkt beim n\u00e4chsten Einlesen der Spieleliste"},
+    # Build 360: Regionen und Versionen unter einem Titel.
+    "sys_versionen_an": {"en": "One entry per title (regions, versions): ON",
+                         "de": "Ein Eintrag je Titel (Regionen, Versionen): AN"},
+    "sys_versionen_aus": {"en": "One entry per title (regions, versions): OFF",
+                          "de": "Ein Eintrag je Titel (Regionen, Versionen): AUS"},
+    "versionen_hinweis_an": {
+        "en": "Versions bundled - context menu: Choose version",
+        "de": "Versionen gebündelt - Kontextmenü: Version wählen"},
+    "versionen_hinweis_aus": {"en": "Every version is its own entry",
+                              "de": "Jede Version steht einzeln da"},
+    "ctx_version": {"en": "Choose version... (%d)",
+                    "de": "Version wählen… (%d)"},
+    "version_titel": {"en": "Which version?", "de": "Welche Version?"},
+    "info_versionen": {"en": "Versions", "de": "Versionen"},
+    "info_versionen_wert": {"en": "%d (context menu)",
+                            "de": "%d (Kontextmenü)"},
     # Build 258: der ROM-Waechter.
     "rom_geaendert": {
         "en": "ROMs changed (%s) - System -> re-read what changed",

@@ -680,8 +680,14 @@ def _leicht_items(f_, ziel):
 fl.item_i = 10
 fl._force_full_redraw = True
 fl.draw()
-check("der leichte Pfad lehnt beim ersten Mal ab (Flagge)",
-      _leicht_items(fl, 11) is False)
+# BUILD 360: der volle Aufbau loest die Flagge selbst ein - er raeumt
+# frei und setzt sie zurueck. Bis Build 359 blieb sie stehen, der
+# Listenaufbau nahm trotzdem den schnellen Weg, und was ueber dem Bild
+# lag, blieb stehen (sein Foto: die Leiste "Wie war's?" unter der
+# Liste). Der erste leichte Schritt greift deshalb jetzt sofort.
+check("der leichte Pfad greift sofort - der volle Aufbau hat die Flagge "
+      "eingeloest (Build 360)",
+      fl._force_full_redraw is False and _leicht_items(fl, 11) is True)
 check("und greift beim zweiten", _leicht_items(fl, 12) is True)
 
 # Bytes und Weg.
@@ -741,9 +747,10 @@ check("Hauptseite: %.2f MB ueber Rechtecke" % _mb2,
 # stellt; hier stehen die beiden Listen noch einmal einzeln.
 # DIE FALLE, IN DIE ICH ZWEIMAL GETRETEN BIN, und deshalb steht sie
 # hier als Ablauf und nicht als Kommentar: _force_full_redraw ist eine
-# EINMAL-Flagge, und der Listenpfad von draw() raeumt sie NICHT ab -
-# das tun nur die leichten Pfade beim Aussteigen (und die Kachel- und
-# Galerie-Ansichten). Wer also "voll aufbauen, dann leichten Schritt
+# EINMAL-Flagge, und der Listenpfad von draw() raeumte sie bis Build 359
+# NICHT ab - das taten nur die leichten Pfade beim Aussteigen (und die
+# Kachel- und Galerie-Ansichten). Seit Build 360 loest der Listenpfad
+# sie selbst ein; der Ablauf unten schadet nicht und bleibt. Wer also "voll aufbauen, dann leichten Schritt
 # messen" schreibt, misst nichts: die Flagge steht noch, der leichte
 # Pfad lehnt ab, das Bild bleibt stehen - und der Vergleich gegen einen
 # vollen Aufbau zeigt dann 839.175 abweichende Bytes, die nur von der

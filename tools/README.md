@@ -12765,3 +12765,61 @@ Coverflow/Raster/Galerie, Arcade-Pruefung.
   `test_messwerte.py` (Reihenfolge Bild -> Musik, Gesamtzeit, Bench S),
   `test_kontextmenue.py`.
 - Volle Suite gruen (224 Tests), 30 von 30 Mutationsproben rot.
+
+## Nachtrag Build 360 - ein Eintrag je Titel mit Versionswahl, voller Aufbau raeumt wirklich frei
+
+**Stand:** 28.11.2026, `Dragend_Build_360.zip` (build_id
+`2026-11-28-360`). Version bleibt 5.1. C-Bibliothek unveraendert
+(Fassung 9). Bench 31.
+
+Nutzerwunsch mit Foto (Reste unter der Liste nach Resident Evil) und
+Bench 30: "ja bitte einmal fixen! Regionen und Versionen unter einem
+Titel, wenn ich doppelte ROMs habe bitte nur eine anzeigen und falls es
+moeglich sein sollte dann zwischen den ROM-Versionen waehlen".
+
+- DIE RESTE: nicht die Musik (meine erste Einschaetzung war falsch),
+  sondern die Leiste "Wie war's?" (Build 346). Sie malt ohne clear()
+  ueber das Bild, danach `_force_full_redraw` + `draw()`. Der Aufbau
+  der Liste fragte aber nur Kategorie und `full_redraw_gen` und nahm
+  den schnellen Weg - Listenblock, Panel, Fusszeile neu, der Rest der
+  Leiste blieb. Jetzt: `_draw_page_items_impl()` und
+  `_draw_page_cats_impl()` nehmen bei `_force_full_redraw` keinen
+  schnellen Weg und loesen das Verlangen ein (setzen es zurueck); die
+  leichten Pfade, die es verbrauchen, zaehlen die Generation hoch
+  (`fb.mark_full_redraw()`), damit der folgende `draw()` freiraeumt.
+  Die Kachelansichten taten das schon immer.
+  `tools/test_liste_wandern.py` Test 3: die Meldung steht jetzt vor dem
+  ersten Schritt (bis Build 359 setzte sie erst der erste Schritt, weil
+  ein schon eingeloestes Verlangen stehen blieb).
+- `fe/versionen.py` (neu): `buendeln()` in `_display_items()` beim Bau
+  des Knoten-Caches; Schluessel (System, `display_name()` klein) -
+  Hacks/Randomizer (`EIGENSTAENDIG`) und Discs bleiben eigen. Vertreter:
+  gemerkte Wahl > Favorit > `_region_rank()` > kuerzer > alphabetisch;
+  er steht an der Stelle der ersten Fassung. `_versionen` am Knoten
+  {Pfad des Vertreters: Fassungen}. Der Cache haengt am Stand (Schalter,
+  `VERSIONEN.stand()`, `_anzeige_stand`). Wahl in
+  `/media/fat/frontend/versionen.json` (tmp + os.replace, hoechstens
+  5000). Eingelesen wird weiter alles (`fe/scan.py` unveraendert).
+- Kontextmenue "Version waehlen... (n)" -> `version_waehlen()`: Auswahl
+  mit vollem Namen (die jetzige mit `*`, gleiche Namen mit Ort), merkt,
+  sucht die Zeile und startet ueber `_vorgemerkte_aktion = "ok"`.
+  Steckbrief: Zeile "Versionen". Schalter `versionen`
+  (`VERSIONEN_AUS_FLAG`), wirkt sofort. `_draw_page_items_impl()`
+  klemmt eine Position hinter dem Listenende.
+- `fe/sicherung.py`: `arcade_pruefung.txt` (Build 359) nicht in die
+  Sicherung.
+- `fe/bench.py`: Abschnitt V rechnet die Miniaturen selbst
+  (`ART.auslagern = None` fuer das erste Bild und das Herstellen) und
+  nennt "Miniaturen auf der Karte: x von y". Bench 30 zeigte in allen
+  drei Laeufen dieselbe Zahl "ohne Cover" und mit Vorlesen 7-10 ms MEHR
+  je Schritt: die Miniaturen lagen nicht auf der Karte, gemessen wurden
+  nur die Kosten. BENCH_VERSION 31.
+- PRUEFUNGEN: `test_versionen.py` (neu), `test_voller_aufbau.py` (neu:
+  Leiste und beliebiger Rest, Seite 1 und 0, 1080p und Roehre, gegen
+  eine frisch zeichnende Instanz), erweitert: `test_kontextmenue.py`
+  (der Zweig reicht bis zur naechsten Aktion statt 4000 Zeichen),
+  `test_kacheln_vorlesen.py` (V rechnet selbst, gibt zurueck, zaehlt).
+- Volle Suite gruen (226 Tests; die zwei, die die alte Flaggen-Regel
+  festschrieben - `test_rechteck_flip.py`, und `test_spiel_info.py` fuer
+  den neuen Platzhalter - angepasst und nachgeprueft), 29 von 29
+  Mutationsproben rot.

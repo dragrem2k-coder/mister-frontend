@@ -37,6 +37,7 @@ from fe.settings import (
     romwacht_auto_an,
     cover_basis_an,
     multidisc_buendeln,
+    versionen_buendeln,
     screen_mirror_enabled, stream_overlay_enabled,
     fast_scroll_enabled, cover_sofort_enabled, arbeitskopien_enabled,
     overscan_lesen, fremdquellen_enabled,
@@ -200,6 +201,8 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
                          else "sys_ordner_zahlen_aus")
     multidisc_label = t("sys_multidisc_an" if multidisc_buendeln()
                         else "sys_multidisc_aus")
+    versionen_label = t("sys_versionen_an" if versionen_buendeln()
+                        else "sys_versionen_aus")
     romwacht_label = t("sys_romwacht_an" if romwacht_an()
                        else "sys_romwacht_aus")
     # Build 296: das automatische Nachlesen. Eigener Schalter DIREKT
@@ -685,6 +688,8 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
             *([(romwacht_auto_label, "romwacht_auto", None)]
               if romwacht_an() else []),
             (multidisc_label, "multidisc", None),
+            # Build 360: Regionen und Versionen unter einem Titel.
+            (versionen_label, "versionen", None),
             *_nachscan_eintraege,
             (t("sys_rescan"), "rescan", None),
             # NEU (Build 88, Nutzerwunsch: "Boxarts nachladen sowie

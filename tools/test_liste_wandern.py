@@ -147,6 +147,14 @@ def gang(label, f, ref, ziele, message=None, mit_ref=True):
     Schirm == voller Aufbau derselben Stelle in der zweiten Instanz."""
     ungleich_puffer, ungleich_voll = [], []
     gewandert = vollbilder = rechteck = 0
+    if message:
+        # Die Meldung steht schon, bevor gescrollt wird - so wie im
+        # Betrieb. (Bis Build 359 setzte sie erst der erste Schritt:
+        # das Frontend liess ein schon eingeloestes _force_full_redraw
+        # stehen, der leichte Pfad lehnte deshalb einmal ab, und der
+        # volle Aufbau bekam die Meldung. Seit Build 360 wird das
+        # Verlangen beim Aufbau eingeloest.)
+        f.draw(message=message)
     for z in ziele:
         alt_scroll = f.scroll
         if schritt(f, z, message):

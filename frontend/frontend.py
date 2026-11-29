@@ -354,6 +354,8 @@ from fe.settings import (
     romwacht_auto_an, toggle_romwacht_auto,
     # Build 259: mehrteilige Spiele buendeln.
     multidisc_buendeln, toggle_multidisc,
+    # Build 360: Regionen und Versionen unter einem Titel.
+    versionen_buendeln, toggle_versionen,
     hintergrund_lesen, hintergrund_schreiben, hintergrund_an,
     toggle_hintergrund, hintergrund_dim_lesen,
     hintergrund_dim_schreiben,
@@ -398,6 +400,7 @@ import fe.cores as CORES
 import fe.gimmick as GIMMICK
 import fe.computer as COMPUTER
 import fe.arcade as ARCADE
+import fe.versionen as VERSIONEN
 import fe.mister_favs as MFAV
 import fe.mister_system as MSYS
 # ACHTUNG: NICHT mit fe/retroachievements.py verwechseln - das sind zwei
@@ -4002,6 +4005,18 @@ class Frontend:
         risikoarme Prinzip wie schon beim Stream-Dirty-Flag."""
         node = self._current_node()
         cached = node.get("_display_items_cache")
+        # BUILD 360: Regionen und Versionen unter einem Titel
+        # (fe/versionen.py). Wovon die gebuendelte Liste abhaengt, steht
+        # im Stand: der Schalter, die gemerkten Fassungen und die
+        # Favoriten (eine Favoriten-Fassung steht vorn). Aendert sich
+        # davon nichts, bleibt es dieselbe Liste - dasselbe Objekt, wie
+        # bisher.
+        _vb = versionen_buendeln()
+        _stand = ((_vb, VERSIONEN.stand(),
+                   getattr(self, "_anzeige_stand", 0)) if _vb else False)
+        if cached is not None and node.get("_display_items_stand",
+                                           False) != _stand:
+            cached = None
         if cached is None:
             folder_names = sorted(node["folders"].keys(), key=str.lower)
             # Build 351: ein Knoten darf seine Ordner selbst ordnen
@@ -4016,9 +4031,22 @@ class Frontend:
                                        if f not in set(vorn)]
             folder_entries = [(fname + "/", "folder", fname)
                               for fname in folder_names]
+            spiele, gruppen = node["items"], {}
+            if _vb:
+                try:
+                    spiele, gruppen = VERSIONEN.buendeln(
+                        node["items"], VERSIONEN.wahl_laden(),
+                        getattr(self, "_favorites_set", None) or ())
+                except Exception:                        # noqa: BLE001
+                    # Aufraeumen ist Komfort - eine Liste mit Doppelten
+                    # ist besser als keine.
+                    LOG("Versionen buendeln:\n" + traceback.format_exc())
+                    spiele, gruppen = node["items"], {}
             cached = (list(node.get("oben") or ()) + folder_entries
-                      + node["items"])
+                      + spiele)
             node["_display_items_cache"] = cached
+            node["_display_items_stand"] = _stand
+            node["_versionen"] = gruppen
         # NEU (Build 256): Ausblenden, Ordnerstellung, Favoriten zuerst.
         # Aus demselben Grund wie der Filter darunter NACH dem
         # Knoten-Cache und in einem eigenen Merker - es sind
@@ -4170,6 +4198,12 @@ class Frontend:
                 # vorhanden" sagt, ist schlimmer als keiner. Geprueft
                 # wird beides - Datei da UND Betrachter installiert.
                 eintraege.append((t("ctx_anleitung"), "anleitung"))
+            _fassungen = self._versionen_zum_eintrag(markiert)
+            if _fassungen:
+                # Build 360: mehrere Fassungen desselben Titels - nur
+                # dann, und mit ihrer Zahl.
+                eintraege.append((t("ctx_version", len(_fassungen)),
+                                  "version_waehlen"))
             if kind == "game" and self._core_fassungen_zum_eintrag(markiert):
                 # NUR WENN ES WIRKLICH ETWAS ZU WAEHLEN GIBT (Build
                 # 310). Liegt nur eine Fassung des Cores auf der
@@ -4370,6 +4404,11 @@ class Frontend:
             fakten.append((t("info_core"), str(core).rsplit("/", 1)[-1]))
         if rom:
             fakten.append((t("info_datei"), os.path.basename(rom)))
+        # Build 360: weitere Fassungen dieses Titels.
+        _fass = self._versionen_zum_eintrag(markiert)
+        if _fass:
+            fakten.append((t("info_versionen"),
+                           t("info_versionen_wert", len(_fass))))
         _marken = []
         if fav:
             _marken.append(t("info_favorit"))
@@ -8877,11 +8916,15 @@ class Frontend:
         # (KOMPAKT_H) - die trennt ohnehin schon "enges Bild" von
         # "grosses Bild".
         _fast_key = (len(self.cats), W, H, s, visible, rowh)
+        # Build 360: dieselbe Regel wie auf Seite 1 - ein verlangter
+        # voller Aufbau raeumt frei (siehe _draw_page_items_impl()).
         _pgc_fast = (H >= KOMPAKT_H
                      and getattr(self, "_pgc_fast_key", None) == _fast_key
                      and getattr(self, "_pgc_fast_gen", -1)
-                     == fb.full_redraw_gen)
+                     == fb.full_redraw_gen
+                     and not self._force_full_redraw)
         self._pgc_fast_taken = _pgc_fast
+        self._force_full_redraw = False
         if not _pgc_fast:
             fb.clear(C_BG)
             self._pgc_fast_key = _fast_key
@@ -10180,6 +10223,11 @@ class Frontend:
         # Siehe _overlay_active() - gleiche Begruendung wie bei
         # _draw_navigate_items_impl().
         if self._force_full_redraw or self._overlay_active():
+            # Build 360: der Aufbau, der jetzt folgt, muss freiraeumen -
+            # sonst nimmt er den schnellen Weg, und was ueber der Seite
+            # lag, bleibt stehen.
+            if self._force_full_redraw:
+                self.fb.mark_full_redraw()
             self._force_full_redraw = False
             return False
         new_cat_i = self.cat_i
@@ -10403,6 +10451,11 @@ class Frontend:
         # (oder ist gerade eine verschwunden), kann ein Teil-Redraw das
         # Bild nicht korrekt herstellen - dann der volle, sichere Aufbau.
         if self._force_full_redraw or self._overlay_active():
+            # Build 360: der Aufbau, der jetzt folgt, muss freiraeumen -
+            # sonst nimmt er den schnellen Weg, und was ueber der Seite
+            # lag, bleibt stehen.
+            if self._force_full_redraw:
+                self.fb.mark_full_redraw()
             self._force_full_redraw = False
             # Build 358: und der volle Aufbau schickt dann auch das
             # GANZE Bild hinaus, nicht nur die Rechtecke des Wanderns
@@ -11274,6 +11327,11 @@ class Frontend:
         name, _root_node, syskey = self.cats[self.cat_i]
         items = self._display_items()
         total = len(items)
+        # Build 360: die Liste kann kuerzer geworden sein, waehrend die
+        # Position stehen blieb (Versionen gebuendelt, Schalter
+        # umgelegt). Lieber auf den letzten Eintrag als ins Leere.
+        if total and self.item_i >= total:
+            self.item_i = total - 1
         has_art = self.hat_artspalte(items, syskey)
 
         L = self.layout_items(has_art)
@@ -11340,9 +11398,21 @@ class Frontend:
         # art_key ist aus dem Schluessel raus (Build 87): er war eine
         # reine Funktion von cat_i, den der Schluessel ohnehin enthaelt.
         _fast_key = (self.cat_i, tuple(self.nav_path), total, W, H)
+        # BUILD 360: EIN VERLANGTER VOLLER AUFBAU IST EINER. Hier zaehlte
+        # bis Build 359 nur die Generation des Puffers - wer ueber die
+        # Seite gemalt hatte, ohne clear() zu rufen (die Leiste "Wie
+        # war's?" nach einem Spiel, Build 346), und danach
+        # _force_full_redraw setzte, bekam trotzdem den schnellen Weg:
+        # Listenblock, Panel und Fusszeile neu, alles andere blieb. Sein
+        # Foto vom 29.11.: unter der Liste die Reste der Leiste
+        # ("Resident Evil 0h 20min", der Spielspass in Gelb), darueber
+        # der Musiktitel. Jetzt raeumt ein verlangter Aufbau frei - und
+        # loest das Verlangen damit ein.
         _fast_path = (getattr(self, "_pgi_fast_key", None) == _fast_key and
-                      getattr(self, "_pgi_fast_gen", -1) == fb.full_redraw_gen)
+                      getattr(self, "_pgi_fast_gen", -1) == fb.full_redraw_gen
+                      and not self._force_full_redraw)
         self._pgi_fast_taken = _fast_path
+        self._force_full_redraw = False
         if _fast_path:
             pass   # Hintergrund unveraendert - kompletter Neuaufbau nicht noetig
         else:
@@ -24926,6 +24996,60 @@ class Frontend:
         self._force_full_redraw = True
         self.draw(message=meldung)
 
+    def _versionen_zum_eintrag(self, item):
+        """Alle Fassungen dieses Eintrags (Build 360), in der Reihenfolge
+        der Auswahl - oder None, wenn es nur eine gibt."""
+        try:
+            if not item or item[1] != "game":
+                return None
+            self._display_items()
+            gruppen = self._current_node().get("_versionen") or {}
+            fassungen = gruppen.get(item[2][0])
+        except (IndexError, TypeError, KeyError):
+            return None
+        return fassungen if fassungen and len(fassungen) > 1 else None
+
+    def version_waehlen(self):
+        """Kontextmenue -> Version waehlen (Build 360). Die gewaehlte
+        Fassung wird gemerkt und gestartet - ueber die vorgemerkte
+        Aktion "ok", also denselben Weg wie ein Tastendruck (RA-Frage,
+        Core-Wahl, Spielzeit, alles wie immer). Rueckgabe: die gewaehlte
+        Fassung oder None."""
+        items = self._display_items()
+        markiert = items[self.item_i] if items and \
+            0 <= self.item_i < len(items) else None
+        fassungen = self._versionen_zum_eintrag(markiert)
+        if not fassungen:
+            return None
+        namen = [VERSIONEN.beschriftung(f, fassungen) for f in fassungen]
+        jetzt = [i for i, f in enumerate(fassungen)
+                 if f[2][0] == markiert[2][0]]
+        if jetzt:
+            namen[jetzt[0]] = "* " + namen[jetzt[0]]
+        wahl = self._wizard_choice(t("version_titel"), namen,
+                                   initial=jetzt[0] if jetzt else 0,
+                                   hint_key="choice_hint_plain")
+        self._force_full_redraw = True
+        if wahl is None:
+            return None
+        neu = fassungen[wahl]
+        k = VERSIONEN.schluessel(neu)
+        if k is None or not VERSIONEN.wahl_speichern(k, neu[2][0]):
+            LOG("Version: nicht gemerkt (%s)" % neu[0])
+        # Die Liste steht jetzt mit der neuen Fassung da, an derselben
+        # Stelle. Zur Sicherheit wird die Stelle gesucht, statt sie
+        # vorauszusetzen.
+        items = self._display_items()
+        for i, it in enumerate(items):
+            if it[1] == "game" and it[2] and it[2][0] == neu[2][0]:
+                self.item_i = i
+                break
+        else:
+            LOG("Version: %s steht nicht in der Liste" % neu[0])
+            return None
+        self._vorgemerkte_aktion = "ok"
+        return neu
+
     def _display_items_ungefiltert(self):
         """Die Liste OHNE Filter - fuer den Filterbildschirm selbst.
 
@@ -30123,6 +30247,18 @@ class Frontend:
                             self._force_full_redraw = True
                             self.draw()
                         continue
+                    if gewaehlt == "version_waehlen":
+                        # Build 360: siehe version_waehlen(). Startet
+                        # ueber die vorgemerkte Aktion "ok".
+                        try:
+                            if self.version_waehlen() is None:
+                                self.draw()
+                        except Exception:                # noqa: BLE001
+                            LOG("version_waehlen CRASH:\n"
+                                + traceback.format_exc())
+                            self._force_full_redraw = True
+                            self.draw()
+                        continue
                     if gewaehlt == "arcade_pruefen":
                         # Build 359: die Arcade-Pruefung eines Spiels.
                         try:
@@ -30973,6 +31109,15 @@ class Frontend:
                             toggle_multidisc()
                             self._refresh_system_category()
                             self.draw(t("multidisc_hinweis"))
+                        elif kind == "versionen":
+                            # Build 360: wirkt sofort - gebuendelt wird
+                            # beim Aufbereiten der Liste, nicht beim
+                            # Einlesen (siehe fe/versionen.py).
+                            toggle_versionen()
+                            self._refresh_system_category()
+                            self.draw(t("versionen_hinweis_an"
+                                        if versionen_buendeln()
+                                        else "versionen_hinweis_aus"))
                         elif kind == "romwacht":
                             toggle_romwacht()
                             self._refresh_system_category()

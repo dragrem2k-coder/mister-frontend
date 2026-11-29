@@ -13,6 +13,25 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.1 — noch nicht veröffentlicht
 
+- **Ein Eintrag je Titel – mit Versionswahl.** Liegt ein Spiel in
+  mehreren Fassungen vor („Soul Blade (USA)“ und „(Europe)“, „Rev 1“,
+  eine Übersetzung), steht es nur noch einmal in der Liste. Kontextmenü →
+  „Version wählen… (n)“ zeigt alle Fassungen; die gewählte startet sofort
+  und steht beim nächsten Mal vorn. Hacks, Randomizer und einzelne Discs
+  bleiben eigene Einträge. Abschaltbar unter System → „Ein Eintrag je
+  Titel“, wirkt sofort.
+
+- **Reste nach der Rückkehr aus dem Spiel behoben.** Nach der Frage
+  „Wie war's?“ blieben unter der Liste Teile davon stehen, mit Musiktitel
+  und Listenzeile darüber. Ein verlangter voller Bildaufbau räumt jetzt
+  wirklich frei – auch auf der Hauptseite.
+
+- **Bench 31:** Abschnitt V rechnet die Miniaturen für den Vergleich
+  mit und ohne Vorlesen selbst und nennt, wie viele auf der Karte
+  liegen (in Bench 30 lagen sie meist noch nicht da – der Vergleich
+  zeigte nur die Kosten). Der Bericht der Arcade-Prüfung kommt nicht
+  mehr mit in die Sicherung.
+
 - **Schneller zurück aus dem Spiel.** Das Bild des Frontends kommt jetzt
   vor Musik und Overlay – die kosteten auf dem Gerät im Median 0,77 s,
   und so lange sah man vorher noch das MiSTer-Menü. Die Pause für MiSTer

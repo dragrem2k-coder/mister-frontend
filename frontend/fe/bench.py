@@ -112,11 +112,14 @@ import fe.messwerte as MESS    # Build 343, Abschnitte S und T
 # 29 ab Build 358: Abschnitt U misst die Spieleliste, wenn das Fenster
 # mitwandert (Taste gehalten ueber den Listenrand) - J pendelt mit
 # Absicht im Fenster, L laeuft quer durch und mischt beides.
+# 31 ab Build 360: Abschnitt V rechnet die Miniaturen fuer den
+#    Vergleich selbst (vorher lagen sie oft noch nicht auf der Karte)
+#    und nennt, wie viele daliegen.
 # 30 ab Build 359: Abschnitt V vergleicht Raster, Galerie und Coverflow
 #    mit und ohne Vorlesen in Laufrichtung; Abschnitt B misst ohne es
 #    (seine drei Zustaende kalt/Karte/warm bleiben, was sie waren), und
 #    Abschnitt S trennt Messungen mit Musik nach dem ersten Bild.
-BENCH_VERSION = 30
+BENCH_VERSION = 31
 
 # Feste Masse fuer die vergleichbaren Messungen. Bewusst KEINE
 # Ableitung aus der Aufloesung: sonst misst ein 1080p-Geraet etwas
@@ -6056,10 +6059,16 @@ def _abschnitt_v(b, fe, S, A, fm):
         for ansicht in ("raster", "galerie", "coverflow"):
             if ansicht_einstellen(fe, 1, ansicht) != ansicht:
                 continue
-            fe.item_i = 0
-            fe._force_full_redraw = True
-            fe._last_input_time = 0.0
-            fe.draw()
+            # Build 360: auch das erste Bild rechnet selbst - siehe 1).
+            _ausl = getattr(ART, "auslagern", None)
+            ART.auslagern = None
+            try:
+                fe.item_i = 0
+                fe._force_full_redraw = True
+                fe._last_input_time = 0.0
+                fe.draw()
+            finally:
+                ART.auslagern = _ausl
             pro = max(1, int(getattr(fe, "items_visible", 1) or 1))
             schritte = {"raster": 2 * pro + 2, "galerie": 2 * pro + 2,
                         "coverflow": 30}[ansicht]
@@ -6067,10 +6076,24 @@ def _abschnitt_v(b, fe, S, A, fm):
             # 1) Die Miniaturen herstellen, im Stillstand - auch die der
             #    Seite NACH dem letzten Schritt (die liest das Vorlesen
             #    dort schon an).
-            for i in range(0, schritte + pro + 3):
-                if i >= kat_n:
-                    break
-                _gehe(i, False)
+            #
+            #    BUILD 360: IM HAUPTFADEN. Bench 30 zeigte in allen drei
+            #    Laeufen dieselbe Zahl "ohne Cover" - die Miniaturen
+            #    lagen nach diesem Schritt gar nicht auf der Karte: das
+            #    Zeichnen gab das Rechnen an den Vorauslader-Prozess ab
+            #    (ART.auslagern), und der war noch nicht fertig. Dann
+            #    gibt es fuer das Vorlesen nichts zu lesen, und der
+            #    Vergleich misst nur seine Kosten. Hier wird deshalb
+            #    selbst gerechnet, und gezaehlt, was danach daliegt.
+            _ausl = getattr(ART, "auslagern", None)
+            ART.auslagern = None
+            try:
+                for i in range(0, schritte + pro + 3):
+                    if i >= kat_n:
+                        break
+                    _gehe(i, False)
+            finally:
+                ART.auslagern = _ausl
             _st = getattr(A, "thumb_schreib_stand", None)
             _ende = time.monotonic() + 30.0
             while _st is not None and time.monotonic() < _ende:
@@ -6081,6 +6104,29 @@ def _abschnitt_v(b, fe, S, A, fm):
                     break
                 time.sleep(0.05)
             time.sleep(0.2)
+            # Was davon jetzt auf der Karte liegt - in genau den
+            # Kaesten, die das Vorlesen anfragt.
+            try:
+                _items = fe._display_items()
+                _syskey = fe.cats[fe.cat_i][2]
+                _L = fe.layout_items(fe.hat_artspalte(_items, _syskey))
+                _soll = set()
+                _alt_i = fe.item_i
+                for i in range(0, schritte):
+                    fe.item_i = i
+                    for idx, bb, hh in fe._kachel_ziele(
+                            ansicht, len(_items), _L):
+                        pk = fe.cover_pfad_und_kasten(
+                            _items[idx], _syskey, ("fest", bb, hh, _L["s"]))
+                        if pk and pk[0]:
+                            _soll.add(pk)
+                fe.item_i = _alt_i
+                _da = sum(1 for pk in _soll if A.thumb_cache_has(*pk))
+                b("   %-10s Miniaturen auf der Karte: %d von %d"
+                  % (ansicht, _da, len(_soll)))
+            except Exception as e:                       # noqa: BLE001
+                b("   %-10s Miniaturen auf der Karte: nicht gezaehlt (%s)"
+                  % (ansicht, e))
 
             def _lauf(takt):
                 lader.abbrechen()

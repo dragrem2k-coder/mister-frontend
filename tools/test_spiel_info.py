@@ -226,7 +226,9 @@ check("und in de UND en vorhanden", not _halb, "halb: %r" % (_halb,))
 # Build 346: "info_wertung_wert" ("91% Spielspass") hat ebenfalls genau
 # einen - und sein Prozentzeichen ist verdoppelt (%%), sonst waere es
 # selbst ein Platzhalter.
-_EIN_PLATZHALTER = ("info_spieler_kurz", "info_wertung_wert")
+# Build 360: "info_versionen_wert" ("2 (Kontextmenue)") ebenso.
+_EIN_PLATZHALTER = ("info_spieler_kurz", "info_wertung_wert",
+                    "info_versionen_wert")
 for _k in _EIN_PLATZHALTER:
     for _spr in ("de", "en"):
         check("%s/%s hat genau einen Platzhalter" % (_k, _spr),

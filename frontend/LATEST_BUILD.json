@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-359",
-  "summary": "Schneller zurück aus dem Spiel (Bild vor Musik, Radio-Titel nebenher); Raster, Galerie, Coverflow lesen Cover vor; neu: Arcade-Prüfung (Core, ROMs, Prüfsummen).",
-  "details": "BUILD 359. frontend.py run_core(): back_to_frontend() vor music.resume_after_core()/_publish_stream(); Messung listen_ms danach (listen_danach). rainwave.py: Titelabruf auf eigenem Faden. frontend.py: _kachel_ziele()/_vorauslesen_kacheln() fuer raster/galerie/coverflow, Einsammeln vor dem Zeichnen. fe/arcade.py neu (nur lesend), Kontextmenue arcade_pruefen, System -> Wartung arcade_check. fe/bench.py: Abschnitt V, B ohne Vorlesen, S getrennt, BENCH_VERSION 30. PRUEFUNGEN: test_kacheln_vorlesen, test_arcade_pruefung, test_radio_faden neu; test_messwerte, test_kontextmenue erweitert."
+  "build_id": "2026-11-28-360",
+  "summary": "Ein Eintrag je Titel: Regionen und Versionen gebündelt, Kontextmenü „Version wählen“; Reste der Frage „Wie war's?“ nach dem Spiel behoben; Bench 31.",
+  "details": "BUILD 360. fe/versionen.py neu: buendeln in _display_items() (Schluessel System+Anzeigename, Hacks/Randomizer/Discs eigen, Vertreter: gewaehlt > Favorit > Region), Wahl in /media/fat/frontend/versionen.json, Schalter versionen (versionen_aus). frontend.py: _draw_page_items_impl/_draw_page_cats_impl nehmen bei _force_full_redraw keinen schnellen Weg mehr, leichte Pfade bumpen die Generation. bench.py: V rechnet Miniaturen selbst, BENCH_VERSION 31. sicherung.py: arcade_pruefung.txt draussen. PRUEFUNGEN: test_versionen, test_voller_aufbau neu."
 }

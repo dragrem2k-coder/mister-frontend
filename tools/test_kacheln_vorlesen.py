@@ -380,6 +380,11 @@ try:
     print("Test 4: der Bench")
     # -------------------------------------------------------------------
     check("Bench-Nummer 30", B.BENCH_VERSION >= 30, B.BENCH_VERSION)
+    check("Bench-Nummer 31 (V rechnet selbst)", B.BENCH_VERSION >= 31,
+          B.BENCH_VERSION)
+    qv = open(B.__file__, encoding="utf-8").read()
+    check("V rechnet die Miniaturen im Hauptfaden",
+          "ART.auslagern = None" in qv and "ART.auslagern = _ausl" in qv)
     lauf = H.nur_code(H.koerper(open(B.__file__, encoding="utf-8").read(),
                                 "lauf"))
     check("V laeuft nach U und vor R",
@@ -400,10 +405,47 @@ try:
     f5.draw()
     zeilen = []
     _ansicht_vorher = f5.aktuelle_ansicht()
-    B._abschnitt_v(zeilen.append, f5, S, A, fm)
+    # Build 360: ein Vorauslader, der alles annimmt und nichts rechnet -
+    # so wie der echte Prozess, wenn er noch nicht fertig ist. Beim
+    # Herstellen der Miniaturen darf V ihn NICHT fragen.
+    abgegeben = []
+    beim_zaehlen = []
+    _ausl = fm.ART.auslagern
+
+    def annehmen(*a, **k):
+        abgegeben.append(a)
+        return True
+
+    def mitschreiben(z):
+        if "Miniaturen auf der Karte" in z:
+            beim_zaehlen.append(len(abgegeben))
+        zeilen.append(z)
+    # Ein leerer Miniaturen-Ordner: sonst laege alles schon von den
+    # Tests oben auf der Karte, und es gaebe nichts herzustellen.
+    _tc = A.THUMB_CACHE_DIR
+    A.THUMB_CACHE_DIR = os.path.join(TMP, "tc_v")
+    os.makedirs(A.THUMB_CACHE_DIR)
+    fm.ART.ram_leeren()
+    fm.ART.auslagern = annehmen
+    try:
+        B._abschnitt_v(mitschreiben, f5, S, A, fm)
+        zurueck = fm.ART.auslagern is annehmen
+    finally:
+        fm.ART.auslagern = _ausl
+        A.THUMB_CACHE_DIR = _tc
+    check("V rechnet die Miniaturen selbst und gibt den Vorauslader "
+          "danach zurueck",
+          beim_zaehlen and beim_zaehlen[0] == 0 and zurueck,
+          (beim_zaehlen, zurueck))
     text = "\n".join(zeilen)
     check("V misst alle drei Ansichten, je drei Laeufe",
-          all(sum(1 for z in zeilen if z.strip().startswith(a)) == 3
+          all(sum(1 for z in zeilen if z.strip().startswith(a)
+                  and "Miniaturen" not in z) == 3
+              for a in ("raster", "galerie", "coverflow")), text)
+    check("V nennt je Ansicht, wie viele Miniaturen auf der Karte liegen "
+          "(Build 360)",
+          all(any(z.strip().startswith(a) and "Miniaturen auf der Karte: "
+                  in z and " von " in z for z in zeilen)
               for a in ("raster", "galerie", "coverflow")), text)
     check("V stellt die Ansicht wieder her",
           f5.aktuelle_ansicht() == _ansicht_vorher and f5.page == 1)

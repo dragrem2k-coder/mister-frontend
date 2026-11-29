@@ -168,6 +168,10 @@ class Attrappe(object):
     def _core_fassungen_zum_eintrag(self, _item):
         return self.fassungen
 
+    def _versionen_zum_eintrag(self, _item):
+        # Build 360: Fassungen eines Titels - hier als fertige Antwort.
+        return getattr(self, "versionen", None)
+
     def _wizard_choice(self, titel, optionen, **kw):
         self.gezeigt = list(optionen)
         return None          # Abbruch - uns interessiert nur die Liste
@@ -206,6 +210,16 @@ check("'Arcade-Spiel pruefen' nur beim Arcade-Spiel, auch bei Wertungen AUS",
       TR.t("ctx_arcade_pruefen") in a_m2.gezeigt
       and TR.t("ctx_arcade_pruefen") not in a.gezeigt
       and TR.t("ctx_arcade_pruefen") not in a_o.gezeigt)
+# Build 360: "Version waehlen" nur, wenn es mehrere Fassungen gibt -
+# mit ihrer Zahl.
+a_v = Attrappe(1, [SPIEL])
+a_v.versionen = [SPIEL, SPIEL, SPIEL]
+a_v.kontextmenue()
+_vers = TR.t("ctx_version", 3)
+check("'Version waehlen (3)' nur bei mehreren Fassungen",
+      _vers in a_v.gezeigt
+      and not any(x.startswith(_vers[:8]) for x in a.gezeigt),
+      str((a_v.gezeigt, a.gezeigt)))
 check("Kultboy AUS (Vorgabe): kein 'Heft-Tests'",
       TR.t("ctx_kultboy") not in a_w.gezeigt)
 _KB_AN[0] = _WT_AN[0] = True
@@ -329,7 +343,8 @@ namen |= set(re.findall(r'"([a-z_]+)"\)\)', _quelle))
 namen = {n for n in namen if not n.startswith("ctx_")}
 EIGENE = {"verstecken", "buchstabe", "zufall_fav", "anleitung",
           "core_spiel", "spiel_info", "bewerten", "kultboy",
-          "arcade_pruefen"}
+          "arcade_pruefen", "version_waehlen"}
+# "version_waehlen" (Build 360): die Fassungen eines Titels, nur hier.
 # "arcade_pruefen" (Build 359): die Arcade-Pruefung eines Spiels, nur hier.
 # "kultboy" (Build 350): die Heft-Tests, ebenfalls nur hier.
 # "bewerten" (Build 346): der Wertungskasten, ebenfalls nur hier.
@@ -354,9 +369,13 @@ behandelt |= set(re.findall(r'act in \(([^)]*)\)', _FE)
 for n in sorted(namen - EIGENE):
     check("'%s' wird in der Hauptschleife behandelt" % n,
           n in behandelt, "sonst passiert beim Auswaehlen nichts")
+# Der Zweig reicht bis zur naechsten Aktion der Hauptschleife - nicht
+# eine feste Zeichenzahl (die reichte bis Build 359, mit jedem neuen
+# Punkt rutschte der letzte aus dem Fenster).
+_zweig = _FE.split('elif act == "back_fe":')[1]
+_zweig = _zweig[:_zweig.index('\n                elif act == "')]
 for n in sorted(EIGENE):
-    check("'%s' hat einen eigenen Zweig" % n,
-          ('"%s"' % n) in _FE.split('elif act == "back_fe":')[1][:4000])
+    check("'%s' hat einen eigenen Zweig" % n, ('"%s"' % n) in _zweig)
 
 # ---------------------------------------------------------------------------
 print()

@@ -2079,10 +2079,28 @@ right here:
 - Mark as completed
 - **Check arcade game** (arcade games only, since build 359 – see the
   arcade check in section 8k)
+- **Choose version… (n)** (when a game exists in several versions,
+  since build 360 – see below)
 - Hide this entry
 - Search, filter, jump to letter
 - Switch view
 - Random game, random favourite
+
+**Choose version (build 360).** If a game is on the card in several
+versions – "Soul Blade (USA)" and "Soul Blade (Europe)", a "(Rev 1)", a
+translation –, it is listed **once**. In front stands the version
+chosen last, otherwise a favourite, otherwise by region (USA, World,
+Europe, Japan, Germany – the same order as for the cover download).
+**Choose version** shows every version with its full name (the current
+one marked `*`); the chosen one **starts right away** and is in front
+next time (kept in `/media/fat/frontend/versionen.json`). Entries
+belong together when their name without bracket tags is the same **in
+the same system**. **Hacks and randomizers** stay separate entries, and
+so do the single **discs** (those are bundled by "Bundle multi-disc
+games"). Every version is still read in – random pick, play time and
+favourites see all of them. To see every version separately: System →
+**One entry per title: OFF** – takes effect immediately. The info page
+shows how many versions there are.
 
 **Game info — the info page (build 311).** A page of its own for every
 game: the cover large on the left, title, system, year, genre and
@@ -3109,7 +3127,7 @@ The frontend is normally started without options (autostart, or
 | Option | What it does |
 |---|---|
 | `--show` | Says **what is installed, how it is configured and how fast it runs** — as a file in `/tmp/dragend_show.txt` and on the console; since build 345 the **presentation** (see `--demo`) then runs on screen, with the numbers just measured. The fastest way to report a state without hunting over SSH |
-| `--bench` | A **fixed, repeatable measurement** across all drawing paths; report on screen and in `/tmp/dragend_bench.txt`. Since build 308 the bench **presses keys itself** (section M): 5 to 8 taps up/down, alternating, through the very same input path a real pad uses — so what happens during fast tapping is on record. Since build 319 it measures **every view** (six on the main page, four in the game list) and reports, next to the mean, the **median, the slowest step and the number of full-screen flips** per view — so a single hitch no longer vanishes in the average. Since build 320 section L lists every input device **by name** (including skipped motion sensors), section N measures **garbage collection** and section O the **list view with covers while the key is held** — before versus now. Since build 321 section P measures the **preparation work after startup** (how long a press falling into it waits at most), and section L counts how often the kernel **dropped** input. Since build 323 section Q measures **scrolling through the main page** when the window moves along. Since build 343: section R measures **opening the largest category**, section S **returning from a game** and section T **memory** (after startup, peak, while a game runs). The frontend measures every real return itself and keeps the last 20 in `/media/fat/frontend/rueckkehr_zeiten.json`; the log has one `RUECKKEHR:` line per return. Since build 344 the work after a game runs inside the pause, the first picture is drawn during the F9 delay, the frontend frees most of the cover memory when a game starts (log line `SPIEL:`), and section P breaks down its longest chunk (filesystem versus Python, the slowest calls). Since build 356 section P lists under 2c **every access outside the SD card** (USB, network) across all systems, with the five slowest. Since build 358 section U measures the **game list while the window moves along** (key held past the edge of the list) – with full-screen copies and MB per step. Since build 359 section V measures **grid, gallery and cover flow with and without reading ahead** (memory empty, key held), section B measures without it, and section S shows returns since build 359 separately – music and overlay now come after the first picture. The bench itself deliberately touches **nothing** on the SD card |
+| `--bench` | A **fixed, repeatable measurement** across all drawing paths; report on screen and in `/tmp/dragend_bench.txt`. Since build 308 the bench **presses keys itself** (section M): 5 to 8 taps up/down, alternating, through the very same input path a real pad uses — so what happens during fast tapping is on record. Since build 319 it measures **every view** (six on the main page, four in the game list) and reports, next to the mean, the **median, the slowest step and the number of full-screen flips** per view — so a single hitch no longer vanishes in the average. Since build 320 section L lists every input device **by name** (including skipped motion sensors), section N measures **garbage collection** and section O the **list view with covers while the key is held** — before versus now. Since build 321 section P measures the **preparation work after startup** (how long a press falling into it waits at most), and section L counts how often the kernel **dropped** input. Since build 323 section Q measures **scrolling through the main page** when the window moves along. Since build 343: section R measures **opening the largest category**, section S **returning from a game** and section T **memory** (after startup, peak, while a game runs). The frontend measures every real return itself and keeps the last 20 in `/media/fat/frontend/rueckkehr_zeiten.json`; the log has one `RUECKKEHR:` line per return. Since build 344 the work after a game runs inside the pause, the first picture is drawn during the F9 delay, the frontend frees most of the cover memory when a game starts (log line `SPIEL:`), and section P breaks down its longest chunk (filesystem versus Python, the slowest calls). Since build 356 section P lists under 2c **every access outside the SD card** (USB, network) across all systems, with the five slowest. Since build 358 section U measures the **game list while the window moves along** (key held past the edge of the list) – with full-screen copies and MB per step. Since build 359 section V measures **grid, gallery and cover flow with and without reading ahead** (memory empty, key held), section B measures without it, and section S shows returns since build 359 separately – music and overlay now come after the first picture. Since build 360 section V prepares the thumbnails for the comparison itself and states how many are on the card. The bench itself deliberately touches **nothing** on the SD card |
 | `--demo` | **The presentation** (since build 345, before that four minutes of stations without explanation): Dragend in **six chapters** — welcome, your game collection, design and settings, how fast is Dragend?, your Dragend, the result. Every chapter has designed pages in the colours of your scheme (progress bar "4 / 6") plus the **real frontend** live: main page and game list in their views, search, context menu, Zufalls-Zock, the colour schemes one after another, the system menu, help, trophy room, milestones, top 10, year in review and diary. Chapter 4 **measures** every view visibly and shows as bars how many lines per second arrive while a button is held — measured, not rated. The settings are shown in six groups (appearance, navigation, game library, performance, controls, system) with their current values, the colour schemes as small sample screens. Controls: **right/A** next, **left/B** back, **up/down** scroll, **Select** restart, **hold B for a second** or **Esc** ends; without a key everything runs by itself, the first key switches to manual. Also without SSH: **System → Info → Presentation**. Afterwards everything is as before; colour scheme and views are only shown, never saved |
 | `--help` | This list. The check runs **before** everything else: a typo gets you three lines and nothing more — no half start, no lock left behind |
 
@@ -3204,6 +3222,7 @@ conversely nobody ends up in a menu that cannot do anything).
 | Watch for ROM changes: ON/OFF | `romwacht` |
 | Re-read ROM changes automatically: ON/OFF | `romwacht_auto` |
 | Bundle multi-disc games: ON/OFF | `multidisc` |
+| One entry per title (regions, versions): ON/OFF (since build 360) | `versionen` |
 | Folders: first / after the games | `ordner_zuerst` |
 | Favourites first: ON/OFF | `favoriten_zuerst` |
 | Game count on folders: ON/OFF | `ordner_zahlen` |

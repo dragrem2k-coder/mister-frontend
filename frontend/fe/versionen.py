@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Regionen und Versionen unter EINEM Titel (Build 360).
+
+NUTZERWUNSCH, mit Foto: in der PSX-Liste stand "Soul Blade" zweimal,
+"Soviet Strike" zweimal, "Squaresoft on PlayStation 1998" zweimal -
+"wenn ich doppelte ROMs habe, bitte nur eine anzeigen, und falls es
+moeglich sein sollte, zwischen den ROM-Versionen waehlen".
+
+DIE GESCHICHTE DAZU steht bei _dedupe_items() in fe/scan.py: dort wurde
+frueher beim Einlesen nur EINE Fassung behalten - und die anderen waren
+nicht mehr zu erreichen ("mehrere Spielversionen muessen auch im Menue
+zur Auswahl stehen, PAL/NTSC"). Seitdem stand jede Fassung als eigene
+Zeile da. Beides zusammen geht so:
+
+    * In der Liste steht EIN Eintrag je Titel - der "Vertreter".
+    * Alle Fassungen bleiben erreichbar: Kontextmenue -> "Version
+      waehlen". Die gewaehlte wird gestartet und gemerkt
+      (WAHL_FILE) - beim naechsten Mal steht sie in der Liste.
+    * Eingelesen wird weiter ALLES. Gebuendelt wird erst beim
+      Aufbereiten der Liste (Frontend._display_items()), Zufalls-Zock,
+      Suche ueber alles, Spielzeit und Favoriten sehen jede Fassung.
+
+WAS ZUSAMMENGEHOERT: derselbe Anzeigename (display_name(): alle
+Klammer-Zusaetze weg, Disc-Marker bleiben) im selben System. "Soul
+Blade (USA)" und "Soul Blade (Europe) (En,Fr,De)" sind ein Titel,
+"Final Fantasy VII (Disc 1)" und "(Disc 2)" nicht - die buendelt
+schon Build 259 auf eigenem Weg. Hacks und Randomizer bleiben eigene
+Eintraege: das sind andere Spiele, keine Fassungen.
+
+WELCHE FASSUNG VORN STEHT: die zuletzt gewaehlte; sonst eine, die
+Favorit ist; sonst nach der Region (REGION_PRIORITY in fe/naming.py,
+dieselbe Reihenfolge wie beim Cover-Download); bei Gleichstand der
+kuerzere, dann der alphabetisch erste Name.
+
+DIE LISTE BLEIBT WO SIE WAR: der Vertreter steht an der Stelle der
+ersten Fassung (die Liste ist nach dem vollen Namen sortiert, die
+Fassungen eines Titels stehen dort ohnehin beieinander). Wer eine
+andere Fassung waehlt, bleibt auf derselben Zeile.
+"""
+import json
+import os
+
+from fe.naming import _region_rank, display_name
+
+WAHL_FILE = "/media/fat/frontend/versionen.json"
+
+# Was einen eigenen Eintrag behaelt, auch wenn der Name gleich klingt.
+EIGENSTAENDIG = ("hack", "randomizer")
+
+# Mehr als das merkt sich die Datei nicht - sonst waechst sie mit jeder
+# Wahl, die man je getroffen hat.
+WAHL_MAX = 5000
+
+_stand = [0]
+_wahl_cache = [None]
+
+
+def stand():
+    """Ein Zaehler, der mit jeder gespeicherten Wahl steigt - das
+    Frontend baut seine Liste neu, wenn er sich aendert."""
+    return _stand[0]
+
+
+def schluessel(item):
+    """(System, Titel) fuer einen Eintrag, der gebuendelt werden darf -
+    sonst None. Nur Spiele mit Pfad und System."""
+    try:
+        if item[1] != "game":
+            return None
+        arg = item[2]
+        if not isinstance(arg, (tuple, list)) or len(arg) < 3 or not arg[0]:
+            return None
+        label = item[0]
+    except (IndexError, TypeError):
+        return None
+    klein = str(label).lower()
+    if any(w in klein for w in EIGENSTAENDIG):
+        return None
+    titel = display_name(label).strip().lower()
+    if not titel:
+        return None
+    return (arg[2] or "", titel)
+
+
+def wahl_schluessel(k):
+    return "%s|%s" % (k[0], k[1])
+
+
+def _rang(item):
+    return (_region_rank(item[0]), len(item[0]), item[0].lower())
+
+
+def sortiert(fassungen):
+    """Die Fassungen in der Reihenfolge der Auswahl: nach Region, dann
+    Name."""
+    return sorted(fassungen, key=_rang)
+
+
+def vertreter(fassungen, gewaehlt=None, favoriten=()):
+    """Die Fassung, die in der Liste steht - siehe Kopfkommentar."""
+    if gewaehlt:
+        for it in fassungen:
+            if it[2][0] == gewaehlt:
+                return it
+    favs = [it for it in fassungen if it[0] in favoriten] if favoriten \
+        else []
+    return min(favs or fassungen, key=_rang)
+
+
+def buendeln(items, wahl=None, favoriten=()):
+    """(Liste, Gruppen). Gruppen: {Pfad des Vertreters: [alle Fassungen
+    in Auswahlreihenfolge]} - nur fuer Titel mit mehr als einer Fassung.
+    Ohne Doppelte kommt `items` selbst zurueck (dasselbe Objekt)."""
+    wahl = wahl or {}
+    gruppen = {}
+    schl = []
+    for it in items:
+        k = schluessel(it)
+        schl.append(k)
+        if k is not None:
+            gruppen.setdefault(k, []).append(it)
+    mehr = set(k for k, v in gruppen.items() if len(v) > 1)
+    if not mehr:
+        return items, {}
+    raus = []
+    versionen = {}
+    erledigt = set()
+    for it, k in zip(items, schl):
+        if k not in mehr:
+            raus.append(it)
+            continue
+        if k in erledigt:
+            continue
+        erledigt.add(k)
+        fassungen = gruppen[k]
+        v = vertreter(fassungen, wahl.get(wahl_schluessel(k)), favoriten)
+        raus.append(v)
+        versionen[v[2][0]] = sortiert(fassungen)
+    return raus, versionen
+
+
+def wahl_laden(pfad=None):
+    """{Schluessel: Pfad} - die gemerkten Fassungen. Leer bei jedem
+    Fehler. Gelesen wird nur, wenn sich die Datei geaendert hat."""
+    pfad = pfad or WAHL_FILE
+    try:
+        st = os.stat(pfad)
+        merk = (pfad, st.st_mtime_ns, st.st_size)
+    except OSError:
+        return {}
+    c = _wahl_cache[0]
+    if c is not None and c[0] == merk:
+        return c[1]
+    try:
+        with open(pfad, encoding="utf-8") as f:
+            daten = json.load(f)
+        if not isinstance(daten, dict):
+            daten = {}
+        daten = dict((str(k), str(v)) for k, v in daten.items()
+                     if isinstance(v, str))
+    except (OSError, ValueError):
+        daten = {}
+    _wahl_cache[0] = (merk, daten)
+    return daten
+
+
+def wahl_speichern(k, item_pfad, pfad=None):
+    """Die gewaehlte Fassung merken - ueber eine Zwischendatei, damit nie
+    eine halbe Datei liegt. True, wenn es geklappt hat."""
+    pfad = pfad or WAHL_FILE
+    daten = dict(wahl_laden(pfad))
+    s = wahl_schluessel(k)
+    daten.pop(s, None)
+    daten[s] = item_pfad
+    while len(daten) > WAHL_MAX:
+        daten.pop(next(iter(daten)))
+    tmp = pfad + ".tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(daten, f, ensure_ascii=False, indent=1)
+        os.replace(tmp, pfad)
+    except OSError:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        return False
+    _wahl_cache[0] = None
+    _stand[0] += 1
+    return True
+
+
+def beschriftung(fassung, alle):
+    """Der Name einer Fassung fuer die Auswahl - der volle Dateiname mit
+    allen Zusaetzen. Heissen zwei gleich (dieselbe Datei auf Karte und
+    USB), steht der Ordner dahinter."""
+    name = fassung[0]
+    if sum(1 for f in alle if f[0] == name) > 1:
+        ordner = os.path.dirname(str(fassung[2][0]))
+        teile = [p for p in ordner.replace("\\", "/").split("/") if p]
+        ort = "/".join(teile[1:3]) if len(teile) >= 3 else ordner
+        name = "%s  [%s]" % (name, ort)
+    return name

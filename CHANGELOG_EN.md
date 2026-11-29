@@ -13,6 +13,25 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.1 — not released yet
 
+- **One entry per title – with a version choice.** A game that exists
+  in several versions ("Soul Blade (USA)" and "(Europe)", "Rev 1", a
+  translation) is listed only once. Context menu → "Choose version… (n)"
+  shows every version; the chosen one starts right away and is in front
+  next time. Hacks, randomizers and single discs stay separate entries.
+  Can be switched off under System → "One entry per title", takes
+  effect immediately.
+
+- **Leftovers after returning from a game fixed.** After the "How was
+  it?" question, parts of it stayed below the list, with the music
+  title and a list row on top. A requested full redraw now really clears
+  the screen – on the main page too.
+
+- **Bench 31:** section V prepares the thumbnails for the comparison
+  with and without reading ahead itself and states how many are on the
+  card (in bench 30 they were mostly not there yet – the comparison only
+  showed the cost). The arcade check report is no longer included in
+  backups.
+
 - **Faster back from a game.** The frontend's picture now comes before
   music and overlay – those took 0.77 s (median) on the device, and
   until then you still saw the MiSTer menu. The pause for MiSTer is

@@ -147,12 +147,13 @@ gerade geht.
 - `Mitwirkende`
 - `Auf Updates prüfen: AN -> ausschalten`
 
-### Wartung (17 Eintraege)
+### Wartung (18 Eintraege)
 
 - `MiSTer-OSD öffnen (Settings/Buttons)`
 - `ROM-Wächter: AN`
 - `ROM-Änderungen automatisch nachlesen: AN`
 - `Mehrteilige Spiele bündeln: AN`
+- `Ein Eintrag je Titel (Regionen, Versionen): AN`
 - `Spieleliste neu einlesen`
 - `Miniaturen-Zwischenspeicher leeren (CRT / HDMI)`
 - `JPEG-Arbeitskopien: AUS -> einschalten (legt beim Miniaturen-Vorbereiten je PNG-Cover eine .jpg daneben)`
@@ -186,6 +187,7 @@ ein Ordner oder eine Kategorie.
 
 - Spiel-Infos
 - Anleitung anzeigen
+- Version wählen… (%d)
 - Core-Fassung fuer dieses Spiel...
 - Favorit entfernen
 - Als Favorit merken
@@ -318,6 +320,7 @@ rm      /media/fat/frontend/<name>     # loeschen = ausschalten
 - `textkonsole_grafik_aus`
 - `track_marquee_disabled`
 - `verkleinern_scharf`
+- `versionen_aus`
 
 Namen auf `_aus` schalten etwas AB, wenn die Datei existiert.
 
@@ -431,6 +434,7 @@ Quelltext selbst beschrieben ist.
 - **schriften** - MiSTers eigene OSD-Schriften, in Ordnern durchblaettert (Build 228)
 - **seasonal** - Saisonale Deko (Easter Egg): kleine, rein optische Jahreszeiten- Anzeige am 24.12./31.12
 - **sicherung** - Sicherung & Umzug (Build 356)
+- **versionen** - Regionen und Versionen unter
 - **versteckt** - Ausgeblendete Eintraege (Build 256)
 - **vorfuehrung** - Die Vorfuehrung: Dragend in sechs Kapiteln (Build 345)
 - **weihnacht_bilder** - Bilder der Weihnachts-Deko (Build 342) - ERZEUGT, nicht von Hand bearbeiten

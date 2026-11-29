@@ -2789,3 +2789,23 @@ def multidisc_buendeln():
 def toggle_multidisc():
     _flag_setzen(MULTIDISC_AUS_FLAG, multidisc_buendeln())
     return multidisc_buendeln()
+
+
+# BUILD 360: Regionen und Versionen unter EINEM Titel (fe/versionen.py).
+#
+# Nutzerwunsch: "wenn ich doppelte ROMs habe, bitte nur eine anzeigen,
+# und falls moeglich zwischen den ROM-Versionen waehlen". Vorgabe AN.
+# Anders als bei den Discs braucht es kein neues Einlesen: gebuendelt
+# wird beim Aufbereiten der Liste, der Schalter wirkt sofort.
+VERSIONEN_AUS_FLAG = "/media/fat/frontend/versionen_aus"
+
+
+def versionen_buendeln():
+    return not _hole(("versionen_aus", VERSIONEN_AUS_FLAG),
+                     lambda: os.path.exists(VERSIONEN_AUS_FLAG))
+
+
+@_nach_aenderung
+def toggle_versionen():
+    _flag_setzen(VERSIONEN_AUS_FLAG, versionen_buendeln())
+    return versionen_buendeln()
