@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-360",
-  "summary": "Ein Eintrag je Titel: Regionen und Versionen gebündelt, Kontextmenü „Version wählen“; Reste der Frage „Wie war's?“ nach dem Spiel behoben; Bench 31.",
-  "details": "BUILD 360. fe/versionen.py neu: buendeln in _display_items() (Schluessel System+Anzeigename, Hacks/Randomizer/Discs eigen, Vertreter: gewaehlt > Favorit > Region), Wahl in /media/fat/frontend/versionen.json, Schalter versionen (versionen_aus). frontend.py: _draw_page_items_impl/_draw_page_cats_impl nehmen bei _force_full_redraw keinen schnellen Weg mehr, leichte Pfade bumpen die Generation. bench.py: V rechnet Miniaturen selbst, BENCH_VERSION 31. sicherung.py: arcade_pruefung.txt draussen. PRUEFUNGEN: test_versionen, test_voller_aufbau neu."
+  "build_id": "2026-11-28-361",
+  "summary": "ROM-Wächter flott: neue ROMs nach 2–3 s in der Liste (Linux meldet selbst), auch in der offenen Liste und im Unterordner, du bleibst auf deinem Spiel. Dazu Build 360.",
+  "details": "BUILD 361 (enthaelt Build 360). fe/romwacht.py: ROMWACHT_TAKT 4 s, letzte_bewegung/geaendert_sk/letzter_blick, Melder (inotify per ctypes, nicht blockierend, offene Dateien, .filepart, Ueberlauf). fe/scan.py: rom_wurzeln(), system_zu_pfad(), scan_games(erzwingen=). frontend.py: _rom_beobachten(), _rom_nachscan_pruefen() (2 s Ruhe, Seite 0 und 1), _rom_nachlesen() (Position ueber Pfad), build_categories(nachlesen, still). PRUEFUNGEN: test_rom_flott neu, test_rom_auto/test_romwacht angepasst."
 }

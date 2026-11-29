@@ -56,15 +56,27 @@ Loesung, braucht aber eine Ueberwachung JE ORDNER - bei 30.000 Ordnern
 also 30.000 Stueck, gegen ein Standardlimit, das auf kleinen Systemen
 oft bei 8192 liegt. Das waere zu messen, bevor man es verspricht.
 """
+import ctypes
+import ctypes.util
+import errno
 import os
+import struct
 import time
 
 from fe.log import LOG
 
-# Wie oft hoechstens nachgesehen wird. Bewusst traege: eine Aenderung
-# am Dateisystem ist nichts, worauf jemand in derselben Sekunde
-# wartet, und jeder Blick kostet Zugriffe auf die Karte.
-ROMWACHT_TAKT = 20.0
+# Wie oft hoechstens nachgesehen wird.
+#
+# BUILD 361 (Nutzerwunsch: "koennen wir den ROM-Waechter flotter
+# bekommen, so dass hinzukopierte ROMs direkt mit angezeigt werden?"):
+# 4 statt 20 Sekunden. Ein Blick ist ein getmtime() je Systemordner -
+# auf der Karte ein paar Millisekunden, und er laeuft nur, wenn niemand
+# eine Taste drueckt. Seit diesem Build ist der Blick ohnehin nur noch
+# der Ersatz: wo Linux Aenderungen selbst meldet (inotify, siehe
+# Melder unten), kommt die Meldung sofort. Gebraucht wird der Blick
+# fuer Netzlaufwerke - was am PC auf das NAS kopiert wird, meldet Linux
+# nicht.
+ROMWACHT_TAKT = 4.0
 
 # Obergrenze fuer die zusaetzlich beobachteten Ordner (der geoeffnete
 # und seine Kette nach oben). Ohne sie waere eine tief verschachtelte
@@ -98,6 +110,16 @@ class RomWaechter(object):
         self.naechster_blick = 0.0
         self.gemeldet = None
         self.blicke = 0              # nur fuer Test und Diagnose
+        # Build 361: wann zuletzt nachgesehen wurde, wann sich dabei
+        # zuletzt etwas BEWEGT hat (auch nach der ersten Meldung - so
+        # sieht das Frontend, ob noch kopiert wird), und welche Systeme
+        # betroffen sind (fuer das gezielte Nachlesen).
+        self.letzter_blick = None
+        self.letzte_bewegung = None
+        self.geaendert_sk = set()
+        self._zuletzt = None
+        self._zuletzt_extra = {}
+        self.wurzeln_fn = None       # -> [(Ordner, Systemkey)]
 
     # -- Signatur ---------------------------------------------------
     def _signatur(self):
@@ -117,6 +139,10 @@ class RomWaechter(object):
             self.stand = None
         self.extra = {p: _mtime(p) for p in self._begrenzt(extra_pfade)}
         self.gemeldet = None
+        self.geaendert_sk = set()
+        self.letzte_bewegung = None
+        self._zuletzt = self.stand
+        self._zuletzt_extra = dict(self.extra)
 
     @staticmethod
     def _begrenzt(pfade):
@@ -135,7 +161,13 @@ class RomWaechter(object):
 
         Meldet jede Aenderung nur EINMAL - sonst stuende die Meldung
         bei jedem Durchgang durch den Ruhemoment wieder da. Erst ein
-        erneutes merken() (also ein Nachlesen) macht den Weg frei."""
+        erneutes merken() (also ein Nachlesen) macht den Weg frei.
+
+        BUILD 361: nebenher wird mitgeschrieben, wann sich zuletzt
+        etwas BEWEGT hat (letzte_bewegung - auch nach der ersten
+        Meldung, solange noch kopiert wird) und welche Systeme betroffen
+        sind (geaendert_sk). Das Frontend liest erst nach, wenn sich
+        einen ganzen Blick lang nichts mehr bewegt hat."""
         if jetzt is None:
             jetzt = time.monotonic()
         if jetzt < self.naechster_blick:
@@ -144,12 +176,18 @@ class RomWaechter(object):
         if self.stand is None:
             return None
         self.blicke += 1
+        self.letzter_blick = jetzt
 
         # 1. Der geoeffnete Ordner. Zuerst, weil es der billigste Teil
         #    ist und der haeufigste Fall: der Nutzer sieht hin.
         pfade = self._begrenzt(extra_pfade)
+        meldung = None
         for p in pfade:
             jetzt_m = _mtime(p)
+            if (p in self._zuletzt_extra
+                    and self._zuletzt_extra[p] != jetzt_m):
+                self.letzte_bewegung = jetzt
+            self._zuletzt_extra[p] = jetzt_m
             vorher = self.extra.get(p, "__neu__")
             if vorher == "__neu__":
                 # Erst jetzt im Blick - merken, aber nicht melden. Ein
@@ -158,18 +196,29 @@ class RomWaechter(object):
                 continue
             if jetzt_m != vorher:
                 self.extra[p] = jetzt_m
+                self.letzte_bewegung = jetzt
+                sk = self._system_zu(p)
+                if sk:
+                    self.geaendert_sk.add(sk)
                 name = os.path.basename(p.rstrip("/")) or p
-                if self.gemeldet == ("ordner", name):
-                    return None
-                self.gemeldet = ("ordner", name)
-                LOG("ROM-Waechter: Ordner %r hat sich geaendert" % name)
-                return name
+                if meldung is None and self.gemeldet != ("ordner", name):
+                    self.gemeldet = ("ordner", name)
+                    LOG("ROM-Waechter: Ordner %r hat sich geaendert"
+                        % name)
+                    meldung = name
 
-        # 2. Die Systeme.
+        # 2. Die Systeme - auch nach einer Ordnermeldung, damit die
+        #    Bewegung vollstaendig mitgeschrieben wird.
         try:
             neu = self._signatur()
         except Exception:                                # noqa: BLE001
-            return None
+            return meldung
+        if neu and self._zuletzt is not None and neu != self._zuletzt:
+            self.letzte_bewegung = jetzt
+        if neu:
+            self._zuletzt = neu
+        if meldung is not None:
+            return meldung
         if not neu or neu == self.stand:
             return None
         geaendert = sorted(
@@ -177,6 +226,7 @@ class RomWaechter(object):
             if neu.get(sk) != self.stand.get(sk))
         if not geaendert:
             return None
+        self.geaendert_sk.update(geaendert)
         marke = ("system", tuple(geaendert))
         if self.gemeldet == marke:
             return None
@@ -192,3 +242,241 @@ class RomWaechter(object):
             text += " +%d" % (len(geaendert) - 3)
         LOG("ROM-Waechter: geaendert: %s" % text)
         return text
+
+    def _system_zu(self, pfad):
+        """Systemkey eines Ordners - ueber wurzeln_fn (Build 361)."""
+        if self.wurzeln_fn is None:
+            return None
+        try:
+            from fe.scan import system_zu_pfad
+            return system_zu_pfad(pfad, self.wurzeln_fn())
+        except Exception:                                # noqa: BLE001
+            return None
+
+
+# ---------------------------------------------------------------------------
+# BUILD 361: LINUX MELDET SELBST (inotify)
+#
+# Statt alle paar Sekunden nachzusehen, sagt der Kernel Bescheid, sobald
+# in einem beobachteten Ordner eine Datei dazukommt, fertig geschrieben,
+# umbenannt oder geloescht wird. Im Leerlauf kostet das nichts: abgeholt
+# wird mit einem nicht blockierenden read() im Ruhemoment des Hauptlaufs,
+# ohne eigenen Faden.
+#
+# BEOBACHTET WIRD, WAS DER BLICK AUCH SIEHT: die Systemordner auf jeder
+# Spiele-Wurzel, dazu jeder Ordner, den der Nutzer oeffnet (bis
+# MAX_ORDNER_DAZU). Rekursiv ueber die ganze Sammlung waere eine
+# Beobachtung je Ordner - bei 30.000 Ordnern gegen ein Limit, das auf
+# kleinen Systemen bei 8192 liegt (/proc/sys/fs/inotify/
+# max_user_watches). Mehr als ein Viertel davon nimmt der Melder nie.
+#
+# WAS LINUX NICHT MELDET: was auf einem Netzlaufwerk von einem ANDEREN
+# Rechner aus geaendert wird. Dafuer bleibt der Blick (ROMWACHT_TAKT).
+#
+# WANN "FERTIG KOPIERT": eine Datei, die angelegt, aber noch nicht
+# geschlossen wurde, wird gerade geschrieben. Solange es so eine gibt
+# (und sie juenger als OFFEN_HOECHSTENS ist), wartet das Frontend mit
+# dem Nachlesen. WinSCP schreibt in "<name>.filepart" und benennt am
+# Ende um - Zwischendateien zaehlen nicht, die Umbenennung schon.
+# ---------------------------------------------------------------------------
+IN_CLOSE_WRITE = 0x00000008
+IN_MOVED_FROM = 0x00000040
+IN_MOVED_TO = 0x00000080
+IN_CREATE = 0x00000100
+IN_DELETE = 0x00000200
+IN_DELETE_SELF = 0x00000400
+IN_MOVE_SELF = 0x00000800
+IN_Q_OVERFLOW = 0x00004000
+IN_IGNORED = 0x00008000
+IN_ISDIR = 0x40000000
+IN_NONBLOCK = 0o4000
+IN_CLOEXEC = 0o2000000
+
+MASKE = (IN_CLOSE_WRITE | IN_MOVED_FROM | IN_MOVED_TO | IN_CREATE
+         | IN_DELETE | IN_DELETE_SELF | IN_MOVE_SELF)
+
+MAX_ORDNER_DAZU = 256
+OFFEN_HOECHSTENS = 120.0
+ZWISCHENDATEI = (".filepart", ".part", ".tmp", ".crdownload", "~")
+_KOPF = struct.Struct("iIII")
+
+
+def _limit_lesen(pfad="/proc/sys/fs/inotify/max_user_watches"):
+    try:
+        with open(pfad) as f:
+            return int(f.read().strip())
+    except (OSError, ValueError):
+        return 8192
+
+
+class Melder(object):
+    """Ein inotify-Deskriptor fuer die beobachteten Ordner.
+
+    `libc` wird hereingereicht (Test), sonst per ctypes geladen. Gibt es
+    inotify nicht, ist `aktiv` False und alles hier tut nichts - der
+    Blick in RomWaechter.pruefen() arbeitet dann allein."""
+
+    def __init__(self, libc=None, limit=None):
+        self.fd = None
+        self.aktiv = False
+        self._wd = {}                # wd -> Ordner
+        self._ordner = {}            # Ordner -> wd
+        self.offen = {}              # Pfad -> Zeitpunkt (angelegt, offen)
+        self.ueberlauf = False
+        self.letztes_ereignis = None
+        self.ereignisse = 0          # nur fuer Test und Diagnose
+        self._dazu = []
+        try:
+            self._libc = libc or ctypes.CDLL(
+                ctypes.util.find_library("c") or "libc.so.6",
+                use_errno=True)
+            self._libc.inotify_init1.argtypes = [ctypes.c_int]
+            self._libc.inotify_add_watch.argtypes = [
+                ctypes.c_int, ctypes.c_char_p, ctypes.c_uint32]
+            self._libc.inotify_rm_watch.argtypes = [ctypes.c_int,
+                                                    ctypes.c_int]
+        except (OSError, AttributeError):
+            self._libc = None
+        lim = limit if limit is not None else _limit_lesen()
+        self._grenze = max(16, lim // 4)
+
+    def starten(self, ordner):
+        """Die Systemordner beobachten. Ruft man es erneut (nach einem
+        Nachlesen), kommen neue Ordner dazu; alte bleiben."""
+        if self._libc is None:
+            return False
+        if self.fd is None:
+            fd = self._libc.inotify_init1(IN_NONBLOCK | IN_CLOEXEC)
+            if fd < 0:
+                LOG("ROM-Waechter: inotify nicht verfuegbar (errno %d) - "
+                    "es bleibt beim Nachsehen alle %.0f s"
+                    % (ctypes.get_errno(), ROMWACHT_TAKT))
+                self._libc = None
+                return False
+            self.fd = fd
+            self.aktiv = True
+        for o in ordner:
+            self._beobachten(o)
+        return True
+
+    def _beobachten(self, ordner):
+        if self.fd is None or not ordner:
+            return False
+        if ordner in self._ordner:
+            return True
+        if len(self._ordner) >= self._grenze:
+            return False
+        wd = self._libc.inotify_add_watch(
+            self.fd, os.fsencode(ordner), MASKE)
+        if wd < 0:
+            return False
+        self._wd[wd] = ordner
+        self._ordner[ordner] = wd
+        return True
+
+    def ordner_dazu(self, ordner):
+        """Einen geoeffneten Ordner zusaetzlich beobachten. Die aeltesten
+        so dazugenommenen fallen heraus, wenn es mehr als
+        MAX_ORDNER_DAZU werden."""
+        if not self.aktiv or not ordner or ordner in self._ordner:
+            return
+        if self._beobachten(ordner):
+            self._dazu.append(ordner)
+            while len(self._dazu) > MAX_ORDNER_DAZU:
+                alt = self._dazu.pop(0)
+                wd = self._ordner.pop(alt, None)
+                if wd is not None:
+                    self._wd.pop(wd, None)
+                    self._libc.inotify_rm_watch(self.fd, wd)
+
+    @property
+    def anzahl(self):
+        return len(self._ordner)
+
+    def abholen(self, jetzt=None):
+        """Was seit dem letzten Mal passiert ist: die Menge der Ordner,
+        in denen sich etwas geaendert hat. Blockiert nie."""
+        if not self.aktiv or self.fd is None:
+            return set()
+        if jetzt is None:
+            jetzt = time.monotonic()
+        geaendert = set()
+        while True:
+            try:
+                daten = os.read(self.fd, 65536)
+            except BlockingIOError:
+                break
+            except OSError as e:
+                if e.errno in (errno.EAGAIN, errno.EINTR):
+                    break
+                LOG("ROM-Waechter: inotify lesen: %s" % e)
+                break
+            if not daten:
+                break
+            self._zerlegen(daten, jetzt, geaendert)
+        if geaendert:
+            self.letztes_ereignis = jetzt
+        return geaendert
+
+    def _zerlegen(self, daten, jetzt, geaendert):
+        pos = 0
+        while pos + _KOPF.size <= len(daten):
+            wd, maske, _cookie, laenge = _KOPF.unpack_from(daten, pos)
+            pos += _KOPF.size
+            name = daten[pos:pos + laenge].split(b"\0", 1)[0]
+            pos += laenge
+            name = os.fsdecode(name) if name else ""
+            self.ereignisse += 1
+            if maske & IN_Q_OVERFLOW:
+                # Zu viel auf einmal - der Kernel hat Meldungen
+                # verworfen. Dann gilt jeder beobachtete Ordner als
+                # geaendert.
+                self.ueberlauf = True
+                geaendert.update(self._ordner)
+                continue
+            ordner = self._wd.get(wd)
+            if maske & IN_IGNORED:
+                if ordner is not None:
+                    self._wd.pop(wd, None)
+                    self._ordner.pop(ordner, None)
+                continue
+            if ordner is None:
+                continue
+            if maske & (IN_DELETE_SELF | IN_MOVE_SELF):
+                geaendert.add(ordner)
+                continue
+            if not name or name.startswith("."):
+                continue
+            if name.lower().endswith(ZWISCHENDATEI):
+                continue
+            pfad = os.path.join(ordner, name)
+            if maske & IN_CREATE and not maske & IN_ISDIR:
+                self.offen[pfad] = jetzt
+            if maske & (IN_CLOSE_WRITE | IN_MOVED_TO | IN_DELETE
+                        | IN_MOVED_FROM):
+                self.offen.pop(pfad, None)
+            geaendert.add(ordner)
+
+    def schreibt_noch(self, jetzt=None):
+        """Wird gerade noch etwas geschrieben (angelegt, nicht
+        geschlossen, und juenger als OFFEN_HOECHSTENS)?"""
+        if not self.offen:
+            return False
+        if jetzt is None:
+            jetzt = time.monotonic()
+        for p in list(self.offen):
+            if jetzt - self.offen[p] > OFFEN_HOECHSTENS:
+                del self.offen[p]
+        return bool(self.offen)
+
+    def beenden(self):
+        if self.fd is not None:
+            try:
+                os.close(self.fd)
+            except OSError:
+                pass
+        self.fd = None
+        self.aktiv = False
+        self._wd = {}
+        self._ordner = {}
+        self.offen = {}

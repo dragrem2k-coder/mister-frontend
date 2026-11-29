@@ -13,6 +13,17 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.1 — noch nicht veröffentlicht
 
+- **ROM-Wächter, flott.** Neue ROMs stehen etwa 2–3 Sekunden nach dem
+  Kopieren in der Liste (Karte, USB) statt nach bis zu 45 Sekunden –
+  Linux meldet jede neue Datei selbst (inotify), auf Netzlaufwerken
+  wird alle 4 statt 20 Sekunden nachgesehen. Das geht jetzt auch, wenn
+  du gerade in der Liste stehst (bisher nur auf der Hauptseite), und du
+  bleibst auf demselben Spiel. Auch ein ROM im geöffneten Unterordner
+  wird jetzt wirklich nachgelesen (bisher erkannt, aber aus dem
+  Zwischenspeicher geholt). Gelesen wird erst, wenn nichts mehr
+  geschrieben wird, und nur das geänderte System – ohne
+  Fortschrittsbildschirm.
+
 - **Ein Eintrag je Titel – mit Versionswahl.** Liegt ein Spiel in
   mehreren Fassungen vor („Soul Blade (USA)“ und „(Europe)“, „Rev 1“,
   eine Übersetzung), steht es nur noch einmal in der Liste. Kontextmenü →

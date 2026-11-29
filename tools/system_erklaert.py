@@ -487,12 +487,14 @@ GRUPPEN = [
                    "Tastenbelegung. X am Pad führt zurück.",
               vorgabe=None, marken=()),
          dict(kinds=("romwacht",), titel="ROM-Wächter",
-              text="Sieht im Ruhemoment alle 20 Sekunden nach, ob in den "
-                   "ROM-Ordnern etwas dazukam oder fehlt, und sagt Bescheid.",
+              text="Merkt sofort, wenn in den ROM-Ordnern etwas dazukommt "
+                   "oder fehlt (Linux meldet es), Netzlaufwerke prüft er "
+                   "alle 4 Sekunden im Ruhemoment.",
               vorgabe="AN", marken=("sofort",)),
          dict(kinds=("romwacht_auto",), titel="ROM-Änderungen automatisch nachlesen",
-              text="Liest ein geändertes System von selbst nach – erst wenn "
-                   "sich nichts mehr ändert und du gerade nichts drückst.",
+              text="Liest ein geändertes System von selbst nach – 2 Sekunden "
+                   "nach dem Kopieren, auch in der offenen Liste; du bleibst "
+                   "auf demselben Spiel.",
               vorgabe="AN", marken=("sofort", "bedingt"),
               bedingt="wenn der ROM-Wächter an ist"),
          dict(kinds=("multidisc",), titel="Mehrteilige Spiele bündeln",

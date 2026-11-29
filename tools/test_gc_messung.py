@@ -142,7 +142,12 @@ print()
 print("Test 3: eingefroren wird nach jedem Aufbau, im Leerlauf, einmal")
 # ---------------------------------------------------------------------------
 _bc = koerper(_Q, "build_categories", "Frontend")
-_erste = [z.strip() for z in nur_code(_bc).splitlines()[1:] if z.strip()]
+# Die Unterschrift kann ueber mehrere Zeilen gehen (Build 361) - der
+# Koerper beginnt nach der Zeile, die mit "):" endet.
+_zeilen = nur_code(_bc).splitlines()
+_ab = next((i for i, z in enumerate(_zeilen) if z.rstrip().endswith("):")),
+           0)
+_erste = [z.strip() for z in _zeilen[_ab + 1:] if z.strip()]
 check("build_categories() vermerkt es als ERSTES (die Methode hat "
       "mehrere Ausgaenge)",
       _erste and _erste[0] == "self._gc_einfrieren_faellig = True",

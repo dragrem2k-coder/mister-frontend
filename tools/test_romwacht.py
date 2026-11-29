@@ -108,7 +108,11 @@ check("zwischen zwei Takten wird nicht nachgesehen",
       w2.blicke - vorher <= 2,
       "%d Blicke in zwei Takten - ein Fingerabdruck ist ein Dutzend "
       "Zugriffe auf die Karte" % (w2.blicke - vorher))
-check("und der Takt ist traege genug", RW.ROMWACHT_TAKT >= 10.0,
+# BUILD 361: 4 statt 20 Sekunden - "flotter" war der Wunsch. Ein Blick
+# ist ein getmtime() je Systemordner und laeuft nur im Ruhemoment; der
+# Blick ist ausserdem nur noch der Ersatz fuer inotify.
+check("und der Takt ist flott, aber nicht hektisch",
+      2.0 <= RW.ROMWACHT_TAKT <= 5.0,
       "%.0f s" % RW.ROMWACHT_TAKT)
 
 # ---------------------------------------------------------------------------
@@ -258,7 +262,7 @@ def _methodenkoerper(quelle, name):
     return ""
 
 
-_auto = _methodenkoerper(_FE, "_rom_nachscan_pruefen")
+_auto = _methodenkoerper(_FE, "_rom_nachlesen")
 check("auch das automatische Nachlesen merkt sich den neuen Stand",
       bool(_auto) and "self._romwacht.merken(" in _auto,
       "sonst liest es bei jedem Blick erneut nach - dieselbe "
@@ -268,11 +272,13 @@ check("auch das automatische Nachlesen merkt sich den neuen Stand",
 # Speicher-Waechter.
 _ruhe = _FE.split("self._speicher.pruefen()")[1][:3000]
 check("gefragt wird im selben Ruhemoment wie beim Speicher-Waechter",
-      "self._romwacht.pruefen(" in _ruhe,
+      "self._rom_beobachten()" in _ruhe
+      and "self._romwacht.pruefen(" in _methodenkoerper(
+          _FE, "_rom_beobachten"),
       "ein Fingerabdruck hat im Zeichenweg nichts verloren")
 check("und nur, wenn der Schalter an ist", "romwacht_an()" in _ruhe)
 
-_zweig = _FE.split("self._romwacht.pruefen(")[1][:900]
+_zweig = _FE.split("_rw = self._rom_beobachten()")[1][:900]
 check("es wird NICHT von selbst nachgelesen",
       "build_categories" not in _zweig and "scan_games" not in _zweig,
       "das dauert bei einer grossen Sammlung Minuten und ist eine "

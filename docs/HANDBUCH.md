@@ -1441,9 +1441,13 @@ Gerät mit 1 GB RAM wäre das Frontend dann weg.
 Companion ein ROM dazu oder nimmst eines weg — und das Frontend merkt
 nichts davon, bis du die Spieleliste neu einliest.
 
-**Jetzt sagt es Bescheid.** Im Ruhemoment, also wenn du gerade nichts
-drückst, sieht das Frontend alle 20 Sekunden nach, ob sich an den
-ROM-Ordnern etwas getan hat. Hat sich etwas geändert, erscheint eine
+**Jetzt sagt es Bescheid.** Seit Build 361 meldet **Linux selbst**
+(inotify), sobald in einem ROM-Ordner eine Datei dazukommt, fertig
+geschrieben, umbenannt oder gelöscht wird – sofort, und im Leerlauf
+kostet das nichts. Zusätzlich sieht das Frontend im Ruhemoment, also
+wenn du gerade nichts drückst, **alle 4 Sekunden** nach (bis Build 360
+alle 20) – das braucht es für Netzlaufwerke: was am PC auf das NAS
+kopiert wird, meldet Linux nicht. Hat sich etwas geändert, erscheint eine
 Meldung, und im Systemmenü unter *Wartung* steht dann **„Nur das
 Geänderte nachlesen (SNES)"** — derselbe Punkt, den auch der
 Speicher-Wächter benutzt.
@@ -1459,17 +1463,26 @@ mit eigenem Grund:
 1. **Erst wenn sich nichts mehr ändert.** Das ist die wichtigste und
    nicht die naheliegende: wer über WinSCP oder das Netz kopiert,
    verändert den Ordner *während* des Kopierens immer weiter. Sofort
-   nachzulesen hieße, in einen halb fertigen Ordner zu lesen. Erst
-   wenn ein ganzer Wächterblick (20 s) keine weitere Änderung mehr
-   sieht, beginnt die Frist.
+   nachzulesen hieße, in einen halb fertigen Ordner zu lesen. Seit
+   Build 361: **2 Sekunden nach der letzten Änderung**, und keine
+   Datei ist mehr angelegt-aber-offen (WinSCPs `.filepart`-Dateien
+   zählen nicht, erst die Umbenennung am Ende). Hat nur das
+   Nachsehen die Änderung bemerkt (Netzlaufwerk), muss ein weiterer
+   Blick bestätigen, dass nichts mehr kommt.
 2. **Nur bei ruhiger Eingabe.** Hältst du eine Taste oder scrollst,
    passiert nichts.
-3. **Nur auf der Hauptseite.** Stehst du in einer Kategorie,
-   womöglich tief in Ordnern, wird es nachgeholt, sobald du wieder
-   oben bist.
+3. **Auf der Hauptseite und in der Liste** (seit Build 361; vorher nur
+   auf der Hauptseite). Stehst du in der SNES-Liste, erscheint das
+   neue ROM dort – und du bleibst **auf demselben Spiel**, auch wenn
+   davor eines dazukam. Dasselbe im geöffneten Unterordner.
 4. **Ohne deine Position zu verlieren.** Der Menüpunkt springt bewusst
-   an den Anfang zurück — das automatische Nachlesen merkt sich die
-   ausgewählte Kategorie und findet sie wieder.
+   an den Anfang zurück — das automatische Nachlesen merkt sich
+   Kategorie, Ordner und Spiel und findet sie wieder. Es zeigt dabei
+   keinen Fortschrittsbildschirm, nur unten „… nachgelesen".
+
+**Wie schnell:** neue ROMs stehen etwa **2–3 Sekunden** nach dem Ende
+des Kopierens in der Liste (Karte, USB), auf einem Netzlaufwerk etwa
+**6–10 Sekunden**. Nachgelesen wird nur das geänderte System.
 
 **Abschaltbar** im Systemmenü unter *Wartung* direkt unter dem
 Wächter: **„ROM-Änderungen automatisch nachlesen: AN/AUS"**. Der Punkt
@@ -1496,7 +1509,9 @@ Der zweite Teil bleibt richtig — deshalb der Schalter.
 - **die oberste Ebene jedes Systemordners** — ein ROM, das direkt in
   `games/SNES/` landet, wird erkannt;
 - **den Ordner, den du gerade ansiehst** — auch tief in einer
-  Sammlung.
+  Sammlung. Seit Build 361 wird so ein Ordner, wenn er in einem
+  Unterordner liegt, gezielt nachgelesen (vorher sah der Wächter die
+  Änderung, das Nachlesen holte sie aber aus dem Zwischenspeicher).
 
 Er sieht **nicht** jeden Unterordner. Das ist kein Versehen: ein
 rekursiver Blick wurde in v1.32 schon einmal gebaut und wieder
@@ -1509,8 +1524,9 @@ Einlesen.
 Und was prinzipiell nie geht: Karte raus, am PC bearbeiten, wieder
 rein. Dann läuft das Frontend nicht.
 
-**Was es kostet:** ein `getmtime()` je System, bei 34 Systemen also 34
-Zugriffe — alle 20 Sekunden, und nur, wenn du gerade nichts tust. Wer
+**Was es kostet:** inotify nichts. Das Nachsehen ein `getmtime()` je
+System, bei 34 Systemen also 34 Zugriffe — alle 4 Sekunden, und nur,
+wenn du gerade nichts tust. Wer
 auch das vermeiden will (sehr langsame USB-Platte, Netzlaufwerk im
 Standby), schaltet ihn im Systemmenü unter *Wartung → ROM-Wächter* ab.
 

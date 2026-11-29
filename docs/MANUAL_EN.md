@@ -1194,9 +1194,13 @@ needed.
 — over WinSCP or MiSTer Companion — and the frontend notices nothing
 until you re-read the game list.
 
-**Now it says so.** In its idle moment, that is whenever you are not
-pressing anything, the frontend checks every 20 seconds whether
-anything about the ROM folders has changed. If something did, a message
+**Now it says so.** Since build 361 **Linux itself reports** (inotify)
+as soon as a file in a ROM folder is added, finished, renamed or
+deleted – right away, and at no cost while idle. On top of that the
+frontend checks in its idle moment, whenever you are not pressing
+anything, **every 4 seconds** (every 20 until build 360) – that is
+needed for network shares: Linux does not report what a PC copies
+onto the NAS. If something did, a message
 appears, and the system menu under *Maintenance* then offers **"Rescan
 only what changed (SNES)"** — the same entry the storage watch uses.
 
@@ -1210,15 +1214,25 @@ its own reason:
 1. **Only once nothing is changing any more.** This is the important
    one and not the obvious one: copying over WinSCP or the network
    keeps changing the folder *while* it copies. Re-reading at once
-   would mean reading a half-finished folder. The timer only starts
-   once a whole watch pass (20 s) sees no further change.
+   would mean reading a half-finished folder. Since build 361: **2
+   seconds after the last change**, with no file left created but
+   still open (WinSCP's `.filepart` files do not count, only the
+   rename at the end). If only the periodic check saw the change
+   (network share), one more check must confirm nothing else comes.
 2. **Only with input quiet.** Hold a key or scroll, and nothing
    happens.
-3. **Only on the main page.** If you are inside a category, possibly
-   deep in folders, it is caught up as soon as you are back on top.
+3. **On the main page and in the list** (since build 361; before only
+   on the main page). Standing in the SNES list, the new ROM shows up
+   there – and you stay **on the same game**, even if one was added
+   before it. The same in an opened subfolder.
 4. **Without losing your position.** The menu entry deliberately
-   jumps back to the start — the automatic re-read remembers the
-   selected category and finds it again.
+   jumps back to the start — the automatic re-read remembers category,
+   folder and game and finds them again. It shows no progress screen,
+   only "… re-read" at the bottom.
+
+**How fast:** new ROMs are in the list about **2–3 seconds** after the
+copy ends (card, USB), on a network share about **6–10 seconds**. Only
+the changed system is re-read.
 
 **Switchable** in the system menu under *Maintenance*, right below the
 watch: **"Re-read ROM changes automatically: ON/OFF"**. The entry only
@@ -1256,8 +1270,9 @@ read.
 And what can never work: card out, edited on a PC, card back in. The
 frontend is not running then.
 
-**What it costs:** one `getmtime()` per system, so 34 calls with 34
-systems — every 20 seconds, and only while you are doing nothing. If
+**What it costs:** inotify nothing. The periodic check one `getmtime()`
+per system, so 34 calls with 34 systems — every 4 seconds, and only
+while you are doing nothing. If
 you want to avoid even that (a very slow USB drive, a network share
 that spins down), switch it off under *Maintenance → Watch for ROM
 changes*.

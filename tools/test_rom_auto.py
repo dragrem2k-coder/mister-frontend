@@ -151,9 +151,17 @@ for k in ("rom_geaendert", "rom_geaendert_auto", "rom_nachgelesen",
 # DIE ALTE MELDUNG SAGT, WAS DER NUTZER TUN SOLL ("System -> nur
 # Geaendertes nachlesen"). Bei automatischem Nachlesen waere das eine
 # Anweisung zu etwas, das von selbst passiert.
-check("die Meldung haengt am Schalter",
-      'if romwacht_auto_an()' in fe_src
-      and 'rom_geaendert_auto' in fe_src)
+# BUILD 361: bei automatischem Nachlesen gar keine grosse Hinweisbox
+# mehr - zwei Sekunden nach dem Kopieren steht die neue Liste da, mit
+# der kleinen Zeile "... nachgelesen". Die Box gibt es nur noch, wenn
+# der Nutzer selbst nachlesen muss.
+_block = fe_code[fe_code.find("_rw = self._rom_beobachten()"):]
+_block = _block[:_block.find("if self._rom_nachscan_pruefen():")]
+check("die Meldung haengt am Schalter: Box nur ohne Automatik",
+      "if romwacht_auto_an():" in _block
+      and 't("rom_geaendert")' in _block and "prominent=True" in _block
+      and _block.find("if romwacht_auto_an():")
+      < _block.find('t("rom_geaendert")'), _block[:300])
 
 print()
 
@@ -184,10 +192,29 @@ class Attrappe(object):
     ROM_AUTO_RUHE = FE.ROM_AUTO_RUHE
 
     def __init__(self, offen="SNES", ruhig_vor=99.0, page=0,
-                 eingabe_vor=99.0):
+                 eingabe_vor=99.0, schreibt=False, blick_pflicht=False,
+                 blick_vor=None):
         self._rom_auto_offen = offen
-        self._rom_auto_ruhig_ab = (None if ruhig_vor is None
-                                   else JETZT - ruhig_vor)
+        self._rom_auto_ruhig_ab = None
+        # Build 361: "ruhig_vor" ist der Abstand zur LETZTEN Bewegung.
+        # None heisst: der letzte Blick hat wieder eine Aenderung
+        # gesehen - es wird also gerade noch kopiert.
+        self._rom_letzte = JETZT if ruhig_vor is None else JETZT - ruhig_vor
+        self._rom_sk_offen = {"SNES"}
+        self._rom_blick_pflicht = blick_pflicht
+        self.letzter_blick = (None if blick_vor is None
+                              else JETZT - blick_vor)
+        self._rom_melder = self
+        self._schreibt = schreibt
+        self._search_mode = False
+        self.attract_mode = False
+        self.confirm_quit = False
+        self.confirm_update = False
+        self.nachlesen = None
+        self.items = []
+        self.item_i = 0
+        self.scroll = 0
+        self._filter_cache = None
         self.page = page
         self._last_input_time = JETZT - eingabe_vor
         self._nachscan_grund = "SNES"
@@ -199,8 +226,24 @@ class Attrappe(object):
         self.gemerkt = 0
         self._romwacht = self
 
-    def _rebuild_categories_preserving_selection(self):
+    def _rebuild_categories_preserving_selection(self, nachlesen=None,
+                                                 still=False):
         self.neu_gebaut += 1
+        self.nachlesen = nachlesen
+        self.still = still
+        if getattr(self, "nach_neubau", None):
+            self.items = self.nach_neubau
+
+    def schreibt_noch(self, _jetzt=None):
+        return self._schreibt
+
+    def _overlay_active(self):
+        return False
+
+    def _display_items(self):
+        return self.items
+
+    _rom_nachlesen = FE._rom_nachlesen
 
     def _beobachtete_ordner(self):
         return ()
@@ -258,14 +301,113 @@ try:
           "der Neuaufbau ist nicht billig und niemand hat ihn "
           "angefordert")
 
-    # 4e) Nicht auf Seite 0. Dieselbe Regel wie beim RA-Neuaufbau:
-    #     steht der Nutzer in einer Kategorie, passt der Ordnerpfad
-    #     nach einem Neuaufbau nicht mehr zum Baum.
+    # 4e) BUILD 361: auch in der Liste - und auf demselben Spiel.
+    #     Bis Build 360 nur auf Seite 0: wer in der SNES-Liste stand,
+    #     sah seine neuen ROMs erst nach dem Zuruecknehmen.
+    def _sp(n):
+        return (n, "game", ("/media/fat/games/SNES/%s.sfc" % n, ".sfc",
+                            "SNES", None, None))
     a = Attrappe(page=1)
+    a.items = [_sp("A"), _sp("B"), _sp("C")]
+    a.item_i, a.scroll = 1, 0
+    a.nach_neubau = [_sp("A"), _sp("Aa neu"), _sp("B"), _sp("C")]
     pruefen(a)
-    check("in einer Kategorie: nichts", a.neu_gebaut == 0)
-    check("aber vorgemerkt bleibt es", a._rom_auto_offen == "SNES",
-          "es wird nachgeholt, sobald er wieder auf Seite 0 ist")
+    check("in einer Kategorie: wird jetzt auch nachgelesen (Build 361)",
+          a.neu_gebaut == 1)
+    check("und man bleibt auf demselben Spiel - eine Zeile tiefer",
+          a.item_i == 2 and a.items[a.item_i][0] == "B"
+          and a.scroll == 1, (a.item_i, a.scroll))
+    check("gezielt fuer das gesehene System, ohne Fortschrittsbildschirm",
+          a.nachlesen == {"SNES"} and a.still is True, a.nachlesen)
+    a = Attrappe(page=1)
+    a.items = [_sp("A"), _sp("B"), _sp("C")]
+    a.item_i = 2
+    a.nach_neubau = [_sp("A"), _sp("B")]
+    pruefen(a)
+    check("ist das Spiel weg: dieselbe Zeile, im Rahmen der Liste",
+          a.item_i == 1, a.item_i)
+    a = Attrappe(page=2)
+    pruefen(a)
+    check("in einem anderen Bildschirm: nichts", a.neu_gebaut == 0
+          and a._rom_auto_offen == "SNES")
+
+    # 4h) BUILD 361: inotify sagt, es wird noch geschrieben.
+    a = Attrappe(schreibt=True)
+    pruefen(a)
+    check("eine angelegte, noch offene Datei: nichts", a.neu_gebaut == 0)
+    # 4i) Nur der Blick hat es gesehen: ein Blick NACH der letzten
+    #     Bewegung muss bestaetigen, dass nichts mehr kommt.
+    a = Attrappe(ruhig_vor=5.0, blick_pflicht=True, blick_vor=6.0)
+    pruefen(a)
+    check("nur der Blick, und noch kein Blick danach: nichts",
+          a.neu_gebaut == 0)
+    a = Attrappe(ruhig_vor=5.0, blick_pflicht=True, blick_vor=1.0)
+    pruefen(a)
+    check("nur der Blick, ein Blick danach ohne Bewegung: nachgelesen",
+          a.neu_gebaut == 1)
+
+    # 4j) Zwei Spiele mit demselben Namen (Karte und USB, Buendeln
+    #     aus): gefunden wird das markierte ueber den PFAD, nicht das
+    #     erste mit dem Namen.
+    def _sp2(n, wo):
+        return (n, "game", ("/media/%s/games/SNES/%s.sfc" % (wo, n),
+                            ".sfc", "SNES", None, None))
+    a = Attrappe(page=1)
+    a.items = [_sp2("A", "fat"), _sp2("B", "fat"), _sp2("B", "usb0")]
+    a.item_i = 2
+    a.nach_neubau = [_sp2("A", "fat"), _sp2("Aa", "fat"),
+                     _sp2("B", "fat"), _sp2("B", "usb0")]
+    pruefen(a)
+    check("gleicher Name zweimal: man bleibt auf seiner Fassung (Pfad)",
+          a.item_i == 3 and "usb0" in a.items[a.item_i][2][0], a.item_i)
+
+    # 4k) Nur der Blick hat die Aenderung gesehen (Netzlaufwerk, kein
+    #     inotify) und zwar in einem Unterordner: dessen System muss
+    #     trotzdem gezielt nachgelesen werden.
+    class _Blind(object):
+        aktiv = False
+        letztes_ereignis = None
+
+        def ordner_dazu(self, _o):
+            pass
+
+        def abholen(self, _j):
+            return set()
+
+    class _Blick(object):
+        def __init__(self):
+            self.geaendert_sk = set()
+            self.letzte_bewegung = None
+
+        def pruefen(self, _beob, jetzt=None):
+            self.geaendert_sk = {"SNES"}
+            self.letzte_bewegung = jetzt
+            return "Hacks"
+
+    class _Beob(object):
+        _rom_beobachten = FE._rom_beobachten
+
+        def __init__(self):
+            self._rom_melder = _Blind()
+            self._romwacht = _Blick()
+            self._rom_auto_offen = None
+            self._rom_sk_offen = set()
+            self._rom_letzte = None
+            self._rom_blick_pflicht = False
+
+        def _beobachtete_ordner(self):
+            return ("/media/fat/games/SNES/Hacks",)
+
+        def _rom_wurzeln_holen(self):
+            return [("/media/fat/games/SNES", "SNES")]
+
+    b_ = _Beob()
+    m_ = b_._rom_beobachten(JETZT)
+    check("nur der Blick: gemeldet, System vorgemerkt, Blick muss "
+          "bestaetigen",
+          m_ == "Hacks" and b_._rom_sk_offen == {"SNES"}
+          and b_._rom_letzte == JETZT and b_._rom_blick_pflicht is True,
+          (m_, b_._rom_sk_offen, b_._rom_blick_pflicht))
 
     # 4f) Gar nichts vorgemerkt -> keine Arbeit.
     a = Attrappe(offen=None)
@@ -300,8 +442,11 @@ print("Test 5: der Neuaufbau erhaelt die Position")
 # DIE MENUEAKTION setzt cat_i/item_i/page/nav_path auf null zurueck -
 # beim bewussten Ausloesen richtig, bei einem automatischen Vorgang
 # waere es ein Sprung aus dem Nichts.
+_nachl = koerper(fe_src, "_rom_nachlesen", klasse="Frontend")
 check("genommen wird der Neuaufbau MIT Positionserhalt",
-      "_rebuild_categories_preserving_selection()" in pruef)
+      "self._rom_nachlesen(" in pruef
+      and "_rebuild_categories_preserving_selection(" in _nachl
+      and "nachlesen=" in _nachl)
 check("und NICHT die Menueaktion mit ihrem Nullsetzen",
       "self.cat_i = self.item_i = 0" not in pruef
       and "self.nav_path = []" not in pruef,
@@ -310,7 +455,7 @@ check("und NICHT die Menueaktion mit ihrem Nullsetzen",
 # kommt aus dem Zwischenspeicher. DAS ist der Grund, warum der
 # Einwand von Build 258 ('Sekunden bis Minuten') hier nicht greift.
 check("ohne force_rescan - nur das Geaenderte",
-      "force_rescan" not in pruef,
+      "force_rescan" not in pruef and "force_rescan" not in _nachl,
       "scan_games() vergleicht die Signatur je System (Build 248)")
 # Ein automatischer Vorgang darf nichts umbringen, was ohne ihn lief.
 check("ein Fehlschlag wird abgefangen",

@@ -13,6 +13,16 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.1 — not released yet
 
+- **ROM watch, fast.** New ROMs are in the list about 2–3 seconds after
+  copying (card, USB) instead of after up to 45 seconds – Linux reports
+  every new file itself (inotify), network shares are checked every 4
+  instead of 20 seconds. This now also works while you are in the list
+  (before only on the main page), and you stay on the same game. A ROM
+  in an opened subfolder is now really re-read too (before it was
+  noticed but taken from the cache). Reading starts only once nothing
+  is being written any more, and only for the changed system – without
+  a progress screen.
+
 - **One entry per title – with a version choice.** A game that exists
   in several versions ("Soul Blade (USA)" and "(Europe)", "Rev 1", a
   translation) is listed only once. Context menu → "Choose version… (n)"

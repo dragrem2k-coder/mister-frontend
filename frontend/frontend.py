@@ -1536,6 +1536,7 @@ from fe.nachladen import MiniaturLader
 from fe.scan import (
     GAMES_CACHE, GAMES_CACHE_OLD_JSON, NETWORK_WAIT_FILE, SCAN_LOGIC_VERSION,
     _count_tree_items, _dedupe_items, _empty_node, _games_signature,
+    rom_wurzeln, system_zu_pfad,
     _has_network_mount, _merge_node, _node_count, _scan_folder_tree,
     _scan_games_disk, _sig_expects_usb, _wait_for_network_ready, _wait_for_usb_stable,
     letzter_scan_hatte_nas, ordner_sind_dazugekommen,
@@ -1896,6 +1897,16 @@ class Frontend:
         # existieren.
         self._rom_auto_offen = None
         self._rom_auto_ruhig_ab = None
+        # BUILD 361: flotter. Linux meldet Aenderungen selbst (inotify,
+        # ROMWACHT.Melder), der Blick bleibt als Ersatz; dazu die
+        # betroffenen Systeme (gezielt nachlesen) und wann sich zuletzt
+        # etwas bewegt hat. Siehe _rom_nachscan_pruefen().
+        self._rom_melder = ROMWACHT.Melder()
+        self._rom_wurzeln = None
+        self._romwacht.wurzeln_fn = self._rom_wurzeln_holen
+        self._rom_sk_offen = set()
+        self._rom_letzte = None
+        self._rom_blick_pflicht = False
         # BUILD 291: VIER MARKEN IN EINE SCHEIBE, DIE 220 ZEILEN LANG
         # KEINE HATTE.
         #
@@ -3117,7 +3128,8 @@ class Frontend:
             % (len(dazu), len(mister) - len(dazu)))
         return list(eigene) + dazu
 
-    def build_categories(self, force_rescan=False):
+    def build_categories(self, force_rescan=False, nachlesen=None,
+                         still=False):
         # Build 320: nach diesem Aufbau steht ein neuer Spielebaum -
         # der naechste Leerlauf friert ihn ein (siehe
         # speicherbereinigung_einfrieren()). Nur vermerkt, nicht hier
@@ -3168,9 +3180,21 @@ class Frontend:
         # meldet der ROM-Waechter die gerade eingelesene Aenderung
         # gleich noch einmal.
         self._romwacht.merken(self._beobachtete_ordner())
+        # Build 361: nachlesen = Systeme, die der ROM-Waechter in einem
+        # Unterordner geaendert gesehen hat - die liest scan_games() neu,
+        # auch wenn sich die oberste Ebene nicht geaendert hat.
+        # still (Build 361): das automatische Nachlesen des
+        # ROM-Waechters zeigt keinen Fortschrittsbildschirm - es liest
+        # ein System, und danach steht unten "... nachgelesen". Ein
+        # Bildschirm, der dafuer kurz aufblitzt, waere genau die Unruhe,
+        # die der Wunsch "flott und direkt" nicht meint.
         self.cats = scan_games(force=force_rescan,
-                               progress_cb=self._draw_scan_progress,
-                               warte_cb=self._draw_laufwerk_warten)
+                               progress_cb=(None if still
+                                            else self._draw_scan_progress),
+                               warte_cb=(None if still
+                                         else self._draw_laufwerk_warten),
+                               erzwingen=nachlesen)
+        self._rom_melder_starten()
         # Build 158: der Scan ist der groesste Einzelposten des Starts,
         # und er hat zwei sehr verschiedene Faelle - Fingerabdruck passt
         # (Pickle laden) oder Baum neu aufbauen. Ohne getrennte Zahl
@@ -9615,7 +9639,9 @@ class Frontend:
             return ("label", "zm_cat")
         return ("label", name.split(" (")[0])
 
-    def _rebuild_categories_preserving_selection(self, force_rescan=False):
+    def _rebuild_categories_preserving_selection(self, force_rescan=False,
+                                                 nachlesen=None,
+                                                 still=False):
         """build_categories() neu aufrufen, OHNE die Kategorien-Auswahl
         (self.cat_i) unter dem Nutzer wegzuziehen - Kategorien koennen
         beim Neuaufbau in Anzahl/Reihenfolge wechseln (z.B. wenn
@@ -9640,7 +9666,8 @@ class Frontend:
         old_key = None
         if 0 <= self.cat_i < len(self.cats):
             old_key = self._category_match_key(self.cats[self.cat_i])
-        self.build_categories(force_rescan=force_rescan)
+        self.build_categories(force_rescan=force_rescan, nachlesen=nachlesen,
+                              still=still)
         if old_key is not None:
             for i, entry in enumerate(self.cats):
                 if self._category_match_key(entry) == old_key:
@@ -9662,121 +9689,248 @@ class Frontend:
     # DAS AUTOMATISCHE NACHLESEN NACH DEM ROM-WAECHTER (Build 296)
     # ------------------------------------------------------------------
     #
-    # Wie lange seit dem ersten Blick OHNE weitere Aenderung vergangen
-    # sein muss. Der Waechter sieht alle 20 s nach (ROMWACHT_TAKT),
-    # dieser Wert liegt also bewusst darunter: er ist keine zweite
-    # Wartezeit, sondern eine Sicherheit, dass wirklich ein ganzer
-    # Blick ohne Aenderung dazwischenlag.
-    ROM_AUTO_BERUHIGUNG = 3.0
+    # BUILD 361: zwei statt drei Sekunden. Gemessen wird jetzt ab der
+    # LETZTEN Bewegung (inotify meldet jede Datei, der Blick jede
+    # Aenderung des Fingerabdrucks) - die Frist ist also keine
+    # Wartezeit nach einem Blick mehr, sondern die Ruhe nach dem Ende
+    # des Kopierens.
+    ROM_AUTO_BERUHIGUNG = 2.0
     # Und wie lange die Eingabe ruhig sein muss. Zwei Sekunden statt
     # der einen von RA_NEUBAU_RUHE: der Neuaufbau ist hier nichts, was
     # jemand erwartet, also darf er ruhig etwas mehr Abstand halten.
     ROM_AUTO_RUHE = 2.0
 
-    def _rom_nachscan_pruefen(self):
+    def _rom_wurzeln_holen(self):
+        """Die Systemordner mit ihrem Systemkey - gemerkt beim letzten
+        Einlesen (Build 361)."""
+        if self._rom_wurzeln is None:
+            try:
+                self._rom_wurzeln = rom_wurzeln()
+            except Exception:                            # noqa: BLE001
+                self._rom_wurzeln = []
+        return self._rom_wurzeln
+
+    def _rom_melder_starten(self):
+        """Nach jedem Einlesen: die Systemordner bei inotify anmelden
+        (Build 361). Neue Ordner (ein frisch eingesteckter Stick) kommen
+        dazu, schon beobachtete bleiben. Ein Fehler hier laesst den
+        Blick allein arbeiten - mehr nicht."""
+        self._rom_wurzeln = None
+        if not romwacht_an():
+            return
+        try:
+            wurzeln = self._rom_wurzeln_holen()
+            self._rom_melder.starten([r for r, _sk in wurzeln])
+            LOG("ROM-Waechter: %s, %d Ordner beobachtet"
+                % ("inotify aktiv" if self._rom_melder.aktiv
+                   else "ohne inotify (nur Nachsehen)",
+                   self._rom_melder.anzahl))
+        except Exception:                                # noqa: BLE001
+            LOG("ROM-Waechter: inotify nicht gestartet:\n"
+                + traceback.format_exc())
+
+    def _rom_beobachten(self, jetzt=None):
+        """Der ROM-Waechter im Ruhemoment des Hauptlaufs (Build 361).
+        Liefert die Meldung (z.B. "SNES"), wenn ERSTMALS eine Aenderung
+        gesehen wurde, sonst None.
+
+        ZWEI QUELLEN, EIN ERGEBNIS:
+          * inotify (ROMWACHT.Melder): sofort, kostet nichts, aber
+            nicht fuer Netzlaufwerke.
+          * der Blick (RomWaechter.pruefen): alle ROMWACHT_TAKT
+            Sekunden ein getmtime() je Systemordner.
+        Beide schreiben in dieselben drei Felder: welche Systeme
+        (_rom_sk_offen), wann sich zuletzt etwas bewegt hat
+        (_rom_letzte) und ob ein weiterer Blick das Ende bestaetigen
+        muss (_rom_blick_pflicht - nur, wenn inotify die Aenderung
+        nicht gesehen hat: der Blick weiss sonst nicht, ob noch kopiert
+        wird)."""
+        if jetzt is None:
+            jetzt = time.monotonic()
+        beob = self._beobachtete_ordner()
+        meldung = None
+        melder = self._rom_melder
+        try:
+            for o in beob:
+                melder.ordner_dazu(o)
+            geaendert = melder.abholen(jetzt)
+        except Exception:                                # noqa: BLE001
+            geaendert = set()
+        if geaendert:
+            wurzeln = self._rom_wurzeln_holen()
+            sks = set()
+            namen = set()
+            for o in geaendert:
+                sk = system_zu_pfad(o, wurzeln)
+                if sk:
+                    sks.add(sk)
+                else:
+                    namen.add(os.path.basename(o.rstrip("/")) or o)
+            self._rom_sk_offen |= sks
+            self._rom_letzte = jetzt
+            teile = sorted(sks) or sorted(namen)
+            meldung = ", ".join(teile[:3]) + (
+                " +%d" % (len(teile) - 3) if len(teile) > 3 else "")
+        try:
+            blick = self._romwacht.pruefen(beob, jetzt=jetzt)
+        except Exception:                                # noqa: BLE001
+            blick = None
+        rw = self._romwacht
+        if rw.geaendert_sk:
+            self._rom_sk_offen |= set(rw.geaendert_sk)
+        bewegung = rw.letzte_bewegung
+        if bewegung is not None and (self._rom_letzte is None
+                                     or bewegung > self._rom_letzte):
+            self._rom_letzte = bewegung
+            # Hat inotify dieselbe Aenderung gesehen? Dann weiss es
+            # auch, ob noch geschrieben wird - kein zweiter Blick noetig.
+            ev = melder.letztes_ereignis
+            if not (melder.aktiv and ev is not None
+                    and ev >= bewegung - ROMWACHT.ROMWACHT_TAKT - 1.0):
+                self._rom_blick_pflicht = True
+        if meldung is None:
+            meldung = blick
+        if meldung and self._rom_auto_offen:
+            return None
+        return meldung
+
+    def _rom_nachscan_pruefen(self, jetzt=None):
         """Hat der ROM-Waechter etwas gemeldet, das jetzt gefahrlos
-        nachgelesen werden kann? Dann tun.
+        nachgelesen werden kann? Dann tun. True, wenn nachgelesen wurde.
 
         BUILD 296, NUTZERWUNSCH: "kannst du bitte noch einrichten das
         wenn ich neue roms drauf kopiere, sagt mir der rom waechter ja
-        bescheid, das auch automatisch aktualisiert wird? ist bloede es
-        immer per hand erst durchlaufen zu lassen fuer das jeweilige
-        system wo was neu gekommen ist!"
+        bescheid, das auch automatisch aktualisiert wird?"
+        BUILD 361, NUTZERWUNSCH: "koennen wir den ROM-Waechter flotter
+        bekommen, so dass hinzukopierte ROMs direkt mit angezeigt
+        werden?"
 
-        BUILD 258 HAT DAS AUSDRUECKLICH NICHT GETAN, mit dieser
-        Begruendung im Modulkopf von fe/romwacht.py: "Das dauert bei
-        einer grossen Sammlung Sekunden bis Minuten, und mitten im
-        Scrollen waere es ein sichtbarer Haenger. Es ist ausserdem
-        eine Entscheidung des Nutzers und keine des Programms."
+        Nachgelesen wird das eine geaenderte System (scan_games()
+        vergleicht je System, Build 248) - dazu, seit Build 361, die
+        Systeme, in deren UNTERORDNERN etwas passiert ist
+        (nachlesen=...), denn die aendern den Fingerabdruck nicht.
 
-        DER ERSTE TEIL WAR ZU VORSICHTIG, und das laesst sich am Code
-        nachlesen: scan_games() vergleicht seit Build 248 den
-        Fingerabdruck JE SYSTEM und liest alles Unveraenderte aus dem
-        Zwischenspeicher. Nachgelesen wird also das eine geaenderte
-        System - genau das, was der Nutzer heute von Hand anstoesst.
-        "Sekunden bis Minuten" beschreibt den Preis eines VOLLEN
-        Neuscans; der ist hier nicht gemeint.
+        DIE BEDINGUNGEN, und jede hat einen eigenen Grund:
 
-        DER ZWEITE TEIL BLEIBT RICHTIG - deshalb der Schalter
-        romwacht_auto_an(), Vorgabe AN, weil danach gefragt wurde.
-
-        VIER BEDINGUNGEN, und jede hat einen eigenen Grund:
-
-        1. ERST, WENN SICH NICHTS MEHR AENDERT. Das ist die
-           wichtigste, und sie ist nicht die naheliegende. Wer ROMs
-           ueber WinSCP oder das Netz kopiert, aendert den Ordner
-           WAEHREND des Kopierens immer weiter - ein sofortiges
-           Nachlesen liest dann in einen halb fertigen Ordner hinein
-           und muesste es gleich wieder tun. Der Waechter setzt
-           deshalb erst dann eine Frist, wenn ein ganzer Blick KEINE
-           weitere Aenderung mehr gesehen hat (siehe den Zweig, der
-           _rom_auto_ruhig_ab setzt).
-        2. NUR AUF SEITE 0. Dieselbe Regel wie beim RA-Neuaufbau
-           (siehe _maybe_rebuild_ra_categories): steht der Nutzer in
-           einer Kategorie, womoeglich tief in Ordnern, passt der
-           Pfad nach einem Neuaufbau nicht mehr zum Baum.
-        3. NUR BEI RUHIGER EINGABE. Der Neuaufbau ist nicht billig,
-           und niemand hat ihn in diesem Moment angefordert.
-        4. NUR MIT POSITIONSERHALT. Die Menueaktion "nachscan" setzt
-           cat_i/item_i/page/nav_path auf null zurueck - das ist beim
-           bewussten Auslosen richtig, bei einem automatischen Vorgang
-           waere es ein Sprung aus dem Nichts. Deshalb laeuft hier
-           _rebuild_categories_preserving_selection() und NICHT die
-           Menueaktion.
+        1. ERST, WENN NICHTS MEHR KOMMT: ROM_AUTO_BERUHIGUNG Sekunden
+           seit der letzten Bewegung, keine angelegte und noch offene
+           Datei (inotify), und - wenn nur der Blick die Aenderung
+           gesehen hat - ein Blick NACH der letzten Bewegung. Wer ROMs
+           kopiert, aendert den Ordner waehrend des Kopierens weiter;
+           sofort nachzulesen hiesse, in einen halb fertigen Ordner
+           zu lesen.
+        2. AUF DER HAUPTSEITE UND IN DER LISTE (seit Build 361; vorher
+           nur auf der Hauptseite - wer in der SNES-Liste stand, sah
+           seine neuen ROMs erst nach dem Zuruecknehmen). In der Liste
+           bleibt man auf demselben Spiel, gefunden ueber den Pfad
+           (siehe _rom_nachlesen()).
+        3. NUR BEI RUHIGER EINGABE, und nicht waehrend einer Suche,
+           eines Dialogs oder des Attract-Modus.
+        4. MIT POSITIONSERHALT: _rebuild_categories_preserving_selection()
+           und NICHT die Menueaktion (die setzt alles auf null).
 
         GEMELDET WIRD UEBER _popup_message, NICHT UEBER self.draw():
-        diese Funktion laeuft aus der Hausarbeit heraus, die ihrerseits
-        aus draw() kommt - ein draw() von hier waere ein Aufruf in sich
-        selbst.
-        """
+        diese Funktion laeuft auch aus der Hausarbeit heraus, die
+        ihrerseits aus draw() kommt."""
         grund = getattr(self, "_rom_auto_offen", None)
         if not grund:
-            return
+            return False
         if not (romwacht_an() and romwacht_auto_an()):
-            # Abgeschaltet, waehrend etwas vorgemerkt war: liegen
-            # lassen waere ein Nachlesen, das Wochen spaeter aus dem
-            # Nichts kommt, wenn der Schalter wieder angeht.
             self._rom_auto_offen = None
             self._rom_auto_ruhig_ab = None
-            return
-        if self.page != 0:
-            return
-        ab = getattr(self, "_rom_auto_ruhig_ab", None)
-        if ab is None:
-            return                      # es aendert sich noch etwas
-        jetzt = time.monotonic()
-        if (jetzt - ab) < self.ROM_AUTO_BERUHIGUNG:
-            return
+            return False
+        if self.page not in (0, 1):
+            return False
+        if (getattr(self, "_search_mode", False) or self.attract_mode
+                or self.confirm_quit or self.confirm_update
+                or self._overlay_active()):
+            return False
+        if jetzt is None:
+            jetzt = time.monotonic()
+        letzte = self._rom_letzte
+        if letzte is not None and (jetzt - letzte) < self.ROM_AUTO_BERUHIGUNG:
+            return False
+        if self._rom_melder.schreibt_noch(jetzt):
+            return False
+        if self._rom_blick_pflicht:
+            lb = self._romwacht.letzter_blick
+            if lb is None or (letzte is not None and lb <= letzte):
+                return False
         if (jetzt - self._last_input_time) < self.ROM_AUTO_RUHE:
-            return
+            return False
+        systeme = set(self._rom_sk_offen)
         self._rom_auto_offen = None
         self._rom_auto_ruhig_ab = None
         self._nachscan_grund = None
         self._nachscan_rom = False
-        LOG("ROM-Waechter: lese %s automatisch nach" % grund)
+        self._rom_sk_offen = set()
+        self._rom_letzte = None
+        self._rom_blick_pflicht = False
+        LOG("ROM-Waechter: lese %s automatisch nach (Systeme: %s)"
+            % (grund, ", ".join(sorted(systeme)) or "-"))
         t0 = time.monotonic()
         try:
-            self._rebuild_categories_preserving_selection()
+            self._rom_nachlesen(systeme)
         except Exception:                                # noqa: BLE001
-            # Ein automatischer Vorgang darf nichts umbringen, was
-            # ohne ihn lief. Der Menuepunkt bleibt ja.
             LOG("ROM-Waechter: automatisches Nachlesen fehlgeschlagen:\n"
                 + traceback.format_exc())
-            return
-        # NEU MERKEN, sonst meldet der Waechter dieselbe Aenderung
-        # beim naechsten Blick wieder - siehe pruefen() in
-        # fe/romwacht.py ("Erst ein erneutes merken() macht den Weg
-        # frei").
-        try:
-            self._romwacht.merken(self._beobachtete_ordner())
-        except Exception:                                # noqa: BLE001
-            pass
+            return False
         dauer = time.monotonic() - t0
         LOG("ROM-Waechter: automatisches Nachlesen fertig (%s, %.0f ms)"
             % (grund, dauer * 1000.0))
         self._force_full_redraw = True
         self._popup_message = t("rom_nachgelesen") % grund
-        self._popup_message_until = jetzt + 2.0
+        self._popup_message_until = time.monotonic() + 2.0
+        return True
+
+    def _rom_nachlesen(self, systeme):
+        """Neu aufbauen, gezielt fuer `systeme`, und in der Liste auf
+        demselben Spiel bleiben (Build 361).
+
+        GEFUNDEN WIRD UEBER DEN PFAD, nicht ueber die Position: kommt
+        vor dem markierten Spiel eines dazu, steht es danach eine Zeile
+        tiefer. Gibt es den Pfad nicht mehr (geloescht, oder jetzt eine
+        andere Fassung vorn), dann ueber den Namen, sonst bleibt die
+        Zeile. Der Abstand zum oberen Rand des Fensters bleibt, damit
+        das Bild nicht springt."""
+        merk_pfad = merk_name = None
+        abstand = 0
+        if self.page == 1:
+            try:
+                items = self._display_items()
+                if items and 0 <= self.item_i < len(items):
+                    m = items[self.item_i]
+                    merk_name = m[0]
+                    if m[1] == "game" and m[2]:
+                        merk_pfad = m[2][0]
+                abstand = max(0, self.item_i - getattr(self, "scroll", 0))
+            except Exception:                            # noqa: BLE001
+                pass
+        self._rebuild_categories_preserving_selection(
+            nachlesen=systeme or None, still=True)
+        try:
+            self._romwacht.merken(self._beobachtete_ordner())
+        except Exception:                                # noqa: BLE001
+            pass
+        if self.page != 1 or (merk_pfad is None and merk_name is None):
+            return
+        self._filter_cache = None
+        items = self._display_items()
+        neu = None
+        if merk_pfad is not None:
+            for i, it in enumerate(items):
+                if it[1] == "game" and it[2] and it[2][0] == merk_pfad:
+                    neu = i
+                    break
+        if neu is None and merk_name is not None:
+            for i, it in enumerate(items):
+                if it[0] == merk_name:
+                    neu = i
+                    break
+        if neu is None:
+            neu = min(self.item_i, max(0, len(items) - 1))
+        self.item_i = neu
+        self.scroll = max(0, neu - abstand)
 
     def _maybe_rebuild_ra_categories(self):
         """Periodisch (aus draw()) geprueft: holt einen von
@@ -16364,49 +16518,39 @@ class Frontend:
                 # Menuepunkt aus Build 251 erledigt den Rest - es gibt
                 # also keinen zweiten Weg zum Nachlesen.
                 if romwacht_an():
+                    # BUILD 361: inotify und Blick zusammen, siehe
+                    # _rom_beobachten(). Ein Fehler darin darf den
+                    # Ruhemoment nicht mitnehmen.
                     try:
-                        _rw = self._romwacht.pruefen(
-                            self._beobachtete_ordner())
+                        _rw = self._rom_beobachten()
                     except Exception:                    # noqa: BLE001
+                        LOG("ROM-Waechter:\n" + traceback.format_exc())
                         _rw = None
                     if _rw:
                         self._nachscan_grund = _rw
                         self._nachscan_rom = True
                         self._refresh_system_category()
-                        self._force_full_redraw = True
-                        # BUILD 296: die Aenderung wird jetzt GEMERKT,
-                        # nicht nur gemeldet. Nachgelesen wird sie
-                        # spaeter und unter Bedingungen - siehe
-                        # _rom_nachscan_pruefen(). Hier steht
-                        # bewusst nur das Merken: dieser Zweig laeuft
-                        # im Ruhemoment des Hauptlaufs, und ein
-                        # Neuaufbau an dieser Stelle waere genau der
-                        # "sichtbare Haenger", gegen den Build 258
-                        # argumentiert hat.
+                        # BUILD 296: die Aenderung wird GEMERKT, nicht
+                        # nur gemeldet. Nachgelesen wird sie unter
+                        # Bedingungen - siehe _rom_nachscan_pruefen().
                         self._rom_auto_offen = _rw
                         self._rom_auto_ruhig_ab = None
-                        # ZWEI FASSUNGEN DER MELDUNG (Build 296): die
-                        # alte sagt, was der Nutzer TUN soll ("System
-                        # -> nur Geaendertes nachlesen"). Ist das
-                        # Nachlesen automatisch, waere dieselbe Zeile
-                        # eine Anweisung zu etwas, das von selbst
-                        # passiert - und er wuerde es zusaetzlich von
-                        # Hand anstossen.
-                        self.draw((t("rom_geaendert_auto")
-                                   if romwacht_auto_an()
-                                   else t("rom_geaendert")) % _rw,
-                                  prominent=True)
-                    elif getattr(self, "_rom_auto_offen", None):
-                        # KEINE weitere Aenderung in diesem Blick -
-                        # also ist der Kopiervorgang vermutlich durch.
-                        # Erst JETZT beginnt die Beruhigungsfrist.
-                        # Siehe _rom_nachscan_pruefen() fuer das
-                        # Warum.
-                        if self._rom_auto_ruhig_ab is None:
-                            self._rom_auto_ruhig_ab = time.monotonic()
-                            LOG("ROM-Waechter: keine weitere Aenderung "
-                                "- Nachlesen vorgemerkt (%s)"
-                                % self._rom_auto_offen)
+                        if romwacht_auto_an():
+                            # BUILD 361: keine grosse Hinweisbox mehr -
+                            # zwei Sekunden nach dem Kopieren steht die
+                            # neue Liste ohnehin da, mit einer Zeile
+                            # unten ("... nachgelesen").
+                            LOG("ROM-Waechter: %s geaendert - wird "
+                                "nachgelesen, sobald nichts mehr kommt"
+                                % _rw)
+                        else:
+                            self._force_full_redraw = True
+                            self.draw(t("rom_geaendert") % _rw,
+                                      prominent=True)
+                    # Und nachlesen, sobald es gefahrlos geht - hier,
+                    # im Ruhemoment, nicht erst beim naechsten Bild.
+                    if self._rom_nachscan_pruefen():
+                        self.draw()
                 self._boot_watch()   # Diagnose: Anzeige-Zustand nach dem Boot
                 # Build 167: alle drei nur noch, wenn die Mechanik
                 # eingeschaltet ist - siehe konsole_mechanik(). Ohne
@@ -22300,6 +22444,7 @@ class Frontend:
         # gleich noch einmal.
         self._romwacht.merken(self._beobachtete_ordner())
         self.cats = scan_games(force=True, progress_cb=progress_cb)
+        self._rom_melder_starten()
         n_sys = len(self.cats)
         n_games = sum(_count_tree_items(node) for _n, node, _sk in self.cats
                      if isinstance(node, dict))
@@ -31120,6 +31265,12 @@ class Frontend:
                                         else "versionen_hinweis_aus"))
                         elif kind == "romwacht":
                             toggle_romwacht()
+                            # Build 361: inotify mit an- und abschalten.
+                            if romwacht_an():
+                                self._rom_melder_starten()
+                            else:
+                                self._rom_melder.beenden()
+                                self._rom_melder = ROMWACHT.Melder()
                             self._refresh_system_category()
                         elif kind == "romwacht_auto":
                             # Build 296. Beim Abschalten auch das
@@ -31133,6 +31284,9 @@ class Frontend:
                             if not romwacht_auto_an():
                                 self._rom_auto_offen = None
                                 self._rom_auto_ruhig_ab = None
+                                self._rom_sk_offen = set()
+                                self._rom_letzte = None
+                                self._rom_blick_pflicht = False
                             self._refresh_system_category()
                         elif kind == "tastenlegende":
                             toggle_tastenlegende()

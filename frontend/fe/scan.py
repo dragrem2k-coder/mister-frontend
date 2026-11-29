@@ -1351,7 +1351,38 @@ def vorladen_stand():
     return (_VORLADEN["grund"], _VORLADEN["dauer"], _VORLADEN["warten"])
 
 
-def scan_games(force=False, progress_cb=None, warte_cb=None):
+def rom_wurzeln():
+    """[(Ordner, Systemkey), ...] - die Systemordner, die es gerade gibt,
+    auf allen Spiele-Wurzeln (Karte, USB, Netz). Dieselben Ordner wie in
+    _games_signature(), ohne deren Zeitstempel (Build 361, fuer den
+    ROM-Waechter: welcher Ordner gehoert zu welchem System?)."""
+    raus = []
+    for base in fe.paths.GAMES_BASES:
+        if not os.path.isdir(base):
+            continue
+        for eintrag in list(GAME_SYSTEMS) + list(OPTIONAL_GAME_SYSTEMS):
+            sk, folders = eintrag[1], eintrag[2]
+            for folder in folders:
+                root = os.path.join(base, folder)
+                if os.path.isdir(root):
+                    raus.append((root, sk))
+    return raus
+
+
+def system_zu_pfad(pfad, wurzeln):
+    """Der Systemkey, zu dem ein Pfad gehoert - ueber den laengsten
+    passenden Systemordner. None, wenn keiner passt."""
+    pfad = os.path.normpath(pfad)
+    best, best_len = None, -1
+    for root, sk in wurzeln:
+        r = os.path.normpath(root)
+        if (pfad == r or pfad.startswith(r + os.sep)) and len(r) > best_len:
+            best, best_len = sk, len(r)
+    return best
+
+
+def scan_games(force=False, progress_cb=None, warte_cb=None,
+               erzwingen=None):
     """ROM-Listen laden - aus dem Cache, wenn er noch passt.
     progress_cb(i, total, name): wird NUR beim tatsaechlichen Scannen
     von der Platte aufgerufen (nicht beim schnellen Cache-Treffer) -
@@ -1379,10 +1410,18 @@ def scan_games(force=False, progress_cb=None, warte_cb=None):
     ohne die bewusste Entscheidung von v1.32 anzutasten (siehe
     _games_signature()): es wird weiterhin NUR die oberste Ebene
     geprueft, kein tieferer Ordnerbaum zusaetzlich durchlaufen, um
-    diese Entscheidung zu treffen."""
+    diese Entscheidung zu treffen.
+
+    erzwingen (Build 361): eine Menge von Systemkeys, die NEU gelesen
+    werden, auch wenn ihr Fingerabdruck gleich geblieben ist - der
+    ROM-Waechter hat eine Aenderung in einem UNTERORDNER gesehen
+    (inotify oder der geoeffnete Ordner), und die aendert die oberste
+    Ebene nicht. Alle anderen Systeme kommen wie immer aus dem
+    Zwischenspeicher."""
+    erzwingen = set(erzwingen or ())
     # BUILD 303: hat der Vorlauf waehrend der F9-Frist schon alles
     # erledigt, ist hier Schluss. Siehe scan_games_vorladen().
-    _vorgeladen = _vorgeladenes_holen()
+    _vorgeladen = _vorgeladenes_holen() if not erzwingen else None
     if _vorgeladen is not None and not force:
         _vsig, _vcats = _vorgeladen
         _grund, _dauer, _warten = vorladen_stand()
@@ -1398,7 +1437,7 @@ def scan_games(force=False, progress_cb=None, warte_cb=None):
     if not force:
         try:
             cached_sig, cached_per_syskey, data = _cache_kopf_lesen()
-            if cached_sig == sig:
+            if cached_sig == sig and not erzwingen:
                 cats = _cache_systeme_lesen(data)
                 LOG("Spieleliste aus Cache (%d Systeme)" % len(cats))
                 ordner_merken(sig)
@@ -1433,7 +1472,7 @@ def scan_games(force=False, progress_cb=None, warte_cb=None):
         LOG("scan_games: Cache erwartet NAS, noch nicht gemountet - warte")
         _wait_for_nas_mount()
         sig, per_syskey = _games_signature()
-        if cached_sig == sig:
+        if cached_sig == sig and not erzwingen:
             cats = _cache_systeme_lesen(data)
             LOG("Spieleliste aus Cache nach NAS-Mount (%d Systeme)"
                 % len(cats))
@@ -1470,7 +1509,7 @@ def scan_games(force=False, progress_cb=None, warte_cb=None):
         usb_ready = _wait_for_usb_stable(max_wait=USB_WARTEN_KALTSTART)
         waited_already = True
         sig, per_syskey = _games_signature()
-        if cached_sig == sig:
+        if cached_sig == sig and not erzwingen:
             cats = _cache_systeme_lesen(data)
             LOG("Spieleliste aus Cache nach USB-Mount (%d Systeme)"
                 % len(cats))
@@ -1527,6 +1566,9 @@ def scan_games(force=False, progress_cb=None, warte_cb=None):
         for sk in all_syskeys:
             if per_syskey.get(sk) != cached_per_syskey.get(sk):
                 changed_syskeys.add(sk)
+        # Build 361: was der ROM-Waechter in einem Unterordner gesehen
+        # hat, gilt als geaendert.
+        changed_syskeys |= (erzwingen & all_syskeys)
         if changed_syskeys and changed_syskeys != all_syskeys:
             LOG("scan_games: inkrementell - %d von %d Systemen veraendert (%s)"
                 % (len(changed_syskeys), len(all_syskeys),

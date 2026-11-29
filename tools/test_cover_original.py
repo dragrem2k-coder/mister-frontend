@@ -285,8 +285,13 @@ check("und es gibt ein Lebenszeichen auf dem Schirm",
       "warte_cb()" in quelle)
 frontend = open(os.path.join(_REPO, "frontend", "frontend.py"),
                 encoding="utf-8", errors="replace").read()
+# Build 361: beim stillen Nachlesen des ROM-Waechters ohne Bildschirm,
+# sonst wie immer.
+import re as _re                                         # noqa: E402
 check("das Frontend reicht es durch",
-      "warte_cb=self._draw_laufwerk_warten" in frontend)
+      "warte_cb=self._draw_laufwerk_warten" in frontend
+      or _re.search(r"warte_cb=\(None if still\s+else "
+                    r"self\._draw_laufwerk_warten\)", frontend))
 check("und zeichnet etwas",
       "def _draw_laufwerk_warten(self):" in frontend)
 import fe.translations as T                             # noqa: E402

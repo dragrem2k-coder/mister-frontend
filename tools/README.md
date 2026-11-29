@@ -12823,3 +12823,53 @@ moeglich sein sollte dann zwischen den ROM-Versionen waehlen".
   festschrieben - `test_rechteck_flip.py`, und `test_spiel_info.py` fuer
   den neuen Platzhalter - angepasst und nachgeprueft), 29 von 29
   Mutationsproben rot.
+
+## Nachtrag Build 361 - der ROM-Waechter, flott
+
+**Stand:** 28.11.2026, `Dragend_Build_361.zip` (build_id
+`2026-11-28-361`). Enthaelt Build 360 (war beim Bauen noch nicht
+hochgeladen). Version bleibt 5.1. C-Bibliothek unveraendert (Fassung 9).
+Bench 31.
+
+Nutzerwunsch: "koennen wir den ROM-Waechter flotter bekommen, so dass
+hinzukopierte ROMs direkt mit angezeigt werden?" - "alle zusammen".
+
+- VORHER: Blick alle 20 s, danach ein ganzer Blick ohne Aenderung plus
+  3 s, nur auf Seite 0 - im ungueastigen Fall 30-45 s, in der offenen
+  Liste nie. Und eine Aenderung im geoeffneten Unterordner wurde zwar
+  gemeldet, das Nachlesen holte das System aber aus dem
+  Zwischenspeicher (der Fingerabdruck sieht nur die oberste Ebene).
+- `fe/romwacht.py`: `ROMWACHT_TAKT` 4 s; `pruefen()` schreibt
+  `letzte_bewegung` (auch nach der ersten Meldung), `geaendert_sk` und
+  `letzter_blick` mit. Neu `Melder`: inotify per ctypes
+  (`inotify_init1(IN_NONBLOCK|IN_CLOEXEC)`), Systemordner + bis 256
+  geoeffnete Ordner, hoechstens ein Viertel von max_user_watches;
+  nicht blockierendes `abholen()` im Ruhemoment; angelegte, noch offene
+  Dateien (`schreibt_noch()`, hoechstens 120 s); WinSCP-Zwischendateien
+  (`.filepart` u.a.) zaehlen nicht; Ueberlauf = alle Ordner geaendert;
+  ohne libc/inotify tut er nichts.
+- `fe/scan.py`: `rom_wurzeln()`, `system_zu_pfad()`,
+  `scan_games(erzwingen=)` liest die genannten Systeme neu, auch bei
+  gleichem Fingerabdruck (auch nach dem USB/NAS-Warten).
+- `frontend.py`: `_rom_beobachten()` (inotify + Blick ->
+  `_rom_sk_offen`, `_rom_letzte`, `_rom_blick_pflicht`),
+  `_rom_nachscan_pruefen()` (2 s nach der letzten Bewegung, nichts mehr
+  offen, beim Blick-Fall ein Blick danach, Eingabe 2 s ruhig, Seite 0
+  UND 1, nicht bei Suche/Dialog/Attract; jetzt auch direkt im
+  Ruhemoment gerufen, danach draw()), `_rom_nachlesen()` (gezielt,
+  `still=True` ohne Fortschrittsbildschirm, dasselbe Spiel ueber den
+  Pfad, sonst den Namen, Abstand zum Fensterrand bleibt). Bei
+  Automatik keine grosse Hinweisbox mehr. Schalter `romwacht`
+  startet/beendet den Melder.
+- PRUEFUNGEN: `test_rom_flott.py` (neu: echtes inotify unter /tmp,
+  Blick, `erzwingen`, Frontend von Anfang bis Ende mit echtem Einlesen:
+  ROM vor dem markierten Spiel, Unterordner, Datei noch offen),
+  `test_rom_auto.py` und `test_romwacht.py` auf das neue Verhalten
+  (Liste, inotify-Faelle, Takt 2-5 s).
+  Dazu `test_cover_original.py` und `test_gc_messung.py`: lasen den
+  Quelltext und kannten nur die einzeilige Unterschrift von
+  `build_categories()` bzw. den alten `warte_cb=`-Aufruf.
+- Suite: 227 Pruefungen gruen. Mutationen (`mut361`): 20 von 20 rot
+  (u.a. Takt 20 s, keine Ruhefrist, offene Datei egal, Blick-Pflicht
+  egal, nur Hauptseite, Position statt Pfad, nicht still, `erzwingen`
+  egal, Ueberlauf/IGNORED/Zwischendateien, Melder nie gestartet).
