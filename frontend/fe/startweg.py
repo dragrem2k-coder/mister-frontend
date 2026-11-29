@@ -65,9 +65,15 @@ def _d(a, b):
 
 
 def berechnen(menu=None, python=None, modul=None, f9=None, bild=None,
-              passte=None):
+              passte=None, frueh=None):
     """Die Abschnitte des Startwegs in Sekunden (None, wo ein Messpunkt
-    fehlt). vom_boot sagt, ob es ein Start beim Einschalten war."""
+    fehlt). vom_boot sagt, ob es ein Start beim Einschalten war.
+
+    frueh (Build 364): der Zeitpunkt des fruehen F9 aus dem Schnellstart,
+    wenn es gesessen hat - dann endet das OSD dort, nicht beim F9 des
+    Konstruktors (das es dann nicht gibt)."""
+    if frueh is not None:
+        f9 = frueh
     erster = python if python is not None else modul
     vom_boot = (menu is not None and erster is not None
                 and 0.0 <= erster - menu <= VOM_BOOT_HOECHSTENS)
@@ -77,7 +83,9 @@ def berechnen(menu=None, python=None, modul=None, f9=None, bild=None,
         "vom_boot": bool(vom_boot),
         "pause": _d(menu, python),
         "laden": _d(python, modul),
-        "bis_f9": _d(modul, f9),
+        "bis_f9": None if frueh is not None else _d(modul, f9),
+        "frueh": frueh is not None,
+        "python_f9": _d(python, frueh) if frueh is not None else None,
         "f9_bild": _d(f9, bild),
         "osd": _d(menu, f9),
         "gesamt": _d(menu, bild),
@@ -100,7 +108,11 @@ def logzeile(weg):
         teile.append("Menue bereit -> Python %s" % _s(weg.get("pause")))
     teile.append("Programm geladen %s (Zwischenspeicher: %s)"
                  % (_s(weg.get("laden")), zs))
-    teile.append("bis F9 %s" % _s(weg.get("bis_f9")))
+    if weg.get("frueh"):
+        teile.append("F9 schon vom Schnellstart (nach %s)"
+                     % _s(weg.get("python_f9")))
+    else:
+        teile.append("bis F9 %s" % _s(weg.get("bis_f9")))
     teile.append("F9 -> erstes Bild %s" % _s(weg.get("f9_bild")))
     if weg.get("vom_boot"):
         teile.append("OSD zu sehen ca. %s" % _s(weg.get("osd")))
@@ -152,7 +164,7 @@ def laden(pfad=None):
 
 def bench_zeilen(weg):
     """Die Zeilen fuer Abschnitt A des Bench."""
-    z = ["", "   STARTWEG BEIM LETZTEN EINSCHALTEN (Build 362)"]
+    z = ["", "   STARTWEG BEIM LETZTEN EINSCHALTEN (Build 362/364)"]
     if not weg:
         z.append("   -- noch keine Messung: sie entsteht beim naechsten "
                  "Einschalten")
@@ -162,7 +174,9 @@ def bench_zeilen(weg):
           False: "neu uebersetzt"}.get(weg.get("passte"), "")
     reihen = (
         ("MiSTer-Menue bereit -> Python laeuft", weg.get("pause"),
-         "davon 1 s Pause im Startskript"),
+         "davon 0,5 s Pause im Startskript"),
+        ("F9 vom Schnellstart, nach", weg.get("python_f9"),
+         "vor dem Laden (Build 364)"),
         ("Programm geladen", weg.get("laden"), zs),
         ("bis F9 (Module, Bildspeicher, Eingaben)", weg.get("bis_f9"), ""),
         ("F9 -> erstes eigenes Bild", weg.get("f9_bild"), ""),

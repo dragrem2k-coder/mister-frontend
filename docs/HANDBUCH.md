@@ -2299,6 +2299,17 @@ Was Dragend tut, damit die Zeit kurz ist und schon nach Dragend aussieht:
   neu übersetzt (die Installer tun das schon vorab), danach geht es aus
   dem Zwischenspeicher. Ein kaputter Zwischenspeicher wird neu angelegt;
   fehlt der Schnellstart, startet `frontend.py` wie bisher direkt.
+- **Das frühe F9 (Build 364).** Gemessen beim Nutzer nach Build 362:
+  OSD 3,7 s - das F9 kam erst, als das Programm geladen und der
+  Konstruktor halb durch war. Jetzt schickt es der Schnellstart sofort,
+  bevor er `frontend.py` lädt, und das Startskript wartet nach "Menü
+  bereit" nur noch 0,5 statt 1 Sekunde. Danach steht bis zum ersten Bild
+  die geleerte, schwarze Konsole. Weil F9 umschaltet, misst der
+  Konstruktor MiSTers CPU-Last seit dem frühen F9: schläft MiSTer, saß
+  es, und es gibt kein zweites; zeichnet er noch sein OSD, wird wie
+  bisher gedrückt. Schlimmstenfalls ist es also wie vorher. Nur beim
+  Einschalten (`frontend_boot.sh`), nicht beim Start aus dem
+  Skript-Menü.
 - **Gemessen statt geschätzt.** Das Startskript notiert, wann MiSTers
   Menü bereit war; das Frontend rechnet daraus, wie lange das OSD zu
   sehen war. Steht im Protokoll (`STARTWEG: ...`) und im Bench unter

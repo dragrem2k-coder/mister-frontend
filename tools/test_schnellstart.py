@@ -216,7 +216,7 @@ try:
             .replace("/tmp/dragend_menu_bereit", os.path.join(o5, "menu"))
             .replace("/tmp/frontend.log", os.path.join(o5, "log"))
             .replace("/dev/tty1", "/dev/null")
-            .replace("sleep 1\n", "sleep 0\n")
+            .replace("sleep 0.5\n", "sleep 0\n")
             .replace("exec /usr/bin/python3 ", "echo START= "))
     check("das Skript hat die Stellen, die hier ersetzt werden",
           test.count("echo START= ") == 1 and "sleep 0\n" in test
@@ -426,6 +426,153 @@ try:
     check("die Marken F9 und erstes Bild bekommen die Uhr ab Einschalten",
           '"F9 eingespeist", "Erstes Bild gezeigt"' in sm
           and "STARTWEG.jetzt()" in sm)
+    # -------------------------------------------------------------------
+    print("Test 9: das fruehe F9 (Build 364)")
+    # -------------------------------------------------------------------
+    sys.path.insert(0, _FE)
+    import importlib
+    DF = importlib.import_module("dragend_frontend")
+    GERAETE = (
+        'I: Bus=0003\nN: Name="MiSTer virtual input"\n'
+        'H: Handlers=sysrq kbd event0\n\n'
+        'I: Bus=0003\nN: Name="8BitDo Pro 2"\nH: Handlers=kbd event3 js0\n\n'
+        'I: Bus=0003\nN: Name="Logitech USB Keyboard"\n'
+        'H: Handlers=sysrq kbd leds event5\n\n')
+    check("die Tastatur am Namen, nicht MiSTers virtuelles Geraet",
+          DF.tastatur_geraet(GERAETE) == "/dev/input/event5",
+          DF.tastatur_geraet(GERAETE))
+    check("ohne 'keyboard' im Namen: das erste mit kbd-Handler",
+          DF.tastatur_geraet(GERAETE.split("I: Bus=0003\nN: Name=\"Logi")[0])
+          == "/dev/input/event3")
+    check("gar keines: None", DF.tastatur_geraet(
+        'N: Name="Maus"\nH: Handlers=mouse0 event2\n') is None)
+    proc = os.path.join(TMP, "proc")
+    os.makedirs(os.path.join(proc, "77"))
+    with open(os.path.join(proc, "77", "cmdline"), "wb") as fh:
+        fh.write(b"/media/fat/MiSTer\0")
+    with open(os.path.join(proc, "77", "stat"), "w") as fh:
+        fh.write("77 (MiSTer) S 1 1 1 1 1 1 1 1 1 1 250 50 0 0\n")
+    cn = os.path.join(TMP, "CORENAME")
+    gd = os.path.join(TMP, "devices")
+    with open(gd, "w") as fh:
+        fh.write(GERAETE)
+
+    def frueh(env, core="MENU", **kw):
+        with open(cn, "w") as fh:
+            fh.write(core)
+        geschrieben = []
+        erg = DF.frueh_f9(umgebung=env, proc=proc, geraete=gd, corename=cn,
+                          schreiben=geschrieben.append, **kw)
+        return erg, geschrieben
+    erg, ge = frueh({})
+    check("ohne Erlaubnis aus frontend_boot.sh: kein F9",
+          erg is None and ge == [])
+    env = {DF.FRUEH_ENV: "1"}
+    erg, ge = frueh(env, core="SNES")
+    check("nicht im Menue: kein F9", erg is None and ge == [])
+    check("die Erlaubnis gilt nur einmal (vererbt sich nicht)",
+          DF.FRUEH_ENV not in env)
+    env = {DF.FRUEH_ENV: "1"}
+    erg, ge = frueh(env)
+    check("im Menue: F9 auf die Tastatur",
+          ge == ["/dev/input/event5"] and erg is not None
+          and erg["pid"] == "77" and erg["geraet"] == "/dev/input/event5")
+    tck = float(os.sysconf("SC_CLK_TCK") or 100)
+    check("mit MiSTers CPU-Zeit zum Nachmessen",
+          abs(erg["cpu"] - 300 / tck) < 1e-9 and erg["t"] > 0, erg)
+    os.remove(os.path.join(proc, "77", "cmdline"))
+    erg, ge = frueh({DF.FRUEH_ENV: "1"})
+    check("ohne MiSTer-Prozess (keine Messung moeglich): kein F9",
+          erg is None and ge == [])
+    with open(os.path.join(proc, "77", "cmdline"), "wb") as fh:
+        fh.write(b"/media/fat/MiSTer\0")
+    # Was wirklich geschrieben wird: KEY_F9 runter und hoch, je mit SYN.
+    import struct as _st
+    _open, _write, _close = DF.os.open, DF.os.write, DF.os.close
+    pakete = []
+    DF.os.open = lambda pfad, flags: 99 if pfad == "/dev/input/event5" \
+        else _open(pfad, flags)
+    DF.os.write = lambda fd, b: pakete.append((fd, b)) or len(b) \
+        if fd == 99 else _write(fd, b)
+    DF.os.close = lambda fd: None if fd == 99 else _close(fd)
+    try:
+        with open(cn, "w") as fh:
+            fh.write("MENU")
+        DF.frueh_f9(umgebung={DF.FRUEH_ENV: "1"}, proc=proc, geraete=gd,
+                    corename=cn, schlaf=lambda _d: None)
+    finally:
+        DF.os.open, DF.os.write, DF.os.close = _open, _write, _close
+    gr = _st.calcsize(DF.EVENT_FMT)
+    ev = [[_st.unpack(DF.EVENT_FMT, b[i:i + gr])[2:] for i in range(0, len(b), gr)]
+          for _fd, b in pakete]
+    check("geschrieben: F9 gedrueckt + SYN, F9 losgelassen + SYN",
+          ev == [[(1, 67, 1), (0, 0, 0)], [(1, 67, 0), (0, 0, 0)]], ev)
+    boot = open(os.path.join(_FE, "frontend_boot.sh"), encoding="utf-8").read()
+    check("frontend_boot.sh erlaubt es, und wartet nur noch 0,5 s",
+          "export DRAGEND_FRUEH_F9=1" in boot and "\nsleep 0.5\n" in boot
+          and "\nsleep 1\n" not in boot)
+    start_sh = open(os.path.join(_REPO, "Scripts", "Frontend_Start.sh"),
+                    encoding="utf-8").read()
+    check("Frontend_Start.sh (Skript-Menue) nicht", "DRAGEND_FRUEH_F9"
+          not in start_sh)
+    q = open(os.path.join(_FE, "dragend_frontend.py"), encoding="utf-8").read()
+    i = q.index("def starten(")
+    check("der Schnellstart drueckt, BEVOR er frontend.py laedt",
+          q.index("frueh_f9()", i) < q.index("code_holen(quelle)", i))
+
+    # Der Konstruktor: zweites F9 nur, wenn das erste nicht sass.
+    fm = H.fm
+    import fe.rueckkehr_wache as RKW
+    f = H.make_frontend(page=0, titles=["Alpha"])
+    gerufen = []
+    f.enter_console_mode = lambda nachlauf=True: gerufen.append(nachlauf)
+    _alt_cpu = RKW.MisterCPU
+    werte = {"cpu": 0.0}
+
+    class FCPU(object):
+        def __init__(self, *_a, **_k):
+            self.pid = None
+
+        def sekunden(self):
+            return werte["cpu"]
+    RKW.MisterCPU = FCPU
+    try:
+        for name, cpu_jetzt, soll_f9 in (
+                ("MiSTer schlaeft (2 %): kein zweites F9", 3.04, False),
+                ("MiSTer auf Anschlag (OSD steht noch): F9 wie bisher",
+                 5.0, True),
+                ("keine Messung: F9 wie bisher", None, True)):
+            gerufen[:] = []
+            werte["cpu"] = cpu_jetzt
+            sys._dragend_schnellstart = {"frueh_f9": {
+                "t": fm.time.monotonic() - 2.0, "cpu": 3.0, "pid": "77",
+                "boot": 12.0}}
+            f._start_f9()
+            check(name, (gerufen == [False]) == soll_f9
+                  and f._frueh_f9_genutzt == (not soll_f9), (gerufen,))
+        gerufen[:] = []
+        sys._dragend_schnellstart = {}
+        f._start_f9()
+        check("ohne fruehes F9 (Skript-Menue, SSH): wie bisher",
+              gerufen == [False] and not f._frueh_f9_genutzt)
+    finally:
+        RKW.MisterCPU = _alt_cpu
+        if hasattr(sys, "_dragend_schnellstart"):
+            del sys._dragend_schnellstart
+    qf = open(os.path.join(_FE, "frontend.py"), encoding="utf-8").read()
+    j = qf.index('self._startmarke("F9 eingespeist")')
+    check("der Konstruktor ruft _start_f9() statt blind F9",
+          "self._start_f9()" in qf[j - 200:j]
+          and "self.enter_console_mode(nachlauf=False)" not in qf[j - 200:j])
+    w = SW.berechnen(menu=10.0, python=10.9, modul=11.6, f9=13.2, bild=13.6,
+                     frueh=11.0)
+    check("Startweg mit fruehem F9: OSD bis zum fruehen F9",
+          abs(w["osd"] - 1.0) < 1e-9 and w["frueh"]
+          and abs(w["python_f9"] - 0.1) < 1e-9 and w["bis_f9"] is None
+          and abs(w["f9_bild"] - 2.6) < 1e-9, w)
+    check("... und so steht es im Log",
+          "F9 schon vom Schnellstart" in SW.logzeile(w)
+          and "OSD zu sehen ca. 1.00 s" in SW.logzeile(w), SW.logzeile(w))
 finally:
     shutil.rmtree(TMP, ignore_errors=True)
 

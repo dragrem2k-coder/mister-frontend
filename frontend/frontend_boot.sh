@@ -137,7 +137,12 @@ fi
 # Kurzer Puffer, damit MiSTer's Hauptprogramm den Menue-Wechsel wirklich
 # abgeschlossen hat (vorher pauschal 2s - 1s reicht in der Praxis und
 # spart eine Sekunde beim Start).
-sleep 1
+# BUILD 364: eine halbe Sekunde statt einer. Das F9 schickt jetzt der
+# Schnellstart gleich nach dem Start von Python (dragend_frontend.py,
+# frueh_f9()). Kommt es zu frueh und MiSTer nimmt es nicht an, misst der
+# Konstruktor das (MiSTer zeichnet weiter sein OSD) und drueckt wie bisher
+# - schlimmstenfalls ist es also wie vorher.
+sleep 0.5
 
 # Build 362: ueber den Schnellstart (dragend_frontend.py). Er laedt
 # frontend.py aus Pythons Zwischenspeicher fuer uebersetzten Code, statt
@@ -146,5 +151,7 @@ sleep 1
 # (von Hand eingespieltes Teil-ZIP), geht es wie bisher direkt.
 START=/media/fat/frontend/frontend.py
 [ -f /media/fat/frontend/dragend_frontend.py ] && START=/media/fat/frontend/dragend_frontend.py
+# Build 364: nur beim Einschalten darf der Schnellstart F9 selbst schicken.
+export DRAGEND_FRUEH_F9=1
 exec /usr/bin/python3 "$START" \
     >> /tmp/frontend.log 2>&1

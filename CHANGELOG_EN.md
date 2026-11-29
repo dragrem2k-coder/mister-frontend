@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.1 — not released yet
 
+- **The OSD at power-on is much shorter.** It measured 3.7 s: the F9
+  that switches MiSTer's OSD away only came once the whole program was
+  loaded. Now the fast start sends it at once and the start script waits
+  only 0.5 s – expect about 1 s of OSD, then briefly black until the
+  Dragend picture. If the early F9 did not take (MiSTer keeps drawing its
+  OSD), the frontend presses as before.
+
 - **No more getting stuck in the OSD after a game.** Dragend returns with
   one F9 – if it landed in the middle of MiSTer's restart after the game,
   it was lost and you were stuck in the OSD (the frontend holds pad and

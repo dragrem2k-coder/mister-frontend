@@ -13003,3 +13003,44 @@ AENDERUNGEN:
   ROM-Blick-Bedingung), `test_schnellstart.py` (Bench speichert nie,
   erster Start gewinnt, neues Einschalten ersetzt), `test_romwacht.py`
   (Fenster fuer die Quelltextpruefung 4500 Zeichen).
+
+## Nachtrag Build 364 - das fruehe F9
+
+**Stand:** 29.11.2026, `Dragend_Build_364.zip` (build_id
+`2026-11-28-364`). Version bleibt 5.1. Bench 32.
+
+Nutzer, mit dem ersten echten Startweg (Build 363):
+`STARTWEG: Menue bereit -> Python 1.41 s, Programm geladen 0.68 s
+(Zwischenspeicher: ja), bis F9 1.63 s, F9 -> erstes Bild 0.45 s, OSD zu
+sehen ca. 3.73 s` - "das MiSTer-OSD sehe ich immer noch beim Starten".
+
+- Der Zwischenspeicher wirkt (0,68 s fuer 1,2 MB Code). Das OSD steht
+  aber, bis F9 ankommt, und F9 kam nach Laden + Modulen + halbem
+  Konstruktor. Das F9 braucht nichts davon.
+- `dragend_frontend.py` `frueh_f9()`: sofort nach dem Start von Python,
+  VOR dem Laden. Nur mit `DRAGEND_FRUEH_F9=1` (setzt nur
+  frontend_boot.sh; wird nach dem Lesen geloescht), nur bei
+  CORENAME=MENU, nur wenn MiSTers Prozess fuer die Messung gefunden
+  wird, nur auf eine Tastatur (`tastatur_geraet()`: "keyboard" im Namen,
+  sonst kbd-Handler, nie "MiSTer virtual"; geschrieben wird wie in
+  fe/input.py inject() ins evdev-Geraet, 0,05 s je Richtung).
+  Danach cursor_blink 0. Merkt t (monotonic), MiSTer-CPU, PID, Boot-Zeit.
+- `frontend.py` `_start_f9()` statt `enter_console_mode(nachlauf=False)`
+  im Konstruktor: Last seit dem fruehen F9 (mindestens 0,6 s, normal
+  rund 2 s) < 25 % -> kein zweites F9 (F9 schaltet um!), sonst oder ohne
+  Messung wie bisher. Die load-gesteuerten Nachfasser beim Start
+  (`_konsole_sichern()`) bleiben.
+- `frontend_boot.sh`: `sleep 0.5` statt 1; `export DRAGEND_FRUEH_F9=1`.
+- `fe/startweg.py`: `frueh` - das OSD endet beim fruehen F9; Log
+  "F9 schon vom Schnellstart (nach x s)", Bench-Zeile.
+- Erwartung: OSD etwa 0,5 + 0,4 (Python) + 0,1 s = rund 1 s, danach
+  rund 2,5 s schwarze Konsole bis zum ersten Bild. Kommt das F9 zu frueh
+  und MiSTer nimmt es nicht an: wie vorher (3,7 s).
+- PRUEFUNGEN: `test_schnellstart.py` Test 9 (Geraetewahl, Bedingungen,
+  einmalige Erlaubnis, die geschriebenen Ereignisse, Konstruktor in drei
+  Lastfaellen und ohne fruehes F9, Startweg).
+- Suite: 230, alle gruen (test_ruckler_posten einmal rot unter Volllast -
+  eine Zeitmessung, allein dreimal gruen, auf dem Stand vor dem Build
+  ebenso). Mutationen (`mut364`): 14 von 15 rot; "ohne PID trotzdem" ist
+  gleichwertig (ohne PID liefert mister_cpu() None, und das bricht
+  ebenso ab).

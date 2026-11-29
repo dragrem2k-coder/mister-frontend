@@ -1986,7 +1986,8 @@ class Frontend:
         # BUILD 292: F9 raus, aber NICHT hier warten. Siehe
         # _f9_nachlauf_abwarten() - die Frist wird gesetzt, und die
         # 182 ms Vignetten-Rechnung von fb.clear() fuellen sie.
-        self.enter_console_mode(nachlauf=False)
+        # BUILD 364: vielleicht hat der Schnellstart es schon geschickt.
+        self._start_f9()
         self._startmarke("F9 eingespeist")
         # VORGEZOGEN (Build 292): stand bis hierher hinter den
         # Konsolen-Aufrufen. clear() baut den Vignetten-Hintergrund fuer
@@ -28638,6 +28639,50 @@ class Frontend:
         self._popup_message = msg
         self._popup_message_until = time.monotonic() + 3.5
 
+    # Mindestens so lange muss seit dem fruehen F9 gemessen werden, bevor
+    # die Last etwas sagt (Build 364). Normal liegen 2 s dazwischen.
+    FRUEH_F9_MINDESTENS = 0.6
+
+    def _start_f9(self):
+        """Das F9 beim Start - oder keines, wenn der Schnellstart es schon
+        geschickt hat und es sitzt (Build 364, siehe dragend_frontend.py).
+
+        F9 schaltet um: ein zweites naehme das Bild wieder weg. Ob das
+        erste sass, sagt MiSTers CPU-Last SEIT dem fruehen F9 (dasselbe
+        Signal wie beim Beenden und nach der Rueckkehr): zeichnet er sein
+        OSD, laeuft er auf Anschlag; liegt die Konsole oben, schlaeft er.
+        Ohne Messung, oder wenn er arbeitet: wie bisher F9."""
+        self._frueh_f9_genutzt = False
+        frueh = (getattr(sys, "_dragend_schnellstart", None) or {}).get(
+            "frueh_f9")
+        if frueh:
+            last = None
+            dauer = 0.0
+            try:
+                rest = (frueh["t"] + self.FRUEH_F9_MINDESTENS
+                        - time.monotonic())
+                if rest > 0:
+                    time.sleep(rest)
+                cpu = RKWACHE.MisterCPU(self.MISTER_PFAD,
+                                        getattr(self, "_clk_tck", None))
+                cpu.pid = frueh["pid"]
+                jetzt_cpu = cpu.sekunden()
+                dauer = time.monotonic() - frueh["t"]
+                if jetzt_cpu is not None and dauer > 0:
+                    last = (jetzt_cpu - frueh["cpu"]) / dauer * 100.0
+            except Exception:                            # noqa: BLE001
+                last = None
+            if last is not None and last < self.MISTER_BESCHAEFTIGT:
+                LOG("Start: F9 vom Schnellstart sitzt (MiSTer seit %.1f s "
+                    "bei %.0f%%) - kein zweites F9" % (dauer, last))
+                self.inp.grab(False)
+                self._f9_frist = time.monotonic()
+                self._frueh_f9_genutzt = True
+                return
+            LOG("Start: F9 vom Schnellstart sitzt nicht (MiSTer bei %s) - "
+                "F9 wie bisher" % ("?" if last is None else "%.0f%%" % last))
+        self.enter_console_mode(nachlauf=False)
+
     def _startweg_festhalten(self):
         """Wie lange war beim Einschalten MiSTers OSD zu sehen? Eine
         Zeile ins Protokoll ("STARTWEG: ..."), und - nur bei einem Start
@@ -28647,13 +28692,17 @@ class Frontend:
         try:
             info = getattr(sys, "_dragend_schnellstart", None) or {}
             sb = getattr(self, "_start_boot", None) or {}
+            frueh = info.get("frueh_f9") or {}
             weg = STARTWEG.berechnen(
                 menu=STARTWEG.menu_bereit_lesen(),
                 python=info.get("python"),
                 modul=_T_MODUL_BOOT,
                 f9=sb.get("F9 eingespeist"),
                 bild=sb.get("Erstes Bild gezeigt"),
-                passte=info.get("passte"))
+                passte=info.get("passte"),
+                frueh=(frueh.get("boot")
+                       if getattr(self, "_frueh_f9_genutzt", False)
+                       else None))
             LOG(STARTWEG.logzeile(weg))
             # Build 363: nur ueber den Schnellstart, nie aus dem Bench.
             STARTWEG.speichern(weg, schnellstart=bool(info.get("python"))

@@ -50,6 +50,159 @@ except (AttributeError, OSError):
 HIER = os.path.dirname(os.path.abspath(__file__))
 QUELLE = os.path.join(HIER, "frontend.py")
 
+# ---------------------------------------------------------------------------
+# BUILD 364: DAS FRUEHE F9
+#
+# Beim Nutzer stand nach Build 362 im Log:
+#     STARTWEG: Menue bereit -> Python 1.41 s, Programm geladen 0.68 s
+#     (Zwischenspeicher: ja), bis F9 1.63 s, ... OSD zu sehen ca. 3.73 s
+# Das OSD steht, bis F9 ankommt - und F9 kam erst, nachdem das ganze
+# Programm geladen und der Konstruktor halb durch war. Das F9 braucht
+# davon nichts: es ist ein Tastendruck auf die Tastatur, die MiSTer liest.
+# Deshalb schickt es der Schnellstart jetzt SOFORT, bevor frontend.py
+# geladen wird. Danach steht bis zum ersten Bild die (geleerte) Konsole.
+#
+# F9 SCHALTET UM (MiSTer, menu.cpp: video_fb_enable(!video_fb_state())).
+# Ein zweites F9 aus dem Konstruktor naehme das Bild also wieder weg.
+# Deshalb merkt sich der Schnellstart, wann er gedrueckt hat und wie viel
+# CPU-Zeit MiSTer bis dahin verbraucht hatte. Der Konstruktor misst
+# daraus die Last seither (Frontend._start_f9()): schlaeft MiSTer, sass
+# es, und es gibt kein zweites F9; zeichnet er sein OSD (Anschlag), wird
+# wie bisher gedrueckt. Im schlechtesten Fall ist es also wie vorher.
+#
+# NUR BEIM EINSCHALTEN (frontend_boot.sh setzt DRAGEND_FRUEH_F9=1), nur
+# wenn MiSTer im Menue ist, nur wenn sein Prozess fuer die Messung zu
+# finden ist, und nur auf ein Geraet, das wirklich eine Tastatur ist.
+# ---------------------------------------------------------------------------
+FRUEH_ENV = "DRAGEND_FRUEH_F9"
+MISTER_PFAD = "/media/fat/MiSTer"
+KEY_F9 = 67
+EV_SYN, EV_KEY = 0, 1
+EVENT_FMT = "llHHi"
+F9_HALTEN = 0.05          # wie fe/input.py INJECT_PAUSE
+
+
+def tastatur_geraet(geraete_text):
+    """Aus /proc/bus/input/devices: das Geraet, auf das F9 geht - zuerst
+    eines mit "keyboard" im Namen, sonst eines mit dem kbd-Handler. Nie
+    MiSTers virtuelles Geraet. None, wenn es keines gibt."""
+    erst, dann = None, None
+    for block in geraete_text.split("\n\n"):
+        if "MiSTer virtual" in block:
+            continue
+        name, ereignis, kbd = "", None, False
+        for zeile in block.splitlines():
+            if zeile.startswith("N: Name="):
+                name = zeile.split("=", 1)[1].strip().strip('"')
+            elif zeile.startswith("H: Handlers="):
+                teile = zeile.split("=", 1)[1].split()
+                kbd = "kbd" in teile
+                for t in teile:
+                    if t.startswith("event") and t[5:].isdigit():
+                        ereignis = "/dev/input/" + t
+        if not ereignis:
+            continue
+        if erst is None and "keyboard" in name.lower():
+            erst = ereignis
+        if dann is None and kbd:
+            dann = ereignis
+    return erst or dann
+
+
+def mister_pid(proc="/proc", pfad=MISTER_PFAD):
+    try:
+        eintraege = os.listdir(proc)
+    except OSError:
+        return None
+    for d in eintraege:
+        if not d.isdigit():
+            continue
+        try:
+            with open(os.path.join(proc, d, "cmdline"), "rb") as f:
+                roh = f.read().decode("utf-8", "replace")
+        except OSError:
+            continue
+        if roh.split("\0")[0] == pfad:
+            return d
+    return None
+
+
+def mister_cpu(pid, proc="/proc"):
+    """Verbrauchte CPU-Zeit von MiSTer in Sekunden, oder None."""
+    try:
+        with open(os.path.join(proc, str(pid), "stat")) as f:
+            felder = f.read().rsplit(")", 1)[1].split()
+        tck = float(os.sysconf("SC_CLK_TCK") or 100)
+        return (float(felder[11]) + float(felder[12])) / tck
+    except (OSError, IndexError, ValueError, AttributeError):
+        return None
+
+
+def frueh_f9(umgebung=None, proc="/proc",
+             geraete="/proc/bus/input/devices", corename="/tmp/CORENAME",
+             schreiben=None, schlaf=time.sleep):
+    """F9 jetzt schon schicken (siehe oben). Liefert, was der Konstruktor
+    zum Nachmessen braucht, oder None, wenn nicht gedrueckt wurde."""
+    umgebung = os.environ if umgebung is None else umgebung
+    if umgebung.get(FRUEH_ENV) != "1":
+        return None
+    # Nur einmal: ein Skript, das das Frontend startet, erbt sonst
+    # die Erlaubnis.
+    try:
+        del umgebung[FRUEH_ENV]
+    except (KeyError, TypeError):
+        pass
+    try:
+        with open(corename, "rb") as f:
+            core = f.read().decode("latin-1").strip("\x00 \n\r\t")
+    except OSError:
+        return None
+    if core != "MENU":
+        return None
+    pid = mister_pid(proc)
+    if pid is None:
+        return None
+    cpu = mister_cpu(pid, proc)
+    if cpu is None:
+        return None
+    try:
+        with open(geraete, "r") as f:
+            ziel = tastatur_geraet(f.read())
+    except OSError:
+        return None
+    if not ziel:
+        return None
+    import struct
+    try:
+        if schreiben is None:
+            fd = os.open(ziel, os.O_WRONLY)
+            try:
+                for wert in (1, 0):
+                    os.write(fd, struct.pack(EVENT_FMT, 0, 0, EV_KEY, KEY_F9,
+                                             wert)
+                             + struct.pack(EVENT_FMT, 0, 0, EV_SYN, 0, 0))
+                    schlaf(F9_HALTEN)
+            finally:
+                os.close(fd)
+        else:
+            schreiben(ziel)
+    except OSError:
+        return None
+    # Bis zum ersten Bild steht jetzt die geleerte Konsole - ohne
+    # blinkenden Strich (dasselbe tut Frontend.set_cursor_blink(False)
+    # gleich darauf ohnehin).
+    try:
+        with open("/sys/class/graphics/fbcon/cursor_blink", "w") as f:
+            f.write("0")
+    except OSError:
+        pass
+    try:
+        boot = time.clock_gettime(time.CLOCK_BOOTTIME)
+    except (AttributeError, OSError):
+        boot = None
+    return {"t": time.monotonic(), "cpu": cpu, "pid": pid, "boot": boot,
+            "geraet": ziel}
+
 
 def zwischenspeicher_pfad(quelle=QUELLE):
     import importlib.util
@@ -109,6 +262,10 @@ def starten(quelle=QUELLE):
     """frontend.py als __main__ ausfuehren - so, als waere es direkt
     gestartet worden."""
     import types
+    try:
+        frueh = frueh_f9()
+    except Exception:                                    # noqa: BLE001
+        frueh = None                  # darf den Start nie verhindern
     passt = zwischenspeicher_passt(quelle)
     code = code_holen(quelle)
     modul = types.ModuleType("__main__")
@@ -117,7 +274,8 @@ def starten(quelle=QUELLE):
     modul.__package__ = None
     # Fuer frontend.py: wann Python lief und ob der Zwischenspeicher
     # passte (die Startzeile im Log, Abschnitt A des Bench).
-    sys._dragend_schnellstart = {"python": _T_PYTHON, "passte": passt}
+    sys._dragend_schnellstart = {"python": _T_PYTHON, "passte": passt,
+                                 "frueh_f9": frueh}
     if HIER not in sys.path:
         sys.path.insert(0, HIER)
     sys.argv[0] = quelle

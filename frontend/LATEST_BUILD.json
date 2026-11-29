@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-363",
-  "summary": "Nicht mehr im OSD hängen nach dem Spiel: eine Wache schiebt F9 nach, wenn das erste nicht sitzt. Blättern ohne Zwischenstopp durch den ROM-Wächter. Startweg-Messung korrigiert.",
-  "details": "BUILD 363. Neu fe/rueckkehr_wache.py (RueckkehrWache: MiSTer-CPU-Last je 1 s, zwei Fenster >=25 % -> F9, hoechstens 3, 15 s, eigener Faden; MisterCPU). back_to_frontend() startet sie, open_osd/run_core/run_script/Beenden stoppen sie. ROM-Waechter im Ruhemoment nur ohne Navigation und nach 1 s Ruhe (ROM_BLICK_RUHE). fe/startweg.py: speichern nur ueber den Schnellstart, nie im Bench, erster Start je Einschalten. PRUEFUNGEN: test_rueckkehr_wache neu, test_schnellstart erweitert."
+  "build_id": "2026-11-28-364",
+  "summary": "OSD beim Einschalten deutlich kürzer: der Schnellstart schickt F9 sofort, vor dem Laden des Programms (gemessen waren 3,7 s). Saß es nicht, drückt das Frontend wie bisher.",
+  "details": "BUILD 364. dragend_frontend.py: frueh_f9() (nur mit DRAGEND_FRUEH_F9=1 aus frontend_boot.sh, CORENAME=MENU, MiSTer-PID fuer die Messung, Tastatur aus /proc/bus/input/devices), merkt Zeit und MiSTer-CPU. frontend.py: _start_f9() misst die Last seit dem fruehen F9 (<25 % -> kein zweites F9). frontend_boot.sh: sleep 0.5 statt 1. fe/startweg.py: frueh. PRUEFUNGEN: test_schnellstart Test 9."
 }

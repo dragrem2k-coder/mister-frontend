@@ -1444,6 +1444,16 @@ already:
   that in advance), after that it comes from the cache. A broken cache
   is rebuilt; if the fast start is missing, `frontend.py` starts
   directly as before.
+- **The early F9 (Build 364).** Measured on the user's MiSTer after
+  build 362: OSD 3.7 s - the F9 only came once the program was loaded
+  and the constructor half done. Now the fast start sends it at once,
+  before it loads `frontend.py`, and the start script waits only 0.5
+  instead of 1 second after "menu ready". Until the first picture the
+  cleared, black console is shown. Because F9 toggles, the constructor
+  measures MiSTer's CPU load since the early F9: if MiSTer sleeps, it
+  worked and there is no second one; if it still draws its OSD, F9 is
+  pressed as before. At worst it is as before. Only at power-on
+  (`frontend_boot.sh`), not when started from the scripts menu.
 - **Measured, not guessed.** The start script notes when MiSTer's menu
   was ready; the frontend works out how long the OSD was visible. It is
   in the log (`STARTWEG: ...`) and in the bench under section A

@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.1 — noch nicht veröffentlicht
 
+- **Das OSD beim Einschalten deutlich kürzer.** Gemessen waren 3,7 s:
+  das F9, das MiSTers OSD wegschaltet, kam erst, als das ganze Programm
+  geladen war. Jetzt schickt es der Schnellstart sofort, und das
+  Startskript wartet nur noch 0,5 s – erwartet etwa 1 s OSD, danach
+  kurz schwarz bis zum Dragend-Bild. Saß das frühe F9 nicht (MiSTer
+  zeichnet weiter sein OSD), drückt das Frontend wie bisher.
+
 - **Nicht mehr im OSD hängen nach dem Spiel.** Zurück ins Frontend geht
   es mit einem F9 – kam das mitten in MiSTers Neustart nach dem Spiel,
   ging es verloren, und man saß im OSD fest (Pad und Tastatur hält das
