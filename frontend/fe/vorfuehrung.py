@@ -786,6 +786,41 @@ def spiel_finden(items, name=SPIEL_NAME):
     return beginnt
 
 
+def spiel_pfad_finden(knoten, name=SPIEL_NAME, tiefe_max=6):
+    """In welchem Unterordner liegt das Spiel? (Build 368)
+
+    BEIM NUTZER LAG SUPER MARIO WORLD IN EINEM UNTERORDNER der SNES-
+    Kategorie - Build 367 suchte nur in der obersten Ebene, fand nichts
+    und liess Spiel, Anleitung und Heft-Test aus. Jetzt wird der ganze
+    Baum durchsucht: zuerst ein Eintrag mit GENAU dem Namen, egal wie
+    tief (flachere zuerst), sonst einer, der so beginnt. Liefert die
+    Ordnerliste (leer = oberste Ebene) oder None."""
+    genau, beginnt = None, None
+    schlange = [([], knoten)]
+    while schlange:
+        pfad, k = schlange.pop(0)
+        if not isinstance(k, dict):
+            continue
+        for it in k.get("items") or ():
+            try:
+                if it[1] != "game":
+                    continue
+                g = grundname(it[0])
+            except (IndexError, TypeError):
+                continue
+            if g == name and genau is None:
+                genau = pfad
+            elif beginnt is None and g.startswith(name):
+                beginnt = pfad
+        if genau is not None:
+            return genau
+        if len(pfad) < tiefe_max:
+            ordner = k.get("folders") or {}
+            for n in sorted(ordner, key=lambda x: str(x).lower()):
+                schlange.append((pfad + [n], ordner[n]))
+    return beginnt
+
+
 def scroll_ziele(ziel, frames=28, einzeln=8):
     """Die Zeigerpositionen von 0 bis ziel: erst grosse Spruenge, die
     letzten `einzeln` Schritte einzeln - so sieht man, wie weit die Liste
@@ -1447,24 +1482,71 @@ class Vorfuehrung(object):
         fe._force_full_redraw = True
         fe.draw()
         try:
+            pfad = spiel_pfad_finden(fe.cats[k][1])
+        except Exception:                                # noqa: BLE001
+            pfad = None
+        if pfad is None:
+            self._log("%r nicht in der %s-Kategorie (auch nicht in "
+                      "Unterordnern) - nichts gestartet"
+                      % (SPIEL_NAME, SPIEL_SYSTEM))
+            return self._warten(2.0)
+        zeichnen = self.BENCH.zeichen_funktion(fe, 1)
+        anteil = (dauer - 2.5) / float(len(pfad) + 1)
+
+        def _blaettern(ziel):
+            ziele = scroll_ziele(ziel)
+            takt = max(0.06, anteil / max(1, len(ziele)))
+            for pos in ziele:
+                alt = fe.item_i
+                fe.item_i = pos
+                zeichnen(alt)
+                akt = self._warten(takt)
+                if akt is not None:
+                    return akt
+            return None
+
+        # Durch die Ordner hindurch, so wie man es mit dem Pad taete:
+        # bis zum Ordner blaettern, hinein.
+        for ordner in pfad:
+            try:
+                items = fe._display_items()
+            except Exception:                            # noqa: BLE001
+                items = []
+            oi = None
+            for i, it in enumerate(items):
+                if len(it) > 2 and it[1] == "folder" and it[2] == ordner:
+                    oi = i
+                    break
+            if oi is None:
+                self._log("Ordner %r nicht gefunden" % ordner)
+                return self._warten(2.0)
+            akt = _blaettern(oi)
+            if akt is not None:
+                return akt
+            akt = self._warten(0.6)
+            if akt is not None:
+                return akt
+            fe._nav_position_stack.append((fe.item_i, fe.scroll))
+            fe.nav_path.append(ordner)
+            fe.item_i = 0
+            fe.scroll = 0
+            fe._force_full_redraw = True
+            fe.draw()
+            akt = self._warten(0.8)
+            if akt is not None:
+                return akt
+        try:
             items = fe._display_items()
         except Exception:                                # noqa: BLE001
             items = []
         ziel = spiel_finden(items)
         if ziel is None:
-            self._log("%r nicht in der %s-Liste - nichts gestartet"
-                      % (SPIEL_NAME, SPIEL_SYSTEM))
+            self._log("%r nicht in der Liste von %s"
+                      % (SPIEL_NAME, "/".join(pfad) or SPIEL_SYSTEM))
             return self._warten(2.0)
-        zeichnen = self.BENCH.zeichen_funktion(fe, 1)
-        ziele = scroll_ziele(ziel)
-        takt = max(0.06, (dauer - 2.5) / max(1, len(ziele)))
-        for pos in ziele:
-            alt = fe.item_i
-            fe.item_i = pos
-            zeichnen(alt)
-            akt = self._warten(takt)
-            if akt is not None:
-                return akt
+        akt = _blaettern(ziel)
+        if akt is not None:
+            return akt
         self._spiel = items[ziel]
         self._log("%s gefunden (Zeile %d)" % (items[ziel][0], ziel))
         return self._warten(1.5)
@@ -1795,9 +1877,12 @@ class Vorfuehrung(object):
         self._kat = (kat_i, DEMO._system_kategorie(fe))
         merk = {}
         for feld in ("page", "cat_i", "item_i", "scroll", "nav_path",
-                     "cat_scroll"):
+                     "cat_scroll", "_nav_position_stack"):
             if hasattr(fe, feld):
-                merk[feld] = getattr(fe, feld)
+                wert = getattr(fe, feld)
+                # Listen als Abzug: Kapitel 3 geht in Unterordner
+                # (Build 368) und haengt an nav_path und den Stapel an.
+                merk[feld] = list(wert) if isinstance(wert, list) else wert
         schritte = self.schritte()
         i = 0
         self._log("beginnt (%d Schritte)" % len(schritte))

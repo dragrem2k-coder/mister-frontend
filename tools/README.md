@@ -13150,3 +13150,29 @@ schliessen" - "Zeitmaschine eventuell auch?"
 - Suite: 231 gruen. Mutationen (`mut367`): 13 von 13 rot (die
   Zeitpruefung im Ablauf-Test grosszuegiger, und "unvorbereitet" prueft
   jetzt, dass gar nicht erst vorbereitet wird).
+
+## Nachtrag Build 368 - die Vorfuehrung findet das Spiel im Unterordner
+
+**Stand:** 30.11.2026, `Dragend_Build_368.zip` (build_id
+`2026-11-28-368`). Version bleibt 5.1.
+
+Nutzer: "Spiel wurde nicht gestartet, keine Anleitung gezeigt, kein Test
+- oder weil die ROM Super Mario World (USA) heisst? Oder weil die ROM in
+einem Unterordner ist?" - Der Name passt (`grundname()` -> "super mario
+world", gepruefte Zusage). Der Unterordner war es: `_snes_live` suchte
+nur in `_display_items()` der obersten Ebene; ohne Fund blieb `_spiel`
+None, und Spiel, Anleitung und Heft-Test sind davon abhaengig.
+
+- `spiel_pfad_finden()`: Breitensuche ueber den Kategoriebaum (Ordner
+  alphabetisch, hoechstens 6 tief), genauer Name zuerst, sonst ein
+  Praefix-Treffer; liefert die Ordnerliste.
+- `_snes_live`: blaettert zu jedem Ordner (`kind == "folder"`,
+  `arg == Ordnername`), geht hinein wie die Taste OK
+  (`_nav_position_stack` + `nav_path`), dann zum Spiel.
+- `lauf()`: stellt zusaetzlich `_nav_position_stack` wieder her; Listen
+  werden als Abzug gesichert.
+- PRUEFUNGEN: `test_vorfuehrung_spiel.py` (Unterordner, tiefer genauer
+  Treffer gegen flachen Praefix, Rueckweg, Wiederherstellung).
+- Suite: 231 gruen. Mutationen (`mut368`): 5 von 6 rot; "Liste nicht als
+  Abzug" ist gleichwertig (Kapitel 3 setzt `nav_path` und den Stapel neu,
+  statt die alten Listen zu veraendern - der Abzug ist reine Vorsicht).

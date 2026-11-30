@@ -77,6 +77,24 @@ check("sonst einer, der so beginnt",
 check("gar keiner: None (kein anderes Spiel)",
       V.spiel_finden([_sp("Zelda"), ("Super Mario World", "folder", "x")])
       is None)
+# Build 368: beim Nutzer lag es in einem Unterordner.
+baum = {"items": [_sp("Super Mario World 2 - Yoshi's Island")],
+        "folders": {
+            "Hacks": {"items": [_sp("Super Mario World - Kaizo")],
+                      "folders": {}},
+            "S": {"items": [_sp("Star Fox")], "folders": {
+                "Super": {"items": [_sp("Super Mario World (USA)")],
+                          "folders": {}}}}}}
+check("Unterordner: genau der Name, auch tiefer, gewinnt gegen einen, der "
+      "so beginnt", V.spiel_pfad_finden(baum) == ["S", "Super"],
+      V.spiel_pfad_finden(baum))
+check("oberste Ebene: leerer Pfad",
+      V.spiel_pfad_finden({"items": [_sp("Super Mario World (USA)")]}) == [])
+check("nur einer, der so beginnt: dessen Ordner",
+      V.spiel_pfad_finden({"items": [], "folders": {"Hacks": {
+          "items": [_sp("Super Mario World - Kaizo")]}}}) == ["Hacks"])
+check("nirgends: None", V.spiel_pfad_finden(
+    {"items": [_sp("Zelda")], "folders": {"X": {"items": []}}}) is None)
 z = V.scroll_ziele(2800)
 check("Blaetterweg: steigend, endet am Spiel, die letzten 8 einzeln, "
       "hoechstens 28 Bilder",
@@ -252,6 +270,41 @@ check("... und es ist auf dem Schirm (im Fenster)",
       f.scroll <= f.item_i < f.scroll + max(1, f.items_visible),
       (f.scroll, f.item_i, f.items_visible))
 check("... in vertretbarer Zeit", time.monotonic() - t0 < 8.0)
+# Build 368: dasselbe in einem Unterordner.
+g = H.make_frontend(page=0, titles=["X"])
+gn, gnode, _gs = g.cats[0]
+gnode["items"] = [(t_, "game", ("/f/%d.sfc" % i, ".sfc", "SNES", None,
+                                (0, 0, 0)))
+                  for i, t_ in enumerate(["Spiel %02d" % i
+                                          for i in range(30)])]
+gnode["folders"] = {"Nintendo": {"items": [
+    (t_, "game", ("/n/%d.sfc" % i, ".sfc", "SNES", None, (0, 0, 0)))
+    for i, t_ in enumerate(["F-Zero (USA)", "Super Mario Kart (USA)",
+                            "Super Mario World (USA)", "Zelda (USA)"])],
+    "folders": {}}, "Hacks": {"items": [], "folders": {}}}
+gnode.pop("_display_items_cache", None)
+g.cats[0] = (gn, gnode, "SNES")
+g.page = 0
+vg = V.Vorfuehrung(g, fm, S, BENCH, log=lambda t_: None)
+akt = vg._snes_live(4.0)
+gi = g._display_items()
+check("SNES im Unterordner: hineingegangen, Zeiger auf Super Mario World",
+      akt is None and g.nav_path == ["Nintendo"]
+      and gi[g.item_i][0] == "Super Mario World (USA)"
+      and vg._spiel == gi[g.item_i], (g.nav_path, g.item_i))
+check("... mit Rueckweg auf dem Stapel (wie mit dem Pad)",
+      len(g._nav_position_stack) == 1)
+# Danach steht alles wie vorher - auch Ordnerpfad und Rueckweg.
+g.page, g.nav_path, g._nav_position_stack = 1, [], [(3, 0)]
+g.item_i = 2
+vg2 = V.Vorfuehrung(g, fm, S, BENCH, log=lambda t_: None)
+vg2.schritte = lambda: [V.Schritt(3, "live", "snes", 4.0,
+                                  ausfuehren=vg2._snes_live)]
+vg2.lauf()
+check("nach der Vorfuehrung: Seite, Ordnerpfad, Rueckweg und Zeile wie "
+      "vorher", g.page == 1 and g.nav_path == []
+      and g._nav_position_stack == [(3, 0)] and g.item_i == 2,
+      (g.page, g.nav_path, g._nav_position_stack, g.item_i))
 gestartet = []
 f.vorfuehrung_spiel_starten = lambda it, s: gestartet.append((it[0], s)) \
     or True

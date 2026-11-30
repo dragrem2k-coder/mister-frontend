@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.1 — not released yet
 
+- **The presentation finds Super Mario World in a subfolder too.** Build
+  367 only searched the top level of the SNES list – if the game sat in
+  a folder, game, manual and review were skipped. Now the presentation
+  opens the folder just like with the pad; afterwards folder path and
+  way back are as before.
+
 - **The presentation now plays too.** New chapter 3 "A game – from the
   list and back": through the SNES list down to Super Mario World, the
   game for 12 seconds and back to the frontend on its own (without

@@ -13,6 +13,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.1 — noch nicht veröffentlicht
 
+- **Vorführung findet Super Mario World auch im Unterordner.** Build 367
+  suchte nur in der obersten Ebene der SNES-Liste – lag das Spiel in
+  einem Ordner, fielen Spiel, Anleitung und Heft-Test aus. Jetzt geht
+  die Vorführung wie mit dem Pad in den Ordner hinein; danach stehen
+  Ordnerpfad und Rückweg wieder wie vorher.
+
 - **Die Vorführung spielt jetzt auch.** Neues Kapitel 3 „Ein Spiel – von
   der Liste und zurück“: durch die SNES-Liste bis Super Mario World, das
   Spiel 12 Sekunden lang und von selbst zurück ins Frontend (ohne

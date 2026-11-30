@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-367",
-  "summary": "Die Vorführung spielt: SNES-Liste bis Super Mario World, 12 s gespielt und zurück, Anleitung, Heft-Test, Zeitmaschine. Dazu trifft das frühe F9 schneller.",
-  "details": "BUILD 367. fe/vorfuehrung.py: Kapitel 3 (snes, spiel, anleitung, heft, zeitreise), Ablauf (festes Drehbuch, auch fuer timeout=0), grundname/spiel_finden/scroll_ziele; sieben Kapitel. frontend.py: run_core(vorfuehrung=s) ohne Spielzeit/Tagebuch/Erfolge/Messung/Wertung, vorfuehrung_spiel_starten(). fe/input.py: wait_game_exit(bis=). dragend_frontend.py: FruehF9 FENSTER 0,2 s, MAX_F9 6. PRUEFUNGEN: test_vorfuehrung_spiel neu."
+  "build_id": "2026-11-28-368",
+  "summary": "Vorführung findet Super Mario World auch im Unterordner der SNES-Liste und geht wie mit dem Pad hinein – vorher fielen Spiel, Anleitung und Heft-Test aus.",
+  "details": "BUILD 368. fe/vorfuehrung.py: spiel_pfad_finden() (ganzer Baum, genauer Name zuerst, flachere zuerst), _snes_live blaettert zu jedem Ordner und geht hinein (nav_path, _nav_position_stack); lauf() stellt auch _nav_position_stack wieder her und sichert Listen als Abzug. PRUEFUNGEN: test_vorfuehrung_spiel erweitert."
 }
