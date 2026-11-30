@@ -671,7 +671,7 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
             (t("sys_padtest"), "padtest", None),
         ),
         t("sys_group_info"): folder(
-            # Build 345: die Vorfuehrung - Dragend in sechs Kapiteln,
+            # Build 345: die Vorfuehrung - Dragend in sieben Kapiteln,
             # mit Weiter/Zurueck (fe/vorfuehrung.py).
             (t("sys_vorfuehrung"), "vorfuehrung", None),
             (t("sys_help_action"), "help", None),

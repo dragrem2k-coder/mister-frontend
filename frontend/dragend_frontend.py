@@ -220,10 +220,15 @@ class FruehF9(object):
     NACH_OEFFNEN = 0.1     # MiSTer einen Moment, das Geraet einzurichten
     # Build 366: das Nachfassen (wie fe/rueckkehr_wache.py, nur schneller:
     # der Konstruktor holt das Ergebnis nach rund 2 s ab).
-    FENSTER = 0.4
+    # Build 367: Fenster 0,2 statt 0,4 s und bis zu 6 Drucke. Beim Nutzer
+    # (Build 366): F9 bei 0,23 s - nicht angenommen; bei 1,18 s - sass.
+    # MiSTer wird irgendwo dazwischen bereit; mit dem kuerzeren Takt
+    # trifft der Faden diesen Moment bis zu 0,4 s frueher. 20 Ticks je
+    # Fenster reichen, um 100 % von 2 % zu unterscheiden.
+    FENSTER = 0.2
     SCHWELLE = 25.0
     HOCH_NOETIG = 2        # zwei Fenster auf Anschlag -> noch einmal F9
-    MAX_F9 = 4
+    MAX_F9 = 6
 
     def __init__(self, pid, ziel, proc="/proc", schreiben=None,
                  uhr=time.monotonic, schlaf=time.sleep, name="?"):

@@ -620,6 +620,7 @@ try:
 
         def druck(z):
             welt["f9"] += 1
+            welt["t_f9"] = welt["t"]
             gedrueckt.append(z)
             if abbruch_nach and welt["f9"] >= abbruch_nach:
                 ff_.abbrechen.set()
@@ -632,7 +633,7 @@ try:
     tastatur_offen(True)
     ff, gd_ = szenario(lambda w: 2.0)
     check("sitzt sofort: ein F9, fertig",
-          len(gd_) == 1 and ff.sitzt and ff.lasten == [2]
+          len(gd_) == 1 and ff.sitzt and len(ff.lasten) == 1 and ff.lasten[0] < 25
           and ff.grund == "sitzt nach 1 F9", (ff.grund, ff.lasten))
     ff, gd_ = szenario(lambda w: 100.0 if w["f9"] < 2 else 2.0)
     check("sitzt erst beim zweiten: zwei F9, nach zwei Fenstern auf "
@@ -643,8 +644,9 @@ try:
           ff.ergebnis["versuche"] == ff.versuche and len(ff.versuche) == 2
           and abs(ff.ergebnis["t"] - (ff.versuche[1] + ff.beginn)) < 0.01
           and ff.ergebnis["name"] == "Logitech USB Keyboard", ff.ergebnis)
+    _fw = DF.FruehF9.FENSTER
     ff, gd_ = szenario(lambda w: 100.0 if w["f9"] < 2 else
-                       (100.0 if w["t"] < 1.29 else 2.0))
+                       (100.0 if w["t"] < w["t_f9"] + _fw * 0.95 else 2.0))
     check("eine hohe Messung allein loest kein weiteres F9 aus",
           len(gd_) == 2 and ff.lasten[2] >= 25 and ff.lasten[3] < 25
           and ff.sitzt, (len(gd_), ff.lasten))

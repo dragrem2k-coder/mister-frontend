@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Die Vorfuehrung: Dragend in sechs Kapiteln (Build 345).
+"""Die Vorfuehrung: Dragend in sieben Kapiteln (Build 345, Kapitel 3
+seit Build 367: ein Spiel - von der Liste und zurueck).
 
 WUNSCH DES NUTZERS: "show mit demo gerne zusammengefuehrt damit das
 frontend besser dargestellt wird, funktionen anleitungen zeigen ect -
@@ -11,7 +12,8 @@ pauschale Bewertung vergeben"), die Einstellungen in Gruppen, eine
 echte Design-Vorschau, Bedienung mit Weiter/Zurueck/Blaettern, ein
 Fortschrittsbalken und eine richtige Abschlussseite.
 
-DER AUFBAU. Sechs Kapitel; jedes besteht aus Schritten:
+DER AUFBAU. Sieben Kapitel (seit Build 367); jedes besteht aus
+Schritten:
 
   - einer PRAESENTATIONSSEITE, die dieses Modul selbst zeichnet - mit
     Kopf (Fortschrittsbalken "4 / 6"), Titel, Inhalt und Fusszeile, in
@@ -43,7 +45,11 @@ mit genau den Funktionen aus fe/input.py, die das im Betrieb tun.
 
 GESCHRIEBEN WIRD NICHTS. Ansichten, Farbschema und Position werden am
 Ende zurueckgesetzt; das Farbschema wird fuer die Vorfuehrung nur
-angewendet, nie gespeichert.
+angewendet, nie gespeichert. Kapitel 3 (Build 367) startet ein echtes
+Spiel - ohne Spielzeit, Tagebuch, Erfolge oder "Wie war's?" (siehe
+Frontend.run_core(vorfuehrung=...)); die Startdatei liegt wie immer in
+/tmp. Der Heft-Test merkt sich, welche Kultboy-Seite zum Spiel gehoert -
+genau wie beim normalen Oeffnen, sonst nichts.
 """
 import fcntl
 import os
@@ -59,11 +65,25 @@ VORFUEHRUNG_VERSION = 1
 KAPITEL = (
     (1, ("WILLKOMMEN BEI DRAGEND", "WELCOME TO DRAGEND")),
     (2, ("DEINE SPIELESAMMLUNG", "YOUR GAME COLLECTION")),
-    (3, ("GESTALTUNG UND EINSTELLUNGEN", "DESIGN AND SETTINGS")),
-    (4, ("WIE SCHNELL IST DRAGEND?", "HOW FAST IS DRAGEND?")),
-    (5, ("DEIN DRAGEND", "YOUR DRAGEND")),
-    (6, ("DAS ERGEBNIS", "THE RESULT")),
+    (3, ("EIN SPIEL - VON DER LISTE UND ZURÜCK",
+         "A GAME - FROM THE LIST AND BACK")),
+    (4, ("GESTALTUNG UND EINSTELLUNGEN", "DESIGN AND SETTINGS")),
+    (5, ("WIE SCHNELL IST DRAGEND?", "HOW FAST IS DRAGEND?")),
+    (6, ("DEIN DRAGEND", "YOUR DRAGEND")),
+    (7, ("DAS ERGEBNIS", "THE RESULT")),
 )
+
+# BUILD 367, NUTZERWUNSCH: "koenntest du zum Beispiel ein wenig durch die
+# SNES-Liste scrollen, Super Mario World starten, wieder ins Frontend
+# wechseln, mal die Anleitung oeffnen, etwas blaettern und zurueck, und
+# einen Testbericht oeffnen und wieder schliessen?" - und: "Zeitmaschine
+# eventuell auch?" Das ist Kapitel 3. Gespielt wird SPIEL_SEKUNDEN lang,
+# dann geht es von selbst zurueck (Frontend.run_core(vorfuehrung=...)).
+SPIEL_SEKUNDEN = 12.0
+SPIEL_SYSTEM = "SNES"
+SPIEL_NAME = "super mario world"
+# Das Jahr, in das die Zeitmaschine reist (das naechste mit Spielen).
+ZEITREISE_JAHR = 1991
 
 # Wie lange B gehalten werden muss, damit die Vorfuehrung endet.
 HALTEN_ENDE = 0.9
@@ -733,6 +753,112 @@ def ansage_zeichnen(fe, fm, kapitel, titel, zeilen, auto):
 # ======================================================================
 # DIE VORFUEHRUNG
 # ======================================================================
+def grundname(label):
+    """Ein Spielname ohne Klammerzusaetze, klein: "Super Mario World
+    (USA) [!]" -> "super mario world"."""
+    out, tiefe = [], 0
+    for ch in str(label or ""):
+        if ch in "([":
+            tiefe += 1
+        elif ch in ")]":
+            tiefe = max(0, tiefe - 1)
+        elif tiefe == 0:
+            out.append(ch)
+    return " ".join("".join(out).lower().split())
+
+
+def spiel_finden(items, name=SPIEL_NAME):
+    """Index des Spiels `name` in einer Spieleliste: zuerst genau der
+    Name, sonst einer, der damit beginnt. None, wenn es keins gibt -
+    dann wird NICHT irgendein anderes Spiel gestartet."""
+    beginnt = None
+    for i, it in enumerate(items or ()):
+        try:
+            if it[1] != "game":
+                continue
+            g = grundname(it[0])
+        except (IndexError, TypeError):
+            continue
+        if g == name:
+            return i
+        if beginnt is None and g.startswith(name):
+            beginnt = i
+    return beginnt
+
+
+def scroll_ziele(ziel, frames=28, einzeln=8):
+    """Die Zeigerpositionen von 0 bis ziel: erst grosse Spruenge, die
+    letzten `einzeln` Schritte einzeln - so sieht man, wie weit die Liste
+    ist, und trotzdem dauert es nicht Minuten."""
+    if ziel <= 0:
+        return []
+    einzeln = min(einzeln, ziel)
+    grob = ziel - einzeln
+    raus = []
+    n = max(0, min(frames - einzeln, grob))
+    for k in range(1, n + 1):
+        raus.append(grob * k // n)
+    raus.extend(range(grob + 1, ziel + 1))
+    # doppelte heraus, Reihenfolge bleibt
+    gesehen, ohne = set(), []
+    for p in raus:
+        if p not in gesehen and p > 0:
+            gesehen.add(p)
+            ohne.append(p)
+    return ohne
+
+
+class Ablauf(DEMO._Hand):
+    """Wie DEMO._Hand, aber mit einem FESTEN Drehbuch (Build 367):
+    jede Taste aus `schritte` genau einmal, die erste nach `erster`
+    Sekunden, dann je `pause`; danach nichts mehr, und am Ende "back".
+
+    WARUM NICHT DIE HAND SELBST: sie rechnet die naechste Taste bei
+    jedem Aufruf neu ab "jetzt" - wer mit timeout=0 fragt (der
+    Anleitungs-Betrachter fragt so, alle 0,05 s), bekaeme nie eine.
+    Hier steht der Zeitpunkt fest."""
+
+    def __init__(self, echt, schritte, pause, ende, erster=None):
+        DEMO._Hand.__init__(self, echt, schritte, pause, ende)
+        self._naechste = time.monotonic() + (
+            self._pause if erster is None else max(0.0, erster))
+
+    def read_action(self, timeout=None):
+        frist = None if timeout is None else time.monotonic() + timeout
+        while True:
+            jetzt = time.monotonic()
+            if jetzt >= self._ende:
+                self._geduld -= 1
+                if self._geduld < 0:
+                    raise DEMO._Raus()
+                return "back"
+            if self._i < len(self._schritte) and jetzt >= self._naechste:
+                akt = self._schritte[self._i]
+                self._i += 1
+                self._naechste = jetzt + self._pause
+                return akt
+            if frist is not None and jetzt >= frist:
+                return None
+            if self._echt is not None:
+                warte = TAKT if frist is None else max(
+                    0.0, min(TAKT, frist - jetzt))
+                try:
+                    _akt = self._echt.read_action(timeout=warte)
+                    if _akt is not None:
+                        self.abbruch = True
+                        DEMO.LETZTE_TASTE[0] = _akt
+                        return "back"
+                    if warte <= 0:
+                        return None
+                    continue
+                except Exception:                        # noqa: BLE001
+                    self._echt = None
+            time.sleep(TAKT if frist is None
+                       else max(0.0, min(TAKT, frist - jetzt)))
+            if frist is not None and time.monotonic() >= frist:
+                return None
+
+
 class Schritt(object):
     """Eine Seite oder eine Live-Station.
 
@@ -906,12 +1032,13 @@ class Vorfuehrung(object):
                   "%s games in %d categories")
                % (_zahl(self._spiele()), len(kats))),
               ("leer",),
-              ("d", _t("In sechs Kapiteln: deine Sammlung, Gestaltung und "
+              ("d", _t("In sieben Kapiteln: deine Sammlung, ein Spiel von "
+                       "der Liste und zurück, Gestaltung und "
                        "Einstellungen, die Geschwindigkeit - gemessen, "
                        "nicht behauptet - und dein Dragend.",
-                       "In six chapters: your collection, design and "
-                       "settings, the speed - measured, not claimed - and "
-                       "your Dragend."))]
+                       "In seven chapters: your collection, a game from "
+                       "the list and back, design and settings, the speed "
+                       "- measured, not claimed - and your Dragend."))]
         return Seite(1, self._kapitel_titel(1), bl)
 
     def _version(self):
@@ -979,7 +1106,7 @@ class Vorfuehrung(object):
         if n is not None:
             zeilen.append(("kv", _t("Schriften", "Fonts"),
                            _t("%d auf deiner Karte", "%d on your card") % n))
-        return Seite(3, self._kapitel_titel(3), bl + zeilen)
+        return Seite(4, self._kapitel_titel(4), bl + zeilen)
 
     def seite_einstellungen(self):
         gr = self._einstellungen()
@@ -998,7 +1125,7 @@ class Vorfuehrung(object):
                 if kind in nach_kind:
                     bl.append(("t", "  " + wert_aus_beschriftung(
                         nach_kind[kind])))
-        return Seite(3, _t("EINSTELLUNGEN IN SECHS GRUPPEN",
+        return Seite(4, _t("EINSTELLUNGEN IN SECHS GRUPPEN",
                            "SETTINGS IN SIX GROUPS"), bl)
 
     def seite_tempo(self):
@@ -1074,7 +1201,7 @@ class Vorfuehrung(object):
             bl.append(("kv", _t("Rückkehr aus dem Spiel", "Back from a game"),
                        _t("noch nicht gemessen - einmal ein Spiel starten",
                           "not measured yet - start a game once")))
-        return Seite(4, self._kapitel_titel(4), bl)
+        return Seite(5, self._kapitel_titel(5), bl)
 
     def seite_dein(self):
         schemata, _g = self._schemata()
@@ -1118,7 +1245,7 @@ class Vorfuehrung(object):
                           % _dez(sysm["gesamt"] / 1024.0, 0)
                           if sysm.get("gesamt") else "")))
         bl.append(("kv", _t("Rechenkern", "Engine"), self._c_modul()))
-        return Seite(5, self._kapitel_titel(5), bl)
+        return Seite(6, self._kapitel_titel(6), bl)
 
     def seite_ergebnis(self):
         schemata, geheim = self._schemata()
@@ -1150,7 +1277,7 @@ class Vorfuehrung(object):
                ("gross", _t("Deine Sammlung. Dein Design.",
                             "Your collection. Your design.")),
                ("gross", _t("Deine Geschwindigkeit.", "Your speed."))]
-        return Seite(6, self._kapitel_titel(6), bl,
+        return Seite(7, self._kapitel_titel(7), bl,
                      fuss=_t("Nichts auf der Karte geändert.",
                              "Nothing on the card was changed."))
 
@@ -1246,6 +1373,254 @@ class Vorfuehrung(object):
                 return akt
         return None
 
+    # --- Kapitel 3: ein Spiel (Build 367) -------------------------------
+    def _ablauf_zeigen(self, aufruf, dauer, schritte, pause, erster=None,
+                       name=""):
+        """Einen echten Bildschirm mit festem Drehbuch zeigen (Ablauf).
+        None = durchgelaufen, sonst die Taste, mit der jemand abbrach."""
+        fe = self.fe
+        echt = getattr(fe, "inp", None)
+        hand = Ablauf(echt, schritte, pause, time.monotonic() + dauer,
+                      erster)
+        DEMO.LETZTE_TASTE[0] = None
+        fe.inp = hand
+        try:
+            aufruf()
+        except DEMO._Raus:
+            self._log("%s kam nicht von selbst zurueck" % name)
+        except Exception as e:                           # noqa: BLE001
+            self._log("%s: %s" % (name, e))
+        finally:
+            fe.inp = echt
+            try:
+                fe._force_full_redraw = True
+                fe.draw()
+            except Exception:                            # noqa: BLE001
+                pass
+        if hand.abbruch:
+            return DEMO.LETZTE_TASTE[0] or "right"
+        return None
+
+    def _spiel_markiert(self):
+        """Steht der Zeiger noch auf dem Spiel aus der SNES-Station?"""
+        sp = getattr(self, "_spiel", None)
+        if not sp:
+            return None
+        fe = self.fe
+        try:
+            items = fe._display_items()
+            if 0 <= fe.item_i < len(items) and items[fe.item_i] == sp:
+                return sp
+            for i, it in enumerate(items):
+                if it == sp:
+                    fe.item_i = i
+                    return sp
+        except Exception:                                # noqa: BLE001
+            pass
+        return None
+
+    def _snes_live(self, dauer):
+        """Die SNES-Liste oeffnen und bis Super Mario World blaettern."""
+        fe = self.fe
+        self._spiel = None
+        k = None
+        for i, e in enumerate(getattr(fe, "cats", ()) or ()):
+            if len(e) > 2 and e[2] == SPIEL_SYSTEM:
+                k = i
+                break
+        if k is None:
+            self._log("keine %s-Kategorie - Kapitel 3 ohne Spiel"
+                      % SPIEL_SYSTEM)
+            return None
+        fe.page = 0
+        fe.cat_i = k
+        fe._force_full_redraw = True
+        fe.draw()
+        akt = self._warten(1.2)
+        if akt is not None:
+            return akt
+        fe.page = 1
+        fe.nav_path = []
+        fe._nav_position_stack = []
+        fe.item_i = 0
+        fe.scroll = 0
+        fe._force_full_redraw = True
+        fe.draw()
+        try:
+            items = fe._display_items()
+        except Exception:                                # noqa: BLE001
+            items = []
+        ziel = spiel_finden(items)
+        if ziel is None:
+            self._log("%r nicht in der %s-Liste - nichts gestartet"
+                      % (SPIEL_NAME, SPIEL_SYSTEM))
+            return self._warten(2.0)
+        zeichnen = self.BENCH.zeichen_funktion(fe, 1)
+        ziele = scroll_ziele(ziel)
+        takt = max(0.06, (dauer - 2.5) / max(1, len(ziele)))
+        for pos in ziele:
+            alt = fe.item_i
+            fe.item_i = pos
+            zeichnen(alt)
+            akt = self._warten(takt)
+            if akt is not None:
+                return akt
+        self._spiel = items[ziel]
+        self._log("%s gefunden (Zeile %d)" % (items[ziel][0], ziel))
+        return self._warten(1.5)
+
+    def _spiel_live(self, dauer):
+        """Das Spiel starten - und von selbst zurueck."""
+        sp = self._spiel_markiert()
+        if not sp:
+            return None
+        try:
+            if not self.fe.vorfuehrung_spiel_starten(sp, dauer):
+                self._log("%s ist nicht startbar" % sp[0])
+        except Exception as e:                           # noqa: BLE001
+            self._log("Spielstart: %s" % e)
+        return self._warten(1.5)
+
+    def _anleitung_live(self, dauer):
+        """Die Anleitung zum Spiel: oeffnen, blaettern, schliessen."""
+        fe = self.fe
+        sp = self._spiel_markiert()
+        if not sp or not fe._anleitung_zum_eintrag(sp):
+            self._log("keine Anleitung zum Spiel - uebersprungen")
+            return None
+        return self._ablauf_zeigen(
+            fe.anleitung_zeigen, dauer,
+            ("right", "right", "right", "down", "down", "left"), 1.6,
+            erster=2.5, name="Anleitung")
+
+    def _heft_live(self, dauer):
+        """Ein Testbericht aus der Zeitschrift: oeffnen und schliessen."""
+        fe = self.fe
+        sp = self._spiel_markiert()
+        try:
+            import fe.kultboy as KB
+            an = KB.an()
+        except Exception:                                # noqa: BLE001
+            an = False
+        if not sp or not an:
+            self._log("Heft-Tests aus oder kein Spiel - uebersprungen")
+            return None
+        # Nur, wenn schon bekannt ist, welche Kultboy-Seite zum Spiel
+        # gehoert. Sonst wuerde gesucht - und bei mehreren Treffern
+        # waehlte die Vorfuehrung blind den ersten und merkte ihn sich
+        # fuer immer. Einmal von Hand oeffnen (Kontextmenue), dann geht es.
+        try:
+            kat_sk = fe.cats[fe.cat_i][2]
+            sk = fe._item_syskey(sp, kat_sk)
+            if KB.zuordnung(sk, sp[0]) is None:
+                self._log("Heft-Test: zu %s noch keine Zuordnung - einmal "
+                          "von Hand oeffnen" % sp[0])
+                return None
+        except Exception as e:                           # noqa: BLE001
+            self._log("Heft-Test: %s" % e)
+            return None
+        return self._ablauf_zeigen(
+            fe._kultboy_zeigen, dauer,
+            ("ok", "ok", "down", "down", "down", "down"), 1.8,
+            erster=2.0, name="Heft-Test")
+
+    def _zeitreise_live(self, dauer):
+        """Die Zeitmaschine: am Rad drehen, reisen, die Spiele des Jahres,
+        zurueck in die Gegenwart. Nur, wenn sie schon vorbereitet ist -
+        das erste Vorbereiten liest Daten zu jedem Spiel und gehoert
+        nicht in eine Vorfuehrung."""
+        fe, fm = self.fe, self.fm
+        try:
+            if not fe._zm_moeglich():
+                self._log("Zeitmaschine aus - uebersprungen")
+                return None
+            bereit = (getattr(fe, "_zm_vz", None) is not None
+                      and not getattr(fe, "_zm_veraltet", False))
+            if not bereit and fm.ZM.offen(fe.cats, fm.mra_meta,
+                                          fm.meta_stand) > 0:
+                self._log("Zeitmaschine noch nicht vorbereitet - "
+                          "uebersprungen")
+                return None
+            if not fe._zm_vorbereiten():
+                return None
+            vz = fe._zm_vz
+            if not vz.jahre:
+                return None
+        except Exception as e:                           # noqa: BLE001
+            self._log("Zeitmaschine: %s" % e)
+            return None
+        alt_jahr = getattr(fe, "_zm_jahr", None)
+        merk = (fe.page, fe.cat_i, fe.item_i, getattr(fe, "scroll", 0),
+                list(getattr(fe, "nav_path", []) or []))
+        try:
+            von_j, bis_j = vz.bereich()
+            start = alt_jahr or vz.startjahr()
+            start = vz.weiter(max(von_j, min(bis_j, start)), 0)
+            ziel = vz.weiter(max(von_j, min(bis_j, ZEITREISE_JAHR)), 0)
+            jahre = [start]
+            j = start
+            for _ in range(60):
+                if j == ziel:
+                    break
+                if abs(ziel - j) >= 10:
+                    n = vz.weiter(j, 10 if ziel > j else -10)
+                else:
+                    n = vz.weiter(j, 1 if ziel > j else -1)
+                if n == j:
+                    break
+                j = n
+                jahre.append(j)
+            ziel = jahre[-1]
+            for j in jahre:
+                fe._zm_rad_zeichnen(j, von_j, bis_j)
+                akt = self._warten(0.35)
+                if akt is not None:
+                    return akt
+            akt = self._warten(1.0)
+            if akt is not None:
+                return akt
+            fe._zm_jahr = ziel
+            # Der Effekt liest die Eingabe (jede Taste ueberspringt ihn):
+            # waehrenddessen eine Hand, die nichts drueckt.
+            echt = fe.inp
+            fe.inp = Ablauf(echt, (), 1.0, time.monotonic() + 30.0)
+            try:
+                fe._zm_effekt(start, ziel)
+            finally:
+                fe.inp = echt
+            fe._zm_ersetzen(oeffnen=True)
+            fe._force_full_redraw = True
+            fe.draw()
+            self._log("Zeitreise nach %d" % ziel)
+            zeichnen = self.BENCH.zeichen_funktion(fe, 1)
+            for pos in range(1, 7):
+                alt = fe.item_i
+                fe.item_i = pos
+                try:
+                    zeichnen(alt)
+                except Exception:                        # noqa: BLE001
+                    break
+                akt = self._warten(max(0.4, (dauer - 8.0) / 6.0))
+                if akt is not None:
+                    return akt
+            return self._warten(1.0)
+        except Exception as e:                           # noqa: BLE001
+            self._log("Zeitreise: %s" % e)
+            return None
+        finally:
+            # Zurueck in die Gegenwart - oder in das Jahr, in dem man
+            # vor der Vorfuehrung war.
+            try:
+                if alt_jahr:
+                    fe._zm_jahr = alt_jahr
+                    fe._zm_ersetzen(oeffnen=False)
+                else:
+                    fe._zm_gegenwart(meldung=False)
+            except Exception:                            # noqa: BLE001
+                pass
+            fe.page, fe.cat_i, fe.item_i, fe.scroll = merk[:4]
+            fe.nav_path = merk[4]
+
     # --- Der Ablauf ---------------------------------------------------
     def schritte(self):
         L, S_ = "live", "seite"
@@ -1288,67 +1663,96 @@ class Vorfuehrung(object):
                                   "Keine Lust zu suchen? Drei Spiele zur "
                                   "Wahl.", "Can't decide? Three games to "
                                   "choose from.")),
-            Schritt(3, S_, "designs", 11 * d, bauen=self.seite_designs),
-            Schritt(3, L, "schemata", 12 * d, ausfuehren=self._schemata_live,
+            Schritt(3, L, "snes", 9 * d, ausfuehren=self._snes_live,
+                    ansage=ansage("DURCH DIE SNES-LISTE", "THROUGH THE SNES "
+                                  "LIST", "Bis zu Super Mario World - wie mit "
+                                  "dem Pad.", "Down to Super Mario World - "
+                                  "just like with the pad.")),
+            Schritt(3, L, "spiel", SPIEL_SEKUNDEN,
+                    ausfuehren=self._spiel_live,
+                    ansage=ansage("JETZT WIRD GESPIELT", "LET'S PLAY",
+                                  "%d Sekunden, dann geht es von selbst "
+                                  "zurück ins Frontend." % SPIEL_SEKUNDEN,
+                                  "%d seconds, then back to the frontend "
+                                  "on its own." % SPIEL_SEKUNDEN)),
+            Schritt(3, L, "anleitung", 14 * d,
+                    ausfuehren=self._anleitung_live,
+                    ansage=ansage("DIE ANLEITUNG", "THE MANUAL",
+                                  "Zum markierten Spiel - blättern und "
+                                  "zurück.", "For the selected game - "
+                                  "turn pages and back.")),
+            Schritt(3, L, "heft", 18 * d, ausfuehren=self._heft_live,
+                    ansage=ansage("DER TEST IM HEFT", "THE MAGAZINE REVIEW",
+                                  "Wie die Zeitschriften das Spiel damals "
+                                  "bewertet haben.", "How the magazines "
+                                  "rated the game back then.")),
+            Schritt(3, L, "zeitreise", 16 * d,
+                    ausfuehren=self._zeitreise_live,
+                    ansage=ansage("DIE ZEITMASCHINE", "THE TIME MACHINE",
+                                  "Ein Jahr wählen - und alle Spiele aus "
+                                  "diesem Jahr.", "Pick a year - and every "
+                                  "game from that year.")),
+            Schritt(4, S_, "designs", 11 * d, bauen=self.seite_designs),
+            Schritt(4, L, "schemata", 12 * d, ausfuehren=self._schemata_live,
                     ansage=ansage("FARBSCHEMATA LIVE", "COLOUR SCHEMES LIVE",
                                   "Dieselbe Hauptseite in verschiedenen "
                                   "Schemata.", "The same main page in "
                                   "different schemes.")),
-            Schritt(3, S_, "einstellungen", 16 * d,
+            Schritt(4, S_, "einstellungen", 16 * d,
                     bauen=self.seite_einstellungen),
-            Schritt(3, L, "haupt_raster", 5 * d,
+            Schritt(4, L, "haupt_raster", 5 * d,
                     ausfuehren=self._demo_station("haupt_raster"),
                     ansage=ansage("ANSICHTEN", "VIEWS",
                                   "Die Hauptseite als Raster und als "
                                   "Galerie.", "The main page as grid and "
                                   "gallery.")),
-            Schritt(3, L, "haupt_galerie", 5 * d,
+            Schritt(4, L, "haupt_galerie", 5 * d,
                     ausfuehren=self._demo_station("haupt_galerie")),
-            Schritt(3, L, "liste_raster", 5 * d,
+            Schritt(4, L, "liste_raster", 5 * d,
                     ausfuehren=self._demo_station("liste_raster"),
                     ansage=ansage("ANSICHTEN DER SPIELELISTE",
                                   "GAME LIST VIEWS",
                                   "Dieselben Spiele als Raster und als "
                                   "Galerie.", "The same games as grid and "
                                   "gallery.")),
-            Schritt(3, L, "liste_galerie", 5 * d,
+            Schritt(4, L, "liste_galerie", 5 * d,
                     ausfuehren=self._demo_station("liste_galerie")),
-            Schritt(3, L, "einst_anzeige", 8 * d,
+            Schritt(4, L, "einst_anzeige", 8 * d,
                     ausfuehren=self._demo_station("einst:sys_group_display"),
                     ansage=ansage("DAS SYSTEMMENÜ", "THE SYSTEM MENU",
                                   "Jeder Punkt zeigt seinen Wert - OK "
                                   "schaltet weiter.", "Every entry shows its "
                                   "value - OK switches on.")),
-            Schritt(3, L, "hilfe", 7 * d,
+            Schritt(4, L, "hilfe", 7 * d,
                     ausfuehren=self._demo_station("schirm:hilfe"),
                     ansage=ansage("HILFE IM FRONTEND", "HELP IN THE FRONTEND",
                                   "Alle Tasten und Kniffe auf einen Blick.",
                                   "Every button and trick at a glance.")),
-            Schritt(4, L, "messen", 0,
+            Schritt(5, L, "messen", 0,
                     ausfuehren=self._messen_live,
                     ansage=ansage("ES WIRD GEMESSEN", "MEASURING",
                                   "Jede Ansicht wird jetzt echt gescrollt - "
                                   "so schnell sie kann.",
                                   "Every view is now really scrolled - as "
                                   "fast as it can.")),
-            Schritt(4, S_, "tempo", 16 * d, bauen=self.seite_tempo),
-            Schritt(5, S_, "dein", 13 * d, bauen=self.seite_dein),
-            Schritt(5, L, "trophy", 7 * d,
+            Schritt(5, S_, "tempo", 16 * d, bauen=self.seite_tempo),
+            Schritt(6, S_, "dein", 13 * d, bauen=self.seite_dein),
+            Schritt(6, L, "trophy", 7 * d,
                     ausfuehren=self._demo_station("schirm:trophy"),
                     ansage=ansage("DEINE SPIELZEIT", "YOUR PLAY TIME",
                                   "Trophäenraum, Meilensteine, Top 10, "
                                   "Jahresrückblick, Tagebuch.",
                                   "Trophy room, milestones, top 10, year in "
                                   "review, diary.")),
-            Schritt(5, L, "meilen", 6 * d,
+            Schritt(6, L, "meilen", 6 * d,
                     ausfuehren=self._demo_station("schirm:meilen")),
-            Schritt(5, L, "top10", 6 * d,
+            Schritt(6, L, "top10", 6 * d,
                     ausfuehren=self._demo_station("schirm:top10")),
-            Schritt(5, L, "jahr", 5 * d,
+            Schritt(6, L, "jahr", 5 * d,
                     ausfuehren=self._demo_station("schirm:jahr")),
-            Schritt(5, L, "tagebuch", 5 * d,
+            Schritt(6, L, "tagebuch", 5 * d,
                     ausfuehren=self._demo_station("schirm:tagebuch")),
-            Schritt(6, S_, "ergebnis", 16 * d, bauen=self.seite_ergebnis),
+            Schritt(7, S_, "ergebnis", 16 * d, bauen=self.seite_ergebnis),
         ]
 
     def _taste_behandeln(self, akt, i, n):

@@ -13,6 +13,17 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.1 — noch nicht veröffentlicht
 
+- **Die Vorführung spielt jetzt auch.** Neues Kapitel 3 „Ein Spiel – von
+  der Liste und zurück“: durch die SNES-Liste bis Super Mario World, das
+  Spiel 12 Sekunden lang und von selbst zurück ins Frontend (ohne
+  Spielzeit oder Erfolge zu zählen), die Anleitung mit Blättern, der
+  Heft-Test und eine Reise mit der Zeitmaschine. Fehlt etwas (kein SMW,
+  keine Anleitung, Kultboy-Seite noch unbekannt, Zeitmaschine nicht
+  vorbereitet), wird dieser Teil übersprungen.
+- **Das frühe F9 trifft schneller.** Es misst jetzt in 0,2- statt
+  0,4-Sekunden-Schritten nach und drückt höchstens sechsmal – gemessen
+  waren 2,4 s OSD, der Rest hängt daran, wann MiSTer bereit ist.
+
 - **Das frühe F9 fasst nach.** MiSTer hatte die Tastatur offen, das F9
   kam an und saß trotzdem nicht. Jetzt misst der Schnellstart nach jedem
   F9, ob MiSTer weiter sein OSD zeichnet, und drückt dann noch einmal

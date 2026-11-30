@@ -2724,7 +2724,7 @@ class InputManager:
     KERN_PRUEF_TAKT = 0.2
 
     @_mit_lesesperre
-    def wait_game_exit(self):
+    def wait_game_exit(self, bis=None):
         """Waehrend ein Core laeuft: warten, bis MiSTer zurueck im
         Menue ist, Start+Select lange genug gehalten werden, ODER auf
         der Tastatur F1 gedrueckt (sofort) bzw. Esc laenger gehalten
@@ -2875,6 +2875,12 @@ class InputManager:
                 if now - self.last_scan > self._rescan_takt():
                     self.rescan()
                     down = {k for k in down if k[0] in self.devices}
+                # Build 367: die Vorfuehrung spielt nur kurz - zum
+                # Zeitpunkt "bis" (monotonic) geht es von selbst zurueck,
+                # wie mit der Pad-Kombination. Ausserhalb der
+                # Vorfuehrung ist bis None und das hier tut nichts.
+                if bis is not None and now >= bis:
+                    return "vorfuehrung"
                 if now - last_core_check > self.KERN_PRUEF_TAKT:
                     last_core_check = now
                     if current_core() == "MENU":

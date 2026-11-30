@@ -5733,6 +5733,35 @@ class Frontend:
             return decode_png(daten)
         return None
 
+    def vorfuehrung_spiel_starten(self, item, sekunden):
+        """Die Vorfuehrung startet ein Spiel (Build 367): `item` aus der
+        Spieleliste, `sekunden` lang, dann von selbst zurueck.
+
+        BEWUSST DER KURZE WEG und nicht der Zweig hinter "ok": dort
+        koennen Fragen kommen (Standard-, RA- oder Netplay-Core, welche
+        Disk, der Computer-Hinweis), und eine Vorfuehrung soll keine
+        Fragen stellen. Gestartet wird mit dem Standard-Core, so wie
+        ohne jede Auswahl. Gemerkt wird nichts (siehe run_core()).
+        False, wenn es kein startbares Spiel ist."""
+        if not item or item[1] != "game":
+            return False
+        try:
+            rom, _ext, syskey, rbf, (dl, ft, ix) = item[2]
+        except (TypeError, ValueError):
+            return False
+        if not syskey:
+            try:
+                syskey = self.cats[self.cat_i][2]
+            except (IndexError, TypeError):
+                syskey = None
+        rbf = CORES.aufloesen_spiel(rom, syskey, rbf)
+        mgl = write_mgl(rbf, rom, dl, ft, ix)
+        LOG("Vorfuehrung: starte %s (%s) fuer %.0f s"
+            % (item[0], syskey, sekunden))
+        self.run_core(mgl, label=item[0], syskey=syskey,
+                      vorfuehrung=sekunden)
+        return True
+
     def _kultboy_zeigen(self):
         """Kontextmenue -> 'Heft-Tests (Kultboy)'."""
         items = self._display_items()
@@ -20250,12 +20279,20 @@ class Frontend:
                 "anzahl": [an, len(items)],
                 "punkte": [erreicht, gesamt_punkte]}
 
-    def run_core(self, path, label=None, syskey=None, ra=False):
+    def run_core(self, path, label=None, syskey=None, ra=False,
+                 vorfuehrung=None):
         """label (optional): Anzeigename fuer die Spielzeit-Aufzeichnung
         (siehe record_playtime()) - nur die Zeit vom bestaetigten Core-
         Start bis zur Rueckkehr ins Menue zaehlt, Ladezeiten und
         fehlgeschlagene Starts NICHT. syskey (optional): fuers
-        "Entdecker"-Achievement (verschiedene Systeme ausprobiert)."""
+        "Entdecker"-Achievement (verschiedene Systeme ausprobiert).
+
+        vorfuehrung (Build 367): Sekunden - die Vorfuehrung spielt nur
+        kurz an und kommt dann von selbst zurueck (wie mit der
+        Pad-Kombination, die auch dann jederzeit geht). Dabei wird NICHTS
+        gemerkt: keine Spielzeit, kein Tagebuch, keine Erfolge, keine
+        Rueckkehr-Messung, kein "Wie war's?" - die Vorfuehrung verspricht,
+        nichts zu schreiben."""
         self._rueckkehr_wache_stoppen()     # Build 363
         self.music.pause_for_core()
         self.inp.grab(False)
@@ -20372,9 +20409,21 @@ class Frontend:
                 kwargs={"label": label, "syskey": syskey}).start()
         # Build 343: Weg und Zeitpunkt des Ausstiegs fuer die Messung.
         _rk_weg, _rk_ausstieg = "menu", None
+        _vf_bis = (time.monotonic() + float(vorfuehrung)
+                   if vorfuehrung else None)
         while current_core() != "MENU":
-            res = self.inp.wait_game_exit()
+            res = (self.inp.wait_game_exit(bis=_vf_bis) if _vf_bis
+                   else self.inp.wait_game_exit())
             _rk_weg = res or "menu"
+            if res == "vorfuehrung":
+                LOG("Vorfuehrung: %.0f s gespielt - zurueck ins Menue"
+                    % float(vorfuehrung))
+                _rk_ausstieg = time.monotonic()
+                launch_core(MENU_RBF)
+                t1 = time.monotonic()
+                while current_core() != "MENU" and time.monotonic() - t1 < 10:
+                    time.sleep(0.1)
+                continue
             # "f10" gibt es seit Build 77 nicht mehr (siehe KEYMAP in
             # fe/input.py) - der Ausstieg laeuft ueber F1 (sofort) oder
             # Esc (laenger halten), beide melden "hid_combo".
@@ -20416,12 +20465,13 @@ class Frontend:
                 except Exception:                        # noqa: BLE001
                     pass
         played_seconds = time.monotonic() - play_start
-        record_playtime(label, played_seconds, syskey=syskey)
-        record_yearly_playtime(label, played_seconds, syskey=syskey)
-        record_diary_entry(label, played_seconds, syskey=syskey)
-        check_hidden_session_achievements(play_start_wall, time.monotonic() - play_start)
-        check_hidden_session_achievements(play_start_wall, time.monotonic() - play_start,
-                                          label=label, syskey=syskey)
+        if not vorfuehrung:
+            record_playtime(label, played_seconds, syskey=syskey)
+            record_yearly_playtime(label, played_seconds, syskey=syskey)
+            record_diary_entry(label, played_seconds, syskey=syskey)
+            check_hidden_session_achievements(play_start_wall, time.monotonic() - play_start)
+            check_hidden_session_achievements(play_start_wall, time.monotonic() - play_start,
+                                              label=label, syskey=syskey)
         self._playtime_cache = load_playtime()
         # BUGFIX (Nutzer-Rueckmeldung: "Weiterspielen und Zuletzt gezockt
         # funktioniert bei mir doch nicht so richtig ... Tetris zeigt er
@@ -20466,6 +20516,9 @@ class Frontend:
         if hasattr(self, "stream") and self.stream:
             self._stream_sig = None
             self._publish_stream()
+        if vorfuehrung:
+            # Build 367: nichts merken, keine Bilanz, kein "Wie war's?".
+            return
         self._rueckkehr_merken(_rk_menue, _rk_pause, _rk_btf, _rk_bild,
                                _rk_weg, _rk_ausstieg, _rk_speicher)
         # NACH back_to_frontend() (das mit einem normalen draw() endet),

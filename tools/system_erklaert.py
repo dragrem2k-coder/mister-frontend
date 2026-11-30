@@ -461,9 +461,11 @@ GRUPPEN = [
      "Hilfe, Einrichtung und ein paar Dinge zum Entdecken.",
      [
          dict(kinds=("vorfuehrung",), titel="Vorführung",
-              text="Dragend in sechs Kapiteln, mit dem echten Frontend live – "
-                   "läuft von selbst oder mit Weiter/Zurück. Danach steht "
-                   "alles wie vorher.",
+              text="Dragend in sieben Kapiteln, mit dem echten Frontend live – "
+                   "bis hin zu einem kurz angespielten Spiel (Super Mario "
+                   "World, wenn vorhanden), Anleitung, Heft-Test und "
+                   "Zeitmaschine. Läuft von selbst oder mit Weiter/Zurück. "
+                   "Danach steht alles wie vorher.",
               vorgabe=None, marken=()),
          dict(kinds=("help",), titel="Hilfe / Übersicht",
               text="Die Tasten und Funktionen auf einen Blick.",

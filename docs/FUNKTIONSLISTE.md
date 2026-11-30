@@ -141,7 +141,7 @@ gerade geht.
 
 ### Info (6 Eintraege)
 
-- `Vorführung: Dragend in sechs Kapiteln`
+- `Vorführung: Dragend in sieben Kapiteln`
 - `Hilfe / Übersicht`
 - `Einrichtung erneut starten`
 - `Geheimnisse`
@@ -440,7 +440,7 @@ Quelltext selbst beschrieben ist.
 - **startweg** - Der Startweg beim Einschalten: wie lange war MiSTers OSD zu sehen? (Build 362) NUTZERWUNSCH: "gibt es irgendeine Moeglichkeit, dass wenn ich den MiSTer starte, man nicht erst das normale OSD-Menue sieht, sondern unser Frontend ...
 - **versionen** - Regionen und Versionen unter
 - **versteckt** - Ausgeblendete Eintraege (Build 256)
-- **vorfuehrung** - Die Vorfuehrung: Dragend in sechs Kapiteln (Build 345)
+- **vorfuehrung** - Die Vorfuehrung: Dragend in sieben Kapiteln (Build 345, Kapitel 3 seit Build 367: ein Spiel - von der Liste und zurueck)
 - **weihnacht_bilder** - Bilder der Weihnachts-Deko (Build 342) - ERZEUGT, nicht von Hand bearbeiten
 - **weihnachten** - Die Weihnachts-Deko (Build 342)
 - **wertungen** - Eigene Wertungen im Heft-Stil (Build 346)

@@ -13107,3 +13107,46 @@ Nutzer, nach Build 365:
 - Suite: 230 gruen. Mutationen (`mut366`): 7 von 7 rot ("Abbruch im
   Messen egal" erst nach der Pruefung, dass nach dem Abbruch keine
   Messung mehr laeuft).
+
+## Nachtrag Build 367 - die Vorfuehrung spielt, das fruehe F9 trifft schneller
+
+**Stand:** 30.11.2026, `Dragend_Build_367.zip` (build_id
+`2026-11-28-367`). Version bleibt 5.1. Bench 32.
+
+Nutzer, Log nach Build 366: `fruehes F9 auf /dev/input/event0 (Logitech
+Wireless Keyboard PID:4023) - ... F9 bei 0.23, 1.18 s, MiSTer-Last je
+0,4 s: 103%, 95%, 2%; sitzt nach 2 F9` und `STARTWEG ... OSD zu sehen ca.
+2.42 s` (vorher 3,33 s); `inject(67) -> /dev/input/event0` - dasselbe
+Geraet wie das Frontend. Dazu: "die Vorfuehrung besser: durch die
+SNES-Liste scrollen, Super Mario World starten, zurueck ins Frontend,
+Anleitung oeffnen, blaettern, zurueck, Testbericht oeffnen und
+schliessen" - "Zeitmaschine eventuell auch?"
+
+- Fruehes F9: `FruehF9.FENSTER` 0,2 s (vorher 0,4), `MAX_F9` 6 (vorher 4).
+- `fe/vorfuehrung.py`: neues Kapitel 3 "EIN SPIEL - VON DER LISTE UND
+  ZURUECK" (Kapitel 3-6 werden 4-7). Stationen: `_snes_live` (Kategorie
+  mit Systemkey SNES, Liste ohne Core-Frage geoeffnet, `scroll_ziele()`:
+  grosse Spruenge, die letzten 8 einzeln, ueber
+  `BENCH.zeichen_funktion()`), `_spiel_live`
+  (`Frontend.vorfuehrung_spiel_starten()`), `_anleitung_live`,
+  `_heft_live` (nur mit bekannter Kultboy-Zuordnung - sonst waehlte die
+  Vorfuehrung bei mehreren Treffern blind und merkte sich das),
+  `_zeitreise_live` (nur vorbereitet; Rad in Zehnern und Einzeln bis
+  `ZEITREISE_JAHR` 1991, Effekt mit einer Hand, die nichts drueckt, Liste
+  des Jahres, dann Gegenwart bzw. das vorherige Jahr). `spiel_finden()`:
+  genau "super mario world", sonst ein Name, der so beginnt, sonst KEINS.
+  `Ablauf`: DEMO._Hand mit festem Drehbuch - die Hand rechnete die
+  naechste Taste je Aufruf ab "jetzt", und der Anleitungs-Betrachter
+  fragt mit timeout=0.
+- `frontend.py`: `run_core(..., vorfuehrung=Sekunden)` - Ende ueber
+  `wait_game_exit(bis=)`, dann wie die Pad-Kombination; ohne
+  Spielzeit/Jahr/Tagebuch/versteckte Erfolge, ohne Rueckkehr-Messung,
+  RA-Bilanz und "Wie war's?". `vorfuehrung_spiel_starten()`: Standard-Core
+  ohne Fragen (`CORES.aufloesen_spiel`, `write_mgl`).
+- `fe/input.py`: `wait_game_exit(bis=None)` liefert "vorfuehrung".
+- Texte: sieben Kapitel (Menue, System erklaert, Handbuch, Manual).
+- PRUEFUNGEN: `test_vorfuehrung_spiel.py` (neu), `test_schnellstart.py`
+  (Szenario relativ zu FENSTER).
+- Suite: 231 gruen. Mutationen (`mut367`): 13 von 13 rot (die
+  Zeitpruefung im Ablauf-Test grosszuegiger, und "unvorbereitet" prueft
+  jetzt, dass gar nicht erst vorbereitet wird).

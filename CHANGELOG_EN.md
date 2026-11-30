@@ -13,6 +13,17 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.1 — not released yet
 
+- **The presentation now plays too.** New chapter 3 "A game – from the
+  list and back": through the SNES list down to Super Mario World, the
+  game for 12 seconds and back to the frontend on its own (without
+  counting play time or achievements), the manual with page turning,
+  the magazine review and a trip with the time machine. If something is
+  missing (no SMW, no manual, Kultboy page not known yet, time machine
+  not prepared), that part is skipped.
+- **The early F9 hits sooner.** It now measures in 0.2 instead of 0.4
+  second steps and presses at most six times – measured were 2.4 s of
+  OSD, the rest depends on when MiSTer is ready.
+
 - **The early F9 follows up.** MiSTer had the keyboard open, the F9
   arrived and still did not take. Now the fast start measures after
   every F9 whether MiSTer keeps drawing its OSD and presses again (at
