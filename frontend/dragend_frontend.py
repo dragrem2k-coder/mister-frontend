@@ -138,6 +138,34 @@ def mister_cpu(pid, proc="/proc"):
         return None
 
 
+def geraet_wie_frontend(geraete="/proc/bus/input/devices", scan=None):
+    """(Pfad, Name) des Geraets, auf das auch das Frontend F9 schreibt
+    (Build 366): dieselbe Liste (fe.input.scan_devices() - ohne MiSTers
+    virtuelles Geraet und ohne die uebersprungenen) und dieselbe Wahl wie
+    InputManager.inject_ziel(). Ohne fe.input: tastatur_geraet()."""
+    try:
+        if scan is None:
+            from fe.input import scan_devices as scan
+        geraete_liste = list(scan())
+    except Exception:                                    # noqa: BLE001
+        geraete_liste = None
+    if geraete_liste is not None:
+        for pfad, name, _kbd in geraete_liste:
+            if "keyboard" in name.lower():
+                return pfad, name
+        for pfad, name, kbd in geraete_liste:
+            if kbd:
+                return pfad, name
+        if geraete_liste:
+            return geraete_liste[0][0], geraete_liste[0][1]
+        return None, None
+    try:
+        with open(geraete, "r") as f:
+            return tastatur_geraet(f.read()), "?"
+    except OSError:
+        return None, None
+
+
 def main_hat_offen(pid, ziel, proc="/proc"):
     """Hat MiSTers Hauptprogramm das Geraet `ziel` geoeffnet? (Build 365)
 
@@ -190,12 +218,22 @@ class FruehF9(object):
     FRIST = 4.0            # so lange wird hoechstens gewartet
     TAKT = 0.05
     NACH_OEFFNEN = 0.1     # MiSTer einen Moment, das Geraet einzurichten
+    # Build 366: das Nachfassen (wie fe/rueckkehr_wache.py, nur schneller:
+    # der Konstruktor holt das Ergebnis nach rund 2 s ab).
+    FENSTER = 0.4
+    SCHWELLE = 25.0
+    HOCH_NOETIG = 2        # zwei Fenster auf Anschlag -> noch einmal F9
+    MAX_F9 = 4
 
     def __init__(self, pid, ziel, proc="/proc", schreiben=None,
-                 uhr=time.monotonic, schlaf=time.sleep):
+                 uhr=time.monotonic, schlaf=time.sleep, name="?"):
         import threading
         self.pid = pid
         self.ziel = ziel
+        self.name = name
+        self.versuche = []
+        self.lasten = []
+        self.sitzt = False
         self.proc = proc
         self.schreiben = schreiben or f9_schreiben
         self.uhr = uhr
@@ -237,14 +275,49 @@ class FruehF9(object):
             self.schlaf(self.TAKT)
         self.gewartet = self.uhr() - self.beginn
         self.schlaf(self.NACH_OEFFNEN)
-        if self.abbrechen.is_set():
-            self.grund = "abgebrochen"
-            return
+        # BUILD 366: nachsehen, ob es sitzt, und sonst nachfassen - mit
+        # derselben Lastmessung wie ueberall (OSD = Anschlag). Beim
+        # Nutzer mit Build 365: "MiSTer hatte das Geraet nach 0.01 s
+        # offen", gedrueckt, und trotzdem 106 % - das F9 kam an, sass
+        # aber nicht. Wann es zu sitzen beginnt, steht danach in
+        # self.lasten (je Messfenster) und self.versuche.
+        while True:
+            if self.abbrechen.is_set():
+                self.grund = "abgebrochen" if not self.versuche else \
+                    "abgebrochen nach %d F9" % len(self.versuche)
+                return
+            if not self._druecken():
+                return
+            hoch = 0
+            while hoch < self.HOCH_NOETIG:
+                t0, c0 = self.uhr(), mister_cpu(self.pid, self.proc)
+                self.schlaf(self.FENSTER)
+                if self.abbrechen.is_set():
+                    self.grund = "abgebrochen nach %d F9" % len(self.versuche)
+                    return
+                t1, c1 = self.uhr(), mister_cpu(self.pid, self.proc)
+                if c0 is None or c1 is None or t1 <= t0:
+                    self.grund = "keine Messung moeglich"
+                    return
+                last = (c1 - c0) / (t1 - t0) * 100.0
+                self.lasten.append(round(last))
+                if last < self.SCHWELLE:
+                    self.grund = "sitzt nach %d F9" % len(self.versuche)
+                    self.sitzt = True
+                    return
+                hoch += 1
+            if len(self.versuche) >= self.MAX_F9:
+                self.grund = "sitzt nach %d F9 nicht" % len(self.versuche)
+                return
+
+    def _druecken(self):
         cpu = mister_cpu(self.pid, self.proc)
         if cpu is None:
             self.grund = "keine Messung moeglich"
-            return
+            return False
         self.schreiben(self.ziel)
+        jetzt = self.uhr()
+        self.versuche.append(round(jetzt - self.beginn, 2))
         try:
             with open("/sys/class/graphics/fbcon/cursor_blink", "w") as f:
                 f.write("0")
@@ -254,10 +327,13 @@ class FruehF9(object):
             boot = time.clock_gettime(time.CLOCK_BOOTTIME)
         except (AttributeError, OSError):
             boot = None
-        self.ergebnis = {"t": self.uhr(), "cpu": cpu, "pid": self.pid,
+        # Der Konstruktor misst ab dem LETZTEN Druck.
+        self.ergebnis = {"t": jetzt, "cpu": cpu, "pid": self.pid,
                          "boot": boot, "geraet": self.ziel,
-                         "gewartet": self.gewartet}
+                         "name": self.name, "gewartet": self.gewartet,
+                         "versuche": self.versuche, "lasten": self.lasten}
         self.grund = "gedrueckt"
+        return True
 
     def abwarten(self, hoechstens):
         """Fuer den Konstruktor: auf das Ergebnis warten, hoechstens bis
@@ -275,7 +351,7 @@ class FruehF9(object):
 
 def frueh_f9(umgebung=None, proc="/proc",
              geraete="/proc/bus/input/devices", corename="/tmp/CORENAME",
-             schreiben=None, faden=True):
+             schreiben=None, faden=True, scan=None):
     """Das fruehe F9 vorbereiten und den Faden starten (siehe oben und
     FruehF9). Liefert das FruehF9-Objekt, oder None, wenn es nicht in
     Frage kommt."""
@@ -300,14 +376,10 @@ def frueh_f9(umgebung=None, proc="/proc",
         return None
     if mister_cpu(pid, proc) is None:
         return None
-    try:
-        with open(geraete, "r") as f:
-            ziel = tastatur_geraet(f.read())
-    except OSError:
-        return None
+    ziel, name = geraet_wie_frontend(geraete, scan)
     if not ziel:
         return None
-    ff = FruehF9(pid, ziel, proc=proc, schreiben=schreiben)
+    ff = FruehF9(pid, ziel, proc=proc, schreiben=schreiben, name=name)
     if faden:
         ff.starten()
     else:

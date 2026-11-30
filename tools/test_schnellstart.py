@@ -475,11 +475,14 @@ try:
     with open(gd, "w") as fh:
         fh.write(GERAETE)
 
+    def _ohne_fe():
+        raise ImportError("fuer den Test: die Geraete aus der Datei")
+
     def frueh(env, core="MENU", **kw):
         with open(cn, "w") as fh:
             fh.write(core)
         geschrieben = []
-        ff = DF.frueh_f9(umgebung=env, proc=proc, geraete=gd, corename=cn,
+        ff = DF.frueh_f9(umgebung=env, proc=proc, geraete=gd, corename=cn, scan=_ohne_fe,
                          schreiben=geschrieben.append, faden=False, **kw)
         return (ff.ergebnis if ff is not None else None), geschrieben
     erg, ge = frueh({})
@@ -503,7 +506,7 @@ try:
     ge = []
     try:
         ff = DF.frueh_f9(umgebung={DF.FRUEH_ENV: "1"}, proc=proc, geraete=gd,
-                         corename=cn, schreiben=ge.append, faden=False)
+                         corename=cn, scan=_ohne_fe, schreiben=ge.append, faden=False)
     finally:
         DF.FruehF9.FRIST = _frist
     check("hat MiSTer sie nach der Frist nicht offen: kein F9, mit Grund",
@@ -512,7 +515,7 @@ try:
     # Im Faden: erst druecken, wenn MiSTer sie oeffnet.
     gesehen = []
     ff = DF.frueh_f9(umgebung={DF.FRUEH_ENV: "1"}, proc=proc, geraete=gd,
-                     corename=cn, schreiben=gesehen.append)
+                     corename=cn, scan=_ohne_fe, schreiben=gesehen.append)
     import time as _t
     _t.sleep(0.3)
     check("im Faden: solange sie zu ist, wird nicht gedrueckt",
@@ -524,7 +527,7 @@ try:
           and erg_f["gewartet"] >= 0.25, (gesehen, erg_f))
     tastatur_offen(False)
     ff = DF.frueh_f9(umgebung={DF.FRUEH_ENV: "1"}, proc=proc, geraete=gd,
-                     corename=cn, schreiben=gesehen.append)
+                     corename=cn, scan=_ohne_fe, schreiben=gesehen.append)
     gesehen[:] = []
     check("der Konstruktor bricht ab, wenn es zu lange dauert: kein F9",
           ff.abwarten(0.2) is None and ff.abbrechen.is_set()
@@ -569,6 +572,95 @@ try:
           for _fd, b in pakete]
     check("geschrieben: F9 gedrueckt + SYN, F9 losgelassen + SYN",
           ev == [[(1, 67, 1), (0, 0, 0)], [(1, 67, 0), (0, 0, 0)]], ev)
+    # Build 366: dasselbe Geraet wie das Frontend (fe.input).
+    liste = [("/dev/input/event1", "8BitDo Pro 2", True),
+             ("/dev/input/event4", "USB Keyboard", True),
+             ("/dev/input/event6", "Maus", False)]
+    check("Geraet wie das Frontend: zuerst 'keyboard' im Namen",
+          DF.geraet_wie_frontend(gd, lambda: liste)
+          == ("/dev/input/event4", "USB Keyboard"))
+    check("... sonst das erste mit kbd",
+          DF.geraet_wie_frontend(gd, lambda: [liste[2], liste[0]])
+          == ("/dev/input/event1", "8BitDo Pro 2"))
+    check("... sonst das erste ueberhaupt (wie inject_ziel())",
+          DF.geraet_wie_frontend(gd, lambda: [liste[2]])[0]
+          == "/dev/input/event6")
+    check("... gar keins: None", DF.geraet_wie_frontend(gd, lambda: [])
+          == (None, None))
+    check("ohne fe.input: aus /proc/bus/input/devices",
+          DF.geraet_wie_frontend(gd, _ohne_fe)[0] == "/dev/input/event5")
+    import fe.input as _FI
+    _fi_scan = _FI.scan_devices
+    _FI.scan_devices = lambda: [("/dev/input/event9", "Test Keyboard", True)]
+    try:
+        check("ohne Vorgabe wird fe.input.scan_devices() genommen",
+              DF.geraet_wie_frontend(gd) == ("/dev/input/event9",
+                                            "Test Keyboard"))
+    finally:
+        _FI.scan_devices = _fi_scan
+
+    # Build 366: nachfassen, solange MiSTer sein OSD zeichnet.
+    def szenario(last_fn, abbruch_nach=None):
+        welt = {"t": 0.0, "cpu": 0.0, "f9": 0}
+        tck_ = float(os.sysconf("SC_CLK_TCK") or 100)
+
+        def stat_schreiben():
+            with open(os.path.join(proc, "77", "stat"), "w") as fh:
+                fh.write("77 (MiSTer) S 1 1 1 1 1 1 1 1 1 1 %d 0 0 0\n"
+                         % int(welt["cpu"] * tck_))
+
+        def schlaf(d):
+            schritte = max(1, int(d / 0.01))
+            for _ in range(schritte):
+                welt["cpu"] += last_fn(welt) / 100.0 * (d / schritte)
+                welt["t"] += d / schritte
+            stat_schreiben()
+
+        gedrueckt = []
+
+        def druck(z):
+            welt["f9"] += 1
+            gedrueckt.append(z)
+            if abbruch_nach and welt["f9"] >= abbruch_nach:
+                ff_.abbrechen.set()
+        stat_schreiben()
+        ff_ = DF.FruehF9("77", "/dev/input/event5", proc=proc,
+                         schreiben=druck, uhr=lambda: welt["t"],
+                         schlaf=schlaf, name="Logitech USB Keyboard")
+        ff_.lauf()
+        return ff_, gedrueckt
+    tastatur_offen(True)
+    ff, gd_ = szenario(lambda w: 2.0)
+    check("sitzt sofort: ein F9, fertig",
+          len(gd_) == 1 and ff.sitzt and ff.lasten == [2]
+          and ff.grund == "sitzt nach 1 F9", (ff.grund, ff.lasten))
+    ff, gd_ = szenario(lambda w: 100.0 if w["f9"] < 2 else 2.0)
+    check("sitzt erst beim zweiten: zwei F9, nach zwei Fenstern auf "
+          "Anschlag", len(gd_) == 2 and ff.sitzt
+          and ff.lasten[:2] == [100, 100] and len(ff.lasten) == 3
+          and ff.lasten[2] < 25, (ff.grund, ff.lasten))
+    check("... das Ergebnis gehoert zum LETZTEN Druck",
+          ff.ergebnis["versuche"] == ff.versuche and len(ff.versuche) == 2
+          and abs(ff.ergebnis["t"] - (ff.versuche[1] + ff.beginn)) < 0.01
+          and ff.ergebnis["name"] == "Logitech USB Keyboard", ff.ergebnis)
+    ff, gd_ = szenario(lambda w: 100.0 if w["f9"] < 2 else
+                       (100.0 if w["t"] < 1.29 else 2.0))
+    check("eine hohe Messung allein loest kein weiteres F9 aus",
+          len(gd_) == 2 and ff.lasten[2] >= 25 and ff.lasten[3] < 25
+          and ff.sitzt, (len(gd_), ff.lasten))
+    ff, gd_ = szenario(lambda w: 100.0)
+    check("sitzt nie: hoechstens MAX_F9, dann aufgegeben",
+          len(gd_) == DF.FruehF9.MAX_F9 and not ff.sitzt
+          and "nicht" in ff.grund
+          and len(ff.lasten) == 2 * DF.FruehF9.MAX_F9, (ff.grund, ff.lasten))
+    ff, gd_ = szenario(lambda w: 100.0, abbruch_nach=1)
+    check("abgebrochen (der Konstruktor holt ab): kein weiteres F9",
+          len(gd_) == 1 and "abgebrochen" in ff.grund, ff.grund)
+    check("... und sofort, nicht erst nach den Messungen",
+          ff.lasten == [], ff.lasten)
+    with open(os.path.join(proc, "77", "stat"), "w") as fh:
+        fh.write("77 (MiSTer) S 1 1 1 1 1 1 1 1 1 1 250 50 0 0\n")
+    tastatur_offen(False)
     boot = open(os.path.join(_FE, "frontend_boot.sh"), encoding="utf-8").read()
     check("frontend_boot.sh erlaubt es, und wartet nur noch 0,5 s",
           "export DRAGEND_FRUEH_F9=1" in boot and "\nsleep 0.5\n" in boot

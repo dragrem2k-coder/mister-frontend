@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.1 — not released yet
 
+- **The early F9 follows up.** MiSTer had the keyboard open, the F9
+  arrived and still did not take. Now the fast start measures after
+  every F9 whether MiSTer keeps drawing its OSD and presses again (at
+  most four times) – on the same device as the frontend. The log shows
+  every press and every measurement.
+
 - **The early F9 now comes at the right moment.** In build 364 it came
   too early ("did not take, MiSTer at 103 %"): MiSTer reports "menu
   ready" before it opens the keyboard. Now the fast start waits until

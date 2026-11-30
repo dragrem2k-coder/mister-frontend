@@ -2319,6 +2319,13 @@ Was Dragend tut, damit die Zeit kurz ist und schon nach Dragend aussieht:
   Programm weiter. Im Protokoll steht, nach wie vielen Sekunden MiSTer
   so weit war ("fruehes F9 auf /dev/input/eventN ...") oder warum es
   keines gab.
+  **Build 366:** Auch das reichte noch nicht - MiSTer hatte die Tastatur
+  längst offen, das F9 kam an und saß trotzdem nicht (106 %). Jetzt
+  fasst der Schnellstart selbst nach: nach jedem F9 misst er MiSTers
+  Last in Fenstern von 0,4 s; liegen zwei hintereinander auf Anschlag,
+  drückt er noch einmal (höchstens viermal). Gedrückt wird auf genau das
+  Gerät, das auch das Frontend nimmt. Im Protokoll steht jeder Druck und
+  jede Messung - daran ist zu sehen, ab wann MiSTer das F9 annimmt.
 - **Gemessen statt geschätzt.** Das Startskript notiert, wann MiSTers
   Menü bereit war; das Frontend rechnet daraus, wie lange das OSD zu
   sehen war. Steht im Protokoll (`STARTWEG: ...`) und im Bench unter

@@ -13,6 +13,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.1 — noch nicht veröffentlicht
 
+- **Das frühe F9 fasst nach.** MiSTer hatte die Tastatur offen, das F9
+  kam an und saß trotzdem nicht. Jetzt misst der Schnellstart nach jedem
+  F9, ob MiSTer weiter sein OSD zeichnet, und drückt dann noch einmal
+  (höchstens viermal) – auf demselben Gerät wie das Frontend. Das
+  Protokoll zeigt jeden Druck und jede Messung.
+
 - **Das frühe F9 kommt jetzt im richtigen Moment.** In Build 364 kam es
   zu früh („sitzt nicht, MiSTer bei 103 %“): MiSTer meldet „Menü bereit“,
   bevor er die Tastatur öffnet. Jetzt wartet der Schnellstart, bis

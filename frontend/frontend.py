@@ -28643,8 +28643,10 @@ class Frontend:
     # die Last etwas sagt (Build 364). Normal liegen 2 s dazwischen.
     FRUEH_F9_MINDESTENS = 0.6
     # So lange wartet der Konstruktor hoechstens auf das fruehe F9 aus dem
-    # Faden des Schnellstarts (Build 365). Normal ist es laengst da.
-    FRUEH_F9_WARTEN_MAX = 1.5
+    # Faden des Schnellstarts (Build 365). Seit Build 366 fasst der Faden
+    # selbst nach, solange MiSTer sein OSD zeichnet - der Konstruktor
+    # wartet deshalb kaum, bricht ihn ab und misst ab dem letzten Druck.
+    FRUEH_F9_WARTEN_MAX = 0.3
 
     def _start_f9(self):
         """Das F9 beim Start - oder keines, wenn der Schnellstart es schon
@@ -28668,9 +28670,16 @@ class Frontend:
                 ff = frueh
                 frueh = ff.abwarten(self.FRUEH_F9_WARTEN_MAX)
                 if frueh:
-                    LOG("Start: fruehes F9 auf %s - MiSTer hatte das Geraet "
-                        "nach %.2f s offen"
-                        % (frueh.get("geraet"), frueh.get("gewartet") or 0.0))
+                    LOG("Start: fruehes F9 auf %s (%s) - MiSTer hatte das "
+                        "Geraet nach %.2f s offen; F9 bei %s s, MiSTer-Last "
+                        "je 0,4 s: %s; %s"
+                        % (frueh.get("geraet"), frueh.get("name"),
+                           frueh.get("gewartet") or 0.0,
+                           ", ".join("%.2f" % v for v in
+                                     frueh.get("versuche") or ()),
+                           ", ".join("%d%%" % v for v in
+                                     frueh.get("lasten") or ()) or "-",
+                           ff.grund))
                 else:
                     LOG("Start: kein fruehes F9 (%s)" % ff.grund)
             except Exception:                            # noqa: BLE001

@@ -13074,3 +13074,36 @@ Nutzer, nach Build 364:
 - Suite: 230 gruen. Mutationen (`mut365`): 7 von 7 rot ("Abbruch egal"
   erst nach einer zusaetzlichen Pruefung: der Faden endet nach dem
   Abbruch sofort, nicht erst nach der Frist).
+
+## Nachtrag Build 366 - das fruehe F9 fasst nach
+
+**Stand:** 29.11.2026, `Dragend_Build_366.zip` (build_id
+`2026-11-28-366`). Version bleibt 5.1. Bench 32.
+
+Nutzer, nach Build 365:
+`Start: fruehes F9 auf /dev/input/event0 - MiSTer hatte das Geraet nach 0.01 s offen`
+`Start: F9 vom Schnellstart sitzt nicht (MiSTer bei 106%) - F9 wie bisher`
+
+- Das Geraet war offen, das F9 ging raus, MiSTer zeichnete trotzdem
+  weiter sein OSD. Zwei Moeglichkeiten, die ich aus der Ferne nicht
+  trennen kann: (a) event0 ist nicht das Geraet, auf das das Frontend
+  selbst schreibt (der Schnellstart hatte eine eigene, einfachere Wahl
+  ohne die Ausschlussregeln aus fe/input.py), oder (b) MiSTer nimmt das
+  F9 so frueh noch nicht an bzw. macht es wieder zunichte (Quelltext:
+  `video_menu_bg()` endet mit `video_fb_enable(0)`, gerufen u.a. aus
+  user_io beim Laden des Menue-Cores und aus `video_reinit()`).
+- (a): `geraet_wie_frontend()` - `fe.input.scan_devices()` und dieselbe
+  Reihenfolge wie `InputManager.inject_ziel()`; Name ins Log.
+- (b): `FruehF9` fasst nach - nach jedem F9 Fenster von 0,4 s, zwei auf
+  Anschlag (>= 25 %) -> erneut, hoechstens `MAX_F9` = 4. `versuche`
+  (Sekunden seit Start des Fadens) und `lasten` (je Fenster) ins
+  Ergebnis; der Konstruktor loggt beides. `FRUEH_F9_WARTEN_MAX` 0,3 s:
+  der Konstruktor bricht den Faden ab und misst ab dem LETZTEN Druck.
+- Die naechste Logzeile beantwortet beide Fragen: welches Geraet, und ab
+  welchem Druck die Last faellt.
+- PRUEFUNGEN: `test_schnellstart.py` Test 9: Geraetewahl (fe.input,
+  Rueckfall), Nachfassen mit kuenstlicher Uhr und MiSTer-Last (sitzt
+  sofort / beim zweiten / eine hohe Messung allein / nie / Abbruch).
+- Suite: 230 gruen. Mutationen (`mut366`): 7 von 7 rot ("Abbruch im
+  Messen egal" erst nach der Pruefung, dass nach dem Abbruch keine
+  Messung mehr laeuft).

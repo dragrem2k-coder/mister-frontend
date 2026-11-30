@@ -1462,6 +1462,13 @@ already:
   `/proc/<pid>/fd`) and only then presses - loading the program
   meanwhile. The log says after how many seconds MiSTer was ready
   ("fruehes F9 auf /dev/input/eventN ...") or why there was none.
+  **Build 366:** that was still not enough - MiSTer had the keyboard open
+  long before, the F9 arrived and still did not take (106 %). Now the
+  fast start follows up itself: after every F9 it measures MiSTer's load
+  in windows of 0.4 s; if two in a row are flat out, it presses again
+  (at most four times). It presses on exactly the device the frontend
+  uses too. The log lists every press and every measurement - showing
+  from when on MiSTer accepts the F9.
 - **Measured, not guessed.** The start script notes when MiSTer's menu
   was ready; the frontend works out how long the OSD was visible. It is
   in the log (`STARTWEG: ...`) and in the bench under section A

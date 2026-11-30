@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-365",
-  "summary": "Das frühe F9 im richtigen Moment: der Schnellstart wartet, bis MiSTer die Tastatur wirklich geöffnet hat, statt zu früh zu drücken (Build 364: „sitzt nicht, 103 %“).",
-  "details": "BUILD 365. dragend_frontend.py: FruehF9 (eigener Faden, wartet bis /proc/<MiSTer>/fd das Tastaturgeraet zeigt, FRIST 4 s, dann F9), main_hat_offen(), f9_schreiben(). frontend.py _start_f9(): holt das Ergebnis ab (hoechstens 1,5 s, sonst abbrechen und selbst druecken), loggt Geraet und Wartezeit oder den Grund. PRUEFUNGEN: test_schnellstart Test 9 erweitert."
+  "build_id": "2026-11-28-366",
+  "summary": "Das frühe F9 fasst nach: zeichnet MiSTer nach dem Druck weiter sein OSD, drückt der Schnellstart noch einmal (höchstens viermal), auf demselben Gerät wie das Frontend.",
+  "details": "BUILD 366. dragend_frontend.py FruehF9: nach jedem F9 Lastmessung in 0,4-s-Fenstern, zwei auf Anschlag -> erneut F9, MAX_F9 4; versuche/lasten im Ergebnis. geraet_wie_frontend(): fe.input.scan_devices() und die Wahl von inject_ziel(). frontend.py: FRUEH_F9_WARTEN_MAX 0,3 s, Log mit Geraet, Name, Drucken und Lasten. PRUEFUNGEN: test_schnellstart Test 9 (Geraet, Nachfassen in vier Szenarien)."
 }
