@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MiSTer Custom Frontend - v5.1
+MiSTer Custom Frontend - v5.2
 =======================================
 Reines Standard-Python, keine externen Abhaengigkeiten.
 

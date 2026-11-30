@@ -1,4 +1,4 @@
-# Dragend — MiSTer Custom Frontend v5.1
+# Dragend — MiSTer Custom Frontend v5.2
 
 **Von Dragrem2K**, mit Beiträgen von **TheRealSuTefan** und **Dfense**.
 
@@ -29,6 +29,31 @@ Standard-Python, keine einzige zusätzliche Abhängigkeit auf dem MiSTer.
 <p align="center"><sub>Liste, Raster, Galerie, Trophäenraum — und der Steckbrief eines Spiels. Alle Bilder direkt aus dem Programmcode gerendert (<code>tools/screenshots_bauen.py</code>), Boxart und Spielstände sind Platzhalter.</sub></p>
 
 ---
+
+## Neu in v5.2
+
+Zweiunddreißig Builds seit v5.1 (339–370). Das Wichtigste in sechs
+Zeilen — alles Weitere im [Changelog](CHANGELOG.md):
+
+- **Deine Daten in Sicherheit:** **Spielstände sichern** auf USB oder
+  NAS (auf Wunsch jede Woche, einzeln zurückspielen mit Rückfrage),
+  **Sicherung & Umzug** für alle Einstellungen, **Vorige Version
+  zurückholen** und **Fehler melden** — alles unter System → Wartung.
+- **Schneller ins Frontend:** das MiSTer-Menü ist beim Einschalten nur
+  noch etwa **2 Sekunden** zu sehen (vorher 3,7), der Weg zurück aus dem
+  Spiel ist kürzer, und das Hängenbleiben im OSD danach ist behoben.
+- **Die Zeitmaschine:** eine Kategorie nach Erscheinungsjahr, mit
+  Reise-Effekt. Dazu **eigene Wertungen im Heft-Stil** („Old but Gold“)
+  und die **Heft-Tests von kultboy.com** im Kontextmenü.
+- **Ein Eintrag je Titel** mit Versionswahl, ein **ROM-Wächter**, der
+  neue Spiele nach 2–3 Sekunden zeigt, und eine **Arcade-Prüfung**, die
+  sagt, warum ein Spiel nicht startet.
+- **Die Vorführung** in sieben Kapiteln startet jetzt selbst ein Spiel,
+  blättert in der Anleitung und reist mit der Zeitmaschine. Dazu der
+  **MiSTer-Hintergrund in Dragend-Optik** und die **Weihnachts-Deko**.
+- **Verständlich:** jeder Punkt im Systemmenü erklärt — als PDF und
+  direkt im Menü („Was macht das?“) —, dazu die **Speicherplatz**-Übersicht.
+  Neue Lizenz: **GPL-3.0-or-later**.
 
 ## Neu in v5.1
 

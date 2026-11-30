@@ -1,4 +1,4 @@
-# Dragend — MiSTer Custom Frontend v5.1
+# Dragend — MiSTer Custom Frontend v5.2
 
 **By Dragrem2K**, with contributions from **TheRealSuTefan** and **Dfense**.
 
@@ -29,6 +29,31 @@ Plain standard Python — not a single extra dependency on the MiSTer.
 <p align="center"><sub>List, grid, gallery, trophy room — and a game’s info page. Every image rendered straight from the program code (<code>tools/screenshots_bauen.py</code>); cover art and save data are placeholders.</sub></p>
 
 ---
+
+## New in v5.2
+
+Thirty-two builds since v5.1 (339-370). The essentials in six lines -
+everything else is in the [changelog](CHANGELOG_EN.md):
+
+- **Your data kept safe:** **back up game saves** to USB or NAS
+  (optionally every week, restore one at a time with a question),
+  **backup & move** for all settings, **bring back the previous
+  version** and **report a bug** - all under System -> Maintenance.
+- **Faster into the frontend:** at power-on the MiSTer menu now shows
+  for only about **2 seconds** (was 3.7), the way back from a game is
+  shorter, and getting stuck in the OSD afterwards is fixed.
+- **The time machine:** a category by release year, with a travel
+  effect. Plus **your own magazine-style ratings** ("Old but Gold") and
+  the **magazine reviews from kultboy.com** in the context menu.
+- **One entry per title** with a version choice, a **ROM watcher** that
+  shows new games after 2-3 seconds, and an **arcade check** that tells
+  you why a game won't start.
+- **The presentation** in seven chapters now starts a game itself,
+  pages through the manual and travels with the time machine. Plus a
+  **MiSTer background in Dragend style** and **Christmas decorations**.
+- **Explained:** every system-menu item explained - as a PDF and right
+  in the menu ("What does this do?") - plus the **storage** overview.
+  New licence: **GPL-3.0-or-later**.
 
 ## New in v5.1
 

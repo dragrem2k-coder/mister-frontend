@@ -11,7 +11,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ---
 
-## After v5.1 — not released yet
+## After v5.2 — not released yet
+
+## v5.2 — saves kept safe, the time machine, and faster from the OSD to the frontend
+
+- **Version 5.2.** The beginner's guide (German and English) now also
+  covers *back up game saves* and *storage* (build 370).
 
 - **Back up game saves.** System → Maintenance → *Back up game saves*
   copies `saves/` and `savestates/` to a USB stick, USB drive or NAS –

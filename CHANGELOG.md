@@ -11,7 +11,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ---
 
-## Nach v5.1 — noch nicht veröffentlicht
+## Nach v5.2 — noch nicht veröffentlicht
+
+## v5.2 — Spielstände in Sicherheit, die Zeitmaschine, und schneller vom OSD ins Frontend
+
+- **Version 5.2.** Die Einsteiger-Anleitung (deutsch und englisch) nennt
+  jetzt auch *Spielstände sichern* und *Speicherplatz* (Build 370).
 
 - **Spielstände sichern.** System → Wartung → *Spielstände sichern*
   kopiert `saves/` und `savestates/` auf USB-Stick, USB-Platte oder NAS –

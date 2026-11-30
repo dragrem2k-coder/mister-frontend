@@ -13213,3 +13213,25 @@ direkt im Menue.
   schaerferen Tests: "Nein nicht zuerst" lief bei NEUERER Karte in die
   zweite Rueckfrage, "Gruppe auch tiefer" pruefte mit einem Namen, der
   keine Gruppe ist).
+
+## Nachtrag Build 370 - Version 5.2
+
+**Stand:** 30.11.2026, `Dragend_Build_370.zip` (build_id
+`2026-11-28-370`). **Version 5.2.**
+
+Nutzer nach dem Test von Build 369: "klappt alles, weiter mit 5.2".
+
+- Versionsnummer an allen Stellen, die `test_version_einheitlich.py`
+  prueft: `VERSION`, `frontend/VERSION`, `FRONTEND_VERSION` in
+  `fe/update_check.py`, Dateikopf von `frontend.py`, Kopfzeile beider
+  READMEs. Wer noch 5.1 hat, bekommt damit das Update-Popup.
+- READMEs: "Neu in v5.2" / "New in v5.2" (Builds 339-370 in sechs
+  Zeilen). Changelogs: Abschnitt v5.2 mit allem aus "Nach v5.1", darueber
+  ein leerer offener Kopf "Nach v5.2".
+- Einsteiger-Anleitung DE/EN: Titelblatt und Fusszeilen 5.2, im Kapitel
+  "Wenn etwas nicht klappt" zwei Zeilen (Spielstaende sichern,
+  Speicherplatz); beide PDFs neu, weiter 11 Seiten.
+- PRUEFUNG: `test_version_einheitlich.py` prueft jetzt auch Titelblatt
+  und jede Fusszeile der Einsteiger-Quellen (24 Stellen, die bisher
+  niemand pruefte).
+- Suite: 233 gruen. Mutationen (`mut370`): 7 von 7 rot.
