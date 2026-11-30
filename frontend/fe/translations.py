@@ -2157,6 +2157,101 @@ TRANSLATIONS = {
     # (fe/fehlerbericht.py) ---
     "sys_sicherung": {"en": "Backup & move to a new card",
                       "de": "Sicherung & Umzug"},
+    # Build 369: Spielstaende sichern, Speicherplatz, Erklaerung im Menue.
+    "sys_spielstaende": {"en": "Back up game saves",
+                         "de": "Spielstände sichern"},
+    "sys_speicherplatz": {"en": "Storage overview",
+                          "de": "Speicherplatz"},
+    "spst_titel": {"en": "BACK UP GAME SAVES", "de": "SPIELSTÄNDE SICHERN"},
+    "spst_jetzt": {"en": "Back up now", "de": "Jetzt sichern"},
+    "spst_ziel": {"en": "Target: %s", "de": "Ziel: %s"},
+    "spst_ziel_keins": {"en": "Target: none chosen - choose",
+                        "de": "Ziel: keins gewählt - wählen"},
+    "spst_ziel_weg": {"en": "Target: %s (not connected)",
+                      "de": "Ziel: %s (nicht angeschlossen)"},
+    "spst_auto_an": {"en": "Automatically every week: ON",
+                     "de": "Automatisch jede Woche: AN"},
+    "spst_auto_aus": {"en": "Automatically every week: OFF",
+                      "de": "Automatisch jede Woche: AUS"},
+    "spst_zurueck": {"en": "Restore a single save ...",
+                     "de": "Einzeln zurückspielen ..."},
+    "spst_zuletzt": {"en": "Last backup: %s", "de": "Zuletzt gesichert: %s"},
+    "spst_nie": {"en": "never", "de": "noch nie"},
+    "spst_info": {
+        "en": "Copies saves/ and savestates/ to USB or NAS - only what "
+              "changed. Nothing is ever deleted on the target; replaced "
+              "versions go to 'alt'.",
+        "de": "Kopiert saves/ und savestates/ auf USB oder NAS - nur, was "
+              "sich geändert hat. Auf dem Ziel wird nie gelöscht; ersetzte "
+              "Fassungen wandern nach 'alt'."},
+    "spst_kein_ziel": {
+        "en": "No USB drive or NAS found. Connect one, then choose it as "
+              "target.",
+        "de": "Kein USB-Laufwerk und kein NAS gefunden. Anschließen, dann "
+              "als Ziel wählen."},
+    "spst_ziel_waehlen": {"en": "WHERE TO?", "de": "WOHIN?"},
+    "spst_art_usb": {"en": "USB", "de": "USB"},
+    "spst_art_netz": {"en": "network", "de": "Netz"},
+    "spst_laeuft": {"en": "Backing up ... %d of %d",
+                    "de": "Sichere ... %d von %d"},
+    "spst_fertig": {"en": "Done: %d new, %d changed, %d unchanged (%s)",
+                    "de": "Fertig: %d neu, %d geändert, %d unverändert (%s)"},
+    "spst_abgebrochen": {"en": "Stopped - the rest follows next time.",
+                         "de": "Abgebrochen - der Rest kommt beim nächsten "
+                               "Mal."},
+    "spst_fehler": {"en": "Not backed up: %s", "de": "Nicht gesichert: %s"},
+    "spst_wo": {"en": "On the target: %s", "de": "Auf dem Ziel: %s"},
+    "spst_leer": {"en": "Nothing backed up on this target yet.",
+                  "de": "Auf diesem Ziel ist noch nichts gesichert."},
+    "spst_system_waehlen": {"en": "WHICH SYSTEM?", "de": "WELCHES SYSTEM?"},
+    "spst_datei_waehlen": {"en": "%s - WHICH SAVE?",
+                           "de": "%s - WELCHER SPIELSTAND?"},
+    "spst_stand_fehlt": {"en": "not on card", "de": "fehlt auf Karte"},
+    "spst_stand_gleich": {"en": "same", "de": "gleich"},
+    "spst_stand_aelter": {"en": "card older", "de": "Karte älter"},
+    "spst_stand_neuer": {"en": "CARD NEWER", "de": "KARTE NEUER"},
+    "spst_frage": {"en": "Restore %s?", "de": "%s zurückspielen?"},
+    "spst_ja": {"en": "Yes, restore", "de": "Ja, zurückspielen"},
+    "spst_nein": {"en": "No", "de": "Nein"},
+    "spst_frage_neuer": {
+        "en": "The save on the card is NEWER (%s) than the backup (%s). "
+              "Replace it anyway? The card's version is kept on the target "
+              "under 'alt'.",
+        "de": "Der Spielstand auf der Karte ist NEUER (%s) als die "
+              "Sicherung (%s). Trotzdem ersetzen? Der Stand der Karte bleibt "
+              "auf dem Ziel unter 'alt'."},
+    "spst_frage_aelter": {
+        "en": "Backup from %s. The card's version (%s) is kept on the target "
+              "under 'alt'.",
+        "de": "Sicherung vom %s. Der Stand der Karte (%s) bleibt auf dem "
+              "Ziel unter 'alt'."},
+    "spst_frage_fehlt": {"en": "Backup from %s. Not on the card yet.",
+                         "de": "Sicherung vom %s. Auf der Karte noch nicht "
+                               "da."},
+    "spst_schon_gleich": {"en": "The card already has exactly this save.",
+                          "de": "Auf der Karte liegt schon genau dieser "
+                                "Spielstand."},
+    "spst_zurueck_ok": {"en": "Restored: %s", "de": "Zurückgespielt: %s"},
+    "spst_auto_gemacht": {"en": "Game saves backed up (%d new, %d changed)",
+                          "de": "Spielstände gesichert (%d neu, %d geändert)"},
+    "sp_titel": {"en": "STORAGE", "de": "SPEICHERPLATZ"},
+    "sp_laufwerk": {"en": "%s: %s free of %s", "de": "%s: %s frei von %s"},
+    "sp_knapp": {"en": "  - almost full!", "de": "  - fast voll!"},
+    "sp_zaehle": {"en": "Counting ... %d of %d folders",
+                  "de": "Zähle ... %d von %d Ordnern"},
+    "sp_systeme": {"en": "Space per system (largest first):",
+                   "de": "Platz je System (größtes zuerst):"},
+    "sp_zeile": {"en": "%s  %s  (%d files, %s)",
+                 "de": "%s  %s  (%d Dateien, %s)"},
+    "sp_keine": {"en": "No game folders found.",
+                 "de": "Keine Spieleordner gefunden."},
+    "sp_hinweis": {"en": "Up/Down scroll - B back",
+                   "de": "Hoch/Runter blättern - B zurück"},
+    "ctx_erklaerung": {"en": "What does this do?", "de": "Was macht das?"},
+    "erkl_vorgabe": {"en": "Default: %s", "de": "Vorgabe: %s"},
+    "erkl_bedingt": {"en": "Shown: %s", "de": "Erscheint: %s"},
+    "erkl_nur_de": {"en": "(explanations are in German only)",
+                    "de": ""},
     "sys_fehlerbericht": {"en": "Report a bug (create error report)",
                           "de": "Fehler melden (Bericht erstellen)"},
     "sich_titel": {"en": "BACKUP & MOVE", "de": "SICHERUNG & UMZUG"},

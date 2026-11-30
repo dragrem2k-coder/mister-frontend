@@ -13,6 +13,23 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.1 — not released yet
 
+- **Back up game saves.** System → Maintenance → *Back up game saves*
+  copies `saves/` and `savestates/` to a USB stick, USB drive or NAS –
+  only what changed, optionally once a week (default OFF). Nothing is
+  ever deleted on the target, replaced versions move to `alt/`.
+  Restoring works one save at a time with a question ("No" first); if
+  the card's save is newer, Dragend asks a second time and keeps it on
+  the target first.
+
+- **Storage.** System → Maintenance → *Storage*: free space on card, USB
+  and NAS (red when almost full) and how much each system takes.
+
+- **"What does this do?" in the system menu.** The context menu (X on the
+  pad, F1) shows the explanation of the marked item from the system PDF,
+  on a group folder its introduction.
+
+- The log of the early F9 now names the real measuring window (0.2 s).
+
 - **The presentation finds Super Mario World in a subfolder too.** Build
   367 only searched the top level of the SNES list – if the game sat in
   a folder, game, manual and review were skipped. Now the presentation

@@ -197,6 +197,8 @@ history to read up on (`CHANGELOG.md`).
    - 13b. MiSTer Linux from 2026-09-07 (kernel 6.18)
    - 13c. Backup & move (since build 356)
    - 13d. Bring back the previous version (since build 357)
+   - 13e. Back up game saves (since build 369)
+   - 13f. Storage (since build 369)
 14. Known limitations
 15. Start options (`--show`, `--bench`, `--demo`, `--help`)
 16. The system menu from A to Z — everything in one place
@@ -2186,6 +2188,11 @@ right here:
 - Search, filter, jump to letter
 - Switch view
 - Random game, random favourite
+- **What does this do?** (in the system menu, since build 369 – at the
+  top): shows the explanation of the marked item from
+  `docs/Dragend_System_erklaert.pdf`, with its default and notes; on a
+  group folder (e.g. *Maintenance*) the group's introduction. The texts
+  are in German only.
 
 **Choose version (build 360).** If a game is on the card in several
 versions – "Soul Blade (USA)" and "Soul Blade (Europe)", a "(Rev 1)", a
@@ -3191,6 +3198,60 @@ then the MiSTer restarts. It only needs Python, not the frontend.
 come from. Afterwards it is "the previous one" in the list – restoring
 once more takes you back to the new state.
 
+## 13e. Back up game saves (since build 369)
+
+*Backup & move* (13c) backs up what Dragend remembers – your **game
+saves**, however, belong to MiSTer itself, in `/media/fat/saves/` and
+`/media/fat/savestates/`. They are the one thing you cannot download
+again. **System → Maintenance → Back up game saves** copies them to a USB
+stick, a USB drive or your NAS:
+
+- **Back up now** – the first time, Dragend asks **where to** (every
+  plugged-in USB drive and mounted network share is offered; never the
+  card itself). Only what changed since last time is copied.
+- **Target** – choose another drive.
+- **Automatically every week: ON/OFF** (default OFF) – once a week, when
+  idle (nothing pressed for a minute) and only if the target is plugged
+  in. It runs in the background, a short message says what was added.
+  Starting a game stops a running backup between two files – the rest
+  follows next time.
+- **Restore one save…** – pick the system, then the save; next to it
+  stands how it compares to the card (*same*, *card older*, *CARD
+  NEWER*, *not on card*).
+
+**On the target** everything is in `Dragend_Spielstaende/`: `aktuell/`
+mirrors your card, `alt/<time>/` keeps the versions that were replaced
+(the last ten runs).
+
+**So that nothing gets lost:**
+
+- Nothing is **ever deleted** on the target. Delete a save on the card
+  and it stays in the backup.
+- When a save in the backup is replaced, the old one moves to `alt/`
+  first – a broken save never overwrites the last good one.
+- Restoring works **one save at a time** with a question, where **"No"
+  comes first**. If the save on the card is **newer** than the backup,
+  Dragend asks a second time. The card's version is put on the target
+  under `alt/…_vor_zurueckspielen/` first – even a mistake can be undone.
+- If the target has too little space, nothing is copied and Dragend
+  says so.
+
+The setting is stored in `/media/fat/frontend/spielstaende.json`.
+
+## 13f. Storage (since build 369)
+
+**System → Maintenance → Storage** shows every drive at the top – the
+card (SD), USB drives and mounted NAS shares – with free and total space
+and a bar. With less than a tenth free it is shown in red: **almost
+full!**
+
+Below, how much **each system** takes (largest first), with the number
+of files and the drive it is on – even when a system is spread across
+card **and** USB. `saves` and `savestates` have rows of their own.
+Counting runs in the background; with a large collection or over the
+network it takes a while, the list fills up as it goes. Up/Down scrolls,
+**B** goes back and stops the counting. Nothing is written.
+
 ## 14. Known limitations
 
 - ROM search goes arbitrarily deep, no level limit - but for speed
@@ -3401,6 +3462,8 @@ conversely nobody ends up in a menu that cannot do anything).
 | Computer check (C64, Amiga, CPC, DOS): what is there and what is missing (since build 330) | `computer_check` |
 | Arcade check: core, ROM files and checksums of all arcade games, report in `frontend/arcade_pruefung.txt` (since build 359) | `arcade_check` |
 | Backup & move: back up and restore, automatically every week and before updates (since build 356/357, section 13c) | `sicherung` |
+| Back up game saves: `saves/` and `savestates/` to USB or NAS, optionally every week, restore one at a time (since build 369, section 13e) | `spielstaende` |
+| Storage: free space on card, USB and NAS, space per system (since build 369, section 13f) | `speicherplatz` |
 | Bring back the previous version (since build 357, section 13d) | `rueckfall` |
 | Report a bug: report as ZIP, blacked out (since build 356, section 13) | `fehlerbericht` |
 | Reboot the MiSTer | `reboot` |

@@ -148,7 +148,7 @@ gerade geht.
 - `Mitwirkende`
 - `Auf Updates prüfen: AN -> ausschalten`
 
-### Wartung (18 Eintraege)
+### Wartung (20 Eintraege)
 
 - `MiSTer-OSD öffnen (Settings/Buttons)`
 - `ROM-Wächter: AN`
@@ -164,6 +164,8 @@ gerade geht.
 - `Computer-Check (C64, Amiga, CPC, DOS)`
 - `Arcade-Prüfung (Core, ROMs, Prüfsummen)`
 - `Sicherung & Umzug`
+- `Spielstände sichern`
+- `Speicherplatz`
 - `Vorige Version zurückholen`
 - `Fehler melden (Bericht erstellen)`
 - `MiSTer neu starten`
@@ -186,6 +188,7 @@ Oeffnet sich mit **Y** (oder der Menue-Taste) auf einem Eintrag.
 Was darin steht, haengt davon ab, worauf man steht - ein Spiel,
 ein Ordner oder eine Kategorie.
 
+- Was macht das?
 - Spiel-Infos
 - Anleitung anzeigen
 - Version wählen… (%d)
@@ -437,7 +440,10 @@ Quelltext selbst beschrieben ist.
 - **schriften** - MiSTers eigene OSD-Schriften, in Ordnern durchblaettert (Build 228)
 - **seasonal** - Saisonale Deko (Easter Egg): kleine, rein optische Jahreszeiten- Anzeige am 24.12./31.12
 - **sicherung** - Sicherung & Umzug (Build 356)
+- **speicherplatz** - Speicherplatz-Uebersicht (Build 369)
+- **spielstaende** - Spielstaende sichern (Build 369)
 - **startweg** - Der Startweg beim Einschalten: wie lange war MiSTers OSD zu sehen? (Build 362) NUTZERWUNSCH: "gibt es irgendeine Moeglichkeit, dass wenn ich den MiSTer starte, man nicht erst das normale OSD-Menue sieht, sondern unser Frontend ...
+- **system_texte** - Die Texte fuer "Das Systemmenue erklaert" (Build 357)
 - **versionen** - Regionen und Versionen unter
 - **versteckt** - Ausgeblendete Eintraege (Build 256)
 - **vorfuehrung** - Die Vorfuehrung: Dragend in sieben Kapiteln (Build 345, Kapitel 3 seit Build 367: ein Spiel - von der Liste und zurueck)

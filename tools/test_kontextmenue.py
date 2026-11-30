@@ -172,6 +172,10 @@ class Attrappe(object):
         # Build 360: Fassungen eines Titels - hier als fertige Antwort.
         return getattr(self, "versionen", None)
 
+    def _erklaerung_zum_eintrag(self, _item):
+        # Build 369: die Erklaerung im Systemmenue - fertige Antwort.
+        return getattr(self, "erklaerung", None)
+
     def _wizard_choice(self, titel, optionen, **kw):
         self.gezeigt = list(optionen)
         return None          # Abbruch - uns interessiert nur die Liste
@@ -231,6 +235,16 @@ check("Kultboy AN: 'Heft-Tests' bei einem Spiel, nicht beim Ordner",
       TR.t("ctx_kultboy") in a_k.gezeigt
       and TR.t("ctx_kultboy") not in a_ko.gezeigt)
 _KB_AN[0] = _WT_AN[0] = False
+# BUILD 369: "Was macht das?" - nur, wenn es zum markierten Punkt eine
+# Erklaerung gibt, und dann ganz oben.
+a_e = Attrappe(1, [("Speicherplatz", "speicherplatz", None)])
+a_e.erklaerung = ("Speicherplatz", ["..."])
+a_e.kontextmenue()
+check("mit Erklaerung: 'Was macht das?' steht ganz oben",
+      a_e.gezeigt and a_e.gezeigt[0] == TR.t("ctx_erklaerung"),
+      str(a_e.gezeigt))
+check("ohne Erklaerung (ein Spiel): kein 'Was macht das?'",
+      TR.t("ctx_erklaerung") not in a.gezeigt)
 # BUILD 310: die Core-Wahl je Spiel, und sie folgt derselben Regel wie
 # die Anleitung darueber - ein Punkt, der einen leeren Bildschirm
 # oeffnet, ist einer zu viel.
@@ -343,7 +357,8 @@ namen |= set(re.findall(r'"([a-z_]+)"\)\)', _quelle))
 namen = {n for n in namen if not n.startswith("ctx_")}
 EIGENE = {"verstecken", "buchstabe", "zufall_fav", "anleitung",
           "core_spiel", "spiel_info", "bewerten", "kultboy",
-          "arcade_pruefen", "version_waehlen"}
+          "arcade_pruefen", "version_waehlen", "erklaerung"}
+# "erklaerung" (Build 369): "Was macht das?" im Systemmenue, nur hier.
 # "version_waehlen" (Build 360): die Fassungen eines Titels, nur hier.
 # "arcade_pruefen" (Build 359): die Arcade-Pruefung eines Spiels, nur hier.
 # "kultboy" (Build 350): die Heft-Tests, ebenfalls nur hier.

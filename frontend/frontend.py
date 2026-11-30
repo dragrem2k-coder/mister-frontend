@@ -1534,6 +1534,9 @@ import fe.romwacht as ROMWACHT
 import fe.startweg as STARTWEG
 import fe.menu_bild as MENUBILD
 import fe.rueckkehr_wache as RKWACHE
+import fe.spielstaende as SPST
+import fe.speicherplatz as SPLATZ
+import fe.system_texte as SYSTEXTE
 import fe.corestand as CSTAND
 import fe.zaparoo as ZAP
 from fe.prewarm import (PREWARMER, auftraege_bauen, Doppelkern,
@@ -4228,6 +4231,9 @@ class Frontend:
             items = self._display_items()
             markiert = items[self.item_i] if items else None
             kind = markiert[1] if markiert else None
+            # Build 369: im Systemmenue zuerst die Erklaerung.
+            if self._erklaerung_zum_eintrag(markiert):
+                eintraege.append((t("ctx_erklaerung"), "erklaerung"))
             if kind == "game":
                 # GANZ OBEN, und ohne Bedingung: der Steckbrief
                 # funktioniert bei jedem Spiel. Was es zu einem Spiel
@@ -16610,6 +16616,15 @@ class Frontend:
                     # im Ruhemoment, nicht erst beim naechsten Bild.
                     if self._rom_nachscan_pruefen():
                         self.draw()
+                # Build 369: die woechentliche Sicherung der Spielstaende.
+                # Eigene Uhr (SPST_AUTO_TAKT) und eigene Ruhe-Bedingung
+                # stecken in _spst_auto_pruefen(); kopiert wird in einem
+                # Faden. Ein Fehler darf den Ruhemoment nicht mitnehmen.
+                if not nav_active:
+                    try:
+                        self._spst_auto_pruefen()
+                    except Exception:                    # noqa: BLE001
+                        LOG("Spielstaende:\n" + traceback.format_exc())
                 self._boot_watch()   # Diagnose: Anzeige-Zustand nach dem Boot
                 # Build 167: alle drei nur noch, wenn die Mechanik
                 # eingeschaltet ist - siehe konsole_mechanik(). Ohne
@@ -20294,6 +20309,7 @@ class Frontend:
         Rueckkehr-Messung, kein "Wie war's?" - die Vorfuehrung verspricht,
         nichts zu schreiben."""
         self._rueckkehr_wache_stoppen()     # Build 363
+        SPST.abbrechen()                    # Build 369: Spiel schreibt gleich
         self.music.pause_for_core()
         self.inp.grab(False)
         # Overlay: den gerade gestarteten Titel noch zeigen, BEVOR wir
@@ -23889,6 +23905,359 @@ class Frontend:
              C_TEXT), ("", None), (t("sich_zurueck_vorher"), C_DIM),
             ("", None), (t("sich_neustart"), C_TITLE)])
         self.inp.read_action(timeout=8.0)
+        return True
+
+    # ------------------------------------------------------------------
+    # Build 369: Spielstaende sichern, Speicherplatz, Erklaerung im Menue
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _datum(ts):
+        try:
+            return time.strftime("%d.%m.%Y %H:%M", time.localtime(float(ts)))
+        except (TypeError, ValueError, OverflowError, OSError):
+            return "?"
+
+    def _spst_ziel_text(self, d, verf):
+        ziel = d.get("ziel")
+        if not ziel:
+            return t("spst_ziel_keins")
+        for p, art in verf:
+            if p == ziel:
+                return t("spst_ziel", "%s (%s)" % (
+                    p, t("spst_art_usb") if art == "usb"
+                    else t("spst_art_netz")))
+        return t("spst_ziel_weg", ziel)
+
+    def spielstaende_bildschirm(self):
+        """System -> Wartung -> Spielstaende sichern (Build 369,
+        fe/spielstaende.py).
+
+            Jetzt sichern                 (ohne Ziel: erst waehlen)
+            Ziel: ...                     USB oder NAS waehlen
+            Automatisch jede Woche: AN/AUS
+            Einzeln zurueckspielen ...    System, Spielstand, Rueckfrage"""
+        wahl = 0
+        while True:
+            d = SPST.einstellungen_laden()
+            verf = SPST.ziele()
+            optionen = [t("spst_jetzt"), self._spst_ziel_text(d, verf),
+                        t("spst_auto_an") if d.get("auto")
+                        else t("spst_auto_aus"), t("spst_zurueck")]
+            info = [t("spst_zuletzt", self._datum(d["zuletzt"])
+                      if d.get("zuletzt") else t("spst_nie")),
+                    t("spst_info")]
+            wahl = self._wizard_choice(t("spst_titel"), optionen,
+                                       initial=wahl, lines=info,
+                                       hint_key="choice_hint_plain")
+            if wahl is None:
+                break
+            ziel = d.get("ziel")
+            ziel_da = ziel in [p for p, _a in verf]
+            if wahl == 1 or (wahl in (0, 3) and not ziel_da):
+                if not verf:
+                    self._textseite(t("spst_titel"),
+                                    [(t("spst_kein_ziel"), C_TEXT)])
+                    self.inp.read_action(timeout=20.0)
+                    continue
+                w = self._wizard_choice(
+                    t("spst_ziel_waehlen"),
+                    ["%s (%s)" % (p, t("spst_art_usb") if a == "usb"
+                                  else t("spst_art_netz")) for p, a in verf],
+                    hint_key="choice_hint_plain")
+                if w is None:
+                    continue
+                d["ziel"] = verf[w][0]
+                SPST.einstellungen_speichern(d)
+                LOG("Spielstaende: Ziel %s" % d["ziel"])
+                if wahl == 1:
+                    continue
+                ziel = d["ziel"]
+            if wahl == 0:
+                self._spst_sichern_zeigen(ziel, d)
+            elif wahl == 2:
+                d["auto"] = not d.get("auto")
+                SPST.einstellungen_speichern(d)
+                LOG("Spielstaende: automatisch %s"
+                    % ("AN" if d["auto"] else "AUS"))
+            elif wahl == 3:
+                self._spst_zurueckspielen(ziel)
+        self._force_full_redraw = True
+        self.draw()
+
+    def _spst_sichern_zeigen(self, ziel, d):
+        letzte = [0.0]
+
+        def _fortschritt(i, n):
+            jetzt = time.monotonic()
+            if jetzt - letzte[0] >= 0.25:
+                letzte[0] = jetzt
+                self._textseite(t("spst_titel"),
+                                [(t("spst_laeuft", i, n), C_TEXT)], hint="")
+        try:
+            erg = SPST.sichern(ziel, fortschritt=_fortschritt)
+        except Exception as e:                           # noqa: BLE001
+            LOG("Spielstaende nicht gesichert: %s" % e)
+            self._textseite(t("spst_titel"),
+                            [(t("spst_fehler", e), (230, 80, 70))])
+            self.inp.read_action(timeout=30.0)
+            return None
+        if not erg["abgebrochen"]:
+            d["zuletzt"] = time.time()
+            SPST.einstellungen_speichern(d)
+        LOG("Spielstaende gesichert nach %s: %r" % (ziel, erg))
+        zeilen = [(t("spst_fertig", erg["neu"], erg["geaendert"],
+                     erg["gleich"], SPLATZ.menge(erg["bytes"])), C_TEXT),
+                  ("", None),
+                  (t("spst_wo", os.path.join(ziel, SPST.ORDNER)), C_DIM)]
+        if erg["abgebrochen"]:
+            zeilen.insert(1, (t("spst_abgebrochen"), C_DIM))
+        self._textseite(t("spst_titel"), zeilen)
+        self.inp.read_action(timeout=30.0)
+        return erg
+
+    def _spst_zurueckspielen(self, ziel):
+        """Einzeln zurueckspielen: System, Spielstand, Rueckfrage(n).
+        Zuerst steht immer "Nein" - ein versehentliches A ersetzt nichts;
+        ist die Karte NEUER, fragt eine zweite Rueckfrage."""
+        daten = SPST.gesichert(ziel)
+        if not daten:
+            self._textseite(t("spst_titel"), [(t("spst_leer"), C_TEXT)])
+            self.inp.read_action(timeout=20.0)
+            return False
+        systeme = sorted(daten, key=lambda x: x.lower())
+        sw = self._wizard_choice(t("spst_system_waehlen"),
+                                 ["%s (%d)" % (n, len(daten[n]))
+                                  for n in systeme],
+                                 hint_key="choice_hint_plain")
+        if sw is None:
+            return False
+        system = systeme[sw]
+        liste = daten[system]
+        stand_text = {"fehlt": "spst_stand_fehlt",
+                      "gleich": "spst_stand_gleich",
+                      "aelter": "spst_stand_aelter",
+                      "neuer": "spst_stand_neuer"}
+        staende = [SPST.vergleich(ziel, q, rel) for q, rel, _g, _m in liste]
+        fw = self._wizard_choice(
+            t("spst_datei_waehlen", system),
+            ["%s  %s  %s" % (os.path.basename(rel), self._datum(m),
+                             t(stand_text[st]))
+             for (q, rel, _g, m), st in zip(liste, staende)],
+            hint_key="choice_hint_plain")
+        if fw is None:
+            return False
+        q, rel, _g, m = liste[fw]
+        stand = staende[fw]
+        name = os.path.basename(rel)
+        if stand == "gleich":
+            self._textseite(t("spst_titel"), [(t("spst_schon_gleich"),
+                                                C_TEXT)])
+            self.inp.read_action(timeout=15.0)
+            return False
+        lokal = os.path.join(SPST.MISTER, q, rel)
+        if stand == "neuer":
+            erst = t("spst_frage_neuer", self._datum(
+                os.path.getmtime(lokal)), self._datum(m))
+        elif stand == "aelter":
+            erst = t("spst_frage_aelter", self._datum(m), self._datum(
+                os.path.getmtime(lokal)))
+        else:
+            erst = t("spst_frage_fehlt", self._datum(m))
+        j = self._wizard_choice(t("spst_frage", name),
+                                [t("spst_nein"), t("spst_ja")],
+                                lines=[erst], hint_key="choice_hint_plain")
+        if j != 1:
+            return False
+        if stand == "neuer":
+            j = self._wizard_choice(t("spst_frage", name),
+                                    [t("spst_nein"), t("spst_ja")],
+                                    lines=[t("spst_stand_neuer"), erst],
+                                    hint_key="choice_hint_plain")
+            if j != 1:
+                return False
+        try:
+            vorher = SPST.zurueckspielen(ziel, q, rel)
+        except Exception as e:                           # noqa: BLE001
+            LOG("Spielstand %s nicht zurueckgespielt: %s" % (rel, e))
+            self._textseite(t("spst_titel"),
+                            [(t("spst_fehler", e), (230, 80, 70))])
+            self.inp.read_action(timeout=30.0)
+            return False
+        LOG("Spielstand zurueckgespielt: %s/%s (vorher -> %s)"
+            % (q, rel, vorher))
+        self._textseite(t("spst_titel"), [(t("spst_zurueck_ok", name),
+                                           C_TEXT)])
+        self.inp.read_action(timeout=15.0)
+        return True
+
+    SPST_AUTO_TAKT = 600.0      # so oft wird nachgesehen, ob es faellig ist
+    SPST_AUTO_RUHE = 60.0       # so lange muss die Eingabe ruhen
+
+    def _spst_auto_pruefen(self, jetzt=None):
+        """Im Ruhemoment: ist die woechentliche Sicherung faellig? Dann in
+        einem Faden - der Hauptlauf wartet nicht darauf (Build 369).
+        Liefert den gestarteten Faden oder None."""
+        jetzt = time.monotonic() if jetzt is None else jetzt
+        if jetzt < getattr(self, "_spst_naechste", 0.0):
+            return None
+        self._spst_naechste = jetzt + self.SPST_AUTO_TAKT
+        if jetzt - self._last_input_time < self.SPST_AUTO_RUHE:
+            self._spst_naechste = jetzt + self.SPST_AUTO_RUHE
+            return None
+        d = SPST.einstellungen_laden()
+        if not SPST.faellig(d, SPST.ziele()):
+            return None
+
+        def _lauf():
+            try:
+                erg = SPST.sichern(d["ziel"])
+                if not erg["abgebrochen"]:
+                    d["zuletzt"] = time.time()
+                    SPST.einstellungen_speichern(d)
+                LOG("Spielstaende automatisch gesichert: %r" % (erg,))
+                if erg["neu"] or erg["geaendert"]:
+                    self._popup_message = t("spst_auto_gemacht",
+                                            erg["neu"], erg["geaendert"])
+                    self._popup_message_until = time.monotonic() + 4.0
+            except Exception as e:                       # noqa: BLE001
+                LOG("Spielstaende: automatische Sicherung: %s" % e)
+        faden = threading.Thread(target=_lauf, name="spielstaende",
+                                 daemon=True)
+        faden.start()
+        return faden
+
+    def speicherplatz_bildschirm(self):
+        """System -> Wartung -> Speicherplatz (Build 369,
+        fe/speicherplatz.py). Die Laufwerke sofort, die Systeme werden im
+        Hintergrund gezaehlt und erscheinen, sobald sie da sind; wer
+        zurueckgeht, haelt das Zaehlen an."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        s = _skala(W, H)
+        ox = W * OVERSCAN_X // 100
+        oy = H * OVERSCAN_Y // 100
+        maxc = max(10, (W - 2 * ox) // (8 * s))
+        rot = (230, 80, 70)
+        laufwerke = SPLATZ.laufwerke()
+        z = SPLATZ.Zaehler().starten()
+        self._sp_zaehler = z
+        oben = 0
+        leer = 0
+        try:
+            while True:
+                fb.clear(C_BG)
+                ts = self._fit_scale(t("sp_titel"), W - 2 * ox, s + 1)
+                fb.text(ox, oy, t("sp_titel"), ts, C_TITLE, C_BG)
+                y = oy + 10 * ts + 8 * s
+                breite = W - 2 * ox
+                for name, _pfad, art, gesamt, frei in laufwerke:
+                    knapp = SPLATZ.knapp(gesamt, frei)
+                    anzeige = name
+                    zeile = t("sp_laufwerk", anzeige, SPLATZ.menge(frei),
+                              SPLATZ.menge(gesamt)) + (
+                        t("sp_knapp") if knapp else "")
+                    fb.text(ox, y, zeile[:maxc], s,
+                            rot if knapp else C_TEXT, C_BG)
+                    y += 11 * s
+                    belegt = int(breite * (gesamt - frei) / float(gesamt))
+                    fb.rect(ox, y, breite, 4 * s, C_PANEL)
+                    fb.rect(ox, y, max(1, belegt), 4 * s,
+                            rot if knapp else accent_for(None))
+                    y += 9 * s
+                y += 4 * s
+                daten = z.sortiert()
+                if not z.fertig.is_set():
+                    n, alle = z.stand
+                    fb.text(ox, y, t("sp_zaehle", n, alle)[:maxc], s,
+                            C_DIM, C_BG)
+                else:
+                    fb.text(ox, y, t("sp_systeme")[:maxc], s, C_DIM, C_BG)
+                y += 13 * s
+                sc = s - 1 if s > 1 else 1
+                unten = H - oy - self._hinweis_hoehe(t("sp_hinweis"), sc)
+                platz = max(1, (unten - y) // (11 * s))
+                oben = max(0, min(oben, len(daten) - platz))
+                if z.fertig.is_set() and not daten:
+                    fb.text(ox, y, t("sp_keine")[:maxc], s, C_DIM, C_BG)
+                for name, b, n, orte in daten[oben:oben + platz]:
+                    zeile = t("sp_zeile", name, SPLATZ.menge(b), n,
+                              ", ".join(orte))
+                    fb.text(ox, y, zeile[:maxc], s, C_TEXT, C_BG)
+                    y += 11 * s
+                self._hinweis_unten(t("sp_hinweis"), sc)
+                fb.flip()
+                akt = self.inp.read_action(
+                    timeout=0.5 if not z.fertig.is_set() else 1.0)
+                if akt is None:
+                    leer += 1
+                    if leer > 600:
+                        break
+                    continue
+                leer = 0
+                if akt in ("up", "left"):
+                    oben = max(0, oben - 1)
+                elif akt in ("down", "right"):
+                    oben += 1
+                elif akt in ("back", "exit", "ok", "select"):
+                    break
+        finally:
+            z.anhalten()
+        self._force_full_redraw = True
+        self.draw()
+
+    def _erklaerung_zum_eintrag(self, markiert):
+        """Die Erklaerung zum markierten Punkt im Systemmenue (Build 369):
+        (Titel, Zeilen) oder None. Fuer Aktionen der Eintrag aus
+        fe/system_texte.py, fuer die Gruppenordner deren Einleitung."""
+        if not markiert or len(markiert) < 2:
+            return None
+        kind = markiert[1]
+        try:
+            if self.cats[self.cat_i][0] != "System":
+                return None
+        except (IndexError, TypeError):
+            return None
+        if kind == "folder":
+            if getattr(self, "nav_path", None):
+                return None
+            arg = markiert[2] if len(markiert) > 2 else None
+            for s_, _name, _intro, _e in SYSTEXTE.GRUPPEN:
+                if t(s_) == arg:
+                    g = SYSTEXTE.gruppe_zu(s_)
+                    return (g[0], [g[1]]) if g else None
+            return None
+        treffer = SYSTEXTE.erklaerung_zu(kind)
+        if not treffer:
+            return None
+        _gruppe, e = treffer
+        zeilen = [e["text"]]
+        if e.get("vorgabe"):
+            zeilen.append(t("erkl_vorgabe", e["vorgabe"]))
+        marken = [SYSTEXTE.MARKEN[m][0] for m in e.get("marken", ())
+                  if m in SYSTEXTE.MARKEN]
+        if marken:
+            zeilen.append(" - ".join(marken))
+        if e.get("bedingt"):
+            zeilen.append(t("erkl_bedingt", e["bedingt"]))
+        return e["titel"], zeilen
+
+    def erklaerung_zeigen(self):
+        """Kontextmenue -> "Was macht das?" (Build 369)."""
+        items = self._display_items()
+        markiert = items[self.item_i] if items and 0 <= self.item_i < len(
+            items) else None
+        erkl = self._erklaerung_zum_eintrag(markiert)
+        if not erkl:
+            return False
+        titel, zeilen = erkl
+        inhalt = [(z, C_TEXT) for z in zeilen]
+        if t("erkl_nur_de"):
+            inhalt.append(("", None))
+            inhalt.append((t("erkl_nur_de"), C_DIM))
+        self._textseite(titel, inhalt)
+        self.inp.read_action(timeout=60.0)
+        self._force_full_redraw = True
+        self.draw()
         return True
 
     def rueckfall_bildschirm(self):
@@ -28725,9 +29094,12 @@ class Frontend:
                 if frueh:
                     LOG("Start: fruehes F9 auf %s (%s) - MiSTer hatte das "
                         "Geraet nach %.2f s offen; F9 bei %s s, MiSTer-Last "
-                        "je 0,4 s: %s; %s"
+                        "je %s s: %s; %s"
                         % (frueh.get("geraet"), frueh.get("name"),
                            frueh.get("gewartet") or 0.0,
+                           # Build 369: das echte Fenster, nicht 0,4 s.
+                           ("%.1f" % getattr(ff, "FENSTER", 0.2)).replace(
+                               ".", ","),
                            ", ".join("%.2f" % v for v in
                                      frueh.get("versuche") or ()),
                            ", ".join("%d%%" % v for v in
@@ -30622,6 +30994,15 @@ class Frontend:
                     if gewaehlt == "anleitung":
                         self.anleitung_zeigen()
                         continue
+                    if gewaehlt == "erklaerung":
+                        try:
+                            self.erklaerung_zeigen()
+                        except Exception:                # noqa: BLE001
+                            LOG("erklaerung_zeigen CRASH:\n"
+                                + traceback.format_exc())
+                            self._force_full_redraw = True
+                            self.draw()
+                        continue
                     if gewaehlt == "verstecken":
                         meldung = self._kontext_verstecken()
                         self.draw(message=meldung)
@@ -31726,6 +32107,24 @@ class Frontend:
                             if _sich == "neustart":
                                 os.system("sync; reboot")
                                 return
+                        elif kind == "spielstaende":
+                            # Build 369: Spielstaende sichern.
+                            try:
+                                self.spielstaende_bildschirm()
+                            except Exception:            # noqa: BLE001
+                                LOG("spielstaende_bildschirm CRASH:\n"
+                                    + traceback.format_exc())
+                                self._force_full_redraw = True
+                                self.draw()
+                        elif kind == "speicherplatz":
+                            # Build 369: Speicherplatz-Uebersicht.
+                            try:
+                                self.speicherplatz_bildschirm()
+                            except Exception:            # noqa: BLE001
+                                LOG("speicherplatz_bildschirm CRASH:\n"
+                                    + traceback.format_exc())
+                                self._force_full_redraw = True
+                                self.draw()
                         elif kind == "rueckfall":
                             # Build 357: vorige Version zurueckholen.
                             try:

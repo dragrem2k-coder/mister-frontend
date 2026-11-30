@@ -13176,3 +13176,40 @@ None, und Spiel, Anleitung und Heft-Test sind davon abhaengig.
 - Suite: 231 gruen. Mutationen (`mut368`): 5 von 6 rot; "Liste nicht als
   Abzug" ist gleichwertig (Kapitel 3 setzt `nav_path` und den Stapel neu,
   statt die alten Listen zu veraendern - der Abzug ist reine Vorsicht).
+
+## Nachtrag Build 369 - Spielstaende sichern, Speicherplatz, "Was macht das?"
+
+**Stand:** 30.11.2026, `Dragend_Build_369.zip` (build_id
+`2026-11-28-369`). Version bleibt 5.1.
+
+Nutzer waehlte drei Vorschlaege: Spielstaende sichern (USB/NAS, woechentlich,
+einzeln zurueck mit Rueckfrage), Speicherplatz-Uebersicht, Erklaerung
+direkt im Menue.
+
+- `fe/spielstaende.py`: Spiegel `<Ziel>/Dragend_Spielstaende/aktuell/`,
+  nur Geaendertes (Groesse + Zeit, 2 s FAT-Raster), im Spiegel nie
+  loeschen, ersetzte Fassungen nach `alt/<Zeitpunkt>/` (letzte 10),
+  Platzpruefung vor dem ersten Byte, Abbruch zwischen zwei Dateien
+  (`abbrechen()` in `run_core`), Sperre gegen zwei Laeufe, atomar ueber
+  `.tmp` + `os.replace()`. `zurueckspielen()` legt den Stand der Karte
+  vorher nach `alt/<Zeitpunkt>_vor_zurueckspielen/` und weist `..`,
+  absolute Pfade und fremde Quellen ab. Ziele aus `/proc/mounts`
+  (`/media/usb*`, Netz-Typen unter `/media/`), nie die Karte.
+- `fe/speicherplatz.py`: `statvfs` je Laufwerk, `ort_fuer()` ueber den
+  laengsten Einhaengepunkt (NAS unter `/media/fat/cifs` ist nicht "SD"),
+  `Zaehler` im eigenen Faden, `fertig` auch nach einem Fehler.
+- `fe/system_texte.py`: die Texte der System-PDF wandern aus
+  `tools/system_erklaert.py` ins Frontend (das Werkzeug liest sie von
+  dort), dazu `erklaerung_zu(kind)` und `gruppe_zu(schluessel)`.
+- `frontend.py`: `spielstaende_bildschirm()` (Rueckfrage "Nein" zuerst,
+  bei NEUERER Karte zweimal), `speicherplatz_bildschirm()`,
+  `_spst_auto_pruefen()` im Ruhemoment (Takt 600 s, Ruhe 60 s, Faden),
+  Kontextpunkt "Was macht das?" nur im Systemmenue (Aktion oder
+  Gruppenordner der obersten Ebene). Log des fruehen F9 nennt das echte
+  Fenster (0,2 s statt fest "0,4 s").
+- PRUEFUNGEN: `test_spielstaende.py`, `test_speicherplatz.py` (neu),
+  `test_kontextmenue.py` erweitert.
+- Suite: 233 gruen. Mutationen (`mut369`): 31 von 31 rot (zwei erst nach
+  schaerferen Tests: "Nein nicht zuerst" lief bei NEUERER Karte in die
+  zweite Rueckfrage, "Gruppe auch tiefer" pruefte mit einem Namen, der
+  keine Gruppe ist).

@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-368",
-  "summary": "Vorführung findet Super Mario World auch im Unterordner der SNES-Liste und geht wie mit dem Pad hinein – vorher fielen Spiel, Anleitung und Heft-Test aus.",
-  "details": "BUILD 368. fe/vorfuehrung.py: spiel_pfad_finden() (ganzer Baum, genauer Name zuerst, flachere zuerst), _snes_live blaettert zu jedem Ordner und geht hinein (nav_path, _nav_position_stack); lauf() stellt auch _nav_position_stack wieder her und sichert Listen als Abzug. PRUEFUNGEN: test_vorfuehrung_spiel erweitert."
+  "build_id": "2026-11-28-369",
+  "summary": "Spielstände sichern (USB/NAS, wöchentlich, einzeln zurück mit Rückfrage), Speicherplatz-Übersicht je Laufwerk und System, im Systemmenü „Was macht das?“ mit der Erklärung aus der System-PDF.",
+  "details": "BUILD 369. Neu: fe/spielstaende.py (Spiegel aktuell/, ersetzte Fassungen nach alt/, nie loeschen, Platzpruefung, Abbruch vor Spielstart, zurueckspielen mit Sicherheitskopie), fe/speicherplatz.py (statvfs je Laufwerk, Zaehler-Faden je System), fe/system_texte.py (aus tools/system_erklaert.py, dort jetzt ein Verweis) mit erklaerung_zu()/gruppe_zu(). frontend.py: spielstaende_bildschirm, speicherplatz_bildschirm, _spst_auto_pruefen im Ruhemoment, Kontextpunkt 'erklaerung'. Log des fruehen F9 nennt das echte Fenster. PRUEFUNGEN: test_spielstaende, test_speicherplatz, test_kontextmenue erweitert."
 }

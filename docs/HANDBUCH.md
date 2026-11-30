@@ -202,6 +202,8 @@ Nachlesen (`CHANGELOG.md`).
    - 13b. MiSTer-Linux ab 07.09.2026 (Kernel 6.18)
    - 13c. Sicherung & Umzug (seit Build 356)
    - 13d. Vorige Version zurückholen (seit Build 357)
+   - 13e. Spielstände sichern (seit Build 369)
+   - 13f. Speicherplatz (seit Build 369)
 14. Bekannte Grenzen
 15. Startoptionen (`--show`, `--bench`, `--demo`, `--help`)
 16. Das Systemmenü von A bis Z — alles an einer Stelle
@@ -395,7 +397,7 @@ weiter unten erklärt werden, aber nirgends beisammenstehen:
 | Optionen | Autostart, **ROM-Filter**, **Attract-Verzögerung**, Miniaturen vorbereiten |
 | Eingabe & Sprache | Sprache, Tastenbelegungs-Assistent, A/B tauschen, **Controller-Test** |
 | Info | Hilfe/Übersicht, Einrichtung erneut starten, Auf Updates prüfen, Mitwirkende, Geheimnisse |
-| Wartung | **Boxarts nachladen**, **Spieledaten nachladen**, Miniaturen-Zwischenspeicher leeren (CRT/HDMI), Anzeige neu aufbauen, MiSTer neu starten, als Gimmick **Invade-a-Load** auf dem C64-Core, der **Computer-Check** (siehe unten), die **Arcade-Prüfung** (Abschnitt 8k), **Sicherung & Umzug**, **Vorige Version zurückholen** und **Fehler melden** (Abschnitt 13c, 13d und 13) |
+| Wartung | **Boxarts nachladen**, **Spieledaten nachladen**, Miniaturen-Zwischenspeicher leeren (CRT/HDMI), Anzeige neu aufbauen, MiSTer neu starten, als Gimmick **Invade-a-Load** auf dem C64-Core, der **Computer-Check** (siehe unten), die **Arcade-Prüfung** (Abschnitt 8k), **Sicherung & Umzug**, **Spielstände sichern**, **Speicherplatz**, **Vorige Version zurückholen** und **Fehler melden** (Abschnitt 13c, 13e, 13f, 13d und 13) |
 
 **"Weiterspielen" ganz oben im Hauptmenü** (falls vorhanden): schlägt
 gezielt das Spiel vor, das du zuletzt gestartet, aber noch nicht als
@@ -2520,6 +2522,10 @@ dieser Stelle gerade geht:
 - Suchen, Filter, zu Buchstabe springen
 - Ansicht wechseln
 - Zufälliges Spiel, zufälliger Favorit
+- **Was macht das?** (im Systemmenü, seit Build 369 – ganz oben): zeigt
+  zum markierten Punkt die Erklärung aus `docs/Dragend_System_erklaert.pdf`
+  mit Vorgabe und Hinweisen; auf einem Gruppenordner (etwa *Wartung*)
+  die Einleitung der Gruppe. Die Texte gibt es nur auf Deutsch.
 
 **Version wählen (Build 360).** Liegt ein Spiel in mehreren Fassungen
 auf der Karte – „Soul Blade (USA)" und „Soul Blade (Europe)", eine
@@ -3627,6 +3633,64 @@ Fassung, von der du kommst. Sie steht danach als „die vorige“ in der
 Liste – ein zweites Zurückholen bringt dich also wieder auf den neuen
 Stand.
 
+## 13e. Spielstände sichern (seit Build 369)
+
+*Sicherung & Umzug* (13c) sichert, was Dragend sich merkt – deine
+**Spielstände** liegen aber bei MiSTer selbst, in `/media/fat/saves/`
+und `/media/fat/savestates/`. Ausgerechnet die lassen sich nicht neu
+laden. Unter **System → Wartung → Spielstände sichern** kopierst du sie
+auf einen USB-Stick, eine USB-Platte oder dein NAS:
+
+- **Jetzt sichern** – beim ersten Mal fragt Dragend, **wohin** (alle
+  eingesteckten USB-Laufwerke und eingebundenen Netzlaufwerke stehen zur
+  Wahl; die Karte selbst nie). Kopiert wird nur, was sich seit dem
+  letzten Mal geändert hat.
+- **Ziel** – ein anderes Laufwerk wählen.
+- **Automatisch jede Woche: AN/AUS** (Vorgabe AUS) – einmal pro Woche,
+  in Ruhe (eine Minute nichts gedrückt) und nur, wenn das Ziel
+  eingesteckt ist. Gesichert wird im Hintergrund, eine kurze Meldung
+  sagt, was dazukam. Startest du ein Spiel, hört eine laufende Sicherung
+  zwischen zwei Dateien auf – der Rest kommt beim nächsten Mal.
+- **Einzeln zurückspielen…** – System wählen, dann den Spielstand; daneben
+  steht, wie er zur Karte steht (*gleich*, *Karte älter*, *KARTE NEUER*,
+  *fehlt auf Karte*).
+
+**Auf dem Ziel** liegt alles im Ordner `Dragend_Spielstaende/`:
+`aktuell/` ist der Spiegel deiner Karte, `alt/<Zeitpunkt>/` hält die
+Fassungen, die dabei ersetzt wurden (die letzten zehn Läufe).
+
+**Damit nichts verloren geht:**
+
+- Auf dem Ziel wird **nie gelöscht**. Löschst du einen Spielstand auf der
+  Karte, bleibt er in der Sicherung.
+- Wird ein Spielstand in der Sicherung ersetzt, wandert der alte vorher
+  nach `alt/` – ein kaputter Spielstand überschreibt also nicht die
+  letzte gute Fassung.
+- Zurückgespielt wird nur **einzeln** und mit Rückfrage; dort steht
+  **„Nein" zuerst**. Ist der Spielstand auf der Karte **neuer** als die
+  Sicherung, fragt Dragend ein zweites Mal. Der Stand der Karte wird
+  vorher auf das Ziel nach `alt/…_vor_zurueckspielen/` gelegt – auch ein
+  Irrtum lässt sich zurückholen.
+- Reicht der Platz auf dem Ziel nicht, wird gar nichts kopiert, und
+  Dragend sagt es.
+
+Die Einstellung steht in `/media/fat/frontend/spielstaende.json`.
+
+## 13f. Speicherplatz (seit Build 369)
+
+**System → Wartung → Speicherplatz** zeigt oben jedes Laufwerk – die
+Karte (SD), USB-Laufwerke und eingebundene NAS – mit freiem und
+gesamtem Platz und einem Balken. Ist weniger als ein Zehntel frei, steht
+es rot da: **fast voll!**
+
+Darunter steht, wie viel **jedes System** belegt (größtes zuerst), mit
+Anzahl der Dateien und dem Laufwerk, auf dem es liegt – auch wenn ein
+System auf Karte **und** USB verteilt ist. `saves` und `savestates`
+stehen als eigene Zeilen dabei. Gezählt wird im Hintergrund; bei einer
+großen Sammlung oder auf dem Netz dauert das etwas, die Liste füllt sich
+nach und nach. Hoch/Runter blättert, **B** geht zurück und hält das
+Zählen an. Geschrieben wird dabei nichts.
+
 ## 14. Bekannte Grenzen
 
 - ROM-Suche geht beliebig tief, keine Ebenen-Begrenzung - die
@@ -3843,6 +3907,8 @@ umgekehrt läuft niemand in ein Menü, das nichts bewirken kann).
 | Computer-Check (C64, Amiga, CPC, DOS): was da ist und was fehlt (seit Build 330) | `computer_check` |
 | Arcade-Prüfung: Core, ROM-Dateien und Prüfsummen aller Arcade-Spiele, Bericht in `frontend/arcade_pruefung.txt` (seit Build 359, Abschnitt 8k) | `arcade_check` |
 | Sicherung & Umzug: sichern und zurückspielen, automatisch jede Woche und vor Updates (seit Build 356/357, Abschnitt 13c) | `sicherung` |
+| Spielstände sichern: `saves/` und `savestates/` auf USB oder NAS, wahlweise jede Woche, einzeln zurückspielen (seit Build 369, Abschnitt 13e) | `spielstaende` |
+| Speicherplatz: frei auf Karte, USB und NAS, Platz je System (seit Build 369, Abschnitt 13f) | `speicherplatz` |
 | Vorige Version zurückholen (seit Build 357, Abschnitt 13d) | `rueckfall` |
 | Fehler melden: Bericht als ZIP, geschwärzt (seit Build 356, Abschnitt 13) | `fehlerbericht` |
 | MiSTer neu starten | `reboot` |

@@ -13,6 +13,23 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.1 — noch nicht veröffentlicht
 
+- **Spielstände sichern.** System → Wartung → *Spielstände sichern*
+  kopiert `saves/` und `savestates/` auf USB-Stick, USB-Platte oder NAS –
+  nur, was sich geändert hat, auf Wunsch automatisch einmal pro Woche
+  (Vorgabe AUS). Auf dem Ziel wird nie gelöscht, ersetzte Fassungen
+  wandern nach `alt/`. Zurückgespielt wird einzeln und mit Rückfrage
+  („Nein" zuerst); ist der Stand auf der Karte neuer, fragt Dragend ein
+  zweites Mal und legt ihn vorher auf dem Ziel ab.
+
+- **Speicherplatz.** System → Wartung → *Speicherplatz*: frei auf Karte,
+  USB und NAS (rot, wenn fast voll) und wie viel jedes System belegt.
+
+- **„Was macht das?" im Systemmenü.** Das Kontextmenü (X am Pad, F1)
+  zeigt zum markierten Punkt die Erklärung aus der System-PDF, auf einem
+  Gruppenordner deren Einleitung.
+
+- Im Protokoll steht beim frühen F9 jetzt das echte Messfenster (0,2 s).
+
 - **Vorführung findet Super Mario World auch im Unterordner.** Build 367
   suchte nur in der obersten Ebene der SNES-Liste – lag das Spiel in
   einem Ordner, fielen Spiel, Anleitung und Heft-Test aus. Jetzt geht

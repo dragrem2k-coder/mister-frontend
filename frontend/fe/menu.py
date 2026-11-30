@@ -734,6 +734,10 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
             # Neustart: beides sind Dinge, die man tut, bevor man etwas
             # Groesseres tut.
             (t("sys_sicherung"), "sicherung", None),
+            # Build 369: Spielstaende sichern (fe/spielstaende.py) und
+            # die Speicherplatz-Uebersicht (fe/speicherplatz.py).
+            (t("sys_spielstaende"), "spielstaende", None),
+            (t("sys_speicherplatz"), "speicherplatz", None),
             # Build 357: Update mit Rueckfall (fe/rueckfall.py).
             (t("sys_rueckfall"), "rueckfall", None),
             (t("sys_fehlerbericht"), "fehlerbericht", None),
