@@ -13,6 +13,17 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **The snow now really stays while you press.** A normal button press
+  already counted as "held", and scrolling with up/down did not put the
+  snow back. Now it only disappears when a button is held for more than
+  0.4 s (the repeat is running). And it now snows in attract mode too.
+
+- **MiSTer background: boot logo.** Third setting under Display &
+  sound: at power-on MiSTer already shows the selected boot logo, large
+  and centred like in the intro – the change to Dragend is invisible,
+  and the intro no longer flickers in from black. Needs MiSTer's
+  background type "picture" (F1 in the MiSTer menu).
+
 - **The Christmas snow falls more smoothly and stays while you use the
   frontend.** 30 instead of 20 frames per second, every flake moves in
   even steps (before, alternating 1 and 2 pixels – that looked like

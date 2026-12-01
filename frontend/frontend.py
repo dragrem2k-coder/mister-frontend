@@ -8912,6 +8912,7 @@ class Frontend:
         return r
 
     def draw_page_cats(self, message=None, flip=True):
+        self._schnee_im_draw = True      # Build 372, siehe _schnee_vor_flip()
         # BUILD 194: auch der VOLLE Aufbau der Hauptseite zaehlt mit.
         # Er laeuft immer dann, wenn der leichte Pfad nicht greift
         # (Scrollen, Ansichtswechsel) - und war bisher genauso
@@ -10372,6 +10373,12 @@ class Frontend:
             fb.buf[off:end] = bg_pattern[off:end]
 
     def _draw_navigate_cats(self, old_cat_i):
+        # Build 372: das ist ein Neuzeichnen der Seite - liegt Schnee,
+        # kommt er vor dem Flip an derselben Stelle wieder dazu
+        # (_schnee_vor_flip()). Ohne das verschwand er bei jedem
+        # einzelnen Schritt, denn Hoch/Runter geht hier entlang und
+        # nicht ueber draw().
+        self._schnee_im_draw = True
         # PERF-DIAGNOSE (siehe ausfuehrlichen Kommentar bei
         # _perf_profiled_call()) - derselbe Grund, hier fuer den "beim
         # reinen Scrollen"-Fall aus derselben Nutzer-Rueckmeldung.
@@ -10632,6 +10639,8 @@ class Frontend:
         return True
 
     def _draw_navigate_items(self, old_item_i):
+        # Build 372: siehe _draw_navigate_cats().
+        self._schnee_im_draw = True
         # PERF-DIAGNOSE (siehe ausfuehrlichen Kommentar bei
         # _perf_profiled_call()) - hier fuer die weitaus haeufigere
         # Item-Liste (Seite 1) statt der Kategorienliste (Seite 0).
@@ -11503,6 +11512,7 @@ class Frontend:
     # Seite 1: Liste + (falls vorhanden) grosse Boxart-Spalte
     # ------------------------------------------------------------------
     def draw_page_items(self, message=None, flip=True):
+        self._schnee_im_draw = True      # Build 372, siehe _schnee_vor_flip()
         # NEU (Nutzerwunsch: "auf echter Hardware messen" - Sandbox
         # erreichte die realen 150-250ms nicht annaehernd, egal wie
         # gross die nachgebaute Sammlung war - moeglicherweise einfach
@@ -15961,6 +15971,15 @@ class Frontend:
                 # Im Attract-Modus reicht ein grobes ~1s-Aufwachen,
                 # um rechtzeitig das naechste Spiel zu zeigen.
                 timeout = 1.0
+                # Build 372: ausser es schneit - dann im Takt des Schnees.
+                _sn = getattr(self, "_schnee", None)
+                if getattr(self, "_weihnacht_an", False):
+                    timeout = WEIHNACHT.SCHNEE_TAKT if (
+                        _sn is None or not _sn.gezeichnet) else max(
+                        0.0, min(WEIHNACHT.SCHNEE_TAKT,
+                                 getattr(self, "_schnee_zeit", 0.0)
+                                 + WEIHNACHT.SCHNEE_TAKT
+                                 - time.monotonic()))
             else:
                 candidates = [pulse_interval]
                 if need_mq or track_needs:
@@ -16289,12 +16308,20 @@ class Frontend:
             if time.monotonic() >= getattr(self, "_weihnacht_naechste", 0.0):
                 self._weihnacht_pruefen()
             if self.attract_mode:
-                self._schnee_weg()
+                # Build 372: auch im Attract-Modus faellt Schnee (Nutzer:
+                # "wenn der Attract-Modus laeuft, faellt kein Schnee
+                # mehr - geht das dort nicht?"). Das naechste Spiel
+                # zeichnet draw(): der Schnee wird dabei nur im Puffer
+                # geraeumt und vor dem Flip wieder eingesetzt.
                 if time.monotonic() >= self._attract_change_next:
                     self._advance_attract()
+                try:
+                    self._schnee_tick(False, False)
+                except Exception:                        # noqa: BLE001
+                    LOG("Schnee im Attract-Modus:\n"
+                        + traceback.format_exc())
             elif (self._attract_enabled_cached()
                   and time.monotonic() - self._last_input_time > self._attract_delay_cached()):
-                self._schnee_weg()
                 self._enter_attract_mode()
             else:
                 # Beim schnellen Scrollen (kurz nach einer Eingabe) noch
@@ -16644,6 +16671,16 @@ class Frontend:
                         self._spst_auto_pruefen()
                     except Exception:                    # noqa: BLE001
                         LOG("Spielstaende:\n" + traceback.format_exc())
+                    # Build 372: einmal je Aufloesung nachsehen, ob
+                    # MiSTers Hintergrund (Bootlogo) noch passt.
+                    _mb = (self.fb.width, self.fb.height)
+                    if getattr(self, "_menu_bild_geprueft", None) != _mb:
+                        self._menu_bild_geprueft = _mb
+                        try:
+                            self._menu_bild_bootlogo_pruefen()
+                        except Exception:                # noqa: BLE001
+                            LOG("MiSTer-Hintergrund:\n"
+                                + traceback.format_exc())
                 self._boot_watch()   # Diagnose: Anzeige-Zustand nach dem Boot
                 # Build 167: alle drei nur noch, wenn die Mechanik
                 # eingeschaltet ist - siehe konsole_mechanik(). Ohne
@@ -16830,7 +16867,7 @@ class Frontend:
 
     def _schnee_moeglich(self, any_dialog, nav_active=False):
         """Darf JETZT Schnee liegen? Hauptseite und Listen, kein
-        Fenster, kein Attract, keine Meldung.
+        Fenster, keine Meldung. Build 372: auch im Attract-Modus.
 
         Build 371: die Navigation entscheidet hier nicht mehr - waehrend
         einzelner Tastendruecke bleibt der Schnee liegen und steht nur
@@ -16839,9 +16876,9 @@ class Frontend:
         alte Aufrufer nicht brechen."""
         if not getattr(self, "_weihnacht_an", False):
             return False
-        if any_dialog or self.attract_mode:
+        if any_dialog:
             return False
-        if self.page not in (0, 1):
+        if self.page not in (0, 1) and not self.attract_mode:
             return False
         if self._prominent_message or self._popup_message:
             return False
@@ -16852,8 +16889,22 @@ class Frontend:
         """Build 371: wird gerade eine Taste GEHALTEN (schnelles
         Blaettern)? Dann kein Schnee - jeder Schritt muesste sonst bis
         zu 55 Flocken mitnehmen, und genau dieser Weg ist ueber viele
-        Builds auf "ohne Ruckeln" gebracht worden."""
-        return getattr(getattr(self, "inp", None), "held", None) is not None
+        Builds auf "ohne Ruckeln" gebracht worden.
+
+        Build 372: GEHALTEN HEISST: die Wiederholung hat angefangen. Der
+        Eingabeweg setzt self.inp.held schon im Moment des Drueckens
+        (mit dem Zeitpunkt der ersten Wiederholung, REPEAT_DELAY = 0,4 s
+        spaeter) - ein ganz normaler Tastendruck zaehlte damit als
+        "gehalten", und der Schnee verschwand bei JEDEM Druck (Nutzer:
+        "dass es beim Tastendruck nicht verschwindet, kriegen wir nicht
+        hin?"). Jetzt erst ab der ersten Wiederholung."""
+        h = getattr(getattr(self, "inp", None), "held", None)
+        if h is None:
+            return False
+        try:
+            return time.monotonic() >= float(h[2])
+        except (TypeError, IndexError, ValueError):
+            return True
 
     def _schnee_einsetzen_erlaubt(self):
         """Build 371: darf der Schnee nach einem Neuzeichnen an seiner
@@ -16869,7 +16920,9 @@ class Frontend:
             return False
         if not getattr(self, "_weihnacht_an", False):
             return False
-        if self.attract_mode or self.page not in (0, 1):
+        # Build 372: der Attract-Modus zaehlt mit (sein Bild ist die
+        # ganze Seite, wie die Hauptseite).
+        if self.page not in (0, 1) and not self.attract_mode:
             return False
         return not (self._prominent_message or self._popup_message)
 
@@ -29149,12 +29202,97 @@ class Frontend:
                 logo = ART.get_scaled(DRAGEND_LOGO_FILE, zw, zh) or None
         return MENUBILD.bild_bauen(logo)
 
+    def _bootlogo_platz(self, datei, W, H, art=None):
+        """Build 372: (Breite, Hoehe, BGRA, x, y) des Bootlogos auf einem
+        Schirm W x H - so, wie das Intro es hinlegt. Eingepasst in 70 %
+        der kleineren Seite, mittig, um 10 Skalenpunkte angehoben. Eine
+        Rechnung fuer Intro UND MiSTers Hintergrundbild."""
+        art = art or ART.get(datei)
+        lw, lh, pix = art
+        max_dim = int(min(W, H) * 0.7)
+        scale = min(1.0, max_dim / max(lw, lh))
+        dw, dh = max(1, int(lw * scale)), max(1, int(lh * scale))
+        if scale < 1.0:
+            scaled = ART.get_scaled(datei, dw, dh)
+            if scaled:
+                dw, dh, pix = scaled
+        ax = (W - dw) // 2
+        ay = (H - dh) // 2 - 10 * _skala(W, H)
+        return dw, dh, pix, ax, ay
+
+    def _menu_bild_fuer(self):
+        """Build 372: wofuer das Bootlogo-Bild gebaut sein muss -
+        [Breite, Hoehe, Logo-Datei oder die Wahl "zufall"/"neutral"]."""
+        wahl = boot_logo_wahl()
+        datei = None if wahl in ("zufall", "neutral") \
+            else boot_logo_datei(wahl)
+        return [self.fb.width, self.fb.height, datei or wahl]
+
+    def _menu_bild_bootlogo_png(self):
+        """Build 372: MiSTers Hintergrundbild = das erste volle Bild des
+        Intros, in der Aufloesung des Frontends. Liefert (PNG, fuer)."""
+        fuer_ = self._menu_bild_fuer()
+        W, H, datei = fuer_
+        logo, x0, y0 = None, 0, 0
+        if datei not in ("zufall", "neutral"):
+            art = ART.get(datei)
+            if art:
+                dw, dh, pix, x0, y0 = self._bootlogo_platz(datei, W, H, art)
+                logo = (dw, dh, pix)
+        return MENUBILD.bild_mitte_bauen(logo, x0, y0, W, H), fuer_
+
+    def _intro_wie_menubild(self, datei, W, H):
+        """Build 372: zeigt MiSTers Hintergrund schon genau dieses Logo
+        in dieser Aufloesung?"""
+        try:
+            return (MENUBILD.zustand() == "bootlogo"
+                    and MENUBILD.fuer() == [W, H, datei])
+        except Exception:                                # noqa: BLE001
+            return False
+
+    def _menu_bild_bootlogo_pruefen(self, faden=True):
+        """Build 372: steht MiSTers Hintergrund auf "Bootlogo", aber fuer
+        ein anderes Logo oder eine andere Aufloesung (Bootlogo gewechselt,
+        CRT/HDMI umgeschaltet)? Dann neu bauen - das Logo wird hier
+        gerechnet, das PNG im Faden geschrieben. Liefert den Faden, True
+        (ohne Faden erledigt) oder None (nichts zu tun)."""
+        if MENUBILD.zustand() != "bootlogo":
+            return None
+        if MENUBILD.fuer() == self._menu_bild_fuer():
+            return None
+        png, fuer_ = self._menu_bild_bootlogo_png()
+
+        def _schreiben():
+            try:
+                r = MENUBILD.ersetzen(png, "bootlogo", fuer_)
+                LOG("MiSTer-Hintergrund: Bootlogo neu gebaut fuer %r -> %s"
+                    % (fuer_, r))
+            except Exception:                            # noqa: BLE001
+                LOG("MiSTer-Hintergrund nicht neu gebaut:\n"
+                    + traceback.format_exc())
+        if not faden:
+            _schreiben()
+            return True
+        th = threading.Thread(target=_schreiben, name="menu_bild",
+                              daemon=True)
+        th.start()
+        return th
+
     def _menu_bild_umschalten(self):
         """Der Menuepunkt "MiSTer-Hintergrund" (Build 362). Ein eigenes
-        Bild des Nutzers wird nie angefasst - siehe fe/menu_bild.py."""
+        Bild des Nutzers wird nie angefasst - siehe fe/menu_bild.py.
+
+        Build 372: drei Stellungen - MiSTers eigener -> Dragend (Logo
+        unten rechts) -> Bootlogo (gross und mittig wie im Intro) ->
+        MiSTers eigener."""
         try:
             z = MENUBILD.zustand()
             if z == "dragend":
+                png, fuer_ = self._menu_bild_bootlogo_png()
+                r = MENUBILD.ersetzen(png, "bootlogo", fuer_)
+                msg = t("menu_bild_bootlogo") if r == "ersetzt" \
+                    else t("menu_bild_fremd")
+            elif z == "bootlogo":
                 r = MENUBILD.ausschalten()
                 msg = t("menu_bild_fremd") if r == "fremd" \
                     else t("menu_bild_aus")
@@ -29708,19 +29846,10 @@ class Frontend:
                 "laden - zeige das D-Pad-Symbol" % datei)
             self._draw_default_boot_icon()
             return
-        lw, lh, pix = art
-        # In den verfuegbaren Platz einpassen (max. 70% der kleineren
-        # Bildschirmseite) - genug Rand ringsum, passt auf CRT genauso
-        # wie auf HDMI, ohne eigene Fallunterscheidung noetig.
-        max_dim = int(min(W, H) * 0.7)
-        scale = min(1.0, max_dim / max(lw, lh))
-        dw, dh = max(1, int(lw * scale)), max(1, int(lh * scale))
-        if scale < 1.0:
-            scaled = ART.get_scaled(datei, dw, dh)
-            if scaled:
-                dw, dh, pix = scaled
-        ax = (W - dw) // 2
-        ay = (H - dh) // 2 - 10 * _skala(W, H)
+        # Build 372: Groesse und Stelle in _bootlogo_platz() - dieselbe
+        # Rechnung baut MiSTers Hintergrundbild, damit beides genau
+        # uebereinander liegt.
+        dw, dh, pix, ax, ay = self._bootlogo_platz(datei, W, H, art)
 
         # Gleiche Flacker-Sequenz (Helligkeitsstufe, Wartezeit) wie
         # beim bisherigen D-Pad-Symbol - simuliert eine alte Roehre,
@@ -29729,6 +29858,14 @@ class Frontend:
         # Rundungsfehler sich nicht ueber mehrere Stufen aufsummieren.
         sequence = [0.06, 0.0, 0.35, 0.0, 0.7, 0.45, 1.0]
         holds =    [0.10, 0.05, 0.10, 0.05, 0.10, 0.06, 0.55]
+        # Build 372: zeigt MiSTer beim Einschalten schon GENAU dieses Bild
+        # (MiSTer-Hintergrund: Bootlogo), steht das Logo seit Sekunden
+        # da - ein Flackern aus dem Schwarzen saehe dann wie ein Fehler
+        # aus. Dann gleich das volle Bild, und der Titel kommt dazu.
+        if self._intro_wie_menubild(datei, W, H):
+            sequence, holds = [1.0], [0.55]
+            LOG("Bootlogo: MiSTers Hintergrund zeigt es schon - ohne "
+                "Flackern")
         title = t("boot_default_title")
         s = _skala(W, H)
         title_scale = self._fit_scale(title, W - 40 * s, s)
@@ -32345,6 +32482,13 @@ class Frontend:
                             self._refresh_system_category()
                         elif kind == "dragend_logo":
                             toggle_dragend_logo()
+                            # Build 372: zeigt MiSTers Hintergrund das
+                            # Bootlogo, kommt das neue gleich mit.
+                            try:
+                                self._menu_bild_bootlogo_pruefen()
+                            except Exception:            # noqa: BLE001
+                                LOG("MiSTer-Hintergrund:\n"
+                                    + traceback.format_exc())
                             self._refresh_system_category()
                         elif kind == "menu_bild":
                             # Build 362: MiSTers Hintergrundbild in

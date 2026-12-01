@@ -23,6 +23,7 @@ Ausfuehren:
     python3 tools/test_menu_bild.py
 """
 import hashlib
+import json
 import os
 import shutil
 import struct
@@ -153,6 +154,28 @@ try:
     check("ein sehr breites Logo hoechstens halb so breit wie das Bild",
           MB.logo_masse(4000, 100)[0] == 960)
     check("unsinnige Masse: 0x0", MB.logo_masse(0, 10) == (0, 0))
+    # Build 372: das Bild in der Mitte (wie das Intro)
+    wm, hm, zm, _i = png_lesen(MB.bild_mitte_bauen(LOGO, 100, 50, 320, 240))
+    check("bild_mitte_bauen: Groesse, schwarz, Logo an seiner Stelle",
+          (wm, hm) == (320, 240) and tuple(zm[0][0:3]) == (0, 0, 0)
+          and tuple(zm[50 + 15][(100 + 20) * 3:(100 + 20) * 3 + 3])
+          == (200, 0, 0))
+    wr, hr, zr, _i = png_lesen(MB.bild_mitte_bauen(LOGO, 300, -10, 320, 240))
+    check("... ragt es ueber den Rand: abgeschnitten, kein Absturz",
+          (wr, hr) == (320, 240) and len(zr[0]) == 320 * 3
+          and tuple(zr[5][(300 + 15) * 3:(300 + 15) * 3 + 3]) == (200, 0, 0))
+    check("... oben hinaus: die untersten Zeilen bleiben schwarz",
+          set(zr[-1]) == {0} and set(zr[-5]) == {0})
+    try:
+        _u = png_lesen(MB.bild_mitte_bauen(LOGO, 10, 230, 320, 240))
+        _ok = _u[0:2] == (320, 240) and tuple(
+            _u[2][238][(10 + 15) * 3:(10 + 15) * 3 + 3]) == (200, 0, 0)
+    except Exception as _e:                              # noqa: BLE001
+        _ok = _e
+    check("... unten hinaus: abgeschnitten, kein Absturz", _ok is True, _ok)
+    check("... ohne Logo: nur schwarz",
+          set(png_lesen(MB.bild_mitte_bauen(None, 0, 0, 64, 32))[2][5])
+          == {0})
 
     # -------------------------------------------------------------------
     print("Test 2: einschalten ohne eigenes Bild")
@@ -193,6 +216,9 @@ try:
     ersetzt = daten[:-5] + b"XXXXX"
     schreib(MB.MENU_PNG, ersetzt)
     check("inzwischen ersetzt: Zustand eigenes", MB.zustand() == "eigenes")
+    check("ersetzen (Build 372) laesst ein fremdes Bild stehen",
+          MB.ersetzen(daten, "bootlogo", [1, 1, "x"]) == "eigenes"
+          and lies(MB.MENU_PNG) == ersetzt)
     check("ausschalten laesst es stehen", MB.ausschalten() == "fremd"
           and lies(MB.MENU_PNG) == ersetzt)
 
@@ -283,15 +309,118 @@ try:
               hell > 60, hell)
     check("Beschriftung jetzt: Dragend",
           beschriftung() == TR.t("sys_menu_bild_dragend"))
-    f._menu_bild_umschalten()
-    check("noch einmal: wieder weg, mit Meldung",
-          MB.zustand() == "keins"
-          and f._popup_message == TR.t("menu_bild_aus"))
+    # Build 372: die zweite Stellung - das gewaehlte Bootlogo, gross und
+    # mittig wie im Intro, in der Aufloesung des Frontends.
+    _bw, _bd = fm.boot_logo_wahl, fm.boot_logo_datei
+    fm.boot_logo_wahl = lambda: "dragend"
+    fm.boot_logo_datei = lambda wahl=None, zufall=None: (
+        None if wahl in ("zufall", "neutral") else fm.DRAGEND_LOGO_FILE)
+    try:
+        W, H = f.fb.width, f.fb.height
+        f._menu_bild_umschalten()
+        check("noch einmal: Bootlogo, mit Meldung",
+              MB.zustand() == "bootlogo"
+              and f._popup_message == TR.t("menu_bild_bootlogo"),
+              (MB.zustand(), f._popup_message))
+        check("Beschriftung jetzt: Bootlogo",
+              beschriftung() == TR.t("sys_menu_bild_bootlogo"))
+        check("der Merker weiss, wofuer es gebaut ist",
+              MB.fuer() == [W, H, fm.DRAGEND_LOGO_FILE], MB.fuer())
+        bw, bh, bz, _i = png_lesen(lies(MB.MENU_PNG))
+        check("in der Aufloesung des Frontends", (bw, bh) == (W, H),
+              (bw, bh))
+        # Dasselbe Bild wie das Intro: das Intro zeichnen und Zeile fuer
+        # Zeile im Bereich des Logos vergleichen.
+        dw, dh, _pix, ax, ay = f._bootlogo_platz(fm.DRAGEND_LOGO_FILE, W, H)
+        # Die Stelle des Intros ist seit Build 326 dieselbe - die
+        # gemeinsame Rechnung darf sie nicht verschieben.
+        _art = fm.ART.get(fm.DRAGEND_LOGO_FILE)
+        _sc = min(1.0, int(min(W, H) * 0.7) / max(_art[0], _art[1]))
+        _dw, _dh = max(1, int(_art[0] * _sc)), max(1, int(_art[1] * _sc))
+        check("das Logo steht, wo das Intro es immer hingelegt hat",
+              (dw, dh, ax, ay) == (_dw, _dh, (W - _dw) // 2,
+                                   (H - _dh) // 2 - 10 * fm._skala(W, H)),
+              (dw, dh, ax, ay))
+        _ra = f.inp.read_action
+        _rufe = []
+        f.inp.read_action = lambda timeout=None: _rufe.append(timeout)
+        try:
+            f._draw_dragend_logo_boot(fm.DRAGEND_LOGO_FILE)
+        finally:
+            f.inp.read_action = _ra
+        buf = bytes(f.fb.buf)
+        gleich = True
+        for y in range(ay, ay + dh, 7):
+            z = buf[y * f.fb.stride:(y + 1) * f.fb.stride]
+            rgb = bytearray(W * 3)
+            rgb[0::3] = z[2::4]
+            rgb[1::3] = z[1::4]
+            rgb[2::3] = z[0::4]
+            if bytes(rgb) != bytes(bz[y]):
+                gleich = False
+                break
+        check("Bildpunkt fuer Bildpunkt wie das Intro (Bereich des Logos)",
+              gleich)
+        check("... und darum ohne Flackern: gleich das volle Bild",
+              _rufe == [0.55], _rufe)
+        check("oben und unten schwarz wie im Intro",
+              set(bz[0]) == {0} and set(bz[-1]) == {0})
+        check("nichts zu tun, solange es passt",
+              f._menu_bild_bootlogo_pruefen(faden=False) is None)
+        _m = json.loads(lies(MB.MERKER).decode("utf-8"))
+        _m["fuer"] = [W, H, "anderes_logo.art"]
+        schreib(MB.MERKER, json.dumps(_m).encode("utf-8"))
+        _rufe2 = []
+        f.inp.read_action = lambda timeout=None: _rufe2.append(timeout)
+        try:
+            f._draw_dragend_logo_boot(fm.DRAGEND_LOGO_FILE)
+        finally:
+            f.inp.read_action = _ra
+        check("passt es nicht (anderes Logo): das Intro flackert wie immer",
+              len(_rufe2) == 7, _rufe2)
+        check("... und wird neu gebaut",
+              f._menu_bild_bootlogo_pruefen(faden=False) is True
+              and MB.fuer() == [W, H, fm.DRAGEND_LOGO_FILE]
+              and MB.zustand() == "bootlogo")
+        th = None
+        _m = json.loads(lies(MB.MERKER).decode("utf-8"))
+        _m["fuer"] = [1, 1, "x"]
+        schreib(MB.MERKER, json.dumps(_m).encode("utf-8"))
+        th = f._menu_bild_bootlogo_pruefen()
+        if th is not None and th is not True:
+            th.join(20)
+        check("im Faden genauso", MB.fuer() == [W, H, fm.DRAGEND_LOGO_FILE])
+        fm.boot_logo_wahl = lambda: "zufall"
+        f._menu_bild_bootlogo_pruefen(faden=False)
+        _w, _h, zz, _i = png_lesen(lies(MB.MENU_PNG))
+        check("Zufall: schwarze Flaeche ohne Logo (das Logo steht erst beim "
+              "Start fest)", MB.fuer() == [W, H, "zufall"]
+              and all(set(zz[y]) == {0} for y in range(0, H, 17)))
+        fm.boot_logo_wahl = lambda: "dragend"
+        q = open(fm.__file__, encoding="utf-8").read()
+        i = q.index('elif kind == "dragend_logo":')
+        check("Bootlogo gewechselt: der Hintergrund kommt mit",
+              "self._menu_bild_bootlogo_pruefen()" in q[i:i + 500])
+        check("und im Leerlauf einmal je Aufloesung",
+              "_menu_bild_geprueft" in q
+              and q.count("self._menu_bild_bootlogo_pruefen()") >= 2)
+        f._menu_bild_umschalten()
+        check("ein drittes Mal: wieder weg, mit Meldung",
+              MB.zustand() == "keins"
+              and f._popup_message == TR.t("menu_bild_aus"))
+        check("ohne unser Bild: nichts zu pruefen",
+              f._menu_bild_bootlogo_pruefen(faden=False) is None)
+        check("ersetzen ohne unser Bild: nichts (dafuer gibt es "
+              "einschalten)", MB.ersetzen(b"x") == "nichts"
+              and not os.path.exists(MB.MENU_PNG))
+    finally:
+        fm.boot_logo_wahl, fm.boot_logo_datei = _bw, _bd
     os.makedirs(MB.WALLPAPER_DIR)
     schreib(os.path.join(MB.WALLPAPER_DIR, "w.png"), b"x")
     f._menu_bild_umschalten()
     check("mit Wallpapers: der Hinweis, dass sie bleiben",
           TR.t("menu_bild_wallpapers") in f._popup_message)
+    f._menu_bild_umschalten()
     f._menu_bild_umschalten()
     schreib(MB.MENU_PNG, eigen)
     f._menu_bild_umschalten()
@@ -314,7 +443,8 @@ try:
     for key in ("sys_menu_bild_dragend", "sys_menu_bild_mister",
                 "sys_menu_bild_eigenes", "menu_bild_an",
                 "menu_bild_wallpapers", "menu_bild_aus",
-                "menu_bild_eigenes", "menu_bild_fremd", "menu_bild_fehler"):
+                "menu_bild_eigenes", "menu_bild_fremd", "menu_bild_fehler",
+                "sys_menu_bild_bootlogo", "menu_bild_bootlogo"):
         e = TR.TRANSLATIONS.get(key) or {}
         check("Text %s in beiden Sprachen" % key,
               bool(e.get("de")) and bool(e.get("en")))

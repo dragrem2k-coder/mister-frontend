@@ -30,6 +30,19 @@ DIE REGELN, und jede hat einen Grund:
     das alte Bild oder das neue, nie ein halbes (MiSTer zeigte sonst
     beim Start gar keines).
 
+BUILD 372: DAS BOOTLOGO SCHON BEIM EINSCHALTEN. Nutzer: "anstatt den
+Hintergrund beim Start zu sehen, koennen wir eventuell das Dragend-
+Intro-Logo frueher erscheinen lassen? Oder welches gerade ausgewaehlt
+ist?" Unser Bild kann erst kommen, wenn MiSTer das F9 annimmt (rund
+2 s) - davor zeichnet nur MiSTer, und zwar seine menu.png. Die zweite
+Art ("bootlogo") ist deshalb genau das erste volle Bild unseres Intros:
+schwarz, das gewaehlte Logo in derselben Groesse an derselben Stelle,
+in der Aufloesung des Frontends. Der Merker haelt fest, fuer welche
+Aufloesung und welches Logo es gebaut ist ("fuer"); passt das nicht
+mehr (anderes Logo, CRT/HDMI gewechselt), baut das Frontend es neu.
+Bei "Zufall" und "neutral" ist die Flaeche schwarz - welches Logo kommt,
+steht erst beim Start fest.
+
 Nur Standardbibliothek; Python 3.9.
 """
 import hashlib
@@ -123,13 +136,16 @@ def ist_unseres(png=None, merker=None):
 
 
 def zustand(png=None, jpg=None, merker=None):
-    """"dragend" (unser Bild ist gesetzt), "eigenes" (ein Bild, das nicht
-    von uns ist) oder "keins" (MiSTer nimmt wallpapers/ oder sein
-    Muster)."""
+    """"dragend" (unser Bild ist gesetzt), "bootlogo" (unser Bild mit dem
+    Bootlogo, Build 372), "eigenes" (ein Bild, das nicht von uns ist)
+    oder "keins" (MiSTer nimmt wallpapers/ oder sein Muster)."""
     png = png or MENU_PNG
     jpg = jpg or MENU_JPG
     if os.path.isfile(png):
-        return "dragend" if ist_unseres(png, merker) else "eigenes"
+        if not ist_unseres(png, merker):
+            return "eigenes"
+        m = _merker_lesen(merker) or {}
+        return "bootlogo" if m.get("art") == "bootlogo" else "dragend"
     if os.path.isfile(jpg):
         return "eigenes"
     return "keins"
@@ -156,6 +172,38 @@ def _png(breite, hoehe, rgb_zeilen):
                                          8, 2, 0, 0, 0))
             + block(b"IDAT", zlib.compress(roh, 6))
             + block(b"IEND", b""))
+
+
+def bild_mitte_bauen(logo, x0, y0, breite, hoehe, farbe=(0, 0, 0)):
+    """Build 372: das erste volle Bild des Intros als PNG-Bytes - eine
+    Flaeche in farbe, das Logo (Breite, Hoehe, BGRA) mit seiner linken
+    oberen Ecke bei (x0, y0), so wie es das Intro hinlegt (ohne
+    Deckkraft: das Intro blittet es auch so). logo None: nur die
+    Flaeche. Was ueber den Rand ragt, wird abgeschnitten."""
+    breite = max(1, int(breite))
+    hoehe = max(1, int(hoehe))
+    leer = bytes(farbe) * breite
+    zeilen = [leer] * hoehe
+    if logo:
+        lw, lh, pix = logo
+        if len(pix) >= lw * lh * 4 and lw > 0 and lh > 0:
+            xa = max(0, x0)
+            xe = min(breite, x0 + lw)
+            if xe > xa:
+                links = bytes(farbe) * xa
+                rechts = bytes(farbe) * (breite - xe)
+                for y in range(lh):
+                    zy = y0 + y
+                    if zy < 0 or zy >= hoehe:
+                        continue
+                    a = (y * lw + (xa - x0)) * 4
+                    zeile = pix[a:a + (xe - xa) * 4]
+                    rgb = bytearray((xe - xa) * 3)
+                    rgb[0::3] = zeile[2::4]
+                    rgb[1::3] = zeile[1::4]
+                    rgb[2::3] = zeile[0::4]
+                    zeilen[zy] = links + bytes(rgb) + rechts
+    return _png(breite, hoehe, zeilen)
 
 
 def bild_bauen(logo, breite=BREITE, hoehe=HOEHE):
@@ -208,19 +256,65 @@ def logo_masse(lw, lh, breite=BREITE, hoehe=HOEHE):
     return zw, zh
 
 
-def einschalten(png_bytes, png=None, jpg=None, merker=None):
-    """Unser Bild setzen. Liefert "gesetzt", "eigenes" (es gibt schon
-    ein fremdes Bild - nichts getan) oder "schon" (ist schon gesetzt)."""
+def fuer(merker=None):
+    """Build 372: wofuer das Bild gebaut ist (Liste [Breite, Hoehe,
+    Logo-Datei]) - oder None."""
+    m = _merker_lesen(merker) or {}
+    f = m.get("fuer")
+    return list(f) if isinstance(f, (list, tuple)) else None
+
+
+def ersetzen(png_bytes, art="bootlogo", fuer_=None, png=None, jpg=None,
+             merker=None):
+    """Build 372: UNSER Bild durch ein anderes von uns ersetzen (andere
+    Art, anderes Logo, andere Aufloesung). Liefert "ersetzt", "eigenes"
+    (menu.png ist nicht von uns - nichts getan) oder "nichts" (es ist
+    keines von uns gesetzt - nichts getan; einschalten() ist der Weg
+    dafuer)."""
     png = png or MENU_PNG
     merker = merker or MERKER
     z = zustand(png, jpg, merker)
     if z == "eigenes":
         return "eigenes"
-    if z == "dragend":
+    if z not in ("dragend", "bootlogo"):
+        return "nichts"
+    _setzen(png_bytes, png, merker, art, fuer_)
+    return "ersetzt"
+
+
+def _setzen(png_bytes, png, merker, art, fuer_):
+    _schreiben_atomar(png, png_bytes)
+    d = {"sha1": hashlib.sha1(png_bytes).hexdigest(),
+         "groesse": len(png_bytes), "datei": png, "art": art}
+    if fuer_ is not None:
+        d["fuer"] = list(fuer_)
+    try:
+        _schreiben_atomar(merker, json.dumps(d).encode("utf-8"))
+    except OSError:
+        try:
+            os.remove(png)
+        except OSError:
+            pass
+        raise
+
+
+def einschalten(png_bytes, png=None, jpg=None, merker=None,
+                art="dragend", fuer_=None):
+    """Unser Bild setzen. Liefert "gesetzt", "eigenes" (es gibt schon
+    ein fremdes Bild - nichts getan) oder "schon" (ist schon gesetzt).
+    art: "dragend" (Logo unten rechts) oder "bootlogo" (Build 372)."""
+    png = png or MENU_PNG
+    merker = merker or MERKER
+    z = zustand(png, jpg, merker)
+    if z == "eigenes":
+        return "eigenes"
+    if z in ("dragend", "bootlogo"):
         return "schon"
     _schreiben_atomar(png, png_bytes)
     d = {"sha1": hashlib.sha1(png_bytes).hexdigest(),
-         "groesse": len(png_bytes), "datei": png}
+         "groesse": len(png_bytes), "datei": png, "art": art}
+    if fuer_ is not None:
+        d["fuer"] = list(fuer_)
     try:
         _schreiben_atomar(merker, json.dumps(d).encode("utf-8"))
     except OSError:

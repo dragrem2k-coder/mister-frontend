@@ -1491,6 +1491,20 @@ already:
   are back once you switch it off. Switching off deletes `menu.png` only
   if it is still exactly Dragend's picture (checksum). MiSTer loads its
   background at start-up - so you see it from the next power-on.
+- **MiSTer background: boot logo** (since build 372, third setting of
+  the same item: MiSTer's own → Dragend → boot logo). At power-on MiSTer
+  already shows **the selected boot logo** instead of a background:
+  black, the logo large and centred – exactly the first full frame of
+  our intro, in the frontend's resolution. When Dragend takes over after
+  about two seconds the change is invisible; the intro no longer flickers
+  in from black (the logo is already there), only the title appears.
+  Change the boot logo or switch between CRT and HDMI and Dragend
+  rebuilds the picture by itself. With **random** and **neutral** the
+  picture stays black – which logo comes is only decided at start-up.
+  It is only visible when MiSTer's background type is **"picture"**
+  (cycle with **F1** in the MiSTer menu); if the OSD menu is open during
+  that time it lies on top of the logo. An own `menu.png` stays, as
+  above.
 
 ## 8q-3. Back from a game: the watch (Build 363)
 
@@ -2405,8 +2419,9 @@ From **December 1 to January 6** the frontend decorates itself:
 - **Falling snow** on the main page and in the lists, at 30 frames per
   second in even steps (since build 371). With single button presses
   it **stays** and only stands still for a moment; when you **hold** a
-  button to scroll fast it is gone and comes back right after you let
-  go. There is none in windows or in attract mode. Round flakes in
+  button to scroll fast (from the first repeat after 0.4 s, since build
+  372) it is gone and comes back right after you let go. There is none in windows; since build 372 it also snows in attract
+  mode. Round flakes in
   three depths on HDMI, deliberately pixel snow with fewer flakes on a
   CRT.
 - A **warm-white string of lights** in the margin above the title. If
@@ -3376,7 +3391,7 @@ conversely nobody ends up in a menu that cannot do anything).
 | Edit your own colour scheme | `theme_eigen_bearbeiten` |
 | Navigation sound effects: ON/OFF | `sfx` |
 | Boot logo: Dragend / Cirdan / random / plain (cycles since build 326) | `dragend_logo` |
-| MiSTer background: Dragend / MiSTer's own / your picture (since build 362, from the next start) | `menu_bild` |
+| MiSTer background: Dragend / boot logo / MiSTer's own / your picture (since build 362, boot logo since build 372, from the next start) | `menu_bild` |
 | Fast scrolling: ON/OFF | `fast_scroll` |
 | Covers while scrolling: ON/OFF | `cover_sofort` |
 | Cover downscaling: sharp / smooth | `scharf_verkleinern` |

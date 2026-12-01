@@ -257,6 +257,7 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
     try:
         import fe.menu_bild as _MB
         menu_bild_label = t({"dragend": "sys_menu_bild_dragend",
+                             "bootlogo": "sys_menu_bild_bootlogo",
                              "eigenes": "sys_menu_bild_eigenes"}.get(
                                  _MB.zustand(), "sys_menu_bild_mister"))
     except Exception:                                    # noqa: BLE001

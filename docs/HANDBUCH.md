@@ -2351,6 +2351,20 @@ Was Dragend tut, damit die Zeit kurz ist und schon nach Dragend aussieht:
   wenn es noch genau Dragends Bild ist (Prüfsumme). MiSTer lädt sein
   Hintergrundbild beim Start - zu sehen ist es also ab dem nächsten
   Einschalten.
+- **MiSTer-Hintergrund: Bootlogo** (seit Build 372, dritte Stellung
+  desselben Punkts: MiSTers eigener → Dragend → Bootlogo). Statt des
+  Hintergrunds zeigt MiSTer beim Einschalten schon **das gewählte
+  Bootlogo**: schwarz, das Logo groß und mittig – genau das erste volle
+  Bild unseres Intros, in der Auflösung des Frontends. Übernimmt Dragend
+  nach rund zwei Sekunden, ist der Übergang nicht zu sehen; das Intro
+  flackert dann nicht mehr aus dem Schwarzen (das Logo steht ja schon),
+  nur der Titel kommt dazu. Wechselst du das Bootlogo oder zwischen CRT
+  und HDMI, baut Dragend das Bild von selbst neu. Bei **Zufall** und
+  **neutral** bleibt die Fläche schwarz – welches Logo kommt, steht erst
+  beim Start fest. Zu sehen ist das Bild nur, wenn bei MiSTer als
+  Hintergrund **„Bild“** eingestellt ist (im MiSTer-Menü mit **F1**
+  durchschalten); liegt in dieser Zeit das OSD-Menü offen, liegt es über
+  dem Logo. Für ein eigenes `menu.png` gilt dasselbe wie oben: es bleibt.
 
 ## 8q-3. Zurück aus dem Spiel: die Wache (Build 363)
 
@@ -2763,9 +2777,10 @@ selbst:
 - **Fallender Schnee** auf der Hauptseite und in den Listen, mit 30
   Bildern je Sekunde und in gleichmäßigen Schritten (seit Build 371).
   Bei einzelnen Tastendrücken **bleibt er liegen** und steht nur einen
-  Augenblick still; **hältst** du eine Taste zum schnellen Blättern,
+  Augenblick still; **hältst** du eine Taste zum schnellen Blättern
+  (ab der ersten Wiederholung nach 0,4 s, seit Build 372),
   ist er weg und kommt nach dem Loslassen gleich wieder. In Fenstern
-  und im Attract-Modus fällt keiner. Auf HDMI
+  fällt keiner; im Attract-Modus schneit es seit Build 372 auch. Auf HDMI
   runde Flocken in drei Tiefen, auf der Röhre bewusst Pixel-Schnee mit
   weniger Flocken.
 - Eine **warmweiße Lichterkette** im Rand über dem Titel. Wer den
@@ -3822,7 +3837,7 @@ umgekehrt läuft niemand in ein Menü, das nichts bewirken kann).
 | Eigenes Farbschema bearbeiten | `theme_eigen_bearbeiten` |
 | Navigations-Soundeffekte: AN/AUS | `sfx` |
 | Boot-Logo: Dragend / Cirdan / Zufall / neutral (seit Build 326 zum Durchschalten) | `dragend_logo` |
-| MiSTer-Hintergrund: Dragend / MiSTers eigener / dein Bild (seit Build 362, ab dem nächsten Start) | `menu_bild` |
+| MiSTer-Hintergrund: Dragend / Bootlogo / MiSTers eigener / dein Bild (seit Build 362, Bootlogo seit Build 372, ab dem nächsten Start) | `menu_bild` |
 | Schnelles Scrollen: AN/AUS | `fast_scroll` |
 | Cover beim Scrollen: AN/AUS | `cover_sofort` |
 | Cover verkleinern: scharf / weich | `scharf_verkleinern` |

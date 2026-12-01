@@ -13,6 +13,18 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Der Schnee bleibt jetzt wirklich beim Drücken liegen.** Ein normaler
+  Tastendruck zählte bisher schon als „gehalten“, und beim Blättern mit
+  Hoch/Runter wurde der Schnee nicht wieder eingesetzt. Jetzt
+  verschwindet er erst, wenn eine Taste länger als 0,4 s gehalten wird
+  (die Wiederholung läuft). Und es schneit jetzt auch im Attract-Modus.
+
+- **MiSTer-Hintergrund: Bootlogo.** Dritte Stellung unter Anzeige &
+  Sound: MiSTer zeigt beim Einschalten schon das gewählte Bootlogo, groß
+  und mittig wie im Intro – der Übergang zu Dragend ist nicht zu sehen,
+  das Intro flackert dann nicht mehr aus dem Schwarzen. Braucht bei
+  MiSTer den Hintergrund „Bild“ (F1 im MiSTer-Menü).
+
 - **Der Weihnachts-Schnee fällt flüssiger und bleibt beim Bedienen
   liegen.** 30 statt 20 Bilder je Sekunde, jede Flocke rückt in
   gleichmäßigen Schritten (vorher abwechselnd 1 und 2 Bildpunkte – das

@@ -1122,6 +1122,14 @@ TRANSLATIONS = {
                              "de": "MiSTer-Hintergrund: MiSTers eigener"},
     "sys_menu_bild_eigenes": {"en": "MiSTer background: your picture",
                               "de": "MiSTer-Hintergrund: dein Bild"},
+    # Build 372: das gewaehlte Bootlogo schon beim Einschalten.
+    "sys_menu_bild_bootlogo": {"en": "MiSTer background: boot logo",
+                               "de": "MiSTer-Hintergrund: Bootlogo"},
+    "menu_bild_bootlogo": {
+        "en": "From the next start MiSTer shows the boot logo (with "
+              "background type 'picture' - F1 in the MiSTer menu)",
+        "de": "Ab dem naechsten Start zeigt MiSTer das Bootlogo (bei "
+              "Hintergrund 'Bild' - F1 im MiSTer-Menue)"},
     "menu_bild_an": {
         "en": "Dragend background set - visible from the next start",
         "de": "Dragend-Hintergrund gesetzt - zu sehen ab dem naechsten Start"},

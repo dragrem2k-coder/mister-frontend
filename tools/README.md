@@ -13279,3 +13279,48 @@ Weg ist ueber viele Builds auf "ohne Ruckeln" gebracht). "Machen".
   Anpassung einzeln gruen. Mutationen (`mut371`): 18 von 18 rot (drei erst
   nach schaerferen Tests: die langsamen Flocken, flip_rows aus einem
   Fenster, doppelt gezeichnete Flocken ohne die Aufloesung im Takt).
+
+## Nachtrag Build 372 - Schnee bleibt beim Druecken, Bootlogo als MiSTer-Hintergrund
+
+**Stand:** 01.12.2026, `Dragend_Build_372.zip` (build_id
+`2026-11-28-372`). Version 5.2.
+
+Nutzer: "sieht schon gut aus, fluessiger - und dass es beim Tastendruck
+nicht verschwindet, kriegen wir nicht hin?" und "anstatt den Hintergrund
+beim Start zu sehen, koennen wir eventuell das Dragend-Intro-Logo frueher
+erscheinen lassen? Oder welches gerade ausgewaehlt ist?" -> "machen".
+
+- URSACHE 1: `self.inp.held` wird im Moment des Drueckens gesetzt (mit
+  dem Zeitpunkt der ersten Wiederholung in `held[2]`). Jeder normale
+  Druck galt damit als "gehalten" -> hart weggeraeumt.
+  `_schnee_gehalten()` gilt jetzt erst ab `held[2]`.
+- URSACHE 2: Hoch/Runter zeichnet ueber `_draw_navigate_cats/_items`,
+  nicht ueber `draw()` - der Flip kam ohne `_schnee_im_draw`, die
+  Flocken wurden geraeumt statt wieder eingesetzt. Die beiden und
+  `draw_page_cats/_items` melden sich jetzt als Neuzeichnen.
+- `fe/menu_bild.py`: Art "bootlogo" im Merker (`art`, `fuer` =
+  [Breite, Hoehe, Logo-Datei oder Wahl]), `bild_mitte_bauen()`,
+  `ersetzen()` (nur unser Bild), `fuer()`. `zustand()` kennt "bootlogo".
+- `frontend.py`: `_bootlogo_platz()` - EINE Rechnung fuer Intro und
+  Bild (Stelle wie seit Build 326, per Test festgehalten);
+  `_menu_bild_bootlogo_png()` in der Aufloesung des Frontends;
+  `_intro_wie_menubild()` -> Intro ohne Flackern (nur das volle Bild,
+  0,55 s); `_menu_bild_bootlogo_pruefen()` nach Bootlogo-Wechsel und
+  einmal je Aufloesung im Leerlauf (PNG im Faden). Umschalten: MiSTers
+  eigener -> Dragend -> Bootlogo -> MiSTers eigener. Zufall/neutral:
+  schwarze Flaeche.
+- ATTRACT-MODUS (Nutzer, waehrend des Builds: "wenn der Attract-Modus
+  laeuft, faellt kein Schnee mehr - geht das dort nicht?"): er raeumt
+  nicht mehr weg, der Schnee-Takt laeuft im Attract-Zweig von
+  `next_action()` mit, und der Leerlauf wacht dort im Takt des Schnees
+  auf statt nur jede Sekunde. Das naechste Spiel zeichnet `draw()` - der
+  Schnee bleibt dabei liegen. `_schnee_moeglich()` und
+  `_schnee_einsetzen_erlaubt()` lassen den Attract-Modus zu.
+- System-PDF: Text "MiSTer-Hintergrund" (unter 420 Zeichen).
+- PRUEFUNGEN: `test_weihnachten.py` (Druck ohne Wiederholung, Hoch/Runter
+  ueber den leichten Weg, Attract-Modus), `test_menu_bild.py` (Bootlogo-Stellung,
+  Bildpunkte wie das Intro, Flackern nur ohne passendes Bild, neu bauen,
+  Zufall, Raender, fremdes Bild bleibt).
+- Suite: 233 gruen. Mutationen (`mut372`): 20 von 20 rot (vier erst nach schaerferen Tests:
+  der Attract-Takt,
+  die Stelle des Intros, ersetzen() bei fremdem Bild, die Raender).

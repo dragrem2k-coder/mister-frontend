@@ -198,12 +198,13 @@ GRUPPEN = [
                    "jedes Mal ein zufälliges oder neutral ohne Logo.",
               vorgabe="Dragend", marken=()),
          dict(kinds=("menu_bild",), titel="MiSTer-Hintergrund",
-              text="Das Bild, das MiSTer beim Einschalten hinter seinem OSD "
-                   "zeigt, bis Dragend übernimmt: auf Wunsch in Dragend-Optik "
-                   "(Logo unten rechts). Geschrieben wird menu.png in MiSTers "
-                   "Ordner – aber nur, wenn du dort kein eigenes menu.png oder "
-                   "menu.jpg hast; deine Wallpaper bleiben liegen. Beim "
-                   "Ausschalten verschwindet nur Dragends Bild.",
+              text="Das Bild, das MiSTer beim Einschalten zeigt, bis Dragend "
+                   "übernimmt: Dragend-Optik (Logo unten rechts) oder das "
+                   "gewählte Bootlogo, groß und mittig wie im Intro – dann "
+                   "geht MiSTers Bild nahtlos in Dragend über. Nur bei "
+                   "MiSTer-Hintergrund „Bild“ (F1 im MiSTer-Menü). "
+                   "Geschrieben wird menu.png – nie über ein eigenes menu.png "
+                   "oder menu.jpg; Wallpaper bleiben.",
               vorgabe="MiSTers eigener", marken=("neustart",)),
          dict(kinds=("fast_scroll",), titel="Schnelles Scrollen",
               text="Beim Blättern wartet Dragend nicht auf den Bildaufbau – "

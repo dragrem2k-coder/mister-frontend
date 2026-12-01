@@ -358,7 +358,46 @@ check("kurz nach einer Taste: liegt, steht still",
 ticks(2)
 check("... und faellt danach weiter", stellen() != vorher)
 _held = getattr(fe.inp, "held", None)
-fe.inp.held = "down"
+# Build 372: so setzt der Eingabeweg die Taste im Moment des Drueckens -
+# die erste Wiederholung kommt erst 0,4 s spaeter. Das ist ein normaler
+# Tastendruck und darf den Schnee NICHT wegnehmen.
+fe.inp.held = (30, "down", H.NOW[0] + 0.4, 0.1)
+ticks(1)
+vorher = stellen()
+schirm = bytes(fe.fb.mm)
+fe._schnee_im_draw = True
+fe._schnee_weg(sanft=True)
+check("Taste gerade gedrueckt (noch keine Wiederholung): sanft, der "
+      "Schirm behaelt den Schnee",
+      bytes(fe.fb.mm) == schirm and fe.fb.vor_flip is not None)
+fe.draw()
+check("... und nach dem Neuzeichnen liegt er an derselben Stelle",
+      stellen() == vorher and bytes(fe.fb.mm) == bytes(fe.fb.buf))
+H.NOW[0] += 0.06
+fe._schnee_tick(False, True)
+check("... und der Takt laesst ihn liegen", stellen() == vorher)
+# Build 372: Hoch/Runter geht nicht ueber draw(), sondern ueber den
+# leichten Weg (_draw_navigate_cats/_items) - auch dort bleibt er liegen.
+fe.inp.held = None
+ticks(2)
+vorher = stellen()
+fe._schnee_im_draw = False
+fe._schnee_weg(sanft=True)               # so wie next_action() vor "return act"
+_alt_i = fe.cat_i
+fe.cat_i = (fe.cat_i + 1) % len(fe.cats)
+_leicht = fe._draw_navigate_cats(_alt_i)
+if not _leicht:
+    fe.draw()
+check("Hoch/Runter auf der Hauptseite: der Schnee bleibt an derselben "
+      "Stelle", stellen() == vorher and bytes(fe.fb.mm) == bytes(fe.fb.buf),
+      _leicht)
+fe.cat_i = _alt_i
+fe._schnee_weg()
+fe.draw()
+sauber = bytes(fe.fb.buf)                # die Seite wie vorher, ohne Schnee
+ticks(1)
+# Die Wiederholung hat angefangen: jetzt ist die Taste GEHALTEN.
+fe.inp.held = (30, "down", H.NOW[0] - 0.01, 0.1)
 fe._schnee_im_draw = True
 fe._schnee_weg(sanft=True)
 check("gehaltene Taste: wie bisher ganz weg, Puffer und Schirm",
@@ -370,9 +409,7 @@ fe.inp.held = _held
 fe._schnee_weg()
 for label, kw, vorher in (("kein Schnee bei offenem Fenster", {"dialog": True}, None),
                           ("kein Schnee auf anderer Seite", {},
-                           lambda: setattr(fe, "page", 2)),
-                          ("kein Schnee im Attract-Modus", {},
-                           lambda: setattr(fe, "attract_mode", True))):
+                           lambda: setattr(fe, "page", 2))):
     fe.page = 0
     fe.attract_mode = False
     fe._last_input_time = H.NOW[0] - 5.0
@@ -384,6 +421,45 @@ for label, kw, vorher in (("kein Schnee bei offenem Fenster", {"dialog": True}, 
           and bytes(fe.fb.mm) == bytes(fe.fb.buf))
 fe.page = 0
 fe.attract_mode = False
+fe._last_input_time = H.NOW[0] - 5.0
+# Build 372: auch im Attract-Modus ("wenn der Attract-Modus laeuft, faellt
+# kein Schnee mehr - geht das dort nicht?").
+fe._schnee_weg()
+# Ohne Cover findet der Pruefstand kein Spiel - eines vorgeben.
+_spiel = ("Testspiel", "SNES", "/f/0.sfc")
+fe._attract_waehlen = lambda ausser=None: _spiel
+fe._attract_games_pool = lambda: [_spiel]
+fe._enter_attract_mode()
+if fe.attract_mode:
+    ticks(3)
+    check("Attract-Modus: es schneit",
+          fe._schnee.gezeichnet and bytes(fe.fb.mm) == bytes(fe.fb.buf))
+    vorher = stellen()
+    fe._advance_attract()
+    check("Attract-Modus: das naechste Spiel - der Schnee bleibt liegen",
+          stellen() == vorher and bytes(fe.fb.mm) == bytes(fe.fb.buf))
+    ticks(2)
+    check("... und faellt weiter", stellen() != vorher
+          and bytes(fe.fb.mm) == bytes(fe.fb.buf))
+    fe._schnee_weg()
+    _a = bytes(fe.fb.buf)
+    fe.draw()
+    check("... darunter das saubere Bild des Spiels", bytes(fe.fb.buf) == _a)
+else:
+    check("Attract-Modus liess sich im Pruefstand starten", False)
+fe.attract_mode = False
+import re                                                # noqa: E402
+_nq = H.nur_code(H.koerper(open(H.FRONTEND_PY, encoding="utf-8").read(),
+                           "next_action"))
+_ia = re.search(r"if self\.attract_mode:\n\s*timeout = 1\.0", _nq)
+check("Attract-Modus: der Leerlauf wacht im Takt des Schnees auf",
+      _ia and re.search(r'if getattr\(self, "_weihnacht_an", False\):\s*'
+                        r'timeout = WEIHNACHT\.SCHNEE_TAKT',
+                        _nq[_ia.end():_ia.end() + 600]))
+_ib = _nq.index("if time.monotonic() >= self._attract_change_next:")
+check("Attract-Modus: der Schnee-Takt laeuft dort mit",
+      "self._schnee_tick(False, False)" in _nq[_ib:_ib + 300])
+fe.page = 0
 fe._last_input_time = H.NOW[0] - 5.0
 fe.draw()
 fe._weihnacht_an = False
@@ -403,8 +479,11 @@ check("next_action: vor 'return act' wird der Schnee sanft weggeraeumt",
                 quelle))
 check("next_action: vorgemerkte Aktion wie bisher ganz",
       re.search(r"self\._schnee_weg\(\)\n\s*return vorgemerkt\n", quelle))
-check("next_action: vor dem Nachzeichnen und dem Attract-Modus",
-      quelle.count("self._schnee_weg(") >= 6, quelle.count("self._schnee_weg("))
+# Build 372: der Attract-Modus raeumt nicht mehr weg (dort schneit es
+# jetzt) - es bleiben vorgemerkte Aktion, "return act", Update- und
+# Build-Hinweis und das Nachzeichnen.
+check("next_action: vor dem Nachzeichnen und den Hinweisen",
+      quelle.count("self._schnee_weg(") >= 5, quelle.count("self._schnee_weg("))
 check("next_action: der Takt weckt auch, wenn gleich wieder Schnee kommt",
       "self._schnee_einsetzen_erlaubt()" in quelle)
 _dq = H.nur_code(H.koerper(open(H.FRONTEND_PY, encoding="utf-8").read(),
