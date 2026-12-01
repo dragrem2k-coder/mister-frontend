@@ -213,6 +213,9 @@ class Framebuffer:
     # die _map() nie ruft, soll flip_rows() trotzdem ueberstehen - die
     # legt sie sich dann beim ersten Aufruf selbst an.
     _mv_mm = None
+    # Build 371: ein einmaliger Haken VOR dem naechsten Flip - siehe
+    # _vor_flip(). Klassenvorgabe, damit auch Attrappen ihn haben.
+    vor_flip = None
     _mv_buf = None
 
     _waechter_an = False
@@ -3115,7 +3118,33 @@ class Framebuffer:
             o = (y + i) * self.stride + xo
             self.buf[o:o + n] = row[b0:b1]
 
+    def _vor_flip(self):
+        """Build 371 (Weihnachts-Schnee, der beim Druecken liegen bleibt).
+
+        Das Frontend kann hier EINMAL etwas einhaengen, das unmittelbar
+        vor dem naechsten Flip laeuft - gleich welcher der drei. Es darf
+        dabei in den Puffer zeichnen und Rechtecke zurueckgeben, die
+        zusaetzlich auf den Schirm muessen. Wozu: der Schnee wird vor
+        einem Neuzeichnen nur im PUFFER weggeraeumt und vor dem Flip an
+        derselben Stelle wieder eingesetzt - auf dem Schirm ist er nie
+        weg. Ist Einsetzen nicht erlaubt (ein Fenster, eine andere
+        Seite), kommen die geraeumten Stellen als Rechtecke zurueck,
+        und der Schirm wird an ihnen sauber.
+
+        Ein Fehler darin darf kein Bild kosten: dann eben ohne."""
+        haken = self.vor_flip
+        if haken is None:
+            return ()
+        self.vor_flip = None
+        try:
+            return tuple(haken() or ())
+        except Exception:                                # noqa: BLE001
+            return ()
+
     def flip(self, skip_vsync=False):
+        # Build 371: siehe _vor_flip(). Ein Vollbild kopiert ohnehin
+        # alles, die Rechtecke braucht es hier nicht.
+        self._vor_flip()
         # Erst auf den Vertical-Blank warten (falls unterstuetzt), DANN
         # schreiben - vermeidet Tearing bei der grossen Vollbild-Kopie.
         #
@@ -3212,6 +3241,12 @@ class Framebuffer:
     def flip_rows(self, y, h, skip_vsync=False):
         """Nur einen Zeilenbereich auf den Schirm bringen (Laufschrift).
         skip_vsync: siehe ausfuehrlichen Kommentar bei flip()."""
+        # Build 371: siehe _vor_flip() - was ausserhalb des Bandes liegt,
+        # geht als Rechtecke hinterher (vorher, die Reihenfolge ist
+        # gleich: beides kommt aus dem Puffer).
+        _extra = self._vor_flip()
+        if _extra:
+            self.flip_rechtecke(_extra, skip_vsync=True)
         y0 = max(0, y)
         y1 = min(self.height, y + h)
         if y1 <= y0:
@@ -3574,6 +3609,10 @@ class Framebuffer:
         Rueckgabe: die Zahl der kopierten Bytes (0, wenn nichts zu tun
         war). Der Aufrufer braucht sie fuer die Ruckler-Zeile und der
         Bench fuer den Vergleich."""
+        # Build 371: siehe _vor_flip().
+        _extra = self._vor_flip()
+        if _extra:
+            rechtecke = list(rechtecke) + list(_extra)
         fertig = []
         gesamt = 0
         for stueck in rechtecke:

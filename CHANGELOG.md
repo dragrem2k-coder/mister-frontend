@@ -13,6 +13,14 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Der Weihnachts-Schnee fällt flüssiger und bleibt beim Bedienen
+  liegen.** 30 statt 20 Bilder je Sekunde, jede Flocke rückt in
+  gleichmäßigen Schritten (vorher abwechselnd 1 und 2 Bildpunkte – das
+  sah nach Ruckeln aus). Bei einzelnen Tastendrücken verschwindet er
+  nicht mehr, nur beim Halten einer Taste (schnelles Blättern) ist er
+  kurz weg. Neuer Bench-Abschnitt W misst, was ein Schneebild und ein
+  Tastendruck mit Schnee kosten.
+
 ## v5.2 — Spielstände in Sicherheit, die Zeitmaschine, und schneller vom OSD ins Frontend
 
 - **Version 5.2.** Die Einsteiger-Anleitung (deutsch und englisch) nennt

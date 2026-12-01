@@ -306,8 +306,9 @@ GRUPPEN = [
          dict(kinds=("weihnachten",), titel="Weihnachts-Deko",
               text="Schnee, Lichterkette, Mütze und Wichtel-Zock. "
                    "„automatisch“ schmückt vom 1. Dezember bis 6. Januar, "
-                   "dazu „immer an“ und „aus“. Schnee fällt nur, solange du "
-                   "nichts drückst.",
+                   "dazu „immer an“ und „aus“. Der Schnee bleibt beim Drücken "
+                   "liegen; nur beim Halten einer Taste (schnelles Blättern) "
+                   "ist er kurz weg.",
               vorgabe="automatisch", marken=("sofort",)),
          dict(kinds=("eq_effect",), titel="Equalizer-Balken",
               text="Kleine animierte Balken neben dem laufenden Musiktitel.",

@@ -8159,8 +8159,11 @@ class Frontend:
         # anstelle des alten.
         _th = time.monotonic()
         # Build 342: wer neu zeichnet, zeichnet auf schneefreiem Grund -
-        # siehe _schnee_weg().
-        self._schnee_weg()
+        # siehe _schnee_weg(). Build 371: nur im PUFFER; vor dem Flip
+        # kommt der Schnee an derselben Stelle wieder dazu, auf dem
+        # Schirm ist er nie weg (_schnee_vor_flip()).
+        self._schnee_im_draw = True
+        self._schnee_weg(sanft=True)
         self._sync_track_marquee()
         if self._hausarbeit_jetzt(_th):
             _teile = []
@@ -15964,9 +15967,19 @@ class Frontend:
                     candidates.append(0.18)
                 # Build 342: fallender Schnee will gut 20 Bilder je
                 # Sekunde - nur solange er tatsaechlich faellt.
+                # Build 371: 30 Bilder, im festen Takt (bis zum naechsten
+                # faelligen Bild, nicht "TAKT nach dem Ende dieser
+                # Runde"), und auch dann, wenn er gerade weggeraeumt
+                # wurde und gleich wieder dazukommt.
                 _sn = getattr(self, "_schnee", None)
-                if _sn is not None and _sn.gezeichnet:
-                    candidates.append(WEIHNACHT.SCHNEE_TAKT)
+                if _sn is not None and (
+                        _sn.gezeichnet
+                        or getattr(self, "_schnee_offen", None)
+                        or self._schnee_einsetzen_erlaubt()):
+                    candidates.append(max(0.0, min(
+                        WEIHNACHT.SCHNEE_TAKT,
+                        getattr(self, "_schnee_zeit", 0.0)
+                        + WEIHNACHT.SCHNEE_TAKT - time.monotonic())))
                 if self._track_mq_name:
                     candidates.append(eq_interval)
                 timeout = min(candidates)
@@ -16040,7 +16053,12 @@ class Frontend:
                 self._leerlauf_vorher = getattr(self, "_leerlauf_max", None)
                 self._leerlauf_max = None
                 # Build 342: der Aufrufer zeichnet gleich - ohne Schnee.
-                self._schnee_weg()
+                # Build 371: sanft - zeichnet er mit draw(), setzt der
+                # den Schnee vor dem Flip wieder ein; oeffnet er ein
+                # Fenster, wird der Schnee dort beim ersten Flip
+                # weggeraeumt (_schnee_vor_flip()).
+                self._schnee_im_draw = False
+                self._schnee_weg(sanft=True)
                 return act
 
             # BUILD 325: DAS OVERLAY AUCH IM LEERLAUF. Die Hauptschleife
@@ -16478,7 +16496,8 @@ class Frontend:
                         and time.monotonic() - self._last_input_time >= COVER_SETTLE):
                     ART._deferred_something = False
                     _lt0 = time.monotonic()
-                    self._schnee_weg()
+                    self._schnee_im_draw = True      # Build 371
+                    self._schnee_weg(sanft=True)
                     self._nachzeichnen_vorbereiten()
                     if self.page == 1:
                         self.draw_page_items()
@@ -16809,13 +16828,18 @@ class Frontend:
                 return True
         return False
 
-    def _schnee_moeglich(self, any_dialog, nav_active):
-        """Darf JETZT Schnee fallen? Hauptseite und Listen, kein
-        Fenster, kein Attract, und seit der letzten Taste ist etwas
-        Ruhe eingekehrt."""
+    def _schnee_moeglich(self, any_dialog, nav_active=False):
+        """Darf JETZT Schnee liegen? Hauptseite und Listen, kein
+        Fenster, kein Attract, keine Meldung.
+
+        Build 371: die Navigation entscheidet hier nicht mehr - waehrend
+        einzelner Tastendruecke bleibt der Schnee liegen und steht nur
+        still (_schnee_tick()); bei GEHALTENER Taste raeumt ihn
+        _schnee_gehalten() weg. nav_active bleibt als Parameter, damit
+        alte Aufrufer nicht brechen."""
         if not getattr(self, "_weihnacht_an", False):
             return False
-        if any_dialog or nav_active or self.attract_mode:
+        if any_dialog or self.attract_mode:
             return False
         if self.page not in (0, 1):
             return False
@@ -16824,11 +16848,42 @@ class Frontend:
         return (time.monotonic() - self._last_input_time
                 >= WEIHNACHT.SCHNEE_RUHE)
 
+    def _schnee_gehalten(self):
+        """Build 371: wird gerade eine Taste GEHALTEN (schnelles
+        Blaettern)? Dann kein Schnee - jeder Schritt muesste sonst bis
+        zu 55 Flocken mitnehmen, und genau dieser Weg ist ueber viele
+        Builds auf "ohne Ruckeln" gebracht worden."""
+        return getattr(getattr(self, "inp", None), "held", None) is not None
+
+    def _schnee_einsetzen_erlaubt(self):
+        """Build 371: darf der Schnee nach einem Neuzeichnen an seiner
+        alten Stelle wieder dazukommen? Dieselben Bedingungen wie fuer
+        das Fallen, dazu kein Fenster, keine Hinweisbox, keine
+        gehaltene Taste."""
+        try:
+            dialog = (self.confirm_quit or self.confirm_update
+                      or self._overlay_active())
+        except Exception:                                # noqa: BLE001
+            dialog = True
+        if dialog or self._schnee_gehalten():
+            return False
+        if not getattr(self, "_weihnacht_an", False):
+            return False
+        if self.attract_mode or self.page not in (0, 1):
+            return False
+        return not (self._prominent_message or self._popup_message)
+
     def _schnee_tick(self, any_dialog, nav_active):
         """Ein Schritt Schnee: alte Flocken weg, neue hin, beides in
         EINEM Flip ueber die kleinen Rechtecke. Hoechstens alle
-        SCHNEE_TAKT Sekunden."""
-        if not self._schnee_moeglich(any_dialog, nav_active):
+        SCHNEE_TAKT Sekunden.
+
+        Build 371: im festen Takt (_schnee_zeit + TAKT, nicht "jetzt");
+        kurz nach einem Tastendruck (nav_active, aber nichts gehalten)
+        bleibt er liegen und steht still."""
+        self._schnee_offen_aufloesen()
+        if (not self._schnee_moeglich(any_dialog, nav_active)
+                or self._schnee_gehalten()):
             self._schnee_weg()
             return
         jetzt = time.monotonic()
@@ -16839,10 +16894,20 @@ class Frontend:
             sn = self._schnee = WEIHNACHT.Schnee(
                 fb.width, fb.height, _skala(fb.width, fb.height))
             self._schnee_zeit = jetzt
-        if sn.gezeichnet and jetzt - self._schnee_zeit < WEIHNACHT.SCHNEE_TAKT:
-            return
-        sn.schritt(jetzt - self._schnee_zeit)
-        self._schnee_zeit = jetzt
+        if sn.gezeichnet:
+            if nav_active:
+                return                  # liegen lassen, nicht bewegen
+            if jetzt - self._schnee_zeit < WEIHNACHT.SCHNEE_TAKT - 0.002:
+                return
+            # Im Takt bleiben - aber nach einer Pause nicht aufholen.
+            self._schnee_zeit += WEIHNACHT.SCHNEE_TAKT
+            if jetzt - self._schnee_zeit > WEIHNACHT.SCHNEE_TAKT:
+                self._schnee_zeit = jetzt
+            sn.schritt(WEIHNACHT.SCHNEE_TAKT)
+        else:
+            # Liegt gerade keiner (eben erst erlaubt, oder nach einem
+            # Fenster): sofort zeichnen, an der Stelle, an der er war.
+            self._schnee_zeit = jetzt
         alt = sn.wischen(fb)
         neu = sn.zeichnen(fb)
         # Ohne Warten auf den Bildwechsel: ein paar Flocken reissen nicht
@@ -16851,15 +16916,63 @@ class Frontend:
         if alt or neu:
             fb.flip_rechtecke(alt + neu, skip_vsync=True)
 
-    def _schnee_weg(self):
+    def _schnee_weg(self, sanft=False):
         """Allen Schnee vom Bild nehmen - Puffer UND Schirm. Billig, wenn
-        keiner liegt."""
+        keiner liegt.
+
+        Build 371, sanft=True: nur aus dem PUFFER, und vor dem naechsten
+        Flip entscheidet _schnee_vor_flip(), ob er an derselben Stelle
+        wieder eingesetzt wird (ein Neuzeichnen der Seite) oder ob die
+        Stellen auch auf dem Schirm sauber werden (ein Fenster). Bei
+        gehaltener Taste immer wie bisher."""
         sn = getattr(self, "_schnee", None)
+        if not sanft:
+            self._schnee_offen_aufloesen()
         if sn is None or not sn.gezeichnet:
             return
         alt = sn.wischen(self.fb)
-        if alt:
-            self.fb.flip_rechtecke(alt, skip_vsync=True)
+        if not alt:
+            return
+        if sanft and not self._schnee_gehalten():
+            self._schnee_offen = list(alt)
+            self.fb.vor_flip = self._schnee_vor_flip
+            return
+        self.fb.flip_rechtecke(alt, skip_vsync=True)
+
+    def _schnee_vor_flip(self):
+        """Build 371: laeuft genau einmal unmittelbar vor dem naechsten
+        Flip (fe/framebuffer.py, _vor_flip()). Kommt der Flip aus einem
+        Neuzeichnen der Seite und darf Schnee liegen, kommen die Flocken
+        an DERSELBEN Stelle zurueck in den Puffer - dort, wo die Seite
+        gleich blieb, stimmt der Puffer damit wieder mit dem Schirm
+        ueberein. Ihre kleinen Rechtecke gehen trotzdem mit: hat
+        zwischendurch etwas anderes (die Laufschrift) ueber eine Flocke
+        gezeichnet, stimmt es so auch dort. Sonst gehen die geraeumten
+        Stellen mit auf den Schirm."""
+        offen = getattr(self, "_schnee_offen", None)
+        self._schnee_offen = None
+        im_draw = getattr(self, "_schnee_im_draw", False)
+        self._schnee_im_draw = False
+        if not offen:
+            return ()
+        sn = getattr(self, "_schnee", None)
+        if (im_draw and sn is not None and self._schnee_einsetzen_erlaubt()
+                and (sn.W, sn.H) == (self.fb.width, self.fb.height)):
+            return sn.zeichnen(self.fb)
+        return offen
+
+    def _schnee_offen_aufloesen(self):
+        """Build 371: wurde sanft geraeumt, aber seitdem nichts geflippt?
+        Dann jetzt die geraeumten Stellen auf den Schirm - sonst stuenden
+        dort Flocken, die im Puffer fehlen."""
+        offen = getattr(self, "_schnee_offen", None)
+        if not offen:
+            return
+        self._schnee_offen = None
+        self._schnee_im_draw = False
+        if getattr(self.fb, "vor_flip", None) == self._schnee_vor_flip:
+            self.fb.vor_flip = None
+        self.fb.flip_rechtecke(offen, skip_vsync=True)
 
     @staticmethod
     def _wrap(text, maxc, max_lines=2):

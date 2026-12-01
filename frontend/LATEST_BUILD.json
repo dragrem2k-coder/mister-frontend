@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-370",
-  "summary": "Version 5.2: Spielstände sichern auf USB/NAS, Zeitmaschine, eigene Wertungen, kürzeres OSD beim Einschalten, Vorführung mit Spiel und jeder Menüpunkt erklärt.",
-  "details": "BUILD 370. Version 5.2: VERSION, frontend/VERSION, FRONTEND_VERSION, Dateikopf, READMEs (Neu in v5.2), Changelogs (Abschnitt v5.2 plus offener Kopf). Einsteiger-Anleitung DE/EN: Fusszeile/Titel 5.2, zwei Zeilen in 'Wenn etwas nicht klappt' (Spielstaende sichern, Speicherplatz), PDFs neu."
+  "build_id": "2026-11-28-371",
+  "summary": "Weihnachts-Schnee flüssiger (30 Bilder/s, gleichmäßige Schritte) und er bleibt bei einzelnen Tastendrücken liegen; nur beim Halten einer Taste ist er kurz weg.",
+  "details": "BUILD 371. fe/weihnachten.py: SCHNEE_TAKT 1/30, feste ganzzahlige Schritte je Flocke (langsame alle n Bilder um 1), SCHNEE_RUHE 0. fe/framebuffer.py: einmaliger Haken vor_flip vor jedem der drei Flips. frontend.py: _schnee_weg(sanft=True) raeumt nur im Puffer, _schnee_vor_flip setzt beim Neuzeichnen an derselben Stelle wieder ein (sonst Rechtecke mit), _schnee_offen_aufloesen, gehaltene Taste = ganz weg, kurz nach Taste = liegt still, fester Takt. fe/bench.py: Abschnitt W. PRUEFUNGEN: test_weihnachten erweitert."
 }

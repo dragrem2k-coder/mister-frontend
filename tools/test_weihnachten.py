@@ -281,14 +281,94 @@ check("Puffer und Schirm bleiben deckungsgleich",
 fe._schnee_weg()
 check("_schnee_weg(): Puffer wieder sauber", bytes(fe.fb.buf) == sauber)
 check("_schnee_weg(): Schirm wieder sauber", bytes(fe.fb.mm) == sauber)
+# Build 371: der Schnee bleibt beim Druecken liegen.
+def stellen():
+    return [(g[0], g[1]) for g in fe._schnee.gezeichnet]
+
+
 ticks(3)
+vorher = stellen()
+schirm = bytes(fe.fb.mm)
+fe._schnee_im_draw = True
+fe._schnee_weg(sanft=True)
+check("sanft geraeumt: im Puffer weg, auf dem Schirm noch da",
+      bytes(fe.fb.buf) == sauber and bytes(fe.fb.mm) == schirm
+      and fe.fb.vor_flip is not None)
+fe.fb.flip()
+check("... und vor dem Flip an derselben Stelle wieder eingesetzt",
+      stellen() == vorher and bytes(fe.fb.buf) == schirm
+      and bytes(fe.fb.mm) == schirm and fe.fb.vor_flip is None)
+ticks(2)
+vorher = stellen()
 fe.draw()
-check("draw() raeumt den Schnee vorher weg (Bild = sauberes Bild)",
-      bytes(fe.fb.buf) == sauber and not fe._schnee.gezeichnet)
+check("draw(): der Schnee bleibt liegen, an derselben Stelle",
+      stellen() == vorher and bytes(fe.fb.mm) == bytes(fe.fb.buf)
+      and bytes(fe.fb.buf) != sauber)
+fe._schnee_weg()
+_nach = bytes(fe.fb.buf)
+fe.draw()                                # dieselbe Uhrzeit, ohne Schnee
+sauber = bytes(fe.fb.buf)
+check("... und darunter liegt das saubere Bild (wie draw() ohne Schnee)",
+      _nach == sauber and bytes(fe.fb.mm) == sauber)
+ticks(2)
+fe._schnee_im_draw = False
+fe._schnee_weg(sanft=True)
+fe.fb.flip_rechtecke([(0, 0, 8, 8)])
+check("ein Fenster statt draw(): die Flocken gehen beim ersten Flip weg",
+      bytes(fe.fb.buf) == sauber and bytes(fe.fb.mm) == sauber)
+ticks(2)
+fe._schnee_im_draw = True
+fe._schnee_weg(sanft=True)
+fe.fb.flip_rows(0, 4)
+check("flip_rows: die Flocken ausserhalb des Bandes stimmen auch",
+      bytes(fe.fb.mm) == bytes(fe.fb.buf) and fe._schnee.gezeichnet)
+ticks(2)
+fe._schnee_im_draw = False
+fe._schnee_weg(sanft=True)
+fe.fb.flip_rows(0, 4)
+check("flip_rows aus einem Fenster: die Flocken ausserhalb des Bandes "
+      "gehen auch auf dem Schirm weg",
+      bytes(fe.fb.buf) == sauber and bytes(fe.fb.mm) == sauber)
+ticks(2)
+fe._schnee_im_draw = True
+fe._schnee_weg(sanft=True)
+fe.confirm_quit = True
+fe.fb.flip()
+fe.confirm_quit = False
+check("mit offenem Fenster wird nicht wieder eingesetzt",
+      bytes(fe.fb.buf) == sauber and bytes(fe.fb.mm) == sauber)
+ticks(2)
+fe._schnee_im_draw = True
+fe._schnee_weg(sanft=True)
+H.NOW[0] += 0.06
+fe._schnee_tick(False, True)
+check("sanft geraeumt, aber nichts geflippt: der naechste Takt bereinigt",
+      bytes(fe.fb.mm) == bytes(fe.fb.buf) and fe.fb.vor_flip is None
+      and not fe._schnee_offen)
+check("... und zeichnet die Flocken dabei nur einmal",
+      fe._schnee.gezeichnet
+      and len(fe._schnee.gezeichnet) == len(set(stellen())),
+      (len(fe._schnee.gezeichnet), len(set(stellen()))))
+fe._schnee_weg()
+ticks(2)
+vorher = stellen()
+ticks(3, nav=True)
+check("kurz nach einer Taste: liegt, steht still",
+      stellen() == vorher and bytes(fe.fb.mm) == bytes(fe.fb.buf))
+ticks(2)
+check("... und faellt danach weiter", stellen() != vorher)
+_held = getattr(fe.inp, "held", None)
+fe.inp.held = "down"
+fe._schnee_im_draw = True
+fe._schnee_weg(sanft=True)
+check("gehaltene Taste: wie bisher ganz weg, Puffer und Schirm",
+      bytes(fe.fb.buf) == sauber and bytes(fe.fb.mm) == sauber
+      and fe.fb.vor_flip is None)
+ticks(3, nav=True)
+check("gehaltene Taste: kein Schnee", not fe._schnee.gezeichnet)
+fe.inp.held = _held
+fe._schnee_weg()
 for label, kw, vorher in (("kein Schnee bei offenem Fenster", {"dialog": True}, None),
-                          ("kein Schnee beim Navigieren", {"nav": True}, None),
-                          ("kein Schnee gleich nach einer Taste", {},
-                           lambda: setattr(fe, "_last_input_time", H.NOW[0])),
                           ("kein Schnee auf anderer Seite", {},
                            lambda: setattr(fe, "page", 2)),
                           ("kein Schnee im Attract-Modus", {},
@@ -310,19 +390,85 @@ fe._weihnacht_an = False
 ticks(3)
 check("Deko aus: kein Schnee", not fe._schnee.gezeichnet)
 fe._weihnacht_an = True
+fe.fb.vor_flip = lambda: 1 / 0
+fe.fb.flip()
+check("ein Fehler im Haken kostet kein Bild",
+      bytes(fe.fb.mm) == bytes(fe.fb.buf) and fe.fb.vor_flip is None)
 quelle = H.nur_code(H.koerper(open(H.FRONTEND_PY, encoding="utf-8").read(),
                               "next_action"))
 import re                                                # noqa: E402
-check("next_action: vor 'return act' wird der Schnee weggeraeumt",
-      re.search(r"self\._schnee_weg\(\)\n\s*return act\n", quelle))
-check("next_action: vorgemerkte Aktion ebenso",
+check("next_action: vor 'return act' wird der Schnee sanft weggeraeumt",
+      re.search(r"self\._schnee_im_draw = False\n\s*"
+                r"self\._schnee_weg\(sanft=True\)\n\s*return act\n",
+                quelle))
+check("next_action: vorgemerkte Aktion wie bisher ganz",
       re.search(r"self\._schnee_weg\(\)\n\s*return vorgemerkt\n", quelle))
 check("next_action: vor dem Nachzeichnen und dem Attract-Modus",
-      quelle.count("self._schnee_weg()") >= 6, quelle.count("self._schnee_weg()"))
+      quelle.count("self._schnee_weg(") >= 6, quelle.count("self._schnee_weg("))
+check("next_action: der Takt weckt auch, wenn gleich wieder Schnee kommt",
+      "self._schnee_einsetzen_erlaubt()" in quelle)
+_dq = H.nur_code(H.koerper(open(H.FRONTEND_PY, encoding="utf-8").read(),
+                           "draw"))
+check("draw(): raeumt sanft und meldet sich als Neuzeichnen",
+      re.search(r"self\._schnee_im_draw = True\n\s*"
+                r"self\._schnee_weg\(sanft=True\)", _dq))
+
+# Gleichmaessige Schritte (Build 371)
+check("30 Bilder je Sekunde", abs(WN.SCHNEE_TAKT - 1 / 30.0) < 1e-9)
+gleich = True
+mehrere = 0
+for _s in (1, 3, 4):
+    sn = WN.Schnee(1920, 1080, _s, seed=7)
+    ys = [[f[1] for f in sn.flocken]]
+    for _ in range(12):
+        sn.schritt(WN.SCHNEE_TAKT)
+        ys.append([f[1] for f in sn.flocken])
+    for i, (dy, alle, versatz) in enumerate(sn.takt):
+        d = [round(ys[k + 1][i] - ys[k][i], 6) for k in range(12)]
+        if any(x < -1 for x in d):
+            continue                      # oben wieder eingestiegen
+        if alle == 1 and set(d) != {float(dy)}:
+            gleich = False
+        if alle > 1:
+            mehrere += 1
+            if sorted(set(d)) != [0.0, 1.0]:
+                gleich = False
+check("jede Flocke rueckt in gleichen ganzen Schritten (kein 1-2-1-2), "
+      "auch die langsamen", gleich and mehrere > 0, mehrere)
+_y = [f[1] for f in sn.flocken]
+sn.schritt(0)
+check("dt = 0: nichts bewegt sich", [f[1] for f in sn.flocken] == _y)
+langsam = WN.Schnee(320, 240, 1, seed=3)
+check("Roehre: langsame Flocken ruecken alle n Bilder um einen Punkt",
+      any(alle > 1 for _d, alle, _v in langsam.takt)
+      and all(d == 1 for d, alle, _v in langsam.takt if alle > 1))
 check("next_action: der Schnee kommt als letztes in der Leerlaufrunde",
       quelle.rfind("self._schnee_tick(") > quelle.rfind("_draw_dynamic_track_marquee"))
 
 # ---------------------------------------------------------------------------
+# Bench-Abschnitt W (Build 371)
+import fe.bench as BE                                    # noqa: E402
+_bz = []
+_erz = WN.ERZWUNGEN
+WN.ERZWUNGEN = False
+_an = fe._weihnacht_an
+fe._weihnacht_an = False
+fe.fb.vor_flip = None
+BE._abschnitt_w(_bz.append, fe)
+_bt = "\n".join(_bz)
+check("Bench W: Schneebild und Tastendruck gemessen",
+      " W  Weihnachts-Schnee" in _bt and "ein Schneebild" in _bt
+      and "Schnee liegt" in _bt and "ABGEBROCHEN" not in _bt, _bz[:6])
+check("Bench W: danach ist die Deko wieder, wie sie war, ohne Schnee",
+      WN.ERZWUNGEN is False and fe._weihnacht_an is False
+      and fe.fb.vor_flip is None
+      and bytes(fe.fb.mm) == bytes(fe.fb.buf))
+WN.ERZWUNGEN = _erz
+fe._weihnacht_an = _an
+_lq = open(BE.__file__, encoding="utf-8").read()
+_lq = _lq[_lq.index("def lauf("):]
+check("Bench W steht im Lauf", "_abschnitt_w(b, fe)" in _lq)
+
 print()
 print("Test 7: Muetze und Kette auf der Hauptseite")
 # ---------------------------------------------------------------------------

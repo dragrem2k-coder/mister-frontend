@@ -6387,6 +6387,112 @@ def _abschnitt_r(b, fe, S):
     b("   (Abschnitt A), nicht beim Oeffnen.")
 
 
+def _abschnitt_w(b, fe):
+    """Der Weihnachts-Schnee (Build 371): was ein Schneebild kostet und
+    was er einem Tastendruck hinzufuegt.
+
+    Nutzerwunsch: "kriegen wir die Weihnachtsdeko fluessiger? oder dass
+    es waehrend der Bedienung weiter laeuft?" Seit Build 371 faellt er
+    mit 30 Bildern je Sekunde und bleibt bei einzelnen Tastendruecken
+    liegen (im Puffer weggeraeumt, vor dem Flip wieder eingesetzt). Bei
+    GEHALTENER Taste ist er aus - das schnelle Blaettern misst er also
+    nicht, das bleibt wie es ist.
+
+    Der Bench schaltet die Deko sonst ab (er misst im Dezember dasselbe
+    wie im Juni); hier wird sie nur fuer diesen Abschnitt eingeschaltet
+    und danach wieder ab. Geschrieben wird nichts."""
+    import fe.weihnachten as WN
+    b("")
+    b("-" * 62)
+    b(" W  Weihnachts-Schnee (Build 371)")
+    b("-" * 62)
+    fb = getattr(fe, "fb", None)
+    if fb is None or not hasattr(fe, "_schnee_tick"):
+        b("   -- kein Bildspeicher, nichts zu messen")
+        return
+    # Dieselbe Skala wie das Frontend - ohne es zu importieren (siehe
+    # lauf()): die Funktion steht im Modul der Frontend-Klasse.
+    skala = getattr(sys.modules.get(type(fe).__module__), "_skala", None)
+    s_ = skala(fb.width, fb.height) if skala else (
+        1 if fb.height < 400 else 3)
+    budget = WN.SCHNEE_TAKT * 1000.0
+    alt = (WN.ERZWUNGEN, getattr(fe, "_weihnacht_an", False),
+           getattr(fe, "_schnee", None), fe._last_input_time, fe.page,
+           fe.attract_mode)
+    try:
+        WN.ERZWUNGEN = True
+        fe._weihnacht_an = True
+        fe.attract_mode = False
+        fe.page = 0
+        fe._schnee = None
+        fe._force_full_redraw = True
+        fe.draw()
+        sn = WN.Schnee(fb.width, fb.height, s_, seed=1)
+        sn.zeichnen(fb)
+        fb.flip_rechtecke([g[:4] for g in sn.gezeichnet], skip_vsync=True)
+
+        def ein_bild():
+            sn.schritt(WN.SCHNEE_TAKT)
+            alt_ = sn.wischen(fb)
+            neu_ = sn.zeichnen(fb)
+            fb.flip_rechtecke(alt_ + neu_, skip_vsync=True)
+        zeiten = []
+        for _ in range(60):
+            t0 = time.perf_counter()
+            ein_bild()
+            zeiten.append((time.perf_counter() - t0) * 1000.0)
+        weg = sn.wischen(fb)
+        fb.flip_rechtecke(weg, skip_vsync=True)
+        med = _median(zeiten)
+        b("   %d Flocken, %dx%d, Takt %.1f ms (%d Bilder/s)"
+          % (len(sn.flocken), fb.width, fb.height, budget,
+             int(round(1.0 / WN.SCHNEE_TAKT))))
+        b("   ein Schneebild (60x)                     Median %5.2f ms,"
+          " laengstes %5.2f ms" % (med, max(zeiten)))
+        b("   Anteil am Takt                            %5.0f %%"
+          % (med / budget * 100.0))
+
+        # Ein Tastendruck: dieselbe Seite neu zeichnen, ohne und mit
+        # liegendem Schnee - genau der Weg aus next_action() und draw().
+        def druck(mit_schnee):
+            if mit_schnee:
+                fe._last_input_time = time.monotonic() - 5.0
+                fe._schnee_tick(False, False)
+            t0 = time.perf_counter()
+            fe._schnee_im_draw = False
+            fe._schnee_weg(sanft=True)
+            fe.draw()
+            dt = (time.perf_counter() - t0) * 1000.0
+            fe._schnee_weg()
+            return dt
+        ohne = [druck(False) for _ in range(WDH_BILLIG)]
+        mit = [druck(True) for _ in range(WDH_BILLIG)]
+        m_o, m_m = _median(ohne), _median(mit)
+        b("   Tastendruck, Seite neu - ohne Schnee     Median %5.2f ms"
+          % m_o)
+        b("   Tastendruck, Seite neu - Schnee liegt    Median %5.2f ms"
+          "   (+%.2f)" % (m_m, m_m - m_o))
+    finally:
+        try:
+            fe._schnee_weg()
+        except Exception:                                # noqa: BLE001
+            pass
+        (WN.ERZWUNGEN, fe._weihnacht_an, fe._schnee, fe._last_input_time,
+         fe.page, fe.attract_mode) = alt
+        fe._force_full_redraw = True
+        try:
+            fe.draw()
+        except Exception:                                # noqa: BLE001
+            pass
+    b("")
+    b("   ZU LESEN ALS: 'Anteil am Takt' ist, wie viel der 33 ms ein")
+    b("   Schneebild selbst braucht - der Rest bleibt fuer Tasten und")
+    b("   alles andere im Leerlauf. Die Zeile 'Schnee liegt' ist das, was")
+    b("   ein EINZELNER Tastendruck im Dezember mehr kostet (wegraeumen")
+    b("   im Puffer, wieder einsetzen vor dem Flip). Bei gehaltener Taste")
+    b("   faellt kein Schnee - das Blaettern misst Abschnitt K wie immer.")
+
+
 def lauf(fe, fm, A, S, startdauer=None, log=None, mister_last=None):
     """Den kompletten Bench fahren und den Bericht als Text
     zurueckgeben. Bekommt alles, was er braucht, uebergeben - dieses
@@ -6504,6 +6610,12 @@ def lauf(fe, fm, A, S, startdauer=None, log=None, mister_last=None):
         _abschnitt_s(b)
     except Exception as e:                               # noqa: BLE001
         b("   ABSCHNITT S ABGEBROCHEN: %s: %s" % (type(e).__name__, e))
+    # Build 371: der Weihnachts-Schnee (schaltet die Deko nur fuer sich
+    # ein und danach wieder ab).
+    try:
+        _abschnitt_w(b, fe)
+    except Exception as e:                               # noqa: BLE001
+        b("   ABSCHNITT W ABGEBROCHEN: %s: %s" % (type(e).__name__, e))
     # T zuletzt: "belegt jetzt" soll alles enthalten, was der Bench
     # gefuellt hat.
     try:

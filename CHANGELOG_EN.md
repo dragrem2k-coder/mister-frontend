@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **The Christmas snow falls more smoothly and stays while you use the
+  frontend.** 30 instead of 20 frames per second, every flake moves in
+  even steps (before, alternating 1 and 2 pixels – that looked like
+  stutter). Single button presses no longer clear it; only holding a
+  button (fast scrolling) removes it briefly. New bench section W
+  measures what a snow frame and a button press with snow cost.
+
 ## v5.2 — saves kept safe, the time machine, and faster from the OSD to the frontend
 
 - **Version 5.2.** The beginner's guide (German and English) now also

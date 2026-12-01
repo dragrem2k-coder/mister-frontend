@@ -365,8 +365,14 @@ SCHNEE_TEMPO = (30.0, 55.0, 85.0)          # Punkte je Sekunde bei s=3
 SCHNEE_ANTEILE = (0.45, 0.35, 0.20)
 SCHNEE_ZAHL_HD = 55
 SCHNEE_ZAHL_ROEHRE = 28
-SCHNEE_TAKT = 0.05                          # hoechstens 20 Bilder/s
-SCHNEE_RUHE = 0.6                           # so lange nach einer Taste
+# Build 371: 30 statt 20 Bilder je Sekunde ("bekommen wir die
+# Weihnachtsdeko fluessiger?").
+SCHNEE_TAKT = 1.0 / 30.0
+# Build 371: kein eigenes Warten nach einer Taste mehr. Der Schnee bleibt
+# beim Druecken liegen (frontend.py, _schnee_weg(sanft=True)) und steht
+# nur so lange still, wie _nav_active() es sagt; bei GEHALTENER Taste
+# wird er weggeraeumt.
+SCHNEE_RUHE = 0.0
 
 _RUND4 = (".##.", "####", "####", ".##.")
 _RUND6 = ("..##..", ".####.", "######", "######", ".####.", "..##..")
@@ -445,17 +451,43 @@ class Schnee(object):
                                  rnd.uniform(0.6, 1.4), form])
         self.gezeichnet = []      # (x, y, w, h, unter, drauf) je Flocke
         self.zeit = 0.0
+        # Build 371: GLEICHMAESSIGE SCHRITTE. Vorher rueckte jede Flocke
+        # um Tempo * dt weiter, gerundet auf ganze Bildpunkte - bei
+        # 1,5 Punkten je Bild also abwechselnd 1 und 2, und das sieht
+        # nach Ruckeln aus, auch wenn jedes Bild puenktlich kommt. Jetzt
+        # hat jede Flocke einen festen Schritt in ganzen Punkten; wer
+        # langsamer ist als ein Punkt je Bild, rueckt alle n Bilder um
+        # genau einen. Der Versatz verteilt die langsamen auf
+        # verschiedene Bilder.
+        self.bild = 0
+        self.takt = []            # (Punkte je Schritt, alle n Bilder, Versatz)
+        for fl in self.flocken:
+            v = SCHNEE_TEMPO[fl[2]] * fl[4] * (s / 3.0) * SCHNEE_TAKT
+            if v >= 1.0:
+                self.takt.append((int(round(v)), 1, 0))
+            else:
+                n = max(1, int(round(1.0 / max(v, 1e-6))))
+                self.takt.append((1, n, rnd.randrange(n)))
 
     def schritt(self, dt):
-        """Alle Flocken um dt Sekunden weiter."""
-        dt = max(0.0, min(dt, 0.2))     # nach einer Pause nicht springen
-        self.zeit += dt
+        """Alle Flocken um EIN Bild weiter (Build 371).
+
+        dt sagt nur noch, OB es weitergeht (dt > 0) - nicht wie weit.
+        Kommt ein Bild spaet, faellt der Schnee einen Hauch langsamer,
+        statt zu springen; das Auge nimmt einen Sprung wahr, eine kleine
+        Verlangsamung nicht."""
+        if dt <= 0:
+            return
+        self.bild += 1
+        self.zeit += SCHNEE_TAKT
         f = self.s / 3.0
-        for fl in self.flocken:
+        for i, fl in enumerate(self.flocken):
             x, y, tiefe, phase, eigen, form = fl
-            y += SCHNEE_TEMPO[tiefe] * eigen * f * dt
+            dy, alle, versatz = self.takt[i]
+            if (self.bild + versatz) % alle == 0:
+                y += dy
             x += math.sin(phase + self.zeit * (0.8 + 0.3 * tiefe)) \
-                * 12.0 * f * (tiefe + 1) * dt
+                * 12.0 * f * (tiefe + 1) * SCHNEE_TAKT
             hoch = len(self.formen[form])
             if y > self.H:
                 y = -hoch - self._rnd.uniform(0, 20 * f)

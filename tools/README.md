@@ -13235,3 +13235,47 @@ Nutzer nach dem Test von Build 369: "klappt alles, weiter mit 5.2".
   und jede Fusszeile der Einsteiger-Quellen (24 Stellen, die bisher
   niemand pruefte).
 - Suite: 233 gruen. Mutationen (`mut370`): 7 von 7 rot.
+
+## Nachtrag Build 371 - der Weihnachts-Schnee, fluessiger und beim Bedienen
+
+**Stand:** 01.12.2026, `Dragend_Build_371.zip` (build_id
+`2026-11-28-371`). Version 5.2.
+
+Nutzer: "Kriegen wir die Weihnachtsdeko fluessiger? Oder dass es waehrend
+der Bedienung weiter laeuft?" - Einschaetzung: fluessiger ja; beim
+Bedienen bei einzelnen Tasten ja, beim gehaltenen Blaettern nicht (der
+Weg ist ueber viele Builds auf "ohne Ruckeln" gebracht). "Machen".
+
+- `fe/weihnachten.py`: `SCHNEE_TAKT` 1/30 s (vorher 0,05). Jede Flocke hat
+  einen festen Schritt in ganzen Bildpunkten; langsamere ruecken alle n
+  Bilder um genau einen (mit Versatz). Vorher Tempo * dt, gerundet -
+  bei 1,5 Punkten je Bild abwechselnd 1 und 2. `schritt(dt)` geht ein
+  Bild weiter (dt > 0), ein spaetes Bild verlangsamt statt zu springen.
+  `SCHNEE_RUHE` 0.
+- `fe/framebuffer.py`: `vor_flip` - ein einmaliger Haken, den
+  `flip()`, `flip_rows()` und `flip_rechtecke()` vor dem Kopieren
+  aufrufen; zurueckgegebene Rechtecke gehen mit auf den Schirm. Ein
+  Fehler darin kostet kein Bild.
+- `frontend.py`: `_schnee_weg(sanft=True)` (in `draw()`, vor
+  `return act` in `next_action()`, vor dem Nachzeichnen) raeumt nur im
+  Puffer; `_schnee_vor_flip()` setzt die Flocken beim Neuzeichnen der
+  Seite an derselben Stelle wieder ein (Rechtecke mit), sonst - ein
+  Fenster, eine Hinweisbox, eine andere Seite - gehen die geraeumten
+  Stellen mit. Kein Flip dazwischen: `_schnee_offen_aufloesen()` im
+  naechsten Takt. Gehaltene Taste: wie bisher ganz weg. Kurz nach einer
+  Taste (`_nav_active()`): liegt still. Der Takt laeuft fest
+  (`_schnee_zeit + TAKT`), und die Leerlaufrunde wacht auch auf, wenn
+  gleich wieder Schnee kommt.
+- `fe/bench.py`: Abschnitt W - ein Schneebild (Median, laengstes, Anteil
+  am Takt) und ein Tastendruck ohne/mit liegendem Schnee. Schaltet die
+  Deko nur fuer sich ein. Am PC: 0,30 ms je Bild bei 1080p, +0,29 ms je
+  Tastendruck.
+- PRUEFUNGEN: `test_weihnachten.py` (sanft raeumen und wieder einsetzen,
+  Fenster, flip_rows, kein Flip, liegt still, gehaltene Taste, Fehler im
+  Haken, gleichmaessige Schritte, Bench W).
+- `test_kacheln_nachladen.py`: das Fenster um `_nachzeichnen_vorbereiten()`
+  von 200 auf 300 Zeichen (davor stehen jetzt zwei Zeilen Schnee).
+- Suite: 233, davon 232 gruen im Lauf, `test_kacheln_nachladen` nach der
+  Anpassung einzeln gruen. Mutationen (`mut371`): 18 von 18 rot (drei erst
+  nach schaerferen Tests: die langsamen Flocken, flip_rows aus einem
+  Fenster, doppelt gezeichnete Flocken ohne die Aufloesung im Takt).

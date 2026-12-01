@@ -226,7 +226,9 @@ check("die Eingabe vergisst die Wartevermerke direkt nach dem Abbrechen",
       "ART.warten_vergessen()" in code[i:i + 200])
 j = code.index("ART._deferred_something = False\n")
 check("das Nachzeichnen im Leerlauf bereitet vorher den vollen Aufbau vor",
-      "self._nachzeichnen_vorbereiten()" in code[j:j + 200])
+      # Build 371: 300 statt 200 Zeichen - davor steht seitdem das
+      # sanfte Wegraeumen des Schnees (zwei Zeilen).
+      "self._nachzeichnen_vorbereiten()" in code[j:j + 300])
 check("es gibt genau eine Definition",
       quelle.count("def _nachzeichnen_vorbereiten(") == 1)
 
