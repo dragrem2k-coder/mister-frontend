@@ -51,6 +51,7 @@ import base64
 import math
 import os
 import random
+import struct
 import time
 import zlib
 
@@ -414,6 +415,29 @@ def flocken_formen(s):
             _form(_RUND6, zelle), _form(_STERN, zelle))
 
 
+def _flaechen(form):
+    """Build 374: die Zeilen einer Flockenform als Rechtecke
+    (dx, dy, w, h) - gleiche Zeilen untereinander werden eines."""
+    raus = []
+    offen = {}                    # (dx, w) -> (dy, h)
+    for dy, stuecke in enumerate(form):
+        jetzt = set(stuecke)
+        for key in list(offen):
+            if key not in jetzt:
+                y0, h = offen.pop(key)
+                raus.append((key[0], y0, key[1], h))
+        for dx, w in stuecke:
+            if (dx, w) in offen:
+                y0, h = offen[(dx, w)]
+                offen[(dx, w)] = (y0, h + 1)
+            else:
+                offen[(dx, w)] = (dy, 1)
+    for (dx, w), (y0, h) in offen.items():
+        raus.append((dx, y0, w, h))
+    raus.sort(key=lambda r: (r[1], r[0]))
+    return raus
+
+
 class Schnee(object):
     """Fallender Schnee, der sich selbst wieder wegraeumt.
 
@@ -498,11 +522,190 @@ class Schnee(object):
                 x -= self.W + hoch
             fl[0], fl[1] = x, y
 
+    # -- Build 374: der schnelle Weg ueber libdragend ---------------------
+    #
+    # GEMESSEN AM GERAET (Bench 32, Abschnitt W): ein Schneebild 34 ms -
+    # mehr als der ganze Takt. Der Grund sind Python-Schnitte: je Flocke
+    # und Zeile das Gerettete, das Gemalte und der Vergleich, bei 55
+    # Flocken einige tausend. Hier sind es drei Spruenge nach C:
+    #
+    #   retten:  die Flaechen der Flocken aus dem Bild in einen eigenen
+    #            Puffer gleicher Groesse (dieselben Adressen, darum genuegt
+    #            rechtecke_kopieren),
+    #   malen:   alle Flaechen in ihrer Farbe (rechtecke_farben),
+    #   wischen: dieselben Flaechen aus dem Puffer zurueck - mit dem Feld
+    #            vom letzten Bild, ohne es neu zu bauen.
+    #
+    # UND WENN DAZWISCHEN JEMAND UEBER EINE FLOCKE GEZEICHNET HAT? Das
+    # sagt das Flip-Protokoll des Bildspeichers (geflippt_seit()): nur die
+    # Flocken in einem fremd geflippten Bereich werden vorsichtig, Punkt
+    # fuer Punkt, in Python zurueckgeschrieben - dort, wo noch GENAU die
+    # Flocke steht. Alle anderen in einem Zug.
+    _schnell = None               # None = noch nicht geprueft
+
+    def _schnell_moeglich(self, fb):
+        if self._schnell is False:
+            return False
+        try:
+            import fe.art as _ART
+        except Exception:                                # noqa: BLE001
+            self._schnell = False
+            return False
+        if _ART._LIB is None or not getattr(_ART, "_HAT_FARBEN", False):
+            self._schnell = False
+            return False
+        if not hasattr(self, "_rel"):
+            self._rel = [_flaechen(form) for form in self.formen]
+        rett = getattr(self, "_rettung", None)
+        if rett is None or len(rett) != len(fb.buf):
+            self._rettung = bytearray(len(fb.buf))
+        self._schnell = True
+        return True
+
+    def _zeichnen_schnell(self, fb):
+        import fe.art as _ART
+        W, H = fb.width, fb.height
+        boxen, gez, kop, fuell, bereiche = [], [], [], [], []
+        fw_t = getattr(self, "_farbwerte", None)
+        if fw_t is None:
+            fw_t = self._farbwerte = [struct.unpack("<I", fb.px(c))[0]
+                                      for c in SCHNEE_FARBEN]
+        rel, formen = self._rel, self.formen
+        k_ext, f_ext = kop.extend, fuell.extend
+        n = 0
+        for idx, (x, y, tiefe, _p, _e, f) in enumerate(self.flocken):
+            h = len(formen[f])
+            xi, yi = int(x), int(y)
+            if xi < 0 or yi < 0 or xi + h > W or yi + h > H:
+                continue
+            fw = fw_t[tiefe]
+            anfang = n
+            for dx, dy, rw, rh in rel[f]:
+                k_ext((xi + dx, yi + dy, rw, rh))
+                f_ext((xi + dx, yi + dy, rw, rh, fw))
+                n += 1
+            boxen.append((xi, yi, h, h))
+            gez.append((xi, yi, h, h, f, tiefe, idx))
+            bereiche.append((anfang, n))
+        feld = _ART.c_feld(kop)
+        ok = _ART.feld_kopieren(fb.buf, self._rettung, fb.stride, H,
+                                len(fb.buf), feld, n)
+        if ok:
+            ok = _ART.feld_fuellen(fb.buf, fb.stride, H, len(fb.buf),
+                                   _ART.c_feld(fuell), n)
+        if not ok:
+            self._schnell = False
+            return None
+        self.gezeichnet = gez
+        self._feld, self._anzahl = feld, n
+        self._flach, self._bereiche = kop, bereiche
+        # Der Flip, der gleich folgt (der eigene oder der, in dem das
+        # Frontend die Flocken wieder einsetzt), zaehlt nicht als fremd.
+        self._gen = getattr(fb, "flip_gen", 0) + 1
+        return boxen
+
+    def _wischen_schnell(self, fb):
+        import fe.art as _ART
+        boxen = [g[:4] for g in self.gezeichnet]
+        seit = getattr(fb, "geflippt_seit", None)
+        fremd = seit(self._gen) if seit is not None else None
+        if fremd == []:
+            ok = _ART.feld_kopieren(self._rettung, fb.buf, fb.stride,
+                                    fb.height, len(fb.buf), self._feld,
+                                    self._anzahl)
+            if ok:
+                self.gezeichnet = []
+                return list(reversed(boxen))
+        # Jemand hat geflippt: die betroffenen Flocken vorsichtig, den
+        # Rest in einem Zug.
+        rest = []
+        buf, ret, zl = fb.buf, self._rettung, fb.stride
+        px = [fb.px(c) for c in SCHNEE_FARBEN]
+        for (bx, by, bw, bh, _f, tiefe, _i), (a, e) in zip(
+                self.gezeichnet, self._bereiche):
+            beruehrt = fremd is None or any(
+                bx < rx + rw and rx < bx + bw and by < ry + rh
+                and ry < by + bh for rx, ry, rw, rh in fremd)
+            flach = self._flach[a * 4:e * 4]
+            if not beruehrt:
+                rest += flach
+                continue
+            c = px[tiefe]
+            for i in range(0, len(flach), 4):
+                x, y, w, h = flach[i:i + 4]
+                seg = c * w
+                for r in range(h):
+                    o = (y + r) * zl + x * 4
+                    if buf[o:o + w * 4] == seg:
+                        buf[o:o + w * 4] = ret[o:o + w * 4]
+                    else:
+                        for p in range(o, o + w * 4, 4):
+                            if buf[p:p + 4] == c:
+                                buf[p:p + 4] = ret[p:p + 4]
+        if rest and not _ART.feld_kopieren(
+                ret, buf, zl, fb.height, len(buf), _ART.c_feld(rest),
+                len(rest) // 4):
+            for i in range(0, len(rest), 4):
+                x, y, w, h = rest[i:i + 4]
+                for r in range(h):
+                    o = (y + r) * zl + x * 4
+                    buf[o:o + w * 4] = ret[o:o + w * 4]
+        self.gezeichnet = []
+        return list(reversed(boxen))
+
+    def ausduennen(self, anteil, mindestens):
+        """Build 374: Flocken weglassen (nur, solange keine gezeichnet
+        ist). Die nahen bleiben am laengsten - sie sind die schoensten."""
+        if self.gezeichnet:
+            return False
+        weg = max(1, int(len(self.flocken) * anteil))
+        bleiben = max(mindestens, len(self.flocken) - weg)
+        if bleiben >= len(self.flocken):
+            return False
+        reihe = sorted(range(len(self.flocken)),
+                       key=lambda i: (-self.flocken[i][2], i))[:bleiben]
+        reihe.sort()
+        self.flocken = [self.flocken[i] for i in reihe]
+        self.takt = [self.takt[i] for i in reihe]
+        return True
+
+    def naechstes_bild(self, fb):
+        """Build 374: ein Schneebild - wegwischen, zeichnen, und die
+        Rechtecke fuer den Flip. Wo eine Flocke nur ein paar Punkte
+        weitergerueckt ist, wird aus altem und neuem Platz EIN Rechteck
+        (halb so viele fuer den Flip)."""
+        alt_i = {}
+        if self.gezeichnet and len(self.gezeichnet[0]) == 7:
+            alt_i = {g[6]: g[:4] for g in self.gezeichnet}
+        alt = self.wischen(fb)
+        neu = self.zeichnen(fb)
+        if not alt_i or not self.gezeichnet or len(self.gezeichnet[0]) != 7:
+            return alt + neu
+        raus = []
+        for g in self.gezeichnet:
+            a = alt_i.pop(g[6], None)
+            x, y, w, h = g[:4]
+            if a is None:
+                raus.append((x, y, w, h))
+                continue
+            x0, y0 = min(x, a[0]), min(y, a[1])
+            x1 = max(x + w, a[0] + a[2])
+            y1 = max(y + h, a[1] + a[3])
+            if (x1 - x0) * (y1 - y0) <= 2 * (w * h + a[2] * a[3]):
+                raus.append((x0, y0, x1 - x0, y1 - y0))
+            else:                  # oben wieder eingestiegen
+                raus.append((x, y, w, h))
+                raus.append(a)
+        raus.extend(alt_i.values())
+        return raus
+
     def wischen(self, fb):
         """Alle gezeichneten Flocken wieder weg. Liefert die Rechtecke,
         die geflippt werden muessen."""
         if not self.gezeichnet:
             return []
+        if len(self.gezeichnet[0]) == 7:
+            return self._wischen_schnell(fb)
         buf, zl = fb.buf, fb.stride
         rechtecke = []
         for (x, y, w, h, unter, drauf) in reversed(self.gezeichnet):
@@ -528,6 +731,10 @@ class Schnee(object):
         """Alle Flocken an ihrer jetzigen Stelle zeichnen. Liefert die
         Rechtecke. Nur Flocken, die ganz im Bild liegen - am Rand
         tauchen sie einen Schritt spaeter auf, das sieht man nicht."""
+        if self._schnell_moeglich(fb):
+            boxen = self._zeichnen_schnell(fb)
+            if boxen is not None:
+                return boxen
         buf, zl = fb.buf, fb.stride
         W, H = fb.width, fb.height
         rechtecke = []

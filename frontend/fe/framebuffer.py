@@ -216,6 +216,11 @@ class Framebuffer:
     # Build 371: ein einmaliger Haken VOR dem naechsten Flip - siehe
     # _vor_flip(). Klassenvorgabe, damit auch Attrappen ihn haben.
     vor_flip = None
+    # Build 374: was zuletzt geflippt wurde, mit seiner flip_gen - fuer
+    # den Weihnachts-Schnee: der muss wissen, ob jemand ueber seine
+    # Flocken gezeichnet hat, seit er sie gelegt hat. None = Vollbild.
+    flip_log = None
+    FLIP_LOG_MAX = 48
     _mv_buf = None
 
     _waechter_an = False
@@ -3118,6 +3123,41 @@ class Framebuffer:
             o = (y + i) * self.stride + xo
             self.buf[o:o + n] = row[b0:b1]
 
+    def _flip_merken(self, bereich):
+        """Build 374: einen Flip ins Protokoll (flip_gen ist da schon
+        hochgezaehlt). bereich: None (alles), ein Rechteck (x, y, w, h)
+        oder eine Liste davon."""
+        log = self.flip_log
+        if log is None:
+            log = self.flip_log = []
+        if bereich is None or isinstance(bereich, tuple):
+            log.append((self.flip_gen, bereich))
+        else:
+            log.append((self.flip_gen, list(bereich)))
+        if len(log) > self.FLIP_LOG_MAX:
+            del log[:len(log) - self.FLIP_LOG_MAX]
+
+    def geflippt_seit(self, gen):
+        """Build 374: welche Bereiche seit flip_gen gen geflippt wurden -
+        eine Liste von Rechtecken, oder None, wenn darunter ein Vollbild
+        war oder das Protokoll nicht so weit zurueckreicht."""
+        if self.flip_gen <= gen:
+            return []
+        log = self.flip_log or []
+        if not log or log[0][0] > gen + 1:
+            return None
+        raus = []
+        for g, b in log:
+            if g <= gen:
+                continue
+            if b is None:
+                return None
+            if isinstance(b, tuple):
+                raus.append(b)
+            else:
+                raus.extend(b)
+        return raus
+
     def _vor_flip(self):
         """Build 371 (Weihnachts-Schnee, der beim Druecken liegen bleibt).
 
@@ -3185,6 +3225,7 @@ class Framebuffer:
         if self._rueck_proben is not None:
             self._rueckleser_merken()
         self.flip_gen += 1
+        self._flip_merken(None)      # Build 374
         self.flip_event.set()
 
     def _flip_haeppchenweise(self):
@@ -3277,6 +3318,7 @@ class Framebuffer:
                         "Bild - ganz neu kopiert (%d. Mal)"
                         % self._waechter_repariert)
                 self.flip_gen += 1
+                self._flip_merken(None)      # Build 374
                 self.flip_event.set()
                 return
         # BUILD 206: ueber memoryview - auf BEIDEN Seiten.
@@ -3330,6 +3372,7 @@ class Framebuffer:
         if self._rueck_proben is not None:
             self._rueckleser_merken(y0, y1)
         self.flip_gen += 1
+        self._flip_merken((0, y0, self.width, y1 - y0))      # Build 374
         self.flip_event.set()
 
     # Der C-Kopierer fuer flip_rechtecke(), von aussen eingehaengt.
@@ -3651,6 +3694,7 @@ class Framebuffer:
                         "Bild - ganz neu kopiert (%d. Mal)"
                         % self._waechter_repariert)
                 self.flip_gen += 1
+                self._flip_merken(None)      # Build 374
                 self.flip_event.set()
                 return self.size
         kop = self.rechteck_kopierer
@@ -3707,6 +3751,7 @@ class Framebuffer:
                 if self._rueck_proben is not None:
                     self._rueckleser_merken(y, y + h)
         self.flip_gen += 1
+        self._flip_merken(fertig)      # Build 374
         self.flip_event.set()
         return gesamt
 

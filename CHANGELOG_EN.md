@@ -13,6 +13,20 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **The snow is drawn in C and no longer flickers while you hold a
+  button.** One snow frame cost 34 ms on the MiSTer – the whole tick.
+  Now libdragend draws it in three passes; if a frame still gets too
+  expensive, flakes are dropped instead of time for your input. While
+  holding a button it briefly came back between two repeats – now it
+  stays away until you let go.
+
+- **With a background image the selection bar is only as wide as the
+  text** – before, it covered the picture across the whole list.
+
+- **Presentation:** Super Mario World runs 25 instead of 12 seconds,
+  then 2 seconds more pause before the manual, and the magazine review
+  stays 2 seconds longer.
+
 - **The snow no longer pauses every few seconds.** The ROM watcher looks
   for new ROMs on card, USB and NAS every 4 s; over USB or the network
   that took up to half a second, and the frontend stood still that long.

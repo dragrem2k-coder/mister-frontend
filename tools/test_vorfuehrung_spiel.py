@@ -436,6 +436,19 @@ st = v.schritte()
 k3 = [s_.name for s_ in st if s_.kapitel == 3]
 check("Kapitel 3: SNES, Spiel, Anleitung, Heft, Zeitreise",
       k3 == ["snes", "spiel", "anleitung", "heft", "zeitreise"], k3)
+# Build 374: "Super Mario World koennte ruhig 20-30 Sekunden laufen, und
+# bevor die Anleitung kommt 2 s laenger warten, den Testbericht auch".
+_sp = [s_ for s_ in st if s_.name == "spiel"][0]
+check("das Spiel laeuft 20 bis 30 Sekunden",
+      20.0 <= V.SPIEL_SEKUNDEN <= 30.0 and _sp.dauer == V.SPIEL_SEKUNDEN,
+      (V.SPIEL_SEKUNDEN, _sp.dauer))
+check("nach dem Spiel 2 s laenger (3,5 statt 1,5), der Heft-Test 2 s "
+      "laenger stehend (4 statt 2)",
+      V.NACH_SPIEL == 3.5 and V.HEFT_ERSTER == 4.0)
+_vq = open(V.__file__, encoding="utf-8").read()
+check("... und dort auch benutzt",
+      "return self._warten(NACH_SPIEL)" in _vq
+      and "erster=HEFT_ERSTER" in _vq)
 check("die Kapitelnummern steigen und lassen keines aus",
       [s_.kapitel for s_ in st] == sorted(s_.kapitel for s_ in st)
       and sorted(set(s_.kapitel for s_ in st)) == list(range(1, 8)))

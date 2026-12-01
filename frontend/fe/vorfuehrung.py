@@ -79,7 +79,14 @@ KAPITEL = (
 # einen Testbericht oeffnen und wieder schliessen?" - und: "Zeitmaschine
 # eventuell auch?" Das ist Kapitel 3. Gespielt wird SPIEL_SEKUNDEN lang,
 # dann geht es von selbst zurueck (Frontend.run_core(vorfuehrung=...)).
-SPIEL_SEKUNDEN = 12.0
+# Build 374: 25 statt 12 Sekunden ("Super Mario World koennte ruhig 20-30
+# Sekunden laufen").
+SPIEL_SEKUNDEN = 25.0
+# Build 374: nach der Rueckkehr aus dem Spiel und bevor der Heft-Test
+# weiterblaettert, je 2 s laenger ("bevor du die Anleitung zeigst, kurz 2
+# Sekunden laenger warten, und den Testbericht auch 2 Sekunden laenger").
+NACH_SPIEL = 3.5
+HEFT_ERSTER = 4.0
 SPIEL_SYSTEM = "SNES"
 SPIEL_NAME = "super mario world"
 # Das Jahr, in das die Zeitmaschine reist (das naechste mit Spielen).
@@ -1562,7 +1569,7 @@ class Vorfuehrung(object):
                 self._log("%s ist nicht startbar" % sp[0])
         except Exception as e:                           # noqa: BLE001
             self._log("Spielstart: %s" % e)
-        return self._warten(1.5)
+        return self._warten(NACH_SPIEL)
 
     def _anleitung_live(self, dauer):
         """Die Anleitung zum Spiel: oeffnen, blaettern, schliessen."""
@@ -1605,7 +1612,7 @@ class Vorfuehrung(object):
         return self._ablauf_zeigen(
             fe._kultboy_zeigen, dauer,
             ("ok", "ok", "down", "down", "down", "down"), 1.8,
-            erster=2.0, name="Heft-Test")
+            erster=HEFT_ERSTER, name="Heft-Test")
 
     def _zeitreise_live(self, dauer):
         """Die Zeitmaschine: am Rad drehen, reisen, die Spiele des Jahres,
@@ -1764,7 +1771,7 @@ class Vorfuehrung(object):
                                   "Zum markierten Spiel - blättern und "
                                   "zurück.", "For the selected game - "
                                   "turn pages and back.")),
-            Schritt(3, L, "heft", 18 * d, ausfuehren=self._heft_live,
+            Schritt(3, L, "heft", 20 * d, ausfuehren=self._heft_live,
                     ansage=ansage("DER TEST IM HEFT", "THE MAGAZINE REVIEW",
                                   "Wie die Zeitschriften das Spiel damals "
                                   "bewertet haben.", "How the magazines "

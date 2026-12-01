@@ -1306,6 +1306,7 @@ THUMB_ALGO_VERSION = "3"
 #
 # Quelle und Bauanleitung: frontend/c/dragend.c und frontend/c/bauen.sh
 import ctypes as _ctypes
+import array as _array
 
 # GEAENDERT (Build 219): eine SPANNE statt einer festen Nummer.
 #
@@ -1742,18 +1743,17 @@ def rechtecke_kopieren(src, dst, stride, hoehe, grenze, spuren):
         return False
     try:
         anzahl = len(spuren)
-        flach = (_ctypes.c_int * (4 * anzahl))()
-        i = 0
-        for x, y, w, h in spuren:
-            flach[i] = x
-            flach[i + 1] = y
-            flach[i + 2] = w
-            flach[i + 3] = h
-            i += 4
+        # Build 374: in einem Zug gebaut (array statt eines ctypes-Felds,
+        # das Wert fuer Wert gesetzt wurde) - beim Schnee liefen hier je
+        # Bild ueber hundert Rechtecke durch.
+        flach = _array.array("i", itertools.chain.from_iterable(spuren))
+        if len(flach) != 4 * anzahl:
+            raise ValueError("Rechteck ohne vier Werte")
         _halt_q, zeiger_q = _roh_zeiger(src)
         _halt_z, zeiger_z = _roh_zeiger(dst)
         return _LIB.rechtecke_kopieren(
-            zeiger_q, zeiger_z, stride, hoehe, grenze, flach, anzahl) == 0
+            zeiger_q, zeiger_z, stride, hoehe, grenze,
+            flach.buffer_info()[0], anzahl) == 0
     except Exception:                                    # noqa: BLE001
         LOG("libdragend: Rechtecke kopieren fehlgeschlagen, nehme Python")
         return False
@@ -7005,3 +7005,63 @@ def metadaten_ganz_vorwaermen(syskey):
         pass
     return (eigen, fremd, index, (time.perf_counter() - t0) * 1000.0)
 
+
+
+# ---------------------------------------------------------------------
+# Build 374: fertige Felder fuer den Weihnachts-Schnee.
+#
+# Gemessen am Geraet (Bench 32, Abschnitt W): ein Schneebild kostete
+# 34 ms - mehr als der ganze Takt (33 ms). Fast alles davon sind
+# Python-Schnitte je Zeile je Flocke. Mit diesen drei Funktionen ist ein
+# Schneebild drei Spruenge nach C: retten, fuellen, zurueckschreiben.
+# Die Felder baut der Aufrufer EINMAL je Bild aus einer flachen Liste
+# (ctypes-Konstruktor statt einer Python-Schleife je Wert), und das Feld
+# zum Zurueckschreiben ist das vom letzten Bild - es wird nicht neu
+# gebaut.
+# ---------------------------------------------------------------------
+def c_feld(flach):
+    """Ein Feld aus einer flachen Liste von ganzen Zahlen - oder None ohne
+    libdragend. Ein array.array und kein ctypes-Feld: der ctypes-
+    Konstruktor mit *flach kostete hier mehr als der ganze C-Aufruf;
+    array baut es in einem Zug. Uebergeben wird die Adresse - das Feld
+    selbst haelt der Aufrufer am Leben."""
+    if _LIB is None:
+        return None
+    return _array.array("i", flach)
+
+
+def _feld_zeiger(feld):
+    if isinstance(feld, _array.array):
+        return feld.buffer_info()[0]
+    return feld
+
+
+def feld_kopieren(src, dst, stride, hoehe, grenze, feld, anzahl):
+    """rechtecke_kopieren() mit einem fertigen Feld (je vier Werte).
+    True, wenn C es erledigt hat."""
+    if _LIB is None or feld is None:
+        return False
+    if anzahl <= 0:
+        return True
+    try:
+        _hq, zq = _roh_zeiger(src)
+        _hz, zz = _roh_zeiger(dst)
+        return _LIB.rechtecke_kopieren(zq, zz, stride, hoehe, grenze,
+                                       _feld_zeiger(feld), anzahl) == 0
+    except Exception:                                    # noqa: BLE001
+        return False
+
+
+def feld_fuellen(dst, stride, hoehe, grenze, feld, anzahl):
+    """rechtecke_farben() mit einem fertigen Feld (je fuenf Werte).
+    True, wenn C es erledigt hat."""
+    if _LIB is None or not _HAT_FARBEN or feld is None:
+        return False
+    if anzahl <= 0:
+        return True
+    try:
+        _h, z = _roh_zeiger(dst)
+        return _LIB.rechtecke_farben(z, stride, hoehe, grenze,
+                                     _feld_zeiger(feld), anzahl) == 0
+    except Exception:                                    # noqa: BLE001
+        return False

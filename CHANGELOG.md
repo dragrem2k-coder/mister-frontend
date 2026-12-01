@@ -13,6 +13,20 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Der Schnee rechnet in C und flackert beim Halten nicht mehr.** Ein
+  Schneebild kostete am MiSTer 34 ms – den ganzen Takt. Jetzt zeichnet
+  ihn libdragend in drei Zügen; wird ein Bild trotzdem zu teuer, fallen
+  Flocken weg statt Zeit für die Bedienung. Beim Gedrückthalten kam er
+  zwischen zwei Wiederholungen kurz wieder – jetzt bleibt er weg, bis du
+  loslässt.
+
+- **Markierungsbalken mit Hintergrundbild nur so breit wie die
+  Schrift** – vorher verdeckte er über die ganze Listenbreite das Bild.
+
+- **Vorführung:** Super Mario World läuft 25 statt 12 Sekunden, danach
+  2 Sekunden mehr Pause vor der Anleitung, und der Heft-Test steht
+  2 Sekunden länger.
+
 - **Der Schnee stockt nicht mehr alle paar Sekunden.** Der ROM-Wächter
   sieht alle 4 s auf Karte, USB und NAS nach neuen ROMs; über USB oder
   das Netz dauerte das bis zu einer halben Sekunde, und so lange stand

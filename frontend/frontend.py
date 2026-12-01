@@ -9436,6 +9436,20 @@ class Frontend:
             self._picker_i = _alt_i
             self._force_full_redraw = True
 
+    def _markier_breite(self, voll, zeichen, s):
+        """Build 374: wie breit der Markierungsbalken ist.
+
+        Nutzer, mit Foto: "wenn ich ein Hintergrundbild habe und etwas
+        auswaehlen will, sind die Markierungsbalken viel laenger als die
+        eigentliche Schrift - so wird viel vom Hintergrundbild verdeckt."
+        Mit Hintergrundbild reicht der Balken deshalb nur so weit wie die
+        Schrift (plus je 4 Punkte Rand, wie die Schriftkaesten der
+        anderen Zeilen); ohne bleibt er, wie er war - auf der einfarbigen
+        Flaeche ist die volle Breite die ruhigere Zeile."""
+        if getattr(self.fb, "hintergrund", None) is None:
+            return voll
+        return max(8 * s, min(voll, zeichen * 8 * s + 8 * s))
+
     def _draw_cat_row(self, i, row, L, maxc, bg_fresh=False):
         """Eine einzelne Zeile der Kategorienliste (Seite 0) zeichnen -
         aus draw_page_cats() ausgelagert, damit dieselbe Zeichenlogik
@@ -9512,8 +9526,10 @@ class Frontend:
             # blieb; all diese Zusatzarbeit entfaellt jetzt ebenfalls
             # (siehe die entsprechenden Stellen in draw_page_cats(),
             # _draw_dynamic_cats() und _draw_navigate_cats_impl()).
-            fb.rect(ox - 4 * s, y - 4 * s, list_right - ox + 8 * s,
-                    cat_band_h, bg)
+            _lb = name if len(name) <= maxc \
+                else name[:max(1, maxc - 1)] + "~"
+            _bw = self._markier_breite(list_right - ox + 8 * s, len(_lb), s)
+            fb.rect(ox - 4 * s, y - 4 * s, _bw, cat_band_h, bg)
         label = name if len(name) <= maxc else name[:max(1, maxc-1)] + "~"
         fb.text(ox, y, label, s, C_TITLE if sel else C_TEXT, bg)
         # Build 108: festhalten, wie weit diese Zeile gemalt hat - siehe
@@ -9521,8 +9537,8 @@ class Frontend:
         # markierte Zeile bekommt ihr volles Band (der farbige Balken
         # liegt darunter), jede andere nur ihren Text.
         if sel:
-            self._kat_spur[y] = (ox - 4 * s, y - 4 * s,
-                                 list_right - ox + 8 * s, cat_band_h)
+            self._kat_spur[y] = (ox - 4 * s, y - 4 * s, self._markier_breite(
+                list_right - ox + 8 * s, len(label), s), cat_band_h)
         else:
             _tw = min(len(label) * 8 * s, max(0, fb.width - ox))
             self._kat_spur[y] = (ox, y, _tw, 8 * s)
@@ -10265,6 +10281,9 @@ class Frontend:
             bg = self._pulsed(accent)
             gx, gy = ox - 4 * s, y - 4 * s
             gw, gh = list_right - ox + 8 * s, max(rowh - 4 * s, 12 * s)
+            # Build 374: mit Hintergrundbild nur so breit wie die Schrift.
+            _mx = max(4, (list_right - ox) // (8 * s))
+            gw = self._markier_breite(gw, min(len(name), _mx), s)
             # GEAENDERT (Nutzerwunsch: "glow Effekt komplett raus"): hier
             # standen zuvor die drei Leucht-Ringe, dazu eine breite
             # Randloeschung (max_p) rund um die Zeile, weil der Glow
@@ -15155,8 +15174,9 @@ class Frontend:
             # Zeile-fuer-Zeile wiederherstellen (das war der teure, hier
             # redundante Teil, siehe Aufrufstelle weiter oben). Nur die
             # Auswahl braucht noch ihr farbiges Feld obendrauf.
-            if sel:
-                fb.rect_rounded(x0, y_top, rw, band_h, bg, sel_radius)
+            # Build 374: das kommt weiter unten, wenn die Beschriftung
+            # feststeht (_markier_breite()).
+            pass
         else:
             # BUGFIX (beim Nachgehen der farbigen Streifen auf dem CRT
             # gefunden - zweite, unabhaengige Ursache derselben
@@ -15182,8 +15202,6 @@ class Frontend:
             # und ist zudem die schnellere Fassung (memoryview statt einer
             # Zwischenkopie pro Bildzeile).
             self._restore_row_bg(x0, y_top, rw, band_h)
-            if sel:
-                fb.rect_rounded(x0, y_top, rw, band_h, bg, sel_radius)
 
         # DER AKZENTBALKEN (Build 236, Wunsch des Nutzers: "akzentbalken
         # an der markierten zeile ... aber nur wenn absolut keine
@@ -15287,6 +15305,13 @@ class Frontend:
                     cut = space_pos
                 label = label[:max(1, cut)] + "~"
         label = prefix + label
+        sel_w = rw
+        if sel:
+            # Build 374: mit Hintergrundbild nur so breit wie die Schrift
+            # (die Laufschrift braucht ihre volle Breite).
+            sel_w = rw if mq_off is not None else self._markier_breite(
+                rw, len(label), s)
+            fb.rect_rounded(x0, y_top, sel_w, band_h, bg, sel_radius)
         if mq_off is not None:
             # PERFORMANCE-FIX (siehe ausfuehrliche Begruendung bei
             # Framebuffer.text_window()): die Laufschrift zeigt immer
@@ -15319,7 +15344,7 @@ class Frontend:
         # messen zu muessen. Auch die Hoehe ist kleiner als das
         # Zeilenband - Text ist 8*s hoch, das Band bis zu 45.
         if sel:
-            spur = (x0, y_top, rw, band_h)
+            spur = (x0, y_top, sel_w, band_h)
         else:
             # fb.text() schneidet am Bildrand ab - hier genauso rechnen,
             # sonst merkt sich die Spur Punkte, die nie gemalt wurden.
@@ -16904,11 +16929,31 @@ class Frontend:
         hin?"). Jetzt erst ab der ersten Wiederholung."""
         h = getattr(getattr(self, "inp", None), "held", None)
         if h is None:
+            self._schnee_druck = None
             return False
+        jetzt = time.monotonic()
+        # Build 374: held[2] ist der Zeitpunkt der NAECHSTEN Wiederholung
+        # - zwischen zwei Wiederholungen liegt er wieder in der Zukunft,
+        # und der Schnee kam und ging bei jedem Schritt ("der Schnee
+        # flackert beim Gedrueckthalten"). Darum zaehlt auch, wie lange
+        # dieselbe Taste schon unten ist.
         try:
-            return time.monotonic() >= float(h[2])
+            schluessel = (h[0], h[1])
+            faellig = jetzt >= float(h[2])
         except (TypeError, IndexError, ValueError):
             return True
+        druck = getattr(self, "_schnee_druck", None)
+        if druck is None or druck[0] != schluessel:
+            self._schnee_druck = druck = (schluessel, jetzt)
+        return faellig or (jetzt - druck[1]) >= self.SCHNEE_HALTEN_AB
+
+    # Build 374: ab dann gilt eine Taste als gehalten (REPEAT_DELAY 0,4 s,
+    # knapp darunter, damit die erste Wiederholung schon zaehlt).
+    SCHNEE_HALTEN_AB = 0.38
+    # Build 374: kostet ein Schneebild mehr als diesen Anteil des Takts,
+    # fallen Flocken weg (je 15 %, hoechstens bis SCHNEE_MIN_FLOCKEN).
+    SCHNEE_TEUER = 0.30
+    SCHNEE_MIN_FLOCKEN = 16
 
     def _schnee_einsetzen_erlaubt(self):
         """Build 371: darf der Schnee nach einem Neuzeichnen an seiner
@@ -16965,13 +17010,40 @@ class Frontend:
             # Liegt gerade keiner (eben erst erlaubt, oder nach einem
             # Fenster): sofort zeichnen, an der Stelle, an der er war.
             self._schnee_zeit = jetzt
-        alt = sn.wischen(fb)
-        neu = sn.zeichnen(fb)
+        _t0 = time.perf_counter()
+        if self._schnee_zu_teuer(sn):
+            alt = sn.wischen(fb)
+            sn.ausduennen(0.15, self.SCHNEE_MIN_FLOCKEN)
+            LOG("Schnee: %.1f ms je Bild - weniger Flocken (%d)"
+                % (self._schnee_kosten * 1000.0, len(sn.flocken)))
+            self._schnee_kosten = None
+            self._schnee_bilder = 0
+            rechtecke = alt + sn.zeichnen(fb)
+        else:
+            # Build 374: in einem Zug (fe/weihnachten.py, naechstes_bild()).
+            rechtecke = sn.naechstes_bild(fb)
         # Ohne Warten auf den Bildwechsel: ein paar Flocken reissen nicht
         # sichtbar, und das Warten kostete in jeder Leerlaufrunde bis zu
         # 16 ms, in denen keine Taste gelesen wird.
-        if alt or neu:
-            fb.flip_rechtecke(alt + neu, skip_vsync=True)
+        if rechtecke:
+            fb.flip_rechtecke(rechtecke, skip_vsync=True)
+        self._schnee_messen(time.perf_counter() - _t0)
+
+    def _schnee_messen(self, dauer):
+        """Build 374: was ein Schneebild kostet (gleitender Mittelwert)."""
+        k = getattr(self, "_schnee_kosten", None)
+        self._schnee_kosten = dauer if k is None else k * 0.8 + dauer * 0.2
+        self._schnee_bilder = getattr(self, "_schnee_bilder", 0) + 1
+
+    def _schnee_zu_teuer(self, sn):
+        """Build 374: Bench 32 hat am Geraet 34 ms je Schneebild gemessen -
+        der ganze Takt. Wird es (auf einem langsameren Geraet, mit mehr
+        Last) teurer als SCHNEE_TEUER des Takts, fallen Flocken weg statt
+        der Bedienung Zeit zu nehmen."""
+        k = getattr(self, "_schnee_kosten", None)
+        return (k is not None and getattr(self, "_schnee_bilder", 0) >= 15
+                and k > self.SCHNEE_TEUER * WEIHNACHT.SCHNEE_TAKT
+                and len(sn.flocken) > self.SCHNEE_MIN_FLOCKEN)
 
     def _schnee_weg(self, sanft=False):
         """Allen Schnee vom Bild nehmen - Puffer UND Schirm. Billig, wenn

@@ -658,6 +658,142 @@ fehlt = [n for n in ["muetze_%d" % s for s in (1, 2, 3, 4)]
          if n not in BILDER or WN.bild(n) is None]
 check("alle Bilder da und lesbar", not fehlt, fehlt)
 
+# ---------------------------------------------------------------------------
+print()
+print("Test 10: Build 374 - schneller, kein Flackern beim Halten")
+# ---------------------------------------------------------------------------
+# Bench 32 am Geraet: ein Schneebild 34 ms (102 % des Takts), und "der
+# Schnee flackert beim Gedrueckthalten".
+import fe.art as _ART                                    # noqa: E402
+
+H.set_screen(1920, 1080)
+WN.ERZWUNGEN = True
+fx = H.make_frontend(page=0)
+fx.draw()
+fbx = fx.fb
+sauber_x = bytes(fbx.buf)
+a_ = WN.Schnee(1920, 1080, 3, seed=5)
+b_ = WN.Schnee(1920, 1080, 3, seed=5)
+b_._schnell = False
+ra = a_.zeichnen(fbx)
+bild_a = bytes(fbx.buf)
+a_.wischen(fbx)
+check("schneller Weg: ueber libdragend", a_._schnell is True
+      and _ART._LIB is not None)
+check("schneller Weg: danach wieder das saubere Bild",
+      bytes(fbx.buf) == sauber_x)
+rb = b_.zeichnen(fbx)
+check("schneller und Python-Weg malen Punkt fuer Punkt dasselbe",
+      bytes(fbx.buf) == bild_a and sorted(ra) == sorted(rb))
+b_.wischen(fbx)
+check("Python-Weg: wieder sauber", bytes(fbx.buf) == sauber_x)
+# Jemand zeichnet ueber Flocken und flippt das (die Laufschrift):
+a_.zeichnen(fbx)
+fbx.flip_rechtecke([g[:4] for g in a_.gezeichnet], skip_vsync=True)
+streifen = (0, 0, 1920, 400)
+for yy in range(0, 400):
+    o = yy * fbx.stride
+    fbx.buf[o:o + 1920 * 4] = bytes((1, 2, 3, 0)) * 1920
+fbx.flip_rechtecke([streifen], skip_vsync=True)
+soll = bytearray(sauber_x)
+for yy in range(0, 400):
+    o = yy * fbx.stride
+    soll[o:o + 1920 * 4] = bytes((1, 2, 3, 0)) * 1920
+check("das Flip-Protokoll kennt den fremden Streifen",
+      fbx.geflippt_seit(a_._gen) == [streifen], fbx.geflippt_seit(a_._gen))
+a_.wischen(fbx)
+check("uebermalt: das Neue bleibt, der Rest wird sauber",
+      bytes(fbx.buf) == bytes(soll))
+fbx.buf[:] = sauber_x
+fbx.flip()
+a_.zeichnen(fbx)
+fbx.flip_rechtecke([g[:4] for g in a_.gezeichnet], skip_vsync=True)
+for yy in range(0, 400):                 # jemand zeichnet neu ...
+    o = yy * fbx.stride
+    fbx.buf[o:o + 1920 * 4] = bytes((1, 2, 3, 0)) * 1920
+fbx.flip()                               # ... und bringt ALLES auf den Schirm
+check("ein Vollbild-Flip: das Protokoll sagt 'alles'",
+      fbx.geflippt_seit(a_._gen) is None)
+a_.wischen(fbx)
+check("nach einem Vollbild-Flip: vorsichtig - das Neue bleibt",
+      bytes(fbx.buf) == bytes(soll))
+fbx.buf[:] = sauber_x
+fbx.flip()
+# naechstes_bild(): alter und neuer Platz in EINEM Rechteck
+a_.zeichnen(fbx)
+alt_boxen = [g[:4] for g in a_.gezeichnet]
+a_.schritt(WN.SCHNEE_TAKT)
+rr = a_.naechstes_bild(fbx)
+neu_boxen = [g[:4] for g in a_.gezeichnet]
+
+
+def _drin(box, rechtecke):
+    x, y, w, h = box
+    return any(rx <= x and ry <= y and x + w <= rx + rw and y + h <= ry + rh
+               for rx, ry, rw, rh in rechtecke)
+
+
+check("naechstes_bild(): jeder alte und neue Platz liegt in einem "
+      "Flip-Rechteck", all(_drin(bx, rr) for bx in alt_boxen + neu_boxen))
+check("... und es sind hoechstens so viele Rechtecke wie Flocken, plus "
+      "die oben neu eingestiegenen",
+      len(rr) <= len(neu_boxen) + 10, (len(rr), len(neu_boxen)))
+a_.wischen(fbx)
+check("... danach wieder sauber", bytes(fbx.buf) == sauber_x)
+# Ausduennen
+n0 = len(a_.flocken)
+naehe = sum(1 for f in a_.flocken if f[2] == 2)
+check("ausduennen: 15 % weniger, die nahen bleiben",
+      a_.ausduennen(0.15, 16) and len(a_.flocken) == n0 - int(n0 * 0.15)
+      and sum(1 for f in a_.flocken if f[2] == 2) == naehe
+      and len(a_.takt) == len(a_.flocken))
+c_ = WN.Schnee(1920, 1080, 3, seed=1)
+c_.zeichnen(fbx)
+check("ausduennen nur, wenn nichts gezeichnet ist",
+      c_.ausduennen(0.5, 16) is False)
+c_.wischen(fbx)
+d_ = WN.Schnee(320, 240, 1, seed=1)
+for _k in range(10):
+    d_.ausduennen(0.5, 16)
+check("nie unter die Mindestzahl", len(d_.flocken) == 16)
+# Die Automatik im Frontend: zu teuer -> weniger Flocken
+fbx.flip()                               # Schirm = Puffer nach den Proben oben
+fx._last_input_time = H.NOW[0] - 5.0
+for _k in range(3):
+    H.NOW[0] += 0.04
+    fx._schnee_tick(False, False)
+n1 = len(fx._schnee.flocken)
+fx._schnee_kosten = 0.020                # 20 ms je Bild
+fx._schnee_bilder = 20
+H.NOW[0] += 0.04
+fx._schnee_tick(False, False)
+check("zu teuer (20 ms von 33): weniger Flocken, danach neu gemessen",
+      len(fx._schnee.flocken) < n1 and fx._schnee_bilder == 1
+      and bytes(fbx.mm) == bytes(fbx.buf),
+      (n1, len(fx._schnee.flocken), fx._schnee_bilder,
+       bytes(fbx.mm) == bytes(fbx.buf)))
+fx._schnee_kosten = 0.002
+fx._schnee_bilder = 20
+n2 = len(fx._schnee.flocken)
+H.NOW[0] += 0.04
+fx._schnee_tick(False, False)
+check("billig (2 ms): alle bleiben", len(fx._schnee.flocken) == n2)
+# Gehalten: auch ZWISCHEN zwei Wiederholungen
+fx._schnee_weg()
+fx.inp.held = (30, "down", H.NOW[0] + 0.4, 0.1)
+check("eben gedrueckt: nicht gehalten", not fx._schnee_gehalten())
+H.NOW[0] += 0.45
+fx.inp.held = (30, "down", H.NOW[0] + 0.08, 0.08)   # naechste Wiederholung
+check("Wiederholung laeuft, die naechste kommt erst: trotzdem gehalten",
+      fx._schnee_gehalten())
+H.NOW[0] += 0.04
+check("... auch dazwischen", fx._schnee_gehalten())
+fx.inp.held = (31, "up", H.NOW[0] + 0.4, 0.1)
+check("eine andere Taste: von vorn", not fx._schnee_gehalten())
+fx.inp.held = None
+check("losgelassen: nicht gehalten", not fx._schnee_gehalten())
+fx._schnee_weg()
+
 SE.WEIHNACHTEN_FILE = _alt_datei
 WN.ERZWUNGEN = False
 WN.umleitung_setzen(False)

@@ -6431,11 +6431,23 @@ def _abschnitt_w(b, fe):
         sn.zeichnen(fb)
         fb.flip_rechtecke([g[:4] for g in sn.gezeichnet], skip_vsync=True)
 
+        # Build 374: in seinen Teilen gemessen - Bench 32 meldete 34 ms
+        # je Bild, ohne zu sagen, wo.
+        teile = {"schritt": [], "wischen": [], "zeichnen": [], "flip": []}
+
         def ein_bild():
+            t0 = time.perf_counter()
             sn.schritt(WN.SCHNEE_TAKT)
+            t1 = time.perf_counter()
             alt_ = sn.wischen(fb)
+            t2 = time.perf_counter()
             neu_ = sn.zeichnen(fb)
+            t3 = time.perf_counter()
             fb.flip_rechtecke(alt_ + neu_, skip_vsync=True)
+            t4 = time.perf_counter()
+            for k, a, e in (("schritt", t0, t1), ("wischen", t1, t2),
+                            ("zeichnen", t2, t3), ("flip", t3, t4)):
+                teile[k].append((e - a) * 1000.0)
         zeiten = []
         for _ in range(60):
             t0 = time.perf_counter()
@@ -6451,6 +6463,11 @@ def _abschnitt_w(b, fe):
           " laengstes %5.2f ms" % (med, max(zeiten)))
         b("   Anteil am Takt                            %5.0f %%"
           % (med / budget * 100.0))
+        b("     Weg: %s" % ("libdragend (Build 374)" if getattr(
+            sn, "_schnell", None) else "Python"))
+        for k in ("schritt", "wischen", "zeichnen", "flip"):
+            b("     %-10s                             Median %5.2f ms"
+              % (k, _median(teile[k])))
 
         # Ein Tastendruck: dieselbe Seite neu zeichnen, ohne und mit
         # liegendem Schnee - genau der Weg aus next_action() und draw().
@@ -6491,6 +6508,9 @@ def _abschnitt_w(b, fe):
     b("   ein EINZELNER Tastendruck im Dezember mehr kostet (wegraeumen")
     b("   im Puffer, wieder einsetzen vor dem Flip). Bei gehaltener Taste")
     b("   faellt kein Schnee - das Blaettern misst Abschnitt K wie immer.")
+    b("   SEIT BUILD 374 laeuft ein Schneebild ueber libdragend (retten,")
+    b("   fuellen, zurueckschreiben je in einem Zug), und das Frontend")
+    b("   nimmt Flocken weg, wenn ein Bild mehr als 30 % des Takts kostet.")
 
 
 def lauf(fe, fm, A, S, startdauer=None, log=None, mister_last=None):

@@ -13356,3 +13356,47 @@ Sekunde. Gegenprobe des Nutzers: "ja, ist der ROM-Waechter".
 - Suite: 233 gruen. Mutationen (`mut373`): 7 von 8 rot; "keine Generation" im Hauptlauf ist
   gleichwertig - der Faden prueft dieselbe Generation unter der Sperre,
   und `merken()` leert ein schon abgelegtes Ergebnis.
+
+## Nachtrag Build 374 - Schnee in C, kein Flackern beim Halten, schmale Markierung, Vorfuehrung laenger
+
+**Stand:** 01.12.2026, `Dragend_Build_374.zip` (build_id
+`2026-11-28-374`). Version 5.2.
+
+Nutzer, mit Bench 32 und Fotos: "der Schnee flackert beim Gedrueckthalten,
+Schnee im Attract-Modus geht super, alte Projekt-Notizen loeschen,
+Stocken beim ROM-Waechter ist weg; bei der Vorfuehrung koennte Super
+Mario World ruhig 20-30 Sekunden laufen, und bevor du die Anleitung
+zeigst kurz 2 Sekunden laenger warten und den Testbericht auch 2 Sekunden
+laenger. Mit Hintergrundbild sind die Markierungsbalken viel laenger als
+die Schrift." (Projekt-Notizen geloescht.)
+
+- BEFUND Bench 32, Abschnitt W: ein Schneebild 34,12 ms (102 % des Takts),
+  Tastendruck +16 ms. Am PC 0,3 ms - Faktor ~100.
+- `fe/weihnachten.py`: schneller Weg ueber libdragend - die Flaechen der
+  Flocken (`_flaechen()`, gleiche Zeilen zusammengefasst) werden in einen
+  eigenen Puffer gerettet (`rechtecke_kopieren`), gefuellt
+  (`rechtecke_farben`) und beim Wischen mit dem Feld vom letzten Bild
+  zurueckgeschrieben. Hat jemand dazwischen geflippt (Flip-Protokoll),
+  werden nur die Flocken in diesen Bereichen vorsichtig in Python
+  zurueckgeschrieben. Ohne libdragend: der alte Python-Weg.
+  `naechstes_bild()`: alter und neuer Platz einer Flocke ein Rechteck.
+  `ausduennen()`: die fernen Flocken zuerst.
+- `fe/framebuffer.py`: `_flip_merken()` an allen fuenf `flip_gen += 1`,
+  `geflippt_seit(gen)` (None = Vollbild oder zu weit zurueck).
+- `fe/art.py`: `c_feld()` (array statt ctypes-Konstruktor), `feld_kopieren()`,
+  `feld_fuellen()`; `rechtecke_kopieren()` baut sein Feld ueber array.
+- `frontend.py`: `_schnee_gehalten()` merkt sich den Druckbeginn - held[2]
+  ist die NAECHSTE Wiederholung und lag zwischen zwei Wiederholungen
+  wieder in der Zukunft (daher das Flackern). Kostet ein Bild mehr als
+  `SCHNEE_TEUER` (30 %) des Takts, 15 % Flocken weniger (mindestens 16).
+  `_markier_breite()`: mit Hintergrundbild nur Schrift + Rand - in
+  `_draw_cat_row`, im Puls-Takt der Hauptseite und in `draw_list_row`
+  (der Balken wird dort jetzt nach der Beschriftung gezeichnet; die
+  Laufschrift behaelt die volle Breite).
+- `fe/vorfuehrung.py`: `SPIEL_SEKUNDEN` 25, `NACH_SPIEL` 3,5 (vorher 1,5),
+  `HEFT_ERSTER` 4 (vorher 2), Schritt "heft" 20 statt 18.
+- `fe/bench.py`: Abschnitt W in Teilen (schritt, wischen, zeichnen, flip)
+  und mit dem Weg (libdragend/Python).
+- PRUEFUNGEN: `test_weihnachten.py` Test 10, `test_markierung_schmal.py`
+  (neu), `test_vorfuehrung_spiel.py`.
+- Suite: 234 gruen. Mutationen (`mut374`): 18 von 18 rot.
