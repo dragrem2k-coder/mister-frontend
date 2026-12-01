@@ -384,6 +384,10 @@ try:
             self.letzte_bewegung = jetzt
             return "Hacks"
 
+        # Build 373: das Frontend fragt ueber den Faden - hier dieselbe
+        # fertige Antwort.
+        pruefen_im_faden = pruefen
+
     class _Beob(object):
         _rom_beobachten = FE._rom_beobachten
 

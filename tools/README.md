@@ -13324,3 +13324,35 @@ erscheinen lassen? Oder welches gerade ausgewaehlt ist?" -> "machen".
 - Suite: 233 gruen. Mutationen (`mut372`): 20 von 20 rot (vier erst nach schaerferen Tests:
   der Attract-Takt,
   die Stelle des Intros, ersetzen() bei fremdem Bild, die Raender).
+
+## Nachtrag Build 373 - der ROM-Waechter misst im eigenen Faden
+
+**Stand:** 01.12.2026, `Dragend_Build_373.zip` (build_id
+`2026-11-28-373`). Version 5.2.
+
+Nutzer: "warum stockt der Schnee alle 5 Sekunden kurz?" - Einschaetzung:
+der Blick des ROM-Waechters (alle `ROMWACHT_TAKT` = 4 s, ein
+`getmtime()` je Systemordner auf Karte, USB und NAS, dazu der
+Fingerabdruck) haelt den Hauptlauf an; ueber USB/NAS bis zu einer halben
+Sekunde. Gegenprobe des Nutzers: "ja, ist der ROM-Waechter".
+
+- `fe/romwacht.py`: `pruefen()` getrennt in `messen()` (nur Dateisystem,
+  aendert nichts - darf in einem Faden laufen) und `auswerten()` (der
+  ganze Zustand, Hauptlauf). `pruefen()` = beides wie bisher.
+  `pruefen_im_faden()`: liefert die Meldung eines FERTIGEN Blicks;
+  ist einer faellig und keiner unterwegs, startet er einen Faden
+  "romwacht". Zeit des Blicks ist sein Start (`letzter_blick`,
+  `letzte_bewegung`) - das Nachlesen wartet weiter auf "ein Blick nach
+  der letzten Bewegung". `merken()` erhoeht eine Generation; eine
+  Messung von vorher wird verworfen (im Faden unter der Sperre).
+- `frontend.py`: `_rom_beobachten()` ruft `pruefen_im_faden()`.
+  inotify bleibt, wie es war (nicht blockierend).
+- PRUEFUNGEN: `test_romwacht.py` Test 7 (ein NAS mit 0,3 s: der Aufruf
+  wartet nicht; kein zweiter Faden, auch wenn der Takt um ist; Ergebnis
+  beim naechsten Aufruf; Zeit = Start; eigene Uhr; nach `merken()` zaehlt
+  eine laufende Messung nicht; Fehler im Faden; mit und ohne Faden
+  dieselbe Meldung), `test_rom_auto.py` (Attrappe), Quelltextpruefung in
+  `test_romwacht.py`.
+- Suite: 233 gruen. Mutationen (`mut373`): 7 von 8 rot; "keine Generation" im Hauptlauf ist
+  gleichwertig - der Faden prueft dieselbe Generation unter der Sperre,
+  und `merken()` leert ein schon abgelegtes Ergebnis.

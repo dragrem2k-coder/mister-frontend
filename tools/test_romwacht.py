@@ -273,7 +273,8 @@ check("auch das automatische Nachlesen merkt sich den neuen Stand",
 _ruhe = _FE.split("self._speicher.pruefen()")[1][:4500]
 check("gefragt wird im selben Ruhemoment wie beim Speicher-Waechter",
       "self._rom_beobachten()" in _ruhe
-      and "self._romwacht.pruefen(" in _methodenkoerper(
+      # Build 373: der Blick misst im eigenen Faden.
+      and "self._romwacht.pruefen_im_faden(" in _methodenkoerper(
           _FE, "_rom_beobachten"),
       "ein Fingerabdruck hat im Zeichenweg nichts verloren")
 check("und nur, wenn der Schalter an ist", "romwacht_an()" in _ruhe)
@@ -350,6 +351,91 @@ check("der Nachlese-Punkt nennt bei ROMs kein Medium",
       _mit is not None and "SNES" in _mit[0]
       and TR.t("medium_unbekannt") not in _mit[0],
       str(_mit))
+
+# ---------------------------------------------------------------------------
+print()
+print("Test 7: der Blick im eigenen Faden (Build 373)")
+# ---------------------------------------------------------------------------
+# Nutzer: "warum stockt der Schnee alle 5 Sekunden kurz?" - der Blick
+# ueber USB/NAS hielt den Hauptlauf auf. Jetzt misst ein Faden; der
+# Hauptlauf bekommt nur das fertige Ergebnis.
+import time as _time                                     # noqa: E402
+
+_st = {"SNES": [("nas:SNES", 1)]}
+_rufe = {"n": 0}
+
+
+def _langsam():
+    _rufe["n"] += 1
+    stand_ = dict(_st)                   # so sah es beim Hinsehen aus
+    _time.sleep(0.3)                     # ein NAS, das nachdenkt
+    return stand_
+
+
+wf = RW.RomWaechter(signatur_fn=_langsam)
+wf.merken()
+_rufe["n"] = 0
+_st["SNES"] = [("nas:SNES", 2)]
+t0 = _time.perf_counter()
+r1 = wf.pruefen_im_faden(jetzt=100.0)
+dauer = _time.perf_counter() - t0
+check("der Aufruf wartet nicht auf das NAS", r1 is None and dauer < 0.1,
+      "%.0f ms" % (dauer * 1000))
+for _k in range(5):
+    # auch wenn sein Takt schon wieder um ist
+    wf.pruefen_im_faden(jetzt=100.0 + (_k + 2) * RW.ROMWACHT_TAKT)
+check("solange er misst, startet kein zweiter Faden", _rufe["n"] <= 1,
+      str(_rufe["n"]))
+wf._faden.join(5)
+r2 = wf.pruefen_im_faden(jetzt=101.0)
+check("das fertige Ergebnis kommt beim naechsten Aufruf an",
+      r2 == "SNES" and "SNES" in wf.geaendert_sk, str(r2))
+check("als Zeit des Blicks zaehlt sein Start",
+      wf.letzter_blick == 100.0 and wf.letzte_bewegung == 100.0,
+      str((wf.letzter_blick, wf.letzte_bewegung)))
+check("die eigene Uhr gilt weiter",
+      wf.pruefen_im_faden(jetzt=101.5) is None
+      and (wf._faden is None or not wf._faden.is_alive()
+           or _rufe["n"] == 1))
+# Waehrend gemessen wird, wird nachgelesen: die Messung ist veraltet.
+wf.naechster_blick = 0.0
+wf.pruefen_im_faden(jetzt=200.0)         # misst noch den alten Stand
+_st["SNES"] = [("nas:SNES", 3)]
+wf.merken()                              # nachgelesen: jetzt gilt 3
+if wf._faden is not None:
+    wf._faden.join(5)
+check("nach merken() zaehlt eine laufende Messung nicht mehr",
+      wf.pruefen_im_faden(jetzt=200.1) is None and wf.gemeldet is None)
+# Ein Fehler beim Messen
+we = RW.RomWaechter(signatur_fn=lambda: dict(_st))
+we.merken()
+we._signatur_fn = lambda: 1 / 0
+we.pruefen_im_faden(jetzt=300.0)
+we._faden.join(5)
+try:
+    _r = we.pruefen_im_faden(jetzt=300.1)
+    _ok = _r is None
+except Exception as _e:                                  # noqa: BLE001
+    _ok = _e
+check("ein Fehler beim Messen: keine Meldung, kein Absturz", _ok is True,
+      str(_ok))
+check("... und der Blick zaehlt trotzdem (der Faden kam zurueck)",
+      we.blicke == 1 and we.letzter_blick == 300.0,
+      str((we.blicke, we.letzter_blick)))
+wn = RW.RomWaechter(signatur_fn=lambda: dict(_st))
+check("ohne gemerkten Stand: kein Faden",
+      wn.pruefen_im_faden(jetzt=1.0) is None and wn._faden is None)
+# pruefen() (ohne Faden) rechnet genau dasselbe
+wa = RW.RomWaechter(signatur_fn=lambda: dict(_st))
+wb = RW.RomWaechter(signatur_fn=lambda: dict(_st))
+wa.merken()
+wb.merken()
+_st["NES"] = [("fat:NES", 9)]
+ra = wa.pruefen(jetzt=400.0)
+wb.pruefen_im_faden(jetzt=400.0)
+wb._faden.join(5)
+rb = wb.pruefen_im_faden(jetzt=400.2)
+check("mit und ohne Faden dieselbe Meldung", ra == rb == "NES", str((ra, rb)))
 
 print()
 if fails:

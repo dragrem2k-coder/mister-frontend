@@ -13,6 +13,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Der Schnee stockt nicht mehr alle paar Sekunden.** Der ROM-Wächter
+  sieht alle 4 s auf Karte, USB und NAS nach neuen ROMs; über USB oder
+  das Netz dauerte das bis zu einer halben Sekunde, und so lange stand
+  das Frontend. Jetzt misst er in einem eigenen Hintergrund-Faden –
+  neue ROMs erkennt er genauso schnell wie vorher.
+
 - **Der Schnee bleibt jetzt wirklich beim Drücken liegen.** Ein normaler
   Tastendruck zählte bisher schon als „gehalten“, und beim Blättern mit
   Hoch/Runter wurde der Schnee nicht wieder eingesetzt. Jetzt

@@ -9832,7 +9832,11 @@ class Frontend:
             meldung = ", ".join(teile[:3]) + (
                 " +%d" % (len(teile) - 3) if len(teile) > 3 else "")
         try:
-            blick = self._romwacht.pruefen(beob, jetzt=jetzt)
+            # Build 373: der Blick misst im eigenen Faden - ueber USB
+            # oder das NAS dauerte er bis zu einer halben Sekunde, in der
+            # der Hauptlauf stand (der Schnee stockte alle ~4 s). Hier
+            # kommt nur noch das fertige Ergebnis an.
+            blick = self._romwacht.pruefen_im_faden(beob, jetzt=jetzt)
         except Exception:                                # noqa: BLE001
             blick = None
         rw = self._romwacht

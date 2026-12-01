@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **The snow no longer pauses every few seconds.** The ROM watcher looks
+  for new ROMs on card, USB and NAS every 4 s; over USB or the network
+  that took up to half a second, and the frontend stood still that long.
+  Now it measures in a background thread of its own – it spots new ROMs
+  just as fast as before.
+
 - **The snow now really stays while you press.** A normal button press
   already counted as "held", and scrolling with up/down did not put the
   snow back. Now it only disappears when a button is held for more than

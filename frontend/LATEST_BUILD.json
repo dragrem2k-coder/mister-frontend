@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-372",
-  "summary": "Schnee bleibt beim Drücken liegen und fällt auch im Attract-Modus; neu: MiSTer-Hintergrund „Bootlogo“ – das gewählte Logo schon beim Einschalten.",
-  "details": "BUILD 372. frontend.py: _schnee_gehalten() erst ab der ersten Wiederholung (held[2]); _draw_navigate_cats/_items und draw_page_* melden sich als Neuzeichnen (Schnee wird wieder eingesetzt). fe/menu_bild.py: Art 'bootlogo', bild_mitte_bauen(), ersetzen(), fuer(); frontend.py: _bootlogo_platz() fuer Intro und Bild, _menu_bild_bootlogo_png(), _intro_wie_menubild() (dann ohne Flackern), _menu_bild_bootlogo_pruefen() nach Bootlogo-Wechsel und je Aufloesung im Leerlauf. PRUEFUNGEN: test_menu_bild, test_weihnachten erweitert. Attract-Modus: Schnee-Takt im Attract-Zweig, Leerlauf im Schnee-Takt, kein Wegraeumen."
+  "build_id": "2026-11-28-373",
+  "summary": "Der Schnee stockt nicht mehr alle paar Sekunden: der ROM-Wächter sieht jetzt in einem eigenen Hintergrund-Faden nach neuen ROMs (USB/NAS bremsten den Hauptlauf).",
+  "details": "BUILD 373. fe/romwacht.py: pruefen() getrennt in messen() (nur Dateisystem, faehig fuer einen Faden) und auswerten() (Zustand, Hauptlauf); pruefen_im_faden() startet faellige Blicke im Faden 'romwacht' und liefert fertige Ergebnisse beim naechsten Aufruf, Zeit des Blicks = Start; merken() verwirft laufende Messungen (Generation). frontend.py: _rom_beobachten() nutzt pruefen_im_faden(). PRUEFUNGEN: test_romwacht Test 7."
 }

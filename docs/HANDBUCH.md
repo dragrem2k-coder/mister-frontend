@@ -1530,7 +1530,11 @@ rein. Dann läuft das Frontend nicht.
 System, bei 34 Systemen also 34 Zugriffe — alle 4 Sekunden, und nur,
 wenn du gerade nichts tust (seit Build 363 wirklich: erst nach einer
 Sekunde ohne Eingabe, nie beim Blättern - vorher lief es auch zwischen
-zwei Schritten einer gehaltenen Taste). Wer
+zwei Schritten einer gehaltenen Taste). Seit Build 373 misst er dabei
+in einem eigenen Hintergrund-Faden: über USB oder ein NAS dauert ein
+Blick schon einmal eine halbe Sekunde, und so lange stand vorher alles
+andere still - zu sehen am Weihnachts-Schnee, der alle paar Sekunden
+kurz stockte. Wer
 auch das vermeiden will (sehr langsame USB-Platte, Netzlaufwerk im
 Standby), schaltet ihn im Systemmenü unter *Wartung → ROM-Wächter* ab.
 

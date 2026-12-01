@@ -1276,7 +1276,10 @@ frontend is not running then.
 per system, so 34 calls with 34 systems — every 4 seconds, and only
 while you are doing nothing (since build 363 for real: only after one
 second without input, never while scrolling - before, it also ran
-between two steps of a held key). If
+between two steps of a held key). Since build 373 it measures in a
+background thread of its own: over USB or a NAS one check can take half
+a second, and everything else stood still that long before - visible as
+the Christmas snow pausing every few seconds. If
 you want to avoid even that (a very slow USB drive, a network share
 that spins down), switch it off under *Maintenance → Watch for ROM
 changes*.

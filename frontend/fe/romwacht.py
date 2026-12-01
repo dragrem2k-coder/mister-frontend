@@ -61,6 +61,7 @@ import ctypes.util
 import errno
 import os
 import struct
+import threading
 import time
 
 from fe.log import LOG
@@ -120,6 +121,11 @@ class RomWaechter(object):
         self._zuletzt = None
         self._zuletzt_extra = {}
         self.wurzeln_fn = None       # -> [(Ordner, Systemkey)]
+        # Build 373: der Blick im eigenen Faden (pruefen_im_faden()).
+        self._faden = None
+        self._ergebnis = None        # (Generation, Startzeit, Messung)
+        self._gen = 0
+        self._sperre = threading.Lock()
 
     # -- Signatur ---------------------------------------------------
     def _signatur(self):
@@ -143,6 +149,11 @@ class RomWaechter(object):
         self.letzte_bewegung = None
         self._zuletzt = self.stand
         self._zuletzt_extra = dict(self.extra)
+        # Build 373: was ein Faden noch VOR diesem Stand gemessen hat,
+        # gilt nicht mehr.
+        with self._sperre:
+            self._gen += 1
+            self._ergebnis = None
 
     @staticmethod
     def _begrenzt(pfade):
@@ -177,13 +188,79 @@ class RomWaechter(object):
             return None
         self.blicke += 1
         self.letzter_blick = jetzt
+        return self.auswerten(self.messen(extra_pfade), jetzt)
 
+    # -- Build 373: messen und auswerten getrennt ----------------------
+    #
+    # NUTZER: "warum stockt der Schnee alle 5 Sekunden kurz?" - und die
+    # Gegenprobe ("ja, ist der ROM-Waechter"). Der Blick fragt alle
+    # ROMWACHT_TAKT Sekunden jeden Systemordner auf Karte, USB und NAS
+    # nach seiner Zeit; ueber USB oder das Netz sind das Zehntel- bis
+    # halbe Sekunden, in denen der Hauptlauf nichts anderes tut. Das
+    # MESSEN (nur Dateisystem, kein Zustand) laeuft deshalb in einem
+    # eigenen Faden - Python gibt die Rechenzeit frei, solange es auf
+    # das Dateisystem wartet. Das AUSWERTEN (der ganze Zustand) bleibt
+    # im Hauptlauf; dort kommt nur noch das fertige Ergebnis an.
+    def messen(self, extra_pfade=()):
+        """(Pfade, {Pfad: mtime}, Signatur oder die Ausnahme) - liest nur,
+        aendert nichts; darf in einem Faden laufen."""
+        pfade = self._begrenzt(extra_pfade)
+        mtimes = {p: _mtime(p) for p in pfade}
+        try:
+            sig = self._signatur()
+        except Exception as e:                           # noqa: BLE001
+            sig = e
+        return pfade, mtimes, sig
+
+    def pruefen_im_faden(self, extra_pfade=(), jetzt=None):
+        """Wie pruefen(), aber das Messen laeuft im Faden (Build 373).
+
+        Liefert die Meldung eines FERTIGEN Blicks (oder None). Ist ein
+        Blick faellig und keiner unterwegs, wird einer gestartet - sein
+        Ergebnis kommt beim naechsten Aufruf an. Zaehlt als Zeitpunkt
+        des Blicks der Moment, in dem er gestartet wurde."""
+        if jetzt is None:
+            jetzt = time.monotonic()
+        with self._sperre:
+            fertig = self._ergebnis
+            self._ergebnis = None
+            gen = self._gen
+        if fertig is not None:
+            f_gen, f_start, f_messung = fertig
+            if f_gen == gen and self.stand is not None:
+                self.blicke += 1
+                self.letzter_blick = f_start
+                return self.auswerten(f_messung, f_start)
+            return None
+        if self._faden is not None and self._faden.is_alive():
+            return None
+        if jetzt < self.naechster_blick:
+            return None
+        self.naechster_blick = jetzt + ROMWACHT_TAKT
+        if self.stand is None:
+            return None
+        pfade = list(extra_pfade or ())
+        start = jetzt
+
+        def _lauf():
+            m = self.messen(pfade)
+            with self._sperre:
+                if gen == self._gen:
+                    self._ergebnis = (gen, start, m)
+        self._faden = threading.Thread(target=_lauf, name="romwacht",
+                                       daemon=True)
+        self._faden.start()
+        return None
+
+    def auswerten(self, messung, jetzt):
+        """Eine Messung gegen den gemerkten Stand halten (Hauptlauf).
+        Zaehlt keinen Blick - das tun pruefen() und pruefen_im_faden()."""
         # 1. Der geoeffnete Ordner. Zuerst, weil es der billigste Teil
         #    ist und der haeufigste Fall: der Nutzer sieht hin.
-        pfade = self._begrenzt(extra_pfade)
+        pfade, mtimes, neu_sig = messung
         meldung = None
         for p in pfade:
-            jetzt_m = _mtime(p)
+            jetzt_m = mtimes.get(p)
             if (p in self._zuletzt_extra
                     and self._zuletzt_extra[p] != jetzt_m):
                 self.letzte_bewegung = jetzt
@@ -209,10 +286,9 @@ class RomWaechter(object):
 
         # 2. Die Systeme - auch nach einer Ordnermeldung, damit die
         #    Bewegung vollstaendig mitgeschrieben wird.
-        try:
-            neu = self._signatur()
-        except Exception:                                # noqa: BLE001
+        if isinstance(neu_sig, Exception):
             return meldung
+        neu = neu_sig
         if neu and self._zuletzt is not None and neu != self._zuletzt:
             self.letzte_bewegung = jetzt
         if neu:
