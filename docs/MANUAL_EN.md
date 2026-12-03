@@ -514,6 +514,30 @@ under *System -> Display & sound -> "Foreign artwork/data"*. The default
 is **on**: the source only fills gaps and never replaces your own
 artwork.
 
+### Recommended: box art, screenshots and manuals via Update All (Build 375)
+
+**The box art, screenshots and manuals that Update All brings along
+suit the frontend best.** In Update All go to *Settings → Extra
+Content* and select the **Game Artwork DBs** (covers, screenshots,
+title screens) and the **manuals** – depending on your Update All
+version the entries may be labelled slightly differently. Why these:
+
+- They land under `/media/fat/docs/<system>/` – **exactly where Dragend
+  looks by itself**: covers in `Artwork/`, screenshots in
+  `Screenshots/`, title screens in `Titles/`, manuals in the manual
+  folders next to them. Nothing to copy, nothing to rename.
+- The **file names match the MiSTer collections**, so matching them to
+  the game almost always works.
+- Everything is used: the **cover** in every view, **screenshot and
+  title screen** with R2 (section 8e-2), the **manual** via the context
+  menu (section 8s-3), plus **year, genre, player count and
+  description** (`gameinfo.tsv`).
+- **Update All keeps them up to date** – every run adds what is new.
+
+Whatever is still missing afterwards, *System → Maintenance →
+"Download box art"* fetches; anything Update All already delivered is
+recognised and not downloaded again.
+
 ### Getting covers through Update All — possible, but not required
 
 Many people already have the covers on their card without knowing it.
@@ -2544,6 +2568,11 @@ program MiSTer's own Help function uses:
 
 Both come with `update_all` (the "linux" filter). Without the viewer
 the entry does not appear at all.
+
+**Best via Update All** (build 375): select the manuals under
+*Settings → Extra Content* – then they sit exactly where the frontend
+looks, with names that match the games. See also "Recommended: box art,
+screenshots and manuals via Update All" in section 6.
 
 **Where the files live:** `/media/fat/docs/<core>/…`, a subfolder is
 fine, the way the MiSTer collections do it:

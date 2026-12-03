@@ -568,6 +568,31 @@ nächste Stufe weitergereicht.
 Standard ist **an**: die Quelle füllt nur Lücken und ersetzt nie
 eigenes Artwork.
 
+### Empfohlen: Boxarts, Screenshots und Anleitungen über Update All (Build 375)
+
+**Am besten geeignet für das Frontend sind die Boxarts, Screenshots und
+Anleitungen, die Update All mitbringt.** In Update All unter *Settings →
+Extra Content* die **Game Artwork DBs** (Cover, Screenshots,
+Titelbilder) und die **Anleitungen** (Manuals) auswählen – je nach
+Fassung von Update All können die Einträge etwas anders heißen. Warum
+gerade diese:
+
+- Sie landen unter `/media/fat/docs/<System>/` – **genau dort, wo
+  Dragend von selbst nachsieht**: Cover in `Artwork/`, Bildschirmfotos
+  in `Screenshots/`, Titelbilder in `Titles/`, Anleitungen in den
+  Anleitungsordnern daneben. Nichts kopieren, nichts umbenennen.
+- Die **Dateinamen passen zu den MiSTer-Sammlungen**, die Zuordnung zum
+  Spiel trifft also fast immer.
+- Alles wird genutzt: das **Cover** in jeder Ansicht, **Screenshot und
+  Titelbild** mit R2 (Abschnitt 8e-2), die **Anleitung** über das
+  Kontextmenü (Abschnitt 8s-3), dazu **Jahr, Genre, Spieleranzahl und
+  Beschreibung** (`gameinfo.tsv`).
+- **Update All hält sie aktuell** – bei jedem Lauf kommt Neues dazu.
+
+Was danach noch fehlt, lädt *System → Wartung → „Boxarts nachladen"*
+nach; was Update All schon geliefert hat, wird dabei erkannt und nicht
+noch einmal geladen.
+
 ### Cover über Update All beziehen — geht auch, ist aber kein Muss
 
 Viele haben die Cover längst auf der Karte, ohne es zu wissen. **Update
@@ -2909,6 +2934,12 @@ Programm, das MiSTers eigene Help-Funktion benutzt:
 
 Beide kommen mit `update_all` (Filter „linux"). Fehlt der Betrachter,
 erscheint der Punkt gar nicht erst.
+
+**Am besten über Update All** (Build 375): unter *Settings → Extra
+Content* die Anleitungen (Manuals) auswählen – dann liegen sie genau
+dort, wo das Frontend sucht, mit Namen, die zu den Spielen passen.
+Siehe auch „Empfohlen: Boxarts, Screenshots und Anleitungen über Update
+All" in Abschnitt 6.
 
 **Wo die Dateien liegen:** `/media/fat/docs/<Core>/…`, gern in einem
 Unterordner, so wie die MiSTer-Sammlungen es machen:

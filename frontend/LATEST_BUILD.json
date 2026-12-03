@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-374",
-  "summary": "Schnee in C (am Gerät vorher 34 ms je Bild) und ohne Flackern beim Halten; mit Hintergrundbild schmale Markierung; Vorführung: Super Mario World 25 s.",
-  "details": "BUILD 374. fe/weihnachten.py: schneller Weg ueber libdragend (_zeichnen_schnell/_wischen_schnell: retten, fuellen, zurueckschreiben je in einem Zug; vorsichtig nur fuer Flocken in fremd geflippten Bereichen), naechstes_bild() mit vereinten Rechtecken, ausduennen(). fe/framebuffer.py: Flip-Protokoll (_flip_merken, geflippt_seit). fe/art.py: c_feld/feld_kopieren/feld_fuellen, rechtecke_kopieren ueber array. frontend.py: _schnee_gehalten() mit Druckbeginn, Flocken weg ab 30 % des Takts, _markier_breite() fuer Liste und Hauptseite mit Hintergrundbild. fe/vorfuehrung.py: SPIEL_SEKUNDEN 25, NACH_SPIEL 3,5, HEFT_ERSTER 4. fe/bench.py: Abschnitt W in Teilen. PRUEFUNGEN: test_weihnachten Test 10, test_markierung_schmal (neu), test_vorfuehrung_spiel."
+  "build_id": "2026-11-28-375",
+  "summary": "Neu in allen Anleitungen: Boxarts, Screenshots und Anleitungen am besten über Update All (Extra Content) – sie liegen genau dort, wo das Frontend sucht.",
+  "details": "BUILD 375. Nur Doku: Empfehlung Update All (Game Artwork DBs + Anleitungen) in README/README_EN, HANDBUCH/MANUAL_EN (Abschnitt 6 und 8s-3), installation_source(_en), einsteiger_source(_en), anleitung_source/manual_source_en; alle sechs PDFs neu (Seitenzahl gleich). fe/system_texte.py: Text zu boxart_download, System-PDF neu. PRUEFUNG: tools/test_update_all_empfehlung.py (neu)."
 }

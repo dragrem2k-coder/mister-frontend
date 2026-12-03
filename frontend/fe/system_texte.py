@@ -548,7 +548,10 @@ GRUPPEN = [
               vorgabe="AUS", marken=()),
          dict(kinds=("boxart_download",), titel="Boxarts nachladen",
               text="Lädt fehlende Cover: zuerst was MiSTer schon hat (Update "
-                   "All, Artpacks), dann von thumbnails.libretro.com.",
+                   "All, Artpacks), dann von thumbnails.libretro.com. Am besten "
+                   "geeignet sind Boxarts, Screenshots und Anleitungen aus "
+                   "Update All (Settings → Extra Content) – sie liegen genau "
+                   "dort, wo das Frontend sucht.",
               vorgabe=None, marken=("netz",)),
          dict(kinds=("gameinfo_download",), titel="Spieledaten nachladen",
               text="Lädt Jahr, Genre, Entwickler und Spielerzahl zu deinen "

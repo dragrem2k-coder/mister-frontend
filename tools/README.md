@@ -13400,3 +13400,28 @@ die Schrift." (Projekt-Notizen geloescht.)
 - PRUEFUNGEN: `test_weihnachten.py` Test 10, `test_markierung_schmal.py`
   (neu), `test_vorfuehrung_spiel.py`.
 - Suite: 234 gruen. Mutationen (`mut374`): 18 von 18 rot.
+
+## Nachtrag Build 375 - Empfehlung: Update All fuer Boxarts, Screenshots und Anleitungen
+
+**Stand:** 02.12.2026, `Dragend_Build_375.zip` (build_id
+`2026-11-28-375`). Version 5.2.
+
+Nutzer: "Ich haette gerne noch in der Anleitung oder Beschreibung drin
+stehen, dass bevorzugt die Anleitungen, Boxarts und Screenshots ueber
+Update All am besten geeignet sind fuers Frontend."
+
+- README (de/en): eigener Abschnitt "Empfohlen: Boxarts, Screenshots und
+  Anleitungen ueber Update All" direkt nach dem Installieren.
+- Handbuch/Manual: Abschnitt 6 bekommt den Unterabschnitt "Empfohlen ..."
+  (wo die Dateien landen, warum sie passen, was alles genutzt wird);
+  8s-3 (Anleitung zum Spiel) verweist darauf.
+- PDF-Quellen: Installation (Weg 2 heisst jetzt "EMPFOHLEN", der Text
+  nennt Game Artwork DBs und Anleitungen), Einsteiger ("Woher die Cover
+  kommen"), Kurzanleitung ("Cover laden") - je de/en; alle sechs PDFs neu
+  gebaut, Seitenzahl unveraendert, Seiten angesehen.
+- Die Bezeichnungen der Update-All-Eintraege werden bewusst mit "koennen
+  je nach Fassung etwas anders heissen" genannt - sie sind nicht unsere.
+- `fe/system_texte.py`: Erklaerung zu "Boxarts nachladen", System-PDF neu.
+- PRUEFUNG: `tools/test_update_all_empfehlung.py` (neu). Mutationen
+  (`mut375`): 4 von 5 rot; "EN ohne manuals" bleibt gruen, weil die
+  englische README die Anleitungen im selben Absatz ein zweites Mal nennt.

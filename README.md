@@ -124,6 +124,28 @@ wie vorher. Es wird nichts am System verändert, kein Kernel, kein Image.
 Ohne Internet am MiSTer, per SSH, oder von Hand: siehe
 [Installation & Update (PDF)](docs/Installation_und_Update.pdf).
 
+### Empfohlen: Boxarts, Screenshots und Anleitungen über Update All
+
+Am besten passen zum Frontend die Bilder und Anleitungen, die **Update
+All** mitbringt. Dort unter *Settings → Extra Content* die
+**Game Artwork DBs** (Cover, Screenshots, Titelbilder) und die
+**Anleitungen** (Manuals) auswählen – die Namen der Einträge können je
+nach Fassung von Update All etwas anders lauten. Alles landet unter
+`/media/fat/docs/<System>/`, genau dort, wo Dragend es von selbst
+findet:
+
+- **Cover** erscheinen in jeder Ansicht, ohne Kopieren oder Umbenennen.
+- **Screenshots und Titelbilder** schaltet R2 beim markierten Spiel durch.
+- **Anleitungen** öffnet das Kontextmenü (X am Pad, F1) mit *Anleitung
+  anzeigen*.
+- Aus denselben Ordnern kommen **Jahr, Genre, Spieleranzahl** und die
+  **Beschreibungen**.
+
+Die Dateinamen passen zu den MiSTer-Sammlungen, und Update All hält sie
+aktuell. Was dann noch fehlt, holt *System → Wartung → Boxarts
+nachladen* aus dem Netz – Gefundenes wird nicht noch einmal geladen.
+Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
+
 ---
 
 ## Funktionen

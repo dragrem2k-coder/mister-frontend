@@ -126,6 +126,28 @@ was. Nothing in the system is modified, no kernel, no image.
 No internet on the MiSTer, or prefer SSH or a manual install? See
 [Installation & Update (PDF, English)](docs/Installation_and_Update_EN.pdf).
 
+### Recommended: box art, screenshots and manuals via Update All
+
+The pictures and manuals that **Update All** brings along suit the
+frontend best. In Update All go to *Settings → Extra Content* and select
+the **Game Artwork DBs** (covers, screenshots, title screens) and the
+**manuals** – the entries may be labelled slightly differently depending
+on your Update All version. Everything lands under
+`/media/fat/docs/<system>/`, exactly where Dragend finds it by itself:
+
+- **Covers** show up in every view, without copying or renaming.
+- **Screenshots and title screens** are cycled with R2 on the marked game.
+- **Manuals** open from the context menu (X on the pad, F1) with *Show
+  manual*.
+- The same folders supply **year, genre, player count** and the
+  **descriptions**.
+
+The file names match the MiSTer collections, and Update All keeps them
+up to date. Whatever is still missing, *System → Maintenance → Download
+box art* fetches from the internet – anything already found is not
+downloaded again. Update All is not required: your own covers always
+win.
+
 ---
 
 ## Features

@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Empfehlung in allen Anleitungen: Boxarts, Screenshots und
+  Anleitungen am besten über Update All** (*Settings → Extra Content*:
+  Game Artwork DBs und Anleitungen). Sie liegen genau dort, wo das
+  Frontend sucht. Steht jetzt in der README, im Handbuch, in den PDFs
+  (Installation, Einsteiger, Kurzanleitung) und in der Erklärung zu
+  *Boxarts nachladen*.
+
 - **Der Schnee rechnet in C und flackert beim Halten nicht mehr.** Ein
   Schneebild kostete am MiSTer 34 ms – den ganzen Takt. Jetzt zeichnet
   ihn libdragend in drei Zügen; wird ein Bild trotzdem zu teuer, fallen

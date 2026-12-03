@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Recommendation in every guide: box art, screenshots and manuals are
+  best taken from Update All** (*Settings → Extra Content*: Game Artwork
+  DBs and manuals). They sit exactly where the frontend looks. Now in
+  the README, the manual, the PDFs (installation, beginner's guide,
+  quick guide) and in the explanation of *Download box art*.
+
 - **The snow is drawn in C and no longer flickers while you hold a
   button.** One snow frame cost 34 ms on the MiSTer – the whole tick.
   Now libdragend draws it in three passes; if a frame still gets too
