@@ -18456,7 +18456,8 @@ class Frontend:
             return []
         for name in pads:
             LOG("PAD: '%s' laeuft ohne hidraw (Xbox-Modus/xpad) - "
-                "L+R+Start+Select ist im Spiel nicht lesbar" % name)
+                "L+R+Start+Select kommt ueber den Tastenzustand (Build 380)"
+                % name)
         return pads
 
     def _pad_hinweis_zeigen(self, pads):
@@ -18525,8 +18526,7 @@ class Frontend:
             laufwerke = None
         befunde = PL.befunde(
             list(GAME_SYSTEMS) + list(OPTIONAL_GAME_SYSTEMS), t,
-            cover=self._cover_stichprobe(), laufwerke=laufwerke, netz=netz,
-            pads=PL.pads_ohne_zugang())
+            cover=self._cover_stichprobe(), laufwerke=laufwerke, netz=netz)
         # Build 378: das MiSTer-Hauptprogramm, das NES/SNES aus einer MGL
         # nicht laedt - und ob die Umgehung ueber den RA-Core greift.
         try:
@@ -21055,9 +21055,9 @@ class Frontend:
                 target=self._watch_ra_achievements_during_play,
                 args=(None, ra_watch_stop), daemon=True,
                 kwargs={"label": label, "syskey": syskey}).start()
-        # Build 377: Pads im Xbox-Modus - fuer sie gibt es keinen Weg an
-        # MiSTers Sperre vorbei (siehe fe/problemloeser.py).
-        _pads_ohne = self._pads_ohne_zugang_melden()
+        # Build 377: Pads im Xbox-Modus ins Protokoll (seit Build 380
+        # geht die Kombination auch mit ihnen, siehe fe/input.py).
+        self._pads_ohne_zugang_melden()
         # Build 343: Weg und Zeitpunkt des Ausstiegs fuer die Messung.
         _rk_weg, _rk_ausstieg = "menu", None
         _vf_bis = (time.monotonic() + float(vorfuehrung)
@@ -21172,10 +21172,12 @@ class Frontend:
             return
         self._rueckkehr_merken(_rk_menue, _rk_pause, _rk_btf, _rk_bild,
                                _rk_weg, _rk_ausstieg, _rk_speicher)
-        # Build 377: ueber das OSD zurueck und ein Pad im Xbox-Modus -
-        # einmal je Pad sagen, warum die Kombination nicht ging.
-        if _rk_weg == "menu" and _pads_ohne:
-            self._pad_hinweis_zeigen(_pads_ohne)
+        # Build 377 zeigte hier nach einer Rueckkehr ueber das OSD einen
+        # Hinweis zu Pads im Xbox-Modus. Seit Build 380 liest das Frontend
+        # die Kombination ueber den Tastenzustand (EVIOCGKEY, siehe
+        # ZUSTAND_AUSSTIEG in fe/input.py) - auch bei diesen Pads. Der
+        # Hinweis wuerde also etwas Falsches sagen; das Protokoll nennt
+        # solche Pads weiter (_pads_ohne_zugang_melden).
         # NACH back_to_frontend() (das mit einem normalen draw() endet),
         # damit die Einblendung diesen Redraw ueberschreibt statt sofort
         # wieder zu verschwinden.

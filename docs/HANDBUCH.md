@@ -475,10 +475,13 @@ laufenden Spiels lesbar. **Seit Build 326 gilt das auch für Pads, die
 über den Nintendo-Treiber laufen** (Pro Controller, Joy-Con, Pads im
 Switch-Modus): **Start + Select + L + R** zusammen kurz halten (eine
 Viertelsekunde) bringt dich zurück ins Frontend. Andere Pads (z.B. ein
-Empfänger im XInput-Modus) liefern dort nichts oder ein anderes Format -
-bei ihnen bleibt es bei F1/Esc oder MiSTers Menü. **Seit Build 377 sagt
-dir das Frontend das einmal** je Pad, wenn du ein Spiel über das OSD
-beendet hast (siehe 13h). Esc etwas länger gedrückt halten (die
+Empfänger im XInput-Modus) liefern dort nichts oder ein anderes Format.
+**Seit Build 380 geht die Kombination mit jedem Pad**, das Linux kennt –
+Xbox-Modus, D-Input, Switch-Modus, per Kabel, Empfänger oder Bluetooth:
+MiSTer sperrt im Spiel nur die *Ereignisse* der Geräte, nicht ihren
+*Zustand*, und den fragt das Frontend jetzt alle 0,2 Sekunden ab
+(EVIOCGKEY). Nur Pads an **SNAC** sieht Linux nie – dort bleiben F1/Esc
+oder MiSTers Menü. Esc etwas länger gedrückt halten (die
 Haltezeit ist bewusst so gewählt, dass ein normaler kurzer
 Esc-Druck in einem spieleigenen Pausemenü nicht aus Versehen den
 Ausstieg auslöst) bringt dich deshalb direkt zurück ins Frontend.
@@ -3848,7 +3851,6 @@ Geprüft wird:
 | Cover | je System eine Stichprobe von 20 Spielen: keine oder wenige Cover → am besten über Update All |
 | Platz | ein Laufwerk mit weniger als 5 % frei |
 | Internet | ob der MiSTer online ist (für Update All, Boxarts, RA) |
-| Pad im Xbox-Modus | siehe 13h |
 
 Gelesen wird flach und mit Deckel (zwei Ordnerebenen, höchstens 500
 Dateien je Ordner) – auch bei großen Sammlungen dauert das Sekunden. Das
@@ -3888,12 +3890,17 @@ Netplay-Fassung wählen muss.
 manche Pads (z. B. 8BitDo im Xbox-Modus, Name „8BitDo Ultimate Wireless /
 Pro 2 Wired Controller“) über den Xbox-Treiber laufen. Der legt keinen
 hidraw-Zugang an, und usbmon ist nicht eingebaut – während ein Spiel
-läuft, sieht dann kein Programm außer MiSTer die Tasten. Abhilfe: das Pad
-auf **D-Input oder Switch-Modus** stellen (siehe seine Anleitung), oder
-Home → OSD → Core beenden; an der Tastatur geht **F1**. Das Frontend
-erkennt solche Pads beim Spielstart (Log `PAD: ... ohne hidraw`) und sagt
-es dir einmal je Pad nach der Rückkehr; die Erste Hilfe listet es als
-[TIPP]. Gemerkt wird das in `/media/fat/frontend/pad_hinweis.json`.
+läuft, kam dann über hidraw nichts mehr an. Auch D-Input und der
+Switch-Modus halfen nicht. **Seit Build 380 liest das Frontend die
+Kombination anders:** über den Tastenzustand jedes Geräts (EVIOCGKEY),
+den MiSTers Sperre nicht betrifft – damit geht sie mit jedem Pad, auch im
+Xbox-Modus, per Kabel, Empfänger oder Bluetooth. Erkannt werden die
+Gamepad-Belegung (L, R, Select, Start – Xbox, Nintendo, die meisten
+Pads) und die der „Joystick“-Klasse (Tasten 7, 8, 11, 12 – manche
+D-Input-Pads). Im Log steht dann `Start+Select+L+R am Pad
+(Tastenzustand, Gamepad)`. Nicht erreichbar bleibt ein Pad an **SNAC**;
+dort F1 an der Tastatur oder Home → OSD → Core beenden. Der Hinweis nach
+dem Spiel aus Build 377 entfällt deshalb wieder.
 
 **Deutsche Anführungszeichen, Gedankenstriche und Pfeile** zeichnet das
 Frontend seit Build 377 als `"`, `-` und `>` – vorher standen dort in

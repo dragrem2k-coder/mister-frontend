@@ -184,6 +184,45 @@ KEY_NEXTSONG = 163            # Medientaste "naechster Titel", falls vorhanden
 BTN_TL, BTN_TR = 310, 311
 BTN_TL2, BTN_TR2 = 312, 313  # zusaetzliche Schultertasten (L2/R2), sofern vorhanden
 BTN_SELECT, BTN_START, BTN_MODE = 314, 315, 316
+
+# BUILD 380: DIE PAD-KOMBINATION UEBER DEN TASTENZUSTAND.
+#
+# NUTZER, nach dem MiSTer-Update vom 3.12.2026: "die L, R, Start, Select
+# Kombi geht bei keinem System mehr" - im Xbox-Modus, mit D-Input und im
+# Switch-Modus. Bis hierher las das Frontend sie im Spiel ueber hidraw
+# und nur im Nintendo-Format (Build 326).
+#
+# DER WEG, DER FUER JEDES PAD GEHT: MiSTer sperrt die Eingabegeraete im
+# Spiel mit EVIOCGRAB. Die Sperre gilt aber nur fuer die EREIGNISSE
+# (input_pass_values im Kernel); den ZUSTAND jeder Taste fuehrt der
+# Kernel vorher und unabhaengig davon (input_get_disposition aendert
+# dev->key), und EVIOCGKEY liest genau diesen Zustand - auch bei einem
+# gesperrten Geraet. Das ist dieselbe Abfrage, die seit Build 321 nach
+# einem SYN_DROPPED den wirklichen Stand holt (tasten_jetzt()). Damit
+# braucht es kein hidraw und kein Berichtsformat: Xbox-Pads (xpad),
+# Pro Controller, 8BitDo in jedem Modus, per Kabel oder Bluetooth.
+# Nur SNAC nicht - das sieht Linux nie.
+#
+# Zwei Belegungen, wie Linux sie vergibt:
+#   Gamepad (die allermeisten, auch xpad und hid-nintendo):
+#       L = BTN_TL, R = BTN_TR, Select = BTN_SELECT, Start = BTN_START
+#   "Joystick"-Klasse (manche D-Input-Pads, z. B. 8BitDo D-Input):
+#       Taste 7/8 = L/R -> BTN_BASE/BTN_BASE2, 11/12 = Select/Start
+#       -> BTN_BASE5/BTN_BASE6
+BTN_BASE, BTN_BASE2, BTN_BASE5, BTN_BASE6 = 294, 295, 298, 299
+ZUSTAND_AUSSTIEG = (
+    ("Gamepad", frozenset((BTN_TL, BTN_TR, BTN_SELECT, BTN_START))),
+    ("Joystick", frozenset((BTN_BASE, BTN_BASE2, BTN_BASE5, BTN_BASE6))),
+)
+
+
+def zustand_ausstieg(tasten):
+    """Name der Belegung, deren vier Tasten alle gedrueckt sind - oder
+    None."""
+    for name, satz in ZUSTAND_AUSSTIEG:
+        if satz <= tasten:
+            return name
+    return None
 BTN_DPAD_UP, BTN_DPAD_DOWN, BTN_DPAD_LEFT, BTN_DPAD_RIGHT = 544, 545, 546, 547
 # Achsen
 ABS_X, ABS_Y, ABS_HAT0X, ABS_HAT0Y = 0, 1, 16, 17
@@ -2745,6 +2784,30 @@ class InputManager:
     # 0,2 s auf (select), es kommt also kein Aufwachen dazu.
     KERN_PRUEF_TAKT = 0.2
 
+    def _zustand_kombi(self):
+        """Build 380: haelt ein Pad gerade L+R+Start+Select? Fragt den
+        Tastenzustand jedes geoeffneten Geraets (EVIOCGKEY) - das geht
+        auch, waehrend MiSTer die Geraete gesperrt hat. Rueckgabe: der
+        Name der Belegung oder None. Ein Geraet, bei dem die Abfrage
+        scheitert, wird einmal protokolliert und dann ausgelassen."""
+        fehler = getattr(self, "_zustand_fehler", None)
+        if fehler is None:
+            fehler = self._zustand_fehler = set()
+        for pfad, dev in list(self.devices.items()):
+            if pfad in fehler:
+                continue
+            try:
+                tasten = dev.tasten_jetzt()
+            except (OSError, AttributeError, ValueError) as e:
+                fehler.add(pfad)
+                LOG("wait_game_exit: Tastenzustand von %s nicht lesbar: %s"
+                    % (pfad, e))
+                continue
+            belegung = zustand_ausstieg(tasten)
+            if belegung:
+                return belegung
+        return None
+
     @_mit_lesesperre
     def wait_game_exit(self, bis=None):
         """Waehrend ein Core laeuft: warten, bis MiSTer zurueck im
@@ -2875,6 +2938,8 @@ class InputManager:
                     " - Start+Select+L+R fuehrt zurueck ins Frontend"
                     % (hp, _kennung[0], _kennung[1], _kennung[2]))
         pad_combo_since = None
+        zustand_since = None       # Build 380, siehe _zustand_kombi()
+        self._zustand_fehler = set()
         # NEU (Nutzerwunsch: Reset per F5 laenger halten, fuer ALLE
         # Cores inkl. RA, ohne Core-Wechsel): eigene Verfolgung analog
         # zu kbd_fds/kbd_combo_since oben, aber komplett unabhaengig -
@@ -2935,6 +3000,19 @@ class InputManager:
                     LOG("wait_game_exit: Start+Select+L+R am Pad - zurueck "
                         "ins Frontend")
                     return "pad_combo"
+                # Build 380: der Tastenzustand aller Pads (EVIOCGKEY) -
+                # geht trotz MiSTers Sperre, siehe ZUSTAND_AUSSTIEG.
+                _belegung = self._zustand_kombi()
+                if _belegung:
+                    if zustand_since is None:
+                        zustand_since = now
+                    elif now - zustand_since >= self.PAD_COMBO_HOLD:
+                        LOG("wait_game_exit: Start+Select+L+R am Pad "
+                            "(Tastenzustand, %s) - zurueck ins Frontend"
+                            % _belegung)
+                        return "pad_combo"
+                else:
+                    zustand_since = None
                 fds = {d.fd: d for d in self.devices.values()}
                 for kfd in kbd_fds:
                     fds[kfd] = None

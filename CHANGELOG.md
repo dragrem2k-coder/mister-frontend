@@ -13,6 +13,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **L+R+Start+Select führt wieder zurück – jetzt mit jedem Pad.** Seit
+  dem MiSTer-Update vom 3.12. kam die Kombination nicht mehr an. Das
+  Frontend liest sie jetzt über den Tastenzustand der Geräte, den MiSTers
+  Sperre im Spiel nicht betrifft: Xbox-Modus, D-Input, Switch-Modus, per
+  Kabel, Empfänger oder Bluetooth. Nur Pads an SNAC sieht Linux nicht.
+
 - **Arcade: eine Zeile je Spiel, die Version beim Start.** „Street
   Fighter II (World …)" und „(USA …)" stehen einmal in der Liste, die
   Fassungen aus `_Arcade/_alternatives/` gehören dazu. Beim Start fragt

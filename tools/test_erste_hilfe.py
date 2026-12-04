@@ -448,7 +448,8 @@ try:
     b = PL.befunde(SY.GAME_SYSTEMS, T, wurzel_liste=[], fat=SYS, pads=pads)
     check("als Befund in der Ersten Hilfe, mit dem Namen und dem Weg",
           any(x[1] == T("pl_pad_t") and "8BitDo Ultimate" in x[2]
-              and ("D-Input" in x[2] or "D-input" in x[2]) for x in b))
+              and "Switch" in x[2] and "D-Input" not in x[2]
+          and "D-input" not in x[2] for x in b))
     # Im Frontend: einmal zeigen, dann gemerkt
     H.set_screen(1920, 1080)
     fe = H.make_frontend(page=0)
@@ -467,13 +468,16 @@ try:
           erst is True and zweit is False and len(gesehen) == 1
           and gesehen[0][0] == T("pad_hinweis_titel"), gesehen)
     rc = q.split("def run_core")[1].split("\n    def ")[0]
-    check("der Spielstart prueft VOR der Warteschleife",
+    check("der Spielstart protokolliert solche Pads VOR der Warteschleife",
           rc.index("_pads_ohne_zugang_melden()")
           < rc.index("while current_core() != \"MENU\""))
-    check("gezeigt wird nur nach Rueckkehr ueber das OSD",
-          'if _rk_weg == "menu" and _pads_ohne:' in rc
-          and rc.index("_pad_hinweis_zeigen(") > rc.index(
-              "self.back_to_frontend("))
+    # Build 380: die Kombination geht ueber den Tastenzustand auch mit
+    # diesen Pads - der Hinweis nach dem Spiel kommt deshalb nicht mehr,
+    # und die Erste Hilfe nennt sie nicht mehr als Tipp.
+    check("seit Build 380 kein Hinweis mehr nach dem Spiel",
+          "self._pad_hinweis_zeigen(" not in rc)
+    check("... und kein Pad-Befund in der Ersten Hilfe",
+          "pads=PL.pads_ohne_zugang()" not in q)
 finally:
     shutil.rmtree(SYS, ignore_errors=True)
 

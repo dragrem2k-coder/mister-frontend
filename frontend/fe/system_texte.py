@@ -521,7 +521,7 @@ GRUPPEN = [
               text="Sieht nach, ob alles am richtigen Platz liegt: Spiele "
                    "im Ordner games, Spiele in fremden Ordnern wie „roms“, "
                    "falsch benannte Systemordner, Arcade-ROMs, Cover, "
-                   "Speicherplatz, Internet und ein Pad im Xbox-Modus. Zu "
+                   "Speicherplatz und Internet. Zu "
                    "jedem Befund steht, was zu tun ist. Es wird nichts "
                    "verändert.",
               vorgabe=None, marken=()),

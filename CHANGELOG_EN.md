@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **L+R+Start+Select takes you back again – now with every pad.** Since
+  the MiSTer update of 3 Dec the combination no longer arrived. The
+  frontend now reads it through the key state of the devices, which
+  MiSTer's lock during a game does not affect: Xbox mode, D-input, Switch
+  mode, wired, receiver or Bluetooth. Only pads on SNAC are not seen by
+  Linux.
+
 - **Arcade: one row per game, the version at start.** "Street Fighter II
   (World …)" and "(USA …)" are listed once, the versions from
   `_Arcade/_alternatives/` belong to them. On start the frontend asks

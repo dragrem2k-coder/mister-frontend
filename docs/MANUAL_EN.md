@@ -426,9 +426,13 @@ readable even during a running game. **Since build 326 this also applies
 to pads running on the Nintendo driver** (Pro Controller, Joy-Con, pads in
 Switch mode): holding **Start + Select + L + R** together briefly (a
 quarter of a second) takes you back to the frontend. Other pads (e.g. a
-receiver in XInput mode) deliver nothing there or a different format -
-for them it stays F1/Esc or MiSTer's menu. **Since build 377 the frontend
-tells you so once** per pad after you ended a game via the OSD (see 13h). **F1 takes you straight back to
+receiver in XInput mode) deliver nothing there or a different format.
+**Since build 380 the combination works with every pad** Linux knows –
+Xbox mode, D-input, Switch mode, wired, receiver or Bluetooth: during a
+game MiSTer locks only the *events* of the devices, not their *state*,
+and the frontend now polls that state every 0.2 seconds (EVIOCGKEY).
+Only pads on **SNAC** are never seen by Linux – there F1/Esc or MiSTer's
+menu remain. **F1 takes you straight back to
 the frontend, immediately** - no hold time, because cores practically
 never use that key. Esc does the same but needs to be held for about
 0.6 s: many games use Esc for their own pause menu, so a short press
@@ -3395,7 +3399,7 @@ network); games in the wrong place (folders like `roms`, `Spiele`,
 wrongly named system folders (`games/Super Nintendo` instead of
 `games/SNES`); arcade `.mra` without `games/mame`; covers (a sample of 20
 games per system – none or few → best via Update All); a drive with less
-than 5 % free; internet; a pad in Xbox mode (see 13h). It reads shallowly
+than 5 % free; internet. It reads shallowly
 and with a cap (two folder levels, at most 500 files per folder); the
 result is also written to the log (`ERSTE HILFE:`).
 
@@ -3428,12 +3432,17 @@ build 377 the launch file also always names the exact core
 some pads (e.g. 8BitDo in Xbox mode, named "8BitDo Ultimate Wireless /
 Pro 2 Wired Controller") through the Xbox driver. It creates no hidraw
 node, and usbmon is not built in – while a game runs, no program except
-MiSTer sees the buttons. Fix: switch the pad to **D-input or Switch
-mode** (see its manual), or use Home → OSD → exit the core; on the
-keyboard **F1** works. The frontend detects such pads at game start (log
-`PAD: ... ohne hidraw`), tells you once per pad after returning, and
-First aid lists it as [TIP]. This is remembered in
-`/media/fat/frontend/pad_hinweis.json`.
+MiSTer sees the buttons via hidraw. D-input and Switch mode didn't help
+either. **Since build 380 the frontend reads the combination
+differently:** through the key state of every device (EVIOCGKEY), which
+MiSTer's lock does not affect – so it works with every pad, also in Xbox
+mode, wired, via receiver or Bluetooth. Recognised are the gamepad layout
+(L, R, Select, Start – Xbox, Nintendo, most pads) and the "joystick"
+class layout (buttons 7, 8, 11, 12 – some D-input pads). The log then
+shows `Start+Select+L+R am Pad (Tastenzustand, Gamepad)`. A pad on
+**SNAC** stays out of reach; there use F1 on the keyboard or Home → OSD →
+exit the core. The hint after the game from build 377 is therefore gone
+again.
 
 **German quotation marks, dashes and arrows** are drawn as `"`, `-` and
 `>` since build 377 – some explanations showed question marks before.

@@ -13573,3 +13573,33 @@ Start auch fragen, welche Version man starten will!"
   Mutationen (`mut379`): 11 von 12 rot; "extra ohne Gegenstueck" ist
   gleichwertig - eine Gruppe nur aus extra-Fassungen wird nie ausgegeben,
   weil die Ausgabe nur ueber die Eintraege der Liste laeuft.
+
+## Nachtrag Build 380 - L+R+Start+Select ueber den Tastenzustand, fuer jedes Pad
+
+**Stand:** 04.12.2026, `Dragend_Build_380.zip` (build_id
+`2026-11-28-380`). Version 5.2.
+
+Nutzer: mit D-Input geht es auch nicht, Switch-Modus auch nicht (nach dem
+MiSTer-Linux vom 3.12.); auf das Angebot, mehr Pads zu unterstuetzen: "Ja
+machen". Der D-Input-Tipp aus Build 377 war falsch - hidraw wurde nur im
+Nintendo-Format ausgewertet.
+
+- `fe/input.py`: MiSTers EVIOCGRAB sperrt die Ereignisse
+  (`input_pass_values`), nicht den Zustand (`input_get_disposition` aendert
+  `dev->key` vorher) - EVIOCGKEY liest ihn auch bei einem gesperrten
+  Geraet. `ZUSTAND_AUSSTIEG`: Gamepad (BTN_TL/TR/SELECT/START: xpad,
+  hid-nintendo, hid-generic Gamepad) und Joystick-Klasse (BTN_BASE/BASE2/
+  BASE5/BASE6 = Tasten 7/8/11/12, 8BitDo D-Input). `_zustand_kombi()`
+  fragt jede Runde von `wait_game_exit()` (vor dem select, also hoechstens
+  0,2 s) jedes Geraet; gehalten `PAD_COMBO_HOLD` -> "pad_combo". Geraete
+  mit Fehler einmal geloggt, dann ausgelassen. Ohne Hardware nicht
+  pruefbar: dass der Kernel des Nutzers das so tut - Log-Zeile
+  "(Tastenzustand, Gamepad)" bestaetigt es am Geraet.
+- `frontend.py`: Pad-Hinweis nach dem Spiel (Build 377) und Pad-Befund
+  der Ersten Hilfe entfallen; `pl_pad` ohne D-Input.
+- Doku: Handbuch/Manual (Notausstieg, 13g, 13h), Einsteiger-PDFs Seite 11.
+- PRUEFUNG: `tools/test_pad_zustand.py` (neu), `test_erste_hilfe.py`
+  angepasst.
+- Suite: 242 gruen. Mutationen (`mut380`): 8 von 8 rot ("loslassen
+  vergisst nicht" erst nach einem zusaetzlichen Fall: zweimal kurz mit
+  Pause ist kein Halten).

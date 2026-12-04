@@ -1870,8 +1870,8 @@ TRANSLATIONS = {
     "pl_netz_ok": {"en": "The MiSTer is online.", "de": "Der MiSTer ist online."},
     "pl_pad_t": {"en": "Pad in Xbox mode", "de": "Pad im Xbox-Modus"},
     "pl_pad": {
-        "en": "\"%s\" runs in Xbox mode (XInput). While a game runs, MiSTer locks the pad for every other program, and in this mode there is no second way in - so L+R+Start+Select cannot bring you back to the frontend. Switch the pad to D-input or Switch mode (see its manual), or use Home > OSD > exit the core; on the keyboard F1 works.",
-        "de": "„%s“ läuft im Xbox-Modus (XInput). Während ein Spiel läuft, sperrt MiSTer das Pad für alle anderen Programme, und in diesem Modus gibt es keinen zweiten Zugang – L+R+Start+Select kann dich dann nicht ins Frontend zurückbringen. Stell das Pad auf D-Input oder Switch-Modus (siehe seine Anleitung) oder nimm Home → OSD → Core beenden; an der Tastatur geht F1."},
+        "en": "\"%s\" runs in Xbox mode (XInput). While a game runs, MiSTer locks the pad for every other program, and in this mode there is no second way in - so L+R+Start+Select cannot bring you back to the frontend. Switch the pad to Switch mode (see its manual), or use Home > OSD > exit the core; on the keyboard F1 works.",
+        "de": "„%s“ läuft im Xbox-Modus (XInput). Während ein Spiel läuft, sperrt MiSTer das Pad für alle anderen Programme, und in diesem Modus gibt es keinen zweiten Zugang – L+R+Start+Select kann dich dann nicht ins Frontend zurückbringen. Stell das Pad auf den Switch-Modus (siehe seine Anleitung) oder nimm Home → OSD → Core beenden; an der Tastatur geht F1."},
     "pad_hinweis_titel": {"en": "Why L+R+Start+Select did not work",
                           "de": "Warum L+R+Start+Select nicht ging"},
     # --- Build 377: Update All im Frontend ---
