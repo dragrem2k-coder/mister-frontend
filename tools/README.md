@@ -13658,3 +13658,46 @@ Nutzer: "haben wir da auch SMW-Hacks und Zelda-Randomizer-ROMs bedacht?"
   gemeldet" erst nach einem leeren `games/SMW-Hacks` im Test). Gruen
   bleibt "richtiger Ordner gemeldet" (`name == sub` weg): gleichwertig,
   `samefile` mit dem richtigen Pfad faengt ihn ebenso ab.
+
+## Nachtrag Build 383 - Ladebildschirm je System
+
+**Stand:** 04.12.2026, `Dragend_Build_383.zip` (build_id
+`2026-11-28-383`). Version 5.2.
+
+Nutzer: Idee "Ladebildschirm je System"; nach zwei Vorschauen (Bild und
+Klang, als HTML) "ok machen". Abgelehnt und begruendet: Konsolen im
+Aussehen der echten Geraete und der echte Game-Boy-Startklang - statt
+dessen Systemname und -farbe, eigener Pling. ZX Spectrum gibt es als
+Kategorie nicht; die Kassetten-Streifen bekommt der Amstrad CPC.
+
+- `fe/ladebild.py` (neu): Modus (`/media/fat/frontend/ladebild`: an /
+  bild / aus, ueber .tmp), `art_fuer()` (Systemkuerzel, .mra = Arcade),
+  `Leinwand` (gedachte 320x240, ganzzahlig vergroessert, mittig; nur
+  `rect`/`rect_viele`/`text` - alles C), acht Zeichner, `ring()` fuer CD
+  und Muenze (Zeilenstreifen, an den Winkelgrenzen geteilt, grosse Ringe
+  in Doppelzeilen), `zeigen()` (20 Bilder/s ueber die Zeit, DAUER 1,7 s,
+  Knopf erst nach RUHE 0,25 s, Notbremse RUNDEN_MAX).
+- `frontend.py` `ladebild_zeigen()`: in `run_core()` nach
+  `pause_for_core()`, vor `launch_core()`, nur ohne `vorfuehrung`;
+  Klang ueber `_play_ducked_sfx("lade_<art>", griff)`, am Ende/bei
+  Abbruch/bei Fehler gestoppt; ein Fehler loggt und startet trotzdem.
+  Log: `Ladebild: <art> (<sys>, <modus>) <ergebnis> nach X s, N Bilder`.
+- Klaenge: `tools/ladebild_klaenge.py` (numpy, am PC) erzeugt
+  `frontend/sfx_source/lade_*.wav` (16 Bit mono 22050 Hz, 1,7 s, auf 80 %
+  normiert, bytegleich wiederholbar). `fe/audio.py`
+  `lade_klaenge_sicherstellen()` (aus `_ensure_sfx_files()`, also auch
+  nach Lautstaerke-Aenderung) schreibt sie mit `LADE_PEGEL` x Lautstaerke
+  nach `frontend/sfx/` (array statt struct, ueber .tmp).
+- Menue Anzeige & Sound nach der Weihnachts-Deko: `ladebild`; Texte
+  `sys_ladebild_*`; Systemtext.
+- `tools/_harness.py`: Ladebild im Pruefstand AUS (sonst liefe es vor
+  jedem `run_core()` der anderen Tests mit stehender Uhr).
+- Gemessen am PC (1920x1080): 0,5-1,6 ms je Bild ohne Flip.
+- PRUEFUNG: `tools/test_ladebild.py` (neu).
+- `fe/vorfuehrung.py`: `ladebild` in der Gruppe "Darstellung".
+- Suite: 245 gruen (im ersten Lauf unter Last `test_kultboy` rot - der
+  bekannte Betrachter-Zeitfall, einzeln und im zweiten Lauf gruen).
+  Mutationen (`mut383`): 19 von 19 rot - vier erst nach schaerferen
+  Pruefungen (os.replace mitgezaehlt; Notbremse zaehlt die Runden;
+  CD-Ring in vier gedrehten Vierteln und in drei Dritteln - bei
+  gegenueberliegenden Grenzen faellt ein falsches Vorzeichen nicht auf).

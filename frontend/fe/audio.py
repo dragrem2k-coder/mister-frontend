@@ -233,6 +233,75 @@ def _write_wav_from_source(source_path, dest_path, volume=1.0):
         return False
     return True
 
+# ----------------------------------------------------------------------
+# LADEBILDSCHIRME (Build 383)
+#
+# Die Klaenge der Ladebildschirme (fe/ladebild.py) sind laenger und
+# aufwendiger als ein Piepton - am MiSTer gibt es kein numpy, also liegen
+# sie fertig als Quelle in sfx_source/lade_*.wav (erzeugt am PC mit
+# tools/ladebild_klaenge.py, alles selbst berechnet). Hier wird daraus,
+# wie bei allen Menue-Sounds, die abspielbereite Fassung mit der
+# eingestellten Lautstaerke - aplay hat keinen Lautstaerke-Schalter.
+LADE_KLAENGE = ("c64", "amiga", "band", "modul", "cd", "gameboy", "arcade",
+                "mega")
+LADE_QUELLE = "/media/fat/frontend/sfx_source"
+LADE_PEGEL = 0.6       # die Quellen sind auf 80 % normiert
+
+
+def _lade_wav_schreiben(quelle, ziel, faktor):
+    """quelle (16 Bit, mono) mit faktor skaliert nach ziel - ueber .tmp
+    und os.replace(), damit aplay nie eine halbe Datei liest. Mit
+    array statt struct je Abtastwert: 37.000 Werte je Klang, auf dem
+    MiSTer sonst spuerbar. False bei jedem Fehler."""
+    import array
+    try:
+        with wave.open(quelle, "rb") as wf:
+            if wf.getsampwidth() != 2 or wf.getnchannels() != 1:
+                return False
+            rate = wf.getframerate()
+            werte = array.array("h")
+            werte.frombytes(wf.readframes(wf.getnframes()))
+    except (wave.Error, OSError, EOFError):
+        return False
+    if sys.byteorder != "little":
+        werte.byteswap()
+    werte = array.array("h", [max(-32768, min(32767, int(v * faktor)))
+                              for v in werte])
+    if sys.byteorder != "little":
+        werte.byteswap()
+    tmp = ziel + ".tmp"
+    try:
+        with wave.open(tmp, "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(rate)
+            wf.writeframes(werte.tobytes())
+        os.replace(tmp, ziel)
+        return True
+    except (wave.Error, OSError):
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        return False
+
+
+def lade_klaenge_sicherstellen(quelle=None, ziel=None, lautstaerke=None):
+    """Fehlende lade_*.wav in SFX_DIR aus den Quellen erzeugen. Liefert
+    die Namen, die jetzt da sind."""
+    quelle = quelle or LADE_QUELLE
+    ziel = ziel or SFX_DIR
+    vol = VOLUME if lautstaerke is None else lautstaerke
+    da = []
+    for name in LADE_KLAENGE:
+        p = os.path.join(ziel, "lade_%s.wav" % name)
+        if os.path.exists(p) or _lade_wav_schreiben(
+                os.path.join(quelle, "lade_%s.wav" % name), p,
+                LADE_PEGEL * vol / 100.0):
+            da.append(name)
+    return da
+
+
 SFX_DEFS = {
     "move":    (760, 900, 30),
     "confirm": (600, 1100, 70),
@@ -341,6 +410,11 @@ def _ensure_sfx_files():
                     _write_wav_chime(path, segments, volume=0.35 * VOLUME / 100.0)
             except OSError:
                 pass
+    # Build 383: die Klaenge der Ladebildschirme.
+    try:
+        lade_klaenge_sicherstellen()
+    except Exception:                                    # noqa: BLE001
+        pass
 
 class SoundGriff(object):
     """Griff auf einen laufenden Sound, der sich VORZEITIG beenden

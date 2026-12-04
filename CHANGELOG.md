@@ -13,6 +13,14 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Ladebildschirm je System.** Vor jedem Start gut anderthalb Sekunden
+  Animation mit Klang: Datasetten-Streifen und SID-Ladermusik beim C64,
+  klackerndes Diskettenlaufwerk beim Amiga, Modul oder CD mit Systemname,
+  „INSERT COIN“ mit Münze bei Arcade, eigener Pling beim Game Boy,
+  FM-Fanfare beim Neo Geo. Jeder Knopf startet sofort; *System → Anzeige
+  & Sound → Ladebildschirm*: AN / NUR BILD / AUS. Alles selbst gezeichnet und
+  selbst erzeugt.
+
 - **Erste Hilfe kennt SMW-Hacks und Zelda-Randomizer.** Sie meldet
   `SMW_HACKS` und `ZELDA_MSU`, wenn sie neben statt in `games/SNES`
   liegen oder anders heißen („SMW Hacks“, „Zelda Randomizer“) – und mit

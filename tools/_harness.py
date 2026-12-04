@@ -130,6 +130,13 @@ _ZA.vergessen()
 import fe.reiseeffekt as _RE                            # noqa: E402
 _RE.AUS_FLAG = os.path.join(_WT_ORDNER, "zeitreise_effekt_aus")
 _RE._aus[0] = None
+# Build 383: der Ladebildschirm steht im Pruefstand auf AUS - er liefe
+# sonst vor jedem run_core() der anderen Tests (mit stehender Uhr). Den
+# Ladebildschirm selbst prueft tools/test_ladebild.py, mit eigener Uhr.
+import fe.ladebild as _LB                                # noqa: E402
+_LB.MODUS_DATEI = os.path.join(_WT_ORDNER, "ladebild")
+with open(_LB.MODUS_DATEI, "w") as _f:
+    _f.write("aus\n")
 # Build 356: Sicherung und Fehlerbericht schreiben nie auf die echte
 # Karte und lesen nie die echten Protokolle dieses Rechners.
 import fe.sicherung as _SICH                             # noqa: E402

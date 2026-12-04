@@ -189,6 +189,7 @@ Nachlesen (`CHANGELOG.md`).
    - 8r-4. Einträge ausblenden
    - 8r-5. Die Tastenlegende
    - 8r-6. Die Weihnachts-Deko
+   - 8r-7. Der Ladebildschirm
    - 8s. ROMs in ZIP-Archiven
    - 8s-2. Mehrteilige Spiele
    - 8s-3. Die Anleitung zum Spiel
@@ -2923,6 +2924,45 @@ nie weg. Der Bench misst grundsätzlich ohne Deko; nur Abschnitt W
 schaltet sie für sich ein und misst, was ein Schneebild und ein
 Tastendruck mit liegendem Schnee kosten (seit Build 371).
 
+## 8r-7. Der Ladebildschirm (Build 383)
+
+Bevor ein Spiel startet, läuft gut anderthalb Sekunden eine kleine
+Animation mit Klang – je nach System:
+
+| System | Bild | Klang |
+|---|---|---|
+| C64 | bunte Datasetten-Streifen im Rahmen, „PRESS PLAY ON TAPE … LOADING“ | Ladermusik im SID-Stil (Arpeggio, Bass, Schlagzeug, Bandrauschen) |
+| Amiga | Diskette fährt ins Laufwerk, „Track 00 … 79“ | Klack beim Einlegen, Motor, „Brrrt“ beim Suchen, dann Spur für Spur |
+| Amstrad CPC | Kassetten-Streifen rot/cyan, dann blau/gelb | Vorton und Datenkreischen |
+| Konsolen mit Modul (NES, SNES, Mega Drive, N64, Atari …) | Modul in der Systemfarbe fährt in den Schlitz, Power-LED, Systemname | Einschieben, Klack, Einschalt-Plopp |
+| CD-Systeme (PlayStation, Saturn, Mega-CD, PC Engine CD …) | drehende CD mit Systemname, „READING“ | CD dreht hoch, der Laser sucht |
+| Game Boy / Color | grünes Display, „DRAGEND“ rutscht herein | eigener Pling |
+| Arcade (`.mra`) | „INSERT COIN“, Münze, „CREDIT 1“ | Münze fällt, Zählwerk, kurze Fanfare |
+| Neo Geo | „DRAGEND 1000 MEGA“ | Fanfare im FM-Klang |
+
+**Jeder Knopf bricht ab** und startet sofort. DOS (ao486) und Game & Watch
+haben keinen; die Vorführung zeigt nie einen.
+
+Alles ist selbst gezeichnet und selbst erzeugt – keine Grafik, kein Logo
+und kein Klang einer echten Konsole. Modul und CD tragen deshalb nur den
+Systemnamen und die Systemfarbe aus Dragend.
+
+**Einstellung:** *System → Anzeige & Sound → Ladebildschirm*: **AN** (Vorgabe) –
+Bild und Klang; **NUR BILD** – ohne Klang; **AUS** – startet wie bisher.
+Gespeichert in `/media/fat/frontend/ladebild`.
+
+**Warum der Start dadurch später kommt:** Sobald MiSTer den Core lädt,
+zeigt es das Bild des Frontends nicht mehr – der Ladebildschirm muss also
+vorher fertig sein. Im Menü und im Spiel kostet er nichts; im Hintergrund
+läuft nichts. Das Log nennt je Start Art, Dauer und gezeichnete Bilder
+(`Ladebild: c64 (C64, an) fertig nach 1.70 s, 32 Bilder` – 32 heißt:
+volle 20 Bilder je Sekunde).
+
+**Die Klänge** liegen als Quelle in `frontend/sfx_source/lade_*.wav`
+(erzeugt mit `tools/ladebild_klaenge.py`); beim Start schreibt das
+Frontend daraus die abspielbereiten Dateien in `frontend/sfx/` – mit der
+eingestellten Lautstärke.
+
 ## 8s. ROMs in ZIP-Archiven
 
 Liegen ROMs in ZIP-Archiven, werden sie ganz normal gelistet. Ein
@@ -4062,6 +4102,7 @@ umgekehrt läuft niemand in ein Menü, das nichts bewirken kann).
 | Markierungs-Schimmer: AN/AUS | `pulse_effect` |
 | Equalizer-Balken: AN/AUS | `eq_effect` |
 | Weihnachts-Deko: automatisch / immer an / aus | `weihnachten` |
+| Ladebildschirm: AN / NUR BILD / AUS (seit Build 383, Abschnitt 8r-7) | `ladebild` |
 | Musik-Titel-Laufschrift: AN/AUS | `track_marquee` |
 | Stream-Overlay: AN/AUS (Neustart) | `stream_overlay` |
 | Bildschirmspiegel: AN/AUS (Neustart) | `screen_mirror` |

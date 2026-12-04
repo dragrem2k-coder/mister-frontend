@@ -71,7 +71,7 @@ gerade geht.
 - `Zeitmaschine auf der Hauptseite: AN`
 - `Reise-Effekt (Blitz, Wirbel, Sound): AN`
 
-### Anzeige & Sound (36 Eintraege)
+### Anzeige & Sound (37 Eintraege)
 
 - `Menü-Video: HDMI -> auf CRT wechseln (Neustart)`
 - `Farbschema: Dunkel (Standard) -> nächstes`
@@ -102,6 +102,7 @@ gerade geht.
 - `Menü-Auflösung: voll -> auf halb stellen (schnelleres HDMI, weicheres Bild, nach Neustart)`
 - `Markierungs-Schimmer: AN -> ausschalten (feste statt animierte Hervorhebung)`
 - `Weihnachts-Deko: automatisch (1.12. - 6.1.) -> nächste`
+- `Ladebildschirm: AN`
 - `Equalizer-Balken: AN -> ausschalten (testen ob es beim HDMI-Scrollen hilft)`
 - `Musik-Titel-Laufschrift: AN -> ausschalten (fest statt scrollend)`
 - `Stream-Overlay: AUS -> einschalten (wirkt nach Neustart)`
@@ -425,6 +426,7 @@ Quelltext selbst beschrieben ist.
 - **hauptseite** - Die Hauptseite selbst bestimmen - Reihenfolge und Sichtbarkeit der Kategorien (Build 250)
 - **hintergrund** - Ein eigenes Hintergrundbild statt der einfarbigen Flaeche (Build 235)
 - **kultboy** - Heft-Tests von kultboy.com (Build 350)
+- **ladebild** - Ladebildschirme je System (Build 383)
 - **masken** - MiSTers eigene Shadow Masks - gelesen, nicht mitgeliefert (Build 226)
 - **menu_bild** - MiSTers Hintergrundbild in Dragend-Optik (Build 362)
 - **messwerte** - Messwerte aus dem echten Betrieb (Build 343)

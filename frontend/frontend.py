@@ -1539,6 +1539,7 @@ import fe.spielstaende as SPST
 import fe.speicherplatz as SPLATZ
 import fe.problemloeser as PL
 import fe.ra_umgehung as RAU
+import fe.ladebild as LB                               # Build 383
 import fe.system_texte as SYSTEXTE
 import fe.corestand as CSTAND
 import fe.zaparoo as ZAP
@@ -20989,6 +20990,47 @@ class Frontend:
                 "anzahl": [an, len(items)],
                 "punkte": [erreicht, gesamt_punkte]}
 
+    def ladebild_zeigen(self, path, syskey):
+        """Build 383: der Ladebildschirm je System (fe/ladebild.py).
+        Liefert "fertig", "abgebrochen" oder None (keiner gezeigt). Ein
+        Fehler darf den Start nie verhindern - er wird geloggt, und das
+        Spiel startet trotzdem."""
+        modus = LB.modus()
+        art = LB.art_fuer(syskey, path)
+        if modus == "aus" or art is None:
+            return None
+        name = syskey or "Arcade"
+        for eintrag in list(GAME_SYSTEMS) + list(OPTIONAL_GAME_SYSTEMS):
+            if eintrag[1] == syskey:
+                name = eintrag[0]
+                break
+        if art == "arcade":
+            name = "Arcade"
+        farbe = SYSTEM_ACCENT.get(syskey, (200, 200, 210))
+        griff = None
+        ergebnis = None
+        start = time.monotonic()
+        try:
+            if modus == "an":
+                griff = SoundGriff()
+                self._play_ducked_sfx("lade_" + art, griff=griff)
+
+            def _knopf(warte):
+                return self.inp.read_action(timeout=warte) is not None
+
+            ergebnis, bilder = LB.zeigen(
+                self.fb, art, name, farbe, LB.FORM.get(syskey, "schmal"),
+                abbruch=_knopf)
+            LOG("Ladebild: %s (%s, %s) %s nach %.2f s, %d Bilder"
+                % (art, syskey, modus, ergebnis,
+                   time.monotonic() - start, bilder))
+        except Exception as e:                           # noqa: BLE001
+            LOG("Ladebild: Fehler (%s) - Start geht weiter: %r" % (art, e))
+        finally:
+            if griff is not None:
+                griff.stoppen()
+        return ergebnis
+
     def run_core(self, path, label=None, syskey=None, ra=False,
                  vorfuehrung=None):
         """label (optional): Anzeigename fuer die Spielzeit-Aufzeichnung
@@ -21006,6 +21048,11 @@ class Frontend:
         self._rueckkehr_wache_stoppen()     # Build 363
         SPST.abbrechen()                    # Build 369: Spiel schreibt gleich
         self.music.pause_for_core()
+        # Build 383: der Ladebildschirm - nach der Musikpause (sein Klang
+        # soll allein laufen), vor launch_core() (danach zeigt MiSTer das
+        # Bild des Frontends nicht mehr). Nie in der Vorfuehrung.
+        if vorfuehrung is None:
+            self.ladebild_zeigen(path, syskey)
         self.inp.grab(False)
         # Overlay: den gerade gestarteten Titel noch zeigen, BEVOR wir
         # in die blockierende Warteschleife gehen - waehrend das Spiel
@@ -32725,6 +32772,10 @@ class Frontend:
                         elif kind == "ra_umgehung":
                             # Build 378: NES/SNES ueber den RA-Core.
                             RAU.toggle_an()
+                            self._refresh_system_category()
+                        elif kind == "ladebild":
+                            # Build 383: AN -> NUR BILD -> AUS.
+                            LB.weiter()
                             self._refresh_system_category()
                         elif kind == "zeitreise_effekt_an":
                             # Build 352: Blitz, Wirbel und Sound.

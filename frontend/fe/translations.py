@@ -1797,6 +1797,13 @@ TRANSLATIONS = {
     # --- Build 379: Arcade, eine Zeile je Spiel ---
     "arcade_version_titel": {"en": "%s - which version?",
                              "de": "%s - welche Version?"},
+    # --- Build 383: Ladebildschirm je System (fe/ladebild.py) ---
+    "sys_ladebild_an": {"en": "Loading screen: ON",
+                        "de": "Ladebildschirm: AN"},
+    "sys_ladebild_bild": {"en": "Loading screen: PICTURE ONLY",
+                          "de": "Ladebildschirm: NUR BILD"},
+    "sys_ladebild_aus": {"en": "Loading screen: OFF",
+                         "de": "Ladebildschirm: AUS"},
     # --- Build 378: NES/SNES ueber den RA-Core (fe/ra_umgehung.py) ---
     "sys_ra_umgehung_an": {"en": "NES/SNES via RA core (MiSTer bug): AUTO",
                            "de": "NES/SNES über RA-Core (MiSTer-Fehler): AUTOMATISCH"},

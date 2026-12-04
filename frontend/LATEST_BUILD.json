@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-382",
-  "summary": "Erste Hilfe kennt SMW-Hacks und Zelda-Randomizer: Ordner neben statt in games/SNES, falsche Namen und lose Randomizer-ROMs werden gemeldet.",
-  "details": "BUILD 382. fe/problemloeser.py: unterordner_orte() (SMW_HACKS/ZELDA_MSU neben SNES -> Problem, in SNES falsch geschrieben -> Tipp), ist_randomizer()/randomizer_lose() (Seeds lose in games/SNES, nur mit SNES_Tracker-Core, tracker_da()). Texte pl_unter*, pl_rando*. Liest nur. PRUEFUNG: tools/test_smw_zelda_orte.py (neu)."
+  "build_id": "2026-11-28-383",
+  "summary": "Ladebildschirm je System: vor jedem Start kurz Datasetten-Streifen, Diskettenlaufwerk, Modul, CD oder INSERT COIN – mit Klang, jeder Knopf startet sofort.",
+  "details": "BUILD 383. fe/ladebild.py (neu): acht Arten auf gedachter 320x240-Flaeche, nur Flaechen und Text (C), 20 Bilder/s, 1,7 s, Knopf bricht nach 0,25 s ab, Notbremse. frontend.py ladebild_zeigen() in run_core() nach der Musikpause, vor launch_core(), nie in der Vorfuehrung. Klaenge: tools/ladebild_klaenge.py -> frontend/sfx_source/lade_*.wav, fe/audio.py lade_klaenge_sicherstellen() mit Lautstaerke. Menue Anzeige & Sound: AN / NUR BILD / AUS. PRUEFUNG: tools/test_ladebild.py (neu)."
 }

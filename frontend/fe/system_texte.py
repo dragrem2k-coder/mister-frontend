@@ -311,6 +311,14 @@ GRUPPEN = [
                    "liegen; nur beim Halten einer Taste (schnelles Blättern) "
                    "ist er kurz weg.",
               vorgabe="automatisch", marken=("sofort",)),
+         dict(kinds=("ladebild",), titel="Ladebildschirm",
+              text="Vor dem Start eines Spiels gut anderthalb Sekunden eine "
+                   "kleine Animation mit Klang, je nach System: "
+                   "Datasetten-Streifen beim C64, Diskettenlaufwerk beim "
+                   "Amiga, Modul oder CD mit Systemname, „INSERT COIN“ bei "
+                   "Arcade. Jeder Knopf startet sofort. „NUR BILD“ ohne "
+                   "Klang.",
+              vorgabe="AN", marken=("sofort",)),
          dict(kinds=("eq_effect",), titel="Equalizer-Balken",
               text="Kleine animierte Balken neben dem laufenden Musiktitel.",
               vorgabe="AN", marken=("sofort",)),

@@ -61,6 +61,7 @@ import fe.kultboy as KB
 import fe.zeitmaschine as ZM
 import fe.reiseeffekt as RE
 import fe.ra_umgehung as RAU
+import fe.ladebild as LB
 import fe.zufallsauswahl as ZA
 # ACHTUNG, zwei verschiedene Dateien mit demselben Namen - siehe den
 # ausfuehrlichen Kopf von fe/ra_settings.py. Deshalb hier auch der
@@ -574,6 +575,9 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         # Build 342: steht bei den anderen Effekten - Schnee, Muetze und
         # Lichterkette sind genau so "Schmuck" wie Puls und Equalizer.
         (weihnacht_label, "weihnachten", None),
+        # Build 383: der Ladebildschirm je System - auch "Schmuck",
+        # deshalb bei den Effekten.
+        (t("sys_ladebild_" + LB.modus()), "ladebild", None),
         (eq_label, "eq_effect", None),
         (track_marquee_label, "track_marquee", None),
         (stream_label, "stream_overlay", None),
