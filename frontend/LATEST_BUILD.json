@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-378",
-  "summary": "NES und SNES starten wieder aus dem Frontend: solange MiSTer sie nicht lädt, automatisch über den RA-Core – abschaltbar unter Optionen.",
-  "details": "BUILD 378. fe/ra_umgehung.py (neu): main_version() ($VER:YYMMDD oder YYYYMMDD), betroffen() ab 261202 oder unbekannt, system_zu() (NES/SNES, nie Tracker), umleiten(); fe/launch.py write_mgl() leitet Standard- und Netplay-Core von NES/SNES auf den RA-Core mit Setname um (Log UMGEHUNG). Menue System > Optionen ra_umgehung (AUTOMATISCH/AUS), Erste Hilfe mit Befund. Enthaelt Build 377. PRUEFUNG: tools/test_ra_umgehung.py (neu)."
+  "build_id": "2026-11-28-379",
+  "summary": "Arcade: jedes Spiel nur noch eine Zeile, die Fassungen aus _alternatives gehören dazu – beim Start fragt das Frontend, welche Version.",
+  "details": "BUILD 379. fe/versionen.py: ist_arcade(), pfad(), schluessel() fuer .mra (ARCADE + Anzeigename), _arcade_rang() (ohne Klammer, World, USA, Europe, Japan), buendeln(extra=...). frontend.py: _arcade_alternativen() (oberste Arcade-Ebene, _alternatives rekursiv), _versionen_zum_eintrag()/version_waehlen() fuer Arcade, arcade_version_fragen() im Startweg vor run_core(). PRUEFUNG: tools/test_arcade_versionen.py (neu)."
 }

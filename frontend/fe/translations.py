@@ -1794,6 +1794,9 @@ TRANSLATIONS = {
     # NEU (Build 73): Cover-Miniaturen einmalig vorberechnen. Die Texte
     # sagen bewusst, WAS das bringt und WAS es kostet - ein Vorgang, der
     # Minuten dauern kann, darf nicht als harmloser Schalter aussehen.
+    # --- Build 379: Arcade, eine Zeile je Spiel ---
+    "arcade_version_titel": {"en": "%s - which version?",
+                             "de": "%s - welche Version?"},
     # --- Build 378: NES/SNES ueber den RA-Core (fe/ra_umgehung.py) ---
     "sys_ra_umgehung_an": {"en": "NES/SNES via RA core (MiSTer bug): AUTO",
                            "de": "NES/SNES über RA-Core (MiSTer-Fehler): AUTOMATISCH"},

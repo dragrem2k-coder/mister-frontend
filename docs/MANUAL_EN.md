@@ -2308,6 +2308,20 @@ favourites see all of them. To see every version separately: System →
 **One entry per title: OFF** – takes effect immediately. The info page
 shows how many versions there are.
 
+**Arcade: one row per game, the version at start (since build 379).**
+The same now applies to arcade games (`.mra`): "Street Fighter II (World
+910522)" and "(USA 910522)" are **one** row. On the top level of the
+arcade category the versions from `_Arcade/_alternatives/` (all
+sub-folders) are added – the `_alternatives` folder stays visible, but
+inside it also shows one row per game. In front stands the remembered
+version, otherwise the main version without brackets, then World, USA,
+Europe, Japan. **On start the frontend asks which version** – the current
+one is preselected (marked `*`), A starts it right away, another choice
+is remembered, B starts nothing. A game with only one version is not
+asked about; after *Choose version* in the context menu not a second
+time either. A hack stays a row of its own, and so does an `.rbf`. The
+*One entry per title* option applies here too.
+
 **Game info — the info page (build 311).** A page of its own for every
 game: the cover large on the left, title, system, year, genre and
 player count in the system colour on the right, with the description

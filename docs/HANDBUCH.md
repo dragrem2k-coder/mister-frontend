@@ -2648,6 +2648,20 @@ Spielzeit und Favoriten sehen alle. Wer jede Fassung einzeln sehen
 will: System → **Ein Eintrag je Titel: AUS** – wirkt sofort. Im
 Steckbrief steht, wie viele Fassungen es gibt.
 
+**Arcade: eine Zeile je Spiel, die Version beim Start (seit Build 379).**
+Dasselbe gilt jetzt für Arcade-Spiele (`.mra`): „Street Fighter II
+(World 910522)" und „(USA 910522)" sind **eine** Zeile. Auf der obersten
+Ebene der Arcade-Kategorie kommen die Fassungen aus
+`_Arcade/_alternatives/` (alle Unterordner) dazu – der Ordner
+`_alternatives` bleibt sichtbar, zeigt darin aber ebenfalls je Spiel eine
+Zeile. Vorn steht die gemerkte Fassung, sonst die Hauptfassung ohne
+Klammer, dann World, USA, Europe, Japan. **Beim Start fragt das Frontend,
+welche Version** – die jetzige ist vorgewählt (mit `*`), A startet sie
+sofort, eine andere wird gemerkt, B startet nichts. Hat das Spiel nur eine
+Fassung, wird nicht gefragt; nach *Version wählen* im Kontextmenü auch
+nicht ein zweites Mal. Ein Hack bleibt eine eigene Zeile, ein `.rbf`
+ebenfalls. Der Schalter *Ein Eintrag je Titel* gilt auch hier.
+
 **Spiel-Infos — der Steckbrief (Build 311).** Eine eigene Seite zu
 jedem Spiel: links das Cover groß, rechts Titel, System, Jahr, Genre
 und Spielerzahl in der Systemfarbe, darunter die Beschreibung. Unten

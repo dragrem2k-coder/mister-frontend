@@ -101,10 +101,15 @@ try:
     check("Disc 1 und Disc 2 sind verschieden",
           k(spiel("Final Fantasy VII (USA) (Disc 1)"))
           != k(spiel("Final Fantasy VII (USA) (Disc 2)")))
-    check("Ordner, Arcade, kaputte Eintraege: nicht",
+    # Build 379: Arcade-Spiele (.mra) werden seitdem ebenfalls
+    # gebuendelt - geprueft in tools/test_arcade_versionen.py. Ein
+    # Core-Eintrag ohne .mra (.rbf) bleibt draussen.
+    check("Ordner, Cores ohne .mra, kaputte Eintraege: nicht",
           k(("Hacks/", "folder", "Hacks")) is None
-          and k(("Pac-Man", "core", "/x/Pac-Man.mra")) is None
+          and k(("Galaga", "core", "/x/galaga.rbf")) is None
           and k(("X", "game", None)) is None and k(()) is None)
+    check("Arcade (.mra) seit Build 379: ja",
+          k(("Pac-Man", "core", "/x/Pac-Man.mra")) == ("ARCADE", "pac-man"))
 
     # -------------------------------------------------------------------
     print()

@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Arcade: one row per game, the version at start.** "Street Fighter II
+  (World …)" and "(USA …)" are listed once, the versions from
+  `_Arcade/_alternatives/` belong to them. On start the frontend asks
+  which version – the one chosen last is preselected and remembered.
+  Games with only one version start right away as before.
+
 - **NES and SNES start from the frontend again – via the RA core.** As
   long as the MiSTer main program of 3 Dec does not load NES/SNES from a
   launch file (standard and netplay core), the frontend starts them with

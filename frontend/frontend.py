@@ -4018,6 +4018,29 @@ class Frontend:
         except Exception:                                # noqa: BLE001
             return ()
 
+    def _arcade_alternativen(self, node):
+        """Build 379: auf der obersten Ebene der Arcade-Kategorie die
+        Spiele aus _Arcade/_alternatives/ (alle Unterordner) - sie werden
+        zu weiteren Fassungen der gleichnamigen Spiele der Liste. Sonst
+        nichts."""
+        try:
+            if self.nav_path or self.cats[self.cat_i][2] != "ARCADE":
+                return ()
+        except (IndexError, TypeError):
+            return ()
+        raus = []
+
+        def sammeln(n):
+            raus.extend(it for it in n.get("items", ())
+                        if VERSIONEN.ist_arcade(it))
+            for sub in n.get("folders", {}).values():
+                sammeln(sub)
+
+        for name, sub in node.get("folders", {}).items():
+            if name.strip("_").lower() == "alternatives":
+                sammeln(sub)
+        return raus
+
     def _current_node(self):
         """Baumknoten, der der aktuellen Navigationstiefe (nav_path)
         innerhalb der gewaehlten Kategorie entspricht."""
@@ -4084,7 +4107,8 @@ class Frontend:
                 try:
                     spiele, gruppen = VERSIONEN.buendeln(
                         node["items"], VERSIONEN.wahl_laden(),
-                        getattr(self, "_favorites_set", None) or ())
+                        getattr(self, "_favorites_set", None) or (),
+                        extra=self._arcade_alternativen(node))
                 except Exception:                        # noqa: BLE001
                     # Aufraeumen ist Komfort - eine Liste mit Doppelten
                     # ist besser als keine.
@@ -26216,11 +26240,12 @@ class Frontend:
         """Alle Fassungen dieses Eintrags (Build 360), in der Reihenfolge
         der Auswahl - oder None, wenn es nur eine gibt."""
         try:
-            if not item or item[1] != "game":
+            if not item or (item[1] != "game"
+                            and not VERSIONEN.ist_arcade(item)):
                 return None
             self._display_items()
             gruppen = self._current_node().get("_versionen") or {}
-            fassungen = gruppen.get(item[2][0])
+            fassungen = gruppen.get(VERSIONEN.pfad(item))
         except (IndexError, TypeError, KeyError):
             return None
         return fassungen if fassungen and len(fassungen) > 1 else None
@@ -26239,7 +26264,7 @@ class Frontend:
             return None
         namen = [VERSIONEN.beschriftung(f, fassungen) for f in fassungen]
         jetzt = [i for i, f in enumerate(fassungen)
-                 if f[2][0] == markiert[2][0]]
+                 if VERSIONEN.pfad(f) == VERSIONEN.pfad(markiert)]
         if jetzt:
             namen[jetzt[0]] = "* " + namen[jetzt[0]]
         wahl = self._wizard_choice(t("version_titel"), namen,
@@ -26250,21 +26275,60 @@ class Frontend:
             return None
         neu = fassungen[wahl]
         k = VERSIONEN.schluessel(neu)
-        if k is None or not VERSIONEN.wahl_speichern(k, neu[2][0]):
+        if k is None or not VERSIONEN.wahl_speichern(k, VERSIONEN.pfad(neu)):
             LOG("Version: nicht gemerkt (%s)" % neu[0])
         # Die Liste steht jetzt mit der neuen Fassung da, an derselben
         # Stelle. Zur Sicherheit wird die Stelle gesucht, statt sie
         # vorauszusetzen.
         items = self._display_items()
         for i, it in enumerate(items):
-            if it[1] == "game" and it[2] and it[2][0] == neu[2][0]:
+            if it[1] == neu[1] and it[2] and \
+                    VERSIONEN.pfad(it) == VERSIONEN.pfad(neu):
                 self.item_i = i
                 break
         else:
             LOG("Version: %s steht nicht in der Liste" % neu[0])
             return None
+        # Build 379: gewaehlt ist schon - beim Start nicht noch einmal
+        # fragen (siehe arcade_version_fragen()).
+        self._version_schon_gewaehlt = VERSIONEN.pfad(neu)
         self._vorgemerkte_aktion = "ok"
         return neu
+
+    def arcade_version_fragen(self, label, pfad):
+        """Build 379: ein Arcade-Spiel mit mehreren Fassungen - beim
+        Start fragen, welche. Vorgewaehlt ist die, die in der Liste
+        steht (die gemerkte). Rueckgabe: (label, pfad) zum Starten oder
+        None (B = doch nicht starten). Die Wahl wird gemerkt."""
+        item = (label, "core", pfad)
+        if getattr(self, "_version_schon_gewaehlt", None) == pfad:
+            self._version_schon_gewaehlt = None
+            return label, pfad
+        self._version_schon_gewaehlt = None
+        fassungen = self._versionen_zum_eintrag(item)
+        if not fassungen:
+            return label, pfad
+        namen = [VERSIONEN.beschriftung(f, fassungen) for f in fassungen]
+        jetzt = 0
+        for i, f in enumerate(fassungen):
+            if VERSIONEN.pfad(f) == pfad:
+                jetzt = i
+                namen[i] = "* " + namen[i]
+        wahl = self._wizard_choice(t("arcade_version_titel",
+                                     display_name(label)), namen,
+                                   initial=jetzt,
+                                   hint_key="choice_hint_plain")
+        self._force_full_redraw = True
+        if wahl is None:
+            return None
+        neu = fassungen[wahl]
+        if wahl != jetzt:
+            k = VERSIONEN.schluessel(neu)
+            if k is None or not VERSIONEN.wahl_speichern(
+                    k, VERSIONEN.pfad(neu)):
+                LOG("Arcade-Version: nicht gemerkt (%s)" % neu[0])
+        LOG("Arcade-Version: %s" % neu[0])
+        return neu[0], VERSIONEN.pfad(neu)
 
     def _display_items_ungefiltert(self):
         """Die Liste OHNE Filter - fuer den Filterbildschirm selbst.
@@ -32104,6 +32168,14 @@ class Frontend:
                             self.scroll = 0
                             self.marquee_reset()
                         elif kind == "core":
+                            # Build 379: Arcade mit mehreren Fassungen -
+                            # erst fragen, welche.
+                            if VERSIONEN.ist_arcade((label, kind, arg)):
+                                _gew = self.arcade_version_fragen(label, arg)
+                                if _gew is None:
+                                    self.draw()
+                                    continue
+                                label, arg = _gew
                             self.run_core(arg, label=label)
                             continue
                         elif kind == COMPUTER.TYP_AV_EINTRAG:

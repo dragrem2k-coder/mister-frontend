@@ -13,6 +13,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Arcade: eine Zeile je Spiel, die Version beim Start.** „Street
+  Fighter II (World …)" und „(USA …)" stehen einmal in der Liste, die
+  Fassungen aus `_Arcade/_alternatives/` gehören dazu. Beim Start fragt
+  das Frontend, welche Version – die zuletzt gewählte ist vorgewählt und
+  wird gemerkt. Spiele mit nur einer Fassung starten wie bisher sofort.
+
 - **NES und SNES starten wieder aus dem Frontend – über den RA-Core.**
   Solange das MiSTer-Hauptprogramm vom 3.12. NES/SNES aus einer
   Startdatei nicht lädt (Standard- und Netplay-Core), startet das

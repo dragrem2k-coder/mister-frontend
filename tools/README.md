@@ -13545,3 +13545,31 @@ SNES."
   hing `test_kultboy_seiten.py` Test 4: die echte Eingabe wartet ihre Frist
   mit der eingefrorenen Uhr des Pruefstands ab; der Test bekommt jetzt eine
   Eingabe, die sofort zurueckkehrt. Mutationen (`mut378`): 11 von 11 rot.
+
+## Nachtrag Build 379 - Arcade: eine Zeile je Spiel, die Version beim Start
+
+**Stand:** 04.12.2026, `Dragend_Build_379.zip` (build_id
+`2026-11-28-379`). Version 5.2.
+
+Nutzer: "bitte bei Arcade nur eine Version vom Spiel anzeigen und beim
+Start auch fragen, welche Version man starten will!"
+
+- `fe/versionen.py`: `ist_arcade()` (Art "core", arg endet auf `.mra`),
+  `pfad()` (arg bei "core", erstes Feld bei "game"), `schluessel()` fuer
+  Arcade `("ARCADE", Anzeigename)`, Hacks eigen; `_arcade_rang()` - die
+  Region steht in Arcade-Namen IN der Datumsklammer ("(World 910522)"),
+  REGION_PRIORITY ("(world)") traefe nie; ohne Klammer zuerst.
+  `buendeln(..., extra=)`: weitere Fassungen nur zu Titeln der Liste.
+- `frontend.py`: `_arcade_alternativen()` liefert auf der obersten Ebene
+  der Arcade-Kategorie alle Spiele unter `_alternatives` (rekursiv);
+  `_versionen_zum_eintrag()` und `version_waehlen()` ueber `pfad()`;
+  `arcade_version_fragen()` im Startweg (`kind == "core"`) vor
+  `run_core()` - nur bei mehreren Fassungen, jetzige vorgewaehlt mit "*",
+  Wahl gemerkt, B startet nichts; nach "Version waehlen" im Kontextmenue
+  (`_version_schon_gewaehlt`) keine zweite Frage.
+- PRUEFUNG: `tools/test_arcade_versionen.py` (neu).
+- Suite: 241 gruen (`test_versionen.py` Test 1 verlangte seit Build 360
+  "Arcade nicht buendeln" - jetzt gewollt anders, die Pruefung sagt es).
+  Mutationen (`mut379`): 11 von 12 rot; "extra ohne Gegenstueck" ist
+  gleichwertig - eine Gruppe nur aus extra-Fassungen wird nie ausgegeben,
+  weil die Ausgabe nur ueber die Eintraege der Liste laeuft.

@@ -40,6 +40,7 @@ andere Fassung waehlt, bleibt auf derselben Zeile.
 """
 import json
 import os
+import re
 
 from fe.naming import _region_rank, display_name
 
@@ -62,10 +63,47 @@ def stand():
     return _stand[0]
 
 
+# BUILD 379: AUCH DIE ARCADE-SPIELE.
+#
+# NUTZER: "bitte bei Arcade nur eine Version vom Spiel anzeigen und beim
+# Start auch fragen, welche Version man starten will!" Ein Arcade-Spiel
+# ist ein Eintrag der Art "core" mit dem Pfad seiner .mra als arg (kein
+# Tupel wie bei "game"). Zusammen gehoert, was nach dem Anzeigenamen
+# gleich heisst: "Street Fighter II (World 910522)" und "Street Fighter II
+# (USA 910522)". Die Fassungen in _Arcade/_alternatives/ kommen bei den
+# Spielen der obersten Ebene dazu (siehe buendeln(extra=...)).
+ARCADE = "ARCADE"
+
+
+def pfad(item):
+    """Der Pfad eines Eintrags - bei "game" das erste Feld des Tupels,
+    bei einem Arcade-Spiel ("core") das arg selbst."""
+    arg = item[2]
+    if isinstance(arg, (tuple, list)):
+        return arg[0] if arg else None
+    return arg
+
+
+def ist_arcade(item):
+    try:
+        return (item[1] == "core" and isinstance(item[2], str)
+                and item[2].lower().endswith(".mra"))
+    except (IndexError, TypeError):
+        return False
+
+
 def schluessel(item):
     """(System, Titel) fuer einen Eintrag, der gebuendelt werden darf -
-    sonst None. Nur Spiele mit Pfad und System."""
+    sonst None. Spiele mit Pfad und System, und (Build 379)
+    Arcade-Spiele."""
     try:
+        if ist_arcade(item):
+            label = item[0]
+            klein = str(label).lower()
+            if any(w in klein for w in EIGENSTAENDIG):
+                return None
+            titel = display_name(label).strip().lower()
+            return (ARCADE, titel) if titel else None
         if item[1] != "game":
             return None
         arg = item[2]
@@ -87,7 +125,28 @@ def wahl_schluessel(k):
     return "%s|%s" % (k[0], k[1])
 
 
+_ARCADE_REGION = (("world", 0), ("usa", 1), ("us", 1), ("europe", 2),
+                  ("euro", 2), ("japan", 3), ("jp", 3))
+
+
+def _arcade_rang(name):
+    """Arcade-Namen tragen die Region IN der Klammer mit Datum
+    ("(World 910522)") - REGION_PRIORITY sucht "(world)" und traefe nie.
+    Ohne Klammer ist es meist die Hauptfassung aus _Arcade selbst: die
+    zuerst."""
+    m = re.search(r"\(([^)]*)\)", name or "")
+    if not m:
+        return -1
+    innen = m.group(1).lower()
+    for wort, rang in _ARCADE_REGION:
+        if re.search(r"\b" + wort + r"\b", innen):
+            return rang
+    return 4
+
+
 def _rang(item):
+    if ist_arcade(item):
+        return (_arcade_rang(item[0]), len(item[0]), item[0].lower())
     return (_region_rank(item[0]), len(item[0]), item[0].lower())
 
 
@@ -101,17 +160,22 @@ def vertreter(fassungen, gewaehlt=None, favoriten=()):
     """Die Fassung, die in der Liste steht - siehe Kopfkommentar."""
     if gewaehlt:
         for it in fassungen:
-            if it[2][0] == gewaehlt:
+            if pfad(it) == gewaehlt:
                 return it
     favs = [it for it in fassungen if it[0] in favoriten] if favoriten \
         else []
     return min(favs or fassungen, key=_rang)
 
 
-def buendeln(items, wahl=None, favoriten=()):
+def buendeln(items, wahl=None, favoriten=(), extra=()):
     """(Liste, Gruppen). Gruppen: {Pfad des Vertreters: [alle Fassungen
     in Auswahlreihenfolge]} - nur fuer Titel mit mehr als einer Fassung.
-    Ohne Doppelte kommt `items` selbst zurueck (dasselbe Objekt)."""
+    Ohne Doppelte kommt `items` selbst zurueck (dasselbe Objekt).
+
+    extra (Build 379): weitere Fassungen, die NICHT selbst in der Liste
+    stehen, aber zu einem Titel der Liste gehoeren - die Arcade-Spiele
+    aus _Arcade/_alternatives/. Ein extra-Titel ohne Gegenstueck in der
+    Liste kommt nicht hinein."""
     wahl = wahl or {}
     gruppen = {}
     schl = []
@@ -120,6 +184,10 @@ def buendeln(items, wahl=None, favoriten=()):
         schl.append(k)
         if k is not None:
             gruppen.setdefault(k, []).append(it)
+    for it in extra or ():
+        k = schluessel(it)
+        if k is not None and k in gruppen and it not in gruppen[k]:
+            gruppen[k].append(it)
     mehr = set(k for k, v in gruppen.items() if len(v) > 1)
     if not mehr:
         return items, {}
@@ -136,7 +204,7 @@ def buendeln(items, wahl=None, favoriten=()):
         fassungen = gruppen[k]
         v = vertreter(fassungen, wahl.get(wahl_schluessel(k)), favoriten)
         raus.append(v)
-        versionen[v[2][0]] = sortiert(fassungen)
+        versionen[pfad(v)] = sortiert(fassungen)
     return raus, versionen
 
 
@@ -197,7 +265,7 @@ def beschriftung(fassung, alle):
     USB), steht der Ordner dahinter."""
     name = fassung[0]
     if sum(1 for f in alle if f[0] == name) > 1:
-        ordner = os.path.dirname(str(fassung[2][0]))
+        ordner = os.path.dirname(str(pfad(fassung)))
         teile = [p for p in ordner.replace("\\", "/").split("/") if p]
         ort = "/".join(teile[1:3]) if len(teile) >= 3 else ordner
         name = "%s  [%s]" % (name, ort)
