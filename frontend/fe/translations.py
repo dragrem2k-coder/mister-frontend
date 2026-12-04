@@ -1794,6 +1794,80 @@ TRANSLATIONS = {
     # NEU (Build 73): Cover-Miniaturen einmalig vorberechnen. Die Texte
     # sagen bewusst, WAS das bringt und WAS es kostet - ein Vorgang, der
     # Minuten dauern kann, darf nicht als harmloser Schalter aussehen.
+    # --- Build 377: Erste Hilfe (fe/problemloeser.py) ---
+    "sys_erste_hilfe": {"en": "First aid: is everything in the right place?",
+                        "de": "Erste Hilfe: liegt alles am richtigen Platz?"},
+    "eh_titel": {"en": "First aid", "de": "Erste Hilfe"},
+    "eh_pruefe": {"en": "Checking drives, games and covers ...",
+                  "de": "Laufwerke, Spiele und Cover werden geprüft ..."},
+    "eh_stand": {"en": "Problems: %d  Tips: %d  OK: %d",
+                 "de": "Probleme: %d  Tipps: %d  OK: %d"},
+    "eh_problem": {"en": "PROBLEM", "de": "PROBLEM"},
+    "eh_hinweis": {"en": "TIP", "de": "TIPP"},
+    "eh_ok": {"en": "OK", "de": "OK"},
+    "eh_tasten": {"en": "A details  Up/Down choose  B back",
+                  "de": "A Details  Hoch/Runter wählen  B zurück"},
+    "eh_nichts_geaendert": {"en": "Nothing was changed - First aid only looks.",
+                            "de": "Es wurde nichts verändert - die Erste Hilfe sieht nur nach."},
+    "pl_keine_spiele_t": {"en": "No games found", "de": "Keine Spiele gefunden"},
+    "pl_keine_spiele": {
+        "en": "MiSTer looks for games in the folder \"games\" - on the SD card (/media/fat/games), on a USB stick (/media/usb0/games) or on the network. None of the system folders there (e.g. games/SNES) contains a game. Copy your games into these folders on your PC, e.g. the SNES games to games/SNES.",
+        "de": "MiSTer sucht Spiele im Ordner „games“ – auf der SD-Karte (/media/fat/games), auf einem USB-Stick (/media/usb0/games) oder im Netz. Dort liegt in keinem Systemordner (z. B. games/SNES) ein Spiel. Lege deine Spiele am PC in diese Ordner, etwa die SNES-Spiele nach games/SNES."},
+    "pl_spiele_t": {"en": "Games found", "de": "Spiele gefunden"},
+    "pl_spiele": {"en": "%d systems with games, on: %s.",
+                  "de": "%d Systeme mit Spielen, auf: %s."},
+    "pl_fremd_t": {"en": "Games in the wrong place: %s",
+                   "de": "Spiele am falschen Ort: %s"},
+    "pl_fremd": {
+        "en": "There are games in %s: %s. MiSTer does not look there - only in %s. How to fix it: on your PC rename the folder \"%s\" to \"games\" (if \"games\" already exists, move the sub-folders into it). Then System > Maintenance > Rescan game list.",
+        "de": "In %s liegen Spiele: %s. MiSTer sucht dort nicht – nur in %s. So geht es: am PC den Ordner „%s“ in „games“ umbenennen (gibt es „games“ schon, die Unterordner hineinschieben). Danach System → Wartung → Spieleliste neu einlesen."},
+    "pl_name_t": {"en": "Folder named wrongly: %s",
+                  "de": "Ordner falsch benannt: %s"},
+    "pl_name": {
+        "en": "%s contains %d games, but is not named the way MiSTer expects. The right name is \"%s\". Rename the folder on your PC, then System > Maintenance > Rescan game list.",
+        "de": "%s enthält %d Spiele, heißt aber nicht so, wie MiSTer es erwartet. Richtig ist „%s“. Benenne den Ordner am PC um, dann System → Wartung → Spieleliste neu einlesen."},
+    "pl_arcade_t": {"en": "Arcade: the ROMs are missing",
+                    "de": "Arcade: die ROMs fehlen"},
+    "pl_arcade": {
+        "en": "There are %d arcade games (_Arcade), but no folder games/mame for their ROMs. Easiest: run Update All and switch on the arcade ROMs in its settings.",
+        "de": "Es gibt %d Arcade-Spiele (_Arcade), aber keinen Ordner games/mame für ihre ROMs. Am einfachsten: Update All starten und dort in den Einstellungen die Arcade-ROMs einschalten."},
+    "pl_cover_t": {"en": "No covers", "de": "Keine Cover"},
+    "pl_cover": {
+        "en": "There are no covers for %s. Box art, screenshots and manuals are best taken from Update All (Settings > Extra Content) - they land exactly where the frontend looks. Then: System > Maintenance > Rescan game list.",
+        "de": "Für %s sind keine Cover da. Boxarts, Screenshots und Anleitungen bekommst du am besten über Update All (Settings → Extra Content) – sie liegen genau dort, wo das Frontend sucht. Danach: System → Wartung → Spieleliste neu einlesen."},
+    "pl_cover_wenig_t": {"en": "Few covers", "de": "Wenige Cover"},
+    "pl_cover_wenig": {
+        "en": "For %s fewer than half of the games have a cover. More are best taken from Update All (Settings > Extra Content).",
+        "de": "Für %s hat weniger als die Hälfte der Spiele ein Cover. Mehr gibt es am besten über Update All (Settings → Extra Content)."},
+    "pl_cover_ok_t": {"en": "Covers found", "de": "Cover vorhanden"},
+    "pl_cover_ok": {"en": "Most games have a cover.",
+                    "de": "Die meisten Spiele haben ein Cover."},
+    "pl_platz_t": {"en": "Almost full: %s", "de": "Fast voll: %s"},
+    "pl_platz": {
+        "en": "Only %s has %d MB left. Save states and downloads need space - delete on your PC what you no longer need.",
+        "de": "Auf %s sind nur noch %d MB frei. Spielstände und Downloads brauchen Platz – lösche am PC, was du nicht mehr brauchst."},
+    "pl_netz_t": {"en": "No internet", "de": "Kein Internet"},
+    "pl_netz": {
+        "en": "The MiSTer is not online. Update All, box art and RetroAchievements need internet: plug in a LAN cable or set up Wi-Fi in the MiSTer menu (Scripts > wifi).",
+        "de": "Der MiSTer ist nicht im Netz. Für Update All, Boxarts und RetroAchievements braucht er Internet: LAN-Kabel einstecken oder WLAN im MiSTer-Menü einrichten (Scripts → wifi)."},
+    "pl_netz_ok_t": {"en": "Internet available", "de": "Internet vorhanden"},
+    "pl_netz_ok": {"en": "The MiSTer is online.", "de": "Der MiSTer ist online."},
+    "pl_pad_t": {"en": "Pad in Xbox mode", "de": "Pad im Xbox-Modus"},
+    "pl_pad": {
+        "en": "\"%s\" runs in Xbox mode (XInput). While a game runs, MiSTer locks the pad for every other program, and in this mode there is no second way in - so L+R+Start+Select cannot bring you back to the frontend. Switch the pad to D-input or Switch mode (see its manual), or use Home > OSD > exit the core; on the keyboard F1 works.",
+        "de": "„%s“ läuft im Xbox-Modus (XInput). Während ein Spiel läuft, sperrt MiSTer das Pad für alle anderen Programme, und in diesem Modus gibt es keinen zweiten Zugang – L+R+Start+Select kann dich dann nicht ins Frontend zurückbringen. Stell das Pad auf D-Input oder Switch-Modus (siehe seine Anleitung) oder nimm Home → OSD → Core beenden; an der Tastatur geht F1."},
+    "pad_hinweis_titel": {"en": "Why L+R+Start+Select did not work",
+                          "de": "Warum L+R+Start+Select nicht ging"},
+    # --- Build 377: Update All im Frontend ---
+    "ua_tipp": {
+        "en": "Tip: box art, screenshots and manuals are best taken from Update All (Settings > Extra Content) - they land exactly where the frontend looks.",
+        "de": "Tipp: Boxarts, Screenshots und Anleitungen bekommst du am besten über Update All (Settings → Extra Content) – sie liegen genau dort, wo das Frontend sucht."},
+    "ua_boxart_titel": {"en": "Load box art", "de": "Boxarts nachladen"},
+    "ua_jetzt": {"en": "Load here now", "de": "Jetzt hier laden"},
+    "ua_abbrechen": {"en": "Cancel", "de": "Abbrechen"},
+    "mp_ohne_cover": {
+        "en": "Categories without covers: best fetched from Update All (Settings > Extra Content).",
+        "de": "Kategorien ohne Cover: am besten über Update All holen (Settings → Extra Content)."},
     # --- Build 376: Miniaturen pruefen, je Kategorie ---
     "sys_thumb_pruefen_action": {"en": "Check thumbnails (per category)",
                                  "de": "Miniaturen prüfen (je Kategorie)"},

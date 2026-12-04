@@ -261,6 +261,52 @@ def netplay_fassungen(rel):
     return sorted(set(treffer), reverse=True)
 
 
+# ----------------------------------------------------------------------
+# BUILD 377: IN DIE .MGL KOMMT DER GENAUE DATEINAME.
+#
+# NUTZER, nach einem Lauf von Update All: "NES und SNES Core starten
+# nicht mehr ueber das Frontend, aber ueber das OSD schon ... MiSTer
+# stuerzt ab, wenn ich SNES oder NES starte." Auf der Karte lagen
+# danach
+#
+#     NES_20260823.rbf   NES_netplay_20261101.rbf   NES_netplay.rbf
+#     SNES_20260823.rbf  SNES_netplay_20261105.rbf  SNES_netplay.rbf
+#
+# und in /tmp/frontend_launch.mgl stand <rbf>_Console/SNES</rbf>. Einen
+# Namen ohne Datum loest MiSTer als PRAEFIX auf (siehe core_existiert())
+# - und "SNES" ist auch der Anfang von "SNES_netplay_20261105". Welche
+# Datei MiSTer dann nimmt, entscheidet es allein.
+#
+# EHRLICH DAZU: der Absturz selbst kam NICHT daher. Der Gegentest des
+# Nutzers mit dem genauen Namen ("_Console/SNES_20260823") stuerzte
+# genauso ab; ohne Frontend lud MiSTer den Core, aber nicht das Spiel.
+# Ueber den RA-Core (eigenes Hauptprogramm MiSTer_RA vom 20.11.) lief
+# es. Ursache ist das MiSTer-Hauptprogramm vom 3.12.2026. Der genaue
+# Name bleibt trotzdem richtig: er nimmt MiSTer eine Wahl ab, die es
+# nicht haben muss.
+#
+# Die Antwort ist dieselbe Regel, die fassungen() seit Build 174 fuer
+# die Auswahl benutzt: zum Namen gehoeren nur die Datei selbst und
+# "<Name>_<Ziffer>..." - also NIE "<Name>_netplay". Von diesen wird die
+# neueste genommen und GENAU so in die .mgl geschrieben
+# ("_Console/SNES_20260823"). Dann gibt es fuer MiSTer nichts mehr zu
+# raten. Gibt es keine solche Datei, bleibt der Name wie er war - lieber
+# MiSTers eigene Wahl als gar kein Start.
+def genau(rel):
+    """Der genaue .mgl-Name der neuesten Datei zu diesem Core - oder rel
+    unveraendert, wenn es die Datei schon genau so gibt oder nichts
+    passt. Ein Verzeichnis lesen, nur beim Start."""
+    if not rel:
+        return rel
+    try:
+        if os.path.exists(_rbf_pfad(rel) + ".rbf"):
+            return rel
+    except (TypeError, ValueError):
+        return rel
+    treffer = fassungen(rel)
+    return treffer[0] if treffer else rel
+
+
 def finde_netplay(rel):
     """Die neueste Netplay-Fassung zu diesem Core - oder None."""
     treffer = netplay_fassungen(rel)

@@ -38,6 +38,17 @@ def write_mgl(rbf, rom_path, delay, ftype, index, setname=None):
     # MGL einer Sammlung (0MHz-DOS) wird unveraendert gestartet.
     if ftype == "mgl":
         return rom_path
+    # Build 377: der genaue Dateiname statt eines Praefixes, auf das
+    # auch die Netplay-Fassung passt - siehe genau() in fe/cores.py.
+    try:
+        from fe.cores import genau
+        _vorher = rbf
+        rbf = genau(rbf)
+        if rbf != _vorher:
+            _log("write_mgl: Core %s -> %s" % (_vorher, rbf))
+    except Exception as e:                               # noqa: BLE001
+        _log("write_mgl: genauer Core-Name nicht ermittelt (%s): %s"
+             % (rbf, e))
     try:
         from fe.computer import mgl_inhalt
         sonder = mgl_inhalt(rbf, rom_path, delay, ftype, index, setname)

@@ -13,6 +13,32 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **First aid** (*System → Maintenance*, at the top): checks whether
+  everything is in the right place – games in `games/`, games in foreign
+  folders like `roms`, wrongly named system folders, arcade ROMs, covers,
+  storage, internet, pad – and says in plain words what to do. Nothing is
+  changed.
+
+- **Pad in Xbox mode:** since the MiSTer Linux of 3 Dec some pads (e.g.
+  8BitDo) run through the Xbox driver – then no program can see
+  L+R+Start+Select during a game. The frontend detects this and says so
+  once per pad, with the way back (D-input/Switch mode, OSD, F1).
+
+- **Update All in the frontend:** *Load box art*, step 4 of the setup and
+  *Check thumbnails* (for categories without covers) show the tip to take
+  box art, screenshots and manuals from Update All.
+
+- **Quotation marks, dashes, arrows** appear on screen as `"`, `-`, `>`
+  instead of question marks.
+
+- **The launch file names the exact core.** With netplay versions
+  (`SNES_netplay_20261105.rbf`) next to `SNES_20260823.rbf`, the old name
+  `_Console/SNES` matched both and MiSTer picked one itself. Now the newest
+  normal version is written (`_Console/SNES_20260823`) – for every system.
+  **Note:** that NES and SNES no longer load the game from a launch file
+  since the MiSTer update of 3 Dec (or reboot the MiSTer) is caused by the
+  new MiSTer main program, not by this; the RA core works.
+
 - **Kultboy: reviews over several magazine pages, turning pages with
   L/R.** If a review spans two pages (such as Mario Kart 64 in Man!ac
   7/97), the frontend now fetches every page ("Seiten: 1 2") and shows

@@ -185,7 +185,7 @@ GRUPPEN = (
      ("timezone", "autostart", "update_check", "update_all", "osd",
       "reboot", "quit", "redraw", "secrets", "credits", "stream_overlay",
       "screen_mirror", "vorfuehrung", "sicherung", "spielstaende",
-      "speicherplatz", "rueckfall",
+      "speicherplatz", "rueckfall", "erste_hilfe",
       "fehlerbericht"),
      ("autostart", "update_check", "timezone")),
 )

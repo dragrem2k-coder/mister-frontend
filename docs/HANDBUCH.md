@@ -204,6 +204,8 @@ Nachlesen (`CHANGELOG.md`).
    - 13d. Vorige Version zurückholen (seit Build 357)
    - 13e. Spielstände sichern (seit Build 369)
    - 13f. Speicherplatz (seit Build 369)
+   - 13g. Erste Hilfe (seit Build 377)
+   - 13h. Nach dem MiSTer-Update vom 3.12.2026
 14. Bekannte Grenzen
 15. Startoptionen (`--show`, `--bench`, `--demo`, `--help`)
 16. Das Systemmenü von A bis Z — alles an einer Stelle
@@ -474,7 +476,9 @@ laufenden Spiels lesbar. **Seit Build 326 gilt das auch für Pads, die
 Switch-Modus): **Start + Select + L + R** zusammen kurz halten (eine
 Viertelsekunde) bringt dich zurück ins Frontend. Andere Pads (z.B. ein
 Empfänger im XInput-Modus) liefern dort nichts oder ein anderes Format -
-bei ihnen bleibt es bei F1/Esc oder MiSTers Menü. Esc etwas länger gedrückt halten (die
+bei ihnen bleibt es bei F1/Esc oder MiSTers Menü. **Seit Build 377 sagt
+dir das Frontend das einmal** je Pad, wenn du ein Spiel über das OSD
+beendet hast (siehe 13h). Esc etwas länger gedrückt halten (die
 Haltezeit ist bewusst so gewählt, dass ein normaler kurzer
 Esc-Druck in einem spieleigenen Pausemenü nicht aus Versehen den
 Ausstieg auslöst) bringt dich deshalb direkt zurück ins Frontend.
@@ -2209,6 +2213,24 @@ der ein Spiel startet oder eben nicht. Ohne `setname` läuft sie wie
 jeder andere Core auch. Falls deine Netplay-Cores eine eigene
 Konfiguration brauchen, sag Bescheid.
 
+**Der genaue Core-Name in der Startdatei (seit Build 377).** Nach einem
+Lauf von Update All lagen auf einer Karte `SNES_20260823.rbf` und
+`SNES_netplay_20261105.rbf` nebeneinander (ebenso für NES). Das Frontend
+schrieb bis dahin nur `_Console/SNES` in die Startdatei – MiSTer sucht
+sich dann selbst eine Datei, die so anfängt, und darauf passen beide.
+Jetzt steht dort der genaue Name der neuesten normalen Fassung
+(`_Console/SNES_20260823`); eine Netplay-Fassung startet nur noch, wenn
+du sie ausdrücklich wählst.
+
+**NES/SNES laden seit dem MiSTer-Update vom 3.12. kein Spiel (Stand
+04.12.2026).** Mit dem MiSTer-Hauptprogramm vom 3.12. lädt eine
+Startdatei bei NES und SNES zwar den Core, aber nicht das Spiel – läuft
+nebenher ein Programm wie Dragend, startet der MiSTer teils neu. Das OSD
+und der RA-Core (eigenes Hauptprogramm `MiSTer_RA`) sind nicht betroffen,
+andere Systeme auch nicht. Bis MiSTer das korrigiert: NES und SNES über
+den RA-Core starten (Core-Auswahl beim Betreten der Kategorie). Im Log steht der Name als
+`write_mgl: Core _Console/SNES -> _Console/SNES_20260823`.
+
 **RA-Erfolgsjäger:** Eigene Kategorie im Hauptmenü (direkt vor
 "Scripts") - zeigt alle Spiele in deiner Sammlung, die RA-Erfolge
 haben, bei denen du aber noch nichts freigeschaltet hast. Nach System
@@ -3790,6 +3812,70 @@ großen Sammlung oder auf dem Netz dauert das etwas, die Liste füllt sich
 nach und nach. Hoch/Runter blättert, **B** geht zurück und hält das
 Zählen an. Geschrieben wird dabei nichts.
 
+## 13g. Erste Hilfe (seit Build 377)
+
+**System → Wartung → Erste Hilfe** ist für alle, die nicht wissen, was
+falsch ist. Das Frontend sieht nach und zeigt eine Liste, das Schlimmste
+zuerst: rot **[PROBLEM]**, gelb **[TIPP]**, grün **[OK]**. **A** zeigt zu
+jedem Punkt, was zu tun ist, **B** geht zurück. **Verändert wird nichts**
+– keine Datei wird verschoben, umbenannt oder gelöscht; was zu ändern
+ist, sagt der Text (meist am PC oder über Update All).
+
+Geprüft wird:
+
+| Punkt | Was das Frontend sagt |
+|---|---|
+| Keine Spiele | wo MiSTer sucht (`games/<System>` auf Karte, USB, Netz) und wie die Spiele dorthin kommen |
+| Spiele am falschen Ort | Ordner wie `roms`, `Spiele`, `Emulation` (oder `Games` statt `games` auf einem USB-Laufwerk mit Groß/Klein) mit Spielen darin – welche Systeme, wie viele, und: Ordner am PC in `games` umbenennen |
+| Ordner falsch benannt | `games/Super Nintendo` statt `games/SNES` und Ähnliches – mit dem richtigen Namen |
+| Arcade | `.mra` in `_Arcade`, aber kein `games/mame` – Update All mit Arcade-ROMs |
+| Cover | je System eine Stichprobe von 20 Spielen: keine oder wenige Cover → am besten über Update All |
+| Platz | ein Laufwerk mit weniger als 5 % frei |
+| Internet | ob der MiSTer online ist (für Update All, Boxarts, RA) |
+| Pad im Xbox-Modus | siehe 13h |
+
+Gelesen wird flach und mit Deckel (zwei Ordnerebenen, höchstens 500
+Dateien je Ordner) – auch bei großen Sammlungen dauert das Sekunden. Das
+Ergebnis steht zusätzlich im Log (`ERSTE HILFE:`).
+
+**Update All im Frontend (seit Build 377):** *Boxarts nachladen* und
+Schritt 4 der Einrichtung nennen vorher den Tipp, Boxarts, Screenshots
+und Anleitungen am besten über Update All (Settings → Extra Content) zu
+holen; *Miniaturen prüfen* tut es, wenn eine Kategorie gar keine Cover
+hat.
+
+## 13h. Nach dem MiSTer-Update vom 3.12.2026
+
+Mit diesem Update kamen ein neues MiSTer-Hauptprogramm und ein neues
+Linux. Zwei Dinge, die danach auffallen können – beide liegen nicht am
+Frontend:
+
+**NES und SNES laden über das Frontend kein Spiel.** Mit dem
+Hauptprogramm vom 3.12. lädt eine Startdatei (MGL) bei NES und SNES den
+Core, aber nicht das Spiel; läuft nebenher ein Programm wie Dragend,
+startet der MiSTer teils neu. Das OSD und der **RA-Core** (eigenes
+Hauptprogramm `MiSTer_RA`) sind nicht betroffen, andere Systeme auch
+nicht. Bis MiSTer das korrigiert: NES und SNES über den RA-Core starten
+(Core-Auswahl beim Betreten der Kategorie). Die Startdatei nennt seit
+Build 377 außerdem immer den genauen Core (`_Console/SNES_20260823`
+statt `_Console/SNES`), damit MiSTer nicht zwischen normaler Fassung und
+Netplay-Fassung wählen muss.
+
+**L+R+Start+Select geht bei keinem System mehr.** Das neue Linux lässt
+manche Pads (z. B. 8BitDo im Xbox-Modus, Name „8BitDo Ultimate Wireless /
+Pro 2 Wired Controller“) über den Xbox-Treiber laufen. Der legt keinen
+hidraw-Zugang an, und usbmon ist nicht eingebaut – während ein Spiel
+läuft, sieht dann kein Programm außer MiSTer die Tasten. Abhilfe: das Pad
+auf **D-Input oder Switch-Modus** stellen (siehe seine Anleitung), oder
+Home → OSD → Core beenden; an der Tastatur geht **F1**. Das Frontend
+erkennt solche Pads beim Spielstart (Log `PAD: ... ohne hidraw`) und sagt
+es dir einmal je Pad nach der Rückkehr; die Erste Hilfe listet es als
+[TIPP]. Gemerkt wird das in `/media/fat/frontend/pad_hinweis.json`.
+
+**Deutsche Anführungszeichen, Gedankenstriche und Pfeile** zeichnet das
+Frontend seit Build 377 als `"`, `-` und `>` – vorher standen dort in
+manchen Erklärungen Fragezeichen.
+
 ## 14. Bekannte Grenzen
 
 - ROM-Suche geht beliebig tief, keine Ebenen-Begrenzung - die
@@ -4009,6 +4095,7 @@ umgekehrt läuft niemand in ein Menü, das nichts bewirken kann).
 | Sicherung & Umzug: sichern und zurückspielen, automatisch jede Woche und vor Updates (seit Build 356/357, Abschnitt 13c) | `sicherung` |
 | Spielstände sichern: `saves/` und `savestates/` auf USB oder NAS, wahlweise jede Woche, einzeln zurückspielen (seit Build 369, Abschnitt 13e) | `spielstaende` |
 | Speicherplatz: frei auf Karte, USB und NAS, Platz je System (seit Build 369, Abschnitt 13f) | `speicherplatz` |
+| Erste Hilfe: liegt alles am richtigen Platz? (seit Build 377, Abschnitt 13g) | `erste_hilfe` |
 | Vorige Version zurückholen (seit Build 357, Abschnitt 13d) | `rueckfall` |
 | Fehler melden: Bericht als ZIP, geschwärzt (seit Build 356, Abschnitt 13) | `fehlerbericht` |
 | MiSTer neu starten | `reboot` |

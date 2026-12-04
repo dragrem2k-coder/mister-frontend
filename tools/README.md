@@ -13466,3 +13466,54 @@ beruecksichtigt - das sollten wir einmal kontrollieren!"
   Methode) - `test_dialog_wartezeit.py` und `test_eingabe_waechter.py`
   haben es gemeldet; und der Betrachter-Test gab dem Warten auf ein Bild
   Tasten, das Ergebnis hing damit an der Rechnerlast.
+
+## Nachtrag Build 377 - Erste Hilfe, Pad im Xbox-Modus, Update-All-Tipp, genauer Core-Name
+
+**Stand:** 04.12.2026, `Dragend_Build_377.zip` (build_id
+`2026-11-28-377`). Version 5.2.
+
+Ausloeser: nach Update All vom 3.12. (MiSTer-Hauptprogramm vom 3.12.,
+Linux "#1 SMP Thu Dec 3 20:31:49 CST 2026") starten NES/SNES aus dem
+Frontend nicht und L+R+Start+Select geht bei keinem System. Mit dem
+Nutzer per SSH eingegrenzt:
+
+- MGL nur mit `<rbf>`: Core startet. MGL mit `<file>` (relativ, absolut,
+  delay 2 und 5, genauer Core-Name `_Console/SNES_20260823`): Core startet,
+  Spiel wird NICHT geladen; laeuft Dragend nebenher, startet der MiSTer
+  teils neu. OSD: geht. RA-Core (`[RA_*] main=MiSTer_RA`, Binary vom
+  20.11.): geht. Andere Systeme: gehen. -> Fehler im Hauptprogramm vom
+  3.12. (zeitlich: "mgl: start every item with submenu = -1", 2.12.). Die
+  Netplay-Fassungen (`SNES_netplay_20261105.rbf`) waren es NICHT.
+- Pad "8BitDo Ultimate Wireless / Pro 2 Wired Controller" mit `js0 event3`,
+  kein hidraw dafuer (xpad); `os.read(/dev/input/event3)` im Spiel liefert
+  nichts (EVIOCGRAB); `CONFIG_USB_MON is not set`. Kein Weg an MiSTers
+  Sperre vorbei.
+
+Gebaut:
+
+- `fe/problemloeser.py` (neu): `wurzeln()`, `spiele_orte()`,
+  `fremde_orte()` (roms/Spiele/Emulation/..., "Games" auf Laufwerken mit
+  Gross/Klein), `falsche_namen()` (ALIAS, samefile gegen exFAT ohne
+  Gross/Klein), `arcade_ohne_roms()`, `befunde()` (sortiert PROBLEM >
+  HINWEIS > OK), `pads_ohne_zugang()` (js-Geraet ohne `hidraw` am
+  Elternknoten), `pad_hinweis_offen/merken()` (`pad_hinweis.json`). Liest
+  flach (2 Ebenen, 500 Dateien Deckel), schreibt nur den Pad-Merker.
+- `frontend.py`: `erste_hilfe_bildschirm()` (Wartung, ganz oben),
+  `_cover_stichprobe()` (20 Spiele je System), `_pads_ohne_zugang_melden()`
+  vor der Warteschleife in `run_core()`, `_pad_hinweis_zeigen()` nach
+  Rueckkehr ueber das OSD (je Pad einmal), `boxart_nachladen()` mit
+  `ua_tipp`, Assistent Schritt 4 mit `lines=[ua_tipp]`, "Miniaturen
+  pruefen" mit Tipp bei Kategorien ohne Cover.
+- `fe/framebuffer.py`: `ERSATZ` - „ “ ” ‚ ‘ ’ – — → ← … • eins zu eins auf
+  zeichenbare Zeichen (vorher "?", auch in den Erklaerungen seit Build 369).
+- `fe/cores.py` `genau()`, `fe/launch.py` `write_mgl()`: genauer Core-Name
+  in jeder MGL (neueste Datei nach der Regel von `fassungen()`, nie
+  `_netplay`; vorhandener genauer Name bleibt; Fehler -> alter Name).
+- Doku: Handbuch/Manual 13g (Erste Hilfe), 13h (nach dem MiSTer-Update),
+  Einsteiger-PDFs (de/en) Seite 11 mit zwei neuen Zeilen.
+- PRUEFUNGEN: `test_erste_hilfe.py`, `test_core_genau.py` (neu).
+- Suite: 239 gruen (`test_system_erklaert.py` verlangte die Erklaerung in
+  Menue-Reihenfolge - nachgezogen). Mutationen (`mut377`): 19 von 21 rot;
+  "falsch: exakte Namen melden" ist gleichwertig (der samefile-Vergleich
+  faengt den exakten Namen ebenfalls ab), "genau erst nach Sonderfall" war
+  als Mutation kaputt (Syntax) und deckt sich mit "write_mgl ohne genau".

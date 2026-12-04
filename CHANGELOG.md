@@ -13,6 +13,34 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Erste Hilfe** (*System → Wartung*, ganz oben): sieht nach, ob alles am
+  richtigen Platz liegt – Spiele in `games/`, Spiele in fremden Ordnern
+  wie `roms`, falsch benannte Systemordner, Arcade-ROMs, Cover,
+  Speicherplatz, Internet, Pad – und sagt zu jedem Punkt in einfachen
+  Worten, was zu tun ist. Verändert wird nichts.
+
+- **Pad im Xbox-Modus:** Seit dem MiSTer-Linux vom 3.12. laufen manche
+  Pads (z. B. 8BitDo) über den Xbox-Treiber – dann kann kein Programm
+  L+R+Start+Select im Spiel sehen. Das Frontend erkennt das und sagt es
+  einmal je Pad, mit dem Weg zurück (D-Input/Switch-Modus, OSD, F1).
+
+- **Update All im Frontend:** *Boxarts nachladen*, Schritt 4 der
+  Einrichtung und *Miniaturen prüfen* (bei Kategorien ohne Cover) nennen
+  den Tipp, Boxarts, Screenshots und Anleitungen am besten über Update
+  All zu holen.
+
+- **Anführungszeichen, Gedankenstriche, Pfeile** erscheinen auf dem
+  Schirm als `"`, `-`, `>` statt als Fragezeichen.
+
+- **Die Startdatei nennt den genauen Core.** Liegen neben
+  `SNES_20260823.rbf` auch Netplay-Fassungen (`SNES_netplay_20261105.rbf`),
+  passte der bisherige Name `_Console/SNES` auf beide, und MiSTer wählte
+  selbst. Jetzt steht dort die neueste normale Fassung
+  (`_Console/SNES_20260823`) – für alle Systeme. **Hinweis:** Dass NES und
+  SNES seit dem MiSTer-Update vom 3.12. das Spiel aus einer Startdatei nicht
+  laden (oder den MiSTer neu starten), liegt am neuen MiSTer-Hauptprogramm,
+  nicht daran; über den RA-Core läuft es.
+
 - **Kultboy: Tests über mehrere Heftseiten, Blättern mit L/R.** Geht ein
   Test über zwei Seiten (etwa Mario Kart 64 in der Man!ac 7/97), holt das
   Frontend jetzt jede Seite („Seiten: 1 2“) und zeigt sie nacheinander.

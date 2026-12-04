@@ -509,6 +509,14 @@ GRUPPEN = [
               text="Öffnet MiSTers eigenes Menü – Einstellungen und "
                    "Tastenbelegung. X am Pad führt zurück.",
               vorgabe=None, marken=()),
+         dict(kinds=("erste_hilfe",), titel="Erste Hilfe",
+              text="Sieht nach, ob alles am richtigen Platz liegt: Spiele "
+                   "im Ordner games, Spiele in fremden Ordnern wie „roms“, "
+                   "falsch benannte Systemordner, Arcade-ROMs, Cover, "
+                   "Speicherplatz, Internet und ein Pad im Xbox-Modus. Zu "
+                   "jedem Befund steht, was zu tun ist. Es wird nichts "
+                   "verändert.",
+              vorgabe=None, marken=()),
          dict(kinds=("romwacht",), titel="ROM-Wächter",
               text="Merkt sofort, wenn in den ROM-Ordnern etwas dazukommt "
                    "oder fehlt (Linux meldet es), Netzlaufwerke prüft er "

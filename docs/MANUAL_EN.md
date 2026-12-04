@@ -199,6 +199,8 @@ history to read up on (`CHANGELOG.md`).
    - 13d. Bring back the previous version (since build 357)
    - 13e. Back up game saves (since build 369)
    - 13f. Storage (since build 369)
+   - 13g. First aid (since build 377)
+   - 13h. After the MiSTer update of 3 Dec 2026
 14. Known limitations
 15. Start options (`--show`, `--bench`, `--demo`, `--help`)
 16. The system menu from A to Z — everything in one place
@@ -425,7 +427,8 @@ to pads running on the Nintendo driver** (Pro Controller, Joy-Con, pads in
 Switch mode): holding **Start + Select + L + R** together briefly (a
 quarter of a second) takes you back to the frontend. Other pads (e.g. a
 receiver in XInput mode) deliver nothing there or a different format -
-for them it stays F1/Esc or MiSTer's menu. **F1 takes you straight back to
+for them it stays F1/Esc or MiSTer's menu. **Since build 377 the frontend
+tells you so once** per pad after you ended a game via the OSD (see 13h). **F1 takes you straight back to
 the frontend, immediately** - no hold time, because cores practically
 never use that key. Esc does the same but needs to be held for about
 0.6 s: many games use Esc for their own pause menu, so a short press
@@ -2022,6 +2025,24 @@ would mean guessing at exactly the point where a game either starts
 or does not. Without `setname` it runs like any other core. If your
 netplay cores need their own configuration, let me know.
 
+**The exact core name in the launch file (since build 377).** After an
+Update All run, one card had `SNES_20260823.rbf` and
+`SNES_netplay_20261105.rbf` side by side (the same for NES). Until then
+the frontend only wrote `_Console/SNES` into the launch file – MiSTer
+then picks a file starting with that name itself, and both match. Now the
+exact name of the newest normal version is written
+(`_Console/SNES_20260823`); a netplay version only starts when you choose
+it explicitly.
+
+**NES/SNES load no game since the MiSTer update of 3 Dec (as of 4 Dec
+2026).** With the MiSTer main program of 3 Dec, a launch file loads the
+NES or SNES core but not the game – with a program like Dragend running
+alongside, the MiSTer sometimes reboots. The OSD and the RA core (its own
+main program `MiSTer_RA`) are not affected, nor are other systems. Until
+MiSTer fixes it: start NES and SNES with the RA core (core choice when
+entering the category). The log
+shows `write_mgl: Core _Console/SNES -> _Console/SNES_20260823`.
+
 **RA achievement hunter:** Its own category in the main menu (directly
 before "Scripts") - shows all games in your collection that have RA
 achievements but where you haven't unlocked anything yet. Sorted by
@@ -3345,6 +3366,58 @@ Counting runs in the background; with a large collection or over the
 network it takes a while, the list fills up as it goes. Up/Down scrolls,
 **B** goes back and stops the counting. Nothing is written.
 
+## 13g. First aid (since build 377)
+
+**System → Maintenance → First aid** is for anyone who doesn't know what
+is wrong. The frontend checks and shows a list, worst first: red
+**[PROBLEM]**, yellow **[TIP]**, green **[OK]**. **A** shows for each
+point what to do, **B** goes back. **Nothing is changed** – no file is
+moved, renamed or deleted; the text says what to change (usually on your
+PC or via Update All).
+
+Checked are: no games (where MiSTer looks: `games/<system>` on card, USB,
+network); games in the wrong place (folders like `roms`, `Spiele`,
+`Emulation`, or `Games` instead of `games` on a case-sensitive USB drive);
+wrongly named system folders (`games/Super Nintendo` instead of
+`games/SNES`); arcade `.mra` without `games/mame`; covers (a sample of 20
+games per system – none or few → best via Update All); a drive with less
+than 5 % free; internet; a pad in Xbox mode (see 13h). It reads shallowly
+and with a cap (two folder levels, at most 500 files per folder); the
+result is also written to the log (`ERSTE HILFE:`).
+
+**Update All in the frontend (since build 377):** *Load box art* and
+step 4 of the setup show the tip to take box art, screenshots and manuals
+from Update All (Settings → Extra Content); *Check thumbnails* does so
+when a category has no covers at all.
+
+## 13h. After the MiSTer update of 3 Dec 2026
+
+That update brought a new MiSTer main program and a new Linux. Two things
+you may notice – neither is caused by the frontend:
+
+**NES and SNES load no game from the frontend.** With the main program of
+3 Dec, a launch file (MGL) loads the NES or SNES core but not the game;
+with a program like Dragend running alongside, the MiSTer sometimes
+reboots. The OSD and the **RA core** (its own main program `MiSTer_RA`)
+are not affected, nor are other systems. Until MiSTer fixes it: start NES
+and SNES with the RA core (core choice when entering the category). Since
+build 377 the launch file also always names the exact core
+(`_Console/SNES_20260823` instead of `_Console/SNES`).
+
+**L+R+Start+Select no longer works on any system.** The new Linux runs
+some pads (e.g. 8BitDo in Xbox mode, named "8BitDo Ultimate Wireless /
+Pro 2 Wired Controller") through the Xbox driver. It creates no hidraw
+node, and usbmon is not built in – while a game runs, no program except
+MiSTer sees the buttons. Fix: switch the pad to **D-input or Switch
+mode** (see its manual), or use Home → OSD → exit the core; on the
+keyboard **F1** works. The frontend detects such pads at game start (log
+`PAD: ... ohne hidraw`), tells you once per pad after returning, and
+First aid lists it as [TIP]. This is remembered in
+`/media/fat/frontend/pad_hinweis.json`.
+
+**German quotation marks, dashes and arrows** are drawn as `"`, `-` and
+`>` since build 377 – some explanations showed question marks before.
+
 ## 14. Known limitations
 
 - ROM search goes arbitrarily deep, no level limit - but for speed
@@ -3558,6 +3631,7 @@ conversely nobody ends up in a menu that cannot do anything).
 | Backup & move: back up and restore, automatically every week and before updates (since build 356/357, section 13c) | `sicherung` |
 | Back up game saves: `saves/` and `savestates/` to USB or NAS, optionally every week, restore one at a time (since build 369, section 13e) | `spielstaende` |
 | Storage: free space on card, USB and NAS, space per system (since build 369, section 13f) | `speicherplatz` |
+| First aid: is everything in the right place? (since build 377, section 13g) | `erste_hilfe` |
 | Bring back the previous version (since build 357, section 13d) | `rueckfall` |
 | Report a bug: report as ZIP, blacked out (since build 356, section 13) | `fehlerbericht` |
 | Reboot the MiSTer | `reboot` |

@@ -1537,6 +1537,7 @@ import fe.menu_bild as MENUBILD
 import fe.rueckkehr_wache as RKWACHE
 import fe.spielstaende as SPST
 import fe.speicherplatz as SPLATZ
+import fe.problemloeser as PL
 import fe.system_texte as SYSTEXTE
 import fe.corestand as CSTAND
 import fe.zaparoo as ZAP
@@ -18419,6 +18420,161 @@ class Frontend:
     # die Liste seiner Dateien (256 Verzeichnisse lesen), nicht ueber
     # hunderttausend einzelne Anfragen.
     # ------------------------------------------------------------------
+    # ------------------------------------------------------------------
+    # BUILD 377: DAS PAD IM XBOX-MODUS, ERSTE HILFE, UPDATE ALL
+    # ------------------------------------------------------------------
+    def _pads_ohne_zugang_melden(self):
+        """Die Pads ohne hidraw - einmal ins Protokoll, Liste zurueck."""
+        try:
+            pads = PL.pads_ohne_zugang()
+        except Exception:                                # noqa: BLE001
+            return []
+        for name in pads:
+            LOG("PAD: '%s' laeuft ohne hidraw (Xbox-Modus/xpad) - "
+                "L+R+Start+Select ist im Spiel nicht lesbar" % name)
+        return pads
+
+    def _pad_hinweis_zeigen(self, pads):
+        """Der Hinweis zu Pads im Xbox-Modus - je Pad nur einmal."""
+        try:
+            offen = PL.pad_hinweis_offen(pads)
+        except Exception:                                # noqa: BLE001
+            return False
+        if not offen:
+            return False
+        self._textseite(t("pad_hinweis_titel"),
+                        [(t("pl_pad", n), C_TEXT) for n in offen])
+        self.inp.read_action(timeout=30.0)
+        PL.pad_hinweis_merken(offen)
+        self._force_full_redraw = True
+        self.draw()
+        return True
+
+    def boxart_nachladen(self):
+        """System -> Wartung -> Boxarts nachladen: erst der Tipp zu Update
+        All, dann auf Wunsch das Skript. True, wenn es lief."""
+        w = self._wizard_choice(t("ua_boxart_titel"),
+                                [t("ua_jetzt"), t("ua_abbrechen")],
+                                initial=0, hint_key="choice_hint_plain",
+                                lines=[t("ua_tipp")])
+        if w != 0:
+            self._force_full_redraw = True
+            self.draw()
+            return False
+        self.run_script(os.path.join(SCRIPTS_DIR,
+                                     "Frontend_Boxart_Download.sh"),
+                        args=["sd" if crt_menu_active() else "hd"])
+        return True
+
+    def _cover_stichprobe(self, je=20):
+        """[(Kategorie, mit Cover, Stichprobe)] - je System-Kategorie die
+        ersten Spiele, ob ein Cover gefunden wird."""
+        raus = []
+        for name, node, sk in self.cats or ():
+            if not sk or sk == "ARCADE":
+                continue
+            spiele = [it for it in self._knoten_eintraege(node)
+                      if len(it) > 1 and it[1] == "game"][:je]
+            if not spiele:
+                continue
+            mit = 0
+            for it in spiele:
+                try:
+                    if self.cover_quelle(self._item_syskey(it, sk), it[0]):
+                        mit += 1
+                except Exception:                        # noqa: BLE001
+                    pass
+            raus.append((HS.ohne_zaehler(name), mit, len(spiele)))
+        return raus
+
+    def _erste_hilfe_befunde(self):
+        """Alle Befunde fuer den Bildschirm - nur lesend."""
+        try:
+            from fe.retroachievements import _has_network
+            netz = bool(_has_network())
+        except Exception:                                # noqa: BLE001
+            netz = None
+        try:
+            laufwerke = SPLATZ.laufwerke()
+        except Exception:                                # noqa: BLE001
+            laufwerke = None
+        return PL.befunde(list(GAME_SYSTEMS) + list(OPTIONAL_GAME_SYSTEMS),
+                          t, cover=self._cover_stichprobe(),
+                          laufwerke=laufwerke, netz=netz,
+                          pads=PL.pads_ohne_zugang())
+
+    def erste_hilfe_bildschirm(self):
+        """System -> Wartung -> Erste Hilfe (Build 377). Sieht nach,
+        aendert nichts; A zeigt zu einem Befund, was zu tun ist."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        s = _skala(W, H)
+        ox = W * OVERSCAN_X // 100
+        oy = H * OVERSCAN_Y // 100
+        maxc = max(10, (W - 2 * ox) // (8 * s))
+        rot, gelb, gruen = (230, 80, 70), (230, 190, 70), (90, 200, 110)
+        self._textseite(t("eh_titel"), [(t("eh_pruefe"), C_DIM)], hint="")
+        befunde = self._erste_hilfe_befunde()
+        marken = {PL.PROBLEM: (t("eh_problem"), rot),
+                  PL.HINWEIS: (t("eh_hinweis"), gelb),
+                  PL.OK: (t("eh_ok"), gruen)}
+        breite_marke = max(len(m[0]) for m in marken.values()) + 1
+        LOG("ERSTE HILFE: " + "; ".join(
+            "%s %s" % (marken[b[0]][0], b[1]) for b in befunde))
+        wahl, oben, leer = 0, 0, 0
+        self.inp._cancel_repeat()
+        while True:
+            fb.clear(C_BG)
+            ts = self._fit_scale(t("eh_titel"), W - 2 * ox, s + 1)
+            fb.text(ox, oy, t("eh_titel"), ts, C_TITLE, C_BG)
+            y = oy + 10 * ts + 8 * s
+            n = [sum(1 for b in befunde if b[0] == st)
+                 for st in (PL.PROBLEM, PL.HINWEIS, PL.OK)]
+            fb.text(ox, y, t("eh_stand", *n)[:maxc], s, C_TEXT, C_BG)
+            y += 15 * s
+            sc = s - 1 if s > 1 else 1
+            hint = t("eh_tasten")
+            unten = H - oy - self._hinweis_hoehe(hint, sc)
+            platz = max(1, (unten - y) // (13 * s))
+            wahl = max(0, min(wahl, len(befunde) - 1))
+            if wahl < oben:
+                oben = wahl
+            elif wahl >= oben + platz:
+                oben = wahl - platz + 1
+            for k, (st, titel, _text) in enumerate(
+                    befunde[oben:oben + platz]):
+                marke, farbe = marken[st]
+                zeile = ("[" + marke + "]").ljust(breite_marke + 2) + titel
+                if oben + k == wahl:
+                    fb.rect(ox - 2 * s, y - 2 * s, W - 2 * ox + 4 * s,
+                            12 * s, C_PANEL)
+                    fb.text(ox, y, zeile[:maxc], s, farbe, C_PANEL)
+                else:
+                    fb.text(ox, y, zeile[:maxc], s, farbe, C_BG)
+                y += 13 * s
+            self._hinweis_unten(hint, sc)
+            fb.flip()
+            akt = self.inp.read_action(timeout=1.0)
+            if akt is None:
+                leer += 1
+                if leer > 600:
+                    break
+                continue
+            leer = 0
+            if akt in ("up", "left"):
+                wahl = max(0, wahl - 1)
+            elif akt in ("down", "right"):
+                wahl = min(len(befunde) - 1, wahl + 1)
+            elif akt == "ok" and befunde:
+                st, titel, text = befunde[wahl]
+                self._textseite(titel, [(text, C_TEXT), ("", None),
+                                        (t("eh_nichts_geaendert"), C_DIM)])
+                self.inp.read_action(timeout=120.0)
+            elif akt in ("back", "exit", "select"):
+                break
+        self._force_full_redraw = True
+        self.draw()
+
     def miniaturen_bilanz(self, fortschritt=None):
         """[(Kategorie, Eintraege, Cover, fertig, fehlen), ...] je
         Kategorie (ohne "System") - oder None, wenn fortschritt(k, n,
@@ -18503,6 +18659,14 @@ class Frontend:
                 sc = s - 1 if s > 1 else 1
                 hint = t("mp_hinweis")
                 unten = H - oy - self._hinweis_hoehe(hint, sc)
+                # Build 377: Kategorien ohne ein einziges Cover - dann der
+                # Tipp zu Update All, ueber der Hinweiszeile.
+                if any(z[1] and not z[2] for z in zeilen):
+                    tipp = self._wrap_text(t("mp_ohne_cover"), maxc)
+                    unten -= len(tipp) * 11 * s + 4 * s
+                    for k, ztxt in enumerate(tipp):
+                        fb.text(ox, unten + 4 * s + k * 11 * s, ztxt, s,
+                                C_DIM, C_BG)
                 platz = max(1, (unten - y) // (11 * s))
                 oben = max(0, min(oben, len(zeilen) - platz))
                 # Auf der Roehre (37 Zeichen) die kurze Fassung - der
@@ -20850,6 +21014,9 @@ class Frontend:
                 target=self._watch_ra_achievements_during_play,
                 args=(None, ra_watch_stop), daemon=True,
                 kwargs={"label": label, "syskey": syskey}).start()
+        # Build 377: Pads im Xbox-Modus - fuer sie gibt es keinen Weg an
+        # MiSTers Sperre vorbei (siehe fe/problemloeser.py).
+        _pads_ohne = self._pads_ohne_zugang_melden()
         # Build 343: Weg und Zeitpunkt des Ausstiegs fuer die Messung.
         _rk_weg, _rk_ausstieg = "menu", None
         _vf_bis = (time.monotonic() + float(vorfuehrung)
@@ -20964,6 +21131,10 @@ class Frontend:
             return
         self._rueckkehr_merken(_rk_menue, _rk_pause, _rk_btf, _rk_bild,
                                _rk_weg, _rk_ausstieg, _rk_speicher)
+        # Build 377: ueber das OSD zurueck und ein Pad im Xbox-Modus -
+        # einmal je Pad sagen, warum die Kombination nicht ging.
+        if _rk_weg == "menu" and _pads_ohne:
+            self._pad_hinweis_zeigen(_pads_ohne)
         # NACH back_to_frontend() (das mit einem normalen draw() endet),
         # damit die Einblendung diesen Redraw ueberschreibt statt sofort
         # wieder zu verschwinden.
@@ -23044,9 +23215,11 @@ class Frontend:
         self.draw_ra_setup_screen()
 
         # Schritt 4: Boxart-Download - optional, ueberspringbar.
+        # Build 377: mit dem Tipp zu Update All.
         do_boxart = self._wizard_choice(
             t("wizard_step_title", 4, total, t("wizard_step_boxart")),
-            [t("wizard_download_now"), t("wizard_download_skip")], initial=0)
+            [t("wizard_download_now"), t("wizard_download_skip")], initial=0,
+            lines=[t("ua_tipp")])
         if do_boxart is None:
             return
         if do_boxart == 0:
@@ -32249,13 +32422,15 @@ class Frontend:
                             # crt_menu_active(), seit Build 83
                             # verlaesslich; gefragt wird also nichts mehr.
                             if kind == "boxart_download":
-                                skript = "Frontend_Boxart_Download.sh"
-                                args = ["sd" if crt_menu_active() else "hd"]
+                                # Build 377: erst der Tipp zu Update All -
+                                # abbrechen startet nichts.
+                                if not self.boxart_nachladen():
+                                    continue
                             else:
-                                skript = "Frontend_Gameinfo_Download.sh"
-                                args = None
-                            self.run_script(os.path.join(SCRIPTS_DIR, skript),
-                                            args=args)
+                                self.run_script(os.path.join(
+                                    SCRIPTS_DIR,
+                                    "Frontend_Gameinfo_Download.sh"),
+                                    args=None)
                             # Nach dem Nachladen zeigt die Liste sonst
                             # weiter die alten Daten: der Metadaten-Cache
                             # haelt, was beim Start gelesen wurde, und
@@ -32630,6 +32805,16 @@ class Frontend:
                                     + traceback.format_exc())
                                 self._force_full_redraw = True
                                 self.draw()
+                        elif kind == "erste_hilfe":
+                            # Build 377: Erste Hilfe (fe/problemloeser.py).
+                            try:
+                                self.erste_hilfe_bildschirm()
+                            except Exception:            # noqa: BLE001
+                                LOG("erste_hilfe_bildschirm CRASH:\n"
+                                    + traceback.format_exc())
+                                self._force_full_redraw = True
+                                self.draw()
+                            continue
                         elif kind == "speicherplatz":
                             # Build 369: Speicherplatz-Uebersicht.
                             try:

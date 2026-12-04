@@ -149,9 +149,10 @@ gerade geht.
 - `Mitwirkende`
 - `Auf Updates prüfen: AN -> ausschalten`
 
-### Wartung (20 Eintraege)
+### Wartung (21 Eintraege)
 
 - `MiSTer-OSD öffnen (Settings/Buttons)`
+- `Erste Hilfe: liegt alles am richtigen Platz?`
 - `ROM-Wächter: AN`
 - `ROM-Änderungen automatisch nachlesen: AN`
 - `Mehrteilige Spiele bündeln: AN`
@@ -431,6 +432,7 @@ Quelltext selbst beschrieben ist.
 - **padtest** - Der Controller-Test unter System -> Eingabe & Sprache (Build 335)
 - **playtime** - Spielzeit-Tracking, Tagebuch, Jahresrueckblick, Meilensteine
 - **prewarm** - Cover-Miniaturen im Leerlauf vorberechnen
+- **problemloeser** - Erste Hilfe: der Problemloeser (Build 377)
 - **ra_settings** - RetroAchievements-Einstellungen der MiSTer-Hauptanwendung lesen und schreiben (Build 95)
 - **reiseeffekt** - Der Reise-Effekt der Zeitmaschine (Build 352)
 - **reset_trigger** - Reset im laufenden Core ueber F5 - Nutzerwunsch, gilt fuer

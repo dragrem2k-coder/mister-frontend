@@ -685,6 +685,10 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         ),
         t("sys_group_maintenance"): folder(
             (t("sys_osd"), "osd", None),
+            # Build 377: Erste Hilfe - sieht nach, aendert nichts
+            # (fe/problemloeser.py). Ganz oben: wer etwas sucht, weil
+            # etwas nicht geht, soll nicht lange suchen muessen.
+            (t("sys_erste_hilfe"), "erste_hilfe", None),
             # Build 251: der gezielte Nachscan steht DIREKT ueber dem
             # vollen Neueinlesen. Wer das eine sucht, findet das andere
             # gleich mit - und sieht, dass es die schnellere Wahl gibt.

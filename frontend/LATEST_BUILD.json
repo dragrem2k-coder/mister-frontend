@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-376",
-  "summary": "Kultboy-Tests über mehrere Heftseiten, Blättern mit L/R am Pad; Miniaturen bleiben beim Wechsel CRT/HDMI liegen und lassen sich je Kategorie prüfen.",
-  "details": "BUILD 376. fe/kultboy.py: seitenzahl(), seiten_url(), alle_scans() (alle Heftseiten &s=N, Kommentar-Blaettern &st= zaehlt nicht). fe/input.py: letzter_code, schulter(). Heft-Betrachter: L/R am Pad blaettern auch vergroessert. fe/art.py: _schluessel_pfad() (usbN -> usb*), _alten_schluessel_uebernehmen(), thumb_cache_grenze()/bedarf.txt (Deckel 600000), thumb_cache_namen(). frontend.py: _vorbereitung_geo(), _knoten_eintraege(), miniaturen_bilanz(), miniaturen_pruefen_bildschirm(), Menuepunkt thumb_pruefen. PRUEFUNG: test_kultboy_seiten.py, test_miniaturen_pruefen.py (neu). Suite 237 gruen, Mutationen 24/24."
+  "build_id": "2026-11-28-377",
+  "summary": "Erste Hilfe zeigt, was fehlt oder falsch liegt; Hinweis bei Pads im Xbox-Modus; Update-All-Tipp im Frontend; Startdatei nennt den genauen Core.",
+  "details": "BUILD 377. fe/problemloeser.py (neu): befunde() - Spiele, fremde Orte, falsche Namen, Arcade, Cover-Stichprobe, Platz, Netz, Pads ohne hidraw (pads_ohne_zugang, pad_hinweis_offen/merken); frontend.py: erste_hilfe_bildschirm(), _pad_hinweis_zeigen() nach Rueckkehr ueber das OSD, boxart_nachladen() mit ua_tipp, Assistent Schritt 4 und Miniaturen pruefen mit Tipp. fe/framebuffer.py: ERSATZ fuer typografische Zeichen. fe/cores.py genau() + fe/launch.py write_mgl(): genauer Core-Name (behebt NICHT das NES/SNES-Problem des MiSTer-Hauptprogramms vom 3.12.). PRUEFUNG: test_erste_hilfe.py, test_core_genau.py (neu)."
 }

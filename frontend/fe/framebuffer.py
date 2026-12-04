@@ -95,6 +95,22 @@ FONT_AKTIV = None
 # vergisst.
 _GLYPHBYTES = {}
 
+# BUILD 377: TYPOGRAFISCHE ZEICHEN AUF IHR SCHRIFTBILD.
+#
+# Die Schrift kennt ASCII und Latin-1 (bis 0xFF). Deutsche Texte
+# schreiben aber Anfuehrungen „so“, Gedankenstriche – und Pfeile → -
+# alles jenseits von 0xFF, also ein "?" auf dem Schirm. Aufgefallen bei
+# der Ersten Hilfe ('?8BitDo ... Controller?'); dieselben Fragezeichen
+# standen seit Build 369 in den Erklaerungen ("Was macht das?"). Ersetzt
+# wird ZEICHEN FUER ZEICHEN (eins gegen eins), damit jede Breitenrechnung
+# mit len() stimmt.
+ERSATZ = {
+    "\u201e": '"', "\u201c": '"', "\u201d": '"', "\u201a": "'",
+    "\u2018": "'", "\u2019": "'", "\u2013": "-", "\u2014": "-",
+    "\u2212": "-", "\u2192": ">", "\u2190": "<", "\u2026": ".",
+    "\u2022": "\xb7", "\u00a0": " ", "\u202f": " ", "\u2009": " ",
+}
+
 
 def _glyphbytes(s):
     """Die Schriftbytes aller Zeichen von s hintereinander (8 je Zeichen).
@@ -109,7 +125,7 @@ def _glyphbytes(s):
     for ch in s:
         g = tab.get(ch)
         if g is None:
-            code = ord(ch)
+            code = ord(ERSATZ.get(ch, ch))
             if code <= 127:
                 quelle, basis = (FONT_AKTIV or FONT8X8), code * 8
             elif 0xA0 <= code <= 0xFF:
@@ -2895,7 +2911,7 @@ class Framebuffer:
             glyphs = []
             _f8 = FONT_AKTIV or FONT8X8
             for ch in s:
-                code = ord(ch)
+                code = ord(ERSATZ.get(ch, ch))
                 if code <= 127:
                     glyphs.append((_f8, code * 8))
                 elif 0xA0 <= code <= 0xFF:
