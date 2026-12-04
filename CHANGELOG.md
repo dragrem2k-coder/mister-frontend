@@ -13,6 +13,20 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Kultboy: Tests über mehrere Heftseiten, Blättern mit L/R.** Geht ein
+  Test über zwei Seiten (etwa Mario Kart 64 in der Man!ac 7/97), holt das
+  Frontend jetzt jede Seite („Seiten: 1 2“) und zeigt sie nacheinander.
+  **L/R am Pad** blättern – auch vergrößert; die Tastatur verschiebt wie
+  bisher, Select blättert weiter.
+
+- **Miniaturen bleiben beim Wechsel CRT ↔ HDMI liegen – und lassen sich
+  je Kategorie prüfen.** Die Nummer des USB-Laufwerks (`usb0`/`usb1`)
+  steht nicht mehr im Schlüssel; schon Vorbereitetes wird umbenannt statt
+  neu gerechnet. Die Grenze des Zwischenspeichers wächst mit der Sammlung
+  (mit Coverflow bis zu sieben Miniaturen je Cover). Neu unter *System →
+  Optionen*: **„Miniaturen prüfen (je Kategorie)“** – Cover, fertig,
+  fehlend; A bereitet das Fehlende vor.
+
 - **Empfehlung in allen Anleitungen: Boxarts, Screenshots und
   Anleitungen am besten über Update All** (*Settings → Extra Content*:
   Game Artwork DBs und Anleitungen). Sie liegen genau dort, wo das

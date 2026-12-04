@@ -356,6 +356,13 @@ GRUPPEN = [
                    "Blättern danach überall flüssig ist. Dauert einige "
                    "Minuten.",
               vorgabe=None, marken=()),
+         dict(kinds=("thumb_pruefen",), titel="Miniaturen prüfen",
+              text="Zeigt je Kategorie, wie viele Cover es gibt und ob ihre "
+                   "Miniaturen für den aktuellen Modus (CRT oder HDMI) schon "
+                   "auf der SD-Karte liegen. Fehlt etwas, bereitet A genau "
+                   "das nach. Beide Modi werden getrennt gespeichert und "
+                   "bleiben beim Umschalten erhalten.",
+              vorgabe=None, marken=()),
          dict(kinds=("thumb_auftrag",), titel="Miniaturen-Auftrag für PC",
               text="Dieselbe Arbeit, an einen PC abgegeben: schreibt nur die "
                    "Auftragsdatei; das Programm pc_tools/dragend_miniaturen.py "

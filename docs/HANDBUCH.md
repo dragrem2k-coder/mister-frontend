@@ -677,6 +677,33 @@ dafür also keinen Platz. Unabhängig davon bereitet das Frontend seit
 Build 319 in jeder Ruhepause die nächsten zwanzig in allen drei Größen
 vor.
 
+**CRT und HDMI wechseln – bleibt alles liegen? (seit Build 376)** Ja.
+Beide Betriebsarten haben ihren eigenen Ordner auf der SD-Karte
+(`thumb_cache/sd` und `thumb_cache/hd`), und das Umschalten löscht
+nichts. Zwei Dinge konnten trotzdem dazu führen, dass Cover scheinbar
+neu gemacht wurden, und beide sind behoben:
+
+- **Die Nummer des USB-Laufwerks.** Liegen deine Cover auf einem Stick
+  oder einer Platte, hängt MiSTer sie der Reihe nach unter `usb0`,
+  `usb1` … ein – nach einem Neustart kann das eine andere Nummer sein.
+  Die Nummer zählt jetzt nicht mehr; was schon vorbereitet war, wird
+  beim ersten Anzeigen nur umbenannt, nicht neu gerechnet.
+- **Die Grenze des Zwischenspeichers.** Mit dem Coverflow braucht jedes
+  Cover bis zu sieben Miniaturen; bei einer großen Sammlung war das mehr
+  als die festen 150.000 Dateien, und die ältesten wurden wieder
+  gelöscht. Jetzt zählt „Miniaturen vorbereiten“ vorher, wie viele deine
+  Sammlung braucht, und die Grenze wächst mit (plus 15 % Luft, höchstens
+  600.000).
+
+**Miniaturen prüfen (seit Build 376).** Unter *System → Optionen →
+„Miniaturen prüfen (je Kategorie)“* steht für den aktuellen Modus je
+Kategorie, wie viele Cover es gibt und ob ihre Miniaturen schon auf der
+Karte liegen – grün „alle fertig“, rot „… fehlen“, grau „keine Cover“.
+Oben stehen die Zahl der gespeicherten Dateien und die Grenze. **A**
+bereitet genau das Fehlende vor, **B** geht zurück. Gezählt wird mit
+denselben Kästen wie beim Vorbereiten; das Ergebnis steht zusätzlich im
+Log (`MINIATUREN PRUEFEN`).
+
 Leeren lässt sich der Zwischenspeicher unter *System → Wartung →
 „Miniaturen-Zwischenspeicher leeren"* — getrennt für CRT und HDMI.
 
@@ -1839,8 +1866,15 @@ Internetverbindung.
    `Amiga Joker 3/91  89%  Amiga`. Bei mehreren Systemen in einem Test
    steht die Wertung des eigenen.
 3. Ein Test öffnet die Heftseite. **A** zoomt (passend, 1:1, doppelt),
-   das **Steuerkreuz** verschiebt, **Select** blättert zur nächsten
-   Seite, **B** geht zurück.
+   das **Steuerkreuz** verschiebt, **L/R** am Pad oder **Select**
+   blättern, **B** geht zurück. L/R blättern auch vergrößert; an der
+   Tastatur verschieben die Pfeiltasten wie das Steuerkreuz.
+
+**Tests über mehrere Heftseiten (seit Build 376).** Manche Tests gehen
+über zwei oder mehr Seiten – etwa Mario Kart 64 in der Man!ac 7/97.
+Kultboy zeigt jede Seite unter einer eigenen Adresse („Seiten: 1 2“);
+das Frontend holt jetzt alle und zeigt sie nacheinander („Seite 1/2“).
+Fällt eine weitere Seite aus, bleiben die anderen sichtbar.
 
 Während etwas geladen wird, steht ein eigener Bildschirm da; **B**
 bricht ab. Kein Netz, keine Antwort (nach 8 Sekunden) oder kein Test
@@ -3918,6 +3952,7 @@ umgekehrt läuft niemand in ein Menü, das nichts bewirken kann).
 |---|---|
 | CRT-Testbild | `crt_test` |
 | Miniaturen vorbereiten (einmalig) | `thumb_prewarm` |
+| Miniaturen prüfen (je Kategorie) | `thumb_pruefen` |
 | Miniaturen-Auftrag für PC schreiben | `thumb_auftrag` |
 | Kuratierte Liste (nur DB-Treffer): AN/AUS | `curated` |
 | Beta/Proto/Demo und Nur-Japan ausblenden: AN/AUS | `rom_filter` |

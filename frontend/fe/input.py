@@ -1279,6 +1279,9 @@ class InputManager:
         # BUILD 307: eine Aktion, die beim Zusammenfassen zuviel
         # gelesen wurde und beim naechsten Aufruf zuerst dran ist.
         self._vorgelegt = None
+        # Build 376: der Code der Taste hinter der letzten Aktion (None
+        # bei Achsen) - siehe schulter().
+        self.letzter_code = None
         # BUILD 302: je Aktion die letzten Messungen, siehe
         # zeichenzeit_melden() und REPEAT_MESS_AUSREISSER.
         self._zeichenproben = {}
@@ -2232,6 +2235,8 @@ class InputManager:
             if act:
                 # Build 321: woher die Aktion kam, fuer eingabe_zeit.
                 self._letztes_ereignis = (dev, _s, _us)
+                # Build 376: welche TASTE es war - siehe schulter().
+                self.letzter_code = code if etype == EV_KEY else None
                 return act
         return None
 
@@ -2274,6 +2279,19 @@ class InputManager:
                 break
             n += 1
         return n
+
+    def schulter(self, act):
+        """BUILD 376: kam dieses "left"/"right" von L oder R am Pad?
+
+        NUTZER: "ich haette gerne, dass man mit L und R umblaettert am
+        Joypad, an der Tastatur natuerlich nicht". L/R tragen in der
+        Belegung dieselben Aktionen wie das Steuerkreuz (in Listen
+        springen sie seitenweise) - wer im Heft-Betrachter zwischen
+        Blaettern und Verschieben unterscheiden will, fragt hier nach
+        der Taste. Eine eigene Belegung, die L/R etwas anderes gibt,
+        liefert gar kein "left"/"right" - dann gilt das hier nie."""
+        return (act in ("left", "right")
+                and getattr(self, "letzter_code", None) in (BTN_TL, BTN_TR))
 
     @_wartezeit_zaehlen
     @_mit_lesesperre
@@ -2596,6 +2614,10 @@ class InputManager:
                 # ist die Groesse, die besser werden soll.
                 self.eingabe_zeit = _faellig
                 self.eingabe_wartezeit = 0.0     # Build 321: eine Wiederholung lag nirgends
+                # Build 376: die Wiederholung kommt von derselben Taste.
+                self.letzter_code = (kid[2] if isinstance(kid, tuple)
+                                     and len(kid) > 2
+                                     and kid[1] in ("k", "key") else None)
                 return act
             if deadline is not None and time.monotonic() >= deadline:
                 return None

@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-375",
-  "summary": "Neu in allen Anleitungen: Boxarts, Screenshots und Anleitungen am besten über Update All (Extra Content) – sie liegen genau dort, wo das Frontend sucht.",
-  "details": "BUILD 375. Nur Doku: Empfehlung Update All (Game Artwork DBs + Anleitungen) in README/README_EN, HANDBUCH/MANUAL_EN (Abschnitt 6 und 8s-3), installation_source(_en), einsteiger_source(_en), anleitung_source/manual_source_en; alle sechs PDFs neu (Seitenzahl gleich). fe/system_texte.py: Text zu boxart_download, System-PDF neu. PRUEFUNG: tools/test_update_all_empfehlung.py (neu)."
+  "build_id": "2026-11-28-376",
+  "summary": "Kultboy-Tests über mehrere Heftseiten, Blättern mit L/R am Pad; Miniaturen bleiben beim Wechsel CRT/HDMI liegen und lassen sich je Kategorie prüfen.",
+  "details": "BUILD 376. fe/kultboy.py: seitenzahl(), seiten_url(), alle_scans() (alle Heftseiten &s=N, Kommentar-Blaettern &st= zaehlt nicht). fe/input.py: letzter_code, schulter(). Heft-Betrachter: L/R am Pad blaettern auch vergroessert. fe/art.py: _schluessel_pfad() (usbN -> usb*), _alten_schluessel_uebernehmen(), thumb_cache_grenze()/bedarf.txt (Deckel 600000), thumb_cache_namen(). frontend.py: _vorbereitung_geo(), _knoten_eintraege(), miniaturen_bilanz(), miniaturen_pruefen_bildschirm(), Menuepunkt thumb_pruefen. PRUEFUNG: test_kultboy_seiten.py, test_miniaturen_pruefen.py (neu). Suite 237 gruen, Mutationen 24/24."
 }

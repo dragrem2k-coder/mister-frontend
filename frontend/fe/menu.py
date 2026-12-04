@@ -610,6 +610,8 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
             # es aendert nichts am Aussehen, sondern nur daran, wie
             # schnell sich das Frontend anfuehlt.
             (t("sys_thumb_prewarm_action"), "thumb_prewarm", None),
+            # Build 376: je Kategorie nachsehen, was fertig ist.
+            (t("sys_thumb_pruefen_action"), "thumb_pruefen", None),
             # NEU (Build 145): dieselbe Arbeit, aber an einen PC
             # abgegeben - schreibt nur die Auftragsdatei.
             (t("sys_thumb_auftrag_action"), "thumb_auftrag", None),

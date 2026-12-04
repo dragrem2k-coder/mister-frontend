@@ -13,6 +13,20 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Kultboy: reviews over several magazine pages, turning pages with
+  L/R.** If a review spans two pages (such as Mario Kart 64 in Man!ac
+  7/97), the frontend now fetches every page ("Seiten: 1 2") and shows
+  them one after the other. **L/R on the pad** turn pages – even when
+  zoomed in; the keyboard moves as before, Select still turns pages.
+
+- **Thumbnails stay put when switching CRT ↔ HDMI – and can be checked
+  per category.** The USB drive number (`usb0`/`usb1`) is no longer part
+  of the key; what was already prepared is renamed instead of
+  recomputed. The cache limit grows with the collection (with the
+  coverflow, up to seven thumbnails per cover). New under *System →
+  Options*: **"Check thumbnails (per category)"** – covers, ready,
+  missing; A prepares what is missing.
+
 - **Recommendation in every guide: box art, screenshots and manuals are
   best taken from Update All** (*Settings → Extra Content*: Game Artwork
   DBs and manuals). They sit exactly where the frontend looks. Now in

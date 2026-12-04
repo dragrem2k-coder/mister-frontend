@@ -110,10 +110,11 @@ gerade geht.
 - `Musik-Quelle: MP3`
 - `Lautstärke: 100%`
 
-### Optionen (18 Eintraege)
+### Optionen (19 Eintraege)
 
 - `CRT-Testbild`
 - `Miniaturen vorbereiten (einmalig, dauert einige Minuten)`
+- `Miniaturen prüfen (je Kategorie)`
 - `Miniaturen-Auftrag für PC schreiben`
 - `Kuratierte Liste (nur DB-Treffer): AUS -> einschalten`
 - `Beta/Proto/Demo und Nur-Japan ausblenden: AUS -> einschalten (aufgeräumtere Liste, dafür fehlen Dateien)`

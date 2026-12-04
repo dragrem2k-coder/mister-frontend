@@ -616,6 +616,31 @@ it is the configured view** (*System → Display & Sound → "Game list view"*)
 no space. Independently of that, since build 319 the frontend prepares
 the next twenty in all three sizes during every idle pause.
 
+**Switching between CRT and HDMI – is everything kept? (since build
+376)** Yes. Each mode has its own folder on the SD card
+(`thumb_cache/sd` and `thumb_cache/hd`), and switching deletes nothing.
+Two things could still make covers look as if they were redone, and
+both are fixed:
+
+- **The number of the USB drive.** If your covers are on a stick or a
+  disk, MiSTer mounts them in order as `usb0`, `usb1` … – after a
+  reboot the number can differ. The number no longer counts; what was
+  already prepared is just renamed on first display, not recomputed.
+- **The cache limit.** With the coverflow, each cover needs up to seven
+  thumbnails; for a large collection that was more than the fixed
+  150,000 files, and the oldest were deleted again. Now "Prepare
+  thumbnails" counts beforehand how many your collection needs, and the
+  limit grows with it (plus 15 % headroom, at most 600,000).
+
+**Check thumbnails (since build 376).** *System → Options → "Check
+thumbnails (per category)"* shows, for the current mode, how many
+covers each category has and whether their thumbnails are already on
+the card – green "all ready", red "… missing", grey "no covers". The
+top lines show the number of stored files and the limit. **A** prepares
+exactly what is missing, **B** goes back. It counts with the same boxes
+as the preparation run; the result is also written to the log
+(`MINIATUREN PRUEFEN`).
+
 The cache can be cleared under *System → Maintenance → "Clear
 thumbnail cache"* — separately for CRT and HDMI.
 **If you use both CRT and HDMI, run both lines** - without the `hd` run,
@@ -1679,8 +1704,15 @@ F1) → `Magazine reviews (Kultboy)`.
    `Amiga Joker 3/91  89%  Amiga`. If one review covers several systems,
    the rating of yours is shown.
 3. A review opens the magazine page. **A** zooms (fitted, 1:1, double),
-   the **D-pad** moves, **Select** goes to the next page, **B** goes
-   back.
+   the **D-pad** moves, **L/R** on the pad or **Select** turn pages,
+   **B** goes back. L/R turn pages even when zoomed in; on the keyboard
+   the arrow keys move, like the D-pad.
+
+**Reviews over several magazine pages (since build 376).** Some reviews
+span two or more pages – Mario Kart 64 in Man!ac 7/97, for example.
+Kultboy shows each page at its own address ("Seiten: 1 2"); the
+frontend now fetches all of them and shows them one after the other
+("Page 1/2"). If a further page fails, the others stay visible.
 
 While something loads, a screen of its own is shown; **B** cancels. No
 network, no answer (after 8 seconds) or no review found: a message, the
@@ -3469,6 +3501,7 @@ conversely nobody ends up in a menu that cannot do anything).
 |---|---|
 | CRT test pattern | `crt_test` |
 | Prepare thumbnails (once) | `thumb_prewarm` |
+| Check thumbnails (per category) | `thumb_pruefen` |
 | Write a thumbnail job for the PC | `thumb_auftrag` |
 | Curated list (database hits only): ON/OFF | `curated` |
 | Hide beta/proto/demo and Japan-only: ON/OFF | `rom_filter` |

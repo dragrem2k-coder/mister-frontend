@@ -1349,6 +1349,7 @@ from fe.art import (
     thumb_cache_stand_modus, thumb_cache_leeren, thumb_cache_bilanz,
     thumb_cache_schuetzen, thumb_cache_modus_setzen, thumb_cache_lesen,
     alten_flachen_cache_aufraeumen,
+    thumb_cache_namen, thumb_cache_bedarf_setzen,
     rechtecke_kopieren as _c_rechtecke_kopieren,
     # Build 352: der Wirbel der Zeitmaschine (C, ab Fassung 9).
     wirbel_da as _c_wirbel_da, wirbel_zeichnen as _c_wirbel_zeichnen,
@@ -5842,8 +5843,7 @@ class Frontend:
             test = liste[w]
             st, res = self._kultboy_warten(
                 t("kb_lade_seite", test["heft"]),
-                lambda: KB.scans(KB._text(KB.holen(
-                    KB.test_url(test["id"])))))
+                lambda: KB.alle_scans(test["id"]))
             if st == "abbruch":
                 continue
             if st == "fehler":
@@ -5883,9 +5883,16 @@ class Frontend:
         return b"".join(bytes(pix[(y * w + x0) * 4:(y * w + x0 + vw) * 4])
                         for y in range(y0, y0 + vh))
 
+    def _kb_schulter(self, akt):
+        """Kam dieses links/rechts von L oder R am Pad (Build 376)?"""
+        try:
+            return bool(self.inp.schulter(akt))
+        except Exception:                                # noqa: BLE001
+            return False
+
     def _kultboy_betrachter(self, heft, urls):
         """Die Heftseite: passend, 1:1, doppelt (A), verschieben mit dem
-        Steuerkreuz, Select naechste Seite, B zurueck. Die Bilder liegen
+        Steuerkreuz, Select oder L/R am Pad blaettern, B zurueck. Die Bilder liegen
         nur im Arbeitsspeicher und sind danach weg."""
         fb = self.fb
         W, H = fb.width, fb.height
@@ -5973,6 +5980,14 @@ class Frontend:
                 elif akt == "select":
                     if len(urls) > 1:
                         seite = (seite + 1) % len(urls)
+                        stufe, px, py = 0, 0, 0
+                elif akt in ("left", "right") and self._kb_schulter(akt):
+                    # Build 376: L/R am Pad blaettern immer - auch
+                    # vergroessert. Die Pfeiltasten der Tastatur und das
+                    # Steuerkreuz verschieben weiter, wie bisher.
+                    if len(urls) > 1:
+                        seite = (seite + (1 if akt == "right" else -1)) \
+                            % len(urls)
                         stufe, px, py = 0, 0, 0
                 elif akt in ("left", "right"):
                     if sw > vw:
@@ -18177,6 +18192,17 @@ class Frontend:
         systemkey), ...] - auch die in Unterordnern. Fuer "Miniaturen
         vorbereiten"; die normale Anzeige sieht immer nur EINEN Ordner."""
         raus = []
+        for _name, node, cat_syskey in self.cats:
+            raus.extend((it, cat_syskey)
+                        for it in self._knoten_eintraege(node))
+        return raus
+
+    @staticmethod
+    def _knoten_eintraege(node):
+        """Alle Eintraege eines Kategorie-Baums, mit den Ordnerzeilen -
+        herausgeloest in Build 376, damit "Miniaturen pruefen" je
+        Kategorie zaehlen kann."""
+        raus = []
 
         def durchgehen(node):
             for it in node.get("items", []):
@@ -18193,10 +18219,7 @@ class Frontend:
                 raus.append((fname + "/", "folder", fname))
                 durchgehen(sub)
 
-        for _name, node, cat_syskey in self.cats:
-            vorher = len(raus)
-            durchgehen(node)
-            raus[vorher:] = [(it, cat_syskey) for it in raus[vorher:]]
+        durchgehen(node or {})
         return raus
 
     def thumb_cache_leeren_dialog(self):
@@ -18381,6 +18404,174 @@ class Frontend:
             except Exception:                        # noqa: BLE001
                 pass
 
+    # ------------------------------------------------------------------
+    # BUILD 376: MINIATUREN PRUEFEN - JE KATEGORIE.
+    #
+    # NUTZER: "ausserdem habe ich den Eindruck, dass nicht alle
+    # Kategorien beruecksichtigt werden - das sollten wir einmal
+    # kontrollieren!"
+    #
+    # Gezaehlt wird mit GENAU den Kaesten und Pfaden, die "Miniaturen
+    # vorbereiten" rechnet (vorbereitungs_kaesten(),
+    # cover_pfad_und_kasten()) - eine zweite, eigene Rechnung koennte
+    # etwas anderes zaehlen als das, was vorbereitet wird, und waere als
+    # Kontrolle wertlos. Gegen den Zwischenspeicher geprueft wird ueber
+    # die Liste seiner Dateien (256 Verzeichnisse lesen), nicht ueber
+    # hunderttausend einzelne Anfragen.
+    # ------------------------------------------------------------------
+    def miniaturen_bilanz(self, fortschritt=None):
+        """[(Kategorie, Eintraege, Cover, fertig, fehlen), ...] je
+        Kategorie (ohne "System") - oder None, wenn fortschritt(k, n,
+        name) True liefert (Abbruch) oder kein Kasten zu haben ist."""
+        geo = self._vorbereitung_geo()
+        if geo is None:
+            return None
+        geos = self.vorbereitungs_kaesten(geo)
+        da = thumb_cache_namen()
+        zeilen = []
+        kats = [c for c in (self.cats or ())
+                if not (c[2] is None and c[0] == "System")]
+        for k, (name, node, sk) in enumerate(kats):
+            if fortschritt is not None and fortschritt(k, len(kats), name):
+                return None
+            eintraege = self._knoten_eintraege(node)
+            ziele, cover = set(), set()
+            for it in eintraege:
+                for g in geos:
+                    try:
+                        z = self.cover_pfad_und_kasten(it, sk, g)
+                    except Exception:                    # noqa: BLE001
+                        z = None
+                    if z:
+                        ziele.add(z)
+                        cover.add(z[0])
+            fertig = sum(1 for z in ziele if _thumb_cache_key(*z) in da)
+            zeilen.append((HS.ohne_zaehler(name), len(eintraege),
+                           len(cover), fertig, len(ziele) - fertig))
+        return zeilen
+
+    def miniaturen_pruefen_bildschirm(self):
+        """System -> Optionen -> Miniaturen pruefen (Build 376)."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        s = _skala(W, H)
+        ox = W * OVERSCAN_X // 100
+        oy = H * OVERSCAN_Y // 100
+        maxc = max(10, (W - 2 * ox) // (8 * s))
+        rot = (230, 80, 70)
+        gruen = (90, 200, 110)
+        self.inp._cancel_repeat()
+        while True:
+            t0 = time.monotonic()
+
+            def _fort(k, n, name):
+                self._draw_prewarm_progress(k, max(1, n), 0, t0,
+                                            sammeln=True)
+                return self.inp.read_action(timeout=0) is not None
+
+            zeilen = self.miniaturen_bilanz(_fort)
+            if zeilen is None:
+                break
+            anzahl, grenze, belegt = thumb_cache_stand()
+            modus = "HDMI" if fb.height >= 720 else "CRT"
+            fehlen = sum(z[4] for z in zeilen)
+            LOG("MINIATUREN PRUEFEN (%s): %d Dateien, Grenze %d, %.1f GB - "
+                % (modus, anzahl, grenze, belegt / (1024.0 ** 3))
+                + "; ".join("%s: %d Eintraege, %d Cover, %d fertig, "
+                            "%d fehlen" % z for z in zeilen))
+            oben = 0
+            leer = 0
+            weiter = None
+            while weiter is None:
+                fb.clear(C_BG)
+                titel = t("mp_titel", modus)
+                ts = self._fit_scale(titel, W - 2 * ox, s + 1)
+                fb.text(ox, oy, titel, ts, C_TITLE, C_BG)
+                y = oy + 10 * ts + 8 * s
+                voll = anzahl >= grenze
+                stand = t("mp_stand", anzahl, grenze, belegt / (1024.0 ** 3))
+                if len(stand) > maxc:
+                    stand = t("mp_stand_kurz", anzahl, grenze,
+                              belegt / (1024.0 ** 3))
+                fb.text(ox, y, stand[:maxc], s,
+                        rot if voll else C_TEXT, C_BG)
+                y += 11 * s
+                fb.text(ox, y, (t("mp_alles_da") if not fehlen
+                                else t("mp_fehlen", fehlen))[:maxc], s,
+                        gruen if not fehlen else rot, C_BG)
+                y += 15 * s
+                sc = s - 1 if s > 1 else 1
+                hint = t("mp_hinweis")
+                unten = H - oy - self._hinweis_hoehe(hint, sc)
+                platz = max(1, (unten - y) // (11 * s))
+                oben = max(0, min(oben, len(zeilen) - platz))
+                # Auf der Roehre (37 Zeichen) die kurze Fassung - der
+                # Name bekommt, was uebrig bleibt, hoechstens 18.
+                nb = max(6, min(18, max([len(z[0]) for z in zeilen] + [6])))
+                kurz = nb + 2 + len(t("mp_zeile_fehlt", 99999, 99999)) > maxc
+                if kurz:
+                    nb = max(6, min(nb, maxc - 2 - len(
+                        t("mp_zeile_fehlt_kurz", 99999))))
+                for name, n, c, f_, fe_ in zeilen[oben:oben + platz]:
+                    if not c:
+                        rest, farbe = t("mp_kein_cover"), C_DIM
+                    elif fe_:
+                        rest = (t("mp_zeile_fehlt_kurz", fe_) if kurz
+                                else t("mp_zeile_fehlt", c, fe_))
+                        farbe = rot
+                    else:
+                        rest = (t("mp_zeile_ok_kurz", c) if kurz
+                                else t("mp_zeile_ok", c))
+                        farbe = gruen
+                    zeile = (name[:nb]).ljust(nb) + "  " + rest
+                    fb.text(ox, y, zeile[:maxc], s, farbe, C_BG)
+                    y += 11 * s
+                self._hinweis_unten(hint, sc)
+                fb.flip()
+                akt = self.inp.read_action(timeout=1.0)
+                if akt is None:
+                    leer += 1
+                    if leer > 600:
+                        weiter = False
+                    continue
+                leer = 0
+                if akt in ("up", "left"):
+                    oben = max(0, oben - 1)
+                elif akt in ("down", "right"):
+                    oben += 1
+                elif akt == "ok" and fehlen:
+                    self.run_thumb_prewarm_all()
+                    weiter = True
+                elif akt in ("back", "exit", "ok", "select"):
+                    weiter = False
+            if not weiter:
+                break
+        self._force_full_redraw = True
+        self.draw()
+
+    def _vorbereitung_geo(self):
+        """Der Kasten der Listenansicht fuer "Miniaturen vorbereiten"
+        und "Miniaturen pruefen" - oder None. Herausgeloest in Build 376,
+        damit beide garantiert dieselben Kaesten zaehlen."""
+        geo = self._art_panel_geometrie("liste")
+        if geo is None:
+            # Sollte auf der Spieleliste nicht vorkommen - der Menuepunkt
+            # wird aber aus dem System-Menue heraus aufgerufen, wo gerade
+            # keine Boxart-Spalte gezeichnet wird. Dann die Masse aus dem
+            # Layout mit Boxart-Spalte holen, genau wie die Spieleliste
+            # es taete.
+            fb = self.fb
+            L = self.layout_items(True)
+            s, ox, oy = L["s"], L["ox"], L["oy"]
+            art_x0 = art_spalte_x0(L["list_right"], fb.height, s)
+            art_w = (fb.width - ox) - art_x0
+            art_h = art_spalte_h(art_w, oy, L["footer_y"], s,
+                                 fb.width, fb.height)
+            if art_w <= 20 or art_h <= 20:
+                return None
+            geo = (art_w, art_h, s)
+        return geo
+
     def _thumb_prewarm_durchlauf(self, nur_auftrag=False):
         """Menuepunkt "Miniaturen vorbereiten": einmal alle Cover
         durchrechnen und auf der Karte ablegen.
@@ -18424,24 +18615,10 @@ class Frontend:
         # deren Kasten gewesen. Die Schleife unten ueberspringt die
         # Liste ("die steht ja schon vorn") - und der Kasten der
         # Listenansicht waere in keinem Durchlauf vorgekommen.
-        geo = self._art_panel_geometrie("liste")
+        geo = self._vorbereitung_geo()
         if geo is None:
-            # Sollte auf der Spieleliste nicht vorkommen - der Menuepunkt
-            # wird aber aus dem System-Menue heraus aufgerufen, wo gerade
-            # keine Boxart-Spalte gezeichnet wird. Dann die Masse aus dem
-            # Layout mit Boxart-Spalte holen, genau wie die Spieleliste
-            # es taete.
-            fb = self.fb
-            L = self.layout_items(True)
-            s, ox, oy = L["s"], L["ox"], L["oy"]
-            art_x0 = art_spalte_x0(L["list_right"], fb.height, s)
-            art_w = (fb.width - ox) - art_x0
-            art_h = art_spalte_h(art_w, oy, L["footer_y"], s,
-                                 fb.width, fb.height)
-            if art_w <= 20 or art_h <= 20:
-                self.draw(t("thumb_prewarm_failed"), prominent=True)
-                return
-            geo = (art_w, art_h, s)
+            self.draw(t("thumb_prewarm_failed"), prominent=True)
+            return
 
         # Vorbereitet wird fuer ALLE DREI Ansichten.
         #
@@ -18482,7 +18659,8 @@ class Frontend:
         # sieht. Wer den Durchlauf nach einer Minute abbricht, hat
         # wenigstens die schon erledigt.
         logo_auftraege = []
-        for pfad, bw, bh in self.kategorie_logo_auftraege():
+        _logos = list(self.kategorie_logo_auftraege())
+        for pfad, bw, bh in _logos:
             if nur_auftrag:
                 # Beim PC-Auftrag nichts selbst rechnen - die Logos sind
                 # die groessten Bilder im Frontend und gehoeren damit
@@ -18574,6 +18752,13 @@ class Frontend:
         if nur_auftrag:
             self._prewarm_auftrag_schreiben(cover, logo_auftraege)
             return
+        # Build 376: die Grenze des Zwischenspeichers an die Sammlung
+        # anpassen, BEVOR gerechnet wird - sonst verdraengt der Lauf
+        # am Ende, was er am Anfang gerechnet hat (siehe
+        # THUMB_CACHE_DECKEL in fe/art.py). Die Logos zaehlen mit.
+        _grenze = thumb_cache_bedarf_setzen(gesamt + len(_logos))
+        LOG("PREWARM: Grenze des Zwischenspeichers %d (Bedarf %d)"
+            % (_grenze, gesamt))
         LOG("PREWARM: %d Eintraege gesamt -> %d verschiedene Cover, "
             "%d Kastengroessen zu pruefen"
             % (len(vorbereitung), len(cover), gesamt))
@@ -32044,6 +32229,9 @@ class Frontend:
                             continue
                         elif kind == "thumb_prewarm":
                             self.run_thumb_prewarm_all()
+                        elif kind == "thumb_pruefen":
+                            self.miniaturen_pruefen_bildschirm()
+                            continue
                         elif kind == "thumb_auftrag":
                             self.run_thumb_prewarm_all(nur_auftrag=True)
                             continue

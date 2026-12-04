@@ -13425,3 +13425,44 @@ Update All am besten geeignet sind fuers Frontend."
 - PRUEFUNG: `tools/test_update_all_empfehlung.py` (neu). Mutationen
   (`mut375`): 4 von 5 rot; "EN ohne manuals" bleibt gruen, weil die
   englische README die Anleitungen im selben Absatz ein zweites Mal nennt.
+
+## Nachtrag Build 376 - Kultboy mehrseitig mit L/R, Miniaturen ueber CRT/HDMI und je Kategorie
+
+**Stand:** 03.12.2026, `Dragend_Build_376.zip` (build_id
+`2026-11-28-376`). Version 5.2.
+
+Nutzer: "Mario Kart 64 hat zwei Testberichtseiten in der Maniac-Ausgabe,
+die zweite wird mir nicht angezeigt ... mit L und R umblaettern am Joypad,
+an der Tastatur natuerlich nicht" - dazu die Adressen `...&id=27557` und
+`...&id=27557&s=2`. Und: "wenn ich zwischen CRT und HDMI wechsle ...
+muessen die Covers neu gemacht werden? ... nicht alle Kategorien
+beruecksichtigt - das sollten wir einmal kontrollieren!"
+
+- `fe/kultboy.py`: `seitenzahl()` liest die Links `site=t&id=<Test>&s=<N>`
+  (ohne `&st=`, das ist das Kommentar-Blaettern), `seiten_url()`,
+  `alle_scans()` holt jede Seite einmal; faellt eine weitere aus, bleibt
+  das Vorhandene. Die Kennung beim Abruf bleibt der Browser-Name.
+- `fe/input.py`: `letzter_code` (Taste hinter der letzten Aktion, auch bei
+  der Wiederholung), `schulter(act)` - nur BTN_TL/BTN_TR.
+- Heft-Betrachter: L/R am Pad blaettern immer (auch vergroessert), die
+  Pfeiltasten/das Steuerkreuz verschieben wie bisher, Select blaettert.
+- `fe/art.py`: `_schluessel_pfad()` - `/media/usbN/` geht als `/media/usb*/`
+  in den Schluessel (Groesse und Zeit bleiben drin); unter dem alten
+  Schluessel Liegendes wird einmal je Sitzung umbenannt. Pfade auf der
+  Karte behalten ihren Schluessel bitgenau.
+- `fe/art.py`: `thumb_cache_grenze()` = max(150000, Bedarf + 15 %),
+  hoechstens 600000; den Bedarf schreibt "Miniaturen vorbereiten" vor dem
+  Rechnen als `bedarf.txt` je Modus. Mit Coverflow sind es 7 Kaesten je
+  Cover - bei 28000 Covern 196000, mehr als die alte Grenze.
+- `frontend.py`: `_vorbereitung_geo()` und `_knoten_eintraege()`
+  herausgeloest; `miniaturen_bilanz()` zaehlt je Kategorie mit denselben
+  Kaesten wie der Durchlauf; `miniaturen_pruefen_bildschirm()` (System ->
+  Optionen -> "Miniaturen pruefen (je Kategorie)"), Ergebnis auch im Log.
+- PRUEFUNGEN: `test_kultboy_seiten.py`, `test_miniaturen_pruefen.py` (neu),
+  `test_vorwaermen_alle_ansichten.py` angepasst.
+- Suite: 237 gruen. Mutationen (`mut376`): 24 von 24 rot. Unterwegs
+  gefunden: `schulter()` stand zuerst zwischen den Dekoratoren und
+  `read_action()` (Zaehler und Lesesperre sassen auf der falschen
+  Methode) - `test_dialog_wartezeit.py` und `test_eingabe_waechter.py`
+  haben es gemeldet; und der Betrachter-Test gab dem Warten auf ein Bild
+  Tasten, das Ergebnis hing damit an der Rechnerlast.

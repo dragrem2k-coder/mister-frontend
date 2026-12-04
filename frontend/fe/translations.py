@@ -1794,6 +1794,27 @@ TRANSLATIONS = {
     # NEU (Build 73): Cover-Miniaturen einmalig vorberechnen. Die Texte
     # sagen bewusst, WAS das bringt und WAS es kostet - ein Vorgang, der
     # Minuten dauern kann, darf nicht als harmloser Schalter aussehen.
+    # --- Build 376: Miniaturen pruefen, je Kategorie ---
+    "sys_thumb_pruefen_action": {"en": "Check thumbnails (per category)",
+                                 "de": "Miniaturen prüfen (je Kategorie)"},
+    "mp_titel": {"en": "Thumbnails - %s", "de": "Miniaturen - %s"},
+    "mp_stand": {"en": "Stored: %d of at most %d files, %.1f GB",
+                 "de": "Gespeichert: %d von höchstens %d Dateien, %.1f GB"},
+    "mp_stand_kurz": {"en": "%d / %d files, %.1f GB",
+                      "de": "%d / %d Dateien, %.1f GB"},
+    "mp_zeile_ok_kurz": {"en": "%d ok", "de": "%d fertig"},
+    "mp_zeile_fehlt_kurz": {"en": "%d missing", "de": "%d fehlen"},
+    "mp_alles_da": {"en": "Everything is prepared.",
+                    "de": "Alles ist vorbereitet."},
+    "mp_fehlen": {"en": "%d thumbnails are still missing.",
+                  "de": "Es fehlen noch %d Miniaturen."},
+    "mp_kein_cover": {"en": "no covers", "de": "keine Cover"},
+    "mp_zeile_ok": {"en": "%d covers, all ready",
+                    "de": "%d Cover, alle fertig"},
+    "mp_zeile_fehlt": {"en": "%d covers, %d missing",
+                       "de": "%d Cover, %d fehlen"},
+    "mp_hinweis": {"en": "A prepare missing  Up/Down scroll  B back",
+                   "de": "A Fehlende vorbereiten  Hoch/Runter blättern  B zurück"},
     "sys_thumb_prewarm_action": {
         "en": "Prepare cover thumbnails (one-off, takes a few minutes)",
         "de": "Miniaturen vorbereiten (einmalig, dauert einige Minuten)"},
@@ -2107,8 +2128,8 @@ TRANSLATIONS = {
                        "de": "Die Heftseite ließ sich nicht anzeigen."},
     "kb_seite": {"en": "Page %d/%d", "de": "Seite %d/%d"},
     "kb_passend": {"en": "fitted", "de": "passend"},
-    "kb_hinweis": {"en": "A zoom  Pad move  Select next page  B back",
-                   "de": "A Zoom  Steuerkreuz verschieben  Select nächste Seite  B zurück"},
+    "kb_hinweis": {"en": "A zoom  D-pad move  L/R or Select turn page  B back",
+                   "de": "A Zoom  Steuerkreuz verschieben  L/R oder Select blättern  B zurück"},
     # --- Build 351: die Zeitmaschine (fe/zeitmaschine.py) ---
     "zm_cat": {"en": "Time machine", "de": "Zeitmaschine"},
     "zm_titel": {"en": "TIME MACHINE", "de": "ZEITMASCHINE"},

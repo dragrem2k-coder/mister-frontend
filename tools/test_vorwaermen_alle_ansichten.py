@@ -345,11 +345,13 @@ check("der Coverflow kommt nur mit, wenn er die Vorgabe ist",
       "Grenze von 150.000 Dateien")
 check("und nie auf einem Bild, das ihn nicht zeigen kann",
       "self._ansicht_hd(_a) != _a" in _menue)
+# Build 376: der Kasten steht in _vorbereitung_geo(), damit
+# "Miniaturen pruefen" genau denselben nimmt.
 check("und holt sich vorn ausdruecklich den Kasten der LISTE",
-      'geo = self._art_panel_geometrie("liste")' in nur_code(
+      "geo = self._vorbereitung_geo()" in nur_code(
           koerper(_QF, "_thumb_prewarm_durchlauf", "Frontend"))
-      or "geo = self._art_panel_geometrie('liste')" in nur_code(
-          koerper(_QF, "_thumb_prewarm_durchlauf", "Frontend")),
+      and 'geo = self._art_panel_geometrie("liste")' in nur_code(
+          koerper(_QF, "_vorbereitung_geo", "Frontend")),
       "ohne Angabe waere es die Ansicht der Kategorie unter dem "
       "Zeiger - und die Listenansicht fehlte im ganzen Durchlauf")
 # Und dasselbe als Verhalten: steht der Zeiger auf einer Kategorie

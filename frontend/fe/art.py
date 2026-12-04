@@ -864,6 +864,122 @@ def alten_flachen_cache_aufraeumen():
 # verloren ausser Rechenzeit.
 THUMB_CACHE_MAX_FILES = 150000
 
+# BUILD 376: DIE GRENZE WAECHST MIT DER SAMMLUNG.
+#
+# Die 150000 sind eine Zahl von vor dem Coverflow. Wer ihn benutzt,
+# braucht je Cover bis zu sechs Miniaturen (Liste, Raster, Galerie,
+# drei Coverflow-Groessen) - bei 28000 Covern sind das 168000, mehr als
+# erlaubt. Dann verdraengt die Sammlung sich selbst, und genau das
+# sieht von aussen aus wie "die Covers werden immer wieder neu
+# gemacht". "Miniaturen vorbereiten" kennt die tatsaechlich noetige
+# Zahl und legt sie je Modus als bedarf.txt in den Ordner; die Grenze
+# ist dann dieser Bedarf plus 15 % Luft fuer den Vorauslader, nie
+# weniger als THUMB_CACHE_MAX_FILES und nie mehr als
+# THUMB_CACHE_DECKEL.
+THUMB_CACHE_DECKEL = 600000
+THUMB_CACHE_BEDARF_DATEI = "bedarf.txt"
+_bedarf_je_ordner = {}
+
+
+def _bedarf_lesen(ordner):
+    if ordner in _bedarf_je_ordner:
+        return _bedarf_je_ordner[ordner]
+    n = 0
+    try:
+        with open(os.path.join(ordner, THUMB_CACHE_BEDARF_DATEI)) as f:
+            n = max(0, int(f.read().strip() or 0))
+    except (OSError, ValueError):
+        n = 0
+    _bedarf_je_ordner[ordner] = n
+    return n
+
+
+def thumb_cache_grenze(ordner=None):
+    """Die Obergrenze fuer den Ordner des aktuellen (oder angegebenen)
+    Modus - siehe THUMB_CACHE_DECKEL."""
+    bedarf = _bedarf_lesen(ordner or THUMB_CACHE_DIR)
+    if not bedarf:
+        return THUMB_CACHE_MAX_FILES
+    return max(THUMB_CACHE_MAX_FILES,
+               min(THUMB_CACHE_DECKEL, bedarf + bedarf * 15 // 100))
+
+
+def thumb_cache_bedarf_setzen(n):
+    """Wieviele Miniaturen die Sammlung in diesem Modus braucht - von
+    "Miniaturen vorbereiten" gezaehlt, bevor es rechnet."""
+    ordner = THUMB_CACHE_DIR
+    n = max(0, int(n))
+    try:
+        os.makedirs(ordner, exist_ok=True)
+        tmp = os.path.join(ordner, THUMB_CACHE_BEDARF_DATEI + ".tmp")
+        with open(tmp, "w") as f:
+            f.write("%d\n" % n)
+        os.replace(tmp, os.path.join(ordner, THUMB_CACHE_BEDARF_DATEI))
+    except OSError:
+        pass
+    _bedarf_je_ordner[ordner] = n
+    return thumb_cache_grenze(ordner)
+
+# BUILD 376: WECHSELNDE LAUFWERKSNUMMERN GEHOEREN NICHT IN DEN SCHLUESSEL.
+#
+# NUTZER: "wenn ich zwischen CRT-Modus und HDMI-Modus wechsle, kann es
+# sein, dass die vorbereiteten Covers neu gemacht werden muessen? ...
+# das sollte schon auf der SD-Karte gespeichert werden".
+#
+# Gespeichert IST es - getrennt nach Modus (hd/ und sd/), und beide
+# Haelften bleiben beim Umschalten liegen. Aber der Schluessel enthielt
+# den vollen Pfad des Covers, und MiSTer haengt USB-Laufwerke der Reihe
+# nach unter /media/usb0, usb1 ... ein. Ein Umschalten mit Neustart,
+# ein zweiter Stick, eine andere Reihenfolge beim Erkennen - und
+# dieselben Cover liegen ploetzlich unter usb1 statt usb0. Fuer den
+# Zwischenspeicher waren das neue Dateien, und alles wurde neu
+# gerechnet. Jetzt steht im Schluessel "/media/usb*/..." - Groesse und
+# Aenderungszeit des Bildes bleiben drin und unterscheiden zwei
+# Laufwerke mit demselben Ordner nach wie vor.
+#
+# Was unter dem alten Schluessel schon liegt, wird beim ersten Treffer
+# umbenannt statt neu gerechnet (_alten_schluessel_uebernehmen).
+_WECHSEL_LAUFWERK = re.compile(r"^/media/usb\d+/")
+
+
+def _schluessel_pfad(path):
+    """Der Pfad, wie er in den Schluessel eingeht - ohne die Nummer des
+    USB-Laufwerks."""
+    if path and path.startswith("/media/usb"):
+        return _WECHSEL_LAUFWERK.sub("/media/usb*/", path, count=1)
+    return path
+
+
+# (Pfad, Breite, Hoehe), fuer die der alte Schluessel schon angesehen
+# wurde - einmal je Sitzung reicht. Notbremse wie bei _quell_stat.
+_umzug_gesehen = set()
+_UMZUG_GESEHEN_MAX = 60000
+
+
+def _alten_schluessel_uebernehmen(path, w, h, alt_sig, neu_key):
+    """Liegt die Miniatur noch unter dem Schluessel von vor Build 376,
+    wird sie umbenannt - kein Neurechnen, keine Kopie."""
+    merk = (path, w, h)
+    if merk in _umzug_gesehen:
+        return
+    if len(_umzug_gesehen) >= _UMZUG_GESEHEN_MAX:
+        _umzug_gesehen.clear()
+    _umzug_gesehen.add(merk)
+    try:
+        neu_p = _thumb_cache_path(neu_key)
+        if os.path.exists(neu_p):
+            return
+        alt_key = hashlib.sha1(alt_sig.encode(
+            "utf-8", "surrogateescape")).hexdigest()[:24]
+        alt_p = _thumb_cache_path(alt_key)
+        if os.path.exists(alt_p):
+            os.makedirs(os.path.dirname(neu_p), exist_ok=True)
+            os.replace(alt_p, neu_p)
+            _thumb_fehlt.discard(neu_p)
+    except OSError:
+        pass
+
+
 def _thumb_cache_key(path, w, h):
     """Cache-Schluessel aus Quellpfad + Zielgroesse + Dateigroesse/
     Aenderungszeitpunkt der Quelle - letzteres sorgt fuer automatische
@@ -883,14 +999,19 @@ def _thumb_cache_key(path, w, h):
     Cache ja vermeiden soll. Fuer den ueblichen Fall (Cover wird einmal
     ersetzt, danach lange nicht mehr angefasst) ist das unproblematisch."""
     st = _quelldaten(path)
+    sp = _schluessel_pfad(path)
     if st is None:
-        sig = "%s|%d|%d|%s%s" % (path, w, h, THUMB_ALGO_VERSION,
-                                 verkleinern_modus_kuerzel())
+        rest = "|%d|%d|%s%s" % (w, h, THUMB_ALGO_VERSION,
+                                verkleinern_modus_kuerzel())
     else:
-        sig = "%s|%d|%d|%d|%.6f|%s%s" % (path, w, h, st[0], st[1],
-                                         THUMB_ALGO_VERSION,
-                                         verkleinern_modus_kuerzel())
-    return hashlib.sha1(sig.encode("utf-8", "surrogateescape")).hexdigest()[:24]
+        rest = "|%d|%d|%d|%.6f|%s%s" % (w, h, st[0], st[1],
+                                        THUMB_ALGO_VERSION,
+                                        verkleinern_modus_kuerzel())
+    key = hashlib.sha1((sp + rest).encode(
+        "utf-8", "surrogateescape")).hexdigest()[:24]
+    if sp != path and st is not None:
+        _alten_schluessel_uebernehmen(path, w, h, path + rest, key)
+    return key
 
 
 # "Diese Datei gibt es nicht" - als Eintrag, nicht als Luecke. Siehe
@@ -3111,7 +3232,7 @@ def _thumb_cache_evict_if_needed():
     if _thumb_cache_anzahl is not None:
         _thumb_cache_anzahl += 1
         _thumb_cache_seit_zaehlung += 1
-        if (_thumb_cache_anzahl <= THUMB_CACHE_MAX_FILES
+        if (_thumb_cache_anzahl <= thumb_cache_grenze()
                 and _thumb_cache_seit_zaehlung < _THUMB_CACHE_NACHZAEHLEN_ALLE):
             return
 
@@ -3170,7 +3291,8 @@ def _thumb_cache_evict_if_needed():
             pass
     _thumb_cache_anzahl = len(names)
     _thumb_cache_seit_zaehlung = 0
-    if len(names) <= THUMB_CACHE_MAX_FILES:
+    grenze = thumb_cache_grenze()
+    if len(names) <= grenze:
         return
     entries = []
     for fp in names:
@@ -3201,7 +3323,7 @@ def _thumb_cache_evict_if_needed():
     # Durchgang. Jetzt wird auf ZIELFUELLUNG heruntergeraeumt (90 %),
     # der teure Durchgang laeuft dadurch nur noch etwa alle 2000
     # Schreibvorgaenge statt bei jedem einzelnen.
-    ziel = int(THUMB_CACHE_MAX_FILES * 0.9)
+    ziel = int(grenze * 0.9)
     to_remove = max(0, len(names) - ziel)
     to_remove = min(to_remove, len(entries))
     entfernt = 0
@@ -3221,7 +3343,7 @@ def _thumb_cache_evict_if_needed():
     LOG("THUMB_CACHE Verdraengung: %d von %d Eintraegen entfernt "
         "(Obergrenze %d) - taucht das oft auf, ist die Obergrenze fuer "
         "diese Sammlung zu klein."
-        % (to_remove, len(entries), THUMB_CACHE_MAX_FILES))
+        % (to_remove, len(entries), grenze))
 
 def _ist_kategorie_logo(pfad):
     """Gehoert dieses Bild zu einer Kategorie (SYSART_BASE oder, seit
@@ -4204,7 +4326,23 @@ def thumb_cache_stand():
                     pass
     except OSError:
         pass
-    return n, THUMB_CACHE_MAX_FILES, bytes_
+    return n, thumb_cache_grenze(), bytes_
+
+
+def thumb_cache_namen(ordner=None):
+    """Die Schluessel aller Miniaturen im Ordner des aktuellen (oder
+    angegebenen) Modus, als Menge (Build 376, "Miniaturen pruefen").
+    256 Verzeichnisse lesen statt hunderttausend Dateien einzeln
+    fragen."""
+    namen = set()
+    try:
+        for _u, _d, dateien in os.walk(ordner or THUMB_CACHE_DIR):
+            for f in dateien:
+                if f.endswith(".art"):
+                    namen.add(f[:-4])
+    except OSError:
+        pass
+    return namen
 
 
 def thumb_cache_stand_modus(hd):

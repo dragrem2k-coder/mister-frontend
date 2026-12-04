@@ -300,6 +300,61 @@ def test_url(tid):
     return "%s/index.php?site=t&id=%d" % (BASIS, int(tid))
 
 
+# BUILD 376: TESTS UEBER MEHRERE HEFTSEITEN.
+#
+# NUTZER: "mario kart 64 hat zwei testbericht seiten in der Maniac
+# ausgabe, die zweite wird mir nicht angezeigt, auch wenn ich select
+# druecke nicht". Er hat beide Adressen geschickt:
+#
+#     index.php?site=t&id=27557          Seite 1
+#     index.php?site=t&id=27557&s=2      Seite 2
+#
+# Auf jeder Testseite steht "Seiten: 1 2", die anderen Seiten als Link
+# mit "&s=<Nr>", die aktuelle ohne Link. Jede Seite traegt IHREN Scan -
+# geholt wurde bisher nur die erste. Die Kommentare darunter blaettern
+# ebenfalls, aber mit "&s=<Nr>&st=<Nr>" - die zaehlen hier nicht mit.
+MAX_SEITEN = 12
+_SEITEN_LINK = re.compile(r"site=t(?:&amp;|&)id=(\d+)(?:&amp;|&)s=(\d+)"
+                          r"(?!\d)(?!(?:&amp;|&)st=)", re.I)
+
+
+def seiten_url(tid, s):
+    """Adresse der Heftseite s (ab 1) eines Tests."""
+    if int(s) <= 1:
+        return test_url(tid)
+    return "%s&s=%d" % (test_url(tid), int(s))
+
+
+def seitenzahl(seite, tid=None):
+    """Wieviele Heftseiten hat der Test? Die hoechste "&s=<Nr>" in den
+    Links zu DIESEM Test, mindestens 1, hoechstens MAX_SEITEN."""
+    hoechste = 1
+    for m in _SEITEN_LINK.finditer(seite or ""):
+        if tid is not None and int(m.group(1)) != int(tid):
+            continue
+        hoechste = max(hoechste, int(m.group(2)))
+    return min(hoechste, MAX_SEITEN)
+
+
+def alle_scans(tid, holer=None):
+    """(heft, [Bildadressen]) ueber ALLE Heftseiten eines Tests. Die
+    erste Seite muss kommen (sonst KultboyFehler); faellt eine weitere
+    aus, bleibt es bei dem, was schon da ist - lieber eine Seite zeigen
+    als keine."""
+    holer = holer or holen
+    erste = _text(holer(seiten_url(tid, 1)))
+    heft, bilder = scans(erste)
+    for k in range(2, seitenzahl(erste, tid) + 1):
+        try:
+            _h, weitere = scans(_text(holer(seiten_url(tid, k))))
+        except KultboyFehler:
+            break
+        for u in weitere:
+            if u not in bilder:
+                bilder.append(u)
+    return heft, bilder
+
+
 def tests(seite):
     """Die Tests einer Uebersichtsseite: Liste von dicts mit heft, art,
     id, wertung, grafik, sound (je eine Liste, eine Zeile je System),
