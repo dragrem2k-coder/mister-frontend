@@ -14130,6 +14130,14 @@ class Frontend:
         for it in node.get("items", ()):
             if it[1] in ("game", "core"):
                 anzahl += 1
+        # Build 381: sind die Titel gezaehlt, steht hier dieselbe Zahl
+        # wie auf der Kachel - ein Titel je Spiel, ueber alle Ordner.
+        for _i, (_n, _nd, _sk) in enumerate(self.cats or ()):
+            if _nd is node and _sk:
+                _merk = self._kat_zaehlwerk()
+                if _merk.get("titel"):
+                    anzahl = _merk["zahlen"][_i]
+                break
         unterordner = len(node.get("folders", ()))
         if anzahl:
             zeilen.append(t("entries", anzahl))
@@ -14228,17 +14236,64 @@ class Frontend:
         sie werden hier nicht gezaehlt (siehe _kat_favoriten()), und
         eine Signatur, die auf etwas reagiert, das sie gar nicht
         betrifft, wirft den Zaehler grundlos weg."""
-        sig = (len(self.cats), self.cats[0][0] if self.cats else "")
+        sig = (len(self.cats), self.cats[0][0] if self.cats else "",
+               versionen_buendeln())
         merk = getattr(self, "_kat_zahlen_cache", None)
-        if merk is None or merk.get("_sig") != sig:
-            zahlen = [_count_tree_items(node)
-                      if isinstance(node, dict) else 0
-                      for _n, node, _sk in self.cats]
+        # Build 381: die TITEL statt der Dateien, sobald sie gezaehlt
+        # sind (im Hintergrund, siehe _kat_titel_bereit()).
+        titel = self._kat_titel_bereit()
+        if (merk is None or merk.get("_sig") != sig
+                or (titel is not None and not merk.get("titel"))):
+            zahlen = titel or [_count_tree_items(node)
+                               if isinstance(node, dict) else 0
+                               for _n, node, _sk in self.cats]
             merk = {"_sig": sig, "zahlen": zahlen,
                     "groesste": max(zahlen) if zahlen else 1,
-                    "favoriten": {}}
+                    "favoriten": {}, "titel": titel is not None}
             self._kat_zahlen_cache = merk
         return merk
+
+    def _kat_titel_bereit(self):
+        """BUILD 381: die Zahl der TITEL je Kategorie - oder None, solange
+        sie noch gezaehlt wird (oder "Ein Eintrag je Titel" AUS ist).
+
+        NUTZER: "auf der Hauptseite bei Arcade stehen noch 22876
+        Eintraege ... genauso beim C64 (9212)". Gezaehlt wurden Dateien,
+        die Liste zeigt aber seit Build 360/379 Titel.
+
+        IM HINTERGRUND, und das ist Absicht: ein Titel braucht den
+        Anzeigenamen, und den fuer 41.000 Eintraege zu bilden kostet auf
+        dem PC 80 ms, auf dem MiSTer gut eine Sekunde - zu viel fuer den
+        ersten Blick auf die Hauptseite. Bis der Faden fertig ist, stehen
+        die bisherigen Zahlen da; danach zeichnet der Leerlauf neu
+        (_kat_titel_neu). Nur System-Kategorien; Favoriten, Zuletzt
+        gespielt und Sammlungen zeigen, was in ihnen steht."""
+        if not versionen_buendeln() or not self.cats:
+            return None
+        tsig = tuple(id(node) for _n, node, _sk in self.cats)
+        fertig = getattr(self, "_kat_titel", None)
+        if fertig is not None and fertig[0] == tsig:
+            return fertig[1]
+        if getattr(self, "_kat_titel_laeuft", None) == tsig:
+            return None
+        self._kat_titel_laeuft = tsig
+        kats = list(self.cats)
+
+        def _zaehlen():
+            try:
+                zahlen = [(VERSIONEN.titel_zaehlen(node) if sk
+                           else _count_tree_items(node))
+                          if isinstance(node, dict) else 0
+                          for _n, node, sk in kats]
+            except Exception:                            # noqa: BLE001
+                LOG("Titel zaehlen:\n" + traceback.format_exc())
+                return
+            self._kat_titel = (tsig, zahlen)
+            self._kat_titel_neu = True
+
+        threading.Thread(target=_zaehlen, name="titelzahl",
+                         daemon=True).start()
+        return None
 
     def _kat_eintraege(self, i):
         """Wieviele Eintraege stecken in dieser Kategorie? Rekursiv."""
@@ -16584,6 +16639,14 @@ class Frontend:
                         and ART.warte_pruefen()):
                     ART._deferred_something = True
                     self._settled_redrawn = False
+                # Build 381: die Titelzahlen der Hauptseite sind fertig -
+                # einmal nachzeichnen (siehe _kat_titel_bereit()).
+                if getattr(self, "_kat_titel_neu", False):
+                    self._kat_titel_neu = False
+                    self._kat_zahlen_cache = None
+                    if self.page == 0:
+                        ART._deferred_something = True
+                        self._settled_redrawn = False
                 # Build 320: ERST einsammeln, DANN nachzeichnen - siehe
                 # _lader_einsammeln().
                 self._lader_einsammeln()

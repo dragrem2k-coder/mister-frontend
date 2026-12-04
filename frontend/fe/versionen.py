@@ -208,6 +208,37 @@ def buendeln(items, wahl=None, favoriten=(), extra=()):
     return raus, versionen
 
 
+def titel_zaehlen(node):
+    """BUILD 381: wieviele TITEL stecken in einem Kategorie-Baum?
+
+    NUTZER: "auf der Hauptseite bei Arcade stehen noch 22876 Eintraege -
+    ich glaube, dort werden noch alle mitgezaehlt ... genauso beim C64
+    (9212), da sind bestimmt mehrere Versionen von jeweils einem Spiel
+    drin."
+
+    Gezaehlt wird ueber den GANZEN Baum: jeder Titel einmal, egal in
+    wievielen Fassungen und Ordnern er liegt (_alternatives,
+    _Organized, Buchstabenordner). Was sich nicht buendeln laesst
+    (Hacks, .rbf, Menuepunkte), zaehlt je Pfad einmal."""
+    schl = set()
+    stapel = [node]
+    while stapel:
+        nd = stapel.pop()
+        if not isinstance(nd, dict):
+            continue
+        for it in nd.get("items", ()):
+            k = schluessel(it)
+            if k is None:
+                try:
+                    p = pfad(it)
+                except (IndexError, TypeError):
+                    p = None
+                k = ("#", p if isinstance(p, str) and p else id(it))
+            schl.add(k)
+        stapel.extend(nd.get("folders", {}).values())
+    return len(schl)
+
+
 def wahl_laden(pfad=None):
     """{Schluessel: Pfad} - die gemerkten Fassungen. Leer bei jedem
     Fehler. Gelesen wird nur, wenn sich die Datei geaendert hat."""

@@ -2319,7 +2319,11 @@ arcade category the versions from `_Arcade/_alternatives/` (all
 sub-folders) are added – the `_alternatives` folder stays visible, but
 inside it also shows one row per game. In front stands the remembered
 version, otherwise the main version without brackets, then World, USA,
-Europe, Japan. **On start the frontend asks which version** – the current
+Europe, Japan. **Since build 381 the number on the main page counts
+titles instead of files** – for arcade, C64 and every other system
+category, across all folders (`_alternatives`, `_Organized`, letter
+folders): every title once. It is counted in the background; during the
+first seconds after start the old number is still shown. **On start the frontend asks which version** – the current
 one is preselected (marked `*`), A starts it right away, another choice
 is remembered, B starts nothing. A game with only one version is not
 asked about; after *Choose version* in the context menu not a second

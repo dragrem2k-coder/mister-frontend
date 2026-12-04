@@ -13603,3 +13603,30 @@ Nintendo-Format ausgewertet.
 - Suite: 242 gruen. Mutationen (`mut380`): 8 von 8 rot ("loslassen
   vergisst nicht" erst nach einem zusaetzlichen Fall: zweimal kurz mit
   Pause ist kein Halten).
+
+## Nachtrag Build 381 - die Hauptseite zaehlt Titel statt Dateien
+
+**Stand:** 04.12.2026, `Dragend_Build_381.zip` (build_id
+`2026-11-28-381`). Version 5.2.
+
+Nutzer: "auf der Hauptseite bei Arcade stehen noch 22876 Eintraege ...
+kann man das anpassen, dass nur eine Version gezaehlt wird? Genauso beim
+C64 (9212)." Bestaetigt am Geraet: Build 380, Pad-Kombination im
+Xbox-Modus geht (`Start+Select+L+R am Pad (Tastenzustand, Gamepad)`);
+`type="s"` statt "f" in der MGL hilft bei NES/SNES nicht.
+
+- `fe/versionen.py` `titel_zaehlen(node)`: Menge der Schluessel ueber den
+  ganzen Baum; nicht Buendelbares je Pfad (sonst je Objekt).
+- `frontend.py` `_kat_titel_bereit()`: Faden "titelzahl" je
+  Kategorienliste (Signatur = ids der Knoten) einmal, nur Kategorien mit
+  Systemkuerzel, nur mit "Ein Eintrag je Titel"; 41.000 Eintraege kosten
+  am PC 80 ms, am MiSTer gut eine Sekunde - deshalb nicht auf dem
+  Hauptfaden. `_kat_zaehlwerk()` nimmt die Titel, sobald da; der
+  Leerlauf (`_kat_titel_neu`) verwirft den Zaehler und zeichnet die
+  Hauptseite einmal nach. `_kat_infozeilen()` dieselbe Zahl.
+- PRUEFUNG: `tools/test_titel_zaehlen.py` (neu).
+- Suite: 243 gruen. Mutationen (`mut381`): 9 von 9 rot - drei erst nach
+  schaerferen Pruefungen (Zaehler muss die Titel ohne Leeren nehmen;
+  kein zweiter Faden, solange einer laeuft; dieselbe Datei in zwei
+  Ordnern als eigenes Objekt, sonst legt Python gleiche Tupel-Konstanten
+  zusammen).

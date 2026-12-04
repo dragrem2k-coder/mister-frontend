@@ -13,6 +13,11 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **The main page counts games, not files.** Arcade, C64 and every other
+  system now show the number of titles – every game once, however many
+  versions and folders it has. Counted in the background; the main page
+  redraws by itself afterwards.
+
 - **L+R+Start+Select takes you back again – now with every pad.** Since
   the MiSTer update of 3 Dec the combination no longer arrived. The
   frontend now reads it through the key state of the devices, which

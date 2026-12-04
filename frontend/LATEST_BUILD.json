@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-380",
-  "summary": "L+R+Start+Select führt wieder ins Frontend zurück – jetzt mit jedem Pad (Xbox, D-Input, Switch, Kabel, Bluetooth), über den Tastenzustand.",
-  "details": "BUILD 380. fe/input.py: ZUSTAND_AUSSTIEG (Gamepad BTN_TL/TR/SELECT/START, Joystick BTN_BASE/BASE2/BASE5/BASE6), zustand_ausstieg(), InputManager._zustand_kombi() (EVIOCGKEY je Geraet, Fehler einmal geloggt), in wait_game_exit() jede Runde vor select, gehalten PAD_COMBO_HOLD -> pad_combo. frontend.py: Pad-Hinweis aus Build 377 und Pad-Befund der Ersten Hilfe entfallen. Texte: kein D-Input-Tipp mehr. PRUEFUNG: tools/test_pad_zustand.py (neu), test_erste_hilfe.py angepasst."
+  "build_id": "2026-11-28-381",
+  "summary": "Die Hauptseite zählt Spiele statt Dateien: Arcade, C64 und alle Systeme zeigen jeden Titel einmal, egal in wie vielen Fassungen er vorliegt.",
+  "details": "BUILD 381. fe/versionen.py titel_zaehlen() (ueber den ganzen Baum, Titel einmal, Unbuendelbares je Pfad). frontend.py: _kat_zaehlwerk() nimmt die Titel, sobald _kat_titel_bereit() sie im Hintergrund gezaehlt hat (Faden je Kategorienliste einmal, nur System-Kategorien, nur mit 'Ein Eintrag je Titel'); Leerlauf zeichnet die Hauptseite danach einmal neu; _kat_infozeilen() dieselbe Zahl. PRUEFUNG: tools/test_titel_zaehlen.py (neu)."
 }

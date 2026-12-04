@@ -2658,7 +2658,11 @@ Ebene der Arcade-Kategorie kommen die Fassungen aus
 `_Arcade/_alternatives/` (alle Unterordner) dazu – der Ordner
 `_alternatives` bleibt sichtbar, zeigt darin aber ebenfalls je Spiel eine
 Zeile. Vorn steht die gemerkte Fassung, sonst die Hauptfassung ohne
-Klammer, dann World, USA, Europe, Japan. **Beim Start fragt das Frontend,
+Klammer, dann World, USA, Europe, Japan. **Die Zahl auf der Hauptseite
+zählt seit Build 381 Titel statt Dateien** – für Arcade, C64 und jede
+andere System-Kategorie, über alle Ordner (`_alternatives`, `_Organized`,
+Buchstabenordner): jeder Titel einmal. Gezählt wird im Hintergrund; in
+den ersten Sekunden nach dem Start steht noch die alte Zahl da. **Beim Start fragt das Frontend,
 welche Version** – die jetzige ist vorgewählt (mit `*`), A startet sie
 sofort, eine andere wird gemerkt, B startet nichts. Hat das Spiel nur eine
 Fassung, wird nicht gefragt; nach *Version wählen* im Kontextmenü auch

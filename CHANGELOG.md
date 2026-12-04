@@ -13,6 +13,11 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Die Hauptseite zählt Spiele, nicht Dateien.** Bei Arcade, C64 und
+  allen anderen Systemen steht jetzt die Zahl der Titel – jedes Spiel
+  einmal, egal in wie vielen Fassungen und Ordnern es liegt. Gezählt wird
+  im Hintergrund, die Hauptseite zeichnet danach von selbst neu.
+
 - **L+R+Start+Select führt wieder zurück – jetzt mit jedem Pad.** Seit
   dem MiSTer-Update vom 3.12. kam die Kombination nicht mehr an. Das
   Frontend liest sie jetzt über den Tastenzustand der Geräte, den MiSTers
