@@ -13701,3 +13701,27 @@ Kategorie nicht; die Kassetten-Streifen bekommt der Amstrad CPC.
   Pruefungen (os.replace mitgezaehlt; Notbremse zaehlt die Runden;
   CD-Ring in vier gedrehten Vierteln und in drei Dritteln - bei
   gegenueberliegenden Grenzen faellt ein falsches Vorzeichen nicht auf).
+
+## Nachtrag Build 384 - kein Rest des Ladebildschirms nach dem Spiel
+
+**Stand:** 04.12.2026, `Dragend_Build_384.zip` (build_id
+`2026-11-28-384`). Version 5.2.
+
+Nutzer (Foto, SNES-Liste mit Modul und "SNES" dahinter): "Wenn ich ein
+Spiel wieder verlasse, sieht man es noch im Hintergrund" - "bei jedem".
+
+- Ursache: der Ladebildschirm schreibt in denselben Puffer wie die Seite.
+  `draw()` nach der Rueckkehr zeichnet aber nur, was sich an der SEITE
+  geaendert hat; alles dazwischen blieb Ladebildschirm.
+- `frontend.py` `ladebild_zeigen()`: im `finally` `fb.mark_full_redraw()`
+  und `_force_full_redraw = True` - beide Rueckkehrwege (mit und ohne
+  Vorzeichnen) zeichnen damit die ganze Seite.
+- Am Pruefstand nachgestellt (1920x1080, Spieleliste, Game-Boy-Bild):
+  Punkte im Game-Boy-Gruen nach `draw()` vorher 51.070, jetzt 0.
+- PRUEFUNG: `tools/test_ladebild.py` um genau diesen Fall ergaenzt.
+- Suite: 245 gruen. Mutationen (`mut384`): "kein Neuzeichnen" rot. Jede
+  der beiden Zeilen allein reicht fuer die Liste ("nur Generation", "nur
+  Zwang" gruen) - beide bleiben mit Absicht: `full_redraw_gen` sichern
+  die Schnellwege der Galerie/Rasteransicht ab, `_force_full_redraw` den
+  vollen Aufbau; so macht es auch `back_to_frontend()` bei geaenderter
+  Bildgroesse.

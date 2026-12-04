@@ -21029,6 +21029,14 @@ class Frontend:
         finally:
             if griff is not None:
                 griff.stoppen()
+            # Build 384: der Puffer haelt jetzt den Ladebildschirm, nicht
+            # mehr die Seite. draw() zeichnet sonst nur, was sich an der
+            # SEITE geaendert hat - nach der Rueckkehr stand der Rest des
+            # Ladebildschirms dahinter (Foto des Nutzers: Modul und
+            # "SNES" mitten in der Spieleliste). Also beim naechsten Mal
+            # alles neu.
+            self.fb.mark_full_redraw()
+            self._force_full_redraw = True
         return ergebnis
 
     def run_core(self, path, label=None, syskey=None, ra=False,

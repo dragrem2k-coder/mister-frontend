@@ -13,6 +13,10 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Nach dem Spiel kein Rest des Ladebildschirms mehr.** Zurück im
+  Frontend stand er bei jedem System noch hinter der Liste; jetzt wird
+  die Seite danach ganz neu gezeichnet.
+
 - **Ladebildschirm je System.** Vor jedem Start gut anderthalb Sekunden
   Animation mit Klang: Datasetten-Streifen und SID-Ladermusik beim C64,
   klackerndes Diskettenlaufwerk beim Amiga, Modul oder CD mit Systemname,

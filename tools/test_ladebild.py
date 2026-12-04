@@ -420,6 +420,26 @@ try:
             LB.zeigen = _z
     finally:
         LB.MODUS_DATEI = _modus
+    # Build 384 (Foto des Nutzers: nach dem Spiel stand der Rest des
+    # Ladebildschirms hinter der Spieleliste): danach wird die Seite
+    # ganz neu gezeichnet - kein Punkt des Ladebildschirms bleibt.
+    H.set_screen(1920, 1080)
+    fe = H.make_frontend(page=1)
+    fe._play_ducked_sfx = lambda name, griff=None: None
+    fe.inp.read_action = knopf
+    fe.draw()
+    LB.MODUS_DATEI = os.path.join(TMP, "modus_fe2")
+    try:
+        open(LB.MODUS_DATEI, "w").write("bild")
+        fe.ladebild_zeigen("/x.mgl", "GAMEBOY")
+    finally:
+        LB.MODUS_DATEI = _modus
+    gruen = bytes((15, 188, 155))           # (155, 188, 15) als BGR
+    vorher = bytes(fe.fb.buf).count(gruen)
+    fe.draw()
+    nachher = bytes(fe.fb.buf).count(gruen)
+    check("nach dem Ladebildschirm: die Seite ganz neu, nichts bleibt "
+          "stehen", vorher > 100000 and nachher == 0, (vorher, nachher))
     q = open(H.FRONTEND_PY, encoding="utf-8").read()
     rc = q.split("    def run_core(self, path")[1].split("\n    def ")[0]
     check("run_core(): nach der Musikpause, vor launch_core(), nie in der "

@@ -13,6 +13,10 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **No leftover loading screen after a game.** Back in the frontend it
+  still showed behind the list for every system; now the page is redrawn
+  completely afterwards.
+
 - **Loading screen per system.** About one and a half seconds of animation
   with sound before every start: tape stripes and SID-style loader music
   for the C64, a clacking floppy drive for the Amiga, cartridge or CD with

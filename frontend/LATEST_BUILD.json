@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-383",
-  "summary": "Ladebildschirm je System: vor jedem Start kurz Datasetten-Streifen, Diskettenlaufwerk, Modul, CD oder INSERT COIN – mit Klang, jeder Knopf startet sofort.",
-  "details": "BUILD 383. fe/ladebild.py (neu): acht Arten auf gedachter 320x240-Flaeche, nur Flaechen und Text (C), 20 Bilder/s, 1,7 s, Knopf bricht nach 0,25 s ab, Notbremse. frontend.py ladebild_zeigen() in run_core() nach der Musikpause, vor launch_core(), nie in der Vorfuehrung. Klaenge: tools/ladebild_klaenge.py -> frontend/sfx_source/lade_*.wav, fe/audio.py lade_klaenge_sicherstellen() mit Lautstaerke. Menue Anzeige & Sound: AN / NUR BILD / AUS. PRUEFUNG: tools/test_ladebild.py (neu)."
+  "build_id": "2026-11-28-384",
+  "summary": "Nach dem Spiel steht kein Rest des Ladebildschirms mehr hinter der Liste – die Seite wird danach ganz neu gezeichnet.",
+  "details": "BUILD 384. frontend.py ladebild_zeigen(): im finally fb.mark_full_redraw() und _force_full_redraw - draw() zeichnete nach der Rueckkehr nur, was sich an der Seite geaendert hatte, der Rest des Ladebildschirms blieb im Puffer (Foto des Nutzers). PRUEFUNG: tools/test_ladebild.py (Gameboy-Gruen nach draw() gezaehlt: vorher 51070 Punkte, jetzt 0)."
 }
