@@ -137,6 +137,9 @@ import fe.ladebild as _LB                                # noqa: E402
 _LB.MODUS_DATEI = os.path.join(_WT_ORDNER, "ladebild")
 with open(_LB.MODUS_DATEI, "w") as _f:
     _f.write("aus\n")
+# Build 385: die gemerkten Titelzahlen nie auf die echte Karte.
+import fe.versionen as _VER                              # noqa: E402
+_VER.TITELZAHL_FILE = os.path.join(_WT_ORDNER, "titelzahl.json")
 # Build 356: Sicherung und Fehlerbericht schreiben nie auf die echte
 # Karte und lesen nie die echten Protokolle dieses Rechners.
 import fe.sicherung as _SICH                             # noqa: E402

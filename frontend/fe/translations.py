@@ -1805,18 +1805,15 @@ TRANSLATIONS = {
     "sys_ladebild_aus": {"en": "Loading screen: OFF",
                          "de": "Ladebildschirm: AUS"},
     # --- Build 378: NES/SNES ueber den RA-Core (fe/ra_umgehung.py) ---
-    "sys_ra_umgehung_an": {"en": "NES/SNES via RA core (MiSTer bug): AUTO",
-                           "de": "NES/SNES über RA-Core (MiSTer-Fehler): AUTOMATISCH"},
-    "sys_ra_umgehung_aus": {"en": "NES/SNES via RA core (MiSTer bug): OFF",
-                            "de": "NES/SNES über RA-Core (MiSTer-Fehler): AUS"},
+    "sys_ra_umgehung_an": {"en": "NES/SNES via RA core (stopgap): AUTO",
+                           "de": "NES/SNES über RA-Core (Notlösung): AUTOMATISCH"},
+    "sys_ra_umgehung_aus": {"en": "NES/SNES via RA core (stopgap): OFF",
+                            "de": "NES/SNES über RA-Core (Notlösung): AUS"},
     "pl_ra_umgehung_t": {"en": "NES/SNES start via the RA core",
                          "de": "NES/SNES starten über den RA-Core"},
     "pl_ra_umgehung": {
-        "en": "The MiSTer main program (version %s) does not load NES and SNES games from a launch file. The frontend starts them via the RA core instead (System > Options). Once MiSTer has fixed it, switch that option OFF.",
-        "de": "Das MiSTer-Hauptprogramm (Fassung %s) lädt NES- und SNES-Spiele aus einer Startdatei nicht. Das Frontend startet sie deshalb über den RA-Core (System → Optionen). Hat MiSTer den Fehler behoben, diesen Punkt auf AUS stellen."},
-    "pl_ra_umgehung_kein": {
-        "en": "The MiSTer main program (version %s) does not load NES and SNES games from a launch file, and there is no RA core on the card. Start NES/SNES from the OSD, or install the RA cores (Update All, RetroAchievements).",
-        "de": "Das MiSTer-Hauptprogramm (Fassung %s) lädt NES- und SNES-Spiele aus einer Startdatei nicht, und auf der Karte liegt kein RA-Core. NES/SNES übers OSD starten oder die RA-Cores installieren (Update All, RetroAchievements)."},
+        "en": "The stopgap \"NES/SNES via RA core\" is on (MiSTer main program version %s). Since build 385 it is no longer needed: the frontend now writes the slot number the new main program expects, and NES and SNES load with the normal core again. Switch it OFF in System > Options.",
+        "de": "Die Notlösung „NES/SNES über RA-Core“ ist an (MiSTer-Hauptprogramm Fassung %s). Seit Build 385 braucht es sie nicht mehr: das Frontend schreibt jetzt die Ladenummer, die das neue Hauptprogramm verlangt, und NES und SNES laden wieder mit dem normalen Core. Unter System → Optionen auf AUS stellen."},
     # --- Build 377: Erste Hilfe (fe/problemloeser.py) ---
     "sys_erste_hilfe": {"en": "First aid: is everything in the right place?",
                         "de": "Erste Hilfe: liegt alles am richtigen Platz?"},

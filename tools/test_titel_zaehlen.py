@@ -167,6 +167,107 @@ check("Merker loeschen, Zaehler verwerfen, auf der Hauptseite nachzeichnen",
       and "ART._deferred_something = True" in haken
       and "self._settled_redrawn = False" in haken)
 
+# ---------------------------------------------------------------------
+print()
+print("Test 4: gemerkt - nach dem Spiel und nach dem Neustart (Build 385)")
+# ---------------------------------------------------------------------
+# NUTZER: "wenn ich aus einem Spiel zurueck auf die Hauptseite gehe,
+# laggt es ganz schoen ... erst die grosse Anzahl, dann geht sie runter,
+# als wenn er es immer wieder neu abfragt anstatt es zu speichern."
+import copy                                              # noqa: E402
+import json                                              # noqa: E402
+if os.path.exists(V.TITELZAHL_FILE):
+    os.remove(V.TITELZAHL_FILE)
+fm.versionen_buendeln = lambda: True
+starts = []
+_thread = fm.threading.Thread
+
+
+def _merken(*a, **k):
+    if k.get("name") == "titelzahl":      # die anderen Faeden des Geruests
+        starts.append(k.get("name"))      # zaehlen hier nicht
+    return _thread(*a, **k)
+
+
+try:
+    fe = H.make_frontend(page=0)
+    fe.cats = [("C64", C64, "C64"), ("Arcade", ARC, "ARCADE"),
+               ("Favoriten", fav, None)]
+    fm.threading.Thread = _merken
+    fe._kat_titel_bereit()
+    ende = time.time() + 10
+    while getattr(fe, "_kat_titel", None) is None and time.time() < ende:
+        time.sleep(0.01)
+    check("das erste Mal: gezaehlt (ein Faden)", starts == ["titelzahl"]
+          and fe._kat_titel[1] == [4, 3, 2], (starts, fe._kat_titel))
+    gemerkt = V.titelzahl_laden()
+    check("auf die Karte gemerkt: Name|System|Dateien -> Titel",
+          gemerkt == {"C64|C64|7": 4, "Arcade|ARCADE|7": 3}, gemerkt)
+    # nach dem Spiel: dieselben Kategorien, aber neue Knoten
+    del starts[:]
+    fe.cats = [("C64", copy.deepcopy(C64), "C64"),
+               ("Arcade", copy.deepcopy(ARC), "ARCADE"),
+               ("Favoriten", copy.deepcopy(fav), None)]
+    fe._kat_zahlen_cache = None
+    sofort = [fe._kat_eintraege(i) for i in range(3)]
+    check("nach dem Spiel (neue Knoten): sofort die Titel, kein Faden",
+          sofort == [4, 3, 2] and starts == [], (sofort, starts))
+    # nach einem Neustart: aus der Datei
+    fe2 = H.make_frontend(page=0)
+    fe2.cats = list(fe.cats)
+    fe2._kat_zahlen_cache = None
+    sofort = [fe2._kat_eintraege(i) for i in range(3)]
+    check("nach einem Neustart: sofort aus der Datei, kein Faden",
+          sofort == [4, 3, 2] and starts == [], (sofort, starts))
+    # eine Datei mehr in C64: nur dann wird neu gezaehlt
+    mehr = copy.deepcopy(C64)
+    mehr["items"].append(spiel("Katakis (Hack Speed)"))
+    fe2.cats = [("C64", mehr, "C64")] + fe2.cats[1:]
+    fe2._kat_zahlen_cache = None
+    gezaehlt = []
+    _tz = V.titel_zaehlen
+    _rep = V.os.replace
+    ersetzt = []
+
+    def _tz_merken(node):
+        gezaehlt.append(node)
+        return _tz(node)
+
+    def _rep_merken(a, b):
+        ersetzt.append((os.path.basename(a), os.path.basename(b)))
+        return _rep(a, b)
+    fm.VERSIONEN.titel_zaehlen = _tz_merken
+    V.os.replace = _rep_merken
+    erst = fe2._kat_eintraege(0)
+    ende = time.time() + 10
+    while not fe2._kat_titel or fe2._kat_titel[1][0] != 5:
+        if time.time() > ende:
+            break
+        time.sleep(0.01)
+    fm.VERSIONEN.titel_zaehlen = _tz
+    V.os.replace = _rep
+    check("eine Datei mehr: neu gezaehlt (5), die anderen gemerkt",
+          starts == ["titelzahl"] and fe2._kat_titel[1] == [5, 3, 2]
+          and V.titelzahl_laden() == {"C64|C64|8": 5, "Arcade|ARCADE|7": 3},
+          (starts, fe2._kat_titel, V.titelzahl_laden()))
+    check("... und NUR diese Kategorie gezaehlt",
+          gezaehlt == [mehr], len(gezaehlt))
+    check("geschrieben ueber .tmp und os.replace(), keine bleibt liegen",
+          not os.path.exists(V.TITELZAHL_FILE + ".tmp")
+          and ersetzt == [("titelzahl.json.tmp", "titelzahl.json")],
+          ersetzt)
+    with open(V.TITELZAHL_FILE, "w") as f_:
+        json.dump({"stand": V.TITELZAHL_STAND + 1, "zahlen": {"x|y|1": 1}},
+                  f_)
+    check("anderer Stand: nichts gemerkt", V.titelzahl_laden() == {})
+    with open(V.TITELZAHL_FILE, "w") as f_:
+        f_.write("{kaputt")
+    check("kaputte Datei: nichts gemerkt, kein Fehler",
+          V.titelzahl_laden() == {})
+finally:
+    fm.threading.Thread = _thread
+    fm.versionen_buendeln = _vb
+
 print()
 if fails:
     print("FEHLGESCHLAGEN: %d" % len(fails))

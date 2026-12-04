@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-384",
-  "summary": "Nach dem Spiel steht kein Rest des Ladebildschirms mehr hinter der Liste – die Seite wird danach ganz neu gezeichnet.",
-  "details": "BUILD 384. frontend.py ladebild_zeigen(): im finally fb.mark_full_redraw() und _force_full_redraw - draw() zeichnete nach der Rueckkehr nur, was sich an der Seite geaendert hatte, der Rest des Ladebildschirms blieb im Puffer (Foto des Nutzers). PRUEFUNG: tools/test_ladebild.py (Gameboy-Gruen nach draw() gezaehlt: vorher 51070 Punkte, jetzt 0)."
+  "build_id": "2026-11-28-385",
+  "summary": "NES, SNES, GBA und 32X laden wieder: die Startdatei trägt jetzt die Ladenummer, die das neue MiSTer-Hauptprogramm verlangt. Dazu kein Ruckeln mehr auf der Hauptseite nach dem Spiel.",
+  "details": "BUILD 385. fe/systems.py: index je System aus den CONF_STR der Cores (NES/FDS 0, SNES 1, GBA 0, S32X 0, Lynx/Coleco/GnW/Astrocade 0, Jaguar f1, 3DO/CDi s0). fe/launch.py index_aus_system(): gemerkte Startwerte werden beim Schreiben der MGL berichtigt. fe/ra_umgehung.py: Vorgabe AUS (AN_FLAG). Titelzahl je Kategorie gemerkt (fe/versionen.py titelzahl_*, /media/fat/frontend/titelzahl.json). PRUEFUNG: tools/test_mgl_index.py (neu), test_titel_zaehlen, test_ra_umgehung, test_core_genau."
 }

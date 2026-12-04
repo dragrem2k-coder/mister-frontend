@@ -14275,20 +14275,42 @@ class Frontend:
         fertig = getattr(self, "_kat_titel", None)
         if fertig is not None and fertig[0] == tsig:
             return fertig[1]
+        # Build 385: je Kategorie gemerkt (Name, System, Dateizahl) - nach
+        # einem Spiel sind die Knoten neu, die Kategorien aber dieselben.
+        # Siehe titelzahl_*() in fe/versionen.py.
+        merker = getattr(self, "_titel_merker", None)
+        if merker is None:
+            merker = VERSIONEN.titelzahl_laden()
+            self._titel_merker = merker
+        kats = list(self.cats)
+        dateien = [_count_tree_items(node) if isinstance(node, dict) else 0
+                   for _n, node, _sk in kats]
+        schl = [VERSIONEN.titelzahl_schluessel(n, sk, d)
+                if sk and isinstance(node, dict) else None
+                for (n, node, sk), d in zip(kats, dateien)]
+        if all(k is None or k in merker for k in schl):
+            zahlen = [merker[k] if k is not None else d
+                      for k, d in zip(schl, dateien)]
+            self._kat_titel = (tsig, zahlen)
+            return zahlen
         if getattr(self, "_kat_titel_laeuft", None) == tsig:
             return None
         self._kat_titel_laeuft = tsig
-        kats = list(self.cats)
 
         def _zaehlen():
             try:
-                zahlen = [(VERSIONEN.titel_zaehlen(node) if sk
-                           else _count_tree_items(node))
-                          if isinstance(node, dict) else 0
-                          for _n, node, sk in kats]
+                alt = self._titel_merker
+                zahlen = [alt[k] if k in alt
+                          else (VERSIONEN.titel_zaehlen(node) if k else d)
+                          for (_n, node, _sk), k, d in zip(kats, schl,
+                                                            dateien)]
             except Exception:                            # noqa: BLE001
                 LOG("Titel zaehlen:\n" + traceback.format_exc())
                 return
+            neu = {k: z for k, z in zip(schl, zahlen) if k is not None}
+            if neu != alt:
+                self._titel_merker = neu
+                VERSIONEN.titelzahl_speichern(neu)
             self._kat_titel = (tsig, zahlen)
             self._kat_titel_neu = True
 
@@ -18597,12 +18619,11 @@ class Frontend:
             ver = RAU.main_version()
             if ver is not None and ver >= RAU.ERSTE_FEHLERHAFTE:
                 ra = any(find_ra_core(sk) for sk in ("NES", "SNES"))
+                # Build 385: die Ursache war der index= in der MGL
+                # (fe/systems.py) - die Umgehung braucht es nicht mehr.
                 if ra and RAU.an():
                     befunde.append((PL.HINWEIS, t("pl_ra_umgehung_t"),
                                     t("pl_ra_umgehung", ver)))
-                elif not ra:
-                    befunde.append((PL.PROBLEM, t("pl_ra_umgehung_t"),
-                                    t("pl_ra_umgehung_kein", ver)))
                 befunde.sort(key=lambda b: -b[0])
         except Exception:                                # noqa: BLE001
             pass

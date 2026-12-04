@@ -131,8 +131,10 @@ try:
         inhalt = open(p).read()
         check("<rbf>_Console/SNES_20260823</rbf> in der MGL",
               "<rbf>_Console/SNES_20260823</rbf>" in inhalt, inhalt)
-        check("... der Rest unveraendert (Pfad, delay, type, index)",
-              'delay="2" type="f" index="0" path="../../../../../media/usb0/'
+        # Build 385: SNES verlangt index 1 ("FS1," im CONF_STR) - die
+        # Systemtabelle gilt, auch wenn ein gemerkter Eintrag 0 traegt.
+        check("... Pfad und delay unveraendert, index aus der Tabelle (1)",
+              'delay="2" type="f" index="1" path="../../../../../media/usb0/'
               'games/SNES/1 US - F-M/F1 Pole Position (USA).sfc"' in inhalt)
         check("das Log nennt beide Namen",
               any("_Console/SNES -> _Console/SNES_20260823" in z

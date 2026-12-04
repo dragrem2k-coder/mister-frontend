@@ -13725,3 +13725,68 @@ Spiel wieder verlasse, sieht man es noch im Hintergrund" - "bei jedem".
   die Schnellwege der Galerie/Rasteransicht ab, `_force_full_redraw` den
   vollen Aufbau; so macht es auch `back_to_frontend()` bei geaenderter
   Bildgroesse.
+
+## Nachtrag Build 385 - der index in der MGL; Titelzahlen gemerkt
+
+**Stand:** 04.12.2026, `Dragend_Build_385.zip` (build_id
+`2026-11-28-385`). Version 5.2.
+
+Nutzer: "32X stuerzt ab, GBA laeuft auch nicht, Super Game Boy auch nicht
+- der RA-Core beim GBA startet ... schau nochmal im Netz nach". Und:
+"seit 2-3 Builds laggt es, wenn ich aus einem Spiel zurueck auf die
+Hauptseite gehe ... erst die grosse Anzahl, dann geht sie runter".
+
+**1. Die Ursache des NES/SNES-Fehlers (Builds 377/378).**
+- Quelle: mrext Issue #257 (4.12.2026): NES/SNES-Favoriten "No file
+  specified" nach dem MiSTer-Update, behoben durch die index-Ziffer
+  (SNES 0 -> 1, NES 1 -> 0). Main_MiSTer menu.cpp (gelesen): der
+  Ladeeintrag passt nur, wenn die Ziffer nach F/FS/FC bzw. S/SC im
+  CONF_STR (keine = 0) gleich index ist und der Typ stimmt; der letzte
+  passende gewinnt; passt keiner, wird das MGL-Element verworfen. Die
+  Aenderung vom 2.12. ("mgl: start every item with submenu = -1")
+  nahm den Rueckfall auf den ersten Eintrag weg. MiSTer_RA ist aelter -
+  darum lief der RA-Core.
+- CONF_STR nachgelesen (raw .sv, MiSTer-devel, master): NES `FS,` 0,
+  SNES `FS1,` 1, GBA `FS,` 0, S32X `FS,` 0, SGB `FS1,` 1, Gameboy `FS1,`,
+  MegaDrive `FS1,`, N64 `FS1,`, SMS `FS1,`/`FS2,`, TGFX16 `FS0,`/`FS1,`/
+  `S0,`, PSX `S1,`, MegaCD/Saturn `S0,`, NeoGeo `FS1,`/`S1,`, Atari7800
+  `FS1,`, Lynx `FS,` 0, Coleco `F,` 0, Jaguar `FS1,` (vorher s!), Vectrex
+  `FS1,`, WonderSwan `FS1,`, VirtualBoy `FS1,`, Odyssey2 `F1,`, Gamate
+  `F1,`, CreatiVision `F1,`/`F3,`, GnW `F,` 0, Casio `FC1,`, Astrocade
+  `F,` 0, AdventureVision `F1,`, Amstrad `S0,`/`F4,`/`F6,`, ao486
+  `S0,`/`S2,`, 3DO `S0,` (vorher s1), CDi `S0,` (vorher s1), C64 `F1,`/
+  `S0,`. Nicht lesbar (Rate-Limit/404): Atari5200, Intellivision,
+  PokemonMini, ChannelF, VC4000, Arcadia, Minimig, SNES_Tracker (bleibt
+  wie SNES: 1 - ein Ableger des SNES-Cores; nicht geprueft).
+- Offen: ColecoVision hat zwei Eintraege ohne Ziffer (`F,COLBINROM` und
+  `F,SG`) - nach der Regel gewinnt der letzte; ob .col dann geladen
+  wird, ist am Geraet zu pruefen. SGB schrieb schon 1 - laedt er nicht,
+  ist es etwas anderes (BIOS?).
+- `fe/systems.py`: die Ziffern oben. `fe/launch.py`
+  `index_aus_system()`: beim Schreiben gilt die Tabelle fuer (Core-Kopf
+  ohne Datum, Endung) - gemerkte Startwerte (Zuletzt gespielt,
+  Zufalls-Zock, Sammlungen) tragen noch die alten Ziffern; widersprechen
+  sich zwei Systeme, bleibt der uebergebene Wert. Log
+  `write_mgl: type/index a/b -> c/d (kopf)`.
+- `fe/ra_umgehung.py`: Vorgabe AUS (`AN_FLAG` statt `AUS_FLAG`); Erste
+  Hilfe meldet nur noch "Notloesung ist an - auf AUS stellen", kein
+  Problem mehr ohne RA-Core. Texte und Systemtext angepasst.
+
+**2. Titelzahl gemerkt.**
+- Build 381 merkte die Titel an den ids der Knoten; nach einem Spiel
+  werden die Listen neu eingelesen -> neue Knoten -> der Faden zaehlte
+  alles neu (gut 1 s Last auf dem MiSTer, solange Dateizahlen).
+- `fe/versionen.py` `titelzahl_schluessel/laden/speichern()`: je
+  Kategorie "Name|System|Dateien" -> Titel, Datei
+  `/media/fat/frontend/titelzahl.json` (Stand-Nummer, .tmp +
+  os.replace). `frontend.py` `_kat_titel_bereit()`: kennt der Merker
+  alle Kategorien, stehen die Titel sofort da (kein Faden); sonst zaehlt
+  der Faden nur die unbekannten und schreibt den Merker (nur aktuelle
+  Kategorien). Pruefstand: Datei im Temp-Ordner (`_harness.py`).
+- PRUEFUNG: `tools/test_mgl_index.py` (neu); `test_titel_zaehlen.py`
+  Test 4; `test_ra_umgehung.py`, `test_core_genau.py` angepasst.
+- `test_system_abdeckung.py` (BESTAND), `test_amiga_start.py`: die
+  geaenderten Ziffern nachgetragen, mit Begruendung.
+- Suite: 246 gruen. Mutationen (`mut385`): 15 von 15 rot - drei erst nach
+  schaerferen Pruefungen (ags mit einer Endung, die die Tabelle kennt;
+  os.replace mitgezaehlt; nur die geaenderte Kategorie wird gezaehlt).

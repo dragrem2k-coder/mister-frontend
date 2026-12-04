@@ -116,22 +116,28 @@ print("Test 3: die Startparameter der BESTEHENDEN Systeme sind unveraendert")
 # Die Werte hier sind der Stand VOR der Erweiterung, von Hand
 # festgehalten. Sie stimmen ausserdem mit der mrext-Datenbank ueberein
 # (abgerufen und verglichen) - zwei unabhaengige Belege.
+#
+# BUILD 385: NES, SNES (mit SMW-Hacks und Tracker) und GBA geaendert - mit
+# Absicht. Das MiSTer-Hauptprogramm vom 2./3.12.2026 verlangt die Ziffer
+# aus dem CONF_STR des Cores; die alten Werte (mrext, MiSTer-Doku) gingen
+# nur, weil es vorher auf den ersten Eintrag zurueckfiel. Belege: die
+# CONF_STR der Cores und mrext Issue #257 (tools/test_mgl_index.py).
 BESTAND = {
-    "NES":        {".nes": (2, "f", 1)},
-    "SNES":       {".sfc": (2, "f", 0), ".smc": (2, "f", 0)},
+    "NES":        {".nes": (2, "f", 0)},
+    "SNES":       {".sfc": (2, "f", 1), ".smc": (2, "f", 1)},
     "Genesis":    {".md": (1, "f", 1), ".gen": (1, "f", 1), ".bin": (1, "f", 1)},
     "N64":        {".n64": (1, "f", 1), ".z64": (1, "f", 1)},
     "PSX":        {".chd": (1, "s", 1), ".cue": (1, "s", 1)},
     "GAMEBOY":    {".gb": (2, "f", 1)},
     "GBC":        {".gbc": (2, "f", 1)},
-    "GBA":        {".gba": (2, "f", 1)},
+    "GBA":        {".gba": (2, "f", 0)},
     "SMS":        {".sms": (1, "f", 1), ".gg": (1, "f", 2)},
     "TGFX16":     {".pce": (1, "f", 0), ".sgx": (1, "f", 1)},
     "MegaCD":     {".chd": (1, "s", 0), ".cue": (1, "s", 0)},
     "Saturn":     {".chd": (1, "s", 0), ".cue": (1, "s", 0)},
     "NEOGEO":     {".neo": (1, "f", 1)},
-    "SMW_HACKS":  {".sfc": (2, "f", 0), ".smc": (2, "f", 0)},
-    "SNES_ALTTP_TRACKER": {".sfc": (2, "f", 0), ".smc": (2, "f", 0)},
+    "SMW_HACKS":  {".sfc": (2, "f", 1), ".smc": (2, "f", 1)},
+    "SNES_ALTTP_TRACKER": {".sfc": (2, "f", 1), ".smc": (2, "f", 1)},
     "VIRTUALBOY": {".vb": (1, "f", 1)},
 }
 BESTAND_ORDNER = {

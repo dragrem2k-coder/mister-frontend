@@ -45,6 +45,9 @@ import re
 from fe.naming import _region_rank, display_name
 
 WAHL_FILE = "/media/fat/frontend/versionen.json"
+# Build 385: die gezaehlten Titel je Kategorie, gemerkt (titelzahl_*()).
+TITELZAHL_FILE = "/media/fat/frontend/titelzahl.json"
+TITELZAHL_STAND = 1        # erhoehen, wenn sich schluessel() aendert
 
 # Was einen eigenen Eintrag behaelt, auch wenn der Name gleich klingt.
 EIGENSTAENDIG = ("hack", "randomizer")
@@ -237,6 +240,56 @@ def titel_zaehlen(node):
             schl.add(k)
         stapel.extend(nd.get("folders", {}).values())
     return len(schl)
+
+
+# ---------------------------------------------------------------------
+# DIE TITELZAHL MERKEN (Build 385)
+#
+# NUTZER: "seit 2-3 Builds, wenn ich aus einem Spiel zurueck ins Frontend
+# und auf die Hauptseite gehe, laggt es ganz schoen ... erst steht wieder
+# die grosse Anzahl hinter der Kategorie und dann geht sie runter, als
+# wenn er es immer wieder neu abfragt anstatt es zu speichern."
+#
+# Genau so war es: Build 381 merkte sich die Zahlen an den KNOTEN der
+# Kategorien (ihre ids). Nach einem Spiel liest das Frontend die Listen
+# neu ein - neue Knoten, also zaehlte der Faden alles noch einmal, gut
+# eine Sekunde volle Arbeit auf dem MiSTer, und solange standen die
+# Dateizahlen da. Jetzt gilt je Kategorie ein Schluessel aus Name,
+# System und Zahl der Dateien: aendert sich daran nichts, steht die
+# Titelzahl sofort da - auch nach einem Neustart (Datei TITELZAHL_FILE).
+# ---------------------------------------------------------------------
+def titelzahl_schluessel(name, syskey, dateien):
+    return "%s|%s|%d" % (name, syskey, dateien)
+
+
+def titelzahl_laden(pfad=None):
+    """{Schluessel: Titel} - leer bei jedem Fehler oder anderem Stand."""
+    try:
+        with open(pfad or TITELZAHL_FILE, encoding="utf-8") as f:
+            d = json.load(f)
+        if d.get("stand") != TITELZAHL_STAND:
+            return {}
+        return {str(k): int(v) for k, v in d.get("zahlen", {}).items()}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {}
+
+
+def titelzahl_speichern(merker, pfad=None):
+    """Ueber .tmp und os.replace(). False bei einem Fehler."""
+    pfad = pfad or TITELZAHL_FILE
+    tmp = pfad + ".tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump({"stand": TITELZAHL_STAND, "zahlen": merker}, f,
+                      ensure_ascii=False, sort_keys=True)
+        os.replace(tmp, pfad)
+        return True
+    except (OSError, TypeError, ValueError):
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        return False
 
 
 def wahl_laden(pfad=None):

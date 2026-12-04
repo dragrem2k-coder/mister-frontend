@@ -27,6 +27,57 @@ MGL_TMP     = "/tmp/frontend_launch.mgl"
 CORENAME    = "/tmp/CORENAME"
 MISTER_CMD  = "/dev/MiSTer_cmd"
 
+# ---------------------------------------------------------------------------
+# DER INDEX AUS DER SYSTEMTABELLE (Build 385)
+#
+# Seit dem MiSTer-Hauptprogramm vom 2./3.12.2026 muss index= genau zum
+# Ladeeintrag des Cores passen (siehe den Kommentar ueber GAME_SYSTEMS in
+# fe/systems.py). Die Systemtabelle ist korrigiert - aber die Startwerte
+# stehen auch GEMERKT herum: in "Zuletzt gespielt", im Zufalls-Zock-Topf,
+# in Sammlungen. Die tragen noch die alten Ziffern. Deshalb gilt beim
+# Schreiben der MGL immer die Tabelle, wenn sie Core und Endung kennt.
+# ---------------------------------------------------------------------------
+import re as _re
+
+_DATUM = _re.compile(r"_\d{8}.*$")
+_TABELLE = []
+
+
+def _core_kopf(rbf):
+    """"_Console/SNES_20260823" -> "snes"; "_Console/SNES" -> "snes"."""
+    return _DATUM.sub("", os.path.basename(str(rbf or ""))).lower()
+
+
+def _index_tabelle():
+    if not _TABELLE:
+        tab = {}
+        try:
+            from fe.systems import GAME_SYSTEMS, OPTIONAL_GAME_SYSTEMS
+            for e in list(GAME_SYSTEMS) + list(OPTIONAL_GAME_SYSTEMS):
+                kopf = _core_kopf(e[3])
+                for endung, (_dl, ft, ix) in e[4].items():
+                    k = (kopf, endung.lower())
+                    if k in tab and tab[k] != (ft, ix):
+                        tab[k] = None        # zwei Systeme, zwei Werte
+                    else:
+                        tab[k] = (ft, ix)
+        except Exception as e:                           # noqa: BLE001
+            _log("write_mgl: Systemtabelle nicht lesbar: %s" % e)
+        _TABELLE.append(tab)
+    return _TABELLE[0]
+
+
+def index_aus_system(rbf, rom_path, ftype, index):
+    """(ftype, index) so, wie die Systemtabelle sie fuer diesen Core und
+    diese Endung nennt; kennt sie das Paar nicht (oder nennen zwei
+    Systeme Verschiedenes), bleibt es bei den uebergebenen Werten."""
+    if ftype not in ("f", "s"):
+        return ftype, index
+    endung = os.path.splitext(str(rom_path or ""))[1].lower()
+    wert = _index_tabelle().get((_core_kopf(rbf), endung))
+    return wert if wert else (ftype, index)
+
+
 def write_mgl(rbf, rom_path, delay, ftype, index, setname=None):
     """MGL-Startdatei erzeugen (Pfad-Konvention wie in mrext).
     setname (optional): fuer RA-Cores noetig (siehe find_ra_core()) -
@@ -38,6 +89,12 @@ def write_mgl(rbf, rom_path, delay, ftype, index, setname=None):
     # MGL einer Sammlung (0MHz-DOS) wird unveraendert gestartet.
     if ftype == "mgl":
         return rom_path
+    # Build 385: der Index, den das MiSTer-Hauptprogramm jetzt verlangt.
+    _neu = index_aus_system(rbf, rom_path, ftype, index)
+    if _neu != (ftype, index):
+        _log("write_mgl: type/index %s/%s -> %s/%s (%s)"
+             % (ftype, index, _neu[0], _neu[1], _core_kopf(rbf)))
+        ftype, index = _neu
     # Build 378: NES/SNES ueber den RA-Core, solange das MiSTer-
     # Hauptprogramm sie aus einer MGL nicht laedt - siehe
     # fe/ra_umgehung.py.

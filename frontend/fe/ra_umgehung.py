@@ -32,13 +32,25 @@ WANN SIE GREIFT:
   * Nur NES und SNES (auch SMW-Hacks, die den SNES-Core nutzen), nie der
     SNES-Tracker (eigener Core, dafuer gibt es keinen RA-Core).
 
+DIE URSACHE, GEFUNDEN IN BUILD 385: nicht NES und SNES an sich, sondern
+der index= in der MGL. Das neue Hauptprogramm verlangt GENAU die Ziffer
+des Ladeeintrags aus dem CONF_STR des Cores (NES "FS," -> 0, SNES "FS1,"
+-> 1); vorher fiel es bei einer falschen Ziffer auf den ersten Eintrag
+zurueck. Dragend schrieb NES 1 und SNES 0 (so stand es in der
+MiSTer-Dokumentation). Mit den richtigen Ziffern (fe/systems.py) laden
+NES und SNES wieder ueber den normalen Core - die Umgehung steht deshalb
+seit Build 385 auf AUS und schaltet sich nur noch ein, wer AN_FLAG
+anlegt (Menue: AUTOMATISCH). Der RA-Core lief, weil MiSTer_RA ein
+aelteres Hauptprogramm ist.
+
 Nur Standardbibliothek; Python 3.9.
 """
 import os
 import re
 
 MISTER_BIN = "/media/fat/MiSTer"
-AUS_FLAG = "/media/fat/frontend/ra_umgehung_aus"
+AUS_FLAG = "/media/fat/frontend/ra_umgehung_aus"   # bis Build 384
+AN_FLAG = "/media/fat/frontend/ra_umgehung_an"     # ab Build 385
 
 # Die Aenderung, mit der es zeitlich zusammenfaellt, ist vom 2.12.2026
 # ("mgl: start every item with submenu = -1"); das Programm beim Nutzer
@@ -55,20 +67,22 @@ _cache = {}
 
 
 def an():
-    return not os.path.exists(AUS_FLAG)
+    """Build 385: Vorgabe AUS (die Ursache ist behoben, siehe oben). Ein
+    altes AUS_FLAG spielt keine Rolle mehr."""
+    return os.path.exists(AN_FLAG)
 
 
 def toggle_an():
     """Umschalten; liefert den neuen Stand (True = automatisch)."""
     if an():
         try:
-            os.makedirs(os.path.dirname(AUS_FLAG), exist_ok=True)
-            open(AUS_FLAG, "w").close()
+            os.remove(AN_FLAG)
         except OSError:
             pass
     else:
         try:
-            os.remove(AUS_FLAG)
+            os.makedirs(os.path.dirname(AN_FLAG), exist_ok=True)
+            open(AN_FLAG, "w").close()
         except OSError:
             pass
     return an()

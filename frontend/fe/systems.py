@@ -20,11 +20,21 @@ import os
 # Spielesysteme: (Anzeigename, Systemkey, ROM-Ordner, Core-RBF,
 #                  {Endung: (mgl_delay, mgl_type, mgl_index)})
 # MGL-Parameter stammen aus der mrext-Systemdatenbank (wizzomafizzo).
+# DER INDEX IN DER MGL (Build 385). Seit dem MiSTer-Hauptprogramm vom
+# 2./3.12.2026 ("mgl: start every item with submenu = -1") muss index=
+# GENAU die Ziffer des Ladeeintrags im CONF_STR des Cores sein - "FS1,..."
+# -> 1, "FS,..." ohne Ziffer -> 0, "S0,CUECHD" -> 0. Passt keiner, laedt
+# MiSTer gar nichts (Core startet, Spiel nicht; mit Dragend daneben teils
+# ein Neustart). Vorher fiel es auf den ersten Eintrag zurueck, und die
+# Werte aus der MiSTer-Dokumentation (NES 1, SNES 0, GBA 1, 32X 1) gingen
+# trotzdem. Die Ziffern unten sind aus den CONF_STR der Cores auf GitHub
+# gelesen (MiSTer-devel/<Core>_MiSTer, Dezember 2026); siehe
+# tools/README.md, Nachtrag Build 385.
 GAME_SYSTEMS = [
     ("NES",           "NES",     ["NES"],                  "_Console/NES",
-        {".nes": (2, "f", 1)}),
+        {".nes": (2, "f", 0)}),
     ("SNES",          "SNES",    ["SNES"],                 "_Console/SNES",
-        {".sfc": (2, "f", 0), ".smc": (2, "f", 0)}),
+        {".sfc": (2, "f", 1), ".smc": (2, "f", 1)}),
     ("Mega Drive",    "Genesis", ["MegaDrive", "Genesis"], "_Console/MegaDrive",
         {".md": (1, "f", 1), ".gen": (1, "f", 1), ".bin": (1, "f", 1)}),
     ("Nintendo 64",   "N64",     ["N64"],                  "_Console/N64",
@@ -36,7 +46,7 @@ GAME_SYSTEMS = [
     ("Game Boy Color","GBC",     ["GAMEBOY"],              "_Console/Gameboy",
         {".gbc": (2, "f", 1)}),
     ("GBA",           "GBA",     ["GBA"],                  "_Console/GBA",
-        {".gba": (2, "f", 1)}),
+        {".gba": (2, "f", 0)}),
     ("Master System", "SMS",     ["SMS"],                  "_Console/SMS",
         {".sms": (1, "f", 1), ".gg": (1, "f", 2)}),
     ("TurboGrafx16",  "TGFX16",  ["TGFX16"],               "_Console/TurboGrafx16",
@@ -55,7 +65,7 @@ GAME_SYSTEMS = [
     # (wird per claimed_subfolders aus der regulaeren SNES-Kategorie
     # ausgeschlossen, siehe _scan_games_disk() - sonst Doppel-Anzeige).
     ("SMW Hacks",     "SMW_HACKS", ["SNES/SMW_HACKS"],      "_Console/SNES",
-        {".sfc": (2, "f", 0), ".smc": (2, "f", 0)}),
+        {".sfc": (2, "f", 1), ".smc": (2, "f", 1)}),
 ]
 
 # OPTIONALE Systeme (Nutzerwunsch): wie GAME_SYSTEMS oben, aber
@@ -86,7 +96,7 @@ GAME_SYSTEMS = [
 OPTIONAL_GAME_SYSTEMS = [
     ("SNES ALTTP Tracker", "SNES_ALTTP_TRACKER", ["SNES/ZELDA_MSU"],
         "_Console/SNES_Tracker",
-        {".sfc": (2, "f", 0), ".smc": (2, "f", 0)},
+        {".sfc": (2, "f", 1), ".smc": (2, "f", 1)},
         "/media/fat/_Console/SNES_Tracker.rbf"),
     # NEUES SYSTEM (Nutzerwunsch: "wenn der Core verfuegbar ist und ROMs
     # dazu vorhanden sind, wie die anderen Kategorien auf der Hauptseite
@@ -141,7 +151,7 @@ OPTIONAL_GAME_SYSTEMS = [
     # ==================================================================
 
     ("3DO",             "3DO",          ["3DO"],            "_Console/3DO",
-        {".cue": (1, "s", 1), ".chd": (1, "s", 1)},
+        {".cue": (1, "s", 0), ".chd": (1, "s", 0)},
         "/media/fat/_Console/3DO*.rbf"),
     ("Adventure Vision", "ADVENTUREVISION", ["AVision"],    "_Console/AdventureVision",
         {".bin": (1, "f", 1)},
@@ -150,7 +160,7 @@ OPTIONAL_GAME_SYSTEMS = [
         {".bin": (1, "f", 1)},
         "/media/fat/_Console/Arcadia*.rbf"),
     ("Astrocade",       "ASTROCADE",    ["Astrocade"],      "_Console/Astrocade",
-        {".bin": (1, "f", 1)},
+        {".bin": (1, "f", 0)},
         "/media/fat/_Console/Astrocade*.rbf"),
     # Atari 2600 laeuft ueber den Atari7800-Core (kein eigener Core) -
     # deshalb derselbe rbf-Pfad und dieselbe Core-Pruefung wie beim 7800.
@@ -166,10 +176,10 @@ OPTIONAL_GAME_SYSTEMS = [
         {".a78": (1, "f", 1), ".bin": (1, "f", 1)},
         "/media/fat/_Console/Atari7800*.rbf"),
     ("Atari Lynx",      "ATARILYNX",    ["AtariLynx"],      "_Console/AtariLynx",
-        {".lnx": (1, "f", 1)},
+        {".lnx": (1, "f", 0)},
         "/media/fat/_Console/AtariLynx*.rbf"),
     ("CD-i",            "CDI",          ["CD-i"],           "_Console/CDi",
-        {".cue": (1, "s", 1), ".chd": (1, "s", 1)},
+        {".cue": (1, "s", 0), ".chd": (1, "s", 0)},
         "/media/fat/_Console/CDi*.rbf"),
     ("Casio PV-1000",   "CASIOPV1000",  ["Casio_PV-1000"],  "_Console/Casio_PV-1000",
         {".bin": (1, "f", 1)},
@@ -178,7 +188,7 @@ OPTIONAL_GAME_SYSTEMS = [
         {".rom": (1, "f", 1), ".bin": (1, "f", 1)},
         "/media/fat/_Console/ChannelF*.rbf"),
     ("ColecoVision",    "COLECOVISION", ["Coleco"],         "_Console/ColecoVision",
-        {".col": (1, "f", 1), ".bin": (1, "f", 1), ".rom": (1, "f", 1)},
+        {".col": (1, "f", 0), ".bin": (1, "f", 0), ".rom": (1, "f", 0)},
         "/media/fat/_Console/ColecoVision*.rbf"),
     # Der BASIC-Steckplatz (.bas) hat einen ANDEREN Index (3) als die
     # Spielmodule - laut mrext ein eigener Slot desselben Cores.
@@ -190,7 +200,7 @@ OPTIONAL_GAME_SYSTEMS = [
     # Doppelanzeige kann nicht entstehen, weil die NES-Kategorie
     # ausschliesslich .nes einliest.
     ("Famicom Disk System", "FDS",      ["FDS", "NES"],     "_Console/NES",
-        {".fds": (2, "f", 1)},
+        {".fds": (2, "f", 0)},
         "/media/fat/_Console/NES*.rbf"),
     # Eigene Kategorie NUR fuer den Ordner games/GameGear. Game-Gear-
     # Dateien, die in games/SMS liegen, erscheinen wie bisher unter
@@ -201,7 +211,7 @@ OPTIONAL_GAME_SYSTEMS = [
         {".gg": (1, "f", 2)},
         "/media/fat/_Console/SMS*.rbf"),
     ("Game & Watch",    "GAMENWATCH",   ["GameNWatch"],     "_Console/GnW",
-        {".bin": (1, "f", 1)},
+        {".bin": (1, "f", 0)},
         "/media/fat/_Console/GnW*.rbf"),
     ("Gamate",          "GAMATE",       ["Gamate"],         "_Console/Gamate",
         {".bin": (1, "f", 1)},
@@ -210,8 +220,8 @@ OPTIONAL_GAME_SYSTEMS = [
         {".int": (1, "f", 1), ".bin": (1, "f", 1)},
         "/media/fat/_Console/Intellivision*.rbf"),
     ("Jaguar",          "JAGUAR",       ["Jaguar"],         "_Console/Jaguar",
-        {".jag": (1, "s", 1), ".j64": (1, "s", 1), ".rom": (1, "s", 1),
-         ".bin": (1, "s", 1)},
+        {".jag": (1, "f", 1), ".j64": (1, "f", 1), ".rom": (1, "f", 1),
+         ".bin": (1, "f", 1)},
         "/media/fat/_Console/Jaguar*.rbf"),
     # Bewusst NUR der eigene Ordner: mrext listet zusaetzlich GAMEBOY,
     # aber dort liegende .bin-Dateien sind fast nie Mega-Duck-Spiele -
@@ -238,7 +248,7 @@ OPTIONAL_GAME_SYSTEMS = [
         {".sg": (1, "f", 0)},
         "/media/fat/_Console/ColecoVision*.rbf"),
     ("Sega 32X",        "S32X",         ["S32X"],           "_Console/S32X",
-        {".32x": (1, "f", 1)},
+        {".32x": (1, "f", 0)},
         "/media/fat/_Console/S32X*.rbf"),
     ("Super Game Boy",  "SUPERGAMEBOY", ["SGB"],            "_Console/SGB",
         {".gb": (1, "f", 1), ".gbc": (1, "f", 1)},

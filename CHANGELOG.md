@@ -13,6 +13,16 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **NES, SNES, GBA, 32X laden wieder – die Ursache gefunden.** Das
+  MiSTer-Hauptprogramm vom 3.12. verlangt in der Startdatei genau die
+  Ladenummer, die der Core vergibt; Dragend schrieb (wie die
+  MiSTer-Doku) für NES, SNES, GBA, 32X und einige andere eine andere.
+  Jetzt aus den Cores nachgelesen und berichtigt – auch für gemerkte
+  Einträge. Die RA-Core-Notlösung steht damit auf AUS.
+- **Hauptseite ohne Ruckeln nach dem Spiel.** Die Titelzahlen je
+  Kategorie werden gemerkt und nach einem Spiel oder Neustart nicht mehr
+  neu gezählt – nur, wenn sich in einer Kategorie die Dateizahl ändert.
+
 - **Nach dem Spiel kein Rest des Ladebildschirms mehr.** Zurück im
   Frontend stand er bei jedem System noch hinter der Liste; jetzt wird
   die Seite danach ganz neu gezeichnet.

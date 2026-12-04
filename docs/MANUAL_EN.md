@@ -1456,7 +1456,7 @@ Two entries under *Options*:
 |---|---|---|
 | Core overview (what is installed, how old) | `core_uebersicht` | A **read-only page listing every** installed core: folder, name, build and age in days. **OK** switches the sorting (age / name / folder), left/right pages. Anything older than a year is highlighted. The date comes from the file name on **your** card — the page deliberately says **nothing** about what is available online |
 | Cores: choose the build per system | `cores` | If several builds of a core are on the card, you pick per system which one is launched — with left/right. "automatic" takes the newest. If the chosen file is missing because `update_all` cleared it away, the line says so and the choice falls back to automatic. **Since build 312 the page lists every system**, and the **filter button** (F6 / Select+L2) cycles *all*, *several builds* and *without core*. A gap reads "no core on the card"; systems with a RetroAchievements build are marked **[RA]** |
-| NES/SNES via RA core (MiSTer bug): AUTO/OFF | `ra_umgehung` | **Since build 378.** As long as the MiSTer main program (from version 261202) does not load NES/SNES from a launch file, the frontend starts the standard and netplay core via the RA core. OFF once MiSTer has fixed it (section 13h) |
+| NES/SNES via RA core (stopgap): AUTO/OFF | `ra_umgehung` | **Since build 378, default OFF from build 385.** Starts the NES/SNES standard and netplay core via the RA core. Not needed since build 385 – the cause was the index in the launch file (section 13h) |
 | Run update_all (cores and firmware) | `update_all` | Launches the **existing** script — nothing is reimplemented. The label names the last run ("23 days ago") so that "do I need this now?" can be answered without looking. If `update_all` is not installed, the line says that |
 
 **A network query "are there core updates?" is deliberately absent.**
@@ -2324,7 +2324,11 @@ Europe, Japan. **Since build 381 the number on the main page counts
 titles instead of files** – for arcade, C64 and every other system
 category, across all folders (`_alternatives`, `_Organized`, letter
 folders): every title once. It is counted in the background; during the
-first seconds after start the old number is still shown. **On start the frontend asks which version** – the current
+first seconds after start the old number is still shown. Since build 385
+the title counts are remembered per category (name, system, number of
+files; `/media/fat/frontend/titelzahl.json`): after a game and after a
+restart they show at once, and only a category whose file count changed
+is counted again. **On start the frontend asks which version** – the current
 one is preselected (marked `*`), A starts it right away, another choice
 is remembered, B starts nothing. A game with only one version is not
 asked about; after *Choose version* in the context menu not a second
@@ -3461,7 +3465,21 @@ when a category has no covers at all.
 ## 13h. After the MiSTer update of 3 Dec 2026
 
 That update brought a new MiSTer main program and a new Linux. Two things
-you may notice – neither is caused by the frontend:
+you may notice:
+
+**Since build 385: the cause found – the index in the launch file.** The
+new main program wants the launch file's `<file … index="N">` to be
+exactly the number of the load entry the core itself assigns (its
+`CONF_STR`: `FS1,…` → 1, `FS,…` without a digit → 0, `S0,…` → 0). If it
+does not match, nothing is loaded; before, it simply took the first
+entry. Dragend wrote – like the MiSTer documentation – NES 1, SNES 0,
+GBA 1, 32X 1. Correct are NES 0, SNES 1, GBA 0, 32X 0; also checked and
+corrected: Lynx, ColecoVision, Game & Watch, Astrocade (0), Jaguar (`f`,
+1), 3DO and CD-i (`s`, 0). Remembered entries (recently played, random
+pick) get the right number on start (log `write_mgl: type/index …`). The
+stopgap via the RA core (below) is therefore **OFF** from build 385. Super
+Game Boy already used the right number (1) – if it still does not load,
+the index is not the reason.
 
 **NES and SNES load no game from the frontend.** With the main program of
 3 Dec, a launch file (MGL) loads the NES or SNES core but not the game;
@@ -3470,8 +3488,8 @@ reboots. The OSD and the **RA core** (its own main program `MiSTer_RA`)
 are not affected, nor are other systems. **Since build 378 the frontend works around it
 itself:** if you choose the standard or netplay core for NES or SNES, it
 starts the game via the RA core (log `write_mgl: UMGEHUNG ...`). This
-applies while *System → Options → NES/SNES via RA core (MiSTer bug)* is
-**AUTO** (default), an RA core is on the card and the main program
+applies while *System → Options → NES/SNES via RA core (stopgap)* is
+**AUTO** (the default up to build 384, OFF since build 385), an RA core is on the card and the main program
 carries a version from 261202 (`$VER:` in the program; if it cannot be
 read, it counts as affected). Once MiSTer has fixed it, switch the option
 **OFF**. Netplay cannot work via the RA core, of course. Since
@@ -3663,7 +3681,7 @@ conversely nobody ends up in a menu that cannot do anything).
 | Zaparoo (NFC tags) | `zaparoo` |
 | Core updates: what's new (N) — only when a report exists | `core_neu` |
 | Cores: choose the build per system | `cores` |
-| NES/SNES via RA core (MiSTer bug): AUTO/OFF | `ra_umgehung` |
+| NES/SNES via RA core (stopgap): AUTO/OFF | `ra_umgehung` |
 | Core overview (what is installed, how old) | `core_uebersicht` |
 | Run update_all (cores and firmware) | `update_all` |
 | Re-read only what changed — only after a storage change | `nachscan` |

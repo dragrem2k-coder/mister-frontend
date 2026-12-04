@@ -51,9 +51,11 @@ def check(label, cond, extra=""):
 
 
 TMP = tempfile.mkdtemp(prefix="ra_umgehung_")
-_alt = (R.MISTER_BIN, R.AUS_FLAG, RC.RA_CORES_DIR_ABS, L.MGL_TMP)
+_alt = (R.MISTER_BIN, R.AUS_FLAG, R.AN_FLAG, RC.RA_CORES_DIR_ABS,
+        L.MGL_TMP)
 R.MISTER_BIN = os.path.join(TMP, "MiSTer")
 R.AUS_FLAG = os.path.join(TMP, "ra_umgehung_aus")
+R.AN_FLAG = os.path.join(TMP, "ra_umgehung_an")
 RC.RA_CORES_DIR_ABS = os.path.join(TMP, "_RA_Cores", "Cores")
 L.MGL_TMP = os.path.join(TMP, "frontend_launch.mgl")
 os.makedirs(RC.RA_CORES_DIR_ABS)
@@ -113,6 +115,15 @@ try:
     # -----------------------------------------------------------------
     main_bauen(b"$VER:261203")
     ra_cores("NES", "SNES")
+    # Build 385: die Ursache (index= in der MGL) ist behoben - Vorgabe AUS,
+    # ein altes AUS_FLAG zaehlt nicht mehr.
+    open(R.AUS_FLAG, "w").close()
+    check("Build 385: Vorgabe AUS (ein altes AUS_FLAG egal)",
+          not R.an() and R.umleiten("_Console/SNES") is None)
+    os.remove(R.AUS_FLAG)
+    R.toggle_an()
+    check("AUTOMATISCH legt AN_FLAG an", R.an()
+          and os.path.exists(R.AN_FLAG))
     check("Standard-SNES -> RA-Core mit Setname",
           R.umleiten("_Console/SNES") == ("_RA_Cores/Cores/SNES",
                                           "RA_SNES"),
@@ -199,9 +210,9 @@ try:
     check("angebunden", 'kind == "ra_umgehung"' in q
           and "RAU.toggle_an()" in q)
     e = ST.erklaerung_zu("ra_umgehung")
-    check("Erklaerung 40-420 Zeichen, Vorgabe AUTOMATISCH",
+    check("Erklaerung 40-420 Zeichen, Vorgabe AUS (seit Build 385)",
           e and 40 <= len(e[1]["text"]) <= 420
-          and e[1]["vorgabe"] == "AUTOMATISCH")
+          and e[1]["vorgabe"] == "AUS")
     check("Beschriftung je Stand",
           fm.t("sys_ra_umgehung_an") != fm.t("sys_ra_umgehung_aus"))
 
@@ -217,15 +228,22 @@ try:
     _fr = fm.find_ra_core
     fm.find_ra_core = RC.find_ra_core
     try:
+        if not R.an():
+            R.toggle_an()
         b = fe._erste_hilfe_befunde()
-        check("betroffen, RA-Core da: Hinweis mit der Fassung",
-              any(x[1] == fm.t("pl_ra_umgehung_t") and x[0] == 1
-                  and "261203" in x[2] for x in b))
+        check("Notloesung an, RA-Core da: Hinweis mit der Fassung (auf AUS "
+              "stellen)", any(x[1] == fm.t("pl_ra_umgehung_t") and x[0] == 1
+                              and "261203" in x[2] and "AUS" in x[2]
+                              for x in b))
+        R.toggle_an()
+        b = fe._erste_hilfe_befunde()
+        check("Build 385: Notloesung aus - kein Befund dazu",
+              not any(x[1] == fm.t("pl_ra_umgehung_t") for x in b))
+        R.toggle_an()
         ra_cores()
         b = fe._erste_hilfe_befunde()
-        check("kein RA-Core: Problem",
-              any(x[1] == fm.t("pl_ra_umgehung_t") and x[0] == 2
-                  for x in b) and b[0][0] == 2)
+        check("Build 385: kein RA-Core ist kein Problem mehr",
+              not any(x[1] == fm.t("pl_ra_umgehung_t") for x in b))
         main_bauen(b"$VER:261120")
         b = fe._erste_hilfe_befunde()
         check("altes Hauptprogramm: kein Befund dazu",
@@ -233,7 +251,8 @@ try:
     finally:
         fm.find_ra_core = _fr
 finally:
-    R.MISTER_BIN, R.AUS_FLAG, RC.RA_CORES_DIR_ABS, L.MGL_TMP = _alt
+    (R.MISTER_BIN, R.AUS_FLAG, R.AN_FLAG, RC.RA_CORES_DIR_ABS,
+     L.MGL_TMP) = _alt
     R._cache.clear()
     shutil.rmtree(TMP, ignore_errors=True)
 

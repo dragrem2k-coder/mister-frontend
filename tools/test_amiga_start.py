@@ -251,8 +251,9 @@ try:
         check("der Fehler steht im Protokoll",
               any("absichtlich" in z for z in zeilen), zeilen)
         p = L.write_mgl("_Console/SNES", "/x.sfc", 2, "f", 0)
+        # Build 385: SNES schreibt index 1 (siehe tools/test_mgl_index.py)
         check("andere Systeme: die gewoehnliche MGL",
-              'type="f" index="0"' in open(p).read())
+              'type="f" index="1"' in open(p).read())
         C.mgl_inhalt = _echt_inhalt
         del zeilen[:]
         L.write_mgl("_Computer/Minimig", adf, 1, "f", 0)

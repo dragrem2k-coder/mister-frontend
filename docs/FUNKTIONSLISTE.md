@@ -124,7 +124,7 @@ gerade geht.
 - `Zaparoo (NFC-Tags) ist nicht installiert`
 - `Cores: Fassung je System waehlen`
 - `Core-Uebersicht (was liegt drauf, wie alt)`
-- `NES/SNES über RA-Core (MiSTer-Fehler): AUTOMATISCH`
+- `NES/SNES über RA-Core (Notlösung): AUS`
 - `update_all ist nicht installiert - beim MiSTer-Projekt holen und nach Scripts/ legen`
 - `Attract-Modus (Bildschirmschoner): AN -> ausschalten`
 - `Attract-Modus Verzögerung: 1.5min -> nächste`

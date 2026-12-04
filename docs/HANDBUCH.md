@@ -1723,7 +1723,7 @@ Zwei Punkte unter *Optionen*:
 | Menüpunkt | Aktion | Was er tut |
 |---|---|---|
 | Cores: Fassung je System wählen | `cores` | Liegen mehrere Fassungen eines Cores auf der Karte, wählst du hier je System die, die gestartet wird — mit links/rechts. „automatisch" nimmt die neueste. Fehlt die gewählte Datei, weil `update_all` sie weggeräumt hat, sagt die Zeile das und es wird automatisch gewählt. **Seit Build 312 zeigt die Seite alle Systeme**, und die **Filtertaste** (F6 / Select+L2) schaltet zwischen *alle*, *mehrere Fassungen* und *ohne Core* um. Eine Lücke heißt „kein Core auf der Karte"; hinter Systemen mit RetroAchievements-Fassung steht **[RA]** |
-| NES/SNES über RA-Core (MiSTer-Fehler): AUTOMATISCH/AUS | `ra_umgehung` | **Seit Build 378.** Solange das MiSTer-Hauptprogramm (ab Fassung 261202) NES/SNES aus einer Startdatei nicht lädt, startet das Frontend Standard- und Netplay-Core über den RA-Core. AUS, sobald MiSTer es behoben hat (Abschnitt 13h) |
+| NES/SNES über RA-Core (Notlösung): AUTOMATISCH/AUS | `ra_umgehung` | **Seit Build 378, ab Build 385 Vorgabe AUS.** Startet Standard- und Netplay-Core von NES/SNES über den RA-Core. Seit Build 385 nicht mehr nötig – die Ursache war der index in der Startdatei (Abschnitt 13h) |
 | Core-Übersicht (was liegt drauf, wie alt) | `core_uebersicht` | Eine **Leseseite mit allen** installierten Cores: Ordner, Name, Fassung und Alter in Tagen. **OK** wechselt die Sortierung (Alter / Name / Ordner), links/rechts blättert seitenweise. Alles älter als ein Jahr ist farbig hervorgehoben. Das Datum kommt aus dem Dateinamen auf **deiner** Karte — die Seite sagt bewusst **nichts** darüber, was es im Netz gibt (siehe unten) |
 | update_all ausführen (Cores und Firmware) | `update_all` | Startet das **vorhandene** Skript — nachgebaut wird nichts. Die Beschriftung nennt den letzten Lauf („vor 23 Tagen"), damit die Frage „brauche ich das jetzt?" ohne Nachsehen zu beantworten ist. Ist `update_all` nicht installiert, sagt die Zeile das |
 
@@ -2663,7 +2663,11 @@ Klammer, dann World, USA, Europe, Japan. **Die Zahl auf der Hauptseite
 zählt seit Build 381 Titel statt Dateien** – für Arcade, C64 und jede
 andere System-Kategorie, über alle Ordner (`_alternatives`, `_Organized`,
 Buchstabenordner): jeder Titel einmal. Gezählt wird im Hintergrund; in
-den ersten Sekunden nach dem Start steht noch die alte Zahl da. **Beim Start fragt das Frontend,
+den ersten Sekunden nach dem Start steht noch die alte Zahl da. Seit Build
+385 werden die Titelzahlen je Kategorie gemerkt (Name, System, Zahl der
+Dateien; `/media/fat/frontend/titelzahl.json`): nach einem Spiel und nach
+einem Neustart stehen sie sofort da, neu gezählt wird nur eine Kategorie,
+in der sich die Dateizahl geändert hat. **Beim Start fragt das Frontend,
 welche Version** – die jetzige ist vorgewählt (mit `*`), A startet sie
 sofort, eine andere wird gemerkt, B startet nichts. Hat das Spiel nur eine
 Fassung, wird nicht gefragt; nach *Version wählen* im Kontextmenü auch
@@ -3910,8 +3914,21 @@ hat.
 ## 13h. Nach dem MiSTer-Update vom 3.12.2026
 
 Mit diesem Update kamen ein neues MiSTer-Hauptprogramm und ein neues
-Linux. Zwei Dinge, die danach auffallen können – beide liegen nicht am
-Frontend:
+Linux. Zwei Dinge, die danach auffallen können:
+
+**Seit Build 385: die Ursache gefunden – der index in der Startdatei.**
+Das neue Hauptprogramm verlangt in der Startdatei (`<file … index="N">`)
+genau die Nummer des Ladeeintrags, die der Core selbst vergibt (sein
+`CONF_STR`: `FS1,…` → 1, `FS,…` ohne Ziffer → 0, `S0,…` → 0). Passt sie
+nicht, lädt es gar nichts; früher nahm es dann einfach den ersten
+Eintrag. Dragend schrieb – wie die MiSTer-Dokumentation – NES 1, SNES 0,
+GBA 1, 32X 1. Richtig sind NES 0, SNES 1, GBA 0, 32X 0; nachgelesen und
+berichtigt sind außerdem Lynx, ColecoVision, Game & Watch, Astrocade
+(0), Jaguar (`f`, 1), 3DO und CD-i (`s`, 0). Gemerkte Einträge
+(Zuletzt gespielt, Zufalls-Zock) bekommen die richtige Nummer beim Start
+(Log `write_mgl: type/index …`). Die Notlösung über den RA-Core (unten)
+steht deshalb ab Build 385 auf **AUS**. Super Game Boy schrieb schon die
+richtige Nummer (1) – lädt er weiterhin nicht, liegt es nicht am Index.
 
 **NES und SNES laden über das Frontend kein Spiel.** Mit dem
 Hauptprogramm vom 3.12. lädt eine Startdatei (MGL) bei NES und SNES den
@@ -3921,8 +3938,8 @@ Hauptprogramm `MiSTer_RA`) sind nicht betroffen, andere Systeme auch
 nicht. **Seit Build 378 weicht das Frontend selbst aus:** Wählst du für
 NES oder SNES den Standard- oder den Netplay-Core, startet es das Spiel
 über den RA-Core (Log `write_mgl: UMGEHUNG ...`). Das greift, solange
-*System → Optionen → NES/SNES über RA-Core (MiSTer-Fehler)* auf
-**AUTOMATISCH** steht (Vorgabe), ein RA-Core auf der Karte liegt und das
+*System → Optionen → NES/SNES über RA-Core (Notlösung)* auf
+**AUTOMATISCH** steht (bis Build 384 die Vorgabe, seit Build 385 AUS), ein RA-Core auf der Karte liegt und das
 Hauptprogramm eine Fassung ab 261202 trägt (`$VER:` im Programm; ist sie
 nicht zu lesen, gilt es als betroffen). Hat MiSTer den Fehler behoben,
 den Punkt auf **AUS** stellen. Netplay geht über den RA-Core natürlich
@@ -4123,7 +4140,7 @@ umgekehrt läuft niemand in ein Menü, das nichts bewirken kann).
 | Zaparoo (NFC-Tags) | `zaparoo` |
 | Core-Updates: was ist neu (N) — nur wenn es einen Bericht gibt | `core_neu` |
 | Cores: Fassung je System wählen | `cores` |
-| NES/SNES über RA-Core (MiSTer-Fehler): AUTOMATISCH/AUS | `ra_umgehung` |
+| NES/SNES über RA-Core (Notlösung): AUTOMATISCH/AUS | `ra_umgehung` |
 | Core-Übersicht (was liegt drauf, wie alt) | `core_uebersicht` |
 | update_all ausführen (Cores und Firmware) | `update_all` |
 | Nur das Geänderte nachlesen — nur nach einer Speicher-Änderung | `nachscan` |

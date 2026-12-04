@@ -418,13 +418,12 @@ GRUPPEN = [
                    "die Sortierung.",
               vorgabe=None, marken=()),
          dict(kinds=("ra_umgehung",), titel="NES/SNES über den RA-Core",
-              text="Das MiSTer-Hauptprogramm vom 3.12.2026 lädt NES- und "
-                   "SNES-Spiele aus einer Startdatei nicht (auch nicht über "
-                   "den Netplay-Core). Auf AUTOMATISCH startet das Frontend "
-                   "sie dann über den RA-Core, der sein eigenes "
-                   "Hauptprogramm hat. Ist der Fehler behoben, hier AUS "
-                   "wählen.",
-              vorgabe="AUTOMATISCH", marken=()),
+              text="Notlösung aus Build 378 für das MiSTer-Hauptprogramm vom "
+                   "3.12.2026. Seit Build 385 schreibt das Frontend die "
+                   "Ladenummer, die es verlangt, und NES und SNES laden "
+                   "wieder mit dem normalen Core. Auf AUTOMATISCH startet "
+                   "das Frontend sie trotzdem über den RA-Core.",
+              vorgabe="AUS", marken=()),
          dict(kinds=("update_all",), titel="update_all ausführen",
               text="Startet MiSTers vorhandenes update_all (Cores und "
                    "Firmware). Die Zeile nennt den letzten Lauf; fehlt "

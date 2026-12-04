@@ -13,6 +13,16 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **NES, SNES, GBA, 32X load again – the cause found.** The MiSTer main
+  program of 3 Dec wants the launch file to carry exactly the load number
+  the core assigns; Dragend wrote (like the MiSTer docs) a different one
+  for NES, SNES, GBA, 32X and a few others. Now read from the cores and
+  corrected – also for remembered entries. The RA core stopgap is
+  therefore OFF.
+- **No stutter on the main page after a game.** The title counts per
+  category are remembered and no longer recounted after a game or a
+  restart – only when a category's file count changes.
+
 - **No leftover loading screen after a game.** Back in the frontend it
   still showed behind the list for every system; now the page is redrawn
   completely afterwards.
