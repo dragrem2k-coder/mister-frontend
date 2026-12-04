@@ -13630,3 +13630,31 @@ Xbox-Modus geht (`Start+Select+L+R am Pad (Tastenzustand, Gamepad)`);
   kein zweiter Faden, solange einer laeuft; dieselbe Datei in zwei
   Ordnern als eigenes Objekt, sonst legt Python gleiche Tupel-Konstanten
   zusammen).
+
+## Nachtrag Build 382 - Erste Hilfe: SMW-Hacks und Zelda-Randomizer
+
+**Stand:** 04.12.2026, `Dragend_Build_382.zip` (build_id
+`2026-11-28-382`). Version 5.2.
+
+Nutzer: "haben wir da auch SMW-Hacks und Zelda-Randomizer-ROMs bedacht?"
+- am richtigen Ort ja (sie zaehlen zu SNES), am falschen Ort nein.
+
+- `fe/problemloeser.py`:
+  - `unterordner_orte()`: die Unterordner-Systeme aus `fe/systems.py`
+    (`SNES/SMW_HACKS`, `SNES/ZELDA_MSU`) neben SNES (games/ bzw. USB
+    ganz oben) -> PROBLEM; in SNES, aber anders geschrieben
+    (`UNTER_ALIAS`, ohne "zelda"/"smw"/"randomizer" allein) -> HINWEIS.
+    Leere Ordner melden nichts; derselbe Ordner (samefile) auch nicht.
+  - `ist_randomizer()` / `randomizer_lose()`: Seeds (alttpr, ALttP VT_,
+    z3r, Zelda/Link to the Past + Rando, nur .sfc/.smc) in games/SNES und
+    zwei Ebenen darunter, ohne die beanspruchten und falsch
+    geschriebenen ZELDA_MSU-Ordner. Nur mit SNES_Tracker-Core
+    (`tracker_da()`, sechstes Feld; `befunde(tracker=)` zum Pruefen).
+- Texte `pl_unter_t`, `pl_unter`, `pl_unter_name`, `pl_rando_t`,
+  `pl_rando` (de/en).
+- Doku: Handbuch/Manual 13g, Changelogs.
+- PRUEFUNG: `tools/test_smw_zelda_orte.py` (neu).
+- Suite: 244 gruen. Mutationen (`mut382`): 12 von 13 rot ("leere Ordner
+  gemeldet" erst nach einem leeren `games/SMW-Hacks` im Test). Gruen
+  bleibt "richtiger Ordner gemeldet" (`name == sub` weg): gleichwertig,
+  `samefile` mit dem richtigen Pfad faengt ihn ebenso ab.

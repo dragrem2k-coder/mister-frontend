@@ -3851,6 +3851,7 @@ Geprüft wird:
 | Keine Spiele | wo MiSTer sucht (`games/<System>` auf Karte, USB, Netz) und wie die Spiele dorthin kommen |
 | Spiele am falschen Ort | Ordner wie `roms`, `Spiele`, `Emulation` (oder `Games` statt `games` auf einem USB-Laufwerk mit Groß/Klein) mit Spielen darin – welche Systeme, wie viele, und: Ordner am PC in `games` umbenennen |
 | Ordner falsch benannt | `games/Super Nintendo` statt `games/SNES` und Ähnliches – mit dem richtigen Namen |
+| SMW-Hacks, Zelda-Randomizer (seit Build 382) | `SMW_HACKS` und `ZELDA_MSU` gehören **in** `games/SNES`. Liegen sie daneben (`games/SMW_HACKS`, auf dem USB-Stick ganz oben) → Problem, denn dort sucht niemand. Liegen sie in `SNES`, heißen aber anders (`SMW Hacks`, `Zelda Randomizer`, `ALTTPR` …) → Tipp, denn dann stehen die Spiele in der normalen SNES-Liste. Liegt der SNES_Tracker-Core auf der Karte, meldet ein Tipp außerdem Randomizer-ROMs, die lose in `games/SNES` liegen (Namen wie `ALttPR - …`, `ALttP - VT_…`, `z3r…`) – die Kategorie SNES ALTTP Tracker zeigt nur `ZELDA_MSU`. Ein Ordner `Zelda` mit den normalen Spielen ist kein Fehler |
 | Arcade | `.mra` in `_Arcade`, aber kein `games/mame` – Update All mit Arcade-ROMs |
 | Cover | je System eine Stichprobe von 20 Spielen: keine oder wenige Cover → am besten über Update All |
 | Platz | ein Laufwerk mit weniger als 5 % frei |

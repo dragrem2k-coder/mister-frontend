@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **First aid knows SMW hacks and Zelda randomizers.** It reports
+  `SMW_HACKS` and `ZELDA_MSU` when they lie next to instead of inside
+  `games/SNES` or are named differently ("SMW Hacks", "Zelda
+  Randomizer") – and with the SNES_Tracker core also randomizer ROMs lying
+  loose in `games/SNES`. As always it only looks: nothing is moved.
+
 - **The main page counts games, not files.** Arcade, C64 and every other
   system now show the number of titles – every game once, however many
   versions and folders it has. Counted in the background; the main page

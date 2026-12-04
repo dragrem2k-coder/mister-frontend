@@ -3401,7 +3401,14 @@ Checked are: no games (where MiSTer looks: `games/<system>` on card, USB,
 network); games in the wrong place (folders like `roms`, `Spiele`,
 `Emulation`, or `Games` instead of `games` on a case-sensitive USB drive);
 wrongly named system folders (`games/Super Nintendo` instead of
-`games/SNES`); arcade `.mra` without `games/mame`; covers (a sample of 20
+`games/SNES`); since build 382 `SMW_HACKS` and `ZELDA_MSU`, which belong
+**inside** `games/SNES` – next to it (`games/SMW_HACKS`, or at the top of a
+USB stick) is a problem because nobody looks there; inside `SNES` but
+named differently (`SMW Hacks`, `Zelda Randomizer`, `ALTTPR` …) is a tip
+because the games then show up in the normal SNES list; with the
+SNES_Tracker core on the card also Zelda randomizer ROMs lying loose in
+`games/SNES` (names like `ALttPR - …`, `ALttP - VT_…`, `z3r…`) – the SNES
+ALTTP Tracker category only shows `ZELDA_MSU`; arcade `.mra` without `games/mame`; covers (a sample of 20
 games per system – none or few → best via Update All); a drive with less
 than 5 % free; internet. It reads shallowly
 and with a cap (two folder levels, at most 500 files per folder); the

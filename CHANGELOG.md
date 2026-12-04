@@ -13,6 +13,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Erste Hilfe kennt SMW-Hacks und Zelda-Randomizer.** Sie meldet
+  `SMW_HACKS` und `ZELDA_MSU`, wenn sie neben statt in `games/SNES`
+  liegen oder anders heißen („SMW Hacks“, „Zelda Randomizer“) – und mit
+  SNES_Tracker-Core auch Randomizer-ROMs, die lose in `games/SNES` liegen.
+  Wie immer nur nachsehen: verschoben wird nichts.
+
 - **Die Hauptseite zählt Spiele, nicht Dateien.** Bei Arcade, C64 und
   allen anderen Systemen steht jetzt die Zahl der Titel – jedes Spiel
   einmal, egal in wie vielen Fassungen und Ordnern es liegt. Gezählt wird

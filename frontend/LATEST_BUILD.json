@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-381",
-  "summary": "Die Hauptseite zählt Spiele statt Dateien: Arcade, C64 und alle Systeme zeigen jeden Titel einmal, egal in wie vielen Fassungen er vorliegt.",
-  "details": "BUILD 381. fe/versionen.py titel_zaehlen() (ueber den ganzen Baum, Titel einmal, Unbuendelbares je Pfad). frontend.py: _kat_zaehlwerk() nimmt die Titel, sobald _kat_titel_bereit() sie im Hintergrund gezaehlt hat (Faden je Kategorienliste einmal, nur System-Kategorien, nur mit 'Ein Eintrag je Titel'); Leerlauf zeichnet die Hauptseite danach einmal neu; _kat_infozeilen() dieselbe Zahl. PRUEFUNG: tools/test_titel_zaehlen.py (neu)."
+  "build_id": "2026-11-28-382",
+  "summary": "Erste Hilfe kennt SMW-Hacks und Zelda-Randomizer: Ordner neben statt in games/SNES, falsche Namen und lose Randomizer-ROMs werden gemeldet.",
+  "details": "BUILD 382. fe/problemloeser.py: unterordner_orte() (SMW_HACKS/ZELDA_MSU neben SNES -> Problem, in SNES falsch geschrieben -> Tipp), ist_randomizer()/randomizer_lose() (Seeds lose in games/SNES, nur mit SNES_Tracker-Core, tracker_da()). Texte pl_unter*, pl_rando*. Liest nur. PRUEFUNG: tools/test_smw_zelda_orte.py (neu)."
 }

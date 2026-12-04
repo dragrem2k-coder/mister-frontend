@@ -1842,6 +1842,20 @@ TRANSLATIONS = {
     "pl_name": {
         "en": "%s contains %d games, but is not named the way MiSTer expects. The right name is \"%s\". Rename the folder on your PC, then System > Maintenance > Rescan game list.",
         "de": "%s enthält %d Spiele, heißt aber nicht so, wie MiSTer es erwartet. Richtig ist „%s“. Benenne den Ordner am PC um, dann System → Wartung → Spieleliste neu einlesen."},
+    # --- Build 382: SMW-Hacks und Zelda-Randomizer ---
+    "pl_unter_t": {"en": "Folder in the wrong place: %s",
+                   "de": "Ordner am falschen Platz: %s"},
+    "pl_unter": {
+        "en": "Nobody looks in %s (games: %d). The right place is %s - on your PC move the folder into SNES and name it \"%s\". Then System > Maintenance > Rescan game list.",
+        "de": "Im Ordner %s (Spiele: %d) sucht niemand. Richtig ist %s – am PC den Ordner nach SNES schieben und „%s“ nennen. Danach System → Wartung → Spieleliste neu einlesen."},
+    "pl_unter_name": {
+        "en": "The games in %s (%d) show up in the normal SNES list instead of their own category, because the folder must be %s. On your PC rename it to \"%s\", then System > Maintenance > Rescan game list.",
+        "de": "Die Spiele in %s (%d) stehen in der normalen SNES-Liste statt in ihrer eigenen Kategorie, denn der Ordner muss %s heißen. Am PC in „%s“ umbenennen, dann System → Wartung → Spieleliste neu einlesen."},
+    "pl_rando_t": {"en": "Zelda randomizer outside ZELDA_MSU",
+                   "de": "Zelda-Randomizer außerhalb von ZELDA_MSU"},
+    "pl_rando": {
+        "en": "In %s there are Zelda randomizer ROMs (%d, e.g. \"%s\"). The SNES ALTTP Tracker category only shows what is in %s - move them there on your PC, then System > Maintenance > Rescan game list.",
+        "de": "In %s liegen Zelda-Randomizer-ROMs (%d, z. B. „%s“). Die Kategorie SNES ALTTP Tracker zeigt nur, was in %s liegt – am PC dorthin verschieben, dann System → Wartung → Spieleliste neu einlesen."},
     "pl_arcade_t": {"en": "Arcade: the ROMs are missing",
                     "de": "Arcade: die ROMs fehlen"},
     "pl_arcade": {

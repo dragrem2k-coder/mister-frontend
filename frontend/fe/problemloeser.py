@@ -25,6 +25,10 @@ GEPRUEFT WIRD:
               Zaehler wird hineingereicht)?
   platz       Ist ein Laufwerk fast voll?
   netz        Gibt es Internet (fuer Downloads und Update All)?
+  unter       SMW_HACKS und ZELDA_MSU: liegen sie in games/SNES und
+              heissen sie so (Build 382)?
+  rando       Liegen Zelda-Randomizer-ROMs lose in games/SNES statt in
+              ZELDA_MSU, obwohl der SNES_Tracker-Core da ist?
   pad         Laeuft ein Pad so, dass das Frontend es im Spiel nicht
               sehen kann (Xbox-Modus, siehe pads_ohne_zugang())?
 
@@ -34,6 +38,7 @@ gleich gut sind. Gelesen wird nur flach (eine bis zwei Ebenen) und mit
 Deckel - auch bei 40000 Spielen dauert das Sekunden, nicht Minuten.
 """
 import os
+import re
 
 OK, HINWEIS, PROBLEM = 0, 1, 2
 
@@ -231,6 +236,173 @@ def falsche_namen(wurzel_liste, endungen):
     return raus
 
 
+# ======================================================================
+# SMW-HACKS UND ZELDA-RANDOMIZER (Build 382)
+#
+# NUTZER: "haben wir da auch SMW-Hacks und Zelda-Randomizer-ROMs
+# bedacht?" - Beide wohnen in einem UNTERORDNER von SNES:
+#
+#     games/SNES/SMW_HACKS    eigene Kategorie, laeuft mit dem SNES-Core
+#     games/SNES/ZELDA_MSU    Kategorie des SNES_Tracker-Cores
+#
+# Liegt so ein Ordner direkt unter games (games/SMW_HACKS) oder heisst
+# er anders ("SMW Hacks", "Zelda Randomizer"), findet ihn niemand - bzw.
+# die Spiele landen in der normalen SNES-Liste statt in ihrer eigenen.
+# Und Randomizer-ROMs, die lose in games/SNES liegen, sieht der
+# Tracker-Core nicht. Auch hier gilt: nur nachsehen, nichts aendern.
+# ======================================================================
+
+# Andere Namen, unter denen Leute diese Ordner anlegen (Schluessel wie
+# _schluessel(): klein, nur Buchstaben und Ziffern). Bewusst NICHT
+# "zelda", "smw" oder "randomizer" allein - ein Ordner "Zelda" mit den
+# normalen Zelda-Spielen ist kein Fehler.
+UNTER_ALIAS = {
+    "SMW_HACKS": ("smwhacks", "smwhack", "smwromhacks",
+                  "supermarioworldhacks", "marioworldhacks"),
+    "ZELDA_MSU": ("zeldamsu", "alttpmsu", "alttpr", "alttprandomizer",
+                  "alttprando", "zeldarandomizer", "zeldarando", "z3r",
+                  "lttprandomizer"),
+}
+
+# Dateinamen von Randomizer-Seeds: alttpr.com liefert "ALttPR - ...",
+# aeltere Fassungen "ALttP - VT_...", dazu z3r und freie Namen.
+_RANDO = re.compile(
+    r"alttpr|(?<![a-z0-9])z3r(?![a-z])|alttp.*(?:vt[_ -]|rando|seed)"
+    r"|zelda.*rando|(?:link to the past|lttp).*rando", re.I)
+_ROM_SNES = (".sfc", ".smc")
+
+
+def ist_randomizer(name):
+    """Sieht der Dateiname nach einem Zelda-Randomizer-Seed aus?"""
+    stamm, end = os.path.splitext(name or "")
+    return end.lower() in _ROM_SNES and bool(_RANDO.search(stamm))
+
+
+def _unter_ziele(systeme):
+    """{"SMW_HACKS": "SNES", ...} - Unterordner, die ein System fuer
+    sich beansprucht, und ihr Systemordner."""
+    raus = {}
+    for eintrag in systeme:
+        for ordner in eintrag[2]:
+            if "/" in ordner:
+                top, sub = ordner.split("/", 1)
+                raus[sub.split("/", 1)[0]] = top
+    return raus
+
+
+def _basen(wurzel_liste):
+    """Die Ordner, in denen MiSTer Systemordner sucht: <Wurzel>/games,
+    auf USB und im Netz auch die Wurzel selbst."""
+    for w in wurzel_liste:
+        for b in (os.path.join(w, "games"),
+                  w if not w.endswith("/fat") else None):
+            if b and os.path.isdir(b):
+                yield b
+
+
+def _gleich(a, b):
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return False
+
+
+def unterordner_orte(wurzel_liste, systeme):
+    """[(Pfad, richtiger Pfad, Anzahl, direkt_unter_games)] - SMW_HACKS
+    und ZELDA_MSU am falschen Platz oder falsch benannt.
+
+    direkt_unter_games True: der Ordner liegt neben SNES statt darin -
+    dann findet ihn gar niemand. False: er liegt in SNES, heisst aber
+    anders - dann stehen die Spiele in der normalen SNES-Liste."""
+    ziele = _unter_ziele(systeme)
+    raus = []
+    for b in _basen(wurzel_liste):
+        try:
+            oben = sorted(os.listdir(b))
+        except OSError:
+            continue
+        for sub, top in sorted(ziele.items()):
+            namen = set(UNTER_ALIAS.get(sub, ())) | {_schluessel(sub)}
+            richtig = os.path.join(b, top, sub)
+            # 1. direkt unter games (oder auf dem USB-Stick ganz oben)
+            for name in oben:
+                p = os.path.join(b, name)
+                if _schluessel(name) in namen and os.path.isdir(p):
+                    n = _zaehlen(p, _ROM_SNES)
+                    if n:
+                        raus.append((p, richtig, n, True))
+            # 2. in SNES, aber anders geschrieben
+            sysordner = os.path.join(b, top)
+            try:
+                drin = sorted(os.listdir(sysordner))
+            except OSError:
+                continue
+            for name in drin:
+                p = os.path.join(sysordner, name)
+                if name == sub or _schluessel(name) not in namen \
+                        or not os.path.isdir(p) or _gleich(p, richtig):
+                    continue
+                n = _zaehlen(p, _ROM_SNES)
+                if n:
+                    raus.append((p, richtig, n, False))
+    return raus
+
+
+def randomizer_lose(wurzel_liste, systeme, ziel="ZELDA_MSU"):
+    """[(SNES-Ordner, richtiger Pfad, Anzahl, Beispiel)] - Randomizer-
+    ROMs in games/SNES (auch in dessen Unterordnern), aber nicht in
+    ZELDA_MSU. Die beanspruchten Unterordner (SMW_HACKS, ZELDA_MSU) und
+    falsch geschriebene ZELDA_MSU-Ordner (die meldet
+    unterordner_orte()) werden nicht durchsucht."""
+    top = _unter_ziele(systeme).get(ziel)
+    if not top:
+        return []
+    beansprucht = {_schluessel(s) for s, t in _unter_ziele(systeme).items()
+                   if t == top}
+    beansprucht |= set(UNTER_ALIAS.get(ziel, ()))
+    raus = []
+    for b in _basen(wurzel_liste):
+        sysordner = os.path.join(b, top)
+        if not os.path.isdir(sysordner):
+            continue
+        n, beispiel = 0, None
+        stapel = [(sysordner, 0)]
+        while stapel and n < ZAEHL_DECKEL:
+            ordner, t = stapel.pop()
+            try:
+                eintraege = sorted(os.listdir(ordner))
+            except OSError:
+                continue
+            for e in eintraege:
+                if e.startswith("."):
+                    continue
+                voll = os.path.join(ordner, e)
+                if ist_randomizer(e):
+                    n += 1
+                    beispiel = beispiel or e
+                elif t < TIEFE and os.path.isdir(voll) and not (
+                        t == 0 and _schluessel(e) in beansprucht):
+                    stapel.append((voll, t + 1))
+        if n:
+            raus.append((sysordner, os.path.join(sysordner, ziel), n,
+                         beispiel))
+    return raus
+
+
+def tracker_da(systeme, ziel="ZELDA_MSU"):
+    """Liegt der Core des Systems, das ZELDA_MSU beansprucht, auf der
+    Karte? (core_check_path, sechstes Feld der optionalen Systeme)"""
+    for eintrag in systeme:
+        if len(eintrag) > 5 and any(
+                o.split("/")[1:2] == [ziel] for o in eintrag[2]):
+            try:
+                from fe.systems import optional_core_file
+                return optional_core_file(eintrag[5]) is not None
+            except Exception:                            # noqa: BLE001
+                return os.path.exists(eintrag[5] or "")
+    return False
+
+
 def arcade_ohne_roms(fat="/media/fat", wurzel_liste=()):
     """(Anzahl .mra, ROM-Ordner gefunden?)"""
     mra = 0
@@ -336,7 +508,8 @@ def pad_hinweis_merken(namen, pfad=None):
 
 
 def befunde(systeme, t, wurzel_liste=None, fat="/media/fat",
-            cover=None, laufwerke=None, netz=None, pads=None):
+            cover=None, laufwerke=None, netz=None, pads=None,
+            tracker=None):
     """Alle Befunde als [(stufe, titel, text)], das Schlimmste zuerst.
 
     t          Uebersetzer (fe.translations.t)
@@ -344,7 +517,9 @@ def befunde(systeme, t, wurzel_liste=None, fat="/media/fat",
     laufwerke  [(Name, Pfad, Art, gesamt, frei)] oder None
     netz       True/False oder None (nicht geprueft)
     pads       [Name] der Pads ohne Zugang (pads_ohne_zugang()) oder
-               None"""
+               None
+    tracker    Liegt der SNES_Tracker-Core auf der Karte? None: selbst
+               nachsehen (core_check_path des Systems mit ZELDA_MSU)"""
     endungen = _endungen(systeme)
     if wurzel_liste is None:
         wurzel_liste = wurzeln()
@@ -374,6 +549,17 @@ def befunde(systeme, t, wurzel_liste=None, fat="/media/fat",
     for p, ziel, n in falsch:
         raus.append((PROBLEM, t("pl_name_t", os.path.basename(p)),
                      t("pl_name", p, n, ziel)))
+    for p, richtig, n, oben in unterordner_orte(wurzel_liste, systeme):
+        raus.append((PROBLEM if oben else HINWEIS,
+                     t("pl_unter_t", os.path.basename(p)),
+                     t("pl_unter" if oben else "pl_unter_name", p, n,
+                       richtig, os.path.basename(richtig))))
+    if tracker is None:
+        tracker = tracker_da(systeme)
+    if tracker:
+        for p, richtig, n, bsp in randomizer_lose(wurzel_liste, systeme):
+            raus.append((HINWEIS, t("pl_rando_t"),
+                         t("pl_rando", p, n, bsp, richtig)))
     mra, roms = arcade_ohne_roms(fat, wurzel_liste)
     if mra and not roms:
         raus.append((PROBLEM, t("pl_arcade_t"), t("pl_arcade", mra)))
