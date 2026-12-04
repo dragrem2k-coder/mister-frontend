@@ -38,6 +38,19 @@ def write_mgl(rbf, rom_path, delay, ftype, index, setname=None):
     # MGL einer Sammlung (0MHz-DOS) wird unveraendert gestartet.
     if ftype == "mgl":
         return rom_path
+    # Build 378: NES/SNES ueber den RA-Core, solange das MiSTer-
+    # Hauptprogramm sie aus einer MGL nicht laedt - siehe
+    # fe/ra_umgehung.py.
+    try:
+        from fe.ra_umgehung import umleiten
+        _ra = umleiten(rbf, setname)
+        if _ra:
+            _log("write_mgl: UMGEHUNG - %s ueber den RA-Core %s gestartet "
+                 "(MiSTer-Hauptprogramm laedt NES/SNES aus einer MGL "
+                 "nicht)" % (rbf, _ra[0]))
+            rbf, setname = _ra
+    except Exception as e:                               # noqa: BLE001
+        _log("write_mgl: Umgehung nicht geprueft (%s): %s" % (rbf, e))
     # Build 377: der genaue Dateiname statt eines Praefixes, auf das
     # auch die Netplay-Fassung passt - siehe genau() in fe/cores.py.
     try:

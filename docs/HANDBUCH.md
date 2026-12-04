@@ -1719,6 +1719,7 @@ Zwei Punkte unter *Optionen*:
 | Menüpunkt | Aktion | Was er tut |
 |---|---|---|
 | Cores: Fassung je System wählen | `cores` | Liegen mehrere Fassungen eines Cores auf der Karte, wählst du hier je System die, die gestartet wird — mit links/rechts. „automatisch" nimmt die neueste. Fehlt die gewählte Datei, weil `update_all` sie weggeräumt hat, sagt die Zeile das und es wird automatisch gewählt. **Seit Build 312 zeigt die Seite alle Systeme**, und die **Filtertaste** (F6 / Select+L2) schaltet zwischen *alle*, *mehrere Fassungen* und *ohne Core* um. Eine Lücke heißt „kein Core auf der Karte"; hinter Systemen mit RetroAchievements-Fassung steht **[RA]** |
+| NES/SNES über RA-Core (MiSTer-Fehler): AUTOMATISCH/AUS | `ra_umgehung` | **Seit Build 378.** Solange das MiSTer-Hauptprogramm (ab Fassung 261202) NES/SNES aus einer Startdatei nicht lädt, startet das Frontend Standard- und Netplay-Core über den RA-Core. AUS, sobald MiSTer es behoben hat (Abschnitt 13h) |
 | Core-Übersicht (was liegt drauf, wie alt) | `core_uebersicht` | Eine **Leseseite mit allen** installierten Cores: Ordner, Name, Fassung und Alter in Tagen. **OK** wechselt die Sortierung (Alter / Name / Ordner), links/rechts blättert seitenweise. Alles älter als ein Jahr ist farbig hervorgehoben. Das Datum kommt aus dem Dateinamen auf **deiner** Karte — die Seite sagt bewusst **nichts** darüber, was es im Netz gibt (siehe unten) |
 | update_all ausführen (Cores und Firmware) | `update_all` | Startet das **vorhandene** Skript — nachgebaut wird nichts. Die Beschriftung nennt den letzten Lauf („vor 23 Tagen"), damit die Frage „brauche ich das jetzt?" ohne Nachsehen zu beantworten ist. Ist `update_all` nicht installiert, sagt die Zeile das |
 
@@ -2227,8 +2228,9 @@ du sie ausdrücklich wählst.
 Startdatei bei NES und SNES zwar den Core, aber nicht das Spiel – läuft
 nebenher ein Programm wie Dragend, startet der MiSTer teils neu. Das OSD
 und der RA-Core (eigenes Hauptprogramm `MiSTer_RA`) sind nicht betroffen,
-andere Systeme auch nicht. Bis MiSTer das korrigiert: NES und SNES über
-den RA-Core starten (Core-Auswahl beim Betreten der Kategorie). Im Log steht der Name als
+andere Systeme auch nicht. Seit Build 378 startet das Frontend NES und
+SNES dann automatisch über den RA-Core (siehe 13h). Den genauen
+Core-Namen zeigt das Log als
 `write_mgl: Core _Console/SNES -> _Console/SNES_20260823`.
 
 **RA-Erfolgsjäger:** Eigene Kategorie im Hauptmenü (direkt vor
@@ -3855,8 +3857,15 @@ Hauptprogramm vom 3.12. lädt eine Startdatei (MGL) bei NES und SNES den
 Core, aber nicht das Spiel; läuft nebenher ein Programm wie Dragend,
 startet der MiSTer teils neu. Das OSD und der **RA-Core** (eigenes
 Hauptprogramm `MiSTer_RA`) sind nicht betroffen, andere Systeme auch
-nicht. Bis MiSTer das korrigiert: NES und SNES über den RA-Core starten
-(Core-Auswahl beim Betreten der Kategorie). Die Startdatei nennt seit
+nicht. **Seit Build 378 weicht das Frontend selbst aus:** Wählst du für
+NES oder SNES den Standard- oder den Netplay-Core, startet es das Spiel
+über den RA-Core (Log `write_mgl: UMGEHUNG ...`). Das greift, solange
+*System → Optionen → NES/SNES über RA-Core (MiSTer-Fehler)* auf
+**AUTOMATISCH** steht (Vorgabe), ein RA-Core auf der Karte liegt und das
+Hauptprogramm eine Fassung ab 261202 trägt (`$VER:` im Programm; ist sie
+nicht zu lesen, gilt es als betroffen). Hat MiSTer den Fehler behoben,
+den Punkt auf **AUS** stellen. Netplay geht über den RA-Core natürlich
+nicht – das kann erst MiSTer selbst wieder ermöglichen. Die Startdatei nennt seit
 Build 377 außerdem immer den genauen Core (`_Console/SNES_20260823`
 statt `_Console/SNES`), damit MiSTer nicht zwischen normaler Fassung und
 Netplay-Fassung wählen muss.
@@ -4047,6 +4056,7 @@ umgekehrt läuft niemand in ein Menü, das nichts bewirken kann).
 | Zaparoo (NFC-Tags) | `zaparoo` |
 | Core-Updates: was ist neu (N) — nur wenn es einen Bericht gibt | `core_neu` |
 | Cores: Fassung je System wählen | `cores` |
+| NES/SNES über RA-Core (MiSTer-Fehler): AUTOMATISCH/AUS | `ra_umgehung` |
 | Core-Übersicht (was liegt drauf, wie alt) | `core_uebersicht` |
 | update_all ausführen (Cores und Firmware) | `update_all` |
 | Nur das Geänderte nachlesen — nur nach einer Speicher-Änderung | `nachscan` |

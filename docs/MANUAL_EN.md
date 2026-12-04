@@ -1451,6 +1451,7 @@ Two entries under *Options*:
 |---|---|---|
 | Core overview (what is installed, how old) | `core_uebersicht` | A **read-only page listing every** installed core: folder, name, build and age in days. **OK** switches the sorting (age / name / folder), left/right pages. Anything older than a year is highlighted. The date comes from the file name on **your** card — the page deliberately says **nothing** about what is available online |
 | Cores: choose the build per system | `cores` | If several builds of a core are on the card, you pick per system which one is launched — with left/right. "automatic" takes the newest. If the chosen file is missing because `update_all` cleared it away, the line says so and the choice falls back to automatic. **Since build 312 the page lists every system**, and the **filter button** (F6 / Select+L2) cycles *all*, *several builds* and *without core*. A gap reads "no core on the card"; systems with a RetroAchievements build are marked **[RA]** |
+| NES/SNES via RA core (MiSTer bug): AUTO/OFF | `ra_umgehung` | **Since build 378.** As long as the MiSTer main program (from version 261202) does not load NES/SNES from a launch file, the frontend starts the standard and netplay core via the RA core. OFF once MiSTer has fixed it (section 13h) |
 | Run update_all (cores and firmware) | `update_all` | Launches the **existing** script — nothing is reimplemented. The label names the last run ("23 days ago") so that "do I need this now?" can be answered without looking. If `update_all` is not installed, the line says that |
 
 **A network query "are there core updates?" is deliberately absent.**
@@ -2038,10 +2039,9 @@ it explicitly.
 2026).** With the MiSTer main program of 3 Dec, a launch file loads the
 NES or SNES core but not the game – with a program like Dragend running
 alongside, the MiSTer sometimes reboots. The OSD and the RA core (its own
-main program `MiSTer_RA`) are not affected, nor are other systems. Until
-MiSTer fixes it: start NES and SNES with the RA core (core choice when
-entering the category). The log
-shows `write_mgl: Core _Console/SNES -> _Console/SNES_20260823`.
+main program `MiSTer_RA`) are not affected, nor are other systems. Since
+build 378 the frontend then starts NES and SNES via the RA core
+automatically (see 13h). The log shows `write_mgl: Core _Console/SNES -> _Console/SNES_20260823`.
 
 **RA achievement hunter:** Its own category in the main menu (directly
 before "Scripts") - shows all games in your collection that have RA
@@ -3399,8 +3399,14 @@ you may notice – neither is caused by the frontend:
 3 Dec, a launch file (MGL) loads the NES or SNES core but not the game;
 with a program like Dragend running alongside, the MiSTer sometimes
 reboots. The OSD and the **RA core** (its own main program `MiSTer_RA`)
-are not affected, nor are other systems. Until MiSTer fixes it: start NES
-and SNES with the RA core (core choice when entering the category). Since
+are not affected, nor are other systems. **Since build 378 the frontend works around it
+itself:** if you choose the standard or netplay core for NES or SNES, it
+starts the game via the RA core (log `write_mgl: UMGEHUNG ...`). This
+applies while *System → Options → NES/SNES via RA core (MiSTer bug)* is
+**AUTO** (default), an RA core is on the card and the main program
+carries a version from 261202 (`$VER:` in the program; if it cannot be
+read, it counts as affected). Once MiSTer has fixed it, switch the option
+**OFF**. Netplay cannot work via the RA core, of course. Since
 build 377 the launch file also always names the exact core
 (`_Console/SNES_20260823` instead of `_Console/SNES`).
 
@@ -3583,6 +3589,7 @@ conversely nobody ends up in a menu that cannot do anything).
 | Zaparoo (NFC tags) | `zaparoo` |
 | Core updates: what's new (N) — only when a report exists | `core_neu` |
 | Cores: choose the build per system | `cores` |
+| NES/SNES via RA core (MiSTer bug): AUTO/OFF | `ra_umgehung` |
 | Core overview (what is installed, how old) | `core_uebersicht` |
 | Run update_all (cores and firmware) | `update_all` |
 | Re-read only what changed — only after a storage change | `nachscan` |

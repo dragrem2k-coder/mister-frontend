@@ -60,6 +60,7 @@ import fe.wertungen as WT
 import fe.kultboy as KB
 import fe.zeitmaschine as ZM
 import fe.reiseeffekt as RE
+import fe.ra_umgehung as RAU
 import fe.zufallsauswahl as ZA
 # ACHTUNG, zwei verschiedene Dateien mit demselben Namen - siehe den
 # ausfuehrlichen Kopf von fe/ra_settings.py. Deshalb hier auch der
@@ -638,6 +639,10 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
             # Seite: dort waehlt man eine Fassung, hier sieht man,
             # welche man ueberhaupt hat und wie alt sie sind.
             (t("sys_core_uebersicht"), "core_uebersicht", None),
+            # Build 378: NES/SNES ueber den RA-Core, solange das
+            # MiSTer-Hauptprogramm sie aus einer MGL nicht laedt.
+            (t("sys_ra_umgehung_an") if RAU.an()
+             else t("sys_ra_umgehung_aus"), "ra_umgehung", None),
             # Build 213: update_all starten. Direkt neben der
             # Core-Wahl, denn das ist derselbe Themenbereich - hier
             # waehlt man eine Fassung, dort holt man neue. Die

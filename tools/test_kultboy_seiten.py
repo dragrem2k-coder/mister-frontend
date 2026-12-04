@@ -159,6 +159,25 @@ UEBERSICHT = (
     '</td><td>Modul</td><td>9</td><td>-</td></tr>')
 fe = H.make_frontend(page=1)
 fe._kultboy_netz = lambda: True
+
+
+class _Ruhig(object):
+    """Keine Taste - und sofort zurueck. Die echte Eingabe wartet ihre
+    Frist mit der eingefrorenen Uhr des Pruefstands ab, also nie: ist der
+    Abruf-Faden unter Last langsamer als der Aufbau des Warte-Bildschirms,
+    hinge der Test (in Suite b378 einmal passiert)."""
+
+    def __init__(self, echt):
+        self.echt = echt
+
+    def __getattr__(self, n):
+        return getattr(self.echt, n)
+
+    def read_action(self, timeout=None):
+        return None
+
+
+fe.inp = _Ruhig(fe.inp)
 _bet = []
 fe._kultboy_betrachter = lambda heft, urls: _bet.append((heft, urls))
 _antw = [0]
@@ -188,7 +207,7 @@ class Geraet(object):
     axis_state = {}
 
 
-inp = fe.inp
+inp = fe.inp.echt
 g = Geraet()
 for code, soll, was in ((I.BTN_TL, True, "L am Pad"),
                         (I.BTN_TR, True, "R am Pad"),

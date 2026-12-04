@@ -13517,3 +13517,31 @@ Gebaut:
   "falsch: exakte Namen melden" ist gleichwertig (der samefile-Vergleich
   faengt den exakten Namen ebenfalls ab), "genau erst nach Sonderfall" war
   als Mutation kaputt (Syntax) und deckt sich mit "write_mgl ohne genau".
+
+## Nachtrag Build 378 - NES/SNES ueber den RA-Core, solange MiSTer sie nicht laedt
+
+**Stand:** 04.12.2026, `Dragend_Build_378.zip` (build_id
+`2026-11-28-378`). Version 5.2. Enthaelt Build 377.
+
+Nutzer: "Solange das nicht behoben ist, kannst du nicht auch, wenn man im
+Frontend den Standard-Core waehlt, dafuer einfach den RA-Core starten?
+Mir ist aufgefallen, beim Netplay-Core ist das Problem auch bei NES und
+SNES."
+
+- `fe/ra_umgehung.py` (neu): `main_version()` liest `$VER:261203` (oder
+  `$VER:20261203`) aus `/media/fat/MiSTer`, einmal je Groesse/Zeit;
+  `betroffen()` ab `ERSTE_FEHLERHAFTE = 261202` oder bei unbekannter
+  Fassung; `system_zu()` NES/SNES (auch `_netplay`, nie Tracker);
+  `umleiten()` -> `find_ra_core()`; Schalter `ra_umgehung_aus`.
+- `fe/launch.py` `write_mgl()`: vor `genau()` - Standard- und Netplay-Core
+  von NES/SNES werden zum RA-Core mit `<setname same_dir="1">RA_...`
+  (Log `write_mgl: UMGEHUNG ...`). Alle Startwege laufen hier durch.
+- Menue System -> Optionen -> "NES/SNES ueber RA-Core (MiSTer-Fehler):
+  AUTOMATISCH/AUS" (`ra_umgehung`), Erste Hilfe: HINWEIS wenn umgeleitet
+  wird, PROBLEM wenn es keinen RA-Core gibt.
+- PRUEFUNG: `tools/test_ra_umgehung.py` (neu).
+- Suite: 240 gruen (`test_core_uebersicht.py` verlangt "Core-Uebersicht"
+  direkt unter "Cores" - der Schalter steht deshalb danach). Unter Last
+  hing `test_kultboy_seiten.py` Test 4: die echte Eingabe wartet ihre Frist
+  mit der eingefrorenen Uhr des Pruefstands ab; der Test bekommt jetzt eine
+  Eingabe, die sofort zurueckkehrt. Mutationen (`mut378`): 11 von 11 rot.

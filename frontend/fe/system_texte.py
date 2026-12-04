@@ -409,6 +409,14 @@ GRUPPEN = [
                    "Tagen; älter als ein Jahr ist hervorgehoben. OK wechselt "
                    "die Sortierung.",
               vorgabe=None, marken=()),
+         dict(kinds=("ra_umgehung",), titel="NES/SNES über den RA-Core",
+              text="Das MiSTer-Hauptprogramm vom 3.12.2026 lädt NES- und "
+                   "SNES-Spiele aus einer Startdatei nicht (auch nicht über "
+                   "den Netplay-Core). Auf AUTOMATISCH startet das Frontend "
+                   "sie dann über den RA-Core, der sein eigenes "
+                   "Hauptprogramm hat. Ist der Fehler behoben, hier AUS "
+                   "wählen.",
+              vorgabe="AUTOMATISCH", marken=()),
          dict(kinds=("update_all",), titel="update_all ausführen",
               text="Startet MiSTers vorhandenes update_all (Cores und "
                    "Firmware). Die Zeile nennt den letzten Lauf; fehlt "

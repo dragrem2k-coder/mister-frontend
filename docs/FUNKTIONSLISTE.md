@@ -110,7 +110,7 @@ gerade geht.
 - `Musik-Quelle: MP3`
 - `Lautstärke: 100%`
 
-### Optionen (19 Eintraege)
+### Optionen (20 Eintraege)
 
 - `CRT-Testbild`
 - `Miniaturen vorbereiten (einmalig, dauert einige Minuten)`
@@ -123,6 +123,7 @@ gerade geht.
 - `Zaparoo (NFC-Tags) ist nicht installiert`
 - `Cores: Fassung je System waehlen`
 - `Core-Uebersicht (was liegt drauf, wie alt)`
+- `NES/SNES über RA-Core (MiSTer-Fehler): AUTOMATISCH`
 - `update_all ist nicht installiert - beim MiSTer-Projekt holen und nach Scripts/ legen`
 - `Attract-Modus (Bildschirmschoner): AN -> ausschalten`
 - `Attract-Modus Verzögerung: 1.5min -> nächste`
@@ -434,6 +435,7 @@ Quelltext selbst beschrieben ist.
 - **prewarm** - Cover-Miniaturen im Leerlauf vorberechnen
 - **problemloeser** - Erste Hilfe: der Problemloeser (Build 377)
 - **ra_settings** - RetroAchievements-Einstellungen der MiSTer-Hauptanwendung lesen und schreiben (Build 95)
+- **ra_umgehung** - NES und
 - **reiseeffekt** - Der Reise-Effekt der Zeitmaschine (Build 352)
 - **reset_trigger** - Reset im laufenden Core ueber F5 - Nutzerwunsch, gilt fuer
 - **retroachievements** - RetroAchievements-Integration (optional - komplett unsichtbar, solange nicht eingerichtet): Konfiguration, Fortschritts-/Erfolgs-Abruf per RA-Web-API, Erfolgs-Cache, Name/System-Zuordnung zwischen unseren Spielenamen und RAs ...

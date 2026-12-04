@@ -147,7 +147,7 @@ GRUPPEN = (
      ("curated", "rom_filter", "einzelordner", "fremdquellen",
       "cover_basis", "multidisc", "versionen", "romwacht", "romwacht_auto", "rescan",
       "nachscan", "boxart_download", "gameinfo_download", "cores",
-      "core_neu", "core_uebersicht", "zaparoo", "computer_check",
+      "core_neu", "core_uebersicht", "ra_umgehung", "zaparoo", "computer_check",
       # Build 359
       "arcade_check",
       "invade_a_load", "ra_status", "ra_settings", "ra_settings_missing",

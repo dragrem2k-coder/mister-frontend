@@ -13,6 +13,14 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **NES und SNES starten wieder aus dem Frontend – über den RA-Core.**
+  Solange das MiSTer-Hauptprogramm vom 3.12. NES/SNES aus einer
+  Startdatei nicht lädt (Standard- und Netplay-Core), startet das
+  Frontend sie automatisch mit dem RA-Core, der sein eigenes
+  Hauptprogramm hat. Schalter: *System → Optionen → NES/SNES über
+  RA-Core (MiSTer-Fehler): AUTOMATISCH/AUS* – auf AUS stellen, sobald
+  MiSTer den Fehler behoben hat. Die Erste Hilfe zeigt den Stand.
+
 - **Erste Hilfe** (*System → Wartung*, ganz oben): sieht nach, ob alles am
   richtigen Platz liegt – Spiele in `games/`, Spiele in fremden Ordnern
   wie `roms`, falsch benannte Systemordner, Arcade-ROMs, Cover,

@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **NES and SNES start from the frontend again – via the RA core.** As
+  long as the MiSTer main program of 3 Dec does not load NES/SNES from a
+  launch file (standard and netplay core), the frontend starts them with
+  the RA core, which has its own main program. Option: *System → Options
+  → NES/SNES via RA core (MiSTer bug): AUTO/OFF* – switch it OFF once
+  MiSTer has fixed the bug. First aid shows the state.
+
 - **First aid** (*System → Maintenance*, at the top): checks whether
   everything is in the right place – games in `games/`, games in foreign
   folders like `roms`, wrongly named system folders, arcade ROMs, covers,

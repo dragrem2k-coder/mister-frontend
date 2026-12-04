@@ -1794,6 +1794,19 @@ TRANSLATIONS = {
     # NEU (Build 73): Cover-Miniaturen einmalig vorberechnen. Die Texte
     # sagen bewusst, WAS das bringt und WAS es kostet - ein Vorgang, der
     # Minuten dauern kann, darf nicht als harmloser Schalter aussehen.
+    # --- Build 378: NES/SNES ueber den RA-Core (fe/ra_umgehung.py) ---
+    "sys_ra_umgehung_an": {"en": "NES/SNES via RA core (MiSTer bug): AUTO",
+                           "de": "NES/SNES über RA-Core (MiSTer-Fehler): AUTOMATISCH"},
+    "sys_ra_umgehung_aus": {"en": "NES/SNES via RA core (MiSTer bug): OFF",
+                            "de": "NES/SNES über RA-Core (MiSTer-Fehler): AUS"},
+    "pl_ra_umgehung_t": {"en": "NES/SNES start via the RA core",
+                         "de": "NES/SNES starten über den RA-Core"},
+    "pl_ra_umgehung": {
+        "en": "The MiSTer main program (version %s) does not load NES and SNES games from a launch file. The frontend starts them via the RA core instead (System > Options). Once MiSTer has fixed it, switch that option OFF.",
+        "de": "Das MiSTer-Hauptprogramm (Fassung %s) lädt NES- und SNES-Spiele aus einer Startdatei nicht. Das Frontend startet sie deshalb über den RA-Core (System → Optionen). Hat MiSTer den Fehler behoben, diesen Punkt auf AUS stellen."},
+    "pl_ra_umgehung_kein": {
+        "en": "The MiSTer main program (version %s) does not load NES and SNES games from a launch file, and there is no RA core on the card. Start NES/SNES from the OSD, or install the RA cores (Update All, RetroAchievements).",
+        "de": "Das MiSTer-Hauptprogramm (Fassung %s) lädt NES- und SNES-Spiele aus einer Startdatei nicht, und auf der Karte liegt kein RA-Core. NES/SNES übers OSD starten oder die RA-Cores installieren (Update All, RetroAchievements)."},
     # --- Build 377: Erste Hilfe (fe/problemloeser.py) ---
     "sys_erste_hilfe": {"en": "First aid: is everything in the right place?",
                         "de": "Erste Hilfe: liegt alles am richtigen Platz?"},

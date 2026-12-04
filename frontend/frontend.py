@@ -1538,6 +1538,7 @@ import fe.rueckkehr_wache as RKWACHE
 import fe.spielstaende as SPST
 import fe.speicherplatz as SPLATZ
 import fe.problemloeser as PL
+import fe.ra_umgehung as RAU
 import fe.system_texte as SYSTEXTE
 import fe.corestand as CSTAND
 import fe.zaparoo as ZAP
@@ -18498,10 +18499,26 @@ class Frontend:
             laufwerke = SPLATZ.laufwerke()
         except Exception:                                # noqa: BLE001
             laufwerke = None
-        return PL.befunde(list(GAME_SYSTEMS) + list(OPTIONAL_GAME_SYSTEMS),
-                          t, cover=self._cover_stichprobe(),
-                          laufwerke=laufwerke, netz=netz,
-                          pads=PL.pads_ohne_zugang())
+        befunde = PL.befunde(
+            list(GAME_SYSTEMS) + list(OPTIONAL_GAME_SYSTEMS), t,
+            cover=self._cover_stichprobe(), laufwerke=laufwerke, netz=netz,
+            pads=PL.pads_ohne_zugang())
+        # Build 378: das MiSTer-Hauptprogramm, das NES/SNES aus einer MGL
+        # nicht laedt - und ob die Umgehung ueber den RA-Core greift.
+        try:
+            ver = RAU.main_version()
+            if ver is not None and ver >= RAU.ERSTE_FEHLERHAFTE:
+                ra = any(find_ra_core(sk) for sk in ("NES", "SNES"))
+                if ra and RAU.an():
+                    befunde.append((PL.HINWEIS, t("pl_ra_umgehung_t"),
+                                    t("pl_ra_umgehung", ver)))
+                elif not ra:
+                    befunde.append((PL.PROBLEM, t("pl_ra_umgehung_t"),
+                                    t("pl_ra_umgehung_kein", ver)))
+                befunde.sort(key=lambda b: -b[0])
+        except Exception:                                # noqa: BLE001
+            pass
+        return befunde
 
     def erste_hilfe_bildschirm(self):
         """System -> Wartung -> Erste Hilfe (Build 377). Sieht nach,
@@ -32567,6 +32584,10 @@ class Frontend:
                         elif kind == "kultboy_an":
                             # Build 350: Heft-Tests von kultboy.com.
                             KB.toggle_an()
+                            self._refresh_system_category()
+                        elif kind == "ra_umgehung":
+                            # Build 378: NES/SNES ueber den RA-Core.
+                            RAU.toggle_an()
                             self._refresh_system_category()
                         elif kind == "zeitreise_effekt_an":
                             # Build 352: Blitz, Wirbel und Sound.
