@@ -27,6 +27,7 @@ Ausfuehren:
     python3 tools/test_computer_systeme.py
 """
 import os
+import re
 import shutil
 import struct
 import sys
@@ -439,12 +440,16 @@ try:
               f._computer_hinweis("C64", ".crt", "/x") is True
               and not bilder)
     q = open(H.FRONTEND_PY, encoding="utf-8").read()
+    # Build 387: auch der Start aus dem Browser (_fern_starten) nennt
+    # record_recent(label, arg) - JEDE Stelle braucht den Hinweis davor.
     for marke, was in (("record_recent(label, arg)", "Spielliste"),
                        ("record_recent(name, rand_arg)", "Zufallsstart")):
-        i = q.find(marke)
-        vor = q[max(0, i - 600):i]
-        check("%s: Hinweis vor dem Start" % was,
-              i > 0 and "self._computer_hinweis(syskey, ext, rom)" in vor)
+        stellen = [m.start() for m in re.finditer(re.escape(marke), q)]
+        ohne = [i for i in stellen
+                if not re.search(r"self\._computer_hinweis\((syskey|sk), "
+                                 r"ext, rom\)", q[max(0, i - 600):i])]
+        check("%s: Hinweis vor dem Start (%d Stellen)" % (was, len(stellen)),
+              stellen and not ohne)
 
     # -----------------------------------------------------------------------
     print()

@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-385",
-  "summary": "NES, SNES, GBA und 32X laden wieder: die Startdatei trägt jetzt die Ladenummer, die das neue MiSTer-Hauptprogramm verlangt. Dazu kein Ruckeln mehr auf der Hauptseite nach dem Spiel.",
-  "details": "BUILD 385. fe/systems.py: index je System aus den CONF_STR der Cores (NES/FDS 0, SNES 1, GBA 0, S32X 0, Lynx/Coleco/GnW/Astrocade 0, Jaguar f1, 3DO/CDi s0). fe/launch.py index_aus_system(): gemerkte Startwerte werden beim Schreiben der MGL berichtigt. fe/ra_umgehung.py: Vorgabe AUS (AN_FLAG). Titelzahl je Kategorie gemerkt (fe/versionen.py titelzahl_*, /media/fat/frontend/titelzahl.json). PRUEFUNG: tools/test_mgl_index.py (neu), test_titel_zaehlen, test_ra_umgehung, test_core_genau."
+  "build_id": "2026-11-28-387",
+  "summary": "Neu: Verwaltung im Browser – ROMs je System ansehen, am Fernseher starten, hochladen und löschen (mit Papierkorb). Nur im Heimnetz, PIN auf Wunsch.",
+  "details": "BUILD 387. fe/verwaltung.py (neu): Webserver Port 8090 (Standard AUS), Bestand (ROMs aus den Systemordnern, Papierkorb je Laufwerk dragend_papierkorb, Hochladen ueber .tmp), Zugriff nur private Adressen/Heimnetz-Host, X-Dragend-Kopf, PIN optional mit Sperre. frontend/verwaltung.html (neu). frontend.py: Startauftrag -> next_action() fern_start -> _fern_starten() (normaler Weg). Menue Wartung: verwaltung, verwaltung_pin. PRUEFUNG: tools/test_verwaltung.py (neu, mit Chromium)."
 }

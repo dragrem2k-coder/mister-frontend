@@ -13790,3 +13790,88 @@ Hauptseite gehe ... erst die grosse Anzahl, dann geht sie runter".
 - Suite: 246 gruen. Mutationen (`mut385`): 15 von 15 rot - drei erst nach
   schaerferen Pruefungen (ags mit einer Endung, die die Tabelle kennt;
   os.replace mitgezaehlt; nur die geaenderte Kategorie wird gezaehlt).
+
+## Nachtrag Build 386 - Netzwerk & Bluetooth
+
+**Stand:** 04.12.2026, `Dragend_Build_386.zip` (build_id
+`2026-11-28-386`). Version 5.2.
+
+Nutzer: WLAN und Bluetooth-Pads im Frontend einrichten. Per SSH
+nachgesehen: nur `eth0`, kein WLAN- und kein Bluetooth-Stick
+("No default controller available"), keine `wpa_supplicant.conf`; da sind
+`/media/fat/Scripts/wifi.sh` 2.3.0 (2026-07-27, transaktional, DHCP,
+Laendercode, Diagnose), `wpa_cli`, `iw`, `bluetoothctl`, `btpair`,
+`btctl`. Beschlossen (Nutzer "ok"): keine eigene WLAN-Einrichtung - die
+schriebe die Datei mit dem Passwort, ungetestet -, sondern Stand zeigen
+und MiSTers Werkzeuge starten.
+
+- `fe/netzstatus.py` (neu, nur lesend): `schnittstellen()` aus
+  /sys/class/net (ohne lo und virtuelle ohne device; operstate, bei
+  "unknown" carrier; IP per SIOCGIFADDR; WLAN-Netz/Signal per
+  `iw dev <x> link`), `bt_adapter()` (/sys/class/bluetooth, hciN),
+  `wifi_skript()`, `btpair()`, `zeilen()`.
+- `frontend.py` `netzwerk_bildschirm()`: `_wizard_choice()` mit dem
+  Stand als Zeilen; "WLAN einrichten" -> `run_script(wifi.sh)`;
+  "Bluetooth-Pad koppeln" nur mit Stick, ueber `/tmp/dragend_btpair.sh`
+  (btpair kann ein Programm sein, run_script startet mit bash); "Neu
+  pruefen". Menue Wartung nach Erste Hilfe; Systemtext; Vorfuehrung
+  (Gruppe System).
+- Doku: Handbuch/Manual 13i, Menuetabellen.
+- PRUEFUNG: `tools/test_netzstatus.py` (neu).
+- Suite: 247 gruen. Mutationen (`mut386`): 11 von 11 rot - zwei erst
+  nach schaerferen Pruefungen (eine getrennte Schnittstelle mit Adresse;
+  ein WLAN, das nach dem Alphabet vor eth0 kaeme).
+
+## Nachtrag Build 387 - Verwaltung im Browser (Stufe 1)
+
+**Stand:** 04.12.2026, `Dragend_Build_387.zip` (build_id
+`2026-11-28-387`). Version 5.2.
+
+Nutzer: Verwaltung am PC im Browser; "das Hinzufuegen und Loeschen von
+ROMs sollte beides moeglich sein". Rueckfragen: Papierkorb, PIN optional,
+erst WLAN/Bluetooth (Build 386), dann dies.
+
+- `fe/verwaltung.py` (neu):
+  - `Bestand`: ROMs je System direkt von der Karte (`basen()`:
+    <Wurzel>/games, USB/Netz auch die Wurzel; Tiefe 6; Endungen des
+    Systems + .zip; nichts Verstecktes, keine Verknuepfungen; beanspruchte
+    Unterordner wie scan.py). `_im_system()` mit realpath. Papierkorb je
+    Laufwerk `<Wurzel>/dragend_papierkorb/` mit `papierkorb.json`
+    (.tmp + os.replace; scheitert der Index, geht die Datei zurueck).
+    `hochladen_vorbereiten()` prueft alles vor dem Lesen (Name/Unterordner
+    gesaeubert, Endung, Ziel, Groesse <= 4 GB, freier Platz);
+    `hochladen()` ueber `.dragend_upload_*.tmp`; ersetzen legt die alte in
+    den Papierkorb.
+  - Zugriff: nur private Adressen; Host nur IP/Name ohne Punkt/Heimnetz-
+    Endung (DNS-Rebinding); POST nur mit `X-Dragend: 1` (kein CORS);
+    PIN (`verwaltung_pin`, 4 Ziffern) mit `Sperre` (5 Versuche, 60 s);
+    Antworten ohne Cache, nosniff, X-Frame-Options DENY.
+  - `Verwaltung.anfrage()` ohne HTTP pruefbar; Server Port 8090,
+    ThreadingHTTPServer im Faden.
+- `frontend/verwaltung.html` (neu): Spiele (System, Suche, 200er Seiten,
+  Am Fernseher, Loeschen), Hochladen (Ziehen/Klicken, Fortschritt,
+  Ersetzen-Frage), Papierkorb (Wiederherstellen, endgueltig, leeren); de/en
+  nach der Sprache des Frontends; hell/dunkel; Handy.
+- `frontend.py`: `_verwaltung_starten/stoppen()`, `verwaltung_adresse()`;
+  der Webserver merkt nur `_fern_auftrag`, `next_action()` liefert
+  "fern_start" (Takt 0,5 s, solange die Verwaltung laeuft),
+  `_fern_starten()` startet auf dem normalen Weg (Core-Wahl, RA-Wahl der
+  Sitzung, Computer-Hinweis, Zuletzt gespielt, write_mgl, run_core);
+  aelter als 30 s verfaellt. Netzwerk-Bildschirm nennt die Adresse.
+- Menue Wartung nach Netzwerk: `verwaltung` (Beschriftung mit Adresse),
+  `verwaltung_pin`. Systemtexte, Vorfuehrung (Gruppe System).
+- `tools/_harness.py`: Schalter und PIN im Temp-Ordner.
+- Doku: Handbuch/Manual 13j, Menuetabellen.
+- PRUEFUNG: `tools/test_verwaltung.py` (neu; Test 7 mit Chromium:
+  Liste, Am Fernseher, Loeschen, Papierkorb, Wiederherstellen, Hochladen).
+- Beim Bauen passiert: der erste Stand von Test 8 rief `record_recent()`
+  echt auf - "Zuletzt gespielt" landete auf der Karte des Pruefstands, und
+  vier fremde Tests liefen danach rot (Hauptseite mit "Weiterspielen").
+  Jetzt nachgebaut; die Datei geloescht, Suite erneut.
+- Angepasst: `test_cores.py` (drei RA-Zweige - der dritte ist
+  `_fern_starten()`), `test_computer_systeme.py` (jede Stelle mit
+  `record_recent(label, arg)` braucht den Hinweis davor).
+- Suite: 248 gruen. Mutationen (`mut387`): 20 von 20 rot - "Index
+  scheitert still" erst nach einem eigenen Fall (Papierkorb-Index nicht
+  schreibbar: die ROM bleibt an ihrem Platz); "next_action ohne Auftrag"
+  endet im Zeitlimit (die Schleife wartet ewig) - auch rot.

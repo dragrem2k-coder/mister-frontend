@@ -13,6 +13,17 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Browser management.** Switch it on under System → Maintenance, then
+  open `http://<IP>:8090` in your home network: view and search ROMs per
+  system, start them on the TV, upload and delete. Deleted files go to the
+  drive's trash and can be restored. Home network only, PIN on request,
+  default OFF.
+
+- **Network & Bluetooth.** Under System → Maintenance: LAN and WiFi with
+  IP address, network and signal, and whether a Bluetooth adapter is
+  present. From there MiSTer's own wifi.sh sets up WiFi and btpair pairs a
+  pad.
+
 - **NES, SNES, GBA, 32X load again – the cause found.** The MiSTer main
   program of 3 Dec wants the launch file to carry exactly the load number
   the core assigns; Dragend wrote (like the MiSTer docs) a different one

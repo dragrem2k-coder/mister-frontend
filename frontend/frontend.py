@@ -1540,6 +1540,8 @@ import fe.speicherplatz as SPLATZ
 import fe.problemloeser as PL
 import fe.ra_umgehung as RAU
 import fe.ladebild as LB                               # Build 383
+import fe.netzstatus as NETZ                           # Build 386
+import fe.verwaltung as VW                             # Build 387
 import fe.system_texte as SYSTEXTE
 import fe.corestand as CSTAND
 import fe.zaparoo as ZAP
@@ -2732,6 +2734,16 @@ class Frontend:
             except Exception as e:
                 LOG("Stream-Server-Start fehlgeschlagen: %s" % e)
                 self.stream = None
+
+        # Build 387: die Verwaltung im Browser (fe/verwaltung.py) -
+        # Standard AUS, eigener Port.
+        self.verwaltung = None
+        self._fern_auftrag = None
+        if VW.an():
+            try:
+                self._verwaltung_starten()
+            except Exception as e:                       # noqa: BLE001
+                LOG("Verwaltung: Start fehlgeschlagen: %s" % e)
 
         # Bildschirmspiegel (Nutzerwunsch: "CRT und HDMI koennen nicht
         # gleichzeitig laufen - waere es machbar, den Inhalt trotzdem
@@ -16149,8 +16161,14 @@ class Frontend:
                         + WEIHNACHT.SCHNEE_TAKT - time.monotonic())))
                 if self._track_mq_name:
                     candidates.append(eq_interval)
+                # Build 387: ein Startauftrag aus dem Browser soll nicht
+                # lange liegen.
+                if getattr(self, "verwaltung", None) is not None:
+                    candidates.append(0.5)
                 timeout = min(candidates)
             act = self.inp.read_action(timeout=timeout)
+            if act is None and getattr(self, "_fern_auftrag", None):
+                return "fern_start"
             if act is not None:
                 # SICHERHEITSNETZ CRT-Wechsel (siehe die ausfuehrliche
                 # Begruendung weiter unten im Idle-Zweig sowie bei
@@ -18628,6 +18646,143 @@ class Frontend:
         except Exception:                                # noqa: BLE001
             pass
         return befunde
+
+    # ------------------------------------------------------------------
+    # BUILD 387: DIE VERWALTUNG IM BROWSER (fe/verwaltung.py)
+    # ------------------------------------------------------------------
+    def _verwaltung_starten(self):
+        """Den Webserver starten (wenn er nicht schon laeuft)."""
+        if self.verwaltung is not None and self.verwaltung.laeuft():
+            return True
+        bestand = VW.Bestand(list(GAME_SYSTEMS) + list(OPTIONAL_GAME_SYSTEMS),
+                             PL.wurzeln)
+        self.verwaltung = VW.Verwaltung(
+            bestand, start_fn=self._fern_auftrag_setzen,
+            sprache_fn=current_lang, log=LOG)
+        if not self.verwaltung.start():
+            self.verwaltung = None
+            return False
+        return True
+
+    def _verwaltung_stoppen(self):
+        if self.verwaltung is not None:
+            self.verwaltung.stop()
+        self.verwaltung = None
+        self._fern_auftrag = None
+
+    def verwaltung_adresse(self):
+        """"http://192.168.178.160:8090" - die erste verbundene
+        Schnittstelle mit Adresse; None ohne Netz."""
+        for e in NETZ.schnittstellen():
+            if e["verbunden"] and e["ip"]:
+                return "http://%s:%d" % (e["ip"], VW.PORT)
+        return None
+
+    def _fern_auftrag_setzen(self, sk, pfad):
+        """Aus dem Faden des Webservers: nur merken. Gestartet wird in
+        der Hauptschleife (next_action() liefert "fern_start")."""
+        self._fern_auftrag = (sk, pfad, time.monotonic())
+
+    FERN_HOECHSTENS_SEK = 30
+
+    def _fern_starten(self):
+        """Den gemerkten Startauftrag ausfuehren - auf dem normalen Weg:
+        Core-Wahl des Systems (oder die RA-Wahl der Sitzung), Hinweis bei
+        Computer-Disketten, Zuletzt gespielt, MGL, run_core(). Ein
+        Auftrag, der laenger als FERN_HOECHSTENS_SEK liegt (etwa waehrend
+        eines Spiels geschickt), verfaellt. Liefert True, wenn gestartet
+        wurde."""
+        auftrag, self._fern_auftrag = self._fern_auftrag, None
+        if not auftrag:
+            return False
+        sk, rom, t0 = auftrag
+        if time.monotonic() - t0 > self.FERN_HOECHSTENS_SEK:
+            LOG("Fernstart verfallen (%.0f s alt): %s"
+                % (time.monotonic() - t0, rom))
+            return False
+        sysdef = None
+        for e in list(GAME_SYSTEMS) + list(OPTIONAL_GAME_SYSTEMS):
+            if e[1] == sk:
+                sysdef = e
+                break
+        ext = os.path.splitext(rom)[1].lower()
+        if sysdef is None or ext not in sysdef[4] or not os.path.isfile(rom):
+            LOG("Fernstart: nicht startbar: %s (%s)" % (rom, sk))
+            return False
+        dl, ft, ix = sysdef[4][ext]
+        rbf = sysdef[3]
+        arg = (rom, ext, sk, rbf, (dl, ft, ix))
+        label = os.path.splitext(os.path.basename(rom))[0]
+        self.attract_mode = False
+        self._last_input_time = time.monotonic()
+        ra_choice = getattr(self, "_ra_core_choice", {}).get(sk)
+        setname = None
+        if ra_choice:
+            rbf, setname = ra_choice
+        else:
+            rbf = CORES.aufloesen_spiel(rom, sk, rbf)
+        if not self._computer_hinweis(sk, ext, rom):
+            return False
+        LOG("Fernstart (Browser): %s (%s)" % (label, sk))
+        record_recent(label, arg)
+        mgl = write_mgl(rbf, rom, dl, ft, ix, setname=setname)
+        self.run_core(mgl, label=label, syskey=sk,
+                      ra=bool(setname) and str(setname).startswith("RA_"))
+        return True
+
+    BTPAIR_HUELLE = "/tmp/dragend_btpair.sh"
+
+    def netzwerk_bildschirm(self):
+        """System -> Wartung -> Netzwerk & Bluetooth (Build 386). Zeigt
+        den Stand (fe/netzstatus.py) und startet MiSTers eigene Werkzeuge:
+        wifi.sh und btpair, beide auf der Konsole wie jedes Script. B
+        geht zurueck. Liefert, was zuletzt gestartet wurde (fuer Tests):
+        "wifi", "btpair" oder None."""
+        gestartet = None
+        wahl = 0
+        while True:
+            netz = NETZ.schnittstellen()
+            bt = NETZ.bt_adapter()
+            wifi = NETZ.wifi_skript()
+            pair = NETZ.btpair() if bt else None
+            zeilen = NETZ.zeilen(t, netz, bt)
+            # Build 387: die Adresse der Verwaltung im Browser
+            if self.verwaltung is not None:
+                _adr = self.verwaltung_adresse()
+                if _adr:
+                    zeilen.append(t("vw_adresse", _adr))
+            LOG("Netzwerk: " + " | ".join(zeilen))
+            if not wifi:
+                zeilen.append(t("nw_hinweis_wifi"))
+            if not bt:
+                zeilen.append(t("nw_hinweis_bt"))
+            optionen = [t("nw_wlan_einrichten") if wifi
+                        else t("nw_wifi_fehlt"),
+                        t("nw_bt_koppeln") if pair else t("nw_bt_fehlt"),
+                        t("nw_neu")]
+            wahl = self._wizard_choice(t("nw_titel"), optionen,
+                                       initial=wahl,
+                                       hint_key="choice_hint_plain",
+                                       lines=zeilen)
+            if wahl is None:
+                return gestartet
+            if wahl == 0 and wifi:
+                LOG("Netzwerk: starte %s" % wifi)
+                gestartet = "wifi"
+                self.run_script(wifi)
+            elif wahl == 1 and pair:
+                # btpair kann ein Programm sein, run_script() startet mit
+                # bash - also eine kleine Huelle in /tmp.
+                try:
+                    with open(self.BTPAIR_HUELLE, "w") as f:
+                        f.write("#!/bin/bash\n'%s'\n"
+                                % pair.replace("'", "'\\''"))
+                except OSError as e:
+                    LOG("Netzwerk: btpair-Huelle nicht schreibbar: %s" % e)
+                    continue
+                LOG("Netzwerk: starte %s" % pair)
+                gestartet = "btpair"
+                self.run_script(self.BTPAIR_HUELLE)
 
     def erste_hilfe_bildschirm(self):
         """System -> Wartung -> Erste Hilfe (Build 377). Sieht nach,
@@ -32095,6 +32250,15 @@ class Frontend:
                         self.item_i = jump_to_letter(
                             [it[0] for it in items], self.item_i, ch)
                         self.marquee_reset()
+                elif act == "fern_start":
+                    # Build 387: ein Spiel aus der Verwaltung im Browser.
+                    try:
+                        self._fern_starten()
+                    except Exception:                    # noqa: BLE001
+                        LOG("Fernstart CRASH:\n" + traceback.format_exc())
+                    self._force_full_redraw = True
+                    self.draw()
+                    continue
                 elif act == "random":
                     # AENDERUNG (Nutzerwunsch): bisher sprang diese
                     # Aktion nur zu einem zufaelligen EINTRAG in der
@@ -33043,6 +33207,30 @@ class Frontend:
                                     + traceback.format_exc())
                                 self._force_full_redraw = True
                                 self.draw()
+                        elif kind == "verwaltung":
+                            # Build 387: Verwaltung im Browser an/aus.
+                            if VW.umschalten():
+                                if not self._verwaltung_starten():
+                                    VW.umschalten()
+                                    self.draw(message=t("vw_port_belegt",
+                                                        VW.PORT))
+                            else:
+                                self._verwaltung_stoppen()
+                            self._refresh_system_category()
+                        elif kind == "verwaltung_pin":
+                            # Build 387: PIN an (neu ausgelost) / aus.
+                            VW.pin_umschalten()
+                            self._refresh_system_category()
+                        elif kind == "netzwerk":
+                            # Build 386: Netzwerk & Bluetooth.
+                            try:
+                                self.netzwerk_bildschirm()
+                            except Exception:            # noqa: BLE001
+                                LOG("netzwerk_bildschirm CRASH:\n"
+                                    + traceback.format_exc())
+                            self._force_full_redraw = True
+                            self.draw()
+                            continue
                         elif kind == "erste_hilfe":
                             # Build 377: Erste Hilfe (fe/problemloeser.py).
                             try:

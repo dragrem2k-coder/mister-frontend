@@ -202,6 +202,8 @@ history to read up on (`CHANGELOG.md`).
    - 13f. Storage (since build 369)
    - 13g. First aid (since build 377)
    - 13h. After the MiSTer update of 3 Dec 2026
+   - 13i. Network & Bluetooth
+   - 13j. Browser management
 14. Known limitations
 15. Start options (`--show`, `--bench`, `--demo`, `--help`)
 16. The system menu from A to Z — everything in one place
@@ -3515,6 +3517,70 @@ again.
 **German quotation marks, dashes and arrows** are drawn as `"`, `-` and
 `>` since build 377 – some explanations showed question marks before.
 
+## 13i. Network & Bluetooth (since build 386)
+
+**System → Maintenance → Network & Bluetooth** shows the state at a
+glance:
+
+- per LAN port: connected or not, with IP address,
+- per WiFi stick: network name, IP address and signal (in dBm – closer to
+  0 is better) – or "no WiFi stick detected",
+- whether a Bluetooth adapter is detected.
+
+Below are two entries that start **MiSTer's own tools** – on the console
+like any script, then back to the frontend:
+
+- **Set up WiFi** starts `/media/fat/Scripts/wifi.sh` (scan, country
+  code, password, diagnostics). If it is missing, Update All brings it
+  back.
+- **Pair Bluetooth pad** starts `btpair` – only when an adapter is
+  detected. Pairing also works in the MiSTer menu with F11 or by holding
+  the OSD button.
+
+**Check again** reads the state once more (e.g. after plugging in a
+stick). The frontend itself neither reads nor writes the WiFi file – only
+MiSTer's script does.
+
+## 13j. Browser management (since build 387)
+
+A page for PC, tablet or phone in your home network – nothing to install.
+Switch it on under **System → Maintenance → Browser management** (default
+OFF); the line then shows the address, e.g. `http://192.168.178.160:8090`.
+It is also shown under *Network & Bluetooth*.
+
+**What the page can do (first stage):**
+
+- **Games per system** – read directly from the card, the way MiSTer looks
+  for them (`games/<system>`, on USB/network also `<system>` at the top),
+  with sub-folder and size; search field.
+- **▶ On the TV** starts the game on the MiSTer – the normal way (the
+  system's core choice, recently played, loading screen). A request that
+  arrives during a game expires after 30 seconds. ZIP files are started on
+  the TV from the list.
+- **Add ROMs** – drop files on the field or click; the target is the
+  system folder (if missing, `games/<system>` is created on the card) or a
+  sub-folder. Only the system's extensions and `.zip`. If the file already
+  exists, the page asks; it is only replaced on request, and the old file
+  goes to the trash.
+- **Delete** moves a ROM (after asking) to the **trash** of its drive:
+  `<drive>/dragend_papierkorb/`. In the *Trash* tab: restore, delete
+  permanently one by one, or empty the trash – both after asking.
+
+The ROM watcher updates the lists on the TV by itself.
+
+**Security:**
+
+- reachable only from the home network (private addresses), only via the
+  IP address or a home-network name;
+- other web pages cannot trigger anything through your browser (every
+  change needs a header only the page itself sets);
+- **Browser PIN** (below in the menu): selecting it draws four digits shown
+  there; the browser asks for it once. Five wrong tries lock for one
+  minute. Selecting again switches the PIN off;
+- only files in the system folders with the system's extensions –
+  credentials (RetroAchievements, ScreenScraper, WiFi) are not there and
+  are never touched.
+
 ## 14. Known limitations
 
 - ROM search goes arbitrarily deep, no level limit - but for speed
@@ -3731,6 +3797,9 @@ conversely nobody ends up in a menu that cannot do anything).
 | Back up game saves: `saves/` and `savestates/` to USB or NAS, optionally every week, restore one at a time (since build 369, section 13e) | `spielstaende` |
 | Storage: free space on card, USB and NAS, space per system (since build 369, section 13f) | `speicherplatz` |
 | First aid: is everything in the right place? (since build 377, section 13g) | `erste_hilfe` |
+| Network & Bluetooth (since build 386, section 13i) | `netzwerk` |
+| Browser management: ON – address / OFF (since build 387, section 13j) | `verwaltung` |
+| Browser PIN: four digits / OFF (since build 387) | `verwaltung_pin` |
 | Bring back the previous version (since build 357, section 13d) | `rueckfall` |
 | Report a bug: report as ZIP, blacked out (since build 356, section 13) | `fehlerbericht` |
 | Reboot the MiSTer | `reboot` |

@@ -246,7 +246,8 @@ for _n in _ast.walk(_ast.parse(quelle)):
              and _c.func.attr == "aufloesen_spiel"]
     if _rufe:
         _ra_ok += 1
-check("es gibt die beiden RA-Zweige noch", _ra_zweige == 2,
+# Build 387: der dritte ist der Start aus dem Browser (_fern_starten()).
+check("es gibt die drei RA-Zweige noch", _ra_zweige == 3,
       "%d" % _ra_zweige)
 check("der RA-Core behaelt Vorrang", _ra_ok == _ra_zweige,
       "%d von %d else-Zweigen loesen auf - der RA-Core wird VORHER "

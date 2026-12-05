@@ -207,6 +207,8 @@ Nachlesen (`CHANGELOG.md`).
    - 13f. Speicherplatz (seit Build 369)
    - 13g. Erste Hilfe (seit Build 377)
    - 13h. Nach dem MiSTer-Update vom 3.12.2026
+   - 13i. Netzwerk & Bluetooth
+   - 13j. Verwaltung im Browser
 14. Bekannte Grenzen
 15. Startoptionen (`--show`, `--bench`, `--demo`, `--help`)
 16. Das Systemmenü von A bis Z — alles an einer Stelle
@@ -3968,6 +3970,72 @@ dem Spiel aus Build 377 entfällt deshalb wieder.
 Frontend seit Build 377 als `"`, `-` und `>` – vorher standen dort in
 manchen Erklärungen Fragezeichen.
 
+## 13i. Netzwerk & Bluetooth (seit Build 386)
+
+**System → Wartung → Netzwerk & Bluetooth** zeigt den Stand auf einen
+Blick:
+
+- je LAN-Anschluss: verbunden oder nicht, mit IP-Adresse,
+- je WLAN-Stick: Netzname, IP-Adresse und Signal (in dBm – näher an 0 ist
+  besser) – oder „kein WLAN-Stick erkannt“,
+- ob ein Bluetooth-Stick erkannt ist.
+
+Darunter zwei Punkte, die **MiSTers eigene Werkzeuge** starten – wie
+jedes Script auf der Konsole, danach geht es ins Frontend zurück:
+
+- **WLAN einrichten** startet `/media/fat/Scripts/wifi.sh` (Netze
+  suchen, Ländercode, Passwort, Diagnose). Fehlt es, bringt Update All
+  es zurück.
+- **Bluetooth-Pad koppeln** startet `btpair` – nur, wenn ein Stick
+  erkannt ist. Koppeln geht auch im MiSTer-Menü mit F11 oder durch
+  langes Drücken der OSD-Taste.
+
+**Neu prüfen** liest den Stand noch einmal (etwa nach dem Einstecken
+eines Sticks). Das Frontend selbst liest die WLAN-Datei nicht und
+schreibt sie nicht – das macht allein MiSTers Script.
+
+## 13j. Verwaltung im Browser (seit Build 387)
+
+Eine Seite für PC, Tablet oder Handy im Heimnetz – ohne etwas zu
+installieren. Einschalten unter **System → Wartung → Verwaltung im
+Browser** (Vorgabe AUS); die Zeile nennt dann die Adresse, z. B.
+`http://192.168.178.160:8090`. Die steht auch unter *Netzwerk &
+Bluetooth*.
+
+**Was die Seite kann (erste Stufe):**
+
+- **Spiele je System** – direkt von der Karte gelesen, wie MiSTer sie
+  sucht (`games/<System>`, auf USB/Netz auch `<System>` ganz oben), mit
+  Unterordner und Größe; Suchfeld.
+- **▶ Am Fernseher** startet das Spiel am MiSTer – auf dem normalen Weg
+  (Core-Wahl des Systems, Zuletzt gespielt, Ladebildschirm). Ein Auftrag,
+  der während eines Spiels kommt, verfällt nach 30 Sekunden. ZIP-Dateien
+  startet man am Fernseher aus der Liste.
+- **ROMs hinzufügen** – Dateien in das Feld ziehen oder klicken; Ziel ist
+  der Systemordner (fehlt er, wird `games/<System>` auf der Karte
+  angelegt) oder ein Unterordner. Nur die Endungen des Systems und
+  `.zip`. Gibt es die Datei schon, fragt die Seite; ersetzt wird nur auf
+  Wunsch, und die alte Datei kommt dabei in den Papierkorb.
+- **Löschen** legt eine ROM (mit Rückfrage) in den **Papierkorb** ihres
+  Laufwerks: `<Laufwerk>/dragend_papierkorb/`. Im Reiter *Papierkorb*:
+  wiederherstellen, einzeln endgültig löschen oder den Papierkorb leeren –
+  beides mit Rückfrage.
+
+Die Listen am Fernseher aktualisiert der ROM-Wächter von selbst.
+
+**Sicherheit:**
+
+- nur aus dem Heimnetz erreichbar (private Adressen), nur unter der
+  IP-Adresse oder einem Namen des Heimnetzes;
+- fremde Webseiten können über deinen Browser nichts auslösen (jede
+  Änderung braucht einen eigenen Kopf, den nur die Seite selbst setzt);
+- **Browser-PIN** (darunter im Menü): wählen lost vier Ziffern aus, die
+  dort stehen; der Browser fragt einmal danach. Fünf falsche Versuche
+  sperren eine Minute. Nochmal wählen schaltet die PIN aus;
+- nur Dateien in den Systemordnern mit den Endungen des Systems –
+  Zugangsdaten (RetroAchievements, ScreenScraper, WLAN) liegen dort nicht
+  und werden nie berührt.
+
 ## 14. Bekannte Grenzen
 
 - ROM-Suche geht beliebig tief, keine Ebenen-Begrenzung - die
@@ -4190,6 +4258,9 @@ umgekehrt läuft niemand in ein Menü, das nichts bewirken kann).
 | Spielstände sichern: `saves/` und `savestates/` auf USB oder NAS, wahlweise jede Woche, einzeln zurückspielen (seit Build 369, Abschnitt 13e) | `spielstaende` |
 | Speicherplatz: frei auf Karte, USB und NAS, Platz je System (seit Build 369, Abschnitt 13f) | `speicherplatz` |
 | Erste Hilfe: liegt alles am richtigen Platz? (seit Build 377, Abschnitt 13g) | `erste_hilfe` |
+| Netzwerk & Bluetooth (seit Build 386, Abschnitt 13i) | `netzwerk` |
+| Verwaltung im Browser: AN – Adresse / AUS (seit Build 387, Abschnitt 13j) | `verwaltung` |
+| Browser-PIN: vier Ziffern / AUS (seit Build 387) | `verwaltung_pin` |
 | Vorige Version zurückholen (seit Build 357, Abschnitt 13d) | `rueckfall` |
 | Fehler melden: Bericht als ZIP, geschwärzt (seit Build 356, Abschnitt 13) | `fehlerbericht` |
 | MiSTer neu starten | `reboot` |

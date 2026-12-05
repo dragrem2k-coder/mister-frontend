@@ -62,6 +62,28 @@ import fe.zeitmaschine as ZM
 import fe.reiseeffekt as RE
 import fe.ra_umgehung as RAU
 import fe.ladebild as LB
+import fe.verwaltung as VW
+import fe.netzstatus as NETZ
+
+
+def _verwaltung_label():
+    """Build 387: mit der Adresse, unter der man die Seite oeffnet."""
+    if not VW.an():
+        return t("sys_verwaltung_aus")
+    adr = None
+    try:
+        for e in NETZ.schnittstellen():
+            if e["verbunden"] and e["ip"]:
+                adr = "http://%s:%d" % (e["ip"], VW.PORT)
+                break
+    except Exception:                                    # noqa: BLE001
+        adr = None
+    return t("sys_verwaltung_an", adr or "Port %d" % VW.PORT)
+
+
+def _verwaltung_pin_label():
+    p = VW.pin()
+    return t("sys_verwaltung_pin", p) if p else t("sys_verwaltung_pin_aus")
 import fe.zufallsauswahl as ZA
 # ACHTUNG, zwei verschiedene Dateien mit demselben Namen - siehe den
 # ausfuehrlichen Kopf von fe/ra_settings.py. Deshalb hier auch der
@@ -698,6 +720,13 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
             # (fe/problemloeser.py). Ganz oben: wer etwas sucht, weil
             # etwas nicht geht, soll nicht lange suchen muessen.
             (t("sys_erste_hilfe"), "erste_hilfe", None),
+            # Build 386: der Stand von LAN/WLAN/Bluetooth, und MiSTers
+            # eigene Werkzeuge (wifi.sh, btpair) von hier aus starten.
+            (t("sys_netzwerk"), "netzwerk", None),
+            # Build 387: die Verwaltung im Browser - Standard AUS. Die
+            # Beschriftung nennt die Adresse; die PIN steht darunter.
+            (_verwaltung_label(), "verwaltung", None),
+            (_verwaltung_pin_label(), "verwaltung_pin", None),
             # Build 251: der gezielte Nachscan steht DIREKT ueber dem
             # vollen Neueinlesen. Wer das eine sucht, findet das andere
             # gleich mit - und sieht, dass es die schnellere Wahl gibt.

@@ -151,10 +151,13 @@ gerade geht.
 - `Mitwirkende`
 - `Auf Updates prüfen: AN -> ausschalten`
 
-### Wartung (21 Eintraege)
+### Wartung (24 Eintraege)
 
 - `MiSTer-OSD öffnen (Settings/Buttons)`
 - `Erste Hilfe: liegt alles am richtigen Platz?`
+- `Netzwerk & Bluetooth`
+- `Verwaltung im Browser: AUS`
+- `Browser-PIN: AUS (wählen: neue PIN)`
 - `ROM-Wächter: AN`
 - `ROM-Änderungen automatisch nachlesen: AN`
 - `Mehrteilige Spiele bündeln: AN`
@@ -431,6 +434,7 @@ Quelltext selbst beschrieben ist.
 - **menu_bild** - MiSTers Hintergrundbild in Dragend-Optik (Build 362)
 - **messwerte** - Messwerte aus dem echten Betrieb (Build 343)
 - **mister_favs** - MiSTers
+- **netzstatus** - Netzwerk & Bluetooth: der Stand auf einen Blick (Build 386)
 - **obs_websocket** - Minimaler OBS-WebSocket-v5-Client (reine Python-Standardbibliothek, kein "websockets"-Paket verfuegbar auf dem MiSTer) - fuer genau
 - **padtest** - Der Controller-Test unter System -> Eingabe & Sprache (Build 335)
 - **playtime** - Spielzeit-Tracking, Tagebuch, Jahresrueckblick, Meilensteine
@@ -453,6 +457,7 @@ Quelltext selbst beschrieben ist.
 - **system_texte** - Die Texte fuer "Das Systemmenue erklaert" (Build 357)
 - **versionen** - Regionen und Versionen unter
 - **versteckt** - Ausgeblendete Eintraege (Build 256)
+- **verwaltung** - Die Verwaltung im Browser (Build 387)
 - **vorfuehrung** - Die Vorfuehrung: Dragend in sieben Kapiteln (Build 345, Kapitel 3 seit Build 367: ein Spiel - von der Liste und zurueck)
 - **weihnacht_bilder** - Bilder der Weihnachts-Deko (Build 342) - ERZEUGT, nicht von Hand bearbeiten
 - **weihnachten** - Die Weihnachts-Deko (Build 342)

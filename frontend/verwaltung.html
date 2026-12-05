@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dragend – Verwaltung</title>
+<style>
+:root{--bg:#0f1117;--fl:#181b24;--fl2:#20242f;--rand:#2c3140;--tx:#e8eaf0;--mu:#9aa1b2;--ak:#e0b64a;--gut:#4caf7a;--rot:#e0605a}
+@media (prefers-color-scheme:light){:root{--bg:#f3f4f7;--fl:#fff;--fl2:#eef0f4;--rand:#d6d9e0;--tx:#1b1e26;--mu:#5d6475;--ak:#a77d12;--gut:#2e8b57;--rot:#c0392b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 16px;background:var(--fl);border-bottom:1px solid var(--rand);position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;letter-spacing:.5px}header h1 b{color:var(--ak)}
+nav{display:flex;gap:6px}
+nav button{background:none;border:1px solid var(--rand);color:var(--tx);padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.an{background:var(--ak);border-color:var(--ak);color:#111}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.leiste{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+select,input[type=text],input[type=search]{background:var(--fl);color:var(--tx);border:1px solid var(--rand);border-radius:8px;padding:8px 10px;font:inherit;min-width:0}
+input[type=search]{flex:1 1 220px}
+.knopf{background:var(--fl2);border:1px solid var(--rand);color:var(--tx);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;white-space:nowrap}
+.knopf:hover{border-color:var(--ak)}.knopf.rot:hover{border-color:var(--rot);color:var(--rot)}.knopf.gut:hover{border-color:var(--gut);color:var(--gut)}
+.knopf:disabled{opacity:.5;cursor:default}
+.karte{background:var(--fl);border:1px solid var(--rand);border-radius:12px;padding:14px;margin-bottom:16px}
+.karte h2{font-size:15px;margin:0 0 10px;color:var(--mu);font-weight:600}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px 6px;border-bottom:1px solid var(--rand);text-align:left;vertical-align:middle}
+th{color:var(--mu);font-weight:600;font-size:13px}
+td.zahl,th.zahl{text-align:right;white-space:nowrap;color:var(--mu)}
+td.taten{text-align:right;white-space:nowrap}
+.klein{color:var(--mu);font-size:13px}
+.name{word-break:break-word}
+#ablage{border:2px dashed var(--rand);border-radius:12px;padding:18px;text-align:center;color:var(--mu);cursor:pointer}
+#ablage.drueber{border-color:var(--ak);color:var(--tx)}
+.balken{height:6px;background:var(--fl2);border-radius:3px;overflow:hidden;margin-top:4px}
+.balken i{display:block;height:100%;width:0;background:var(--ak)}
+#meldung{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fl2);border:1px solid var(--rand);border-radius:10px;padding:10px 16px;display:none;max-width:90vw;z-index:20}
+#meldung.fehler{border-color:var(--rot)}
+#pinbox{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:30}
+#pinbox div{background:var(--fl);border:1px solid var(--rand);border-radius:12px;padding:20px;width:min(320px,90vw)}
+#pinbox input{width:100%;font-size:24px;letter-spacing:8px;text-align:center;margin:10px 0}
+.versteckt{display:none}
+@media (max-width:640px){
+  thead{display:none}
+  #liste tr,#pk-liste tr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--rand)}
+  #liste td,#pk-liste td{border:0;padding:2px 0}
+  td.name{grid-column:1/-1;font-weight:600}
+  td.ordner{grid-column:1/-1}
+  td.zahl{text-align:left}
+  .knopf{padding:6px 8px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1><b>Dragend</b> – <span data-t="titel">Verwaltung</span></h1>
+  <nav>
+    <button id="tab-spiele" class="an" data-t="spiele">Spiele</button>
+    <button id="tab-pk" data-t="papierkorb">Papierkorb</button>
+  </nav>
+</header>
+<main>
+  <section id="ansicht-spiele">
+    <div class="leiste">
+      <select id="system" aria-label="System"></select>
+      <input type="search" id="suche" data-tp="suchen" placeholder="Suchen …">
+      <span class="klein" id="anzahl"></span>
+    </div>
+    <div class="karte">
+      <h2 data-t="hochladen">ROMs hinzufügen</h2>
+      <div class="leiste">
+        <select id="ziel" aria-label="Ziel"></select>
+        <input type="text" id="unterordner" list="ordnerliste" data-tp="unterordner" placeholder="Unterordner (leer = direkt)">
+        <datalist id="ordnerliste"></datalist>
+      </div>
+      <div id="ablage" tabindex="0"><span data-t="ablage">Dateien hierher ziehen oder klicken</span>
+        <div class="klein" id="endungen"></div></div>
+      <input type="file" id="dateien" multiple class="versteckt">
+      <div id="fortschritt"></div>
+    </div>
+    <div class="karte">
+      <table>
+        <thead><tr><th data-t="spiel">Spiel</th><th class="ordner" data-t="ordner">Ordner</th><th class="zahl" data-t="groesse">Größe</th><th></th></tr></thead>
+        <tbody id="liste"></tbody>
+      </table>
+      <div class="leiste" style="margin-top:10px"><button class="knopf versteckt" id="mehr" data-t="mehr">Mehr anzeigen</button></div>
+    </div>
+  </section>
+  <section id="ansicht-pk" class="versteckt">
+    <div class="leiste">
+      <span class="klein" id="pk-anzahl"></span>
+      <button class="knopf rot" id="pk-leeren" data-t="leeren">Papierkorb leeren</button>
+    </div>
+    <div class="karte">
+      <table>
+        <thead><tr><th data-t="spiel">Spiel</th><th class="ordner" data-t="woher">War in</th><th class="zahl" data-t="wann">Gelöscht</th><th></th></tr></thead>
+        <tbody id="pk-liste"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<div id="meldung"></div>
+<div id="pinbox"><div>
+  <b data-t="pin_titel">PIN eingeben</b>
+  <div class="klein" data-t="pin_text">Die PIN steht am Fernseher unter System → Wartung → Browser-PIN.</div>
+  <input id="pin" inputmode="numeric" maxlength="4" autocomplete="off">
+  <button class="knopf" id="pin-ok">OK</button>
+</div></div>
+<script>
+"use strict";
+const T = {
+  de: {titel:"Verwaltung",spiele:"Spiele",papierkorb:"Papierkorb",suchen:"Suchen …",hochladen:"ROMs hinzufügen",
+    unterordner:"Unterordner (leer = direkt)",ablage:"Dateien hierher ziehen oder klicken",spiel:"Spiel",ordner:"Ordner",
+    groesse:"Größe",mehr:"Mehr anzeigen",leeren:"Papierkorb leeren",woher:"War in",wann:"Gelöscht",
+    pin_titel:"PIN eingeben",pin_text:"Die PIN steht am Fernseher unter System → Wartung → Browser-PIN.",
+    starten:"▶ Am Fernseher",loeschen:"Löschen",zurueck:"Wiederherstellen",endgueltig:"Endgültig löschen",
+    gestartet:"Startet am Fernseher …",geloescht:"In den Papierkorb gelegt: ",wieder:"Wiederhergestellt: ",
+    frage_loeschen:"„%s“ in den Papierkorb legen?",frage_endgueltig:"„%s“ endgültig löschen? Das lässt sich nicht rückgängig machen.",
+    frage_leeren:"Alle %s Dateien im Papierkorb endgültig löschen? Das lässt sich nicht rückgängig machen.",
+    frage_ersetzen:"„%s“ gibt es dort schon. Ersetzen? Die alte Datei kommt in den Papierkorb.",
+    hochgeladen:"Hochgeladen: ",fertig:"fertig",fehler:"Fehler: ",eintraege:"%s Einträge",pk_leer:"Der Papierkorb ist leer.",
+    pk_anzahl:"%s Dateien, %s",endungen:"Erlaubt: ",keine:"Keine ROMs in diesem System.",ordner_neu:" (wird angelegt)",
+    gesperrt:"Zu viele falsche PINs – bitte eine Minute warten.",neu_einlesen:"Die Liste am Fernseher aktualisiert der ROM-Wächter von selbst."},
+  en: {titel:"Management",spiele:"Games",papierkorb:"Trash",suchen:"Search …",hochladen:"Add ROMs",
+    unterordner:"Sub-folder (empty = directly)",ablage:"Drop files here or click",spiel:"Game",ordner:"Folder",
+    groesse:"Size",mehr:"Show more",leeren:"Empty trash",woher:"Was in",wann:"Deleted",
+    pin_titel:"Enter PIN",pin_text:"The PIN is shown on the TV under System → Maintenance → Browser PIN.",
+    starten:"▶ On the TV",loeschen:"Delete",zurueck:"Restore",endgueltig:"Delete permanently",
+    gestartet:"Starting on the TV …",geloescht:"Moved to the trash: ",wieder:"Restored: ",
+    frage_loeschen:"Move “%s” to the trash?",frage_endgueltig:"Delete “%s” permanently? This cannot be undone.",
+    frage_leeren:"Delete all %s files in the trash permanently? This cannot be undone.",
+    frage_ersetzen:"“%s” already exists there. Replace it? The old file goes to the trash.",
+    hochgeladen:"Uploaded: ",fertig:"done",fehler:"Error: ",eintraege:"%s entries",pk_leer:"The trash is empty.",
+    pk_anzahl:"%s files, %s",endungen:"Allowed: ",keine:"No ROMs in this system.",ordner_neu:" (will be created)",
+    gesperrt:"Too many wrong PINs – please wait a minute.",neu_einlesen:"The list on the TV is updated by the ROM watcher by itself."}
+};
+let L = T.de, PIN = "", systeme = [], spiele = [], gezeigt = 200;
+const $ = id => document.getElementById(id);
+const f = (s, ...a) => a.reduce((x, v) => x.replace("%s", v), s);
+function speicher(k, v){ try{ if(v===undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v);}catch(e){ return null; } }
+function groesse(n){ const e=["B","KB","MB","GB"]; let i=0; while(n>=1024&&i<3){n/=1024;i++;} return (i?n.toFixed(1):n)+" "+e[i]; }
+function meldung(text, fehler){ const m=$("meldung"); m.textContent=text; m.className=fehler?"fehler":""; m.style.display="block";
+  clearTimeout(meldung.t); meldung.t=setTimeout(()=>m.style.display="none", fehler?6000:3000); }
+function kopf(){ return {"X-Dragend":"1","X-Dragend-PIN":PIN,"Content-Type":"application/json"}; }
+async function api(pfad, daten){
+  const r = await fetch(pfad, daten===undefined ? {headers:kopf()} : {method:"POST",headers:kopf(),body:JSON.stringify(daten)});
+  if(r.status===401){ pinFragen(); throw new Error("PIN"); }
+  if(r.status===429){ meldung(L.gesperrt, true); throw new Error("gesperrt"); }
+  let j=null; try{ j=await r.json(); }catch(e){}
+  if(!r.ok) throw new Error((j&&j.fehler)||("HTTP "+r.status));
+  return j;
+}
+function pinFragen(){ $("pinbox").style.display="flex"; $("pin").value=""; $("pin").focus(); }
+$("pin-ok").onclick = () => { PIN=$("pin").value.trim(); speicher("pin", PIN); $("pinbox").style.display="none"; laden(); };
+$("pin").addEventListener("keydown", e => { if(e.key==="Enter") $("pin-ok").click(); });
+function texte(){ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=L[e.dataset.t]||e.textContent);
+  document.querySelectorAll("[data-tp]").forEach(e=>e.placeholder=L[e.dataset.tp]||e.placeholder); }
+async function laden(){
+  try{
+    systeme = await api("/api/systeme");
+    const sel=$("system"), alt=speicher("system")||sel.value;
+    sel.innerHTML="";
+    for(const s of systeme){ if(!s.ziele.length) continue; const o=document.createElement("option"); o.value=s.key; o.textContent=s.name; sel.appendChild(o); }
+    if([...sel.options].some(o=>o.value===alt)) sel.value=alt;
+    await systemLaden();
+  }catch(e){ if(e.message!=="PIN"&&e.message!=="gesperrt") meldung(L.fehler+e.message, true); }
+}
+function aktSystem(){ return systeme.find(s=>s.key===$("system").value); }
+async function systemLaden(){
+  const s=aktSystem(); if(!s) return;
+  speicher("system", s.key);
+  const z=$("ziel"); z.innerHTML="";
+  for(const p of s.ziele){ const o=document.createElement("option"); o.value=p; o.textContent=p+(s.ordner.includes(p)?"":L.ordner_neu); z.appendChild(o); }
+  $("endungen").textContent=L.endungen+s.endungen.join(" ");
+  spiele = await api("/api/spiele?sys="+encodeURIComponent(s.key));
+  const ordner=new Set(spiele.map(x=>x.ordner).filter(Boolean)), dl=$("ordnerliste"); dl.innerHTML="";
+  for(const o of [...ordner].sort()){ const e=document.createElement("option"); e.value=o; dl.appendChild(e); }
+  gezeigt=200; zeigen();
+}
+function zeigen(){
+  const q=$("suche").value.trim().toLowerCase();
+  const treffer = q ? spiele.filter(x=>x.datei.toLowerCase().includes(q)||x.ordner.toLowerCase().includes(q)) : spiele;
+  $("anzahl").textContent=f(L.eintraege, treffer.length);
+  const tb=$("liste"); tb.innerHTML="";
+  if(!treffer.length){ const tr=tb.insertRow(); const td=tr.insertCell(); td.colSpan=4; td.className="klein"; td.textContent=L.keine; }
+  for(const x of treffer.slice(0, gezeigt)){
+    const tr=tb.insertRow();
+    const a=tr.insertCell(); a.className="name"; a.textContent=x.name; a.title=x.pfad;
+    const o=tr.insertCell(); o.className="ordner klein"; o.textContent=x.ordner||"–";
+    const g=tr.insertCell(); g.className="zahl"; g.textContent=groesse(x.groesse);
+    const t=tr.insertCell(); t.className="taten";
+    if(!x.datei.toLowerCase().endsWith(".zip")){
+      const b=document.createElement("button"); b.className="knopf gut"; b.textContent=L.starten;
+      b.onclick=async()=>{ try{ await api("/api/start",{sys:$("system").value,pfad:x.pfad}); meldung(L.gestartet);}catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message,true);} };
+      t.appendChild(b); t.appendChild(document.createTextNode(" "));
+    }
+    const d=document.createElement("button"); d.className="knopf rot"; d.textContent=L.loeschen;
+    d.onclick=async()=>{ if(!confirm(f(L.frage_loeschen, x.datei))) return;
+      try{ await api("/api/loeschen",{sys:$("system").value,pfad:x.pfad}); meldung(L.geloescht+x.datei); spiele=spiele.filter(y=>y!==x); zeigen(); }
+      catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message,true);} };
+    t.appendChild(d);
+  }
+  $("mehr").classList.toggle("versteckt", treffer.length<=gezeigt);
+}
+$("mehr").onclick=()=>{ gezeigt+=500; zeigen(); };
+$("suche").oninput=()=>{ gezeigt=200; zeigen(); };
+$("system").onchange=()=>systemLaden().catch(e=>meldung(L.fehler+e.message,true));
+// ---------------------------------------------------------------- Hochladen
+function hochladenEine(datei, ersetzen){
+  return new Promise((ok, nein)=>{
+    const s=aktSystem();
+    const url="/api/hochladen?sys="+encodeURIComponent(s.key)+"&ziel="+encodeURIComponent($("ziel").value)
+      +"&ordner="+encodeURIComponent($("unterordner").value.trim())+"&name="+encodeURIComponent(datei.name)+"&ersetzen="+(ersetzen?1:0);
+    const zeile=document.createElement("div"); zeile.className="klein"; zeile.textContent=datei.name;
+    const bal=document.createElement("div"); bal.className="balken"; const i=document.createElement("i"); bal.appendChild(i); zeile.appendChild(bal);
+    $("fortschritt").prepend(zeile);
+    const x=new XMLHttpRequest(); x.open("POST", url);
+    x.setRequestHeader("X-Dragend","1"); x.setRequestHeader("X-Dragend-PIN",PIN);
+    x.upload.onprogress=e=>{ if(e.lengthComputable) i.style.width=(100*e.loaded/e.total)+"%"; };
+    x.onload=()=>{ let j=null; try{ j=JSON.parse(x.responseText);}catch(e){}
+      if(x.status===200){ i.style.width="100%"; zeile.firstChild.textContent=datei.name+" – "+L.fertig; ok(); }
+      else { zeile.remove(); nein(new Error(x.status===401?"PIN":((j&&j.fehler)||("HTTP "+x.status)))); } };
+    x.onerror=()=>{ zeile.remove(); nein(new Error("Netz")); };
+    x.send(datei);
+  });
+}
+async function hochladen(liste){
+  for(const d of liste){
+    try{ await hochladenEine(d, false); meldung(L.hochgeladen+d.name); }
+    catch(e){
+      if(e.message==="PIN"){ pinFragen(); return; }
+      if(/gibt es schon/.test(e.message) && confirm(f(L.frage_ersetzen, d.name))){
+        try{ await hochladenEine(d, true); meldung(L.hochgeladen+d.name); }catch(e2){ meldung(L.fehler+e2.message, true); }
+      } else meldung(L.fehler+d.name+": "+e.message, true);
+    }
+  }
+  await systemLaden(); meldung(L.neu_einlesen);
+}
+const ab=$("ablage");
+ab.onclick=()=>$("dateien").click();
+ab.onkeydown=e=>{ if(e.key==="Enter"||e.key===" ") $("dateien").click(); };
+$("dateien").onchange=e=>{ hochladen([...e.target.files]); e.target.value=""; };
+ab.ondragover=e=>{ e.preventDefault(); ab.classList.add("drueber"); };
+ab.ondragleave=()=>ab.classList.remove("drueber");
+ab.ondrop=e=>{ e.preventDefault(); ab.classList.remove("drueber"); hochladen([...e.dataTransfer.files]); };
+// --------------------------------------------------------------- Papierkorb
+async function pkLaden(){
+  try{
+    const liste=await api("/api/papierkorb"), tb=$("pk-liste"); tb.innerHTML="";
+    const summe=liste.reduce((a,x)=>a+(x.groesse||0),0);
+    $("pk-anzahl").textContent=liste.length?f(L.pk_anzahl, liste.length, groesse(summe)):L.pk_leer;
+    $("pk-leeren").disabled=!liste.length;
+    $("pk-leeren").onclick=async()=>{ if(!confirm(f(L.frage_leeren, liste.length))) return;
+      try{ await api("/api/endgueltig",{alle:true}); pkLaden(); }catch(e){ meldung(L.fehler+e.message,true);} };
+    for(const x of liste){
+      const name=x.pfad.split("/").pop(), tr=tb.insertRow();
+      const a=tr.insertCell(); a.className="name"; a.textContent=name; a.title=x.pfad;
+      const o=tr.insertCell(); o.className="ordner klein"; o.textContent=x.pfad.slice(0, x.pfad.length-name.length);
+      const w=tr.insertCell(); w.className="zahl"; w.textContent=new Date(x.zeit*1000).toLocaleString();
+      const t=tr.insertCell(); t.className="taten";
+      const r=document.createElement("button"); r.className="knopf gut"; r.textContent=L.zurueck;
+      r.onclick=async()=>{ try{ await api("/api/wiederherstellen",{id:x.id}); meldung(L.wieder+name); pkLaden(); }catch(e){ meldung(L.fehler+e.message,true);} };
+      const d=document.createElement("button"); d.className="knopf rot"; d.textContent=L.endgueltig;
+      d.onclick=async()=>{ if(!confirm(f(L.frage_endgueltig, name))) return;
+        try{ await api("/api/endgueltig",{id:x.id}); pkLaden(); }catch(e){ meldung(L.fehler+e.message,true);} };
+      t.appendChild(r); t.appendChild(document.createTextNode(" ")); t.appendChild(d);
+    }
+  }catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message,true); }
+}
+function tab(welche){
+  $("tab-spiele").classList.toggle("an", welche==="spiele"); $("tab-pk").classList.toggle("an", welche==="pk");
+  $("ansicht-spiele").classList.toggle("versteckt", welche!=="spiele"); $("ansicht-pk").classList.toggle("versteckt", welche!=="pk");
+  if(welche==="pk") pkLaden(); else systemLaden().catch(()=>{});
+}
+$("tab-spiele").onclick=()=>tab("spiele"); $("tab-pk").onclick=()=>tab("pk");
+(async()=>{
+  PIN = speicher("pin") || "";
+  try{ const info=await (await fetch("/api/info")).json(); if(info.sprache==="en"){ L=T.en; document.documentElement.lang="en"; }
+    texte(); if(info.pin && !PIN){ pinFragen(); return; } }catch(e){ texte(); }
+  laden();
+})();
+</script>
+</body>
+</html>

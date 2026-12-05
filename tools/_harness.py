@@ -140,6 +140,11 @@ with open(_LB.MODUS_DATEI, "w") as _f:
 # Build 385: die gemerkten Titelzahlen nie auf die echte Karte.
 import fe.versionen as _VER                              # noqa: E402
 _VER.TITELZAHL_FILE = os.path.join(_WT_ORDNER, "titelzahl.json")
+# Build 387: die Verwaltung im Browser - Schalter und PIN nie auf der
+# echten Karte; im Pruefstand aus (kein Server je Testfrontend).
+import fe.verwaltung as _VW                              # noqa: E402
+_VW.AN_DATEI = os.path.join(_WT_ORDNER, "verwaltung_an")
+_VW.PIN_DATEI = os.path.join(_WT_ORDNER, "verwaltung_pin")
 # Build 356: Sicherung und Fehlerbericht schreiben nie auf die echte
 # Karte und lesen nie die echten Protokolle dieses Rechners.
 import fe.sicherung as _SICH                             # noqa: E402

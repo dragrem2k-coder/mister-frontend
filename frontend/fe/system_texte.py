@@ -532,6 +532,25 @@ GRUPPEN = [
                    "jedem Befund steht, was zu tun ist. Es wird nichts "
                    "verändert.",
               vorgabe=None, marken=()),
+         dict(kinds=("netzwerk",), titel="Netzwerk & Bluetooth",
+              text="Zeigt LAN und WLAN mit IP-Adresse, beim WLAN Netz und "
+                   "Signal, und ob ein Bluetooth-Stick erkannt ist. Von hier "
+                   "startet MiSTers eigenes wifi.sh zum Einrichten des WLANs "
+                   "und btpair zum Koppeln eines Pads.",
+              vorgabe=None, marken=()),
+         dict(kinds=("verwaltung",), titel="Verwaltung im Browser",
+              text="Eine Seite im Heimnetz (Adresse steht in der Zeile, "
+                   "Port 8090): ROMs je System ansehen, am Fernseher "
+                   "starten, hochladen und löschen – gelöschte landen im "
+                   "Papierkorb des Laufwerks und lassen sich "
+                   "wiederherstellen. Nur aus dem Heimnetz erreichbar.",
+              vorgabe="AUS", marken=("sofort", "netz")),
+         dict(kinds=("verwaltung_pin",), titel="Browser-PIN",
+              text="Schützt die Verwaltung im Browser mit vier Ziffern. "
+                   "Einschalten lost eine neue PIN aus, die hier steht; "
+                   "der Browser fragt einmal danach. Fünf falsche Versuche "
+                   "sperren eine Minute.",
+              vorgabe="AUS", marken=("sofort",)),
          dict(kinds=("romwacht",), titel="ROM-Wächter",
               text="Merkt sofort, wenn in den ROM-Ordnern etwas dazukommt "
                    "oder fehlt (Linux meldet es), Netzlaufwerke prüft er "

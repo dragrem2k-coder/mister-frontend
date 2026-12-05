@@ -13,6 +13,17 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Verwaltung im Browser.** Unter System → Wartung einschalten, dann im
+  Heimnetz `http://<IP>:8090` öffnen: ROMs je System ansehen und suchen,
+  am Fernseher starten, hochladen und löschen. Gelöschtes landet im
+  Papierkorb des Laufwerks und lässt sich wiederherstellen. Nur aus dem
+  Heimnetz, PIN auf Wunsch, Vorgabe AUS.
+
+- **Netzwerk & Bluetooth.** Unter System → Wartung: LAN und WLAN mit
+  IP-Adresse, Netz und Signal, und ob ein Bluetooth-Stick da ist. Von dort
+  startet MiSTers eigenes wifi.sh zum WLAN-Einrichten und btpair zum
+  Koppeln eines Pads.
+
 - **NES, SNES, GBA, 32X laden wieder – die Ursache gefunden.** Das
   MiSTer-Hauptprogramm vom 3.12. verlangt in der Startdatei genau die
   Ladenummer, die der Core vergibt; Dragend schrieb (wie die
