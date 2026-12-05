@@ -714,6 +714,12 @@ bereitet genau das Fehlende vor, **B** geht zurück. Gezählt wird mit
 denselben Kästen wie beim Vorbereiten; das Ergebnis steht zusätzlich im
 Log (`MINIATUREN PRUEFEN`).
 
+**Schneller: im Browser rechnen lassen (seit Build 390).** In der
+*Verwaltung im Browser* (Abschnitt 13j) gibt es den Reiter
+**Miniaturen**: *Auftrag am MiSTer erstellen*, dann *Start* – PC,
+Tablet oder Handy rechnen die fehlenden Miniaturen und legen sie auf
+dem MiSTer ab. Siehe 13j.
+
 Leeren lässt sich der Zwischenspeicher unter *System → Wartung →
 „Miniaturen-Zwischenspeicher leeren"* — getrennt für CRT und HDMI.
 
@@ -4060,6 +4066,28 @@ Das Frontend übernimmt die Änderungen sofort und zeichnet neu.
   die neuen Cover von selbst. Es läuft immer nur ein Download. Für
   Systeme ohne Datenbank (z. B. SMW-Hacks, Tracker, Game & Watch) gibt
   es den Knopf nicht – dort Cover hochladen.
+
+**Seit Build 390 – Reiter *Miniaturen*:** das, was *Miniaturen
+vorbereiten* am MiSTer stundenlang rechnet, erledigt der Browser – auf
+einem PC meist in Minuten.
+
+1. **Auftrag am MiSTer erstellen** – das Frontend stellt zusammen,
+   welche Miniaturen fehlen (dasselbe wie der Menüpunkt *Miniaturen-
+   Auftrag für PC schreiben*; am Fernseher zu sehen, läuft gerade ein
+   Spiel, danach). Er gilt für die jetzige Betriebsart (CRT oder HDMI)
+   und Einstellung (weich oder scharf verkleinert).
+2. **Start** – die Seite holt die Cover, rechnet in mehreren
+   Hintergrund-Arbeitern und lädt die fertigen Miniaturen hoch.
+   Fortschritt, Tempo und Restzeit stehen darunter; **Anhalten** verliert
+   nichts, ein neuer *Start* macht beim Rest weiter.
+
+Die Seite muss dabei offen bleiben. Bei PNG- und `.art`-Covern ist das
+Ergebnis bitgenau dasselbe, das der MiSTer rechnen würde; JPEG-Cover
+dekodiert der Browser selbst (wie beim PC-Werkzeug nicht bitgleich, aber
+in derselben Größe – der MiSTer verkleinert JPEG beim Dekodieren). Der
+MiSTer prüft jede Miniatur, bevor er sie ablegt: nur unter einem
+Schlüssel aus dem Auftrag, nur mit genau den Maßen, die er selbst
+ablegen würde, und nur in den Miniaturen-Zwischenspeicher.
 
 **Seit Build 389 – Reiter *Statistik*:** Spielzeit gesamt, Starts,
 gespielte Spiele und Systeme; ein Balken je Tag der letzten 30 Tage; am

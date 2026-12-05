@@ -16171,6 +16171,8 @@ class Frontend:
                 return "fern_start"
             if act is None and getattr(self, "_vw_geaendert", None):
                 return "verwaltung_neu"
+            if act is None and getattr(self, "_mini_auftrag", False):
+                return "mini_auftrag"
             if act is not None:
                 # SICHERHEITSNETZ CRT-Wechsel (siehe die ausfuehrliche
                 # Begruendung weiter unten im Idle-Zweig sowie bei
@@ -18664,7 +18666,11 @@ class Frontend:
             geaendert_fn=self._verwaltung_geaendert,
             # Build 389: der Boxart-Download laedt in die Groesse, die
             # das Frontend zeigt - wie "Boxarts nachladen" im Menue.
-            profil_fn=lambda: "sd" if crt_menu_active() else "hd")
+            profil_fn=lambda: "sd" if crt_menu_active() else "hd",
+            # Build 390: Miniaturen im Browser - derselbe Auftrag wie
+            # fuer das PC-Werkzeug.
+            auftrag_fn=self._mini_auftrag_setzen,
+            auftrag_datei=self.AUFTRAG_DATEI)
         if not self.verwaltung.start():
             self.verwaltung = None
             return False
@@ -18675,6 +18681,7 @@ class Frontend:
             self.verwaltung.stop()
         self.verwaltung = None
         self._fern_auftrag = None
+        self._mini_auftrag = False
 
     def verwaltung_adresse(self):
         """"http://192.168.178.160:8090" - die erste verbundene
@@ -18715,12 +18722,29 @@ class Frontend:
                     _c.clear()
             if hasattr(ART, "scaled_bytes"):
                 ART.scaled_bytes = 0
+        if "miniaturen" in arten:
+            # Build 390: der Browser hat Miniaturen abgelegt. Das gemerkte
+            # "Miniatur fehlt" waere jetzt falsch, und die mitgezaehlte
+            # Anzahl im Zwischenspeicher stimmt nicht mehr - neu zaehlen
+            # lassen. Bewusst NUR das: die Quellbilder hat niemand
+            # angefasst, ihr gemerktes Nein bleibt (siehe Build 298,
+            # tools/test_negativ_merken.py).
+            import fe.art as _FA
+            _FA._thumb_fehlt.clear()
+            _FA._thumb_cache_anzahl = None
         if arten & {"namen", "favoriten"}:
             self._anzeige_geaendert()
         if arten:
             LOG("Verwaltung: uebernommen: %s" % ", ".join(sorted(arten)))
             self._force_full_redraw = True
         return arten
+
+    def _mini_auftrag_setzen(self):
+        """Build 390, aus dem Faden des Webservers: der Browser bittet um
+        den Miniaturen-Auftrag. Nur merken - geschrieben wird in der
+        Hauptschleife (next_action() liefert "mini_auftrag"), mit
+        demselben Code wie der Menuepunkt."""
+        self._mini_auftrag = True
 
     def _fern_auftrag_setzen(self, sk, pfad):
         """Aus dem Faden des Webservers: nur merken. Gestartet wird in
@@ -19422,9 +19446,15 @@ class Frontend:
                               "k": _thumb_cache_key(pfad, bw, bh)})
             if offen:
                 auftrag.append({"p": pfad, "k": offen})
+        # Build 390: auch das Verfahren beim Verkleinern - der Schluessel
+        # traegt es ("s"/"f", verkleinern_modus_kuerzel()); wer "scharf"
+        # eingeschaltet hat, muss am PC/im Browser scharf gerechnet
+        # bekommen, sonst passen Bild und Schluessel nicht zusammen.
+        from fe.art import scharf_verkleinern_an as _scharf_an
         daten = {
             "version": 1,
             "algo": THUMB_ALGO_VERSION,
+            "scharf": bool(_scharf_an()),
             "hd": self.fb.height >= 720,
             "cache": THUMB_CACHE_BASE,
             "cover": auftrag,
@@ -32301,6 +32331,23 @@ class Frontend:
                     except Exception:                    # noqa: BLE001
                         LOG("Verwaltung uebernehmen CRASH:\n"
                             + traceback.format_exc())
+                    self.draw()
+                    continue
+                elif act == "mini_auftrag":
+                    # Build 390: Miniaturen-Auftrag fuer den Browser -
+                    # genau wie der Menuepunkt "fuer PC schreiben".
+                    self._mini_auftrag = False
+                    try:
+                        self.run_thumb_prewarm_all(nur_auftrag=True)
+                    except Exception:                    # noqa: BLE001
+                        LOG("Miniaturen-Auftrag CRASH:\n"
+                            + traceback.format_exc())
+                    finally:
+                        # die Seite wartet nicht mehr - geschrieben,
+                        # nichts zu tun oder abgebrochen
+                        if getattr(self, "verwaltung", None) is not None:
+                            self.verwaltung.auftrag_erledigt()
+                    self._force_full_redraw = True
                     self.draw()
                     continue
                 elif act == "fern_start":

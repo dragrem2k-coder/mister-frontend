@@ -79,6 +79,18 @@ Cache-Schlüssel hat das keinen Einfluss.
 Bei PNG-Covern — der Normalfall — ist das Ergebnis **bitgenau
 identisch**. `tools/test_pc_kern.py` weist das über Zufallsbilder nach.
 
+## „Scharf verkleinern“ (seit Build 390)
+
+Wer am MiSTer *scharf verkleinern* eingeschaltet hat, bekommt Miniaturen
+unter einem anderen Schlüssel. Bis Build 389 stand das nicht im Auftrag,
+und das Werkzeug rechnete immer weich – solche Miniaturen passten dann
+nicht zum Schlüssel. Jetzt steht `"scharf"` im Auftrag, und das Werkzeug
+rechnet entsprechend (`verkleinern_nearest()` in `dragend_kern.py`).
+**Eine ältere EXE bitte neu bauen.**
+
+Ohne Installation geht es inzwischen auch im Browser: Verwaltung im
+Browser → Reiter *Miniaturen* (Handbuch 13j).
+
 ## Dateien
 
 | Datei | Zweck |

@@ -88,12 +88,16 @@ def rechnen(args):
     warten auf die Prozesse, und waehrend sie warten, laeuft das Netz
     weiter. Genau diese Ueberlappung ist gewollt - Herunterladen,
     Rechnen und Hochladen passieren gleichzeitig."""
-    daten, kaesten = args
+    daten, kaesten = args[0], args[1]
+    # Build 390: "scharf verkleinern" steht jetzt im Auftrag (der
+    # Schluessel traegt es ohnehin) - vorher rechnete der PC immer weich.
+    scharf = bool(args[2]) if len(args) > 2 else False
     w, h, pix = KERN.bild_lesen(daten)
     fertig = []
     for k in kaesten:
         fertig.append((k["k"],
-                       KERN.miniatur_bauen(w, h, pix, k["b"], k["h"])))
+                       KERN.miniatur_bauen(w, h, pix, k["b"], k["h"],
+                                           scharf=scharf)))
     return fertig
 
 
@@ -114,6 +118,7 @@ class Lauf(object):
         self.pool = None
         self.stopp = threading.Event()
         self.fehler = []
+        self.scharf = False
         self._gezaehlt = 0
         self._zaehler_sperre = threading.Lock()
 
@@ -198,9 +203,9 @@ class Lauf(object):
                         daten = f.read()
                     if self.pool is not None:
                         fertig = self.pool.submit(
-                            rechnen, (daten, kaesten)).result()
+                            rechnen, (daten, kaesten, self.scharf)).result()
                     else:
-                        fertig = rechnen((daten, kaesten))
+                        fertig = rechnen((daten, kaesten, self.scharf))
                 except Exception as e:                   # noqa: BLE001
                     self.fehler.append("%s: %s"
                                        % (posixpath.basename(pfad), e))
@@ -243,6 +248,7 @@ class Lauf(object):
             cover = daten.get("cover") or []
             cache = daten.get("cache") or "/media/fat/frontend/thumb_cache"
             hd = bool(daten.get("hd"))
+            self.scharf = bool(daten.get("scharf"))
             gesamt = sum(len(e.get("k") or []) for e in cover)
             if not gesamt:
                 self.melden("Im Auftrag steht nichts zu tun - es liegt "

@@ -13971,3 +13971,70 @@ und 2 (Statistik) in diesem Build, 4 (Miniaturen im Browser) folgt.
   das Boxart-Profil des Frontends); der Mutant gegen den Laufzaehler im
   Cover-Reiter fiel erst, als die Pruefung die Zaehlung der Tabelle
   abwartet.
+
+## Nachtrag Build 390 - Miniaturen im Browser rechnen
+
+**Stand:** 05.12.2026, `Dragend_Build_390.zip` (build_id
+`2026-11-28-390`). Version 5.2. Enthaelt Build 389 (noch nicht gepusht).
+
+Nutzer: "1,2,4 das machen wir bitte fehlerfrei!!" - 4: die Miniaturen im
+Browser des PCs vorbereiten und hochladen.
+
+- Weg: derselbe Auftrag wie fuers PC-Werkzeug (`miniatur_auftrag.json`,
+  Schluessel und Kaesten fertig vom Frontend). Der Browser holt je Cover
+  die Quelldatei, dekodiert, rechnet alle Kaesten, laedt jede Miniatur
+  hoch; der MiSTer prueft und legt ab.
+- `fe/verwaltung.py`:
+  - `bild_masse(pfad)`: Masse aus dem Kopf - ART1, PNG (IHDR), JPEG
+    (Segmente bis SOF, FFC4/C8/CC sind keine SOF; EXIF davor egal).
+  - `miniatur_mass()`: Marke / Vergroessern (hoechstens x10) / zielmass -
+    die Fallunterscheidung aus `_prewarm_aus_gelesenem()`.
+  - `MiniaturAuftrag`: `stand()` (Cover, Miniaturen, hd, scharf, passt =
+    Verfahren "3"), `teil(von, anzahl<=500)` (nur Kaesten, deren Datei
+    fehlt; nur der Dateiname), `quelle(i)` (nur Dateien aus dem Auftrag,
+    bis 40 MB), `ablegen(i, k, daten)`: Schluessel muss zu Eintrag i
+    gehoeren (24 Hex), Kennung und Masse wie `miniatur_mass()` aus den
+    echten Massen der Datei, Bildpunkte vollstaendig (decompressobj mit
+    Grenze); dann `.tmp` + `os.replace()` nach
+    `THUMB_CACHE_BASE/<hd|sd>/<2>/<k>.art`; "neu"/"da".
+  - API: GET `/api/miniaturen`, `/api/miniatur_quelle?i=`; POST
+    `/api/miniaturen_teil`, `/api/miniatur?i=&k=` (roh; angenommen ->
+    Verbindung bleibt offen, sonst `Connection: close`),
+    `/api/miniaturen_auftrag` (-> `auftrag_fn`, "angefordert" bis
+    `auftrag_erledigt()`), `/api/miniaturen_ende` (-> 'miniaturen').
+- `frontend.py`: `_mini_auftrag_setzen()`, next_action "mini_auftrag" ->
+  `run_thumb_prewarm_all(nur_auftrag=True)`, danach (finally)
+  `verwaltung.auftrag_erledigt()`; `_verwaltung_uebernehmen()`:
+  'miniaturen' -> `_thumb_fehlt.clear()` (nur das Nein der Miniaturen,
+  nicht das der Quellbilder - Build 298), `_thumb_cache_anzahl = None`.
+  Der Auftrag traegt jetzt `"scharf"`.
+- `frontend/verwaltung.html`: `<script id="mini-kern">` (MK: zielmass,
+  verkleinernFlaeche, verkleinernScharf, hochskalieren, PNG-Dekoder wie
+  `_decode_png_python`, ART1; JPEG/Exoten ueber createImageBitmap mit
+  `colorSpaceConversion/premultiplyAlpha "none"`); derselbe Text laeuft
+  als Blob in Web Workern (bis 4 Spuren, ohne Worker in der Seite).
+  Reiter *Miniaturen*: Stand, Auftrag anfordern, Start/Anhalten,
+  Fortschritt, Tempo, Restzeit. Keine neue Dateiart (der Installer
+  kopiert *.html).
+- Berichtigt, PC-Werkzeug: "scharf verkleinern" stand nicht im Auftrag,
+  der PC rechnete immer weich (Schluessel mit "s", Bild weich).
+  `dragend_kern.verkleinern_nearest()` (Kopie), `miniatur_bauen(scharf=)`,
+  `dragend_miniaturen` reicht `self.scharf` weiter. Die EXE in
+  `pc_tools/dist` ist aelter - auf Windows mit `bauen.bat` neu bauen.
+- Doku: Handbuch/Manual 13j und "Miniaturen vorbereiten",
+  `pc_tools/README.md`.
+- PRUEFUNG: `tools/test_miniaturen_browser.py` (neu; JS-Kern Byte fuer
+  Byte gegen fe/art.py, Seite mit Chromium durch), `test_pc_kern.py`
+  Test 3b, `test_pc_durchstich.py` ("scharf" im Auftrag).
+- Suite: 249 (mit dem neuen Test). Im vollen Lauf - parallel zu den
+  Mutationen - waren zwei rot: `test_negativ_merken` zu Recht (der
+  erste Entwurf rief `negativ_vergessen()` im Frontend; jetzt nur
+  `_thumb_fehlt.clear()`), `test_kultboy` (Betrachter) nur unter Last:
+  ohne Last gruen, auch mit dem Stand von Build 389 zeitabhaengig
+  (`_kultboy_warten` in einem Faden). Danach alle betroffenen einzeln
+  gruen. Mutationen (`mut390`): 44 von 44 rot - acht erst nach
+  schaerferen Pruefungen (manipulierte Schluessel im Auftrag; Ziel
+  groesser als Quelle fuer die Zeilen-/Spaltengrenze; 16-Bit-PNG aus
+  Nullen; einfarbiges JPEG fuer Rot/Blau; der Worker-Mutant war erst
+  ungueltig) bzw. ersetzt (der Paeth-Mutant "pa < pb" ist gleichwertig:
+  pa == pb <= pc geht nur mit a == b).

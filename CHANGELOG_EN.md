@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Compute thumbnails in the browser.** New *Thumbnails* tab in the
+  browser management: create the job on the MiSTer, Start – a PC, tablet
+  or phone computes the missing thumbnails (for PNG bit for bit like the
+  MiSTer) and stores them. Minutes instead of hours on the MiSTer;
+  stopping loses nothing. Fixed: with "sharp scaling" the PC tool scaled
+  smoothly – which did not match the key.
+
 - **Browser management: cover check and statistics.** *Covers* tab: per
   system, how many covers are there and which are missing; drop many
   images at once – matched by file name, similar names too; have missing

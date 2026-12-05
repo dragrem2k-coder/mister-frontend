@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Miniaturen im Browser rechnen.** Neuer Reiter *Miniaturen* in der
+  Verwaltung: Auftrag am MiSTer erstellen, Start – PC, Tablet oder Handy
+  rechnen die fehlenden Miniaturen (bei PNG bitgenau wie der MiSTer) und
+  legen sie ab. Statt Stunden am MiSTer meist Minuten; Anhalten verliert
+  nichts. Berichtigt: mit „scharf verkleinern“ rechnete das PC-Werkzeug
+  weich – passte nicht zum Schlüssel.
+
 - **Verwaltung im Browser: Cover-Abgleich und Statistik.** Reiter
   *Cover*: je System, wie viele Cover da sind und welche fehlen; viele
   Bilder auf einmal hineinziehen – zugeordnet über den Dateinamen, auch

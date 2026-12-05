@@ -86,6 +86,23 @@ try:
           json.dumps(auftrag["cover"])[:120])
     check("Pfad mit Umlaut unveraendert uebernommen",
           auftrag["cover"][0]["p"] == cover_pfad)
+    check("Build 390: das Verfahren steht drin (weich)",
+          auftrag.get("scharf") is False, repr(auftrag.get("scharf")))
+    _scharf = ART.scharf_verkleinern_an
+    _datei = f.AUFTRAG_DATEI
+    try:
+        ART.scharf_verkleinern_an = lambda: True
+        f.AUFTRAG_DATEI = os.path.join(tmp, "auftrag_scharf.json")
+        f._prewarm_auftrag_schreiben([(cover_pfad, KAESTEN)], [])
+        with open(f.AUFTRAG_DATEI, encoding="utf-8") as fh:
+            scharf_auftrag = json.load(fh)
+    finally:
+        ART.scharf_verkleinern_an = _scharf
+        f.AUFTRAG_DATEI = _datei
+    check("scharf: steht drin, und die Schluessel sind andere",
+          scharf_auftrag.get("scharf") is True
+          and scharf_auftrag["cover"][0]["k"][0]["k"]
+          != auftrag["cover"][0]["k"][0]["k"])
 
     # ------------------------------------------------------------------
     print("Test 2: am 'PC' rechnen und ablegen")

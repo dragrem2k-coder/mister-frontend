@@ -4,8 +4,9 @@
 
 ACHTUNG, WICHTIGSTE REGEL DIESER DATEI:
 
-    Die drei Funktionen zielmass(), verkleinern_flaechenmittel() und
-    hochskalieren() sind WORTGLEICHE KOPIEN aus frontend/fe/art.py.
+    Die Funktionen zielmass(), verkleinern_flaechenmittel(),
+    verkleinern_nearest() (seit Build 390) und hochskalieren() sind
+    WORTGLEICHE KOPIEN aus frontend/fe/art.py.
 
 Sie muessen es bleiben. Der Miniaturen-Cache verlangt, dass eine
 gespeicherte Miniatur bit-identisch zu einer frisch berechneten ist -
@@ -102,6 +103,31 @@ def verkleinern_flaechenmittel(pix, w, h, tw, th):
     return bytes(out)
 
 
+def verkleinern_nearest(pix, w, h, tw, th):
+    """Scharf verkleinern ohne C: je Zielpunkt genau ein Quellpunkt.
+
+    Kopie von _verkleinern_nearest_py() (Build 390) - fuer den Schalter
+    "scharf verkleinern", den der Auftrag seitdem mitbringt."""
+    if tw <= 0 or th <= 0 or w <= 0 or h <= 0:
+        return None
+    mv = memoryview(pix if isinstance(pix, (bytes, bytearray))
+                    else bytes(pix))
+    spalten = []
+    for x in range(tw):
+        sx = min(w - 1, (x * w) // tw)
+        spalten.append(sx * 4)
+    raus = bytearray(tw * th * 4)
+    rw = w * 4
+    ro = tw * 4
+    for ty in range(th):
+        sy = min(h - 1, (ty * h) // th)
+        zeile = mv[sy * rw:(sy + 1) * rw]
+        ziel = ty * ro
+        for x, off in enumerate(spalten):
+            raus[ziel + x * 4:ziel + x * 4 + 4] = zeile[off:off + 4]
+    return bytes(raus)
+
+
 def hochskalieren(pix, w, h, scale):
     """Ganzzahliges Vergroessern (Nearest-Neighbor).
     Rueckgabe: (breite, hoehe, bytearray)."""
@@ -166,7 +192,7 @@ def bild_lesen(daten):
     return w, h, Image.merge("RGBA", (b, g, r, a)).tobytes()
 
 
-def miniatur_bauen(w, h, pix, max_w, max_h):
+def miniatur_bauen(w, h, pix, max_w, max_h, scharf=False):
     """Eine Miniatur fuer einen Kasten - dieselbe Fallunterscheidung wie
     _prewarm_aus_gelesenem() in fe/art.py.
 
@@ -186,7 +212,10 @@ def miniatur_bauen(w, h, pix, max_w, max_h):
     if not ziel:
         return None
     tw, th = ziel
-    data = verkleinern_flaechenmittel(pix, w, h, tw, th)
+    if scharf:
+        data = verkleinern_nearest(pix, w, h, tw, th)
+    else:
+        data = verkleinern_flaechenmittel(pix, w, h, tw, th)
     if data is None:
         return None
     return art_bytes(tw, th, data)

@@ -90,6 +90,14 @@ COVER_ALT = ".dragend_alt"      # so wird ein ersetztes Cover beiseitegelegt
 ZUORDNEN_MAX = 2000             # so viele Bildnamen je Zuordnung
 BOXART = os.path.join(os.path.dirname(HTML), "mister_boxart.py")
 BOXART_LOG = "/tmp/dragend_boxart.log"
+# Build 390: Miniaturen im Browser rechnen - der Auftrag, den das Frontend
+# schreibt (dieselbe Datei wie fuer das PC-Werkzeug, Frontend.AUFTRAG_DATEI)
+MINI_AUFTRAG = "/media/fat/frontend/miniatur_auftrag.json"
+MINI_ALGO = "3"                 # muss THUMB_ALGO_VERSION in fe/art.py sein
+MINI_TEIL_MAX = 500             # so viele Cover je Abfrage
+MINI_QUELLE_MAX = 40 * 1024 * 1024
+MINI_MAX = 24 * 1024 * 1024     # eine fertige Miniatur (gepackt)
+MINI_PIX_MAX = 4096 * 4096 * 4  # ... und entpackt
 
 
 # ------------------------------------------------------------- Schalter
@@ -893,13 +901,248 @@ class BoxartLauf(object):
 
 
 # ----------------------------------------------------------- Server
+# ------------------------------------------- Stufe 4: Miniaturen (390)
+def bild_masse(pfad):
+    """(breite, hoehe) eines Covers aus dem Dateikopf - ART1, PNG oder
+    JPEG -, ohne zu dekodieren. None, wenn es keines davon ist.
+
+    Damit prueft der Server, ob eine im Browser gerechnete Miniatur die
+    Masse hat, die das Frontend selbst rechnen wuerde (zielmass() aus
+    den ECHTEN Massen der Datei - wie original_lesen())."""
+    try:
+        with open(pfad, "rb") as f:
+            kopf = f.read(26)
+            if kopf[:4] == b"ART1" and len(kopf) >= 8:
+                w, h = struct.unpack("<HH", kopf[4:8])
+                return (w, h) if w > 0 and h > 0 else None
+            if kopf[:8] == b"\x89PNG\r\n\x1a\n" and kopf[12:16] == b"IHDR":
+                w, h = struct.unpack(">II", kopf[16:24])
+                return (w, h) if 0 < w <= 65535 and 0 < h <= 65535 else None
+            if kopf[:2] != b"\xff\xd8":
+                return None
+            f.seek(2)
+            for _ in range(2000):
+                b = f.read(1)
+                while b and b != b"\xff":
+                    b = f.read(1)
+                while b == b"\xff":
+                    b = f.read(1)
+                if not b:
+                    return None
+                m = b[0]
+                if m == 0x01 or 0xD0 <= m <= 0xD8:
+                    continue                    # ohne Laengenangabe
+                if m in (0xD9, 0xDA):
+                    return None                 # Ende / Bilddaten: kein SOF
+                laenge = f.read(2)
+                if len(laenge) < 2:
+                    return None
+                n = struct.unpack(">H", laenge)[0]
+                if n < 2:
+                    return None
+                if 0xC0 <= m <= 0xCF and m not in (0xC4, 0xC8, 0xCC):
+                    sof = f.read(5)
+                    if len(sof) < 5:
+                        return None
+                    h, w = struct.unpack(">HH", sof[1:5])
+                    return (w, h) if w > 0 and h > 0 else None
+                f.seek(n - 2, 1)
+    except (OSError, struct.error):
+        return None
+    return None
+
+
+def miniatur_mass(nw, nh, max_w, max_h):
+    """Was das Frontend fuer ein Bild von nw x nh in diesem Kasten
+    ablegt: None = die Acht-Byte-Marke ("das Original passt"), sonst
+    (breite, hoehe) der Miniatur. Dieselbe Fallunterscheidung wie
+    _prewarm_aus_gelesenem() in fe/art.py."""
+    from fe.art import zielmass
+    if nw <= max_w and nh <= max_h:
+        scale = max(1, min(max_w // nw, max_h // nh, 10))
+        if scale == 1:
+            return None
+        return nw * scale, nh * scale
+    return zielmass(nw, nh, max_w, max_h)
+
+
+class MiniaturAuftrag(object):
+    """Der Miniaturen-Auftrag des Frontends fuer den Browser: lesen,
+    in Teilen ausgeben, Quellbilder liefern, fertige Miniaturen pruefen
+    und ablegen.
+
+    Geschrieben wird NUR in den Zwischenspeicher der Miniaturen
+    (<THUMB_CACHE_BASE>/<hd|sd>/<2 Zeichen>/<Schluessel>.art), nur unter
+    einem Schluessel, der im Auftrag steht, und nur, wenn Kennung und
+    Masse genau dem entsprechen, was das Frontend selbst ablegen wuerde.
+    Gelesen werden nur die Dateien, die im Auftrag stehen."""
+
+    def __init__(self, datei=None, cache_basis=None):
+        self.datei = datei or MINI_AUFTRAG
+        self._cache_basis = cache_basis
+        self._lock = threading.Lock()
+        self._stand = None              # (mtime, groesse)
+        self._daten = None
+
+    def cache_basis(self):
+        if self._cache_basis:
+            return self._cache_basis
+        from fe import art
+        return art.THUMB_CACHE_BASE
+
+    def laden(self):
+        """Der Auftrag (dict) - oder None. Gemerkt, bis sich die Datei
+        aendert."""
+        try:
+            st = os.stat(self.datei)
+        except OSError:
+            with self._lock:
+                self._stand = self._daten = None
+            return None
+        kennung = (st.st_mtime, st.st_size)
+        with self._lock:
+            if self._stand == kennung:
+                return self._daten
+        try:
+            with open(self.datei, encoding="utf-8") as f:
+                daten = json.load(f)
+            if not isinstance(daten, dict) or not isinstance(
+                    daten.get("cover"), list):
+                daten = None
+        except (OSError, ValueError):
+            daten = None
+        with self._lock:
+            self._stand, self._daten = kennung, daten
+        return daten
+
+    def stand(self):
+        d = self.laden()
+        if not d:
+            return {"da": False}
+        try:
+            zeit = os.stat(self.datei).st_mtime
+        except OSError:
+            zeit = 0
+        return {"da": True, "zeit": int(zeit),
+                "cover": len(d["cover"]),
+                "miniaturen": sum(len(e.get("k") or []) for e in d["cover"]
+                                  if isinstance(e, dict)),
+                "hd": bool(d.get("hd")), "scharf": bool(d.get("scharf")),
+                "algo": d.get("algo"), "passt": d.get("algo") == MINI_ALGO}
+
+    def _pfad(self, d, k):
+        return os.path.join(self.cache_basis(), "hd" if d.get("hd") else "sd",
+                            k[:2], k + ".art")
+
+    def _eintrag(self, i):
+        d = self.laden()
+        if not d:
+            raise ValueError("kein Auftrag")
+        if not isinstance(i, int) or not 0 <= i < len(d["cover"]):
+            raise ValueError("Eintrag unbekannt")
+        e = d["cover"][i]
+        if not isinstance(e, dict) or not isinstance(e.get("p"), str):
+            raise ValueError("Eintrag ungueltig")
+        return d, e
+
+    def teil(self, von, anzahl):
+        """[{i, name, k: [{b, h, k}]}] ab Eintrag von - nur die Kaesten,
+        deren Miniatur noch nicht auf der Karte liegt (ein Eintrag ganz
+        ohne offene faellt weg)."""
+        d = self.laden()
+        if not d:
+            raise ValueError("kein Auftrag")
+        if not isinstance(von, int) or not isinstance(anzahl, int) \
+                or von < 0 or not 0 < anzahl <= MINI_TEIL_MAX:
+            raise ValueError("Bereich ungueltig")
+        raus = []
+        for i in range(von, min(len(d["cover"]), von + anzahl)):
+            e = d["cover"][i]
+            if not isinstance(e, dict) or not isinstance(e.get("p"), str):
+                continue
+            offen = [{"b": k["b"], "h": k["h"], "k": k["k"]}
+                     for k in (e.get("k") or []) if self._kasten_gut(k)
+                     and not os.path.exists(self._pfad(d, k["k"]))]
+            if offen:
+                raus.append({"i": i, "name": os.path.basename(e["p"]),
+                             "k": offen})
+        return raus
+
+    @staticmethod
+    def _kasten_gut(k):
+        return (isinstance(k, dict) and isinstance(k.get("k"), str)
+                and re.fullmatch(r"[0-9a-f]{24}", k["k"]) is not None
+                and isinstance(k.get("b"), int) and isinstance(k.get("h"),
+                                                               int)
+                and 0 < k["b"] <= 8192 and 0 < k["h"] <= 8192)
+
+    def quelle(self, i):
+        """Die Bytes des Quellbilds von Eintrag i."""
+        _d, e = self._eintrag(i)
+        with open(e["p"], "rb") as f:
+            daten = f.read(MINI_QUELLE_MAX + 1)
+        if len(daten) > MINI_QUELLE_MAX:
+            raise ValueError("Bild zu gross")
+        return daten
+
+    def ablegen(self, i, k, daten):
+        """Eine fertige Miniatur pruefen und ablegen. Liefert "neu" oder
+        "da" (lag schon); ValueError, wenn etwas nicht stimmt."""
+        d, e = self._eintrag(i)
+        kasten = [x for x in (e.get("k") or [])
+                  if self._kasten_gut(x) and x["k"] == k]
+        if not kasten:
+            raise ValueError("Schluessel gehoert nicht zu diesem Eintrag")
+        kasten = kasten[0]
+        masse = bild_masse(e["p"])
+        if not masse:
+            raise ValueError("Masse des Originals unbekannt")
+        soll = miniatur_mass(masse[0], masse[1], kasten["b"], kasten["h"])
+        if not isinstance(daten, (bytes, bytearray)) or len(daten) < 8:
+            raise ValueError("leer")
+        if soll is None:
+            if bytes(daten) != b"ARTO\x00\x00\x00\x00":
+                raise ValueError("erwartet: die Marke (Original passt)")
+        else:
+            if daten[:4] != b"ART1" or struct.unpack(
+                    "<HH", bytes(daten[4:8])) != tuple(soll):
+                raise ValueError("Masse falsch (erwartet %dx%d)" % soll)
+            n = soll[0] * soll[1] * 4
+            if n > MINI_PIX_MAX:
+                raise ValueError("zu gross")
+            try:
+                z = zlib.decompressobj()
+                pix = z.decompress(bytes(daten[8:]), n + 1)
+                if len(pix) != n or not z.eof or z.unconsumed_tail:
+                    raise ValueError("Bildpunkte passen nicht")
+            except zlib.error:
+                raise ValueError("Bildpunkte kaputt")
+        ziel = self._pfad(d, k)
+        if os.path.exists(ziel):
+            return "da"
+        os.makedirs(os.path.dirname(ziel), exist_ok=True)
+        tmp = ziel + ".tmp_vw%06x" % random.randrange(1 << 24)
+        try:
+            with open(tmp, "wb") as f:
+                f.write(daten)
+            os.replace(tmp, ziel)
+        finally:
+            if os.path.exists(tmp):
+                try:
+                    os.remove(tmp)
+                except OSError:
+                    pass
+        return "neu"
+
+
 class Verwaltung(object):
     """Der Webserver. start_fn(sk, pfad) gibt den Startauftrag an die
     Hauptschleife; sprache_fn() liefert "de" oder "en"."""
 
     def __init__(self, bestand, start_fn=None, sprache_fn=None, port=None,
                  host="0.0.0.0", pin_fn=None, log=lambda *_: None,
-                 geaendert_fn=None, profil_fn=None, boxart=None):
+                 geaendert_fn=None, profil_fn=None, boxart=None,
+                 auftrag_fn=None, auftrag_datei=None):
         self.bestand = bestand
         self.start_fn = start_fn
         self.geaendert_fn = geaendert_fn or (lambda art: None)
@@ -907,6 +1150,11 @@ class Verwaltung(object):
         self.boxart = boxart or BoxartLauf(
             fertig_fn=lambda: self.geaendert_fn("cover"))
         self.sprache_fn = sprache_fn or (lambda: "de")
+        # Build 390: Miniaturen im Browser. auftrag_fn() bittet das
+        # Frontend, den Auftrag zu schreiben (in seiner Hauptschleife).
+        self.auftrag_fn = auftrag_fn
+        self.mini = MiniaturAuftrag(auftrag_datei)
+        self._auftrag_offen = False
         # Build 389: PORT erst hier lesen, nicht als Vorgabewert - der
         # wird beim Laden des Moduls festgehalten, und die Adresse im
         # Menue (verwaltung_adresse()) liest PORT zur Laufzeit.
@@ -916,6 +1164,12 @@ class Verwaltung(object):
         self.log = log
         self.sperre = Sperre()
         self._httpd = None
+
+    def auftrag_erledigt(self):
+        """Das Frontend hat den angeforderten Miniaturen-Auftrag
+        bearbeitet (geschrieben - oder es gab nichts, oder er wurde am
+        Fernseher abgebrochen). Die Seite wartet dann nicht mehr."""
+        self._auftrag_offen = False
 
     def start(self):
         try:
@@ -1006,6 +1260,16 @@ class Verwaltung(object):
                 return 200, "application/json", _j(b.statistik())
             if pfad == "/api/boxart_stand":
                 return 200, "application/json", _j(self.boxart.stand())
+            if pfad == "/api/miniaturen":
+                st = self.mini.stand()
+                st["angefordert"] = self._auftrag_offen
+                return 200, "application/json", _j(st)
+            if pfad == "/api/miniatur_quelle":
+                try:
+                    i = int((q.get("i") or [""])[0])
+                except ValueError:
+                    raise ValueError("Eintrag unbekannt")
+                return 200, "application/octet-stream", self.mini.quelle(i)
             if pfad == "/api/cover":
                 c = b.cover((q.get("sys") or [""])[0],
                             (q.get("pfad") or [""])[0])
@@ -1043,7 +1307,34 @@ class Verwaltung(object):
             self.log("Verwaltung: Cover gesetzt %s" % ", ".join(ziele))
             self.geaendert_fn("cover")
             return 200, "application/json", _j({"pfade": ziele})
+        if pfad == "/api/miniatur":
+            try:
+                groesse = int(kopf.get("Content-Length", "-1"))
+                i = int((q.get("i") or [""])[0])
+            except ValueError:
+                raise ValueError("Angaben ungueltig")
+            if groesse < 8 or groesse > MINI_MAX:
+                raise ValueError("Miniatur zu gross oder leer")
+            daten = lesen(groesse)
+            erg = self.mini.ablegen(i, (q.get("k") or [""])[0], daten)
+            return 200, "application/json", _j({"ergebnis": erg})
         k = koerper if isinstance(koerper, dict) else {}
+        if pfad == "/api/miniaturen_teil":
+            return 200, "application/json", _j(
+                self.mini.teil(k.get("von"), k.get("anzahl")))
+        if pfad == "/api/miniaturen_auftrag":
+            if not self.auftrag_fn:
+                raise ValueError("Auftrag nicht moeglich")
+            self._auftrag_offen = True
+            self.auftrag_fn()
+            self.log("Verwaltung: Miniaturen-Auftrag angefordert")
+            return 200, "application/json", _j({"ok": True})
+        if pfad == "/api/miniaturen_ende":
+            n = k.get("neu")
+            self.log("Verwaltung: Miniaturen aus dem Browser: %s neu"
+                     % (n if isinstance(n, int) else "?"))
+            self.geaendert_fn("miniaturen")
+            return 200, "application/json", _j({"ok": True})
         if pfad == "/api/cover_zuordnen":
             return 200, "application/json", _j(
                 b.cover_zuordnen(k.get("sys"), k.get("dateien")))
@@ -1098,8 +1389,10 @@ class Verwaltung(object):
             def log_message(self, *a):
                 pass
 
-            def _antwort(self, status, typ, body):
+            def _antwort(self, status, typ, body, schliessen=False):
                 self.send_response(status)
+                if schliessen:
+                    self.send_header("Connection", "close")
                 self.send_header("Content-Type", typ)
                 self.send_header("Content-Length", str(len(body)))
                 self.send_header("Cache-Control", "no-store")
@@ -1115,7 +1408,9 @@ class Verwaltung(object):
             def do_POST(self):
                 u = urlparse(self.path)
                 koerper = None
-                if u.path not in ("/api/hochladen", "/api/cover"):
+                roh = u.path in ("/api/hochladen", "/api/cover",
+                                 "/api/miniatur")
+                if not roh:
                     try:
                         n = int(self.headers.get("Content-Length", 0))
                         if n > 65536:
@@ -1124,12 +1419,17 @@ class Verwaltung(object):
                     except (ValueError, TypeError):
                         self._antwort(400, "text/plain", b"bad json")
                         return
-                self._antwort(*srv.anfrage("POST", self.path, self.headers,
-                                           self.client_address[0], koerper,
-                                           self.rfile.read))
-                if u.path in ("/api/hochladen", "/api/cover"):
+                erg = srv.anfrage("POST", self.path, self.headers,
+                                  self.client_address[0], koerper,
+                                  self.rfile.read)
+                schliessen = roh and (u.path != "/api/miniatur"
+                                      or erg[0] != 200)
+                self._antwort(*erg, schliessen=schliessen)
+                if schliessen:
                     # Bei einem Fehler vor dem Lesen liegt der Inhalt noch
                     # in der Leitung - die Verbindung danach schliessen.
+                    # (Eine angenommene Miniatur ist ganz gelesen: die
+                    # Verbindung bleibt fuer die naechste offen.)
                     self.close_connection = True
 
         return H

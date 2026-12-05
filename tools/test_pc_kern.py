@@ -93,6 +93,52 @@ for nr in range(40):
 check("alle 40 Bilder bitgenau gleich", not abw, "; ".join(abw[:3]))
 
 # ---------------------------------------------------------------------------
+print("Test 3b: scharf verkleinern (Build 390) - 30 Zufallsbilder")
+# ---------------------------------------------------------------------------
+abw = []
+for nr in range(30):
+    w = random.randint(3, 240)
+    h = random.randint(3, 240)
+    tw = random.randint(1, w)
+    th = random.randint(1, h)
+    pix = bytes(random.getrandbits(8) for _ in range(w * h * 4))
+    a = ART._verkleinern_nearest_py(pix, w, h, tw, th)
+    a2 = ART._verkleinern_nearest(pix, w, h, tw, th)
+    b = KERN.verkleinern_nearest(pix, w, h, tw, th)
+    if not (a == b == bytes(a2)):
+        abw.append("%dx%d->%dx%d" % (w, h, tw, th))
+check("alle 30 Bilder bitgenau gleich (auch gegen die C-Fassung)", not abw,
+      "; ".join(abw[:3]))
+pix = bytes(random.getrandbits(8) for _ in range(90 * 120 * 4))
+roh = KERN.miniatur_bauen(90, 120, pix, 40, 40, scharf=True)
+tw, th = ART.zielmass(90, 120, 40, 40)
+check("miniatur_bauen(scharf=True) nimmt das scharfe Verfahren",
+      zlib.decompress(roh[8:]) == ART._verkleinern_nearest_py(
+          pix, 90, 120, tw, th)
+      and zlib.decompress(KERN.miniatur_bauen(90, 120, pix, 40, 40)[8:])
+      == ART._verkleinern_flaechenmittel(pix, 90, 120, tw, th))
+
+import dragend_miniaturen as PROG                          # noqa: E402
+import io as _io                                            # noqa: E402
+from PIL import Image as _Image                             # noqa: E402
+_b = _io.BytesIO()
+_Image.frombytes("RGB", (90, 120), bytes(random.getrandbits(8)
+                                         for _ in range(90 * 120 * 3))
+                 ).save(_b, "PNG")
+_w, _h, _pix = KERN.bild_lesen(_b.getvalue())
+_k = [{"k": "a" * 24, "b": 40, "h": 40}]
+_tw, _th = ART.zielmass(90, 120, 40, 40)
+check("Programm: rechnen() nimmt 'scharf' aus dem Auftrag",
+      zlib.decompress(PROG.rechnen((_b.getvalue(), _k, True))[0][1][8:])
+      == ART._verkleinern_nearest_py(_pix, 90, 120, _tw, _th)
+      and zlib.decompress(PROG.rechnen((_b.getvalue(), _k))[0][1][8:])
+      == ART._verkleinern_flaechenmittel(_pix, 90, 120, _tw, _th))
+_q = open(PROG.__file__, encoding="utf-8").read()
+check("Programm: liest 'scharf' aus dem Auftrag und gibt es weiter",
+      'self.scharf = bool(daten.get("scharf"))' in _q
+      and _q.count("self.scharf)") == 2)
+
+# ---------------------------------------------------------------------------
 print("Test 4: Vergroessern - 20 Zufallsbilder, Byte fuer Byte")
 # ---------------------------------------------------------------------------
 abw = []

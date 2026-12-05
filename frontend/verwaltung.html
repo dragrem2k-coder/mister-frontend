@@ -11,7 +11,7 @@
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 16px;background:var(--fl);border-bottom:1px solid var(--rand);position:sticky;top:0;z-index:5}
 header h1{font-size:18px;margin:0;letter-spacing:.5px}header h1 b{color:var(--ak)}
-nav{display:flex;gap:6px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
 nav button{background:none;border:1px solid var(--rand);color:var(--tx);padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit}
 nav button.an{background:var(--ak);border-color:var(--ak);color:#111}
 main{max-width:1200px;margin:0 auto;padding:16px}
@@ -87,6 +87,7 @@ tr.waehlbar{cursor:pointer}tr.waehlbar:hover td{background:var(--fl2)}tr.gewaehl
     <button id="tab-spiele" class="an" data-t="spiele">Spiele</button>
     <button id="tab-cover" data-t="cover_tab">Cover</button>
     <button id="tab-stat" data-t="statistik">Statistik</button>
+    <button id="tab-mini" data-t="miniaturen">Miniaturen</button>
     <button id="tab-pk" data-t="papierkorb">Papierkorb</button>
   </nav>
 </header>
@@ -151,6 +152,21 @@ tr.waehlbar{cursor:pointer}tr.waehlbar:hover td{background:var(--fl2)}tr.gewaehl
     <div class="karte"><h2 data-t="je_system">Spielzeit je System</h2><div id="st-system"></div></div>
     <div class="karte" id="st-jahr-karte"><h2 id="st-jahr-titel"></h2><div id="st-jahr"></div></div>
   </section>
+  <section id="ansicht-mini" class="versteckt">
+    <div class="karte">
+      <h2 data-t="mi_titel">Miniaturen im Browser rechnen</h2>
+      <p class="klein" data-t="mi_text">Das Verkleinern der Cover ist auf dem MiSTer der teuerste Schritt. Dieses Gerät rechnet sie – meist ein Vielfaches schneller – und legt sie auf dem MiSTer ab. Die Seite muss dabei offen bleiben; Anhalten verliert nichts.</p>
+      <div id="mi-stand" class="klein"></div>
+      <div class="leiste" style="margin-top:10px">
+        <button class="knopf" id="mi-auftrag" data-t="mi_auftrag">Auftrag am MiSTer erstellen</button>
+        <button class="knopf gut" id="mi-start" data-t="mi_start" disabled>Start</button>
+        <button class="knopf rot versteckt" id="mi-stopp" data-t="mi_stopp">Anhalten</button>
+      </div>
+      <div class="balken" style="height:10px;margin-top:6px"><i id="mi-balken"></i></div>
+      <div id="mi-fortschritt" class="klein" style="margin-top:6px"></div>
+      <div id="mi-fehler" class="klein versteckt" style="margin-top:6px;color:var(--rot);white-space:pre-line"></div>
+    </div>
+  </section>
   <section id="ansicht-pk" class="versteckt">
     <div class="leiste">
       <span class="klein" id="pk-anzahl"></span>
@@ -195,6 +211,220 @@ tr.waehlbar{cursor:pointer}tr.waehlbar:hover td{background:var(--fl2)}tr.gewaehl
   <input id="pin" inputmode="numeric" maxlength="4" autocomplete="off">
   <button class="knopf" id="pin-ok">OK</button>
 </div></div>
+<script id="mini-kern">
+"use strict";
+/* Build 390: Miniaturen im Browser rechnen - genau wie fe/art.py.
+   zielmass, verkleinernFlaeche, verkleinernScharf, hochskalieren und der
+   PNG-Dekoder sind Uebertragungen der Python-Fassungen (fe/art.py,
+   pc_tools/dragend_kern.py). tools/test_miniaturen_browser.py vergleicht
+   sie Byte fuer Byte. Dieser Block laeuft in der Seite UND (als Text) in
+   den Web Workern - er darf nichts von der Seite benutzen. */
+const MK = (() => {
+  function zielmass(nw, nh, mw, mh){
+    if(nw <= mw && nh <= mh) return null;
+    const sc = Math.min(mw / nw, mh / nh);
+    return [Math.max(1, Math.trunc(nw * sc)), Math.max(1, Math.trunc(nh * sc))];
+  }
+  /* Flaechenmittel (Kastenfilter); Alpha bleibt 0 wie im Original. */
+  function verkleinernFlaeche(pix, w, h, tw, th){
+    if(tw <= 0 || th <= 0 || w <= 0 || h <= 0) return null;
+    const ga = new Int32Array(tw), gb = new Int32Array(tw);
+    for(let x = 0; x < tw; x++){
+      const a = Math.trunc(x * w / tw);
+      ga[x] = a; gb[x] = Math.max(a + 1, Math.trunc((x + 1) * w / tw));
+    }
+    const out = new Uint8Array(tw * th * 4), acc = new Float64Array(tw * 3);
+    for(let ty = 0; ty < th; ty++){
+      const y0 = Math.trunc(ty * h / th), y1 = Math.max(y0 + 1, Math.trunc((ty + 1) * h / th));
+      acc.fill(0);
+      for(let y = y0; y < y1; y++){
+        const zeile = y * w * 4;
+        for(let x = 0; x < tw; x++){
+          let s0 = 0, s1 = 0, s2 = 0;
+          for(let i = ga[x], p = zeile + ga[x] * 4; i < gb[x]; i++, p += 4){
+            s0 += pix[p]; s1 += pix[p + 1]; s2 += pix[p + 2];
+          }
+          acc[x * 3] += s0; acc[x * 3 + 1] += s1; acc[x * 3 + 2] += s2;
+        }
+      }
+      const n = y1 - y0;
+      for(let x = 0, o = ty * tw * 4; x < tw; x++, o += 4){
+        const t = (gb[x] - ga[x]) * n;
+        out[o] = Math.floor(acc[x * 3] / t);
+        out[o + 1] = Math.floor(acc[x * 3 + 1] / t);
+        out[o + 2] = Math.floor(acc[x * 3 + 2] / t);
+      }
+    }
+    return out;
+  }
+  /* "scharf verkleinern": je Zielpunkt genau ein Quellpunkt (mit Alpha). */
+  function verkleinernScharf(pix, w, h, tw, th){
+    if(tw <= 0 || th <= 0 || w <= 0 || h <= 0) return null;
+    const sp = new Int32Array(tw);
+    for(let x = 0; x < tw; x++) sp[x] = Math.min(w - 1, Math.floor(x * w / tw)) * 4;
+    const out = new Uint8Array(tw * th * 4);
+    for(let ty = 0; ty < th; ty++){
+      const zeile = Math.min(h - 1, Math.floor(ty * h / th)) * w * 4;
+      for(let x = 0, o = ty * tw * 4; x < tw; x++, o += 4){
+        const p = zeile + sp[x];
+        out[o] = pix[p]; out[o + 1] = pix[p + 1]; out[o + 2] = pix[p + 2]; out[o + 3] = pix[p + 3];
+      }
+    }
+    return out;
+  }
+  /* Ganzzahlig vergroessern (Nearest), Alpha mit. */
+  function hochskalieren(pix, w, h, s){
+    const sw = w * s, sh = h * s, out = new Uint8Array(sw * sh * 4), ro = sw * 4;
+    const zeile = new Uint8Array(ro);
+    for(let y = 0; y < h; y++){
+      for(let x = 0, o = 0; x < w; x++){
+        const p = (y * w + x) * 4;
+        for(let k = 0; k < s; k++, o += 4){
+          zeile[o] = pix[p]; zeile[o + 1] = pix[p + 1]; zeile[o + 2] = pix[p + 2]; zeile[o + 3] = pix[p + 3];
+        }
+      }
+      for(let k = 0; k < s; k++) out.set(zeile, (y * s + k) * ro);
+    }
+    return [sw, sh, out];
+  }
+  async function strom(bytes, s){
+    return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(s)).arrayBuffer());
+  }
+  const entpacken = b => strom(b, new DecompressionStream("deflate"));
+  const packen = b => strom(b, new CompressionStream("deflate"));
+  function paeth(a, b, c){
+    const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+    return (pa <= pb && pa <= pc) ? a : (pb <= pc ? b : c);
+  }
+  function entfiltern(raw, w, h, bpp){
+    const stride = w * bpp, rl = stride + 1;
+    if(raw.length < rl * h) return null;
+    const out = new Uint8Array(stride * h);
+    let vor = new Uint8Array(stride);
+    for(let y = 0; y < h; y++){
+      const off = y * rl, ft = raw[off], cur = out.subarray(y * stride, (y + 1) * stride);
+      for(let i = 0; i < stride; i++){
+        const l = raw[off + 1 + i], a = i >= bpp ? cur[i - bpp] : 0;
+        if(ft === 0) cur[i] = l;
+        else if(ft === 1) cur[i] = (l + a) & 255;
+        else if(ft === 2) cur[i] = (l + vor[i]) & 255;
+        else if(ft === 3) cur[i] = (l + ((a + vor[i]) >> 1)) & 255;
+        else if(ft === 4) cur[i] = (l + paeth(a, vor[i], i >= bpp ? vor[i - bpp] : 0)) & 255;
+        else return null;
+      }
+      vor = cur;
+    }
+    return out;
+  }
+  /* PNG wie _decode_png_python(): 8 Bit, nicht interlaced, Farbtypen
+     0/2/3/4/6 -> BGRA. Sonst null (dann dekodiert der Browser). */
+  async function pngDekodieren(b){
+    const sig = [137, 80, 78, 71, 13, 10, 26, 10];
+    if(b.length < 8 || sig.some((v, i) => b[i] !== v)) return null;
+    const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    let pos = 8, w = null, h = 0, ct = 0, pal = null, trns = null;
+    const idat = [];
+    while(pos + 8 <= b.length){
+      const len = dv.getUint32(pos), typ = String.fromCharCode(b[pos + 4], b[pos + 5], b[pos + 6], b[pos + 7]);
+      const cs = pos + 8, cd = b.subarray(cs, cs + len);
+      pos = cs + len + 4;
+      if(typ === "IHDR"){
+        if(cd.length !== 13) return null;
+        w = dv.getUint32(cs); h = dv.getUint32(cs + 4); ct = cd[9];
+        if(cd[10] !== 0 || cd[11] !== 0 || cd[12] !== 0 || cd[8] !== 8) return null;
+        if(w <= 0 || h <= 0 || w * h > 16000000) return null;
+      } else if(typ === "PLTE") pal = cd;
+      else if(typ === "tRNS") trns = cd;
+      else if(typ === "IDAT") idat.push(cd);
+      else if(typ === "IEND") break;
+    }
+    if(w === null || !idat.length || ![0, 2, 3, 4, 6].includes(ct)) return null;
+    const ch = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[ct];
+    let n = 0; for(const t of idat) n += t.length;
+    const z = new Uint8Array(n); n = 0; for(const t of idat){ z.set(t, n); n += t.length; }
+    let raw; try{ raw = await entpacken(z); }catch(e){ return null; }
+    const px = entfiltern(raw, w, h, ch);
+    if(!px) return null;
+    const np = w * h, out = new Uint8Array(np * 4);
+    for(let i = 0, o = 0; i < np; i++, o += 4){
+      if(ct === 6){ out[o] = px[o + 2]; out[o + 1] = px[o + 1]; out[o + 2] = px[o]; out[o + 3] = px[o + 3]; }
+      else if(ct === 2){ const p = i * 3; out[o] = px[p + 2]; out[o + 1] = px[p + 1]; out[o + 2] = px[p]; out[o + 3] = 255; }
+      else if(ct === 0){ out[o] = out[o + 1] = out[o + 2] = px[i]; out[o + 3] = 255; }
+      else if(ct === 4){ out[o] = out[o + 1] = out[o + 2] = px[i * 2]; out[o + 3] = px[i * 2 + 1]; }
+      else {
+        if(!pal) return null;
+        const idx = px[i], p = idx * 3;
+        if(p + 3 > pal.length) return null;
+        out[o] = pal[p + 2]; out[o + 1] = pal[p + 1]; out[o + 2] = pal[p];
+        out[o + 3] = (trns && idx < trns.length) ? trns[idx] : 255;
+      }
+    }
+    return {w, h, pix: out};
+  }
+  async function artDekodieren(b){
+    if(b.length < 8) return null;
+    const dv = new DataView(b.buffer, b.byteOffset, b.byteLength), w = dv.getUint16(4, true), h = dv.getUint16(6, true);
+    let pix; try{ pix = await entpacken(b.subarray(8)); }catch(e){ return null; }
+    return (w > 0 && h > 0 && pix.length === w * h * 4) ? {w, h, pix} : null;
+  }
+  /* JPEG und alles Uebrige: der Browser dekodiert (wie am PC nicht
+     bitgleich zum MiSTer, der JPEG verkleinert dekodiert - die Masse
+     stimmen, und die prueft der MiSTer beim Ablegen). */
+  async function browserDekodieren(b){
+    const blob = new Blob([b]);
+    let bmp;
+    try{ bmp = await createImageBitmap(blob, {imageOrientation: "none", premultiplyAlpha: "none", colorSpaceConversion: "none"}); }
+    catch(e){ bmp = await createImageBitmap(blob, {premultiplyAlpha: "none", colorSpaceConversion: "none"}); }
+    const w = bmp.width, h = bmp.height;
+    let cv;
+    if(typeof OffscreenCanvas !== "undefined") cv = new OffscreenCanvas(w, h);
+    else { cv = document.createElement("canvas"); cv.width = w; cv.height = h; }
+    const cx = cv.getContext("2d");
+    cx.drawImage(bmp, 0, 0);
+    if(bmp.close) bmp.close();
+    const d = new Uint8Array(cx.getImageData(0, 0, w, h).data.buffer);
+    for(let o = 0; o < d.length; o += 4){ const r = d[o]; d[o] = d[o + 2]; d[o + 2] = r; }
+    return {w, h, pix: d};
+  }
+  /* -> {w, h, pix (BGRA), genau} */
+  async function bildDekodieren(b){
+    if(b[0] === 65 && b[1] === 82 && b[2] === 84 && b[3] === 49){
+      const a = await artDekodieren(b);
+      if(!a) throw new Error("ART1 kaputt");
+      a.genau = true; return a;
+    }
+    const p = await pngDekodieren(b);
+    if(p){ p.genau = true; return p; }
+    const x = await browserDekodieren(b);
+    x.genau = false; return x;
+  }
+  async function artBytes(w, h, pix){
+    const z = await packen(pix), out = new Uint8Array(8 + z.length);
+    out.set([65, 82, 84, 49, w & 255, w >> 8, h & 255, h >> 8]); out.set(z, 8);
+    return out;
+  }
+  /* Eine Miniatur - dieselbe Fallunterscheidung wie _prewarm_aus_gelesenem(). */
+  async function miniaturBauen(w, h, pix, mw, mh, scharf){
+    if(w <= mw && h <= mh){
+      const s = Math.max(1, Math.min(Math.floor(mw / w), Math.floor(mh / h), 10));
+      if(s === 1) return new Uint8Array([65, 82, 84, 79, 0, 0, 0, 0]);
+      const [sw, sh, out] = hochskalieren(pix, w, h, s);
+      return artBytes(sw, sh, out);
+    }
+    const [tw, th] = zielmass(w, h, mw, mh);
+    return artBytes(tw, th, (scharf ? verkleinernScharf : verkleinernFlaeche)(pix, w, h, tw, th));
+  }
+  async function rechnen(bytes, kaesten, scharf){
+    const bild = await bildDekodieren(bytes), erg = [];
+    for(const k of kaesten) erg.push({k: k.k, bytes: await miniaturBauen(bild.w, bild.h, bild.pix, k.b, k.h, scharf)});
+    return {genau: bild.genau, erg};
+  }
+  const moeglich = () => typeof CompressionStream !== "undefined" && typeof DecompressionStream !== "undefined"
+    && typeof createImageBitmap !== "undefined";
+  return {zielmass, verkleinernFlaeche, verkleinernScharf, hochskalieren, pngDekodieren, artDekodieren,
+          bildDekodieren, miniaturBauen, rechnen, moeglich};
+})();
+</script>
 <script>
 "use strict";
 const T = {
@@ -223,7 +453,18 @@ const T = {
     hochgeladen_n:"%s von %s hochgeladen",letzte_tage:"Die letzten 30 Tage",top_zeit:"Am längsten gespielt",
     top_starts:"Am häufigsten gestartet",je_system:"Spielzeit je System",gesamtzeit:"Spielzeit gesamt",starts:"Starts",
     gespielt:"Spiele gespielt",systeme_n:"Systeme",jahr:"Das Jahr %s",jahr_text:"%s gespielt, %s Starts, %s Spiele auf %s Systemen. Meistgespielt: %s. Lieblingssystem: %s. Neu entdeckt: %s.",
-    noch_nichts:"Noch keine Spielzeit aufgezeichnet.",tage_info:"Gespielt an %s von 30 Tagen, zusammen %s."},
+    noch_nichts:"Noch keine Spielzeit aufgezeichnet.",tage_info:"Gespielt an %s von 30 Tagen, zusammen %s.",
+    miniaturen:"Miniaturen",mi_titel:"Miniaturen im Browser rechnen",
+    mi_text:"Das Verkleinern der Cover ist auf dem MiSTer der teuerste Schritt. Dieses Gerät rechnet sie – meist ein Vielfaches schneller – und legt sie auf dem MiSTer ab. Die Seite muss dabei offen bleiben; Anhalten verliert nichts.",
+    mi_auftrag:"Auftrag am MiSTer erstellen",mi_start:"Start",mi_stopp:"Anhalten",
+    mi_kein:"Noch kein Auftrag. „Auftrag am MiSTer erstellen“ lässt das Frontend zusammenstellen, welche Miniaturen fehlen.",
+    mi_wartet:"Das Frontend stellt den Auftrag zusammen … (am Fernseher zu sehen; läuft gerade ein Spiel, danach)",
+    mi_stand:"Auftrag vom %s: %s Miniaturen aus %s Covern – %s, %s.",mi_weich:"weich verkleinert",mi_scharf:"scharf verkleinert",
+    mi_passt_nicht:"Der Auftrag stammt von einer anderen Frontend-Fassung (Verfahren %s) – bitte neu erstellen.",
+    mi_alt:"Dieser Browser kann das nicht (es fehlen Compression Streams) – bitte einen aktuellen Browser nehmen.",
+    mi_lauf:"%s von %s Covern · %s neu · %s lagen schon · %s Fehler · %s/s",mi_rest:" · noch etwa %s",
+    mi_fertig:"Fertig: %s Miniaturen neu abgelegt.",mi_angehalten:"Angehalten: %s Miniaturen neu abgelegt.",
+    mi_nichts:"Im Auftrag fehlt nichts mehr – alles liegt schon auf dem MiSTer.",mi_ungenau:" (%s Cover vom Browser dekodiert, meist JPEG)"},
   en: {titel:"Management",spiele:"Games",papierkorb:"Trash",suchen:"Search …",hochladen:"Add ROMs",
     unterordner:"Sub-folder (empty = directly)",ablage:"Drop files here or click",spiel:"Game",ordner:"Folder",
     groesse:"Size",mehr:"Show more",leeren:"Empty trash",woher:"Was in",wann:"Deleted",
@@ -249,7 +490,18 @@ const T = {
     hochgeladen_n:"%s of %s uploaded",letzte_tage:"The last 30 days",top_zeit:"Played longest",
     top_starts:"Started most often",je_system:"Play time per system",gesamtzeit:"Total play time",starts:"Starts",
     gespielt:"Games played",systeme_n:"Systems",jahr:"The year %s",jahr_text:"%s played, %s starts, %s games on %s systems. Most played: %s. Favourite system: %s. Newly discovered: %s.",
-    noch_nichts:"No play time recorded yet.",tage_info:"Played on %s of 30 days, %s in total."}
+    noch_nichts:"No play time recorded yet.",tage_info:"Played on %s of 30 days, %s in total.",
+    miniaturen:"Thumbnails",mi_titel:"Compute thumbnails in the browser",
+    mi_text:"Scaling the covers down is the most expensive step on the MiSTer. This device computes them – usually many times faster – and stores them on the MiSTer. Keep the page open meanwhile; stopping loses nothing.",
+    mi_auftrag:"Create job on the MiSTer",mi_start:"Start",mi_stopp:"Stop",
+    mi_kein:"No job yet. “Create job on the MiSTer” lets the frontend collect which thumbnails are missing.",
+    mi_wartet:"The frontend is collecting the job … (visible on the TV; if a game is running, afterwards)",
+    mi_stand:"Job from %s: %s thumbnails from %s covers – %s, %s.",mi_weich:"smooth scaling",mi_scharf:"sharp scaling",
+    mi_passt_nicht:"The job comes from a different frontend version (method %s) – please create it again.",
+    mi_alt:"This browser cannot do this (Compression Streams are missing) – please use a current browser.",
+    mi_lauf:"%s of %s covers · %s new · %s already there · %s errors · %s/s",mi_rest:" · about %s left",
+    mi_fertig:"Done: %s thumbnails stored.",mi_angehalten:"Stopped: %s thumbnails stored.",
+    mi_nichts:"Nothing is missing in the job any more – everything is on the MiSTer already.",mi_ungenau:" (%s covers decoded by the browser, mostly JPEG)"}
 };
 let L = T.de, PIN = "", systeme = [], spiele = [], gezeigt = 200;
 const $ = id => document.getElementById(id);
@@ -580,12 +832,134 @@ async function statLaden(){
       $("st-jahr").textContent=f(L.jahr_text, dauer(j.total_seconds), j.total_launches, j.distinct_games, j.distinct_systems, j.top_game||"–", j.favorite_system||"–", j.discovered_this_year); }
   }catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message,true); }
 }
-function tab(welche){
-  for(const n of ["spiele","cover","stat","pk"]){
-    $("tab-"+n).classList.toggle("an", welche===n); $("ansicht-"+n).classList.toggle("versteckt", welche!==n); }
-  if(welche==="pk") pkLaden(); else if(welche==="cover") cvLaden(); else if(welche==="stat") statLaden(); else systemLaden().catch(()=>{});
+/* ---------------------------------------------- Miniaturen (Build 390) */
+const MI_TEIL = 200;
+let miSt = null, miLauf = null, miPoll = null, miFertig = 0;
+const WORKER_TEXT = $("mini-kern").textContent + `
+self.onmessage = async e => { const m = e.data;
+  try{ const r = await MK.rechnen(new Uint8Array(m.daten), m.kaesten, m.scharf);
+    self.postMessage({id: m.id, r}, r.erg.map(x => x.bytes.buffer)); }
+  catch(err){ self.postMessage({id: m.id, fehler: String((err && err.message) || err)}); } };`;
+function miZeit(s){ return new Date(s * 1000).toLocaleString(document.documentElement.lang); }
+async function miStand(){
+  clearTimeout(miPoll);
+  try{
+    const s = miSt = await api("/api/miniaturen"), el = $("mi-stand");
+    if(!MK.moeglich()) el.textContent = L.mi_alt;
+    else if(s.angefordert) el.textContent = L.mi_wartet;
+    else if(!s.da) el.textContent = L.mi_kein;
+    else if(!s.passt) el.textContent = f(L.mi_passt_nicht, s.algo);
+    else el.textContent = f(L.mi_stand, miZeit(s.zeit), s.miniaturen, s.cover, s.hd ? "HDMI" : "CRT", s.scharf ? L.mi_scharf : L.mi_weich);
+    $("mi-start").disabled = !!(miLauf || !MK.moeglich() || !s.da || !s.passt || s.angefordert);
+    $("mi-auftrag").disabled = !!(miLauf || s.angefordert);
+    if(s.angefordert) miPoll = setTimeout(miStand, 2000);
+  }catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message,true); }
 }
-$("tab-spiele").onclick=()=>tab("spiele"); $("tab-cover").onclick=()=>tab("cover"); $("tab-stat").onclick=()=>tab("stat"); $("tab-pk").onclick=()=>tab("pk");
+$("mi-auftrag").onclick = async () => {
+  try{ await api("/api/miniaturen_auftrag", {}); }catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message,true); return; }
+  miStand();
+};
+/* Eine "Spur": ein Worker (oder, ohne Worker, die Seite selbst). */
+function miSpur(){
+  let w = null, nr = 0;
+  const offen = new Map();
+  try{
+    w = new Worker(URL.createObjectURL(new Blob([WORKER_TEXT], {type: "text/javascript"})));
+    w.onmessage = e => { const o = offen.get(e.data.id); if(!o) return; offen.delete(e.data.id);
+      if(e.data.fehler) o.nein(new Error(e.data.fehler)); else o.ja(e.data.r); };
+    w.onerror = e => { e.preventDefault(); for(const o of offen.values()) o.nein(new Error("Worker")); offen.clear(); w = null; };
+  }catch(e){ w = null; }
+  return {
+    rechnen(daten, kaesten, scharf){
+      if(!w) return MK.rechnen(new Uint8Array(daten), kaesten, scharf);
+      return new Promise((ja, nein) => { const id = ++nr; offen.set(id, {ja, nein});
+        w.postMessage({id, daten, kaesten, scharf}, [daten]); });
+    },
+    ende(){ if(w) w.terminate(); w = null; },
+    get worker(){ return !!w; }
+  };
+}
+function miDauer(sek){ sek = Math.round(sek); return sek >= 3600 ? Math.floor(sek/3600)+" h "+Math.round(sek%3600/60)+" min" : sek >= 60 ? Math.round(sek/60)+" min" : sek+" s"; }
+async function miStarten(){
+  if(miLauf) return;
+  await miStand();
+  const st = miSt;
+  if(!st || !st.da || !st.passt || st.angefordert || !MK.moeglich()) return;
+  const lauf = miLauf = {stopp: false, neu: 0, da: 0, fehler: 0, cover: 0, weg: 0, ungenau: 0, mini: 0, t0: performance.now(), meldungen: []};
+  $("mi-start").disabled = true; $("mi-auftrag").disabled = true; $("mi-stopp").classList.remove("versteckt");
+  $("mi-fehler").classList.add("versteckt"); $("mi-fehler").textContent = "";
+  const schlange = []; let von = 0, ende = false, ladend = null;
+  function holen(){
+    if(!ladend) ladend = (async () => {
+      try{
+        while(schlange.length < 64 && !ende && !lauf.stopp){
+          const t = await api("/api/miniaturen_teil", {von, anzahl: MI_TEIL});
+          const bis = Math.min(st.cover, von + MI_TEIL);
+          lauf.weg += (bis - von) - t.length;      // ganz ohne offene Kaesten
+          von = bis; if(von >= st.cover) ende = true;
+          for(const x of t) schlange.push(x);
+        }
+      }catch(e){ lauf.stopp = true; if(e.message!=="PIN") meldung(L.fehler+e.message,true); }
+      finally{ ladend = null; }
+    })();
+    return ladend;
+  }
+  function anzeigen(){
+    const sek = (performance.now() - lauf.t0) / 1000, erledigt = lauf.cover + lauf.weg, rate = lauf.mini / Math.max(sek, 0.001);
+    $("mi-balken").style.width = (st.cover ? 100 * erledigt / st.cover : 100) + "%";
+    let t = f(L.mi_lauf, erledigt, st.cover, lauf.neu, lauf.da, lauf.fehler, rate.toFixed(1));
+    if(lauf.cover >= 5 && erledigt < st.cover) t += f(L.mi_rest, miDauer((st.cover - erledigt) * sek / Math.max(1, lauf.cover)));
+    if(lauf.ungenau) t += f(L.mi_ungenau, lauf.ungenau);
+    $("mi-fortschritt").textContent = t;
+    if(lauf.meldungen.length){ $("mi-fehler").classList.remove("versteckt"); $("mi-fehler").textContent = lauf.meldungen.slice(0, 5).join("\n"); }
+  }
+  function fehler(e, text){ lauf.fehler += e.k.length; if(lauf.meldungen.length < 5) lauf.meldungen.push(e.name + ": " + text); }
+  async function eintrag(e, spur){
+    const r = await fetch("/api/miniatur_quelle?i=" + e.i, {headers: kopf()});
+    if(r.status === 401){ lauf.stopp = true; pinFragen(); return; }
+    if(!r.ok){ let j = null; try{ j = await r.json(); }catch(x){} fehler(e, (j && j.fehler) || ("HTTP " + r.status)); return; }
+    let erg;
+    try{ erg = await spur.rechnen(await r.arrayBuffer(), e.k, st.scharf); }
+    catch(x){ fehler(e, x.message || String(x)); return; }
+    if(!erg.genau) lauf.ungenau++;
+    for(const x of erg.erg){
+      const p = await fetch("/api/miniatur?i=" + e.i + "&k=" + x.k, {method: "POST", headers: {"X-Dragend": "1", "X-Dragend-PIN": PIN}, body: x.bytes});
+      if(p.status === 401){ lauf.stopp = true; pinFragen(); return; }
+      let j = null; try{ j = await p.json(); }catch(y){}
+      if(p.ok && j){ if(j.ergebnis === "neu") lauf.neu++; else lauf.da++; lauf.mini++; }
+      else fehler({k: [1], name: e.name}, (j && j.fehler) || ("HTTP " + p.status));
+    }
+  }
+  async function spurLaufen(){
+    const spur = miSpur();
+    try{
+      while(!lauf.stopp){
+        if(schlange.length < 16 && !ende) holen();
+        if(!schlange.length){ if(ende && !ladend) return; await (ladend || holen()); continue; }
+        const e = schlange.shift();
+        try{ await eintrag(e, spur); }catch(x){ fehler(e, x.message || String(x)); }
+        lauf.cover++; anzeigen();
+      }
+    } finally { spur.ende(); }
+  }
+  const n = Math.max(1, Math.min(4, navigator.hardwareConcurrency || 2));
+  await Promise.all(Array.from({length: n}, spurLaufen));
+  anzeigen();
+  try{ await api("/api/miniaturen_ende", {neu: lauf.neu}); }catch(e){}
+  if(!lauf.stopp && !lauf.neu && !lauf.da && !lauf.fehler) $("mi-fortschritt").textContent = L.mi_nichts;
+  else meldung(f(lauf.stopp ? L.mi_angehalten : L.mi_fertig, lauf.neu), lauf.fehler > 0);
+  miLauf = null; $("mi-stopp").classList.add("versteckt");
+  miFertig++;
+  miStand();
+}
+$("mi-start").onclick = () => miStarten();
+$("mi-stopp").onclick = () => { if(miLauf) miLauf.stopp = true; };
+function tab(welche){
+  for(const n of ["spiele","cover","stat","mini","pk"]){
+    $("tab-"+n).classList.toggle("an", welche===n); $("ansicht-"+n).classList.toggle("versteckt", welche!==n); }
+  if(welche==="pk") pkLaden(); else if(welche==="cover") cvLaden(); else if(welche==="stat") statLaden(); else if(welche==="mini") miStand(); else systemLaden().catch(()=>{});
+}
+$("tab-spiele").onclick=()=>tab("spiele"); $("tab-cover").onclick=()=>tab("cover"); $("tab-stat").onclick=()=>tab("stat"); $("tab-mini").onclick=()=>tab("mini"); $("tab-pk").onclick=()=>tab("pk");
 (async()=>{
   PIN = speicher("pin") || "";
   try{ const info=await (await fetch("/api/info")).json(); if(info.sprache==="en"){ L=T.en; document.documentElement.lang="en"; }

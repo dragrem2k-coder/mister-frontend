@@ -651,6 +651,11 @@ exactly what is missing, **B** goes back. It counts with the same boxes
 as the preparation run; the result is also written to the log
 (`MINIATUREN PRUEFEN`).
 
+**Faster: let the browser compute them (since build 390).** The
+*browser management* (section 13j) has a **Thumbnails** tab: *Create job
+on the MiSTer*, then *Start* – a PC, tablet or phone computes the
+missing thumbnails and stores them on the MiSTer. See 13j.
+
 The cache can be cleared under *System → Maintenance → "Clear
 thumbnail cache"* — separately for CRT and HDMI.
 **If you use both CRT and HDMI, run both lines** - without the `hd` run,
@@ -3602,6 +3607,28 @@ The frontend takes the changes over at once and redraws.
   up the new covers by itself. Only one download runs at a time. Systems
   without a database (e.g. SMW hacks, tracker, Game & Watch) have no such
   button – upload covers there.
+
+**Since build 390 – *Thumbnails* tab:** what *Prepare thumbnails*
+computes for hours on the MiSTer, the browser does – on a PC usually in
+minutes.
+
+1. **Create job on the MiSTer** – the frontend collects which
+   thumbnails are missing (the same as the menu item *Write a thumbnail
+   job for the PC*; visible on the TV, after the game if one is
+   running). It applies to the current mode (CRT or HDMI) and setting
+   (smooth or sharp scaling).
+2. **Start** – the page fetches the covers, computes in several
+   background workers and uploads the finished thumbnails. Progress,
+   speed and time left are shown below; **Stop** loses nothing, a new
+   *Start* carries on with the rest.
+
+Keep the page open meanwhile. For PNG and `.art` covers the result is
+bit for bit what the MiSTer would compute; JPEG covers are decoded by
+the browser itself (like the PC tool, not bit-identical but the same
+size – the MiSTer scales JPEG down while decoding). The MiSTer checks
+every thumbnail before storing it: only under a key from the job, only
+with exactly the size it would store itself, and only in the thumbnail
+cache.
 
 **Since build 389 – *Statistics* tab:** total play time, launches, games
 played and systems; one bar per day for the last 30 days; longest played
