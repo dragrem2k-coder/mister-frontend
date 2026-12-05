@@ -13,6 +13,10 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Dragend PC: der Bau auf GitHub läuft durch.** Eine Prüfung verglich
+  Pfade mit „/“ – unter Windows, wo GitHub die EXE baut, stehen dort „\“.
+  Am Programm selbst ändert sich nichts.
+
 - **Dragend PC – das Zusatzprogramm für Windows.** Eine EXE zum
   Herunterladen (GitHub, *Releases*): Miniaturen auf allen Kernen des PCs
   rechnen, Cover-Ordner draufziehen und zuordnen lassen, ROMs samt

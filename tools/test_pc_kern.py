@@ -175,12 +175,16 @@ print("Test 6: Ablageort im Zwischenspeicher")
 schluessel = ART._thumb_cache_key("/media/fat/frontend/art_hd/SNES/x.png",
                                   360, 420)
 ART.thumb_cache_modus_setzen(True)
-erwartet = ART._thumb_cache_path(schluessel)
+# Build 392: der Pfad gilt AUF DEM MISTER (Linux, "/"). fe/art.py baut ihn
+# mit os.path.join - laeuft diese Pruefung unter Windows (GitHub baut dort
+# Dragend PC), kaemen "\" heraus. Verglichen wird deshalb in "/"-Form;
+# unter Linux aendert das nichts.
+erwartet = ART._thumb_cache_path(schluessel).replace(os.sep, "/")
 bekommen = KERN.cache_pfad(ART.THUMB_CACHE_BASE, True, schluessel)
 check("HD-Pfad identisch", erwartet == bekommen,
       "" if erwartet == bekommen else "%s gegen %s" % (erwartet, bekommen))
 ART.thumb_cache_modus_setzen(False)
-erwartet = ART._thumb_cache_path(schluessel)
+erwartet = ART._thumb_cache_path(schluessel).replace(os.sep, "/")
 bekommen = KERN.cache_pfad(ART.THUMB_CACHE_BASE, False, schluessel)
 check("SD-Pfad identisch", erwartet == bekommen,
       "" if erwartet == bekommen else "%s gegen %s" % (erwartet, bekommen))

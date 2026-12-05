@@ -14095,3 +14095,25 @@ zusatzprogramm zum download !!".
   Ein vierter Mutant ("ROMs ohne .zip") war gleichwertig: die
   Endungsliste des MiSTer enthaelt .zip schon - das Programm nimmt jetzt
   genau diese Liste.
+
+## Nachtrag Build 392 - Dragend PC: Windows-Bau auf GitHub
+
+**Stand:** 05.12.2026, `Dragend_Build_392.zip` (build_id
+`2026-11-28-392`). Version 5.2.
+
+Nutzer: Log des ersten Laufs von `dragend_pc.yml` (Tag `pc-v1.0`) -
+`test_pc_kern.py` Test 6 rot: "HD-Pfad identisch
+/media/fat/frontend/thumb_cache\hd\af\... gegen .../thumb_cache/hd/af/...".
+
+- Ursache: `fe/art._thumb_cache_path()` baut mit `os.path.join` - unter
+  Windows mit "\\". Der Pfad gilt aber auf dem MiSTer, und
+  `dragend_kern.cache_pfad()` baut ihn richtig mit "/". Nur die Pruefung
+  war falsch, nicht das Programm (Dragend PC benutzt keinen der beiden
+  Pfade: es laedt ueber die Verwaltung hoch).
+- `tools/test_pc_kern.py` Test 6: verglichen wird `.replace(os.sep, "/")`
+  - unter Linux ohne Wirkung. Nachgerechnet mit `ntpath.join`.
+- Danach den Tag neu setzen (es gab noch kein Release).
+- Suite: 250 gruen. Mutationen: keine - geaendert ist nur eine Pruefung
+  (der Vergleich in "/"-Form; die Gegenprobe ist der unveraenderte Rest
+  von Test 6: ein falscher Schluessel oder hd/sd vertauscht faellt
+  weiterhin auf).

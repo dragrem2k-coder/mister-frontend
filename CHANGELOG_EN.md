@@ -13,6 +13,10 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Dragend PC: the build on GitHub goes through.** A check compared
+  paths with "/" – on Windows, where GitHub builds the EXE, they contain
+  "\". The program itself is unchanged.
+
 - **Dragend PC – the add-on program for Windows.** One EXE to download
   (GitHub, *Releases*): compute thumbnails on all cores of the PC, drop
   cover folders and let them be matched, upload ROMs with sub-folders,

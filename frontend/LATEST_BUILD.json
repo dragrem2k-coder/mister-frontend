@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-391",
-  "summary": "Neu: Dragend PC, das Zusatzprogramm für Windows – Miniaturen am PC rechnen, Cover- und ROM-Ordner hochladen, Statistik. Download auf GitHub unter Releases.",
-  "details": "BUILD 391. pc_tools/dragend_pc.py (tkinter, tkinterdnd2: Reiter Miniaturen/Cover/ROMs/Statistik, Suche, Taskleisten-Fortschritt ITaskbarList3, Blinken, minimiert weiter), dragend_pc_netz.py (Klient fuer die Verwaltung, Port 8090, PIN, host_und_port, suchen /24), dragend_pc_arbeit.py (MiniaturLauf mit spawn-Prozessen, CoverLauf, RomLauf mit Vorabpruefung), dragend_kern: ART1 lesen, eintrag_rechnen. .github/workflows/dragend_pc.yml: Windows, Tag pc-v*, Release Dragend-PC.exe. PRUEFUNG: tools/test_dragend_pc.py."
+  "build_id": "2026-11-28-392",
+  "summary": "Dragend PC: der Windows-Bau auf GitHub scheiterte an einer Pfad-Prüfung („/“ gegen „\\“) – berichtigt. Am Programm ändert sich nichts.",
+  "details": "BUILD 392. tools/test_pc_kern.py Test 6 vergleicht den Ablageort in '/'-Form (fe/art.py baut ihn mit os.path.join; unter Windows kaemen Backslashes heraus, der Pfad gilt aber auf dem MiSTer). Gefunden im ersten Lauf von .github/workflows/dragend_pc.yml (Tag pc-v1.0)."
 }
