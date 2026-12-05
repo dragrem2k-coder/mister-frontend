@@ -1,0 +1,308 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Dragend PC - die Verbindung zum MiSTer (Build 391).
+
+Spricht mit der "Verwaltung im Browser" des Frontends (fe/verwaltung.py,
+Port 8090) - genau die Schnittstelle, die auch die Webseite benutzt.
+Kein SSH, kein Root-Passwort: was die Seite darf, darf dieses Programm,
+und nicht mehr (nur Heimnetz, PIN auf Wunsch, jede Aenderung mit dem
+Kopf "X-Dragend").
+
+Nur Standardbibliothek.
+"""
+import http.client
+import ipaddress
+import json
+import os
+import socket
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import quote
+
+PORT = 8090
+
+
+class Fehler(Exception):
+    """Der MiSTer hat abgelehnt oder ist nicht erreichbar."""
+
+    def __init__(self, text, status=0):
+        Exception.__init__(self, text)
+        self.status = status
+
+
+class PinNoetig(Fehler):
+    pass
+
+
+class Gesperrt(Fehler):
+    pass
+
+
+class Klient(object):
+    """Eine Verbindung je Faden (Keep-Alive), bei Fehlern neu."""
+
+    def __init__(self, host, port=PORT, pin="", timeout=30):
+        self.host = str(host or "").strip()
+        self.port = int(port)
+        self.pin = str(pin or "")
+        self.timeout = timeout
+        self._lokal = threading.local()
+
+    # ----------------------------------------------------------- roh
+    def _verbindung(self, neu=False):
+        c = getattr(self._lokal, "c", None)
+        if c is None or neu:
+            if c is not None:
+                try:
+                    c.close()
+                except Exception:                        # noqa: BLE001
+                    pass
+            c = http.client.HTTPConnection(self.host, self.port,
+                                           timeout=self.timeout)
+            self._lokal.c = c
+        return c
+
+    def schliessen(self):
+        c = getattr(self._lokal, "c", None)
+        if c is not None:
+            c.close()
+            self._lokal.c = None
+
+    def anfrage(self, methode, pfad, body=None, kopf=None, groesse=None):
+        """(status, bytes). body: bytes, eine Datei (dann groesse) oder
+        None. Netzfehler -> Fehler; 401 -> PinNoetig; 429 -> Gesperrt;
+        sonst nicht 200 -> Fehler mit dem Text des MiSTer."""
+        k = {"X-Dragend": "1"}
+        if self.pin:
+            k["X-Dragend-PIN"] = self.pin
+        if kopf:
+            k.update(kopf)
+        if groesse is not None:
+            k["Content-Length"] = str(groesse)
+        wiederholbar = body is None or isinstance(body, (bytes, bytearray))
+        for versuch in (0, 1):
+            # eine Datei laesst sich nicht noch einmal senden - dafuer
+            # gleich eine frische Verbindung
+            c = self._verbindung(neu=versuch > 0 or not wiederholbar)
+            try:
+                c.request(methode, pfad, body=body, headers=k)
+                r = c.getresponse()
+                daten = r.read()
+                if r.getheader("Connection", "").lower() == "close":
+                    self._verbindung(neu=True)
+                break
+            except (OSError, http.client.HTTPException) as e:
+                self._verbindung(neu=True)
+                # eine liegengebliebene Keep-Alive-Verbindung: einmal neu
+                if versuch or not wiederholbar:
+                    raise Fehler("%s nicht erreichbar: %s" % (self.host, e))
+        if r.status == 401:
+            raise PinNoetig("PIN noetig", 401)
+        if r.status == 429:
+            raise Gesperrt("zu viele falsche PINs", 429)
+        if r.status != 200:
+            text = ""
+            try:
+                text = json.loads(daten.decode("utf-8")).get("fehler", "")
+            except (ValueError, AttributeError):
+                text = daten[:200].decode("utf-8", "replace")
+            raise Fehler(text or ("HTTP %d" % r.status), r.status)
+        return r.status, daten
+
+    def json(self, methode, pfad, daten=None):
+        body = None
+        kopf = None
+        if daten is not None:
+            body = json.dumps(daten).encode("utf-8")
+            kopf = {"Content-Type": "application/json"}
+        return json.loads(self.anfrage(methode, pfad, body, kopf)[1]
+                          .decode("utf-8"))
+
+    # ------------------------------------------------------- Anfragen
+    def info(self):
+        return self.json("GET", "/api/info")
+
+    def systeme(self):
+        return self.json("GET", "/api/systeme")
+
+    def spiele(self, sk):
+        return self.json("GET", "/api/spiele?sys=" + quote(sk))
+
+    def statistik(self):
+        return self.json("GET", "/api/statistik")
+
+    # Miniaturen
+    def miniaturen(self):
+        return self.json("GET", "/api/miniaturen")
+
+    def auftrag_anfordern(self):
+        return self.json("POST", "/api/miniaturen_auftrag", {})
+
+    def teil(self, von, anzahl):
+        return self.json("POST", "/api/miniaturen_teil",
+                         {"von": von, "anzahl": anzahl})
+
+    def quelle(self, i):
+        return self.anfrage("GET", "/api/miniatur_quelle?i=%d" % i)[1]
+
+    def miniatur_ablegen(self, i, k, daten):
+        r = self.anfrage("POST", "/api/miniatur?i=%d&k=%s" % (i, quote(k)),
+                         bytes(daten))[1]
+        return json.loads(r.decode("utf-8"))["ergebnis"]
+
+    def miniaturen_ende(self, neu):
+        return self.json("POST", "/api/miniaturen_ende", {"neu": int(neu)})
+
+    # Cover
+    def cover_stand(self, sk):
+        return self.json("GET", "/api/cover_stand?sys=" + quote(sk))
+
+    def cover_zuordnen(self, sk, namen):
+        return self.json("POST", "/api/cover_zuordnen",
+                         {"sys": sk, "dateien": list(namen)})
+
+    def cover_hochladen(self, sk, pfad, daten):
+        return json.loads(self.anfrage(
+            "POST", "/api/cover?sys=%s&pfad=%s" % (quote(sk), quote(pfad)),
+            bytes(daten))[1].decode("utf-8"))
+
+    def boxart_laden(self, sk):
+        return self.json("POST", "/api/boxart_laden", {"sys": sk})
+
+    def boxart_stand(self):
+        return self.json("GET", "/api/boxart_stand")
+
+    # ROMs
+    def hochladen(self, sk, ziel, ordner, name, datei, ersetzen=False,
+                  fortschritt=None):
+        """Eine Datei hochladen (gestreamt). fortschritt(gesendet)."""
+        groesse = os.path.getsize(datei)
+        pfad = "/api/hochladen?sys=%s&ziel=%s&ordner=%s&name=%s%s" % (
+            quote(sk), quote(ziel), quote(ordner or ""), quote(name),
+            "&ersetzen=1" if ersetzen else "")
+        with open(datei, "rb") as f:
+            body = _Zaehler(f, fortschritt) if fortschritt else f
+            r = self.anfrage("POST", pfad, body, groesse=groesse)[1]
+        return json.loads(r.decode("utf-8"))
+
+
+class _Zaehler(object):
+    """Datei-Huelle, die beim Lesen mitzaehlt (Fortschritt)."""
+
+    def __init__(self, f, melden):
+        self.f = f
+        self.melden = melden
+        self.n = 0
+
+    def read(self, n=-1):
+        b = self.f.read(n)
+        self.n += len(b)
+        self.melden(self.n)
+        return b
+
+
+def host_und_port(text):
+    """"192.168.178.160" -> (..., 8090); "mister:8091" -> ("mister",
+    8091). Leer -> ("MiSTer", 8090)."""
+    text = str(text or "").strip() or "MiSTer"
+    if text.count(":") == 1:
+        h, p = text.split(":")
+        if p.isdigit() and 0 < int(p) < 65536 and h:
+            return h, int(p)
+    return text, PORT
+
+
+# --------------------------------------------------------------- Suche
+def eigene_adressen():
+    """Die IPv4-Adressen dieses Rechners (ohne 127.x)."""
+    raus = set()
+    try:
+        for a in socket.gethostbyname_ex(socket.gethostname())[2]:
+            raus.add(a)
+    except OSError:
+        pass
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        # verbindet nur "auf dem Papier" - es geht kein Paket hinaus
+        s.connect(("192.0.2.1", 9))
+        raus.add(s.getsockname()[0])
+    except OSError:
+        pass
+    finally:
+        s.close()
+    return sorted(a for a in raus if not a.startswith("127."))
+
+
+def netz_kandidaten(eigene):
+    """Alle Adressen der /24-Netze der eigenen privaten Adressen - ohne
+    die eigenen. Oeffentliche Netze werden nie abgesucht."""
+    raus = []
+    for a in eigene:
+        try:
+            ip = ipaddress.ip_address(a)
+        except ValueError:
+            continue
+        if ip.version != 4 or not ip.is_private or ip.is_loopback \
+                or ip.is_link_local:
+            continue
+        netz = ipaddress.ip_network(a + "/24", strict=False)
+        for h in netz.hosts():
+            s = str(h)
+            if s not in eigene and s not in raus:
+                raus.append(s)
+    return raus
+
+
+def pruefen(adresse, port=PORT, timeout=0.6):
+    """Antwortet dort eine Dragend-Verwaltung? Dann ihr /api/info."""
+    try:
+        with socket.create_connection((adresse, port), timeout=timeout):
+            pass
+    except OSError:
+        return None
+    try:
+        info = Klient(adresse, port, timeout=max(2.0, timeout * 3)).info()
+    except (Fehler, ValueError):
+        return None
+    if isinstance(info, dict) and "pin" in info and "sprache" in info:
+        return info
+    return None
+
+
+def suchen(adressen=None, port=PORT, timeout=0.6, faeden=64,
+           fortschritt=None, abbruch=None):
+    """[(adresse, info)] aller gefundenen MiSTer. Ohne Angabe: zuerst
+    der Name "MiSTer", dann die /24-Netze dieses Rechners."""
+    if adressen is None:
+        adressen = []
+        try:
+            adressen.append(socket.gethostbyname("MiSTer"))
+        except OSError:
+            pass
+        adressen += netz_kandidaten(eigene_adressen())
+    adressen = list(dict.fromkeys(adressen))
+    gefunden = []
+    fertig = [0]
+    sperre = threading.Lock()
+
+    def eins(a):
+        if abbruch is not None and abbruch.is_set():
+            return
+        info = pruefen(a, port, timeout)
+        with sperre:
+            fertig[0] += 1
+            if info is not None:
+                gefunden.append((a, info))
+            if fortschritt:
+                fortschritt(fertig[0], len(adressen))
+    if adressen:
+        with ThreadPoolExecutor(max_workers=max(1, min(faeden,
+                                                       len(adressen)))) as ex:
+            list(ex.map(eins, adressen))
+
+    def schluessel(e):
+        try:
+            return (0, ipaddress.ip_address(e[0]))
+        except ValueError:
+            return (1, e[0])
+    return sorted(gefunden, key=schluessel)

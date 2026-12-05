@@ -1,4 +1,41 @@
-# Dragend – Miniaturen am PC rechnen
+# Dragend PC – das Zusatzprogramm für Windows
+
+**Fertig zum Herunterladen: [Dragend-PC.exe unter „Releases“](https://github.com/dragrem2k-coder/mister-frontend/releases/latest)**
+
+Miniaturen auf dem PC rechnen, Cover-Ordner zuordnen und hochladen, ROMs
+(auch ganze Ordner mit Unterordnern) aufs MiSTer laden, Statistik. Findet
+den MiSTer im Heimnetz von selbst. Verbindet sich über die *Verwaltung im
+Browser* des Frontends (am MiSTer: System → Wartung → Verwaltung im
+Browser) – kein SSH, kein Passwort. Anleitung: Handbuch Abschnitt 13k.
+
+| Datei | Zweck |
+|---|---|
+| `dragend_pc.py` | Das Programm (Oberfläche, tkinter; Ziehen und Ablegen mit tkinterdnd2) |
+| `dragend_pc_netz.py` | Verbindung zum MiSTer (Port 8090), Suche im Heimnetz |
+| `dragend_pc_arbeit.py` | Miniaturen-, Cover- und ROM-Läufe – ohne Oberfläche |
+| `dragend_kern.py` | Der Rechenkern – Kopien aus `fe/art.py`, Byte für Byte geprüft |
+| `bauen_pc.bat` | Die EXE selbst bauen (sonst baut sie GitHub) |
+| `starten_pc.bat` | Ohne EXE mit Python starten |
+
+**Wie die EXE auf GitHub entsteht:** `.github/workflows/dragend_pc.yml`
+baut sie auf einem Windows-Rechner von GitHub, prüft den Rechenkern und
+legt bei einem Tag `pc-v…` ein Release mit `Dragend-PC.exe` an:
+
+```
+git tag pc-v1.0
+git push origin pc-v1.0
+```
+
+Ohne Tag („Run workflow“ unter *Actions*) liegt die EXE als Artefakt am
+Lauf. Geprüft wird das Programm in `tools/test_dragend_pc.py` (mit der
+echten Oberfläche unter einem virtuellen Bildschirm).
+
+---
+
+# Älter: Dragend – Miniaturen am PC (über SSH)
+
+Abgelöst durch Dragend PC oben. Bleibt für alle, die es so gewohnt sind.
+
 
 Das Verkleinern der Cover ist auf dem MiSTer der mit Abstand teuerste
 Posten: ein voller Durchlauf von *Miniaturen vorbereiten* dauert je nach

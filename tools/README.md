@@ -14038,3 +14038,60 @@ Browser des PCs vorbereiten und hochladen.
   Nullen; einfarbiges JPEG fuer Rot/Blau; der Worker-Mutant war erst
   ungueltig) bzw. ersetzt (der Paeth-Mutant "pa < pb" ist gleichwertig:
   pa == pb <= pc geht nur mit a == b).
+
+## Nachtrag Build 391 - Dragend PC, das Zusatzprogramm fuer Windows
+
+**Stand:** 05.12.2026, `Dragend_Build_391.zip` (build_id
+`2026-11-28-391`). Version 5.2.
+
+Nutzer: Programm statt Browser - Vorschlag A (das PC-Werkzeug ausbauen)
+"mit denn extras und das muss mit auf github angeboten werden als
+zusatzprogramm zum download !!".
+
+- `pc_tools/dragend_pc_netz.py`: `Klient` fuer die Verwaltung (Port
+  8090; X-Dragend, PIN; eine Keep-Alive-Verbindung je Faden, einmal neu
+  bei einer liegengebliebenen; Datei-Uploads gestreamt, immer frisch
+  verbunden); `PinNoetig`/`Gesperrt`/`Fehler` mit dem Text des MiSTer;
+  `host_und_port()`; `suchen()`: "MiSTer" per Namen, dann die /24-Netze
+  der eigenen privaten Adressen (64 Faeden, 0,6 s), erkannt an
+  `/api/info` (pin + sprache) - ein anderer Webserver zaehlt nicht.
+- `pc_tools/dragend_pc_arbeit.py`: `MiniaturLauf` (Teile zu 200, Faeden
+  = Prozesse + 1, `ProcessPoolExecutor` mit **spawn** - unter Windows
+  ohnehin, unter Linux waere fork aus einem Programm mit Faeden ein
+  Haenger-Risiko), `CoverLauf` (10 MB, JPEG/PNG-Kennung),
+  `cover_vorschlag()` (ueber /api/cover_zuordnen, je 2000; gleiche Namen
+  aus Unterordnern: der erste, die anderen "doppelt"), `RomLauf` (erst
+  `/api/spiele`: Vorhandenes wird nicht gesendet - der MiSTer lehnt vor
+  dem Lesen ab, eine grosse Datei liefe sonst ins Leere; `zielpfad()`
+  wie `sauberer_name()`), `dateien_sammeln()` (Unterordner, Versteckte
+  nicht, Endungen).
+- `pc_tools/dragend_pc.py`: tkinter mit tkinterdnd2 (ohne: Knoepfe),
+  Reiter Miniaturen/Cover/ROMs/Statistik; Arbeit in Faeden, Ergebnisse
+  ueber eine Schlange in den Faden der Oberflaeche; Fortschritt im
+  Fenstertitel und per ITaskbarList3 (ctypes, nur Windows, Fehler
+  still); am Ende `FlashWindowEx`, Glocke, Meldung; Schliessen waehrend
+  eines Laufs -> minimiert weiter oder anhalten. Einstellungen (Adresse,
+  Sprache, PIN) in `%APPDATA%\Dragend-PC\einstellungen.json`.
+  `multiprocessing.freeze_support()` fuer die EXE.
+- `pc_tools/dragend_kern.py`: `bild_lesen()` liest ART1 (Pillow kennt es
+  nicht - das alte Werkzeug scheiterte an .art-Covern),
+  `eintrag_rechnen()`.
+- Anbieten: `.github/workflows/dragend_pc.yml` (windows-latest, Python
+  3.12, Pillow/tkinterdnd2/PyInstaller, `test_pc_kern.py`, `--onefile
+  --windowed --collect-all tkinterdnd2`, Artefakt; bei Tag `pc-v*`
+  Release mit `Dragend-PC.exe` ueber softprops/action-gh-release).
+  `bauen_pc.bat`, `starten_pc.bat`, README/README_EN (Download-Link auf
+  `releases/latest`), `pc_tools/README.md`, Handbuch/Manual 13k.
+- PRUEFUNG: `tools/test_dragend_pc.py` (neu) mit `_dragend_pc_probe.py`:
+  die echte Oberflaeche unter `xvfb-run` mit einem Python, das tkinter
+  hat. Dabei gefunden: der Harness friert `time.monotonic` fuer das
+  Frontend ein - Faeden und Prozess-Pool warten damit ewig; der Test
+  stellt die echte Uhr wieder her. Und: mit spawn laedt jeder
+  Rechenprozess das Hauptskript neu - Test und Probe stehen deshalb in
+  `haupt()`/`main()`.
+- Suite: 250 gruen. Mutationen (`mut391`): 27 von 27 rot - drei erst
+  nach schaerferen Pruefungen (Anhalten holt kein weiteres Cover; zu
+  grosse und kaputte Cover werden schon am PC erkannt, mit eigenem Text).
+  Ein vierter Mutant ("ROMs ohne .zip") war gleichwertig: die
+  Endungsliste des MiSTer enthaelt .zip schon - das Programm nimmt jetzt
+  genau diese Liste.

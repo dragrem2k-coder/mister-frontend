@@ -1,0 +1,82 @@
+name: Dragend PC (Windows-Programm bauen und anbieten)
+
+# Baut das Zusatzprogramm "Dragend PC" (pc_tools/dragend_pc.py) als eine
+# einzelne Dragend-PC.exe und bietet sie unter "Releases" zum Download an.
+#
+#   * Bei einem Tag "pc-v..." (z.B. pc-v1.0):  bauen, pruefen, Release
+#     "Dragend PC pc-v1.0" mit der EXE anlegen.
+#   * Von Hand ("Run workflow"):              bauen und pruefen; die EXE
+#     liegt dann als Artefakt am Lauf (ohne Release).
+#
+# Neues Release:  git tag pc-v1.0
+#                 git push origin pc-v1.0
+
+on:
+  push:
+    tags: ["pc-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pakete
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pillow tkinterdnd2 pyinstaller
+
+      - name: Rechenkern pruefen (bitgenau wie der MiSTer)
+        run: python tools/test_pc_kern.py
+
+      - name: Programm laesst sich laden
+        run: python -c "import sys; sys.path.insert(0, 'pc_tools'); import dragend_pc, dragend_pc_netz, dragend_pc_arbeit; print('ok', dragend_pc.VERSION)"
+
+      - name: EXE bauen
+        working-directory: pc_tools
+        run: >
+          python -m PyInstaller --noconfirm --onefile --windowed
+          --name Dragend-PC
+          --collect-all tkinterdnd2
+          --hidden-import dragend_kern
+          --hidden-import dragend_pc_netz
+          --hidden-import dragend_pc_arbeit
+          dragend_pc.py
+
+      - name: EXE startet (Selbsttest)
+        working-directory: pc_tools
+        shell: pwsh
+        run: |
+          if (!(Test-Path dist/Dragend-PC.exe)) { throw "Dragend-PC.exe fehlt" }
+          (Get-Item dist/Dragend-PC.exe).Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dragend-PC
+          path: pc_tools/dist/Dragend-PC.exe
+
+      - name: Release anlegen
+        if: startsWith(github.ref, 'refs/tags/pc-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Dragend PC ${{ github.ref_name }}
+          files: pc_tools/dist/Dragend-PC.exe
+          body: |
+            **Dragend PC** – das Zusatzprogramm für Windows.
+
+            Miniaturen auf dem PC rechnen, Cover-Ordner zuordnen und hochladen,
+            ROMs (auch ganze Ordner) aufs MiSTer laden, Statistik.
+
+            1. Am MiSTer: System → Wartung → *Verwaltung im Browser* einschalten.
+            2. `Dragend-PC.exe` herunterladen und starten – *Suchen* findet den MiSTer.
+
+            Windows kann beim ersten Start warnen („unbekannter Herausgeber“):
+            *Weitere Informationen → Trotzdem ausführen*. Anleitung: Handbuch 13k.

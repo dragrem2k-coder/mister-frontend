@@ -204,6 +204,7 @@ history to read up on (`CHANGELOG.md`).
    - 13h. After the MiSTer update of 3 Dec 2026
    - 13i. Network & Bluetooth
    - 13j. Browser management
+   - 13k. Dragend PC – the add-on program for Windows
 14. Known limitations
 15. Start options (`--show`, `--bench`, `--demo`, `--help`)
 16. The system menu from A to Z — everything in one place
@@ -3647,6 +3648,55 @@ review. The numbers are the same as on the TV – the page only reads them.
 - only files in the system folders with the system's extensions –
   credentials (RetroAchievements, ScreenScraper, WiFi) are not there and
   are never touched.
+
+## 13k. Dragend PC – the add-on program for Windows (since build 391)
+
+What the browser management can do, as a program of its own – plus a
+few things a program does better.
+
+**Download:** [Dragend-PC.exe under "Releases"](https://github.com/dragrem2k-coder/mister-frontend/releases/latest) – a single file, no
+installation. Windows may warn on the first start ("unknown publisher"):
+*More info → Run anyway*. Without the EXE (also Linux and Mac): in the
+`pc_tools` folder run `python3 dragend_pc.py` (plus `pip install pillow
+tkinterdnd2`), on Windows `starten_pc.bat`.
+
+**Connecting:** switch on *System → Maintenance → Browser management* at
+the MiSTer. In the program press **Search** – it finds the MiSTer in the
+home network by itself (first under the name "MiSTer", then in this PC's
+network) – or enter the address and **Connect**. If a browser PIN is set
+at the MiSTer, the program asks for it once and remembers it. No SSH, no
+root password: the program may do exactly what the web page may do.
+
+**Thumbnails tab:** *Create job on the MiSTer*, then *Start*. Computed
+on all cores of the PC, for PNG and `.art` covers bit for bit like the
+MiSTer (JPEG like the browser: same size). Progress shows in the window,
+in the window title and – on Windows – on the taskbar icon. **Stop**
+loses nothing.
+
+**Covers tab:** choose a system; the top line says how many covers are
+missing. Drop a folder of images (sub-folders too) onto the field – or
+*Choose folder*. The images are matched by file name (*exact* /
+*similar*, as in 13j); clicking a row removes or adds the tick, then
+*Upload selected*. A file name that occurs in several sub-folders counts
+once. *Fetch missing on the MiSTer* starts the box art download for this
+system.
+
+**ROMs tab:** choose system and target folder, optionally a sub-folder.
+Drop files or whole folders onto the field – sub-folders are kept
+(`Collection/A-E/x.sfc` becomes `<target>/<sub-folder>/A-E/x.sfc`). Only
+the system's extensions (with `.zip`, the list comes from the MiSTer); the rest is counted and left out.
+What is already on the MiSTer is not sent at all – unless *Replace
+existing* is ticked, then the old file goes to the trash.
+
+**Statistics tab:** play time, launches, top lists, per system.
+
+**Closing during a run:** the program asks – *Yes* keeps computing
+minimised, at the end it flashes in the taskbar and says "Done"; *No*
+stops and quits.
+
+Only the address, the language and (if set) the PIN are stored, in
+`%APPDATA%\Dragend-PC\einstellungen.json` (Linux/Mac:
+`~/.config/dragend-pc/`).
 
 ## 14. Known limitations
 

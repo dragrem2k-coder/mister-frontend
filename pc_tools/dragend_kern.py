@@ -183,6 +183,15 @@ def bild_lesen(daten):
     vertauscht"), und es ist nicht zu sehen, solange man nur seine
     eigenen Bilder anschaut: ein blaustichiges Cover sieht aus wie ein
     blaustichiges Cover."""
+    # Build 391: ".art"-Cover (ART1: Kennung, Masse, gepackte BGRA-
+    # Bildpunkte - so legt "mister_boxart.py art" sie ab). Pillow kennt
+    # das Format nicht; der MiSTer liest es genau so (original_lesen()).
+    if daten[:4] == b"ART1":
+        w, h = struct.unpack("<HH", daten[4:8])
+        pix = zlib.decompress(daten[8:])
+        if w <= 0 or h <= 0 or len(pix) != w * h * 4:
+            raise ValueError("ART1-Datei kaputt")
+        return w, h, pix
     from PIL import Image
     img = Image.open(io.BytesIO(daten))
     if img.mode != "RGBA":
@@ -219,3 +228,14 @@ def miniatur_bauen(w, h, pix, max_w, max_h, scharf=False):
     if data is None:
         return None
     return art_bytes(tw, th, data)
+
+
+def eintrag_rechnen(args):
+    """Ein Cover mit allen seinen Kaesten - fuer einen Rechenprozess
+    (Build 391, Dragend PC). args = (daten, kaesten, scharf); Rueckgabe
+    [(schluessel, dateibytes oder None)]."""
+    daten, kaesten, scharf = args
+    w, h, pix = bild_lesen(daten)
+    return [(k["k"], miniatur_bauen(w, h, pix, k["b"], k["h"],
+                                    scharf=scharf))
+            for k in kaesten]

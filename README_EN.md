@@ -126,6 +126,17 @@ was. Nothing in the system is modified, no kernel, no image.
 No internet on the MiSTer, or prefer SSH or a manual install? See
 [Installation & Update (PDF, English)](docs/Installation_and_Update_EN.pdf).
 
+### Add-on program for Windows: Dragend PC
+
+**[Download Dragend-PC.exe](https://github.com/dragrem2k-coder/mister-frontend/releases/latest)** (GitHub → *Releases*, a single file,
+no installation)
+
+Compute thumbnails on the PC (hours become minutes), drop a whole cover
+folder and let it be matched, upload ROMs – whole folders with
+sub-folders too – to the MiSTer, statistics. It finds the MiSTer in the
+home network by itself; switch on *System → Maintenance → Browser
+management* at the MiSTer. No SSH, no password. Guide: manual 13k.
+
 ### Recommended: box art, screenshots and manuals via Update All
 
 The pictures and manuals that **Update All** brings along suit the
@@ -227,7 +238,7 @@ win.
 | **Screen mirror** | On CRT? `:8080/mirror` shows the frontend screen in a browser — phone, second monitor, stream. The running game comes from the FPGA and is not part of it |
 | **Clock** | MiSTer has no battery clock; the frontend fetches the time over SNTP, and you set the time zone once in half-hour steps |
 | **Prepare thumbnails** | Pre-compute covers once so nothing loads in later |
-| **PC tool** | The same work on a Windows PC instead of the MiSTer — hours become minutes (`pc_tools/`) |
+| **Dragend PC** | Add-on program for Windows: compute thumbnails on the PC, upload cover and ROM folders, statistics — [download under Releases](https://github.com/dragrem2k-coder/mister-frontend/releases/latest) (`pc_tools/`) |
 | **C module** | `libdragend.so` scales images about 100× faster. Optional; without it Python does the work |
 | **Picture guard** | Brings the picture back when MiSTer re-initialises the framebuffer and the Linux console shows through (kernel 6.18) |
 | **JPEG thumbnails** | Large thumbnails are stored compactly — folders open noticeably faster |
@@ -469,7 +480,7 @@ taken on — exactly what otherwise has to be asked for every time.
 | `frontend/` | The program. `frontend.py` plus the `fe/` package |
 | `frontend/c/` | The optional C module and how to build it |
 | `Scripts/` | Installer, uninstaller, cover art download |
-| `pc_tools/` | The Windows thumbnail tool |
+| `pc_tools/` | Dragend PC, the add-on program for Windows (ready-made under *Releases*) |
 | `tools/` | Tests and diagnostics |
 | `docs/` | Manual, PDFs, changelog archive |
 

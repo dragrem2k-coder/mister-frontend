@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Dragend PC – das Zusatzprogramm für Windows.** Eine EXE zum
+  Herunterladen (GitHub, *Releases*): Miniaturen auf allen Kernen des PCs
+  rechnen, Cover-Ordner draufziehen und zuordnen lassen, ROMs samt
+  Unterordnern hochladen, Statistik. Findet den MiSTer selbst, zeigt den
+  Fortschritt in der Taskleiste, rechnet auf Wunsch minimiert weiter.
+  Kein SSH, kein Passwort.
+
 - **Miniaturen im Browser rechnen.** Neuer Reiter *Miniaturen* in der
   Verwaltung: Auftrag am MiSTer erstellen, Start – PC, Tablet oder Handy
   rechnen die fehlenden Miniaturen (bei PNG bitgenau wie der MiSTer) und

@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Dragend PC – the add-on program for Windows.** One EXE to download
+  (GitHub, *Releases*): compute thumbnails on all cores of the PC, drop
+  cover folders and let them be matched, upload ROMs with sub-folders,
+  statistics. Finds the MiSTer by itself, shows progress on the taskbar,
+  keeps computing minimised if you like. No SSH, no password.
+
 - **Compute thumbnails in the browser.** New *Thumbnails* tab in the
   browser management: create the job on the MiSTer, Start – a PC, tablet
   or phone computes the missing thumbnails (for PNG bit for bit like the

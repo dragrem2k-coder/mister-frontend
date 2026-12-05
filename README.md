@@ -124,6 +124,17 @@ wie vorher. Es wird nichts am System verändert, kein Kernel, kein Image.
 Ohne Internet am MiSTer, per SSH, oder von Hand: siehe
 [Installation & Update (PDF)](docs/Installation_und_Update.pdf).
 
+### Zusatzprogramm für Windows: Dragend PC
+
+**[Dragend-PC.exe herunterladen](https://github.com/dragrem2k-coder/mister-frontend/releases/latest)** (GitHub → *Releases*, eine
+einzelne Datei, ohne Installation)
+
+Miniaturen auf dem PC rechnen (aus Stunden werden Minuten), einen ganzen
+Cover-Ordner draufziehen und zuordnen lassen, ROMs – auch ganze Ordner
+mit Unterordnern – aufs MiSTer laden, Statistik. Es findet den MiSTer im
+Heimnetz von selbst; am MiSTer dafür *System → Wartung → Verwaltung im
+Browser* einschalten. Kein SSH, kein Passwort. Anleitung: Handbuch 13k.
+
 ### Empfohlen: Boxarts, Screenshots und Anleitungen über Update All
 
 Am besten passen zum Frontend die Bilder und Anleitungen, die **Update
@@ -225,7 +236,7 @@ Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
 | **Bildschirmspiegel** | Auf CRT unterwegs? `:8080/mirror` zeigt den Frontend-Bildschirm im Browser — Handy, zweiter Monitor, Stream. Das laufende Spiel kommt vom FPGA und ist darin nicht zu sehen |
 | **Uhrzeit** | MiSTer hat keine Batterieuhr; das Frontend holt die Zeit per SNTP, die Zeitzone stellst du einmal in halben Stunden ein |
 | **Miniaturen vorbereiten** | Cover einmalig vorberechnen, damit nichts mehr nachlädt |
-| **PC-Werkzeug** | Dieselbe Arbeit am Windows-PC statt auf dem MiSTer — aus Stunden werden Minuten (`pc_tools/`) |
+| **Dragend PC** | Zusatzprogramm für Windows: Miniaturen am PC rechnen, Cover- und ROM-Ordner hochladen, Statistik — [Download unter Releases](https://github.com/dragrem2k-coder/mister-frontend/releases/latest) (`pc_tools/`) |
 | **C-Modul** | `libdragend.so` rechnet die Bildskalierung 100-fach schneller. Optional; fehlt sie, rechnet Python weiter |
 | **Bildwächter** | Holt das Bild zurück, wenn MiSTer den Bildspeicher neu einrichtet und die Linux-Konsole durchscheint (Kernel 6.18) |
 | **Miniaturen als JPEG** | Große Miniaturen werden platzsparend abgelegt — Ordner öffnen sich merkbar schneller |
@@ -473,7 +484,7 @@ genau die Angaben, die sonst jedes Mal nachgefragt werden müssen.
 | `frontend/` | Das Programm. `frontend.py` plus das Paket `fe/` |
 | `frontend/c/` | Das optionale C-Modul samt Bauanleitung |
 | `Scripts/` | Installer, Deinstaller, Boxart-Download |
-| `pc_tools/` | Das Windows-Werkzeug für die Miniaturen |
+| `pc_tools/` | Dragend PC, das Zusatzprogramm für Windows (fertig unter *Releases*) |
 | `tools/` | Tests und Diagnosewerkzeuge |
 | `docs/` | Handbuch, PDFs, Changelog-Archiv |
 

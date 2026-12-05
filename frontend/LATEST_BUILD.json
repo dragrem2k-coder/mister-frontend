@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-390",
-  "summary": "Verwaltung im Browser: neuer Reiter Miniaturen – PC, Tablet oder Handy rechnen die fehlenden Miniaturen und legen sie auf dem MiSTer ab. Minuten statt Stunden.",
-  "details": "BUILD 390. fe/verwaltung.py: bild_masse() (ART1/PNG/JPEG-Kopf), miniatur_mass() (wie _prewarm_aus_gelesenem), MiniaturAuftrag (stand, teil nur offene Kaesten, quelle nur Auftragsdateien, ablegen prueft Schluessel, Kennung, Masse, Bildpunkte; .tmp + os.replace in thumb_cache/<hd|sd>); API /api/miniaturen, /api/miniaturen_teil, /api/miniatur_quelle, /api/miniatur (roh, Verbindung bleibt offen), /api/miniaturen_auftrag, /api/miniaturen_ende; auftrag_erledigt(). frontend.py: next_action mini_auftrag -> run_thumb_prewarm_all(nur_auftrag=True), Auftrag mit 'scharf', uebernehmen 'miniaturen'. verwaltung.html: JS-Kern (zielmass, Flaechenmittel, scharf, Vergroessern, PNG-Dekoder) in Web Workern. pc_tools: verkleinern_nearest, scharf. PRUEFUNG: tools/test_miniaturen_browser.py."
+  "build_id": "2026-11-28-391",
+  "summary": "Neu: Dragend PC, das Zusatzprogramm für Windows – Miniaturen am PC rechnen, Cover- und ROM-Ordner hochladen, Statistik. Download auf GitHub unter Releases.",
+  "details": "BUILD 391. pc_tools/dragend_pc.py (tkinter, tkinterdnd2: Reiter Miniaturen/Cover/ROMs/Statistik, Suche, Taskleisten-Fortschritt ITaskbarList3, Blinken, minimiert weiter), dragend_pc_netz.py (Klient fuer die Verwaltung, Port 8090, PIN, host_und_port, suchen /24), dragend_pc_arbeit.py (MiniaturLauf mit spawn-Prozessen, CoverLauf, RomLauf mit Vorabpruefung), dragend_kern: ART1 lesen, eintrag_rechnen. .github/workflows/dragend_pc.yml: Windows, Tag pc-v*, Release Dragend-PC.exe. PRUEFUNG: tools/test_dragend_pc.py."
 }

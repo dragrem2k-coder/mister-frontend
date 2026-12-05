@@ -209,6 +209,7 @@ Nachlesen (`CHANGELOG.md`).
    - 13h. Nach dem MiSTer-Update vom 3.12.2026
    - 13i. Netzwerk & Bluetooth
    - 13j. Verwaltung im Browser
+   - 13k. Dragend PC – das Zusatzprogramm für Windows
 14. Bekannte Grenzen
 15. Startoptionen (`--show`, `--bench`, `--demo`, `--help`)
 16. Das Systemmenü von A bis Z — alles an einer Stelle
@@ -4107,6 +4108,58 @@ Fernseher – die Seite liest sie nur.
 - nur Dateien in den Systemordnern mit den Endungen des Systems –
   Zugangsdaten (RetroAchievements, ScreenScraper, WLAN) liegen dort nicht
   und werden nie berührt.
+
+## 13k. Dragend PC – das Zusatzprogramm für Windows (seit Build 391)
+
+Was die Verwaltung im Browser kann, als eigenes Programm – und dazu ein
+paar Dinge, die ein Programm besser kann.
+
+**Herunterladen:** [Dragend-PC.exe unter „Releases“](https://github.com/dragrem2k-coder/mister-frontend/releases/latest) – eine
+einzelne Datei, keine Installation. Windows warnt beim ersten Start
+womöglich („unbekannter Herausgeber“): *Weitere Informationen →
+Trotzdem ausführen*. Ohne EXE (auch Linux und Mac): im Ordner
+`pc_tools` `python3 dragend_pc.py` (dazu `pip install pillow
+tkinterdnd2`), unter Windows `starten_pc.bat`.
+
+**Verbinden:** am MiSTer *System → Wartung → Verwaltung im Browser*
+einschalten. Im Programm **Suchen** – es findet den MiSTer im Heimnetz
+von selbst (zuerst unter dem Namen „MiSTer“, dann im Netz dieses PCs) –
+oder die Adresse eintragen und **Verbinden**. Ist am MiSTer eine
+Browser-PIN gesetzt, fragt das Programm einmal danach und merkt sie
+sich. Kein SSH, kein Root-Passwort: das Programm darf genau das, was
+die Webseite darf.
+
+**Reiter Miniaturen:** *Auftrag am MiSTer erstellen*, dann *Start*.
+Gerechnet wird auf allen Kernen des PCs, bei PNG- und `.art`-Covern
+bitgenau wie am MiSTer (JPEG wie beim Browser: gleiche Größe). Der
+Fortschritt steht im Fenster, im Fenstertitel und – unter Windows – im
+Symbol in der Taskleiste. **Anhalten** verliert nichts.
+
+**Reiter Cover:** System wählen; oben steht, wie viele Cover fehlen.
+Einen Ordner mit Bildern (auch mit Unterordnern) auf das Feld ziehen –
+oder *Ordner wählen*. Die Bilder werden über den Dateinamen zugeordnet
+(*genau* / *ähnlich*, wie in 13j); per Klick auf eine Zeile kommt der
+Haken weg oder dazu, dann *Ausgewählte hochladen*. Ein Dateiname, der in
+mehreren Unterordnern vorkommt, zählt einmal. *Fehlende am MiSTer laden*
+startet den Boxart-Download für dieses System.
+
+**Reiter ROMs:** System und Zielordner wählen, auf Wunsch einen
+Unterordner. Dateien oder ganze Ordner auf das Feld ziehen – die
+Unterordner bleiben erhalten (aus `Sammlung/A-E/x.sfc` wird
+`<Ziel>/<Unterordner>/A-E/x.sfc`). Nur die Endungen des Systems (samt
+`.zip`, die Liste kommt vom MiSTer); der Rest wird gezählt und bleibt draußen. Was am MiSTer schon
+liegt, wird gar nicht erst gesendet – außer *Vorhandene ersetzen* ist
+angehakt, dann kommt die alte Datei in den Papierkorb.
+
+**Reiter Statistik:** Spielzeit, Starts, Bestenlisten, je System.
+
+**Schließen während eines Laufs:** das Programm fragt – *Ja* rechnet
+minimiert weiter, am Ende blinkt es in der Taskleiste und meldet
+„Fertig“; *Nein* hält an und beendet.
+
+Gespeichert werden nur Adresse, Sprache und (falls gesetzt) die PIN, in
+`%APPDATA%\Dragend-PC\einstellungen.json` (Linux/Mac:
+`~/.config/dragend-pc/`).
 
 ## 14. Bekannte Grenzen
 
