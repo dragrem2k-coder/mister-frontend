@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-392",
-  "summary": "Dragend PC: der Windows-Bau auf GitHub scheiterte an einer Pfad-Prüfung („/“ gegen „\\“) – berichtigt. Am Programm ändert sich nichts.",
-  "details": "BUILD 392. tools/test_pc_kern.py Test 6 vergleicht den Ablageort in '/'-Form (fe/art.py baut ihn mit os.path.join; unter Windows kaemen Backslashes heraus, der Pfad gilt aber auf dem MiSTer). Gefunden im ersten Lauf von .github/workflows/dragend_pc.yml (Tag pc-v1.0)."
+  "build_id": "2026-11-28-393",
+  "summary": "Dragend PC neu gestaltet: dunkel im Dragend-Look mit Symbol, fehlende Cover direkt in der Liste, Arcade, eigene Bewertungen. Der Auftrag zeigt jetzt auch die letzte Phase an.",
+  "details": "BUILD 393. pc_tools/dragend_pc.py: CustomTkinter 5.2.2 (Leiste, Kacheln, Treeview dunkel, Canvas-Balken, Wertungskaesten), Cover: Liste Ohne Cover mit Bild waehlen/Ablegen je Zeile (cv_einzeln), Arcade, Seite Bewertungen; Symbol dragend.ico/png (tools/pc_icon_erzeugen.py). fe/verwaltung.py: Arcade (arcade_ordner, spiele, nur_cover, _spiel nur_cover), bewertungen(), /api/bewertungen, Cover-Index nach cover_setzen vergessen. frontend.py: _prewarm_auftrag_schreiben liest den Cache-Ordner einmal, Anzeige thumb_auftrag_pruefen. Workflow: customtkinter, --icon."
 }

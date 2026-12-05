@@ -1089,6 +1089,151 @@ try:
             V8.stop()
             FA.fremdquellen_enabled = _fremd
             FA.docs_caches_leeren()
+
+    # -----------------------------------------------------------------
+    print()
+    print("Test 11: Arcade und Bewertungen (Build 393)")
+    # -----------------------------------------------------------------
+    # Nutzer: "arcade fehlt komplett unter system auswahl" und "wäre es
+    # noch ganz gut meine eignen bewertungen mir dort ansehen zu können"
+    F5 = os.path.join(TMP, "f5")
+    AR = os.path.join(F5, "_Arcade")
+    datei(os.path.join(AR, "Pac-Man_20230101.mra"), b"<m/>")
+    datei(os.path.join(AR, "Galaga.mra"), b"<m/>")
+    datei(os.path.join(AR, "_alternatives", "Galaga_20200101.mra"), b"<m/>")
+    datei(os.path.join(AR, "cores", "Galaga.rbf"), b"rbf")
+    datei(os.path.join(AR, ".versteckt", "Geheim.mra"), b"<m/>")
+    os.makedirs(os.path.join(AR, "_Organized", "_1 A-Z"))
+    os.symlink(os.path.join(AR, "Pac-Man_20230101.mra"),
+               os.path.join(AR, "_Organized", "_1 A-Z", "Pac-Man.mra"))
+    # eine Verknuepfung auf eine .mra AUSSERHALB: zaehlt nicht
+    datei(os.path.join(TMP, "fremd5", "Fremd.mra"), b"<m/>")
+    os.symlink(os.path.join(TMP, "fremd5", "Fremd.mra"),
+               os.path.join(AR, "Fremd.mra"))
+    datei(os.path.join(F5, "_Console", "NES.rbf"), b"rbf")
+    datei(os.path.join(F5, "games", "NES", "Zelda (USA).nes"))
+    A5 = (os.path.join(TMP, "a5_hd"), os.path.join(TMP, "a5_sd"))
+    B5 = VW.Bestand(SYS, lambda: [F5], art_basen=A5)
+    check("die _*Arcade*-Ordner", B5.arcade_ordner() == [AR]
+          and B5.bekannt("ARCADE") and not VW.Bestand(
+              SYS, lambda: [os.path.join(TMP, "leer5")]).bekannt("ARCADE"))
+    sp = B5.spiele("ARCADE")
+    check("Arcade-Spiele: .mra ohne Datum, je Name einmal, keine "
+          "Verknuepfungen, nichts Verstecktes, keine .rbf",
+          [x["name"] for x in sp] == ["Galaga", "Pac-Man"]
+          and os.path.basename(sp[0]["pfad"]) == "Galaga.mra",
+          [(x["name"], x["pfad"]) for x in sp])
+    ue = {e["key"]: e for e in B5.uebersicht()}
+    check("Uebersicht: Arcade nur fuer Cover (keine Ziele)",
+          ue["ARCADE"]["nur_cover"] is True and ue["ARCADE"]["ziele"] == []
+          and ue["ARCADE"]["name"] == "Arcade" and "nur_cover" not in
+          ue["NES"])
+    FA.fremdquellen_enabled = lambda: False
+    try:
+        FA.docs_caches_leeren()
+        st = B5.cover_stand("ARCADE")
+        check("cover_stand: Arcade, Boxart-Download moeglich",
+              st["name"] == "Arcade" and st["spiele"] == 2 and st["mit"] == 0
+              and st["boxart"] is True)
+        png = b"\x89PNG\r\n\x1a\n" + bytes(20)
+        ziele = B5.cover_setzen("ARCADE", sp[1]["pfad"], png)
+        check("Cover setzen: <art>/ARCADE/<Name ohne Datum>.png in beiden",
+              sorted(ziele) == sorted(os.path.join(b, "ARCADE", "Pac-Man.png")
+                                      for b in A5))
+        st = B5.cover_stand("ARCADE")
+        check("... und sofort mitgezaehlt (Cover-Index vergessen)",
+              st["mit"] == 1 and [x["name"] for x in st["fehlend"]]
+              == ["Galaga"], st)
+        check("Zuordnen geht auch fuer Arcade",
+              [z["art"] for z in B5.cover_zuordnen(
+                  "ARCADE", ["Galaga (World).png", "Galaga.jpg"])]
+              == ["aehnlich", "genau"])
+    finally:
+        FA.fremdquellen_enabled = _fremd
+        FA.docs_caches_leeren()
+    abgelehnt = []
+    for name, fn in (
+            ("Name", lambda: B5.name_setzen("ARCADE", sp[0]["pfad"], "X")),
+            ("Favorit", lambda: B5.favorit("ARCADE", sp[0]["pfad"])),
+            ("Papierkorb", lambda: B5.in_papierkorb("ARCADE",
+                                                     sp[0]["pfad"])),
+            ("fremde .mra", lambda: B5.cover_setzen(
+                "ARCADE", os.path.join(TMP, "fremd5", "Fremd.mra"), png)),
+            ("rbf", lambda: B5.cover_setzen(
+                "ARCADE", os.path.join(AR, "cores", "Galaga.rbf"), png))):
+        try:
+            fn()
+            abgelehnt.append(name + ": ging durch")
+        except ValueError:
+            pass
+    check("Arcade: nur Cover - Name, Favorit, Loeschen abgelehnt; nur .mra "
+          "aus den Arcade-Ordnern", not abgelehnt
+          and os.path.exists(sp[0]["pfad"]), abgelehnt)
+    gest = []
+    V9 = VW.Verwaltung(B5, pin_fn=lambda: None,
+                       start_fn=lambda *a: gest.append(a),
+                       boxart=VW.BoxartLauf(skript=skript,
+                                            log=os.path.join(TMP, "b9.log")))
+    r9 = V9.anfrage("POST", "/api/start", KP, "192.168.1.2",
+                    {"sys": "ARCADE", "pfad": sp[0]["pfad"]})
+    rb = V9.anfrage("POST", "/api/boxart_laden", KP, "192.168.1.2",
+                    {"sys": "ARCADE"})
+    ende9 = _time.time() + 15
+    while V9.boxart.laeuft() and _time.time() < ende9:
+        _time.sleep(0.05)
+    sy9 = json.loads(V9.anfrage("GET", "/api/systeme", K,
+                                "192.168.1.2")[2])
+    check("API: Arcade nicht am Fernseher starten, Boxart-Download fuer "
+          "ARCADE startet, /api/systeme nennt Arcade",
+          r9[0] == 400 and not gest and rb[0] == 200
+          and V9.boxart.stand()["zeilen"][0] == "Profil: hd System: ARCADE"
+          and any(e["key"] == "ARCADE" for e in sy9), (r9, rb))
+    # Bewertungen
+    import fe.wertungen as W
+    _w = (W.DATEI, W.AN_FLAG)
+    W.DATEI = os.path.join(TMP, "bewertungen.json")
+    W.AN_FLAG = os.path.join(TMP, "wertungen_an")
+    PT.PLAYTIME_FILE = os.path.join(TMP, "playtime11.json")
+    json.dump({"Super Mario World (USA)": {"seconds": 40 * 3600,
+                                          "launches": 30,
+                                          "syskey": "SNES"}},
+              open(PT.PLAYTIME_FILE, "w"))
+    try:
+        W.schalter_neu_lesen()
+        W.vergessen()
+        check("Wertungen aus: an False, leer (Datei nicht gelesen)",
+              B5.bewertungen() == {"an": False, "liste": []})
+        open(W.AN_FLAG, "w").close()
+        W.schalter_neu_lesen()
+        # absichtlich NICHT in der Reihenfolge der Wertung gespeichert
+        W.speichern("NES", "Zelda (USA)", {"spass": 25})
+        W.speichern("ARCADE", "Galaga", {"spass": 88, "credit": 90})
+        W.speichern("SNES", "Super Mario World (USA)",
+                    {"spass": 94, "grafik": 90, "sound": 92, "steuerung": 95,
+                     "fazit": "pflicht", "zweit": 88})
+        bw = B5.bewertungen()
+        kurz = [(e["anzeige"], e["system"], e["spass"], e["stempel_art"])
+                for e in bw["liste"]]
+        check("Bewertungen: nach Wertung, mit Anzeige- und Systemnamen, "
+              "Stempel (Klassiker ab 90 und 10 h, Hit, Gurke)", kurz == [
+                  ("Super Mario World", "SNES", 94, "klassiker"),
+                  ("Galaga", "Arcade", 88, "hit"),
+                  ("Zelda", "NES", 25, "gurke")], kurz)
+        smw = bw["liste"][0]
+        check("Einzelwerte uebersetzt, Fazit, Zweitmeinung, Spielzeit",
+              smw["werte"] == [["Grafik", 90], ["Sound", 92],
+                               ["Steuerung", 95]]
+              and smw["fazit"] == "Pflicht!" and smw["zweit"] == 88
+              and smw["sekunden"] == 40 * 3600
+              and bw["liste"][1]["werte"] == [["Nur noch ein Credit", 90]],
+              smw)
+        r = V9.anfrage("GET", "/api/bewertungen", K, "192.168.1.2")
+        check("GET /api/bewertungen", r[0] == 200 and len(json.loads(
+            r[2])["liste"]) == 3)
+    finally:
+        W.DATEI, W.AN_FLAG = _w
+        W.schalter_neu_lesen()
+        W.vergessen()
 finally:
     shutil.rmtree(TMP, ignore_errors=True)
 

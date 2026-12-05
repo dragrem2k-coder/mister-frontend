@@ -131,6 +131,9 @@ class Klient(object):
     def statistik(self):
         return self.json("GET", "/api/statistik")
 
+    def bewertungen(self):
+        return self.json("GET", "/api/bewertungen")
+
     # Miniaturen
     def miniaturen(self):
         return self.json("GET", "/api/miniaturen")

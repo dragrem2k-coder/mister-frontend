@@ -19434,16 +19434,54 @@ class Frontend:
             for pfad, bw, bh in logos:
                 nach_pfad.setdefault(pfad, []).append((bw, bh))
             alle.extend(nach_pfad.items())
-        for pfad, kaesten in alle:
+        # BUILD 393 (Nutzer: "kurz vor ende bei 46501/46991 passiert nix
+        # mehr"): hier lief eine zweite Phase OHNE Anzeige - und sie war
+        # langsam: je Kasten ein thumb_cache_has() (Schluessel rechnen +
+        # ein Dateizugriff auf der Karte) und fuer die offenen den
+        # Schluessel noch einmal. Bei ~47.000 Covern mit 3-4 Kaesten sind
+        # das weit ueber 100.000 einzelne Zugriffe auf exFAT - Minuten,
+        # in denen das Bild stillstand.
+        #
+        # Jetzt: die 256 Unterordner des Zwischenspeichers EINMAL lesen
+        # (eine Menge der vorhandenen Schluessel), je Kasten den Schluessel
+        # EINMAL rechnen und nachsehen. Nur fuer Cover auf USB wird bei
+        # einem Fehlen noch einzeln gefragt: dort benennt _thumb_cache_key()
+        # eine Miniatur mit altem Schluessel (usb-Nummer) gerade erst um
+        # (siehe _alten_schluessel_uebernehmen). Dazu eine Anzeige.
+        import fe.art as _FA
+        vorhanden = set()
+        try:
+            for unter in os.scandir(_FA.THUMB_CACHE_DIR):
+                if not unter.is_dir():
+                    continue
+                try:
+                    for e in os.scandir(unter.path):
+                        if e.name.endswith(".art"):
+                            vorhanden.add(e.name[:-4])
+                except OSError:
+                    pass
+        except OSError:
+            pass
+        t_pruef = time.monotonic()
+        for nr, (pfad, kaesten) in enumerate(alle):
+            if nr % 1000 == 0:
+                try:
+                    self._draw_prewarm_progress(
+                        nr, len(alle), 0, t_pruef,
+                        titel_key="thumb_auftrag_pruefen")
+                except Exception:                        # noqa: BLE001
+                    pass
             offen = []
             for (bw, bh) in kaesten:
                 if bw <= 0 or bh <= 0:
                     continue
-                if thumb_cache_has(pfad, bw, bh):
+                k = _thumb_cache_key(pfad, bw, bh)
+                if k in vorhanden or (
+                        str(pfad).startswith("/media/usb")
+                        and os.path.exists(_FA._thumb_cache_path(k))):
                     uebersprungen += 1
                     continue
-                offen.append({"b": bw, "h": bh,
-                              "k": _thumb_cache_key(pfad, bw, bh)})
+                offen.append({"b": bw, "h": bh, "k": k})
             if offen:
                 auftrag.append({"p": pfad, "k": offen})
         # Build 390: auch das Verfahren beim Verkleinern - der Schluessel
@@ -19475,7 +19513,7 @@ class Frontend:
         self.draw(t("thumb_auftrag_done", anzahl), prominent=True)
 
     def _draw_prewarm_progress(self, i, gesamt, gerechnet, t0,
-                               sammeln=False):
+                               sammeln=False, titel_key=None):
         """Fortschritt waehrend "Miniaturen vorbereiten" - bewusst im
         Aufbau von _draw_scan_progress() gehalten, damit es aussieht wie
         das, was der Nutzer vom ersten Einlesen schon kennt. Zusaetzlich
@@ -19504,7 +19542,8 @@ class Frontend:
         # passende Schriftgroesse, _wrap_text() bricht an Wortgrenzen um.
         breite = W - 2 * ox
         maxc = max(4, breite // (8 * s))
-        titel = t("thumb_prewarm_collect" if sammeln else "thumb_prewarm")
+        titel = t(titel_key or ("thumb_prewarm_collect" if sammeln
+                                else "thumb_prewarm"))
         titel_s = self._fit_scale(titel, breite, 2 * s)
         fb.text(ox, oy, titel, titel_s, C_TITLE, C_BG)
         bar_w = min(breite, 300 * s)

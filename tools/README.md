@@ -14117,3 +14117,66 @@ Nutzer: Log des ersten Laufs von `dragend_pc.yml` (Tag `pc-v1.0`) -
   (der Vergleich in "/"-Form; die Gegenprobe ist der unveraenderte Rest
   von Test 6: ein falscher Schluessel oder hd/sd vertauscht faellt
   weiterhin auf).
+
+## Nachtrag Build 393 - Dragend PC neu gestaltet, Arcade, Bewertungen
+
+**Stand:** 05.12.2026, `Dragend_Build_393.zip` (build_id
+`2026-11-28-393`). Version 5.2.
+
+Nutzer (nach dem ersten Test der EXE): Auftrag haengt "kurz vor ende bei
+46501/46991"; die fehlenden Cover sind nirgends anwaehlbar (Master
+System: Liste leer); Statistik schoener; eigene Bewertungen ansehen;
+Dragend-Logo als Symbol; Arcade fehlt; Aufteilung schoener. Entwuerfe
+gezeigt, gewaehlt: **A** (dunkel, Leiste links, Kacheln).
+
+- `frontend.py` `_prewarm_auftrag_schreiben()`: die zweite Phase lief
+  ohne Anzeige und fragte je Kasten die Karte (thumb_cache_has + noch
+  einmal _thumb_cache_key) - bei ~47.000 Covern weit ueber 100.000
+  Zugriffe. Jetzt: die 256 Unterordner des Zwischenspeichers einmal per
+  scandir in eine Menge, je Kasten der Schluessel einmal; nur fuer Cover
+  auf USB bei einem Fehlen noch einzeln (dort benennt _thumb_cache_key
+  eine Miniatur mit alter usb-Nummer gerade um). Anzeige alle 1000 mit
+  `titel_key="thumb_auftrag_pruefen"` (neu in translations.py).
+- `fe/verwaltung.py`:
+  - Arcade: `arcade_ordner()` (wie scan.py: `_*` mit "arcade"),
+    `_arcade_spiele()` (.mra, nur echte Dateien - Verknuepfungen aus
+    _Organized und nach draussen zaehlen nicht -, Name ohne Datum
+    `arcade_name()`, je Name einmal), `bekannt()`, `systemname()`,
+    `uebersicht()` mit `nur_cover: True` und ohne Ziele, `_spiel(...,
+    nur_cover=True)` nur fuer cover/cover_setzen; Name, Favorit,
+    Papierkorb, Start bleiben gesperrt. Boxart: mister_boxart.py kennt
+    "ARCADE".
+  - `cover_setzen()` vergisst danach den Cover-Index des Ordners
+    (`_art_index_cache`) - vorher zaehlte cover_stand() ein eben
+    gesetztes Cover nicht mit (auch in der Webseite).
+  - `bewertungen()` (fe/wertungen.py, nur gelesen; aus = nicht
+    gelesen): Anzeige-/Systemname, Einzelwerte uebersetzt, Stempel
+    (Klassiker/Hit/Gurke, mit Spielzeit), Fazit, Schwierigkeit, Spieler,
+    Zweitmeinung; nach Wertung. `GET /api/bewertungen`.
+- `pc_tools/dragend_pc.py` neu: CustomTkinter 5.2.2 (fest - 6.0 ist
+  neu und anders), Farben aus dem Logo; Leiste mit Logo und fuenf
+  Bereichen, Verbindung unten; Cover: drei Kacheln, Liste "Ohne Cover"
+  (Treeview) mit "Bild waehlen ..." je Zeile und Ablegen auf die Zeile
+  (`cv_einzeln()`), Vorschlag fuer Ordner; Statistik mit Canvas-Balken;
+  Bewertungen als Wertungskaesten (`kasten_farbe()`,
+  `wertungen_sortiert()`); gesperrte Hauptknoepfe gedeckt;
+  `fenster_bauen()` (CTk + TkinterDnD.DnDWrapper).
+- Symbol: `tools/pc_icon_erzeugen.py` macht aus
+  `frontend/boot_logo/dragend_logo.art` das runde Emblem ohne Schrift ->
+  `pc_tools/dragend.png` (256) und `dragend.ico` (16-256). Fenster:
+  iconphoto/iconbitmap; EXE: `--icon dragend.ico`, beide Dateien per
+  `--add-data` hinein. `.gitattributes`: `*.ico binary`.
+- Workflow/bauen_pc.bat/starten_pc.bat: `customtkinter==5.2.2`,
+  `--collect-all customtkinter`, Symbol.
+- Doku: Handbuch/Manual 13k (neu gestaltet, Cover-Liste, Bewertungen),
+  13j (Arcade), "Miniaturen vorbereiten" (zweite Phase).
+- PRUEFUNG: `test_dragend_pc.py` (Oberflaeche: fehlende Cover, einzelnes
+  Bild, Arcade, Bewertungen, Symbol, Workflow/Symbol nachbaubar),
+  `test_verwaltung.py` Test 11 (Arcade, Bewertungen),
+  `test_pc_durchstich.py` Test 4b (keine Einzelabfrage, Anzeige).
+- Suite: 250 gruen. Mutationen (`mut393`): 21 von 21 rot - zwei erst
+  nach schaerferen Pruefungen (eine echte fremde .mra statt einer
+  fehlenden; Bewertungen absichtlich ungeordnet gespeichert). Ein Mutant
+  war gleichwertig und ist mit seiner Zeile entfernt: die zusaetzliche
+  Arcade-Sperre in /api/start - Arcade steht nicht in b.systeme,
+  `_im_system()` sagt dort ohnehin nein.

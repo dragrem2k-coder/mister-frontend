@@ -10,10 +10,11 @@ Browser) – kein SSH, kein Passwort. Anleitung: Handbuch Abschnitt 13k.
 
 | Datei | Zweck |
 |---|---|
-| `dragend_pc.py` | Das Programm (Oberfläche, tkinter; Ziehen und Ablegen mit tkinterdnd2) |
+| `dragend_pc.py` | Das Programm (Oberfläche: CustomTkinter 5.2.2 auf tkinter, dunkel in den Logo-Farben; Ziehen und Ablegen mit tkinterdnd2) |
 | `dragend_pc_netz.py` | Verbindung zum MiSTer (Port 8090), Suche im Heimnetz |
 | `dragend_pc_arbeit.py` | Miniaturen-, Cover- und ROM-Läufe – ohne Oberfläche |
 | `dragend_kern.py` | Der Rechenkern – Kopien aus `fe/art.py`, Byte für Byte geprüft |
+| `dragend.ico`, `dragend.png` | Das Programmsymbol – das Drachen-Emblem aus dem Dragend-Logo (`tools/pc_icon_erzeugen.py`) |
 | `bauen_pc.bat` | Die EXE selbst bauen (sonst baut sie GitHub) |
 | `starten_pc.bat` | Ohne EXE mit Python starten |
 

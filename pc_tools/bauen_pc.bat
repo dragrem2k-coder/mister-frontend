@@ -25,7 +25,7 @@ if errorlevel 1 (
 
 echo [1/3] Pakete holen ...
 python -m pip install --quiet --upgrade pip
-python -m pip install --quiet pillow tkinterdnd2 pyinstaller
+python -m pip install --quiet pillow tkinterdnd2 customtkinter==5.2.2 pyinstaller
 if errorlevel 1 (
     echo FEHLER beim Installieren der Pakete.
     pause
@@ -35,7 +35,11 @@ if errorlevel 1 (
 echo [2/3] Packen ...
 python -m PyInstaller --noconfirm --onefile --windowed ^
     --name Dragend-PC ^
+    --icon dragend.ico ^
+    --add-data "dragend.png;." ^
+    --add-data "dragend.ico;." ^
     --collect-all tkinterdnd2 ^
+    --collect-all customtkinter ^
     --hidden-import dragend_kern ^
     --hidden-import dragend_pc_netz ^
     --hidden-import dragend_pc_arbeit ^

@@ -652,6 +652,12 @@ exactly what is missing, **B** goes back. It counts with the same boxes
 as the preparation run; the result is also written to the log
 (`MINIATUREN PRUEFEN`).
 
+**The job for PC/browser (since build 393):** after collecting the
+covers, the frontend checks what is already in the cache – with its own
+display ("Job: checking what is there already") and much faster than
+before (the folder is read once instead of asking for every thumbnail).
+Before, the picture seemed to stand still in this phase.
+
 **Faster: let the browser compute them (since build 390).** The
 *browser management* (section 13j) has a **Thumbnails** tab: *Create job
 on the MiSTer*, then *Start* – a PC, tablet or phone computes the
@@ -3631,6 +3637,13 @@ every thumbnail before storing it: only under a key from the job, only
 with exactly the size it would store itself, and only in the thumbnail
 cache.
 
+**Since build 393 – Arcade:** the *Covers* tab lists **Arcade** too –
+with the games from the `_Arcade` folders (the `.mra`, name without date
+stamp; links in `_Organized` do not count twice). Uploading covers and
+*Fetch missing on the MiSTer* work the same; starting, renaming and
+deleting do not – arcade games are started on the TV. A cover just set
+now counts at once.
+
 **Since build 389 – *Statistics* tab:** total play time, launches, games
 played and systems; one bar per day for the last 30 days; longest played
 and most launched (ten each); play time per system and the year in
@@ -3667,28 +3680,44 @@ network) – or enter the address and **Connect**. If a browser PIN is set
 at the MiSTer, the program asks for it once and remembers it. No SSH, no
 root password: the program may do exactly what the web page may do.
 
-**Thumbnails tab:** *Create job on the MiSTer*, then *Start*. Computed
+**Thumbnails:** *Create job on the MiSTer*, then *Start*. Computed
 on all cores of the PC, for PNG and `.art` covers bit for bit like the
 MiSTer (JPEG like the browser: same size). Progress shows in the window,
 in the window title and – on Windows – on the taskbar icon. **Stop**
 loses nothing.
 
-**Covers tab:** choose a system; the top line says how many covers are
-missing. Drop a folder of images (sub-folders too) onto the field – or
-*Choose folder*. The images are matched by file name (*exact* /
+**Look (since build 393):** dark, in the colours of the Dragend logo; on
+the left the bar with the logo and the sections *Thumbnails, Covers,
+ROMs, Statistics, Ratings*, at the bottom the connection. The program
+carries the dragon emblem as its icon (EXE, window, taskbar).
+
+**Covers:** choose a system (**Arcade** too); three tiles at the top –
+games, with cover, missing. Below on the left the list **Without cover**
+with every game still lacking one: click *Choose image …* or drop an
+image right onto the row – it arrives at once and the numbers count
+along. On the right for many at once: drop a folder of images
+(sub-folders too) onto the field – or *Choose folder*. The images are matched by file name (*exact* /
 *similar*, as in 13j); clicking a row removes or adds the tick, then
 *Upload selected*. A file name that occurs in several sub-folders counts
 once. *Fetch missing on the MiSTer* starts the box art download for this
 system.
 
-**ROMs tab:** choose system and target folder, optionally a sub-folder.
+**ROMs:** choose system and target folder, optionally a sub-folder.
 Drop files or whole folders onto the field – sub-folders are kept
 (`Collection/A-E/x.sfc` becomes `<target>/<sub-folder>/A-E/x.sfc`). Only
 the system's extensions (with `.zip`, the list comes from the MiSTer); the rest is counted and left out.
 What is already on the MiSTer is not sent at all – unless *Replace
 existing* is ticked, then the old file goes to the trash.
 
-**Statistics tab:** play time, launches, top lists, per system.
+**Statistics:** tiles (play time, launches, games, systems), one bar
+per day for the last 30 days, played longest, launched most, play time
+per system.
+
+**Ratings:** your own ratings (see the ratings section) in magazine
+style – the box with the fun score (red: hit, purple: classic, green:
+lemon), plus system, play time, verdict and the individual scores. Sort
+by rating, name, system or play time. View only – rating still happens
+on the TV. If ratings are switched off at the MiSTer, it says so.
 
 **Closing during a run:** the program asks – *Yes* keeps computing
 minimised, at the end it flashes in the taskbar and says "Done"; *No*

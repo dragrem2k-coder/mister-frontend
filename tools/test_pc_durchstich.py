@@ -156,6 +156,37 @@ try:
           json.dumps(zweiter["cover"])[:100])
 
     # ------------------------------------------------------------------
+    print("Test 4b: schnell und mit Anzeige (Build 393)")
+    # ------------------------------------------------------------------
+    # Nutzer: "kurz vor ende bei 46501/46991 passiert nix mehr" - die
+    # zweite Phase fragte je Kasten einzeln die Karte und zeigte nichts.
+    gezeichnet = []
+    f._draw_prewarm_progress = lambda *a, **k: gezeichnet.append(
+        k.get("titel_key"))
+    fragen = []
+    _exists = os.path.exists
+
+    def zaehlen(p_):
+        if "thumb_cache" in str(p_):
+            fragen.append(p_)
+        return _exists(p_)
+    os.path.exists = zaehlen
+    try:
+        f._prewarm_auftrag_schreiben([(cover_pfad, KAESTEN)] * 1, [])
+    finally:
+        os.path.exists = _exists
+    with open(f.AUFTRAG_DATEI, encoding="utf-8") as fh:
+        viert = json.load(fh)
+    check("keine Einzelabfrage je Kasten mehr (der Ordner wird einmal "
+          "gelesen) - und trotzdem: was da ist, fehlt im Auftrag",
+          not fragen and not viert["cover"], str((fragen[:3], viert["cover"])))
+    check("die Phase hat eine Anzeige", gezeichnet
+          == ["thumb_auftrag_pruefen"], str(gezeichnet))
+    import fe.translations as TR_
+    check("Anzeigetext in beiden Sprachen",
+          set(TR_.TRANSLATIONS["thumb_auftrag_pruefen"]) >= {"de", "en"})
+
+    # ------------------------------------------------------------------
     print("Test 5: ein geaendertes Cover kommt wieder rein")
     # ------------------------------------------------------------------
     Image.new("RGBA", (600, 800), (20, 200, 90, 255)).save(cover_pfad)

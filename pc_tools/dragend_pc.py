@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Dragend PC - das Zusatzprogramm fuer den PC (Build 391).
+"""Dragend PC - das Zusatzprogramm fuer den PC (Build 391, neu gestaltet
+in Build 393).
 
 Was die "Verwaltung im Browser" kann, als eigenes Programm - und dazu,
 was ein Programm besser kann als eine Webseite:
@@ -8,22 +9,29 @@ was ein Programm besser kann als eine Webseite:
   * Miniaturen: den Auftrag am MiSTer erstellen lassen und auf allen
     Kernen dieses Rechners rechnen (bitgenau wie der MiSTer bei PNG und
     .art), hochladen. Fortschritt auch in der Taskleiste.
-  * Cover: einen ganzen Bilder-Ordner (mit Unterordnern) draufziehen -
-    zugeordnet ueber den Dateinamen -, die gewaehlten hochladen; fehlende
-    am MiSTer laden lassen.
+  * Cover: je System die Spiele OHNE Cover - einzeln ein Bild waehlen oder
+    auf die Zeile ziehen; einen ganzen Bilder-Ordner draufziehen
+    (zugeordnet ueber den Dateinamen); fehlende am MiSTer laden lassen.
+    Auch Arcade.
   * ROMs: Dateien oder ganze Ordner (Unterordner bleiben erhalten) in
     ein System laden.
-  * Statistik.
+  * Statistik und die eigenen Bewertungen (im Heft-Stil).
   * Den MiSTer im Heimnetz von selbst finden.
   * Schliessen waehrend eines Laufs: auf Wunsch minimiert weiterrechnen;
     am Ende blinkt das Fenster in der Taskleiste.
+
+AUSSEHEN (Build 393, Nutzerwahl "A"): dunkel, in den Farben des Dragend-
+Logos (Lila/Tuerkis), links eine Leiste mit Logo und den Bereichen,
+rechts Kacheln. CustomTkinter fuer Knoepfe/Rahmen, ttk.Treeview fuer die
+langen Listen, tk.Canvas fuer Balken und Wertungskaesten.
 
 Verbindung: die Verwaltung im Browser des Frontends (am MiSTer unter
 System -> Wartung einschalten), Port 8090, PIN auf Wunsch. Kein SSH,
 kein Root-Passwort.
 
-Starten:  python3 dragend_pc.py      (Python 3.8+, Pillow; tkinterdnd2
-                                      fuer Ziehen und Ablegen, optional)
+Starten:  python3 dragend_pc.py      (Python 3.8+, Pillow, customtkinter
+                                      5.2.2; tkinterdnd2 fuer Ziehen und
+                                      Ablegen, optional)
 EXE:      bauen_pc.bat - oder fertig unter GitHub "Releases".
 """
 import json
@@ -42,27 +50,38 @@ if HIER not in sys.path:
 import dragend_pc_netz as NETZ                           # noqa: E402
 import dragend_pc_arbeit as ARB                          # noqa: E402
 
-VERSION = "1.0"
+VERSION = "1.1"
 TITEL = "Dragend PC"
+SYMBOL_PNG = os.path.join(HIER, "dragend.png")
+SYMBOL_ICO = os.path.join(HIER, "dragend.ico")
+
+# Die Farben des Dragend-Logos
+F = {"bg": "#0e0b1c", "seite": "#15112b", "karte": "#17132e",
+     "rand": "#2a2350", "feld": "#1d1838", "feld2": "#241e45",
+     "text": "#e9e6f7", "leise": "#9a93c2", "dunkel": "#7f78a8",
+     "akzent": "#7c4dff", "akzent_hell": "#9b74ff", "tuerkis": "#22d3ee",
+     "rot": "#ff7a8f", "gruen": "#3ee08f", "gelb": "#f2d14b",
+     "hit": "#e04a5a", "auswahl": "#3b2a9e"}
 
 TEXTE = {
     "de": {
-        "mister": "MiSTer:", "suchen": "Suchen", "verbinden": "Verbinden",
-        "verbunden": "● verbunden", "getrennt": "○ nicht verbunden",
+        "unter": "FOR MISTER FPGA", "mister": "MiSTer", "suchen": "Suchen",
+        "verbinden": "Verbinden", "verbunden": "● verbunden",
+        "getrennt": "○ nicht verbunden",
         "sucht": "sucht … %d/%d", "keiner": "Kein MiSTer gefunden.\n\n"
         "Ist am MiSTer die Verwaltung eingeschaltet?\nSystem → Wartung → "
         "Verwaltung im Browser",
         "mehrere": "Mehrere gefunden – welcher?", "pin_titel": "PIN",
         "pin_text": "PIN eingeben (steht am Fernseher unter System → "
-        "Wartung → Browser-PIN):", "pin_merken": "PIN merken",
+        "Wartung → Browser-PIN):",
         "gesperrt": "Zu viele falsche PINs – bitte eine Minute warten.",
         "nicht_erreichbar": "Der MiSTer antwortet nicht.\n\n%s\n\nIst die "
         "Verwaltung eingeschaltet (System → Wartung → Verwaltung im "
         "Browser)?",
-        "t_mini": "Miniaturen", "t_cover": "Cover", "t_rom": "ROMs",
-        "t_stat": "Statistik",
-        "mi_text": "Rechnet die Miniaturen auf diesem PC – auf allen "
-        "Kernen – und legt sie auf dem MiSTer ab. Anhalten verliert nichts.",
+        "n_mini": "Miniaturen", "n_cover": "Cover", "n_rom": "ROMs",
+        "n_stat": "Statistik", "n_wert": "Bewertungen",
+        "mi_sub": "Rechnet die Miniaturen auf diesem PC – auf allen Kernen "
+        "– und legt sie auf dem MiSTer ab. Anhalten verliert nichts.",
         "mi_auftrag": "Auftrag am MiSTer erstellen", "start": "Start",
         "anhalten": "Anhalten", "mi_kein": "Noch kein Auftrag.",
         "mi_wartet": "Das Frontend stellt den Auftrag zusammen … (am "
@@ -75,52 +94,74 @@ TEXTE = {
         "mi_fertig": "Fertig: %s Miniaturen neu abgelegt.",
         "mi_angehalten": "Angehalten: %s Miniaturen neu abgelegt.",
         "mi_nichts": "Im Auftrag fehlt nichts mehr.",
-        "system": "System:", "cv_stand": "%s von %s Spielen haben ein "
-        "Cover, %s fehlen.", "boxart": "Fehlende am MiSTer laden",
-        "boxart_keins": "(für dieses System gibt es keinen Boxart-Download)",
+        "cv_sub": "Fehlende Cover finden und ergänzen – einzeln oder ganze "
+        "Ordner.", "k_spiele": "Spiele", "k_mit": "mit Cover",
+        "k_fehlen": "fehlen", "boxart": "Fehlende am MiSTer laden",
+        "boxart_keins": "Für dieses System gibt es keinen Boxart-Download.",
         "boxart_laeuft": "Boxart-Download läuft …", "boxart_fertig":
-        "Boxart-Download beendet.", "ablage_cover": "Bilder oder Ordner "
-        "hierher ziehen", "ablage_rom": "Dateien oder Ordner hierher ziehen",
-        "ohne_dnd": "(Ziehen und Ablegen braucht tkinterdnd2 – die Knöpfe "
-        "gehen immer)", "ordner_waehlen": "Ordner wählen …",
-        "dateien_waehlen": "Dateien wählen …", "c_bild": "Bild",
-        "c_spiel": "Spiel", "c_treffer": "Treffer", "genau": "genau",
-        "aehnlich": "ähnlich", "kein_treffer": "kein Treffer",
-        "doppelt": "doppelt", "auswahl_hoch": "Ausgewählte hochladen",
+        "Boxart-Download beendet.", "ohne_cover": "Ohne Cover (%s)",
+        "bild_waehlen": "Bild wählen …", "cv_zeile_hinweis":
+        "Ein Bild auf eine Zeile ziehen – oder „Bild wählen …“ anklicken.",
+        "alle_da": "Alle Spiele haben ein Cover.",
+        "cv_einzeln_ok": "Cover gesetzt: %s", "ablage_cover":
+        "Viele auf einmal: Bilder-Ordner hierher ziehen\n"
+        "zugeordnet über den Dateinamen", "ablage_rom":
+        "Dateien oder Ordner hierher ziehen", "ohne_dnd": "(Ziehen und "
+        "Ablegen braucht tkinterdnd2 – die Knöpfe gehen immer)",
+        "ordner_waehlen": "Ordner wählen …",
+        "dateien_waehlen": "Dateien wählen …", "vorschlag": "Vorschlag",
+        "c_bild": "Bild", "c_spiel": "Spiel", "c_treffer": "Treffer",
+        "c_datei": "Datei", "genau": "genau", "aehnlich": "ähnlich",
+        "kein_treffer": "kein Treffer", "doppelt": "doppelt",
+        "auswahl_hoch": "Ausgewählte hochladen",
         "cv_vorschlag": "%s Bilder: %s genau, %s ähnlich, %s ohne Treffer "
         "(Haken per Klick).", "cv_lauf": "%s von %s hochgeladen, %s Fehler",
-        "ziel": "Ziel:", "unterordner": "Unterordner:", "ersetzen":
+        "rom_sub": "Dateien oder ganze Ordner aufs MiSTer laden – "
+        "Unterordner bleiben erhalten.", "system": "System",
+        "ziel": "Ziel", "unterordner": "Unterordner", "ersetzen":
         "Vorhandene ersetzen (die alte Datei kommt in den Papierkorb)",
         "rom_auswahl": "%s Dateien (%s) – %s passen nicht zum System.",
         "hochladen": "Hochladen", "rom_lauf": "%s von %s · %s neu · %s "
-        "schon da · %s Fehler · %s", "aktualisieren": "Aktualisieren",
-        "st_zeit": "Spielzeit gesamt", "st_starts": "Starts",
-        "st_spiele": "Spiele gespielt", "st_systeme": "Systeme",
+        "schon da · %s Fehler · %s",
+        "st_titel": "Statistik", "aktualisieren": "Aktualisieren",
+        "st_zeit": "Spielzeit", "st_starts": "Starts",
+        "st_spiele": "Spiele", "st_systeme": "Systeme",
+        "st_tage": "Die letzten 30 Tage", "st_tage_info":
+        "gespielt an %s von 30 Tagen, zusammen %s",
         "st_top_zeit": "Am längsten gespielt", "st_top_starts":
         "Am häufigsten gestartet", "st_je_system": "Spielzeit je System",
+        "st_leer": "Noch keine Spielzeit aufgezeichnet.",
+        "w_titel": "Meine Bewertungen", "w_sub": "Deine Wertungen im "
+        "Heft-Stil – so, wie sie am Fernseher stehen.",
+        "w_aus": "Die Wertungen sind am MiSTer ausgeschaltet.",
+        "w_leer": "Noch keine Spiele bewertet.", "w_anzahl": "%s bewertet",
+        "sortieren": "Sortieren", "s_wertung": "Wertung", "s_name": "Name",
+        "s_system": "System", "s_zeit": "Spielzeit",
+        "w_gespielt": "%s gespielt",
         "zu_titel": "Läuft noch", "zu_frage": "Es läuft noch etwas.\n\n"
         "Ja: minimiert weiterrechnen (das Fenster blinkt am Ende).\nNein: "
         "anhalten und beenden.", "fertig_titel": "Fertig",
         "fehler": "Fehler", "erst_verbinden": "Bitte zuerst verbinden.",
         "laeuft_schon": "Es läuft schon etwas – bitte warten oder "
-        "anhalten.",
+        "anhalten.", "nur_bild": "Nur JPG oder PNG (bis 10 MB).",
     },
     "en": {
-        "mister": "MiSTer:", "suchen": "Search", "verbinden": "Connect",
-        "verbunden": "● connected", "getrennt": "○ not connected",
+        "unter": "FOR MISTER FPGA", "mister": "MiSTer", "suchen": "Search",
+        "verbinden": "Connect", "verbunden": "● connected",
+        "getrennt": "○ not connected",
         "sucht": "searching … %d/%d", "keiner": "No MiSTer found.\n\n"
         "Is the browser management switched on at the MiSTer?\nSystem → "
         "Maintenance → Browser management",
         "mehrere": "Several found – which one?", "pin_titel": "PIN",
         "pin_text": "Enter the PIN (shown on the TV under System → "
-        "Maintenance → Browser PIN):", "pin_merken": "Remember PIN",
+        "Maintenance → Browser PIN):",
         "gesperrt": "Too many wrong PINs – please wait a minute.",
         "nicht_erreichbar": "The MiSTer does not answer.\n\n%s\n\nIs the "
         "browser management switched on (System → Maintenance → Browser "
         "management)?",
-        "t_mini": "Thumbnails", "t_cover": "Covers", "t_rom": "ROMs",
-        "t_stat": "Statistics",
-        "mi_text": "Computes the thumbnails on this PC – on all cores – and "
+        "n_mini": "Thumbnails", "n_cover": "Covers", "n_rom": "ROMs",
+        "n_stat": "Statistics", "n_wert": "Ratings",
+        "mi_sub": "Computes the thumbnails on this PC – on all cores – and "
         "stores them on the MiSTer. Stopping loses nothing.",
         "mi_auftrag": "Create job on the MiSTer", "start": "Start",
         "anhalten": "Stop", "mi_kein": "No job yet.",
@@ -134,35 +175,55 @@ TEXTE = {
         "mi_fertig": "Done: %s thumbnails stored.",
         "mi_angehalten": "Stopped: %s thumbnails stored.",
         "mi_nichts": "Nothing is missing in the job any more.",
-        "system": "System:", "cv_stand": "%s of %s games have a cover, %s "
-        "missing.", "boxart": "Fetch missing on the MiSTer",
-        "boxart_keins": "(there is no box art download for this system)",
+        "cv_sub": "Find missing covers and add them – one by one or whole "
+        "folders.", "k_spiele": "Games", "k_mit": "with cover",
+        "k_fehlen": "missing", "boxart": "Fetch missing on the MiSTer",
+        "boxart_keins": "There is no box art download for this system.",
         "boxart_laeuft": "Box art download running …", "boxart_fertig":
-        "Box art download finished.", "ablage_cover": "Drop images or "
-        "folders here", "ablage_rom": "Drop files or folders here",
-        "ohne_dnd": "(drag and drop needs tkinterdnd2 – the buttons always "
-        "work)", "ordner_waehlen": "Choose folder …",
-        "dateien_waehlen": "Choose files …", "c_bild": "Image",
-        "c_spiel": "Game", "c_treffer": "Match", "genau": "exact",
-        "aehnlich": "similar", "kein_treffer": "no match",
-        "doppelt": "duplicate", "auswahl_hoch": "Upload selected",
+        "Box art download finished.", "ohne_cover": "Without cover (%s)",
+        "bild_waehlen": "Choose image …", "cv_zeile_hinweis":
+        "Drop an image onto a row – or click “Choose image …”.",
+        "alle_da": "Every game has a cover.",
+        "cv_einzeln_ok": "Cover set: %s", "ablage_cover":
+        "Many at once: drop an image folder here\nmatched by file name",
+        "ablage_rom": "Drop files or folders here", "ohne_dnd": "(drag and "
+        "drop needs tkinterdnd2 – the buttons always work)",
+        "ordner_waehlen": "Choose folder …",
+        "dateien_waehlen": "Choose files …", "vorschlag": "Proposal",
+        "c_bild": "Image", "c_spiel": "Game", "c_treffer": "Match",
+        "c_datei": "File", "genau": "exact", "aehnlich": "similar",
+        "kein_treffer": "no match", "doppelt": "duplicate",
+        "auswahl_hoch": "Upload selected",
         "cv_vorschlag": "%s images: %s exact, %s similar, %s without match "
         "(click to tick).", "cv_lauf": "%s of %s uploaded, %s errors",
-        "ziel": "Target:", "unterordner": "Sub-folder:", "ersetzen":
+        "rom_sub": "Upload files or whole folders to the MiSTer – "
+        "sub-folders are kept.", "system": "System",
+        "ziel": "Target", "unterordner": "Sub-folder", "ersetzen":
         "Replace existing (the old file goes to the trash)",
         "rom_auswahl": "%s files (%s) – %s do not match the system.",
         "hochladen": "Upload", "rom_lauf": "%s of %s · %s new · %s already "
-        "there · %s errors · %s", "aktualisieren": "Refresh",
-        "st_zeit": "Total play time", "st_starts": "Starts",
-        "st_spiele": "Games played", "st_systeme": "Systems",
+        "there · %s errors · %s",
+        "st_titel": "Statistics", "aktualisieren": "Refresh",
+        "st_zeit": "Play time", "st_starts": "Starts",
+        "st_spiele": "Games", "st_systeme": "Systems",
+        "st_tage": "The last 30 days", "st_tage_info":
+        "played on %s of 30 days, %s in total",
         "st_top_zeit": "Played longest", "st_top_starts":
         "Started most often", "st_je_system": "Play time per system",
+        "st_leer": "No play time recorded yet.",
+        "w_titel": "My ratings", "w_sub": "Your ratings in magazine style "
+        "– just as they appear on the TV.",
+        "w_aus": "Ratings are switched off at the MiSTer.",
+        "w_leer": "No games rated yet.", "w_anzahl": "%s rated",
+        "sortieren": "Sort", "s_wertung": "Rating", "s_name": "Name",
+        "s_system": "System", "s_zeit": "Play time",
+        "w_gespielt": "%s played",
         "zu_titel": "Still running", "zu_frage": "Something is still "
         "running.\n\nYes: keep computing minimised (the window flashes at "
         "the end).\nNo: stop and quit.", "fertig_titel": "Done",
         "fehler": "Error", "erst_verbinden": "Please connect first.",
         "laeuft_schon": "Something is running already – please wait or "
-        "stop it.",
+        "stop it.", "nur_bild": "Only JPG or PNG (up to 10 MB).",
     },
 }
 
@@ -329,14 +390,49 @@ class Taskleiste(object):
             pass
 
 
+
+
 # ------------------------------------------------------------ Oberflaeche
+SCHRIFT = "Segoe UI" if sys.platform == "win32" else "DejaVu Sans"
+
+
+def kasten_farbe(eintrag):
+    """Farbe des Wertungskastens: Hit rot, Klassiker lila, Gurke gruen,
+    sonst gelb (wie das Heft)."""
+    art = eintrag.get("stempel_art")
+    if art == "hit":
+        return F["hit"], "#ffffff"
+    if art == "klassiker":
+        return F["akzent"], "#ffffff"
+    if art == "gurke":
+        return "#3c8f4a", "#ffffff"
+    return F["gelb"], "#1b1500"
+
+
+def wertungen_sortiert(liste, art):
+    if art == "name":
+        return sorted(liste, key=lambda x: (x["anzeige"].lower(),
+                                            -x["spass"]))
+    if art == "system":
+        return sorted(liste, key=lambda x: (x["system"].lower(),
+                                            -x["spass"],
+                                            x["anzeige"].lower()))
+    if art == "zeit":
+        return sorted(liste, key=lambda x: (-x["sekunden"], -x["spass"]))
+    return sorted(liste, key=lambda x: (-x["spass"], x["anzeige"].lower()))
+
+
 class App(object):
     TAKT_MS = 250
+    SEITEN = ("mini", "cover", "rom", "stat", "wert")
+    ZEICHEN = {"mini": "▦", "cover": "◩", "rom": "◉", "stat": "▥",
+               "wert": "★"}
 
     def __init__(self, root, einst=None, einst_pfad=None, dnd=False):
         import tkinter as tk
         from tkinter import ttk
-        self.tk, self.ttk = tk, ttk
+        import customtkinter as ctk
+        self.tk, self.ttk, self.ctk = tk, ttk, ctk
         self.root = root
         self.einst_pfad = einst_pfad
         self.einst = einst if einst is not None else einstellungen_lesen(
@@ -352,16 +448,68 @@ class App(object):
         self._mini_poll = None
         self._boxart_poll = None
         self.cover_zeilen = []
+        self.cv_fehlend = []
         self.rom_liste = []
         self.taskleiste = None
+        self.still = False
+        self.letzte_meldung = ""
+        self.statistik = None
+        self.wertungen = None
+        self.seite = None
+        ctk.set_appearance_mode("dark")
+        try:
+            root.configure(fg_color=F["bg"])
+        except Exception:                                # noqa: BLE001
+            root.configure(bg=F["bg"])
         root.title(TITEL)
-        root.minsize(720, 520)
+        root.geometry("1120x740")
+        root.minsize(960, 640)
+        self._symbol()
+        self._stil()
         self._bauen()
         root.protocol("WM_DELETE_WINDOW", self.schliessen)
         root.after(100, self._pumpe)
         root.after(self.TAKT_MS, self._takt)
+        self.zeige("mini")
 
-    # ---------------------------------------------------- Hilfsmittel
+    # ------------------------------------------------- Grundlagen
+    def _symbol(self):
+        """Das Dragend-Emblem als Fenster- und Taskleistensymbol."""
+        self.symbol_bild = None
+        try:
+            if os.path.exists(SYMBOL_PNG):
+                self.symbol_bild = self.tk.PhotoImage(file=SYMBOL_PNG)
+                self.root.iconphoto(True, self.symbol_bild)
+        except Exception:                                # noqa: BLE001
+            self.symbol_bild = None
+        if sys.platform == "win32" and os.path.exists(SYMBOL_ICO):
+            try:
+                self.root.iconbitmap(SYMBOL_ICO)
+            except Exception:                            # noqa: BLE001
+                pass
+
+    def _schrift(self, groesse=13, fett=False):
+        return self.ctk.CTkFont(family=SCHRIFT, size=groesse,
+                                weight="bold" if fett else "normal")
+
+    def _stil(self):
+        st = self.ttk.Style(self.root)
+        try:
+            st.theme_use("clam")
+        except self.tk.TclError:
+            pass
+        st.configure("D.Treeview", background=F["karte"],
+                     fieldbackground=F["karte"], foreground=F["text"],
+                     rowheight=30, borderwidth=0, relief="flat",
+                     font=(SCHRIFT, 10))
+        st.map("D.Treeview", background=[("selected", F["auswahl"])],
+               foreground=[("selected", "#ffffff")])
+        st.configure("D.Treeview.Heading", background=F["feld"],
+                     foreground=F["leise"], relief="flat",
+                     font=(SCHRIFT, 10, "bold"))
+        st.map("D.Treeview.Heading", background=[("active", F["feld2"])])
+        st.layout("D.Treeview", [("Treeview.treearea", {"sticky": "nswe"})])
+
     def hintergrund(self, arbeit, fertig=None, fehler=None):
         """arbeit() in einem Faden; fertig(ergebnis)/fehler(ausnahme)
         danach im Faden der Oberflaeche."""
@@ -387,219 +535,449 @@ class App(object):
             pass
         self.root.after(100, self._pumpe)
 
-    def _fehler_zeigen(self, e):
+    def _meldung(self, art, text):
+        """Meldungsfenster - ausser im stillen Betrieb (Pruefungen)."""
+        self.letzte_meldung = text
+        if self.still:
+            return
         from tkinter import messagebox
+        getattr(messagebox, art)(TITEL, text)
+
+    def _fehler_zeigen(self, e):
         if isinstance(e, NETZ.PinNoetig):
             self.pin_fragen(lambda: None)
-            return
-        if isinstance(e, NETZ.Gesperrt):
-            messagebox.showerror(TITEL, self.t["gesperrt"])
-            return
-        messagebox.showerror(TITEL, "%s: %s" % (self.t["fehler"], e))
+        elif isinstance(e, NETZ.Gesperrt):
+            self._meldung("showerror", self.t["gesperrt"])
+        else:
+            self._meldung("showerror", "%s: %s" % (self.t["fehler"], e))
+
+    # ------------------------------------------------- Bausteine
+    def _karte(self, eltern, **kw):
+        return self.ctk.CTkFrame(eltern, fg_color=F["karte"],
+                                 border_color=F["rand"], border_width=1,
+                                 corner_radius=14, **kw)
+
+    def _knopf(self, eltern, text, befehl, haupt=False, **kw):
+        ctk = self.ctk
+        if haupt:
+            k = ctk.CTkButton(eltern, text=text, command=befehl,
+                              fg_color=F["akzent"],
+                              hover_color=F["akzent_hell"],
+                              text_color="#ffffff",
+                              text_color_disabled="#8f86b8",
+                              corner_radius=9, height=34,
+                              font=self._schrift(13, True), **kw)
+            # gesperrt soll man es sehen: dann gedeckt statt leuchtend
+            # (CustomTkinter 5.2 kennt keine eigene Farbe dafuer)
+            ursprung = k.configure
+
+            def configure(*a, **kw2):
+                if "state" in kw2:
+                    kw2.setdefault("fg_color", F["akzent"]
+                                   if kw2["state"] == "normal"
+                                   else "#3a3166")
+                return ursprung(*a, **kw2)
+            k.configure = configure
+            if kw.get("state") == "disabled":
+                ursprung(fg_color="#3a3166")
+            return k
+        return ctk.CTkButton(eltern, text=text, command=befehl,
+                             fg_color=F["feld"], hover_color=F["feld2"],
+                             border_color="#352d63", border_width=1,
+                             text_color=F["text"],
+                             text_color_disabled=F["dunkel"],
+                             corner_radius=9, height=34,
+                             font=self._schrift(13), **kw)
+
+    def _label(self, eltern, text="", groesse=13, fett=False, farbe=None,
+               **kw):
+        return self.ctk.CTkLabel(eltern, text=text,
+                                 font=self._schrift(groesse, fett),
+                                 text_color=farbe or F["text"], **kw)
+
+    def _seitenkopf(self, seite, titel, sub):
+        self._label(seite, titel, 22, True).pack(anchor="w")
+        self._label(seite, sub, 13, farbe=F["leise"]).pack(anchor="w",
+                                                           pady=(0, 14))
+
+    def _kachel(self, eltern, titel, farbe=None, balken=False):
+        k = self._karte(eltern)
+        self._label(k, titel, 11, farbe=F["leise"]).pack(
+            anchor="w", padx=14, pady=(10, 0))
+        wert = self._label(k, "–", 24, True, farbe=farbe)
+        wert.pack(anchor="w", padx=14, pady=(0, 10 if not balken else 2))
+        b = None
+        if balken:
+            b = self.ctk.CTkProgressBar(k, progress_color=F["tuerkis"],
+                                        fg_color=F["rand"], height=8)
+            b.set(0)
+            b.pack(fill="x", padx=14, pady=(0, 12))
+        return k, wert, b
+
+    def _menue(self, eltern, befehl, breite=240):
+        return self.ctk.CTkOptionMenu(
+            eltern, values=[""], command=lambda _v: befehl(), width=breite,
+            fg_color=F["feld"], button_color=F["feld2"],
+            button_hover_color=F["auswahl"], text_color=F["text"],
+            dropdown_fg_color=F["feld"], dropdown_hover_color=F["auswahl"],
+            dropdown_text_color=F["text"], font=self._schrift(13),
+            dynamic_resizing=False)
+
+    def _baum(self, eltern, spalten, hoehe=10):
+        """(Rahmen, Treeview) - dunkel, mit Rollbalken."""
+        rahmen = self.tk.Frame(eltern, bg=F["karte"])
+        baum = self.ttk.Treeview(rahmen, columns=[s[0] for s in spalten],
+                                 show="headings", height=hoehe,
+                                 style="D.Treeview", selectmode="browse")
+        for name, titel, breite, dehnen in spalten:
+            baum.heading(name, text=titel, anchor="w")
+            baum.column(name, width=breite, stretch=dehnen, anchor="w")
+        rollen = self.ctk.CTkScrollbar(rahmen, command=baum.yview,
+                                       button_color=F["rand"],
+                                       button_hover_color=F["auswahl"])
+        baum.configure(yscrollcommand=rollen.set)
+        baum.pack(side="left", fill="both", expand=True)
+        rollen.pack(side="right", fill="y")
+        baum.tag_configure("leise", foreground=F["dunkel"])
+        return rahmen, baum
 
     def _ablage(self, eltern, text_key, ziel_fn):
         """Ein Feld zum Ablegen - mit tkinterdnd2, sonst nur Hinweis."""
-        tk = self.tk
-        f = tk.Label(eltern, text=self.t[text_key], relief="groove", bd=2,
-                     height=3, fg="#666")
+        text = self.t[text_key] + ("" if self.dnd else
+                                   "\n" + self.t["ohne_dnd"])
+        f = self.tk.Label(eltern, text=text, bg=F["karte"], fg=F["leise"],
+                          font=(SCHRIFT, 11), height=4, relief="flat",
+                          highlightthickness=2,
+                          highlightbackground="#4b3f8f",
+                          highlightcolor="#4b3f8f")
         if self.dnd:
-            try:
-                from tkinterdnd2 import DND_FILES
-                f.drop_target_register(DND_FILES)
-                f.dnd_bind("<<Drop>>", lambda e: (ziel_fn(
-                    list(self.root.tk.splitlist(e.data))), e.action)[1])
-            except Exception:                            # noqa: BLE001
-                f.configure(text=self.t[text_key] + "\n" + self.t["ohne_dnd"])
-        else:
-            f.configure(text=self.t[text_key] + "\n" + self.t["ohne_dnd"])
+            self._drop(f, lambda pfade, _e: ziel_fn(pfade))
         return f
 
-    # --------------------------------------------------------- Aufbau
+    def _drop(self, widget, fn):
+        try:
+            from tkinterdnd2 import DND_FILES
+            widget.drop_target_register(DND_FILES)
+
+            def ab(e):
+                fn(list(self.root.tk.splitlist(e.data)), e)
+                return e.action
+            widget.dnd_bind("<<Drop>>", ab)
+        except Exception:                                # noqa: BLE001
+            pass
+
+    # ---------------------------------------------------------- Aufbau
     def _bauen(self):
-        tk, ttk, t = self.tk, self.ttk, self.t
-        oben = ttk.Frame(self.root, padding=8)
-        oben.pack(fill="x")
-        ttk.Label(oben, text=t["mister"]).pack(side="left")
+        ctk, tk, t = self.ctk, self.tk, self.t
+        leiste = ctk.CTkFrame(self.root, width=230, corner_radius=0,
+                              fg_color=F["seite"])
+        leiste.pack(side="left", fill="y")
+        leiste.pack_propagate(False)
+        kopf = ctk.CTkFrame(leiste, fg_color="transparent")
+        kopf.pack(fill="x", padx=14, pady=(18, 20))
+        self.logo_bild = None
+        try:
+            from PIL import Image
+            if os.path.exists(SYMBOL_PNG):
+                self.logo_bild = ctk.CTkImage(Image.open(SYMBOL_PNG),
+                                              size=(42, 42))
+        except Exception:                                # noqa: BLE001
+            self.logo_bild = None
+        if self.logo_bild is not None:
+            ctk.CTkLabel(kopf, text="", image=self.logo_bild).pack(
+                side="left")
+        tx = ctk.CTkFrame(kopf, fg_color="transparent")
+        tx.pack(side="left", padx=10)
+        self._label(tx, "DRAGEND PC", 16, True).pack(anchor="w")
+        self._label(tx, t["unter"], 9, farbe=F["tuerkis"]).pack(anchor="w")
+        self.nav = {}
+        for k in self.SEITEN:
+            b = ctk.CTkButton(leiste, text="  %s   %s" % (
+                self.ZEICHEN[k], t["n_" + k]), anchor="w", height=40,
+                corner_radius=10, fg_color="transparent",
+                hover_color=F["feld2"], text_color=F["leise"],
+                font=self._schrift(14), command=lambda k=k: self.zeige(k))
+            b.pack(fill="x", padx=12, pady=2)
+            self.nav[k] = b
+        # Verbindung unten
+        box = ctk.CTkFrame(leiste, fg_color=F["feld"], corner_radius=12)
+        box.pack(side="bottom", fill="x", padx=12, pady=14)
+        self._label(box, t["mister"], 11, farbe=F["leise"]).pack(
+            anchor="w", padx=10, pady=(8, 0))
         self.host = tk.StringVar(value=self.einst.get("host") or "MiSTer")
-        ttk.Entry(oben, textvariable=self.host, width=22).pack(
-            side="left", padx=4)
-        self.k_suchen = ttk.Button(oben, text=t["suchen"],
-                                   command=self.suchen)
+        ctk.CTkEntry(box, textvariable=self.host, height=30,
+                     fg_color=F["bg"], border_color=F["rand"],
+                     text_color=F["text"]).pack(fill="x", padx=10, pady=4)
+        z = ctk.CTkFrame(box, fg_color="transparent")
+        z.pack(fill="x", padx=10)
+        self.k_suchen = self._knopf(z, t["suchen"], self.suchen, width=90)
         self.k_suchen.pack(side="left")
-        ttk.Button(oben, text=t["verbinden"],
-                   command=self.verbinden).pack(side="left", padx=4)
-        self.status = ttk.Label(oben, text=t["getrennt"])
-        self.status.pack(side="left", padx=8)
+        self._knopf(z, t["verbinden"], self.verbinden, haupt=True,
+                    width=100).pack(side="right")
+        self.status = self._label(box, t["getrennt"], 12, farbe=F["leise"])
+        self.status.pack(anchor="w", padx=10, pady=(6, 10))
 
-        self.nb = ttk.Notebook(self.root)
-        self.nb.pack(fill="both", expand=True, padx=8, pady=(0, 8))
-        self._tab_mini()
-        self._tab_cover()
-        self._tab_rom()
-        self._tab_stat()
-        self.nb.bind("<<NotebookTabChanged>>", lambda e: self._tab_neu())
+        self.inhalt = ctk.CTkFrame(self.root, fg_color=F["bg"],
+                                   corner_radius=0)
+        self.inhalt.pack(side="left", fill="both", expand=True)
+        self.seiten = {}
+        for k in self.SEITEN:
+            s = ctk.CTkFrame(self.inhalt, fg_color=F["bg"], corner_radius=0)
+            self.seiten[k] = s
+            getattr(self, "_seite_" + k)(s)
 
-    def _tab_mini(self):
-        ttk, t = self.ttk, self.t
-        f = ttk.Frame(self.nb, padding=10)
-        self.nb.add(f, text=t["t_mini"])
-        ttk.Label(f, text=t["mi_text"], wraplength=640).pack(anchor="w")
-        self.mi_stand = ttk.Label(f, text="", wraplength=640)
-        self.mi_stand.pack(anchor="w", pady=8)
-        z = ttk.Frame(f)
-        z.pack(anchor="w")
-        self.mi_k_auftrag = ttk.Button(z, text=t["mi_auftrag"],
-                                       command=self.mi_auftrag)
+    def zeige(self, k):
+        for name, s in self.seiten.items():
+            if name == k:
+                s.pack(fill="both", expand=True, padx=26, pady=22)
+            else:
+                s.pack_forget()
+        for name, b in self.nav.items():
+            an = name == k
+            b.configure(fg_color=F["auswahl"] if an else "transparent",
+                        text_color="#ffffff" if an else F["leise"])
+        self.seite = k
+        self._seite_neu()
+
+    # Seite: Miniaturen
+    def _seite_mini(self, s):
+        t = self.t
+        self._seitenkopf(s, t["n_mini"], t["mi_sub"])
+        k = self._karte(s)
+        k.pack(fill="x")
+        self.mi_stand = self._label(k, "", 14, wraplength=760,
+                                    justify="left")
+        self.mi_stand.pack(anchor="w", padx=16, pady=(14, 10))
+        z = self.ctk.CTkFrame(k, fg_color="transparent")
+        z.pack(anchor="w", padx=16)
+        self.mi_k_auftrag = self._knopf(z, t["mi_auftrag"], self.mi_auftrag)
         self.mi_k_auftrag.pack(side="left")
-        self.mi_k_start = ttk.Button(z, text=t["start"], state="disabled",
-                                     command=self.mi_start)
-        self.mi_k_start.pack(side="left", padx=6)
-        self.mi_k_stopp = ttk.Button(z, text=t["anhalten"],
-                                     state="disabled", command=self.anhalten)
+        self.mi_k_start = self._knopf(z, t["start"], self.mi_start,
+                                      haupt=True, state="disabled")
+        self.mi_k_start.pack(side="left", padx=8)
+        self.mi_k_stopp = self._knopf(z, t["anhalten"], self.anhalten,
+                                      state="disabled")
         self.mi_k_stopp.pack(side="left")
-        self.mi_balken = ttk.Progressbar(f, maximum=1000)
-        self.mi_balken.pack(fill="x", pady=(10, 4))
-        self.mi_text = ttk.Label(f, text="")
-        self.mi_text.pack(anchor="w")
-        self.mi_meld = ttk.Label(f, text="", foreground="#b03030",
-                                 wraplength=640, justify="left")
-        self.mi_meld.pack(anchor="w", pady=4)
+        self.mi_balken = self.ctk.CTkProgressBar(
+            k, progress_color=F["akzent"], fg_color=F["rand"], height=12)
+        self.mi_balken.set(0)
+        self.mi_balken.pack(fill="x", padx=16, pady=(16, 6))
+        self.mi_text = self._label(k, "", 12, farbe=F["leise"])
+        self.mi_text.pack(anchor="w", padx=16)
+        self.mi_meld = self._label(k, "", 12, farbe=F["rot"],
+                                   wraplength=760, justify="left")
+        self.mi_meld.pack(anchor="w", padx=16, pady=(4, 14))
 
-    def _system_auswahl(self, eltern, befehl):
-        ttk = self.ttk
-        cb = ttk.Combobox(eltern, state="readonly", width=32)
-        cb.bind("<<ComboboxSelected>>", lambda e: befehl())
-        return cb
-
-    def _tab_cover(self):
-        ttk, t = self.ttk, self.t
-        f = ttk.Frame(self.nb, padding=10)
-        self.nb.add(f, text=t["t_cover"])
-        z = ttk.Frame(f)
+    # Seite: Cover
+    def _seite_cover(self, s):
+        ctk, t = self.ctk, self.t
+        self._seitenkopf(s, t["n_cover"], t["cv_sub"])
+        z = ctk.CTkFrame(s, fg_color="transparent")
         z.pack(fill="x")
-        ttk.Label(z, text=t["system"]).pack(side="left")
-        self.cv_sys = self._system_auswahl(z, self.cv_system_neu)
-        self.cv_sys.pack(side="left", padx=4)
-        self.cv_k_boxart = ttk.Button(z, text=t["boxart"],
-                                      command=self.cv_boxart)
-        self.cv_k_boxart.pack(side="left", padx=6)
-        self.cv_stand = ttk.Label(f, text="")
-        self.cv_stand.pack(anchor="w", pady=4)
-        self.cv_boxinfo = ttk.Label(f, text="", foreground="#666")
-        self.cv_boxinfo.pack(anchor="w")
-        a = self._ablage(f, "ablage_cover", self.cv_pfade)
-        a.pack(fill="x", pady=6)
-        z = ttk.Frame(f)
-        z.pack(anchor="w")
-        ttk.Button(z, text=t["ordner_waehlen"], command=lambda: self._waehlen(
+        self.cv_sys = self._menue(z, self.cv_system_neu)
+        self.cv_sys.pack(side="left")
+        self.cv_k_boxart = self._knopf(z, t["boxart"], self.cv_boxart)
+        self.cv_k_boxart.pack(side="left", padx=10)
+        self.cv_boxinfo = self._label(z, "", 12, farbe=F["leise"])
+        self.cv_boxinfo.pack(side="left")
+        kz = ctk.CTkFrame(s, fg_color="transparent")
+        kz.pack(fill="x", pady=12)
+        kz.columnconfigure((0, 1, 2), weight=1, uniform="k")
+        k1, self.cv_k_spiele, _ = self._kachel(kz, t["k_spiele"])
+        k2, self.cv_k_mit, self.cv_k_balken = self._kachel(
+            kz, t["k_mit"], balken=True)
+        k3, self.cv_k_fehlen, _ = self._kachel(kz, t["k_fehlen"],
+                                               farbe=F["rot"])
+        for i, k in enumerate((k1, k2, k3)):
+            k.grid(row=0, column=i, sticky="nsew", padx=(0 if i == 0 else 6,
+                                                         0 if i == 2 else 6))
+        # fuer die Pruefungen: der Stand als eine Zeile
+        self.cv_stand = self._label(s, "", 1)
+        unten = ctk.CTkFrame(s, fg_color="transparent")
+        unten.pack(fill="both", expand=True)
+        unten.columnconfigure(0, weight=5)
+        unten.columnconfigure(1, weight=4)
+        unten.rowconfigure(0, weight=1)
+        links = self._karte(unten)
+        links.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
+        self.cv_fehlend_titel = self._label(links, t["ohne_cover"] % "–",
+                                            14, True, farbe="#c8c1ee")
+        self.cv_fehlend_titel.pack(anchor="w", padx=14, pady=(12, 6))
+        rahmen, self.cv_fbaum = self._baum(links, (
+            ("spiel", t["c_spiel"], 160, True),
+            ("datei", t["c_datei"], 120, True),
+            ("tun", "", 112, False)), hoehe=12)
+        rahmen.pack(fill="both", expand=True, padx=12)
+        self.cv_fbaum.bind("<Button-1>", self.cv_fehlend_klick)
+        if self.dnd:
+            self._drop(self.cv_fbaum, self.cv_fehlend_drop)
+        self._label(links, t["cv_zeile_hinweis"], 11,
+                    farbe=F["dunkel"]).pack(anchor="w", padx=14, pady=8)
+        rechts = ctk.CTkFrame(unten, fg_color="transparent")
+        rechts.grid(row=0, column=1, sticky="nsew")
+        self._ablage(rechts, "ablage_cover", self.cv_pfade).pack(fill="x")
+        zz = ctk.CTkFrame(rechts, fg_color="transparent")
+        zz.pack(fill="x", pady=8)
+        self._knopf(zz, t["ordner_waehlen"], lambda: self._waehlen(
             True, self.cv_pfade, [("Bilder", "*.png *.jpg *.jpeg")])).pack(
                 side="left")
-        ttk.Button(z, text=t["dateien_waehlen"], command=lambda: self._waehlen(
+        self._knopf(zz, t["dateien_waehlen"], lambda: self._waehlen(
             False, self.cv_pfade, [("Bilder", "*.png *.jpg *.jpeg")])).pack(
-                side="left", padx=6)
-        sp = ("an", "bild", "spiel", "treffer")
-        self.cv_baum = ttk.Treeview(f, columns=sp, show="headings", height=8)
-        for c, k, w in (("an", None, 40), ("bild", "c_bild", 230),
-                        ("spiel", "c_spiel", 230), ("treffer", "c_treffer",
-                                                    90)):
-            self.cv_baum.heading(c, text=t[k] if k else "✓")
-            self.cv_baum.column(c, width=w, stretch=c in ("bild", "spiel"))
-        self.cv_baum.pack(fill="both", expand=True, pady=4)
+                side="left", padx=8)
+        vk = self._karte(rechts)
+        vk.pack(fill="both", expand=True)
+        self._label(vk, t["vorschlag"], 14, True, farbe="#c8c1ee").pack(
+            anchor="w", padx=14, pady=(12, 6))
+        rahmen, self.cv_baum = self._baum(vk, (
+            ("an", "✓", 30, False), ("bild", t["c_bild"], 120, True),
+            ("spiel", t["c_spiel"], 100, True),
+            ("treffer", t["c_treffer"], 76, False)), hoehe=6)
+        rahmen.pack(fill="both", expand=True, padx=12)
         self.cv_baum.bind("<Button-1>", self.cv_klick)
-        self.cv_info = ttk.Label(f, text="")
-        self.cv_info.pack(anchor="w")
-        z = ttk.Frame(f)
-        z.pack(fill="x", pady=4)
-        self.cv_k_hoch = ttk.Button(z, text=t["auswahl_hoch"],
-                                    state="disabled", command=self.cv_hoch)
+        self.cv_baum.tag_configure("genau", foreground=F["gruen"])
+        self.cv_baum.tag_configure("aehnlich", foreground=F["gelb"])
+        self.cv_baum.tag_configure("keiner", foreground=F["rot"])
+        self.cv_info = self._label(vk, "", 11, farbe=F["leise"],
+                                   wraplength=380, justify="left")
+        self.cv_info.pack(anchor="w", padx=14, pady=(6, 0))
+        zz = ctk.CTkFrame(vk, fg_color="transparent")
+        zz.pack(fill="x", padx=14, pady=8)
+        self.cv_k_hoch = self._knopf(zz, t["auswahl_hoch"], self.cv_hoch,
+                                     haupt=True, state="disabled")
         self.cv_k_hoch.pack(side="left")
-        self.cv_k_stopp = ttk.Button(z, text=t["anhalten"],
-                                     state="disabled", command=self.anhalten)
-        self.cv_k_stopp.pack(side="left", padx=6)
-        self.cv_balken = ttk.Progressbar(f, maximum=1000)
-        self.cv_balken.pack(fill="x")
-        self.cv_text = ttk.Label(f, text="")
-        self.cv_text.pack(anchor="w")
-        self.cv_meld = ttk.Label(f, text="", foreground="#b03030",
-                                 wraplength=640, justify="left")
-        self.cv_meld.pack(anchor="w")
+        self.cv_k_stopp = self._knopf(zz, t["anhalten"], self.anhalten,
+                                      state="disabled")
+        self.cv_k_stopp.pack(side="left", padx=8)
+        self.cv_balken = ctk.CTkProgressBar(vk, progress_color=F["akzent"],
+                                            fg_color=F["rand"], height=8)
+        self.cv_balken.set(0)
+        self.cv_balken.pack(fill="x", padx=14)
+        self.cv_text = self._label(vk, "", 11, farbe=F["leise"])
+        self.cv_text.pack(anchor="w", padx=14)
+        self.cv_meld = self._label(vk, "", 11, farbe=F["rot"],
+                                   wraplength=380, justify="left")
+        self.cv_meld.pack(anchor="w", padx=14, pady=(0, 10))
 
-    def _tab_rom(self):
-        tk, ttk, t = self.tk, self.ttk, self.t
-        f = ttk.Frame(self.nb, padding=10)
-        self.nb.add(f, text=t["t_rom"])
-        z = ttk.Frame(f)
-        z.pack(fill="x")
-        ttk.Label(z, text=t["system"]).pack(side="left")
-        self.rom_sys = self._system_auswahl(z, self.rom_system_neu)
-        self.rom_sys.pack(side="left", padx=4)
-        ttk.Label(z, text=t["ziel"]).pack(side="left", padx=(10, 0))
-        self.rom_ziel = ttk.Combobox(z, state="readonly", width=34)
-        self.rom_ziel.pack(side="left", padx=4)
-        z = ttk.Frame(f)
-        z.pack(fill="x", pady=4)
-        ttk.Label(z, text=t["unterordner"]).pack(side="left")
+    # Seite: ROMs
+    def _seite_rom(self, s):
+        ctk, tk, t = self.ctk, self.tk, self.t
+        self._seitenkopf(s, t["n_rom"], t["rom_sub"])
+        k = self._karte(s)
+        k.pack(fill="x")
+        g = ctk.CTkFrame(k, fg_color="transparent")
+        g.pack(fill="x", padx=16, pady=(14, 6))
+        for i, (txt, w) in enumerate(((t["system"], None), (t["ziel"], None),
+                                      (t["unterordner"], None))):
+            self._label(g, txt, 12, farbe=F["leise"]).grid(
+                row=0, column=i, sticky="w", padx=(0, 12))
+        self.rom_sys = self._menue(g, self.rom_system_neu, 220)
+        self.rom_sys.grid(row=1, column=0, sticky="w", padx=(0, 12))
+        self.rom_ziel = self._menue(g, lambda: None, 340)
+        self.rom_ziel.grid(row=1, column=1, sticky="w", padx=(0, 12))
         self.rom_unter = tk.StringVar()
-        ttk.Entry(z, textvariable=self.rom_unter, width=30).pack(
-            side="left", padx=4)
+        ctk.CTkEntry(g, textvariable=self.rom_unter, width=200,
+                     fg_color=F["feld"], border_color=F["rand"],
+                     text_color=F["text"]).grid(row=1, column=2, sticky="w")
         self.rom_ersetzen = tk.BooleanVar(value=False)
-        ttk.Checkbutton(f, text=t["ersetzen"],
-                        variable=self.rom_ersetzen).pack(anchor="w")
-        a = self._ablage(f, "ablage_rom", self.rom_pfade)
-        a.pack(fill="x", pady=6)
-        z = ttk.Frame(f)
-        z.pack(anchor="w")
-        ttk.Button(z, text=t["ordner_waehlen"], command=lambda: self._waehlen(
+        ctk.CTkCheckBox(k, text=t["ersetzen"], variable=self.rom_ersetzen,
+                        fg_color=F["akzent"], hover_color=F["akzent_hell"],
+                        border_color=F["rand"], text_color=F["text"],
+                        font=self._schrift(12)).pack(anchor="w", padx=16,
+                                                     pady=8)
+        self._ablage(k, "ablage_rom", self.rom_pfade).pack(
+            fill="x", padx=16, pady=4)
+        z = ctk.CTkFrame(k, fg_color="transparent")
+        z.pack(anchor="w", padx=16, pady=8)
+        self._knopf(z, t["ordner_waehlen"], lambda: self._waehlen(
             True, self.rom_pfade)).pack(side="left")
-        ttk.Button(z, text=t["dateien_waehlen"], command=lambda: self._waehlen(
-            False, self.rom_pfade)).pack(side="left", padx=6)
-        self.rom_info = ttk.Label(f, text="")
-        self.rom_info.pack(anchor="w", pady=4)
-        z = ttk.Frame(f)
-        z.pack(fill="x")
-        self.rom_k_hoch = ttk.Button(z, text=t["hochladen"],
-                                     state="disabled", command=self.rom_hoch)
+        self._knopf(z, t["dateien_waehlen"], lambda: self._waehlen(
+            False, self.rom_pfade)).pack(side="left", padx=8)
+        self.rom_info = self._label(k, "", 13)
+        self.rom_info.pack(anchor="w", padx=16, pady=4)
+        z = ctk.CTkFrame(k, fg_color="transparent")
+        z.pack(anchor="w", padx=16, pady=4)
+        self.rom_k_hoch = self._knopf(z, t["hochladen"], self.rom_hoch,
+                                      haupt=True, state="disabled")
         self.rom_k_hoch.pack(side="left")
-        self.rom_k_stopp = ttk.Button(z, text=t["anhalten"],
-                                      state="disabled", command=self.anhalten)
-        self.rom_k_stopp.pack(side="left", padx=6)
-        self.rom_balken = ttk.Progressbar(f, maximum=1000)
-        self.rom_balken.pack(fill="x", pady=4)
-        self.rom_text = ttk.Label(f, text="")
-        self.rom_text.pack(anchor="w")
-        self.rom_meld = ttk.Label(f, text="", foreground="#b03030",
-                                  wraplength=640, justify="left")
-        self.rom_meld.pack(anchor="w")
+        self.rom_k_stopp = self._knopf(z, t["anhalten"], self.anhalten,
+                                       state="disabled")
+        self.rom_k_stopp.pack(side="left", padx=8)
+        self.rom_balken = ctk.CTkProgressBar(k, progress_color=F["akzent"],
+                                             fg_color=F["rand"], height=10)
+        self.rom_balken.set(0)
+        self.rom_balken.pack(fill="x", padx=16, pady=(10, 4))
+        self.rom_text = self._label(k, "", 12, farbe=F["leise"])
+        self.rom_text.pack(anchor="w", padx=16)
+        self.rom_meld = self._label(k, "", 12, farbe=F["rot"],
+                                    wraplength=760, justify="left")
+        self.rom_meld.pack(anchor="w", padx=16, pady=(0, 14))
 
-    def _tab_stat(self):
-        ttk, t = self.ttk, self.t
-        f = ttk.Frame(self.nb, padding=10)
-        self.nb.add(f, text=t["t_stat"])
-        ttk.Button(f, text=t["aktualisieren"],
-                   command=self.stat_laden).pack(anchor="w")
-        self.st_kopf = ttk.Label(f, text="", font=("TkDefaultFont", 11,
-                                                   "bold"))
-        self.st_kopf.pack(anchor="w", pady=6)
-        self.st_baeume = {}
-        z = ttk.Frame(f)
-        z.pack(fill="both", expand=True)
-        for i, k in enumerate(("st_top_zeit", "st_top_starts",
-                               "st_je_system")):
-            sp = ttk.Frame(z)
-            sp.grid(row=0, column=i, sticky="nsew", padx=4)
-            z.columnconfigure(i, weight=1)
-            ttk.Label(sp, text=t[k]).pack(anchor="w")
-            b = ttk.Treeview(sp, columns=("a", "b"), show="",
-                             height=10)
-            b.heading("a", text="")
-            b.heading("b", text="")
-            b.column("a", width=170)
-            b.column("b", width=80, anchor="e")
-            b.pack(fill="both", expand=True)
-            self.st_baeume[k] = b
-        z.rowconfigure(0, weight=1)
+    # Seite: Statistik
+    def _seite_stat(self, s):
+        ctk, tk, t = self.ctk, self.tk, self.t
+        z = ctk.CTkFrame(s, fg_color="transparent")
+        z.pack(fill="x", pady=(0, 14))
+        self._label(z, t["st_titel"], 22, True).pack(side="left")
+        self._knopf(z, t["aktualisieren"], self.stat_laden).pack(
+            side="right")
+        kz = ctk.CTkFrame(s, fg_color="transparent")
+        kz.pack(fill="x")
+        kz.columnconfigure((0, 1, 2, 3), weight=1, uniform="k")
+        self.st_kacheln = {}
+        for i, key in enumerate(("st_zeit", "st_starts", "st_spiele",
+                                 "st_systeme")):
+            k, w, _ = self._kachel(kz, t[key])
+            k.grid(row=0, column=i, sticky="nsew",
+                   padx=(0 if i == 0 else 6, 0 if i == 3 else 6))
+            self.st_kacheln[key] = w
+        g = ctk.CTkFrame(s, fg_color="transparent")
+        g.pack(fill="both", expand=True, pady=(14, 0))
+        g.columnconfigure((0, 1), weight=1, uniform="g")
+        g.rowconfigure((0, 1), weight=1)
+        self.st_flaechen = {}
+        for (r, c, key) in ((0, 0, "st_tage"), (1, 0, "st_top_zeit"),
+                            (0, 1, "st_top_starts"), (1, 1, "st_je_system")):
+            k = self._karte(g)
+            k.grid(row=r, column=c, sticky="nsew", padx=(0 if c == 0 else 7,
+                                                         7 if c == 0 else 0),
+                   pady=(0 if r == 0 else 7, 7 if r == 0 else 0))
+            self._label(k, t[key], 14, True, farbe="#c8c1ee").pack(
+                anchor="w", padx=14, pady=(12, 4))
+            cv = tk.Canvas(k, bg=F["karte"], highlightthickness=0,
+                           height=150)
+            cv.pack(fill="both", expand=True, padx=14, pady=(0, 12))
+            cv.bind("<Configure>", lambda e: self._stat_zeichnen())
+            self.st_flaechen[key] = cv
+        # fuer die Pruefungen: der Kopf als eine Zeile
+        self.st_kopf = self._label(s, "", 1)
 
-    # ------------------------------------------------------- Verbinden
+    # Seite: Bewertungen
+    def _seite_wert(self, s):
+        ctk, t = self.ctk, self.t
+        z = ctk.CTkFrame(s, fg_color="transparent")
+        z.pack(fill="x")
+        self._label(z, t["w_titel"], 22, True).pack(side="left")
+        self.w_sort = ctk.CTkSegmentedButton(
+            z, values=[t["s_wertung"], t["s_name"], t["s_system"],
+                       t["s_zeit"]], command=lambda _v: self._wert_zeigen(),
+            selected_color=F["auswahl"], selected_hover_color=F["akzent"],
+            unselected_color=F["feld"], unselected_hover_color=F["feld2"],
+            fg_color=F["feld"], text_color=F["text"],
+            font=self._schrift(12))
+        self.w_sort.set(t["s_wertung"])
+        self.w_sort.pack(side="right")
+        self._label(z, t["sortieren"], 12, farbe=F["leise"]).pack(
+            side="right", padx=8)
+        self.w_info = self._label(s, t["w_sub"], 13, farbe=F["leise"])
+        self.w_info.pack(anchor="w", pady=(0, 12))
+        self.w_liste = ctk.CTkScrollableFrame(
+            s, fg_color=F["karte"], corner_radius=14, border_width=1,
+            border_color=F["rand"], scrollbar_button_color=F["rand"],
+            scrollbar_button_hover_color=F["auswahl"])
+        self.w_liste.pack(fill="both", expand=True)
+        self.w_zeilen = []
+
+    # ------------------------------------------------------ Verbinden
     def _neuer_klient(self):
         host, port = NETZ.host_und_port(self.host.get())
         return NETZ.Klient(host, port, self.einst.get("pin", ""))
@@ -617,27 +995,27 @@ class App(object):
             info, systeme = erg
             self.klient = k
             self.systeme = systeme
-            self.status.configure(text="%s  (%s)" % (self.t["verbunden"],
-                                                     k.host))
+            self.status.configure(text="%s  ·  %s" % (self.t["verbunden"],
+                                                      k.host),
+                                  text_color=F["gruen"])
             self.einst["host"] = self.host.get().strip()
             if info.get("sprache") in TEXTE:
                 self.einst["sprache"] = info["sprache"]
             einstellungen_schreiben(self.einst, self.einst_pfad)
             self._systeme_fuellen()
-            self._tab_neu()
+            self._seite_neu()
             if danach:
                 danach()
 
         def fehler(e):
-            self.status.configure(text=self.t["getrennt"])
+            self.status.configure(text=self.t["getrennt"],
+                                  text_color=F["leise"])
             if isinstance(e, NETZ.PinNoetig):
                 self.pin_fragen(lambda: self.verbinden(danach))
             elif isinstance(e, NETZ.Gesperrt):
-                from tkinter import messagebox
-                messagebox.showerror(TITEL, self.t["gesperrt"])
+                self._meldung("showerror", self.t["gesperrt"])
             else:
-                from tkinter import messagebox
-                messagebox.showerror(TITEL, self.t["nicht_erreichbar"] % e)
+                self._meldung("showerror", self.t["nicht_erreichbar"] % e)
         self.hintergrund(arbeit, fertig, fehler)
 
     def pin_fragen(self, weiter):
@@ -661,10 +1039,9 @@ class App(object):
 
         def fertig(gefunden):
             self.k_suchen.configure(state="normal")
-            from tkinter import messagebox
             if not gefunden:
                 self.status.configure(text=self.t["getrennt"])
-                messagebox.showinfo(TITEL, self.t["keiner"])
+                self._meldung("showinfo", self.t["keiner"])
                 return
             adr = gefunden[0][0]
             if len(gefunden) > 1:
@@ -682,37 +1059,44 @@ class App(object):
         tk = self.tk
         w = tk.Toplevel(self.root)
         w.title(TITEL)
+        w.configure(bg=F["bg"])
         w.transient(self.root)
-        tk.Label(w, text=self.t["mehrere"]).pack(padx=10, pady=6)
-        lb = tk.Listbox(w, height=min(8, len(liste)))
+        tk.Label(w, text=self.t["mehrere"], bg=F["bg"], fg=F["text"]).pack(
+            padx=12, pady=8)
+        lb = tk.Listbox(w, height=min(8, len(liste)), bg=F["feld"],
+                        fg=F["text"], selectbackground=F["auswahl"])
         for x in liste:
             lb.insert("end", x)
         lb.selection_set(0)
-        lb.pack(padx=10, fill="x")
+        lb.pack(padx=12, fill="x")
         erg = [None]
 
         def ok():
             sel = lb.curselection()
             erg[0] = liste[sel[0]] if sel else None
             w.destroy()
-        tk.Button(w, text="OK", command=ok).pack(pady=8)
+        tk.Button(w, text="OK", command=ok).pack(pady=10)
         w.grab_set()
         self.root.wait_window(w)
         return erg[0]
 
     def _systeme_fuellen(self):
-        namen = [s["name"] for s in self.systeme]
-        for cb in (self.cv_sys, self.rom_sys):
-            cb.configure(values=namen)
-        mit = [s["name"] for s in self.systeme if s.get("ordner")]
-        if mit and not self.cv_sys.get():
-            self.cv_sys.set(mit[0])
-        if mit and not self.rom_sys.get():
-            self.rom_sys.set(mit[0])
+        cover = [s["name"] for s in self.systeme if s.get("ordner")]
+        rom = [s["name"] for s in self.systeme if s.get("ziele")
+               and not s.get("nur_cover")]
+        rom_da = [s["name"] for s in self.systeme if s.get("ordner")
+                  and s.get("ziele") and not s.get("nur_cover")]
+        self.cv_sys.configure(values=cover or [""])
+        self.rom_sys.configure(values=rom or [""])
+        if cover and self.cv_sys.get() not in cover:
+            self.cv_sys.set(cover[0])
+        if rom and self.rom_sys.get() not in rom:
+            # vorne ein System, dessen Ordner es schon gibt
+            self.rom_sys.set((rom_da or rom)[0])
         self.rom_system_neu()
 
-    def _sys(self, cb):
-        n = cb.get()
+    def _sys(self, menue):
+        n = menue.get()
         for s in self.systeme:
             if s["name"] == n:
                 return s
@@ -720,25 +1104,24 @@ class App(object):
 
     def _bereit(self):
         if self.klient is None:
-            from tkinter import messagebox
-            messagebox.showinfo(TITEL, self.t["erst_verbinden"])
+            self._meldung("showinfo", self.t["erst_verbinden"])
             return False
         if self.lauf is not None and self.lauf.laeuft():
-            from tkinter import messagebox
-            messagebox.showinfo(TITEL, self.t["laeuft_schon"])
+            self._meldung("showinfo", self.t["laeuft_schon"])
             return False
         return True
 
-    def _tab_neu(self):
+    def _seite_neu(self):
         if self.klient is None:
             return
-        i = self.nb.index(self.nb.select())
-        if i == 0:
+        if self.seite == "mini":
             self.mi_stand_laden()
-        elif i == 1:
-            self.cv_system_neu()
-        elif i == 3:
+        elif self.seite == "cover":
+            self.cv_stand_laden()
+        elif self.seite == "stat":
             self.stat_laden()
+        elif self.seite == "wert":
+            self.wert_laden()
 
     def _waehlen(self, ordner, ziel, typen=None):
         from tkinter import filedialog
@@ -815,13 +1198,84 @@ class App(object):
         k = self.klient
 
         def fertig(st):
-            self.cv_stand.configure(text=self.t["cv_stand"] % (
-                st["mit"], st["spiele"], st["spiele"] - st["mit"]))
+            if self._sys(self.cv_sys) is not s:
+                return                       # inzwischen anderes System
+            t = self.t
+            fehlen = st["spiele"] - st["mit"]
+            self.cv_k_spiele.configure(text=str(st["spiele"]))
+            self.cv_k_mit.configure(text=str(st["mit"]))
+            self.cv_k_fehlen.configure(text=str(fehlen))
+            self.cv_k_balken.set(st["mit"] / float(st["spiele"])
+                                 if st["spiele"] else 1.0)
+            self.cv_stand.configure(text="%s/%s/%s" % (st["mit"],
+                                                       st["spiele"], fehlen))
             self.cv_k_boxart.configure(
                 state="normal" if st.get("boxart") else "disabled")
-            self.cv_boxinfo.configure(
-                text="" if st.get("boxart") else self.t["boxart_keins"])
+            if not self._boxart_poll:
+                self.cv_boxinfo.configure(
+                    text="" if st.get("boxart") else t["boxart_keins"])
+            self.cv_fehlend = list(st.get("fehlend") or [])
+            self.cv_fehlend_titel.configure(text=t["ohne_cover"]
+                                            % len(self.cv_fehlend))
+            b = self.cv_fbaum
+            b.delete(*b.get_children())
+            for i, x in enumerate(self.cv_fehlend):
+                b.insert("", "end", iid=str(i), values=(
+                    x.get("anzeige") or x["name"],
+                    os.path.basename(x["pfad"]), t["bild_waehlen"]))
+            if not self.cv_fehlend:
+                b.insert("", "end", iid="leer", values=(t["alle_da"], "",
+                                                        ""), tags=("leise",))
         self.hintergrund(lambda: k.cover_stand(s["key"]), fertig)
+
+    def cv_fehlend_klick(self, e):
+        zeile = self.cv_fbaum.identify_row(e.y)
+        if not zeile or zeile == "leer":
+            return
+        if self.cv_fbaum.identify_column(e.x) != "#3":
+            return
+        from tkinter import filedialog
+        p = filedialog.askopenfilename(parent=self.root, filetypes=[
+            ("Bilder", "*.png *.jpg *.jpeg")])
+        if p:
+            self.cv_einzeln(int(zeile), p)
+
+    def cv_fehlend_drop(self, pfade, e):
+        try:
+            y = int(e.y_root) - self.cv_fbaum.winfo_rooty()
+        except (TypeError, ValueError, AttributeError):
+            return
+        zeile = self.cv_fbaum.identify_row(y)
+        bilder = [p for p in pfade if os.path.splitext(p)[1].lower()
+                  in ARB.BILD_ENDUNGEN]
+        if zeile and zeile != "leer" and bilder:
+            self.cv_einzeln(int(zeile), bilder[0])
+
+    def cv_einzeln(self, i, datei):
+        """Ein Bild fuer das i-te Spiel ohne Cover hochladen."""
+        s = self._sys(self.cv_sys)
+        if s is None or not self._bereit() or not (
+                0 <= i < len(self.cv_fehlend)):
+            return
+        spiel = self.cv_fehlend[i]
+        k = self.klient
+
+        def arbeit():
+            if os.path.getsize(datei) > ARB.COVER_MAX:
+                raise NETZ.Fehler(self.t["nur_bild"])
+            with open(datei, "rb") as f:
+                daten = f.read()
+            if not ARB.ist_bild(daten):
+                raise NETZ.Fehler(self.t["nur_bild"])
+            return k.cover_hochladen(s["key"], spiel["pfad"], daten)
+
+        def fertig(_e):
+            self.letzte_meldung = self.t["cv_einzeln_ok"] % (
+                spiel.get("anzeige") or spiel["name"])
+            self.cv_meld.configure(text="")
+            self.cv_text.configure(text=self.letzte_meldung)
+            self.cv_stand_laden()
+        self.hintergrund(arbeit, fertig)
 
     def cv_pfade(self, pfade):
         s = self._sys(self.cv_sys)
@@ -844,10 +1298,12 @@ class App(object):
         n = {"genau": 0, "aehnlich": 0, None: 0, "doppelt": 0}
         for i, z in enumerate(self.cover_zeilen):
             z.setdefault("an", bool(z.get("pfad")))
-            n[z.get("art") if z.get("art") in n else None] += 1
+            art = z.get("art") if z.get("art") in n else None
+            n[art] += 1
             b.insert("", "end", iid=str(i), values=(
                 "✓" if z["an"] else "", z["name"], z.get("spiel") or "–",
-                t.get(z.get("art") or "kein_treffer", z.get("art"))))
+                t.get(z.get("art") or "kein_treffer", z.get("art"))),
+                tags=(art or "keiner",) if art != "doppelt" else ("leise",))
         self.cv_info.configure(text=t["cv_vorschlag"] % (
             len(self.cover_zeilen), n["genau"], n["aehnlich"],
             n[None] + n["doppelt"]))
@@ -885,12 +1341,13 @@ class App(object):
 
     def _boxart_takt(self):
         k = self.klient
+        self._boxart_poll = None
 
         def fertig(st):
             if st.get("laeuft"):
                 zeile = (st.get("zeilen") or [""])[-1]
                 self.cv_boxinfo.configure(text="%s %s" % (
-                    self.t["boxart_laeuft"], zeile))
+                    self.t["boxart_laeuft"], zeile[:60]))
                 self.cv_k_boxart.configure(state="disabled")
                 self._boxart_poll = self.root.after(2000, self._boxart_takt)
             else:
@@ -903,9 +1360,9 @@ class App(object):
         s = self._sys(self.rom_sys)
         if s is None:
             return
-        self.rom_ziel.configure(values=s.get("ziele") or [])
-        if s.get("ziele"):
-            self.rom_ziel.set(s["ziele"][0])
+        ziele = s.get("ziele") or []
+        self.rom_ziel.configure(values=ziele or [""])
+        self.rom_ziel.set(ziele[0] if ziele else "")
         if self.rom_liste:
             self.rom_liste = []
             self.rom_info.configure(text="")
@@ -942,26 +1399,144 @@ class App(object):
 
         def fertig(s):
             t = self.t
-            self.st_kopf.configure(text="%s: %s   ·   %s: %s   ·   %s: %s   "
-                                   "·   %s: %s" % (
-                                       t["st_zeit"],
-                                       dauer(s["gesamt_sekunden"]),
-                                       t["st_starts"], s["gesamt_starts"],
-                                       t["st_spiele"], s["spiele"],
-                                       t["st_systeme"], s["systeme"]))
-            for k, liste, wert in (
-                    ("st_top_zeit", s["top_zeit"],
-                     lambda x: dauer(x["sekunden"])),
-                    ("st_top_starts", s["top_starts"],
-                     lambda x: str(x["starts"])),
-                    ("st_je_system", s["je_system"],
-                     lambda x: dauer(x["sekunden"]))):
-                b = self.st_baeume[k]
-                b.delete(*b.get_children())
-                for x in liste:
-                    b.insert("", "end", values=(x.get("name")
-                                                or x.get("system"), wert(x)))
+            self.statistik = s
+            werte = {"st_zeit": dauer(s["gesamt_sekunden"]),
+                     "st_starts": "{:,}".format(s["gesamt_starts"]).replace(
+                         ",", "."),
+                     "st_spiele": str(s["spiele"]),
+                     "st_systeme": str(s["systeme"])}
+            for k, v in werte.items():
+                self.st_kacheln[k].configure(text=v)
+            self.st_kopf.configure(text=" · ".join(
+                "%s: %s" % (t[k], werte[k]) for k in (
+                    "st_zeit", "st_starts", "st_spiele", "st_systeme")))
+            self._stat_zeichnen()
         self.hintergrund(self.klient.statistik, fertig)
+
+    def _stat_zeichnen(self):
+        s = self.statistik
+        if not s:
+            return
+        t = self.t
+        cv = self.st_flaechen["st_tage"]
+        cv.delete("all")
+        w, h = max(cv.winfo_width(), 200), max(cv.winfo_height(), 100)
+        tage = s.get("tage") or []
+        hoch = max([x["sekunden"] for x in tage] + [1])
+        n = max(1, len(tage))
+        spalte = w / float(n)
+        for i, x in enumerate(tage):
+            hh = int((h - 24) * x["sekunden"] / hoch) if x["sekunden"] \
+                else 2
+            x0 = int(i * spalte + 2)
+            x1 = int((i + 1) * spalte - 2)
+            cv.create_rectangle(x0, h - 22 - hh, x1, h - 22,
+                                fill=F["tuerkis"] if x["sekunden"]
+                                else F["rand"], width=0)
+        gespielt = [x for x in tage if x["sekunden"]]
+        cv.create_text(0, h - 8, anchor="w", fill=F["leise"],
+                       font=(SCHRIFT, 9), text=t["st_tage_info"] % (
+                           len(gespielt), dauer(sum(x["sekunden"]
+                                                    for x in tage))))
+        for key, liste, wert, text in (
+                ("st_top_zeit", s.get("top_zeit") or [],
+                 lambda x: x["sekunden"], lambda x: dauer(x["sekunden"])),
+                ("st_top_starts", s.get("top_starts") or [],
+                 lambda x: x["starts"], lambda x: str(x["starts"])),
+                ("st_je_system", s.get("je_system") or [],
+                 lambda x: x["sekunden"], lambda x: dauer(x["sekunden"]))):
+            self._balken_liste(self.st_flaechen[key], liste, wert, text)
+
+    def _balken_liste(self, cv, liste, wert, text):
+        cv.delete("all")
+        w = max(cv.winfo_width(), 260)
+        if not liste:
+            cv.create_text(0, 14, anchor="w", fill=F["dunkel"],
+                           font=(SCHRIFT, 10), text=self.t["st_leer"])
+            return
+        hoch = max([wert(x) for x in liste] + [1])
+        name_w = int(w * 0.38)
+        zahl_w = 78
+        bw = max(20, w - name_w - zahl_w - 12)
+        for i, x in enumerate(liste[:10]):
+            y = 12 + i * 24
+            name = x.get("name") or x.get("system") or "?"
+            if len(name) > 26:
+                name = name[:25] + "…"
+            cv.create_text(0, y, anchor="w", fill=F["text"],
+                           font=(SCHRIFT, 10), text=name)
+            cv.create_rectangle(name_w, y - 4, name_w + bw, y + 4,
+                                fill=F["rand"], width=0)
+            cv.create_rectangle(name_w, y - 4,
+                                name_w + max(3, int(bw * wert(x) / hoch)),
+                                y + 4, fill=F["akzent"], width=0)
+            cv.create_text(w, y, anchor="e", fill=F["leise"],
+                           font=(SCHRIFT, 10), text=text(x))
+        cv.configure(height=max(150, 24 + len(liste[:10]) * 24))
+
+    # -------------------------------------------------------- Bewertungen
+    def wert_laden(self):
+        if self.klient is None:
+            return
+
+        def fertig(w):
+            self.wertungen = w
+            self._wert_zeigen()
+        self.hintergrund(self.klient.bewertungen, fertig)
+
+    def _wert_art(self):
+        t = self.t
+        return {t["s_name"]: "name", t["s_system"]: "system",
+                t["s_zeit"]: "zeit"}.get(self.w_sort.get(), "wertung")
+
+    def _wert_zeigen(self):
+        ctk, tk, t = self.ctk, self.tk, self.t
+        for z in self.w_zeilen:
+            z.destroy()
+        self.w_zeilen = []
+        w = self.wertungen
+        if not w:
+            return
+        if not w.get("an"):
+            self.w_info.configure(text=t["w_aus"])
+            return
+        liste = wertungen_sortiert(w.get("liste") or [], self._wert_art())
+        self.w_info.configure(text=(t["w_anzahl"] % len(liste)) + "  ·  "
+                              + t["w_sub"] if liste else t["w_leer"])
+        for e in liste[:500]:
+            z = ctk.CTkFrame(self.w_liste, fg_color="transparent")
+            z.pack(fill="x", padx=6, pady=4)
+            farbe, schrift = kasten_farbe(e)
+            cv = tk.Canvas(z, width=74, height=64, bg=F["karte"],
+                           highlightthickness=0)
+            cv.create_rectangle(2, 2, 72, 62, fill=farbe, width=0)
+            cv.create_text(37, 28 if e.get("stempel") else 32,
+                           text=str(e["spass"]), fill=schrift,
+                           font=(SCHRIFT, 20, "bold"))
+            if e.get("stempel"):
+                kurz = e["stempel"].replace("DRAGEND-", "").replace(
+                    "DRAGEND ", "")[:10]
+                cv.create_text(37, 49, text=kurz, fill=schrift,
+                               font=(SCHRIFT, 7, "bold"))
+            cv.pack(side="left")
+            mitte = ctk.CTkFrame(z, fg_color="transparent")
+            mitte.pack(side="left", fill="x", expand=True, padx=12)
+            self._label(mitte, e["anzeige"], 14, True).pack(anchor="w")
+            teile = [e["system"]]
+            if e.get("sekunden"):
+                teile.append(t["w_gespielt"] % dauer(e["sekunden"]))
+            for k in ("fazit", "schwierigkeit", "spieler"):
+                if e.get(k):
+                    teile.append(e[k])
+            self._label(mitte, "  ·  ".join(teile), 12,
+                        farbe=F["leise"]).pack(anchor="w")
+            werte = "\n".join("%s %d %%" % (n, v) for n, v in e["werte"])
+            if e.get("zweit") is not None:
+                werte += ("\n" if werte else "") + "%s %d %%" % (
+                    (w.get("titel") or {}).get("zweit", "2."), e["zweit"])
+            self._label(z, werte, 12, farbe="#c8c1ee",
+                        justify="right").pack(side="right", padx=8)
+            self.w_zeilen.append(z)
 
     # ------------------------------------------------------------ Laeufe
     def _teile(self, art):
@@ -1006,7 +1581,7 @@ class App(object):
         balken, text, meld, stopp = self._teile(self.lauf_art)
         txt, n, gesamt = fortschritt_text(self.lauf_art, st, self.t)
         anteil = (n / float(gesamt)) if gesamt else 1.0
-        balken.configure(value=int(1000 * min(1.0, anteil)))
+        balken.set(min(1.0, anteil))
         text.configure(text=txt)
         meld.configure(text="\n".join(st.get("meldungen") or []))
         if self.lauf.laeuft():
@@ -1023,13 +1598,12 @@ class App(object):
         self._lauf_ende(art, st)
 
     def _lauf_ende(self, art, st):
-        from tkinter import messagebox
         t = self.t
         if st.get("phase") == "pin":
             self.pin_fragen(lambda: None)
         elif st.get("phase") == "fehler":
-            messagebox.showerror(TITEL, "%s: %s" % (t["fehler"],
-                                                    st.get("fehlertext")))
+            self._meldung("showerror", "%s: %s" % (t["fehler"],
+                                                   st.get("fehlertext")))
         else:
             if art == "mini":
                 if not (st.get("neu") or st.get("da") or st.get("fehler")) \
@@ -1040,25 +1614,20 @@ class App(object):
                            "angehalten" else t["mi_fertig"]) % st.get("neu")
             else:
                 msg = fortschritt_text(art, st, t)[0]
-            self.letzte_meldung = msg
             if self.taskleiste:
                 self.taskleiste.blinken()
             self.root.bell()
-            if not getattr(self, "still", False):
-                messagebox.showinfo(t["fertig_titel"], msg)
-        if art == "mini":
-            self.mi_stand_laden()
-        elif art == "cover":
+            self._meldung("showinfo", msg)
+        if art == "cover":
             # die hochgeladenen nicht noch einmal anbieten
             for z in self.cover_zeilen:
                 z["an"] = False
             self.cv_stand_laden()
             self._cv_zeigen()
-        else:
+        elif art == "rom":
             self.rom_k_hoch.configure(
                 state="normal" if self.rom_liste else "disabled")
-        if art != "mini":
-            self.mi_stand_laden()
+        self.mi_stand_laden()
 
     def schliessen(self):
         if self.lauf is not None and self.lauf.laeuft():
@@ -1072,16 +1641,32 @@ class App(object):
         self.root.destroy()
 
 
-def main():
-    multiprocessing.freeze_support()
-    dnd = False
+def fenster_bauen():
+    """Das Hauptfenster: CustomTkinter, wenn moeglich mit Ziehen und
+    Ablegen (tkinterdnd2). Rueckgabe (fenster, dnd)."""
+    import customtkinter as ctk
     try:
         from tkinterdnd2 import TkinterDnD
-        root = TkinterDnD.Tk()
-        dnd = True
     except Exception:                                    # noqa: BLE001
-        import tkinter as tk
-        root = tk.Tk()
+        TkinterDnD = None
+    if TkinterDnD is not None:
+        class Fenster(ctk.CTk, TkinterDnD.DnDWrapper):
+            def __init__(self, *a, **k):
+                ctk.CTk.__init__(self, *a, **k)
+                self.dnd_ok = False
+                try:
+                    self.TkdndVersion = TkinterDnD._require(self)
+                    self.dnd_ok = True
+                except Exception:                        # noqa: BLE001
+                    pass
+        root = Fenster()
+        return root, root.dnd_ok
+    return ctk.CTk(), False
+
+
+def main():
+    multiprocessing.freeze_support()
+    root, dnd = fenster_bauen()
     App(root, dnd=dnd)
     root.mainloop()
 

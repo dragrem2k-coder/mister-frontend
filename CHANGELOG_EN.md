@@ -13,6 +13,15 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Dragend PC, redesigned.** Dark in the colours of the Dragend logo,
+  bar on the left, tiles on the right, the dragon emblem as program icon.
+  *Covers* now lists the games **without a cover** – choose an image or
+  drop it right onto the row. New: **Arcade** among the cover systems
+  and the **Ratings** section with your own ratings in magazine style.
+- **The job for PC/browser no longer seems to hang.** The last phase
+  (what is there already?) now has a display and is much faster.
+- **Covers in the browser:** Arcade too; a cover just set counts at once.
+
 - **Dragend PC: the build on GitHub goes through.** A check compared
   paths with "/" – on Windows, where GitHub builds the EXE, they contain
   "\". The program itself is unchanged.

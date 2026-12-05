@@ -13,6 +13,17 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Dragend PC, neu gestaltet.** Dunkel in den Farben des Dragend-Logos,
+  Leiste links, Kacheln rechts, das Drachen-Emblem als Programmsymbol.
+  Unter *Cover* stehen jetzt die Spiele **ohne Cover** – Bild wählen oder
+  direkt auf die Zeile ziehen. Neu: **Arcade** bei den Cover-Systemen
+  und der Bereich **Bewertungen** mit den eigenen Wertungen im Heft-Stil.
+- **Auftrag für PC/Browser hängt nicht mehr scheinbar.** Die letzte
+  Phase (was liegt schon da?) hat jetzt eine Anzeige und ist deutlich
+  schneller.
+- **Cover im Browser:** auch Arcade; ein eben gesetztes Cover zählt
+  sofort mit.
+
 - **Dragend PC: der Bau auf GitHub läuft durch.** Eine Prüfung verglich
   Pfade mit „/“ – unter Windows, wo GitHub die EXE baut, stehen dort „\“.
   Am Programm selbst ändert sich nichts.

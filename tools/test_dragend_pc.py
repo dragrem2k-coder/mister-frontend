@@ -462,14 +462,14 @@ def haupt():
         for kand_ in ("python3.12", "python3.11", "python3", "python3.13"):
             pfad_ = shutil.which(kand_)
             if pfad_ and subprocess.run(
-                    [pfad_, "-c", "import tkinter, PIL"],
+                    [pfad_, "-c", "import tkinter, PIL, customtkinter"],
                     capture_output=True).returncode == 0:
                 py_tk = pfad_
                 break
         xvfb = shutil.which("xvfb-run")
         if not (py_tk and xvfb):
-            print("  --   kein Python mit tkinter+Pillow oder kein xvfb-run - "
-                  "uebersprungen")
+            print("  --   kein Python mit tkinter+Pillow+customtkinter oder "
+                  "kein xvfb-run - uebersprungen")
         else:
             # Spielzeit fuer die Statistik
             import fe.playtime as PT
@@ -481,6 +481,28 @@ def haupt():
                                                   "launches": 2,
                                                   "syskey": "SNES"}},
                       open(PT.PLAYTIME_FILE, "w"))
+            # Arcade (Build 393): drei .mra, eine davon mit Datum, dazu
+            # eine Verknuepfung in _Organized (zaehlt nicht doppelt)
+            AR = os.path.join(FAT, "_Arcade")
+            for n_ in ("Pac-Man_20230101.mra", "Galaga.mra",
+                       "Donkey Kong.mra"):
+                datei(os.path.join(AR, n_), b"<misterromdescription/>")
+            os.makedirs(os.path.join(AR, "_Organized"))
+            os.symlink(os.path.join(AR, "Galaga.mra"),
+                       os.path.join(AR, "_Organized", "Galaga.mra"))
+            # eigene Bewertungen
+            import fe.wertungen as W
+            W.DATEI = os.path.join(TMP, "bewertungen.json")
+            W.AN_FLAG = os.path.join(TMP, "wertungen_an")
+            open(W.AN_FLAG, "w").close()
+            W.schalter_neu_lesen()
+            W.vergessen()
+            W.speichern("SNES", "Super Mario World (USA)",
+                        {"spass": 94, "grafik": 90, "sound": 92,
+                         "steuerung": 95, "fazit": "pflicht"})
+            W.speichern("SNES", "F-Zero (USA)", {"spass": 82})
+            Image.new("RGB", (40, 50), (9, 9, 9)).save(
+                os.path.join(TMP, "einzeln.png"))
             auftrag()
             shutil.rmtree(os.path.join(ziel, "Neu"), ignore_errors=True)
             for b in (A_HD, A_SD):
@@ -513,19 +535,55 @@ def haupt():
                 check("... und sie liegen da", all(
                     ART.thumb_cache_has(p, b, h_) for p in COVER
                     for b, h_ in KAESTEN) and not gleich(p_png))
-                check("Cover: Stand, Vorschlag, hochgeladen",
-                      o["cv_stand"] and o["cv_vorschlag"] and o["cv_fertig"]
+                check("Symbol und Logo da, Fenstertitel",
+                      o["symbol"] and o["titel"] == "Dragend PC", o)
+                check("Cover: Arcade unter den Systemen, bei den ROMs nicht",
+                      "Arcade" in o["cover_systeme"]
+                      and "Arcade" not in o["rom_systeme"]
+                      and "SNES" in o["rom_systeme"])
+                check("Cover: die Spiele OHNE Cover stehen in der Liste "
+                      "(Nutzer: 'die 20 fehlenden kann ich nirgends "
+                      "anwaehlen')", o["cv_stand"] == "0/3/3"
+                      and o["cv_fehlend"] == ["Alt (USA)", "F-Zero (USA)",
+                                              "Super Mario World (USA)"]
+                      and len(o["cv_fbaum"]) == 3
+                      and o["cv_kacheln"] == ["3", "0", "3"], o)
+                check("Cover: ein Bild fuer ein einzelnes Spiel",
+                      o["cv_einzeln"] == "Alt (USA)"
+                      and "Cover gesetzt" in o["cv_einzeln_meldung"]
+                      and os.path.exists(os.path.join(A_HD, "SNES",
+                                                      "Alt (USA).png")),
+                      {k_: o.get(k_) for k_ in ("cv_einzeln",
+                                                "cv_einzeln_meldung",
+                                                "cv_fehlend_danach",
+                                                "cv_meldung")})
+                check("Cover: viele auf einmal, danach alle versorgt",
+                      o["cv_vorschlag"] and o["cv_fertig"]
                       and "2 von 2" in o["cv_meldung"]
                       and o["cv_danach_an"] == [False] * len(o["cv_zeilen"])
+                      and o["cv_fehlend_danach"] == "3/3/0"
                       and os.path.exists(os.path.join(
                           A_HD, "SNES", "F-Zero (USA).png")), o)
+                check("Arcade: die .mra ohne Datum, je Name einmal; "
+                      "Boxart-Download moeglich", o["arcade"]
+                      and o["arcade_boxart"] == "normal", o)
                 check("ROMs: Ziele, Auswahl, hochgeladen",
                       o["rom_ziele"] == snes[0]["ziele"]
                       and o["rom_info"].startswith("4 Dateien")
                       and o["rom_fertig"] and os.path.exists(os.path.join(
                           ziel, "Neu", "A-E", "Tief", "Axelay (USA).zip")), o)
-                check("Statistik: Kopf und Liste", o["stat"]
-                      and "1 h 0 min" in o["stat_kopf"], o.get("stat_kopf"))
+                check("Statistik: Kacheln und Balken", o["stat"]
+                      and "1 h 0 min" in o["stat_kopf"]
+                      and o["stat_balken"] >= 4, o.get("stat_kopf"))
+                check("Bewertungen: Liste, sortiert nach Wertung und Name",
+                      o["wert"] and o["wert_namen"] == ["Super Mario World",
+                                                        "F-Zero"]
+                      and o["wert_nach_name"] == ["F-Zero",
+                                                  "Super Mario World"]
+                      and o["wert_zeilen"] == 2
+                      and o["wert_info"].startswith("2 bewertet"), o)
+                check("waehrend des Laufs ist Start gesperrt",
+                      o["mi_gesperrt_waehrend"] == "disabled")
                 check("Fortschrittszeile mit Tempo und Restzeit",
                       o["text_mini"].startswith("15 von 30 Covern")
                       and "noch etwa" in o["text_mini"], o["text_mini"])
@@ -549,7 +607,27 @@ def haupt():
                    encoding="utf-8").read()
         check("bauen_pc.bat: dieselben Pakete und Dateien",
               "tkinterdnd2" in bat and "pillow" in bat
-              and "dragend_pc.py" in bat and "Dragend-PC" in bat)
+              and "dragend_pc.py" in bat and "Dragend-PC" in bat
+              and "customtkinter==5.2.2" in bat
+              and "--icon dragend.ico" in bat)
+        check("Workflow: CustomTkinter (fest 5.2.2), Symbol in der EXE",
+              "customtkinter==5.2.2" in wf and "--icon dragend.ico" in wf
+              and "--collect-all customtkinter" in wf
+              and '--add-data "dragend.png;."' in wf)
+        # das Symbol: aus dem Dragend-Logo, alle Groessen, nachbaubar
+        ico = Image.open(os.path.join(_WURZEL, "pc_tools", "dragend.ico"))
+        check("dragend.ico: 16 bis 256 Pixel", sorted(ico.ico.sizes()) == [
+            (g, g) for g in (16, 24, 32, 48, 64, 128, 256)])
+        sys.path.insert(0, _HIER)
+        import pc_icon_erzeugen as PIE
+        neu_ = PIE.emblem()
+        alt_ = Image.open(os.path.join(_WURZEL, "pc_tools", "dragend.png"))
+        check("dragend.png ist das, was pc_icon_erzeugen.py aus dem Logo "
+              "macht (rund, ohne Schrift: Ecken durchsichtig)",
+              alt_.size == (256, 256) and alt_.mode == "RGBA"
+              and alt_.tobytes() == neu_.tobytes()
+              and alt_.getpixel((0, 0))[3] == 0
+              and alt_.getpixel((128, 128))[3] == 255)
         rd = open(os.path.join(_WURZEL, "README.md"), encoding="utf-8").read()
         check("README: Download-Hinweis auf die Releases",
               "Dragend-PC.exe" in rd and "releases" in rd.lower())

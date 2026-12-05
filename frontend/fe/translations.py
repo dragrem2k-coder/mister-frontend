@@ -1979,6 +1979,9 @@ TRANSLATIONS = {
     # zu Beginn.
     "thumb_prewarm_collect": {"en": "Collecting covers",
                               "de": "Cover werden zusammengestellt"},
+    # Build 393: die zweite Phase beim Schreiben des Auftrags
+    "thumb_auftrag_pruefen": {"en": "Job: checking what is there already",
+                              "de": "Auftrag: was liegt schon da?"},
     "thumb_prewarm_cancel": {"en": "Any button cancels - what is done stays done.",
                              "de": "Jede Taste bricht ab - Gerechnetes bleibt erhalten."},
     "thumb_prewarm_eta_min": {"en": "about %d min left",

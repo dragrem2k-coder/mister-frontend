@@ -93,6 +93,12 @@ BOXART_LOG = "/tmp/dragend_boxart.log"
 # Build 390: Miniaturen im Browser rechnen - der Auftrag, den das Frontend
 # schreibt (dieselbe Datei wie fuer das PC-Werkzeug, Frontend.AUFTRAG_DATEI)
 MINI_AUFTRAG = "/media/fat/frontend/miniatur_auftrag.json"
+# Build 393: Arcade - nur fuer Cover (die Spiele sind .mra-Dateien in den
+# _*Arcade*-Ordnern, wie fe/scan.py sie findet; das Cover heisst wie das
+# Spiel ohne Datumsstempel, <art>/ARCADE/<Name>.*)
+ARCADE = "ARCADE"
+ARCADE_TIEFE = 10
+_DATUMSSTEMPEL = re.compile(r"_\d{8}[a-zA-Z]?$")
 MINI_ALGO = "3"                 # muss THUMB_ALGO_VERSION in fe/art.py sein
 MINI_TEIL_MAX = 500             # so viele Cover je Abfrage
 MINI_QUELLE_MAX = 40 * 1024 * 1024
@@ -181,6 +187,13 @@ def basen(wurzel_liste):
     return raus
 
 
+def arcade_name(dateiname):
+    """'Pac-Man_20230101.mra' -> 'Pac-Man' - wie fe/scan.py den Eintrag
+    nennt (und unter diesem Namen das Cover sucht)."""
+    return _DATUMSSTEMPEL.sub("", os.path.splitext(
+        os.path.basename(dateiname))[0])
+
+
 class Bestand(object):
     """Liest und aendert die ROM-Ordner. Ohne Server testbar."""
 
@@ -203,9 +216,90 @@ class Bestand(object):
         """Gibt es fuer das System einen Boxart-Download? Nur Systeme mit
         Datenbank (fe.systems.download_systeme(), dieselbe Liste, die
         mister_boxart.py abarbeitet) - SMW-Hacks, Tracker, Game & Watch
-        und einige andere haben keine."""
+        und einige andere haben keine. Arcade bedient mister_boxart.py
+        eigens ("ARCADE")."""
+        if sk == ARCADE:
+            return self.bekannt(sk)
         from fe.systems import download_systeme
         return sk in self.systeme and sk in download_systeme()
+
+    # --------------------------------------------- Arcade (Build 393)
+    def arcade_ordner(self):
+        """Die _*Arcade*-Ordner (wie fe/scan.py: "arcade" im Namen)."""
+        raus, echt = [], set()
+        for w in self.wurzeln_fn():
+            try:
+                namen = sorted(os.listdir(w))
+            except OSError:
+                continue
+            for n in namen:
+                p = os.path.join(w, n)
+                if n.startswith("_") and "arcade" in n.lstrip("_").lower() \
+                        and os.path.isdir(p) \
+                        and os.path.realpath(p) not in echt:
+                    echt.add(os.path.realpath(p))
+                    raus.append(p)
+        return raus
+
+    def bekannt(self, sk):
+        return sk in self.systeme or (sk == ARCADE
+                                      and bool(self.arcade_ordner()))
+
+    def systemname(self, sk):
+        if sk == ARCADE:
+            return "Arcade"
+        return self.systeme[sk][0]
+
+    def _arcade_spiele(self):
+        """Die .mra-Dateien - nur echte Dateien (die Verknuepfungen in
+        _Organized zeigen auf dieselben), je Name einmal."""
+        raus, gesehen = [], set()
+        for start in self.arcade_ordner():
+            stapel = [(start, 0)]
+            funde = []
+            while stapel:
+                ordner, t = stapel.pop()
+                try:
+                    eintraege = list(os.scandir(ordner))
+                except OSError:
+                    continue
+                for e in eintraege:
+                    if e.name.startswith("."):
+                        continue
+                    try:
+                        if e.is_dir(follow_symlinks=False):
+                            if t < ARCADE_TIEFE:
+                                stapel.append((e.path, t + 1))
+                            continue
+                        if not e.is_file(follow_symlinks=False) or \
+                                not e.name.lower().endswith(".mra"):
+                            continue
+                        gr = e.stat().st_size
+                    except OSError:
+                        continue
+                    funde.append((e.path, ordner, gr))
+            for pfad, ordner, gr in sorted(funde):
+                name = arcade_name(pfad)
+                if name in gesehen:
+                    continue
+                gesehen.add(name)
+                raus.append({"name": name, "anzeige": name,
+                             "favorit": False,
+                             "datei": os.path.basename(pfad), "pfad": pfad,
+                             "ordner": os.path.relpath(ordner, start)
+                             if ordner != start else "",
+                             "wurzel": start, "groesse": gr})
+        raus.sort(key=lambda x: (x["name"].lower(), x["pfad"]))
+        return raus
+
+    def _arcade_mra(self, pfad):
+        """Ist pfad eine echte .mra-Datei in einem Arcade-Ordner?"""
+        if not isinstance(pfad, str) or not pfad.lower().endswith(".mra") \
+                or not os.path.isfile(pfad):
+            return False
+        echt = os.path.realpath(pfad)
+        return any(echt.startswith(os.path.realpath(o).rstrip("/") + "/")
+                   for o in self.arcade_ordner())
 
     # ------------------------------------------------------- lesen
     def system_ordner(self, sk):
@@ -240,6 +334,8 @@ class Bestand(object):
 
     def spiele(self, sk):
         """[{name, pfad, ordner, groesse}] - sortiert nach Name."""
+        if sk == ARCADE:
+            return self._arcade_spiele()
         if sk not in self.systeme:
             return []
         endungen = self.systeme[sk][2]
@@ -297,6 +393,14 @@ class Bestand(object):
             raus.append({"key": sk, "name": anz, "ordner": ordner,
                          "ziele": self.ziel_ordner(sk),
                          "endungen": sorted(self.systeme[sk][2])})
+        # Build 393: Arcade - nur Cover (keine Ziele: hochladen, starten,
+        # loeschen gehen dort nicht)
+        arc = self.arcade_ordner()
+        if arc:
+            raus.append({"key": ARCADE, "name": "Arcade", "ordner": arc,
+                         "ziele": [], "endungen": [".mra"],
+                         "nur_cover": True})
+            raus.sort(key=lambda e: e["name"].lower())
         return raus
 
     # --------------------------------------------------- pruefen
@@ -439,9 +543,14 @@ class Bestand(object):
         return n
 
     # ------------------------------------- Stufe 2: Cover, Name, Favorit
-    def _spiel(self, sk, pfad):
+    def _spiel(self, sk, pfad, nur_cover=False):
         """(Dateiname ohne Endung, Endung) eines erlaubten Spiels - sonst
-        ValueError."""
+        ValueError. Arcade nur fuer das Cover (nur_cover) - mit dem Namen
+        ohne Datumsstempel, unter dem das Frontend das Cover sucht."""
+        if sk == ARCADE:
+            if not nur_cover or not self._arcade_mra(pfad):
+                raise ValueError("nicht erlaubt")
+            return arcade_name(pfad), ".mra"
         if not self._im_system(sk, pfad) or not os.path.isfile(pfad or ""):
             raise ValueError("nicht erlaubt")
         stamm, end = os.path.splitext(os.path.basename(pfad))
@@ -450,7 +559,7 @@ class Bestand(object):
     def cover(self, sk, pfad):
         """(Inhaltstyp, Bytes) des jetzigen Covers - oder None. JPEG und
         PNG unveraendert, unser .art als PNG."""
-        stamm, _end = self._spiel(sk, pfad)
+        stamm, _end = self._spiel(sk, pfad, nur_cover=True)
         try:
             from fe.art import cover_datei
             datei = cover_datei(sk, stamm, self.art_basen())
@@ -479,7 +588,7 @@ class Bestand(object):
         gewinnt. Ein bisheriges Cover gleichen Namens wird beiseitegelegt
         (<Name>.<Endung>.dragend_alt), nicht geloescht. Liefert die
         geschriebenen Pfade."""
-        stamm, _end = self._spiel(sk, pfad)
+        stamm, _end = self._spiel(sk, pfad, nur_cover=True)
         if not daten or len(daten) > COVER_MAX:
             raise ValueError("Cover zu gross oder leer")
         if daten[:3] == b"\xff\xd8\xff":
@@ -506,6 +615,16 @@ class Bestand(object):
                     f.write(daten)
                 os.replace(tmp, ziel)
                 geschrieben.append(ziel)
+            # Build 393: den Cover-Index dieses Ordners vergessen - sonst
+            # zaehlte cover_stand() das eben gesetzte Cover nicht mit
+            # (der Index wird einmal je Ordner per listdir gebaut). Nur
+            # dieser Eintrag; den Rest raeumt das Frontend auf ('cover').
+            try:
+                from fe import art as _art
+                for base in self.art_basen():
+                    _art._art_index_cache.pop((base, sk), None)
+            except Exception:                            # noqa: BLE001
+                pass
         return geschrieben
 
     def name_setzen(self, sk, pfad, name):
@@ -536,13 +655,13 @@ class Bestand(object):
         """{key, name, spiele, mit, fehlend: [...]} fuer ein System. Ein
         Cover zaehlt, wenn das Frontend eines faende (eigene Ordner,
         gamelist, fremde Datenbank, Basis-Spiel - cover_bekannt())."""
-        if sk not in self.systeme:
+        if not self.bekannt(sk):
             raise ValueError("unbekanntes System")
         spiele = self.spiele(sk)
         fehlend = [{"name": x["name"], "anzeige": x["anzeige"],
                     "pfad": x["pfad"], "ordner": x["ordner"]}
                    for x in spiele if not self._cover_da(sk, x["name"])]
-        return {"key": sk, "name": self.systeme[sk][0],
+        return {"key": sk, "name": self.systemname(sk),
                 "spiele": len(spiele), "mit": len(spiele) - len(fehlend),
                 "fehlend": fehlend, "boxart": self.boxart_moeglich(sk)}
 
@@ -552,7 +671,7 @@ class Bestand(object):
         "aehnlich" (gleicher Vergleichsname wie im Frontend, ohne
         Klammern und Satzzeichen; bevorzugt ein Spiel ohne Cover) oder
         None (kein Treffer)."""
-        if sk not in self.systeme:
+        if not self.bekannt(sk):
             raise ValueError("unbekanntes System")
         if not isinstance(dateinamen, list) or len(dateinamen) > \
                 ZUORDNEN_MAX:
@@ -647,6 +766,57 @@ class Bestand(object):
             "tage": tage,
             "jahr": jahr,
         }
+
+    # ----------------------------------- Bewertungen (Build 393)
+    def bewertungen(self):
+        """Die eigenen Wertungen (fe/wertungen.py) - nur gelesen. Texte
+        schon uebersetzt (Sprache des Frontends). {an, liste}."""
+        from fe import wertungen as W
+        from fe import playtime as PT
+        from fe.translations import t
+        from fe.naming import display_name
+        if not W.an():
+            return {"an": False, "liste": []}
+        zeit = PT.load_playtime()
+        name_sys = {k: e[0] for k, e in self.sysdef.items()}
+        name_sys[ARCADE] = "Arcade"
+        raus = []
+        for e in W.alle().values():
+            if not isinstance(e, dict):
+                continue
+            label = e.get("label")
+            spass = W.runden(e.get("spass"))
+            if not label or spass is None:
+                continue
+            sk = e.get("syskey") or ""
+            z = zeit.get(label)
+            sek = int(z.get("seconds", 0) or 0) if isinstance(z, dict) \
+                else 0
+            werte = []
+            for kat in W.kategorien(sk, nur_spass=False):
+                w = W.runden(e.get(kat))
+                if w is not None:
+                    werte.append([t("wertung_" + kat), w])
+            st = W.stempel(e, sek)
+
+            def text(praefix, wert):
+                return t(praefix + wert) if wert else None
+            raus.append({
+                "label": label, "anzeige": display_name(label),
+                "syskey": sk, "system": name_sys.get(sk, sk),
+                "spass": spass, "werte": werte, "sekunden": sek,
+                "stempel": text("wertung_stempel_", st),
+                "stempel_art": st,
+                "fazit": text("wertung_fazit_", e.get("fazit")),
+                "schwierigkeit": text("wertung_", e.get("schwierigkeit")),
+                "spieler": text("wertung_spieler_", e.get("spieler")),
+                "zweit": W.runden(e.get("zweit")),
+                "datum": e.get("datum") or ""})
+        raus.sort(key=lambda x: (-x["spass"], x["anzeige"].lower()))
+        return {"an": True, "liste": raus,
+                "titel": {"spass": t("wertung_spass"),
+                          "zweit": t("wertung_zweit"),
+                          "fazit": t("wertung_fazit")}}
 
     # ---------------------------------------------------- Hochladen
     def _ordner_erlaubt(self, sk, ordner):
@@ -1258,6 +1428,8 @@ class Verwaltung(object):
                     b.cover_stand((q.get("sys") or [""])[0]))
             if pfad == "/api/statistik":
                 return 200, "application/json", _j(b.statistik())
+            if pfad == "/api/bewertungen":
+                return 200, "application/json", _j(b.bewertungen())
             if pfad == "/api/boxart_stand":
                 return 200, "application/json", _j(self.boxart.stand())
             if pfad == "/api/miniaturen":
@@ -1340,7 +1512,7 @@ class Verwaltung(object):
                 b.cover_zuordnen(k.get("sys"), k.get("dateien")))
         if pfad == "/api/boxart_laden":
             sk = k.get("sys")
-            if sk not in b.systeme:
+            if not b.bekannt(sk):
                 raise ValueError("unbekanntes System")
             if not b.boxart_moeglich(sk):
                 raise ValueError("kein Boxart-Download fuer dieses System")
@@ -1356,6 +1528,8 @@ class Verwaltung(object):
             self.geaendert_fn("favoriten")
             return 200, "application/json", _j({"favorit": jetzt})
         if pfad == "/api/start":
+            # (Arcade ist kein Eintrag in b.systeme - _im_system()
+            # sagt dort immer nein: am Fernseher starten.)
             if not b._im_system(k.get("sys"), k.get("pfad")) \
                     or not os.path.isfile(k.get("pfad") or ""):
                 raise ValueError("nicht erlaubt")

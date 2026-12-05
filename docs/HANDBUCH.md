@@ -715,6 +715,13 @@ bereitet genau das Fehlende vor, **B** geht zurück. Gezählt wird mit
 denselben Kästen wie beim Vorbereiten; das Ergebnis steht zusätzlich im
 Log (`MINIATUREN PRUEFEN`).
 
+**Der Auftrag für PC/Browser (seit Build 393):** nach dem
+Zusammenstellen der Cover prüft das Frontend, was schon im
+Zwischenspeicher liegt – mit eigener Anzeige („Auftrag: was liegt schon
+da?“) und deutlich schneller als vorher (der Ordner wird einmal gelesen
+statt jede Miniatur einzeln zu fragen). Vorher stand das Bild in dieser
+Phase scheinbar still.
+
 **Schneller: im Browser rechnen lassen (seit Build 390).** In der
 *Verwaltung im Browser* (Abschnitt 13j) gibt es den Reiter
 **Miniaturen**: *Auftrag am MiSTer erstellen*, dann *Start* – PC,
@@ -4090,6 +4097,13 @@ MiSTer prüft jede Miniatur, bevor er sie ablegt: nur unter einem
 Schlüssel aus dem Auftrag, nur mit genau den Maßen, die er selbst
 ablegen würde, und nur in den Miniaturen-Zwischenspeicher.
 
+**Seit Build 393 – Arcade:** im Reiter *Cover* steht auch **Arcade** –
+mit den Spielen aus den `_Arcade`-Ordnern (die `.mra`, Name ohne
+Datumsstempel, Verknüpfungen aus `_Organized` zählen nicht doppelt).
+Cover hochladen und *Fehlende am MiSTer laden* gehen dort genauso;
+starten, umbenennen und löschen nicht – Arcade-Spiele startet man am
+Fernseher. Ein eben gesetztes Cover zählt jetzt sofort mit.
+
 **Seit Build 389 – Reiter *Statistik*:** Spielzeit gesamt, Starts,
 gespielte Spiele und Systeme; ein Balken je Tag der letzten 30 Tage; am
 längsten gespielt und am häufigsten gestartet (je zehn); Spielzeit je
@@ -4129,21 +4143,29 @@ Browser-PIN gesetzt, fragt das Programm einmal danach und merkt sie
 sich. Kein SSH, kein Root-Passwort: das Programm darf genau das, was
 die Webseite darf.
 
-**Reiter Miniaturen:** *Auftrag am MiSTer erstellen*, dann *Start*.
+**Miniaturen:** *Auftrag am MiSTer erstellen*, dann *Start*.
 Gerechnet wird auf allen Kernen des PCs, bei PNG- und `.art`-Covern
 bitgenau wie am MiSTer (JPEG wie beim Browser: gleiche Größe). Der
 Fortschritt steht im Fenster, im Fenstertitel und – unter Windows – im
 Symbol in der Taskleiste. **Anhalten** verliert nichts.
 
-**Reiter Cover:** System wählen; oben steht, wie viele Cover fehlen.
-Einen Ordner mit Bildern (auch mit Unterordnern) auf das Feld ziehen –
-oder *Ordner wählen*. Die Bilder werden über den Dateinamen zugeordnet
+**Aussehen (seit Build 393):** dunkel, in den Farben des Dragend-Logos;
+links die Leiste mit Logo und den Bereichen *Miniaturen, Cover, ROMs,
+Statistik, Bewertungen*, unten die Verbindung. Das Programm trägt das
+Drachen-Emblem als Symbol (EXE, Fenster, Taskleiste).
+
+**Cover:** System wählen (auch **Arcade**); oben drei Kacheln – Spiele,
+mit Cover, fehlen. Darunter links die Liste **Ohne Cover** mit jedem
+Spiel, dem noch eines fehlt: *Bild wählen …* anklicken oder ein Bild
+direkt auf die Zeile ziehen – es kommt sofort an, die Zahlen zählen
+mit. Rechts für viele auf einmal: einen Ordner mit Bildern (auch mit
+Unterordnern) auf das Feld ziehen – oder *Ordner wählen*. Die Bilder werden über den Dateinamen zugeordnet
 (*genau* / *ähnlich*, wie in 13j); per Klick auf eine Zeile kommt der
 Haken weg oder dazu, dann *Ausgewählte hochladen*. Ein Dateiname, der in
 mehreren Unterordnern vorkommt, zählt einmal. *Fehlende am MiSTer laden*
 startet den Boxart-Download für dieses System.
 
-**Reiter ROMs:** System und Zielordner wählen, auf Wunsch einen
+**ROMs:** System und Zielordner wählen, auf Wunsch einen
 Unterordner. Dateien oder ganze Ordner auf das Feld ziehen – die
 Unterordner bleiben erhalten (aus `Sammlung/A-E/x.sfc` wird
 `<Ziel>/<Unterordner>/A-E/x.sfc`). Nur die Endungen des Systems (samt
@@ -4151,7 +4173,16 @@ Unterordner bleiben erhalten (aus `Sammlung/A-E/x.sfc` wird
 liegt, wird gar nicht erst gesendet – außer *Vorhandene ersetzen* ist
 angehakt, dann kommt die alte Datei in den Papierkorb.
 
-**Reiter Statistik:** Spielzeit, Starts, Bestenlisten, je System.
+**Statistik:** Kacheln (Spielzeit, Starts, Spiele, Systeme), ein
+Balken je Tag der letzten 30 Tage, am längsten gespielt, am häufigsten
+gestartet, Spielzeit je System.
+
+**Bewertungen:** deine eigenen Wertungen (Abschnitt Wertungen) im
+Heft-Stil – der Kasten mit dem Spielspaß (rot: Hit, lila: Klassiker,
+grün: Gurke), dazu System, Spielzeit, Kurzfazit und die Einzelwerte.
+Sortieren nach Wertung, Name, System oder Spielzeit. Nur ansehen –
+gewertet wird weiter am Fernseher. Sind die Wertungen am MiSTer
+ausgeschaltet, steht das dort.
 
 **Schließen während eines Laufs:** das Programm fragt – *Ja* rechnet
 minimiert weiter, am Ende blinkt es in der Taskleiste und meldet
