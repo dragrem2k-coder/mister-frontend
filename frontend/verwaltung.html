@@ -55,6 +55,20 @@ td.taten{text-align:right;white-space:nowrap}
 #d-ablage.drueber{border-color:var(--ak);color:var(--tx)}
 #d-name{width:100%}
 .zeile{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.mini{height:8px;background:var(--fl2);border-radius:4px;overflow:hidden;min-width:80px}
+.mini i{display:block;height:100%;background:var(--gut)}
+tr.waehlbar{cursor:pointer}tr.waehlbar:hover td{background:var(--fl2)}tr.gewaehlt td{background:var(--fl2)}
+#cv-log{background:var(--fl2);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace;white-space:pre-wrap;max-height:220px;overflow:auto;margin-top:8px}
+#cv-ablage{border:2px dashed var(--rand);border-radius:12px;padding:16px;text-align:center;color:var(--mu);cursor:pointer;margin-top:8px}
+#cv-ablage.drueber{border-color:var(--ak);color:var(--tx)}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kachel{background:var(--fl);border:1px solid var(--rand);border-radius:12px;padding:12px}
+.kachel b{display:block;font-size:22px;margin-top:4px}
+.balkenzeile{display:grid;grid-template-columns:minmax(90px,30%) 1fr auto;gap:8px;align-items:center;margin:6px 0}
+.balkenzeile .mini{height:10px}.balkenzeile .mini i{background:var(--ak)}
+.tage{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:8px}
+.tage div{flex:1;background:var(--ak);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+.tage div.null{background:var(--fl2)}
 @media (max-width:640px){
   thead{display:none}
   #liste tr,#pk-liste tr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--rand)}
@@ -71,6 +85,8 @@ td.taten{text-align:right;white-space:nowrap}
   <h1><b>Dragend</b> – <span data-t="titel">Verwaltung</span></h1>
   <nav>
     <button id="tab-spiele" class="an" data-t="spiele">Spiele</button>
+    <button id="tab-cover" data-t="cover_tab">Cover</button>
+    <button id="tab-stat" data-t="statistik">Statistik</button>
     <button id="tab-pk" data-t="papierkorb">Papierkorb</button>
   </nav>
 </header>
@@ -100,6 +116,40 @@ td.taten{text-align:right;white-space:nowrap}
       </table>
       <div class="leiste" style="margin-top:10px"><button class="knopf versteckt" id="mehr" data-t="mehr">Mehr anzeigen</button></div>
     </div>
+  </section>
+  <section id="ansicht-cover" class="versteckt">
+    <div class="karte">
+      <h2 data-t="cover_stand">Cover je System</h2>
+      <table>
+        <thead><tr><th>System</th><th class="zahl" data-t="spiele">Spiele</th><th class="zahl" data-t="mit_cover">mit Cover</th><th class="zahl" data-t="fehlen">fehlen</th><th></th></tr></thead>
+        <tbody id="cv-liste"></tbody>
+      </table>
+    </div>
+    <div class="karte versteckt" id="cv-detail">
+      <h2 id="cv-titel"></h2>
+      <div class="leiste">
+        <button class="knopf gut" id="cv-laden" data-t="boxart_laden">Fehlende am MiSTer laden (Boxart-Download)</button>
+        <span class="klein" id="cv-boxinfo" data-t="boxart_info">läuft im Hintergrund, lädt nur, was fehlt</span>
+      </div>
+      <div id="cv-log" class="versteckt"></div>
+      <div id="cv-ablage" tabindex="0"><span data-t="viele_cover">Viele Cover auf einmal: Bilder hierher ziehen oder klicken – zugeordnet wird über den Dateinamen</span></div>
+      <input type="file" id="cv-dateien" accept="image/jpeg,image/png" multiple class="versteckt">
+      <div id="cv-vorschlag" class="versteckt">
+        <table><thead><tr><th></th><th data-t="bild">Bild</th><th data-t="spiel">Spiel</th><th data-t="treffer">Treffer</th></tr></thead><tbody id="cv-vliste"></tbody></table>
+        <div class="leiste" style="margin-top:10px"><button class="knopf gut" id="cv-hoch" data-t="auswahl_hoch">Ausgewählte hochladen</button><span class="klein" id="cv-fortschritt"></span></div>
+      </div>
+      <h2 style="margin-top:16px" data-t="ohne_cover">Ohne Cover</h2>
+      <table><tbody id="cv-fehlend"></tbody></table>
+      <input type="file" id="cv-einzeln" accept="image/jpeg,image/png" class="versteckt">
+    </div>
+  </section>
+  <section id="ansicht-stat" class="versteckt">
+    <div class="kacheln" id="st-kacheln"></div>
+    <div class="karte"><h2 data-t="letzte_tage">Die letzten 30 Tage</h2><div class="tage" id="st-tage"></div><div class="klein" id="st-tage-info"></div></div>
+    <div class="karte"><h2 data-t="top_zeit">Am längsten gespielt</h2><div id="st-zeit"></div></div>
+    <div class="karte"><h2 data-t="top_starts">Am häufigsten gestartet</h2><div id="st-starts"></div></div>
+    <div class="karte"><h2 data-t="je_system">Spielzeit je System</h2><div id="st-system"></div></div>
+    <div class="karte" id="st-jahr-karte"><h2 id="st-jahr-titel"></h2><div id="st-jahr"></div></div>
   </section>
   <section id="ansicht-pk" class="versteckt">
     <div class="leiste">
@@ -163,7 +213,17 @@ const T = {
     cover_neu:"Neues Cover: JPG oder PNG hierher ziehen oder klicken",anzeigename:"Anzeigename",name_speichern:"Name speichern",
     name_weg:"Dateiname verwenden",kein_cover:"kein Cover",cover_ok:"Cover gesetzt – das alte liegt beiseite (.dragend_alt).",
     name_ok:"Name gespeichert.",fav_an:"★ Favorit",fav_aus:"☆ Als Favorit",fav_gesetzt:"Favorit: ",fav_weg:"Kein Favorit mehr: ",
-    details:"Details",nur_bild:"Nur JPG oder PNG."},
+    details:"Details",nur_bild:"Nur JPG oder PNG.",
+    cover_tab:"Cover",statistik:"Statistik",cover_stand:"Cover je System",mit_cover:"mit Cover",fehlen:"fehlen",
+    boxart_laden:"Fehlende am MiSTer laden (Boxart-Download)",boxart_info:"läuft im Hintergrund, lädt nur, was fehlt",cv_weitere:"… und %s weitere (nach dem Hochladen erscheinen sie hier).",boxart_keins:"Für dieses System gibt es keinen Boxart-Download – Cover hier hochladen.",
+    viele_cover:"Viele Cover auf einmal: Bilder hierher ziehen oder klicken – zugeordnet wird über den Dateinamen",
+    bild:"Bild",treffer:"Treffer",auswahl_hoch:"Ausgewählte hochladen",ohne_cover:"Ohne Cover",genau:"genau",aehnlich:"ähnlich",
+    kein_treffer:"kein Treffer",cv_titel:"%s: %s von %s ohne Cover",bild_waehlen:"Bild wählen",laedt:"lädt …",
+    boxart_laeuft:"Boxart-Download läuft (%s) …",boxart_fertig:"Boxart-Download beendet.",alle_da:"Alle Spiele haben ein Cover.",
+    hochgeladen_n:"%s von %s hochgeladen",letzte_tage:"Die letzten 30 Tage",top_zeit:"Am längsten gespielt",
+    top_starts:"Am häufigsten gestartet",je_system:"Spielzeit je System",gesamtzeit:"Spielzeit gesamt",starts:"Starts",
+    gespielt:"Spiele gespielt",systeme_n:"Systeme",jahr:"Das Jahr %s",jahr_text:"%s gespielt, %s Starts, %s Spiele auf %s Systemen. Meistgespielt: %s. Lieblingssystem: %s. Neu entdeckt: %s.",
+    noch_nichts:"Noch keine Spielzeit aufgezeichnet.",tage_info:"Gespielt an %s von 30 Tagen, zusammen %s."},
   en: {titel:"Management",spiele:"Games",papierkorb:"Trash",suchen:"Search …",hochladen:"Add ROMs",
     unterordner:"Sub-folder (empty = directly)",ablage:"Drop files here or click",spiel:"Game",ordner:"Folder",
     groesse:"Size",mehr:"Show more",leeren:"Empty trash",woher:"Was in",wann:"Deleted",
@@ -179,7 +239,17 @@ const T = {
     cover_neu:"New cover: drop a JPG or PNG here or click",anzeigename:"Display name",name_speichern:"Save name",
     name_weg:"Use file name",kein_cover:"no cover",cover_ok:"Cover set – the old one is kept aside (.dragend_alt).",
     name_ok:"Name saved.",fav_an:"★ Favourite",fav_aus:"☆ Add to favourites",fav_gesetzt:"Favourite: ",fav_weg:"No longer a favourite: ",
-    details:"Details",nur_bild:"Only JPG or PNG."}
+    details:"Details",nur_bild:"Only JPG or PNG.",
+    cover_tab:"Covers",statistik:"Statistics",cover_stand:"Covers per system",mit_cover:"with cover",fehlen:"missing",
+    boxart_laden:"Fetch missing on the MiSTer (box art download)",boxart_info:"runs in the background, fetches only what is missing",cv_weitere:"… and %s more (they show up here after uploading).",boxart_keins:"There is no box art download for this system – upload covers here.",
+    viele_cover:"Many covers at once: drop images here or click – matched by file name",
+    bild:"Image",treffer:"Match",auswahl_hoch:"Upload selected",ohne_cover:"Without cover",genau:"exact",aehnlich:"similar",
+    kein_treffer:"no match",cv_titel:"%s: %s of %s without cover",bild_waehlen:"Choose image",laedt:"loading …",
+    boxart_laeuft:"Box art download running (%s) …",boxart_fertig:"Box art download finished.",alle_da:"Every game has a cover.",
+    hochgeladen_n:"%s of %s uploaded",letzte_tage:"The last 30 days",top_zeit:"Played longest",
+    top_starts:"Started most often",je_system:"Play time per system",gesamtzeit:"Total play time",starts:"Starts",
+    gespielt:"Games played",systeme_n:"Systems",jahr:"The year %s",jahr_text:"%s played, %s starts, %s games on %s systems. Most played: %s. Favourite system: %s. Newly discovered: %s.",
+    noch_nichts:"No play time recorded yet.",tage_info:"Played on %s of 30 days, %s in total."}
 };
 let L = T.de, PIN = "", systeme = [], spiele = [], gezeigt = 200;
 const $ = id => document.getElementById(id);
@@ -213,13 +283,19 @@ async function laden(){
   }catch(e){ if(e.message!=="PIN"&&e.message!=="gesperrt") meldung(L.fehler+e.message, true); }
 }
 function aktSystem(){ return systeme.find(s=>s.key===$("system").value); }
+let systemLauf=0;
 async function systemLaden(){
   const s=aktSystem(); if(!s) return;
+  const lauf=++systemLauf;
   speicher("system", s.key);
   const z=$("ziel"); z.innerHTML="";
   for(const p of s.ziele){ const o=document.createElement("option"); o.value=p; o.textContent=p+(s.ordner.includes(p)?"":L.ordner_neu); z.appendChild(o); }
   $("endungen").textContent=L.endungen+s.endungen.join(" ");
-  spiele = await api("/api/spiele?sys="+encodeURIComponent(s.key));
+  const neu = await api("/api/spiele?sys="+encodeURIComponent(s.key));
+  // Wer schnell umschaltet: eine spaeter eintreffende Antwort fuer das
+  // vorige System darf die Liste nicht ueberschreiben.
+  if(lauf!==systemLauf) return;
+  spiele = neu;
   const ordner=new Set(spiele.map(x=>x.ordner).filter(Boolean)), dl=$("ordnerliste"); dl.innerHTML="";
   for(const o of [...ordner].sort()){ const e=document.createElement("option"); e.value=o; dl.appendChild(e); }
   gezeigt=200; zeigen();
@@ -379,12 +455,137 @@ async function pkLaden(){
     }
   }catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message,true); }
 }
-function tab(welche){
-  $("tab-spiele").classList.toggle("an", welche==="spiele"); $("tab-pk").classList.toggle("an", welche==="pk");
-  $("ansicht-spiele").classList.toggle("versteckt", welche!=="spiele"); $("ansicht-pk").classList.toggle("versteckt", welche!=="pk");
-  if(welche==="pk") pkLaden(); else systemLaden().catch(()=>{});
+// ------------------------------------------------- Cover-Abgleich (Stufe 3)
+let cvSystem=null, cvVorschlag=[], cvLauf=0, cvPoll=null, cvWahl=0;
+function dauer(s){ s=Math.max(0,Math.round(s||0)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60);
+  return h? h+" h "+m+" min" : m+" min"; }
+async function cvLaden(){
+  const lauf=++cvLauf, tb=$("cv-liste"); tb.innerHTML="";
+  if(!systeme.length){ try{ systeme=await api("/api/systeme"); }catch(e){ return; } }
+  for(const s of systeme.filter(s=>s.ordner.length)){
+    const tr=tb.insertRow(); tr.className="waehlbar"; tr.dataset.sys=s.key;
+    tr.insertCell().textContent=s.name;
+    for(let i=0;i<3;i++){ const c=tr.insertCell(); c.className="zahl"; c.textContent="…"; }
+    const b=tr.insertCell(); b.innerHTML='<div class="mini"><i></i></div>';
+    tr.onclick=()=>cvWaehlen(s.key);
+  }
+  for(const tr of [...tb.rows]){
+    if(lauf!==cvLauf) return;
+    try{ const st=await api("/api/cover_stand?sys="+encodeURIComponent(tr.dataset.sys));
+      tr.cells[1].textContent=st.spiele; tr.cells[2].textContent=st.mit; tr.cells[3].textContent=st.spiele-st.mit;
+      tr.cells[4].firstChild.firstChild.style.width=(st.spiele?100*st.mit/st.spiele:100)+"%";
+    }catch(e){ if(e.message==="PIN") return; tr.cells[1].textContent="–"; }
+  }
 }
-$("tab-spiele").onclick=()=>tab("spiele"); $("tab-pk").onclick=()=>tab("pk");
+async function cvWaehlen(sk){
+  cvSystem=sk; [...$("cv-liste").rows].forEach(r=>r.classList.toggle("gewaehlt", r.dataset.sys===sk));
+  $("cv-detail").classList.remove("versteckt"); $("cv-vorschlag").classList.add("versteckt");
+  const wahl=++cvWahl;
+  const st=await api("/api/cover_stand?sys="+encodeURIComponent(sk));
+  if(wahl!==cvWahl) return;          // inzwischen ein anderes System gewaehlt
+  const zeile=[...$("cv-liste").rows].find(r=>r.dataset.sys===sk);
+  if(zeile){ zeile.cells[1].textContent=st.spiele; zeile.cells[2].textContent=st.mit; zeile.cells[3].textContent=st.spiele-st.mit;
+    zeile.cells[4].firstChild.firstChild.style.width=(st.spiele?100*st.mit/st.spiele:100)+"%"; }
+  $("cv-titel").textContent=f(L.cv_titel, st.name, st.fehlend.length, st.spiele);
+  $("cv-laden").classList.toggle("versteckt", !st.boxart);
+  $("cv-boxinfo").textContent=st.boxart?L.boxart_info:L.boxart_keins;
+  const tb=$("cv-fehlend"); tb.innerHTML="";
+  if(!st.fehlend.length){ const c=tb.insertRow().insertCell(); c.className="klein"; c.textContent=L.alle_da; }
+  for(const x of st.fehlend.slice(0,1000)){
+    const tr=tb.insertRow(); const a=tr.insertCell(); a.className="name"; a.textContent=x.anzeige||x.name;
+    const o=document.createElement("span"); o.className="orig"; o.textContent=x.name+(x.ordner?"  ·  "+x.ordner:""); a.appendChild(o);
+    const t=tr.insertCell(); t.className="taten"; const b=document.createElement("button"); b.className="knopf"; b.textContent=L.bild_waehlen;
+    b.onclick=()=>{ const inp=$("cv-einzeln"); inp.onchange=async e=>{ const d=e.target.files[0]; e.target.value="";
+      if(!d) return; if(await cvCoverHoch(sk, x.pfad, d)) tr.remove(); }; inp.click(); };
+    t.appendChild(b);
+  }
+  if(st.fehlend.length>1000){ const c=tb.insertRow().insertCell(); c.className="klein"; c.textContent=f(L.cv_weitere, st.fehlend.length-1000); }
+  boxartStand();
+}
+async function cvCoverHoch(sk, pfad, datei){
+  if(!/^image\/(jpeg|png)$/.test(datei.type)){ meldung(L.nur_bild,true); return false; }
+  const r=await fetch("/api/cover?sys="+encodeURIComponent(sk)+"&pfad="+encodeURIComponent(pfad),
+    {method:"POST",headers:{"X-Dragend":"1","X-Dragend-PIN":PIN},body:datei});
+  if(r.status===401){ pinFragen(); return false; }
+  let j=null; try{ j=await r.json(); }catch(e){}
+  if(!r.ok){ meldung(L.fehler+((j&&j.fehler)||("HTTP "+r.status)),true); return false; }
+  return true;
+}
+async function cvViele(dateien){
+  if(!cvSystem) return;
+  dateien=[...dateien].filter(d=>/^image\/(jpeg|png)$/.test(d.type));
+  if(!dateien.length){ meldung(L.nur_bild,true); return; }
+  try{
+    const z=await api("/api/cover_zuordnen",{sys:cvSystem,dateien:dateien.map(d=>d.name)});
+    cvVorschlag=z.map((v,i)=>Object.assign({datei_obj:dateien[i]}, v));
+    const tb=$("cv-vliste"); tb.innerHTML="";
+    for(const v of cvVorschlag){
+      const tr=tb.insertRow(); const c=tr.insertCell(); const cb=document.createElement("input"); cb.type="checkbox";
+      cb.checked=!!v.pfad; cb.disabled=!v.pfad; v.cb=cb; c.appendChild(cb);
+      tr.insertCell().textContent=v.datei; tr.insertCell().textContent=v.name||"–";
+      const t=tr.insertCell(); t.className="klein"; t.textContent=v.art==="genau"?L.genau:(v.art==="aehnlich"?L.aehnlich:L.kein_treffer);
+    }
+    $("cv-fortschritt").textContent=""; $("cv-vorschlag").classList.remove("versteckt");
+  }catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message,true); }
+}
+$("cv-hoch").onclick=async()=>{
+  const wahl=cvVorschlag.filter(v=>v.pfad&&v.cb.checked); let n=0;
+  for(const v of wahl){ if(await cvCoverHoch(cvSystem, v.pfad, v.datei_obj)) n++; $("cv-fortschritt").textContent=f(L.hochgeladen_n, n, wahl.length); }
+  meldung(f(L.hochgeladen_n, n, wahl.length)); await cvWaehlen(cvSystem);
+};
+const cva=$("cv-ablage");
+cva.onclick=()=>$("cv-dateien").click();
+cva.onkeydown=e=>{ if(e.key==="Enter"||e.key===" ") $("cv-dateien").click(); };
+$("cv-dateien").onchange=e=>{ cvViele(e.target.files); e.target.value=""; };
+cva.ondragover=e=>{ e.preventDefault(); cva.classList.add("drueber"); };
+cva.ondragleave=()=>cva.classList.remove("drueber");
+cva.ondrop=e=>{ e.preventDefault(); cva.classList.remove("drueber"); cvViele(e.dataTransfer.files); };
+async function boxartStand(){
+  clearTimeout(cvPoll);
+  try{ const s=await api("/api/boxart_stand"), log=$("cv-log");
+    if(s.system){ log.classList.remove("versteckt"); log.textContent=(s.laeuft?f(L.boxart_laeuft,s.system):L.boxart_fertig)+"\n"+s.zeilen.join("\n"); log.scrollTop=log.scrollHeight; }
+    $("cv-laden").disabled=s.laeuft;
+    if(s.laeuft) cvPoll=setTimeout(boxartStand, 2000);
+    else if(boxartStand.lief){ boxartStand.lief=false; if(cvSystem) cvWaehlen(cvSystem); }
+    if(s.laeuft) boxartStand.lief=true;
+  }catch(e){}
+}
+$("cv-laden").onclick=async()=>{ try{ await api("/api/boxart_laden",{sys:cvSystem}); boxartStand(); }catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message,true); } };
+// ------------------------------------------------------ Statistik (Stufe 3)
+function balken(ziel, liste, wert, text){
+  const max=Math.max(1,...liste.map(wert)); ziel.innerHTML="";
+  if(!liste.length){ ziel.innerHTML='<div class="klein">'+L.noch_nichts+'</div>'; return; }
+  for(const x of liste){ const z=document.createElement("div"); z.className="balkenzeile";
+    const n=document.createElement("div"); n.className="name"; n.textContent=x.name||x.system;
+    if(x.system&&x.name){ const o=document.createElement("span"); o.className="orig"; o.textContent=x.system; n.appendChild(o); }
+    const m=document.createElement("div"); m.className="mini"; const i=document.createElement("i"); i.style.width=(100*wert(x)/max)+"%"; m.appendChild(i);
+    const w=document.createElement("div"); w.className="klein"; w.textContent=text(x); z.append(n,m,w); ziel.appendChild(z); }
+}
+async function statLaden(){
+  try{
+    const s=await api("/api/statistik");
+    const k=$("st-kacheln"); k.innerHTML="";
+    for(const [t,v] of [[L.gesamtzeit,dauer(s.gesamt_sekunden)],[L.starts,s.gesamt_starts],[L.gespielt,s.spiele],[L.systeme_n,s.systeme]]){
+      const d=document.createElement("div"); d.className="kachel"; d.innerHTML='<span class="klein"></span><b></b>';
+      d.firstChild.textContent=t; d.lastChild.textContent=v; k.appendChild(d); }
+    const tg=$("st-tage"); tg.innerHTML=""; const mx=Math.max(1,...s.tage.map(t=>t.sekunden));
+    for(const t of s.tage){ const d=document.createElement("div"); d.className=t.sekunden?"":"null";
+      d.style.height=(t.sekunden?Math.max(4,100*t.sekunden/mx):2)+"%"; d.title=t.tag+": "+dauer(t.sekunden)+(t.spiele.length?" – "+t.spiele.join(", "):""); tg.appendChild(d); }
+    $("st-tage-info").textContent=f(L.tage_info, s.tage.filter(t=>t.sekunden).length, dauer(s.tage.reduce((a,t)=>a+t.sekunden,0)));
+    balken($("st-zeit"), s.top_zeit, x=>x.sekunden, x=>dauer(x.sekunden));
+    balken($("st-starts"), s.top_starts, x=>x.starts, x=>String(x.starts));
+    balken($("st-system"), s.je_system, x=>x.sekunden, x=>dauer(x.sekunden));
+    const j=s.jahr; $("st-jahr-karte").classList.toggle("versteckt", !j);
+    if(j){ $("st-jahr-titel").textContent=f(L.jahr, j.year);
+      $("st-jahr").textContent=f(L.jahr_text, dauer(j.total_seconds), j.total_launches, j.distinct_games, j.distinct_systems, j.top_game||"–", j.favorite_system||"–", j.discovered_this_year); }
+  }catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message,true); }
+}
+function tab(welche){
+  for(const n of ["spiele","cover","stat","pk"]){
+    $("tab-"+n).classList.toggle("an", welche===n); $("ansicht-"+n).classList.toggle("versteckt", welche!==n); }
+  if(welche==="pk") pkLaden(); else if(welche==="cover") cvLaden(); else if(welche==="stat") statLaden(); else systemLaden().catch(()=>{});
+}
+$("tab-spiele").onclick=()=>tab("spiele"); $("tab-cover").onclick=()=>tab("cover"); $("tab-stat").onclick=()=>tab("stat"); $("tab-pk").onclick=()=>tab("pk");
 (async()=>{
   PIN = speicher("pin") || "";
   try{ const info=await (await fetch("/api/info")).json(); if(info.sprache==="en"){ L=T.en; document.documentElement.lang="en"; }

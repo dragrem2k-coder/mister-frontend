@@ -13,6 +13,14 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Verwaltung im Browser: Cover-Abgleich und Statistik.** Reiter
+  *Cover*: je System, wie viele Cover da sind und welche fehlen; viele
+  Bilder auf einmal hineinziehen – zugeordnet über den Dateinamen, auch
+  ähnliche Namen; fehlende per Knopf am MiSTer laden lassen. Reiter
+  *Statistik*: Spielzeit, Starts, die letzten 30 Tage, Bestenlisten.
+  Berichtigt: wer das System schnell umschaltete, sah manchmal die
+  Liste des vorigen.
+
 - **Verwaltung im Browser, Stufe 2.** Ein Klick auf ein Spiel: eigenes
   Cover hochladen (JPG/PNG, das alte wird nur beiseitegelegt),
   Anzeigenamen berichtigen, Favorit setzen – das Frontend zeichnet sofort

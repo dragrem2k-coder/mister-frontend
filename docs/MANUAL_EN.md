@@ -3582,6 +3582,32 @@ The ROM watcher updates the lists on the TV by itself.
 
 The frontend takes the changes over at once and redraws.
 
+**Since build 389 – *Covers* tab:**
+
+- **Covers per system:** how many games, how many with a cover, how many
+  without – with a bar. It counts what the frontend would find too (own
+  cover folders, gamelist, external databases, base game).
+- Clicking a system shows the **games without a cover**; each row has
+  *Choose image* for a single cover.
+- **Many covers at once:** drop images (JPG/PNG) onto the field. The page
+  matches them by file name – *exact* (same name as the ROM) or *similar*
+  (same name without brackets and punctuation, e.g. "Super Mario World
+  (Europe).png" to "Super Mario World (USA).sfc"; a game without a cover
+  is preferred). You see the proposal, can untick single ones and then
+  upload them all – stored like a single cover.
+- **Fetch missing on the MiSTer** starts the box art download
+  (`mister_boxart.py`) for this one system in the background – with the
+  cover size of the current resolution (CRT or HDMI), fetching only what
+  is missing. The page shows the progress; afterwards the frontend picks
+  up the new covers by itself. Only one download runs at a time. Systems
+  without a database (e.g. SMW hacks, tracker, Game & Watch) have no such
+  button – upload covers there.
+
+**Since build 389 – *Statistics* tab:** total play time, launches, games
+played and systems; one bar per day for the last 30 days; longest played
+and most launched (ten each); play time per system and the year in
+review. The numbers are the same as on the TV – the page only reads them.
+
 **Security:**
 
 - reachable only from the home network (private addresses), only via the

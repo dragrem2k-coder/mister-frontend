@@ -4039,6 +4039,34 @@ Die Listen am Fernseher aktualisiert der ROM-Wächter von selbst.
 
 Das Frontend übernimmt die Änderungen sofort und zeichnet neu.
 
+**Seit Build 389 – Reiter *Cover*:**
+
+- **Cover je System:** wie viele Spiele, wie viele mit Cover, wie viele
+  ohne – mit Balken. Gezählt wird, was auch das Frontend fände (eigene
+  Cover-Ordner, gamelist, fremde Datenbanken, Basis-Spiel).
+- Ein Klick auf ein System zeigt die **Spiele ohne Cover**; je Zeile
+  *Bild wählen* für ein einzelnes Cover.
+- **Viele Cover auf einmal:** Bilder (JPG/PNG) in das Feld ziehen. Die
+  Seite ordnet sie über den Dateinamen zu – *genau* (gleicher Name wie
+  die ROM) oder *ähnlich* (gleicher Name ohne Klammern und Satzzeichen,
+  z. B. „Super Mario World (Europe).png“ zu „Super Mario World
+  (USA).sfc“; ein Spiel ohne Cover hat dabei Vorrang). Man sieht den
+  Vorschlag, kann einzelne abwählen und lädt dann alle hoch – abgelegt
+  wie beim Einzel-Cover.
+- **Fehlende am MiSTer laden** startet den Boxart-Download
+  (`mister_boxart.py`) für dieses eine System im Hintergrund – mit der
+  Cover-Größe der jetzigen Auflösung (CRT oder HDMI), lädt nur, was
+  fehlt. Den Fortschritt zeigt die Seite; danach übernimmt das Frontend
+  die neuen Cover von selbst. Es läuft immer nur ein Download. Für
+  Systeme ohne Datenbank (z. B. SMW-Hacks, Tracker, Game & Watch) gibt
+  es den Knopf nicht – dort Cover hochladen.
+
+**Seit Build 389 – Reiter *Statistik*:** Spielzeit gesamt, Starts,
+gespielte Spiele und Systeme; ein Balken je Tag der letzten 30 Tage; am
+längsten gespielt und am häufigsten gestartet (je zehn); Spielzeit je
+System und das Jahr im Rückblick. Die Zahlen sind dieselben wie am
+Fernseher – die Seite liest sie nur.
+
 **Sicherheit:**
 
 - nur aus dem Heimnetz erreichbar (private Adressen), nur unter der

@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Browser management: cover check and statistics.** *Covers* tab: per
+  system, how many covers are there and which are missing; drop many
+  images at once – matched by file name, similar names too; have missing
+  ones fetched on the MiSTer with one button. *Statistics* tab: play
+  time, launches, the last 30 days, top lists. Fixed: switching the
+  system quickly sometimes showed the previous system's list.
+
 - **Browser management, stage 2.** Click a game: upload your own cover
   (JPG/PNG, the old one is only kept aside), correct the display name,
   set it as favourite – the frontend redraws at once. Favourites also

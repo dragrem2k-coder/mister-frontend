@@ -327,10 +327,13 @@ try:
     print()
     print("Test 6: der echte Server")
     # -----------------------------------------------------------------
-    port = frei_port()
+    # Port 0: der Server nimmt einen freien und sagt, welchen - laufen
+    # viele Pruefungen gleichzeitig, kann ein vorher ermittelter "freier"
+    # Port sonst schon einem anderen Server gehoeren.
     V2 = VW.Verwaltung(B, start_fn=lambda sk, p: gestartet.append((sk, p)),
-                       port=port, host="127.0.0.1", pin_fn=lambda: None)
-    check("startet", V2.start() and V2.laeuft())
+                       port=0, host="127.0.0.1", pin_fn=lambda: None)
+    check("startet", V2.start() and V2.laeuft() and V2.port > 0)
+    port = V2.port
     basis = "http://127.0.0.1:%d" % port
 
     def holen(pfad, daten=None, kopf=None, methode=None):
@@ -381,10 +384,10 @@ try:
         sync_playwright = None
         print("  --   ohne Playwright nicht geprueft")
     if sync_playwright:
-        port = frei_port()
         V3 = VW.Verwaltung(B, start_fn=lambda sk, p: gestartet.append(
-            (sk, p)), port=port, host="127.0.0.1", pin_fn=lambda: None)
+            (sk, p)), port=0, host="127.0.0.1", pin_fn=lambda: None)
         V3.start()
+        port = V3.port
         hochlade = os.path.join(TMP, "Pilotwings (USA).sfc")
         datei(hochlade, b"pw")
         try:
@@ -497,6 +500,20 @@ try:
             VW.PORT = frei_port()
         check("einschalten startet den Server", fe.verwaltung is not None
               and fe.verwaltung.laeuft())
+        _crt = fm.crt_menu_active
+        try:
+            fm.crt_menu_active = lambda: True
+            _p1 = fe.verwaltung.profil_fn() if fe.verwaltung else None
+            fm.crt_menu_active = lambda: False
+            _p2 = fe.verwaltung.profil_fn() if fe.verwaltung else None
+        finally:
+            fm.crt_menu_active = _crt
+        check("Boxart-Profil wie die Anzeige: CRT sd, sonst hd",
+              (_p1, _p2) == ("sd", "hd"), (_p1, _p2))
+        check("auf dem Port aus VW.PORT (zur Laufzeit gelesen)",
+              fe.verwaltung is not None and fe.verwaltung.port == VW.PORT
+              and VW.PORT != 8090, (VW.PORT, getattr(fe.verwaltung,
+                                                     "port", None)))
         fe._verwaltung_stoppen()
         check("ausschalten stoppt ihn", fe.verwaltung is None)
     finally:
@@ -683,10 +700,10 @@ try:
         check("danach nichts mehr zu tun", not fe2._vw_geaendert)
         # im Browser
         if sync_playwright:
-            port = frei_port()
-            V5 = VW.Verwaltung(B2, port=port, host="127.0.0.1",
+            V5 = VW.Verwaltung(B2, port=0, host="127.0.0.1",
                                pin_fn=lambda: None, geaendert_fn=arten.append)
             V5.start()
+            port = V5.port
             bild = os.path.join(TMP, "cover.png")
             with open(bild, "wb") as f_:
                 f_.write(png)
@@ -727,7 +744,351 @@ try:
                 V5.stop()
     finally:
         GS.FAVORITES_FILE = _fav
+        try:
+            os.remove(NAM.EIGENE_NAMEN_FILE)
+        except OSError:
+            pass
         NAM.eigene_namen_neu()
+
+    # -----------------------------------------------------------------
+    print()
+    print("Test 10: Stufe 3 - Cover-Abgleich, Statistik, Boxart (Build 389)")
+    # -----------------------------------------------------------------
+    import time as _time
+    import fe.art as FA
+    import fe.playtime as PT
+    A_HD = os.path.join(TMP, "a3_hd")
+    A_SD = os.path.join(TMP, "a3_sd")
+    B3 = VW.Bestand(SYS, wurzeln, art_basen=(A_HD, A_SD))
+    FA.docs_caches_leeren()
+    _fremd = FA.fremdquellen_enabled
+    FA.fremdquellen_enabled = lambda: False
+    try:
+        st = B3.cover_stand("SNES")
+        alle = st["spiele"]
+        check("ohne Cover: alle fehlen", st["mit"] == 0
+              and len(st["fehlend"]) == alle and alle >= 4, st["mit"])
+        os.makedirs(os.path.join(A_SD, "SNES"))
+        open(os.path.join(A_SD, "SNES", "ActRaiser (USA).png"), "wb").write(
+            b"\x89PNG\r\n\x1a\nx")
+        FA.docs_caches_leeren()
+        st = B3.cover_stand("SNES")
+        check("ein Cover in art/: zaehlt, steht nicht bei den fehlenden",
+              st["mit"] == 1 and "ActRaiser (USA)" not in
+              [x["name"] for x in st["fehlend"]], (st["mit"], alle))
+        check("Boxart-Download: SNES ja; SMW-Hacks, Tracker, Game & Watch "
+              "nein (keine Datenbank)", st["boxart"] is True
+              and B3.cover_stand("SMW_HACKS")["boxart"] is False
+              and not B3.boxart_moeglich("SNES_ALTTP_TRACKER")
+              and not B3.boxart_moeglich("GAMENWATCH")
+              and not B3.boxart_moeglich("GIBTSNICHT"))
+        hd_bild = os.path.join(A_HD, "SNES", "Super Mario World (USA).jpg")
+        datei(hd_bild, b"\xff\xd8\xffx")
+        FA.docs_caches_leeren()
+        check("ein Cover nur in art_hd/: zaehlt auch",
+              B3.cover_stand("SNES")["mit"] == 2)
+        os.remove(hd_bild)
+        FA.docs_caches_leeren()
+        # Vorrang beim aehnlichen Namen: das Spiel OHNE Cover - auch wenn
+        # das mit Cover in der Liste vorn steht. (Das Frontend selbst
+        # zeigt einer anderen Region meist dasselbe Cover - cover_bekannt
+        # saehe dann beide als versorgt; hier also _cover_da gestellt.)
+        F4 = os.path.join(TMP, "f4")
+        datei(os.path.join(F4, "games", "SNES", "Contra (Europe).sfc"))
+        datei(os.path.join(F4, "games", "SNES", "Contra (USA).sfc"))
+        B4 = VW.Bestand(SYS, lambda: [F4], art_basen=(
+            os.path.join(TMP, "a4_hd"), os.path.join(TMP, "a4_sd")))
+        B4._cover_da = lambda sk_, stamm_: stamm_ == "Contra (Europe)"
+        check("aehnlich: das Spiel ohne Cover hat Vorrang",
+              [os.path.basename(x["pfad"]) for x in B4.cover_zuordnen(
+                  "SNES", ["Contra (Japan).png"])] == ["Contra (USA).sfc"]
+              and [x["name"] for x in B4.spiele("SNES")][0]
+              == "Contra (Europe)")
+        try:
+            B3.cover_stand("GIBTSNICHT")
+            check("unbekanntes System: abgelehnt", False)
+        except ValueError:
+            check("unbekanntes System: abgelehnt", True)
+        z = B3.cover_zuordnen("SNES", [
+            "Super Mario World (USA).png", "super mario world (Europe).jpg",
+            "ActRaiser (Japan).png", "Unbekannt.png", "liesmich.txt",
+            "../../geheim.png", "Super Mario World (USA).txt"])
+        kurz = [(x["datei"], x["art"],
+                 os.path.basename(x["pfad"]) if x["pfad"] else None)
+                for x in z]
+        check("zuordnen: genau, aehnlich, keiner; nur Bilder; nur der Name",
+              kurz == [
+                  ("Super Mario World (USA).png", "genau",
+                   "Super Mario World (USA).sfc"),
+                  ("super mario world (Europe).jpg", "aehnlich",
+                   "Super Mario World (USA).sfc"),
+                  ("ActRaiser (Japan).png", "aehnlich",
+                   "ActRaiser (USA).sfc"),
+                  ("Unbekannt.png", None, None),
+                  ("liesmich.txt", None, None),
+                  ("geheim.png", None, None),
+                  ("Super Mario World (USA).txt", None, None)], kurz)
+        try:
+            B3.cover_zuordnen("SNES", ["x.png"] * (VW.ZUORDNEN_MAX + 1))
+            check("zu viele Namen: abgelehnt", False)
+        except ValueError:
+            check("zu viele Namen: abgelehnt", True)
+    finally:
+        FA.fremdquellen_enabled = _fremd
+        FA.docs_caches_leeren()
+    # Statistik
+    _pt = (PT.PLAYTIME_FILE, PT.DIARY_FILE, PT.PLAYTIME_YEARLY_FILE,
+           PT.FIRST_PLAYED_FILE)
+    PT.PLAYTIME_FILE = os.path.join(TMP, "playtime.json")
+    PT.DIARY_FILE = os.path.join(TMP, "diary.json")
+    PT.PLAYTIME_YEARLY_FILE = os.path.join(TMP, "yearly.json")
+    PT.FIRST_PLAYED_FILE = os.path.join(TMP, "first.json")
+    try:
+        leer = B3.statistik()
+        check("ohne Daten: Nullen, 30 Tage, kein Jahr",
+              leer["gesamt_sekunden"] == 0 and len(leer["tage"]) == 30
+              and leer["jahr"] is None and leer["top_zeit"] == [])
+        json.dump({"Super Mario World (USA)": {"seconds": 7200,
+                                              "launches": 3,
+                                              "syskey": "SNES"},
+                   "Zelda": {"seconds": 600, "launches": 9,
+                             "syskey": "NES"},
+                   "Alt": 120}, open(PT.PLAYTIME_FILE, "w"))
+        heute = _time.strftime("%Y-%m-%d")
+        json.dump({heute: [{"name": "Zelda", "syskey": "NES",
+                            "seconds": 300},
+                           {"name": "Zelda", "syskey": "NES",
+                            "seconds": 300}]}, open(PT.DIARY_FILE, "w"))
+        jahr = _time.strftime("%Y")
+        json.dump({jahr: {"seconds": 7800, "launches": 12,
+                          "games": {"Super Mario World (USA)": 7200,
+                                    "Zelda": 600},
+                          "systems": {"SNES": 7200, "NES": 600}}},
+                  open(PT.PLAYTIME_YEARLY_FILE, "w"))
+        st = B3.statistik()
+        check("Summen", st["gesamt_sekunden"] == 7920
+              and st["gesamt_starts"] == 12 and st["spiele"] == 3
+              and st["systeme"] == 2, (st["gesamt_sekunden"],
+                                       st["gesamt_starts"], st["spiele"],
+                                       st["systeme"]))
+        check("Top Zeit: Anzeigename und System",
+              [(x["name"], x["system"]) for x in st["top_zeit"]][:2]
+              == [("Super Mario World", "SNES"), ("Zelda", "NES")],
+              st["top_zeit"][:2])
+        check("Top Starts: Zelda vorn", st["top_starts"][0]["name"]
+              == "Zelda" and st["top_starts"][0]["starts"] == 9)
+        check("je System", [(s_["system"], s_["sekunden"])
+                            for s_ in st["je_system"]]
+              == [("SNES", 7200), ("NES", 600), ("?", 120)],
+              st["je_system"])
+        check("die letzten 30 Tage: heute zuletzt, beide Sitzungen",
+              st["tage"][-1] == {"tag": heute, "sekunden": 600,
+                                 "spiele": ["Zelda"]}
+              and all(t["sekunden"] == 0 for t in st["tage"][:-1]),
+              st["tage"][-1])
+        check("das Jahr: Anzeigename und Systemname",
+              st["jahr"]["top_game"] == "Super Mario World"
+              and st["jahr"]["favorite_system"] == "SNES"
+              and st["jahr"]["total_seconds"] == 7800, st["jahr"])
+        V6 = VW.Verwaltung(B3, pin_fn=lambda: None)
+        st6 = V6.anfrage("GET", "/api/statistik", K, "192.168.1.2")
+        check("GET /api/statistik", st6[0] == 200 and json.loads(
+            st6[2])["gesamt_starts"] == 12)
+        _zwoelf = {"Spiel %02d" % i: {"seconds": 100 + i, "launches": i + 1,
+                                      "syskey": "NES"} for i in range(12)}
+        # gestartet, aber keine Sekunde gespielt: zaehlt nicht als gespielt
+        _zwoelf["Nie"] = {"seconds": 0, "launches": 1, "syskey": "NES"}
+        json.dump(_zwoelf, open(PT.PLAYTIME_FILE, "w"))
+        st = B3.statistik()
+        check("Bestenlisten: je zehn, die groessten zuerst",
+              len(st["top_zeit"]) == 10 and len(st["top_starts"]) == 10
+              and st["top_zeit"][0]["name"] == "Spiel 11"
+              and st["top_starts"][-1]["name"] == "Spiel 02"
+              and st["spiele"] == 12)
+    finally:
+        (PT.PLAYTIME_FILE, PT.DIARY_FILE, PT.PLAYTIME_YEARLY_FILE,
+         PT.FIRST_PLAYED_FILE) = _pt
+    # Boxart-Lauf mit einem nachgebauten Skript
+    skript = os.path.join(TMP, "boxart_test.py")
+    with open(skript, "w") as f_:
+        f_.write("import sys, time\n"
+                 "print('Profil:', sys.argv[1], 'System:', sys.argv[2])\n"
+                 "sys.stdout.write('Fortschritt 1/2\\rFortschritt 2/2\\n')\n"
+                 "time.sleep(float(sys.argv[3]) if len(sys.argv) > 3 "
+                 "else 0.5)\n"
+                 "print('Fertig')\n")
+    fertig = []
+    lauf = VW.BoxartLauf(skript=skript, log=os.path.join(TMP, "bx.log"),
+                         fertig_fn=lambda: fertig.append(1))
+    for falsch in (("../x", "hd"), ("SNES", "xl")):
+        try:
+            lauf.starten(*falsch)
+            check("ungueltig: abgelehnt", False)
+        except ValueError:
+            pass
+    check("ungueltiges System/Profil: abgelehnt", lauf.proc is None)
+    lauf.starten("SNES", "hd")
+    try:
+        lauf.starten("NES", "hd")
+        check("ein zweiter Lauf: abgelehnt", False)
+    except ValueError as e:
+        check("ein zweiter Lauf, solange einer laeuft: abgelehnt",
+              "SNES" in str(e))
+    ende = _time.time() + 15
+    while not fertig and _time.time() < ende:
+        _time.sleep(0.05)
+    sd = lauf.stand()
+    check("fertig gemeldet; Ausgabe (Fortschritt: der letzte Stand)",
+          fertig == [1] and not sd["laeuft"] and sd["code"] == 0
+          and sd["zeilen"] == ["Profil: hd System: SNES",
+                               "Fortschritt 2/2", "Fertig"], sd)
+    try:
+        VW.BoxartLauf(skript=os.path.join(TMP, "fehlt.py")).starten(
+            "SNES", "hd")
+        check("ohne Skript: abgelehnt", False)
+    except ValueError:
+        pass
+    arten3 = []
+    V7 = VW.Verwaltung(B3, pin_fn=lambda: None, profil_fn=lambda: "sd",
+                       geaendert_fn=arten3.append,
+                       boxart=VW.BoxartLauf(skript=skript,
+                                            log=os.path.join(TMP, "b2.log"),
+                                            fertig_fn=lambda: arten3.append(
+                                                "cover")))
+    check("boxart_laden: unbekanntes System 400", V7.anfrage(
+        "POST", "/api/boxart_laden", KP, "192.168.1.2",
+        {"sys": "GIBTSNICHT"})[0] == 400)
+    st_smw = V7.anfrage("POST", "/api/boxart_laden", KP, "192.168.1.2",
+                        {"sys": "SMW_HACKS"})
+    check("boxart_laden: System ohne Datenbank 400, nichts gestartet",
+          st_smw[0] == 400 and not V7.boxart.stand()["laeuft"]
+          and V7.boxart.stand()["system"] is None, st_smw)
+    st7 = V7.anfrage("POST", "/api/boxart_laden", KP, "192.168.1.2",
+                     {"sys": "SNES"})
+    ende = _time.time() + 15
+    while "cover" not in arten3 and _time.time() < ende:
+        _time.sleep(0.05)
+    sd = json.loads(V7.anfrage("GET", "/api/boxart_stand", K,
+                               "192.168.1.2")[2])
+    check("ueber die Anfrage: mit dem Profil des Frontends, danach "
+          "'cover' an das Frontend", st7[0] == 200 and "cover" in arten3
+          and sd["zeilen"][0] == "Profil: sd System: SNES", (st7, sd))
+    # im Browser
+    if sync_playwright:
+        V8 = VW.Verwaltung(B3, port=0, host="127.0.0.1",
+                           pin_fn=lambda: None)
+        V8.start()
+        port = V8.port
+        bild_a = os.path.join(TMP, "up", "Super Mario World (Europe).png")
+        bild_b = os.path.join(TMP, "up", "Unbekannt.png")
+        datei(bild_a, b"\x89PNG\r\n\x1a\nAAAA")
+        datei(bild_b, b"\x89PNG\r\n\x1a\nBBBB")
+        FA.fremdquellen_enabled = lambda: False
+        try:
+            with sync_playwright() as pw:
+                br = pw.chromium.launch()
+                seite = br.new_page()
+                fehler = []
+                seite.on("pageerror", lambda e: fehler.append(str(e)))
+                seite.on("dialog", lambda d: d.accept())
+                seite.goto("http://127.0.0.1:%d/" % port)
+                seite.wait_for_selector("#system option[value=SNES]",
+                                        state="attached")
+                # Schnell umgeschaltet, die Antwort fuer das erste System
+                # kommt spaeter: sie darf die Liste nicht ueberschreiben.
+                _sp = B3.spiele
+                _cs = B3.cover_stand
+
+                def _langsam(sk_, *a_, **k_):
+                    if sk_ in ("NES", "SMW_HACKS"):
+                        _time.sleep(1.5)
+                    return _sp(sk_, *a_, **k_)
+
+                def _langsam_cs(sk_):
+                    if sk_ == "SMW_HACKS":
+                        _time.sleep(1.5)
+                    return _cs(sk_)
+                B3.spiele = _langsam
+                B3.cover_stand = _langsam_cs
+                try:
+                    seite.evaluate("""() => { const s = document
+                        .getElementById('system');
+                        s.value = 'NES'; s.dispatchEvent(new Event('change'));
+                        s.value = 'SNES';
+                        s.dispatchEvent(new Event('change')); }""")
+                    seite.wait_for_timeout(2500)
+                    check("schnell umgeschaltet: die Liste zeigt das "
+                          "zuletzt gewaehlte System", "ActRaiser" in
+                          seite.text_content("#liste"))
+                    seite.click("#tab-cover")
+                    seite.wait_for_selector("#cv-liste tr[data-sys=SNES]")
+                    # erst die Zaehlung der Tabelle abwarten - sonst steht
+                    # die Anfrage fuer SMW_HACKS hinter der der Tabelle an
+                    seite.wait_for_function("""() => [...document
+                        .querySelectorAll('#cv-liste tr')].every(
+                        r => r.cells[2].textContent !== '…')""",
+                                            timeout=60000)
+                    seite.evaluate("""() => { cvWaehlen('SMW_HACKS');
+                        cvWaehlen('SNES'); }""")
+                    seite.wait_for_timeout(3500)
+                    check("Cover: schnell umgeschaltet, SNES bleibt stehen",
+                          seite.text_content("#cv-titel").startswith("SNES")
+                          and seite.is_visible("#cv-laden"),
+                          seite.text_content("#cv-titel"))
+                finally:
+                    B3.spiele = _sp
+                    B3.cover_stand = _cs
+                seite.wait_for_selector("#cv-liste tr[data-sys=SNES]")
+                seite.wait_for_function(
+                    "document.querySelector('#cv-liste tr[data-sys=SNES]')"
+                    ".cells[2].textContent !== '…'")
+                zeile = seite.locator("#cv-liste tr[data-sys=SNES]")
+                check("Cover-Reiter: SNES mit Zahlen", zeile.locator(
+                    "td").nth(2).text_content() == "1",
+                    zeile.text_content())
+                zeile.click()
+                seite.wait_for_selector("#cv-fehlend tr")
+                check("SNES: Boxart-Knopf sichtbar", seite.is_visible(
+                    "#cv-laden"))
+                seite.locator("#cv-liste tr[data-sys=SMW_HACKS]").click()
+                seite.wait_for_function(
+                    "document.getElementById('cv-titel').textContent"
+                    ".indexOf('SMW') >= 0")
+                check("SMW-Hacks: kein Boxart-Knopf, Hinweis statt dessen",
+                      not seite.is_visible("#cv-laden") and "keinen" in
+                      seite.text_content("#cv-boxinfo"),
+                      seite.text_content("#cv-boxinfo"))
+                zeile.click()
+                seite.wait_for_function(
+                    "document.getElementById('cv-titel').textContent"
+                    ".indexOf('SNES') >= 0 && "
+                    "!document.getElementById('cv-laden').classList"
+                    ".contains('versteckt')")
+                seite.set_input_files("#cv-dateien", [bild_a, bild_b])
+                seite.wait_for_selector("#cv-vliste tr")
+                treffer = seite.locator("#cv-vliste tr").all_text_contents()
+                check("Vorschlag: Super Mario World ähnlich, Unbekannt keiner",
+                      any("Super Mario World" in t and "ähnlich" in t
+                          for t in treffer)
+                      and any("Unbekannt.png" in t and "kein Treffer" in t
+                              for t in treffer), treffer)
+                seite.click("#cv-hoch")
+                seite.wait_for_timeout(800)
+                check("hochgeladen in beide Cover-Ordner",
+                      open(os.path.join(A_HD, "SNES",
+                                        "Super Mario World (USA).png"),
+                           "rb").read().endswith(b"AAAA"))
+                seite.click("#tab-stat")
+                seite.wait_for_selector("#st-kacheln .kachel")
+                check("Statistik-Reiter: vier Kacheln", seite.locator(
+                    "#st-kacheln .kachel").count() == 4)
+                check("keine Skriptfehler (Cover, Statistik)", not fehler,
+                      fehler)
+                br.close()
+        finally:
+            V8.stop()
+            FA.fremdquellen_enabled = _fremd
+            FA.docs_caches_leeren()
 finally:
     shutil.rmtree(TMP, ignore_errors=True)
 

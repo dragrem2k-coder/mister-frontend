@@ -18661,7 +18661,10 @@ class Frontend:
         self.verwaltung = VW.Verwaltung(
             bestand, start_fn=self._fern_auftrag_setzen,
             sprache_fn=current_lang, log=LOG,
-            geaendert_fn=self._verwaltung_geaendert)
+            geaendert_fn=self._verwaltung_geaendert,
+            # Build 389: der Boxart-Download laedt in die Groesse, die
+            # das Frontend zeigt - wie "Boxarts nachladen" im Menue.
+            profil_fn=lambda: "sd" if crt_menu_active() else "hd")
         if not self.verwaltung.start():
             self.verwaltung = None
             return False

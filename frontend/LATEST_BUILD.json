@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-388",
-  "summary": "Verwaltung im Browser, Stufe 2: je Spiel eigenes Cover hochladen, Anzeigenamen berichtigen und Favoriten setzen – das Frontend zeichnet sofort neu.",
-  "details": "BUILD 388. fe/verwaltung.py: cover()/cover_setzen() (JPEG/PNG, beide Cover-Ordner, altes .dragend_alt), name_setzen() (fe/naming.py eigene_namen.json, display_name() fragt zuerst), favorit() (toggle_favorite mit den Startdaten der Liste); API /api/cover, /api/name, /api/favorit; geaendert_fn -> frontend.py _verwaltung_geaendert/_verwaltung_uebernehmen() (next_action verwaltung_neu). verwaltung.html: Detailfenster, Stern. PRUEFUNG: tools/test_verwaltung.py Test 9."
+  "build_id": "2026-11-28-389",
+  "summary": "Verwaltung im Browser: Reiter Cover zeigt je System, welche Cover fehlen – viele Bilder auf einmal zuordnen oder am MiSTer laden lassen. Neu auch der Reiter Statistik.",
+  "details": "BUILD 389. fe/verwaltung.py: cover_stand() (cover_bekannt wie das Frontend, boxart_moeglich ueber download_systeme), cover_zuordnen() (genau/aehnlich ueber vergleichsname_gemerkt, max 2000), statistik() (fe.playtime, 30 Tage, Top 10, Jahr), BoxartLauf (mister_boxart.py <profil> <SYS>, ein Lauf, Log /tmp/dragend_boxart.log, danach 'cover'); API /api/cover_stand, /api/cover_zuordnen, /api/statistik, /api/boxart_laden, /api/boxart_stand. frontend.py: profil_fn (CRT sd, sonst hd). Verwaltung(port=None) liest PORT zur Laufzeit, Port 0 = frei. verwaltung.html: Reiter Cover und Statistik; Laufzaehler gegen veraltete Antworten beim schnellen Umschalten. PRUEFUNG: tools/test_verwaltung.py Test 10."
 }

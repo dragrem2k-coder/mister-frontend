@@ -47,6 +47,13 @@ setzen. Das Frontend erfaehrt davon ueber geaendert_fn() und zeichnet in
 seiner Hauptschleife neu - der Webserver fasst dessen Zwischenspeicher
 nie selbst an.
 
+STUFE 3 (Build 389): der Cover-Abgleich (je System: wie viele haben ein
+Cover, welche fehlen; viele Bilder auf einmal ueber den Dateinamen
+zuordnen; den vorhandenen Boxart-Download fuer ein System im Hintergrund
+starten) und die Statistik (Spielzeiten, Starts, Systeme, die letzten 30
+Tage, das Jahr) - alles nur gelesen aus den Dateien, die das Frontend
+ohnehin fuehrt.
+
 Nur Standardbibliothek; Python 3.9.
 """
 import ipaddress
@@ -56,6 +63,8 @@ import random
 import re
 import shutil
 import struct
+import subprocess
+import sys
 import threading
 import time
 import zlib
@@ -78,6 +87,9 @@ SPERRE_SEK = 60
 NAME_MAX = 200
 COVER_MAX = 10 * 1024 * 1024    # ein Cover ist ein paar hundert KB
 COVER_ALT = ".dragend_alt"      # so wird ein ersetztes Cover beiseitegelegt
+ZUORDNEN_MAX = 2000             # so viele Bildnamen je Zuordnung
+BOXART = os.path.join(os.path.dirname(HTML), "mister_boxart.py")
+BOXART_LOG = "/tmp/dragend_boxart.log"
 
 
 # ------------------------------------------------------------- Schalter
@@ -178,6 +190,14 @@ class Bestand(object):
             from fe.art import ART_HD, ART_BASE
             self._art_basen = (ART_HD, ART_BASE)
         return self._art_basen
+
+    def boxart_moeglich(self, sk):
+        """Gibt es fuer das System einen Boxart-Download? Nur Systeme mit
+        Datenbank (fe.systems.download_systeme(), dieselbe Liste, die
+        mister_boxart.py abarbeitet) - SMW-Hacks, Tracker, Game & Watch
+        und einige andere haben keine."""
+        from fe.systems import download_systeme
+        return sk in self.systeme and sk in download_systeme()
 
     # ------------------------------------------------------- lesen
     def system_ordner(self, sk):
@@ -498,6 +518,128 @@ class Bestand(object):
         with self._lock:
             return toggle_favorite(stamm, (pfad, end, sk, e[3], e[4][end]))
 
+    # ---------------------------------------- Stufe 3: Cover-Abgleich
+    def _cover_da(self, sk, stamm):
+        from fe.art import cover_bekannt
+        return any(b and cover_bekannt(b, sk, stamm)
+                   for b in self.art_basen())
+
+    def cover_stand(self, sk):
+        """{key, name, spiele, mit, fehlend: [...]} fuer ein System. Ein
+        Cover zaehlt, wenn das Frontend eines faende (eigene Ordner,
+        gamelist, fremde Datenbank, Basis-Spiel - cover_bekannt())."""
+        if sk not in self.systeme:
+            raise ValueError("unbekanntes System")
+        spiele = self.spiele(sk)
+        fehlend = [{"name": x["name"], "anzeige": x["anzeige"],
+                    "pfad": x["pfad"], "ordner": x["ordner"]}
+                   for x in spiele if not self._cover_da(sk, x["name"])]
+        return {"key": sk, "name": self.systeme[sk][0],
+                "spiele": len(spiele), "mit": len(spiele) - len(fehlend),
+                "fehlend": fehlend, "boxart": self.boxart_moeglich(sk)}
+
+    def cover_zuordnen(self, sk, dateinamen):
+        """Bilddateien (nur die Namen) den Spielen des Systems zuordnen:
+        [{datei, pfad, name, art}] mit art "genau" (gleicher Name),
+        "aehnlich" (gleicher Vergleichsname wie im Frontend, ohne
+        Klammern und Satzzeichen; bevorzugt ein Spiel ohne Cover) oder
+        None (kein Treffer)."""
+        if sk not in self.systeme:
+            raise ValueError("unbekanntes System")
+        if not isinstance(dateinamen, list) or len(dateinamen) > \
+                ZUORDNEN_MAX:
+            raise ValueError("Liste ungueltig")
+        from fe.art import vergleichsname_gemerkt
+        spiele = self.spiele(sk)
+        genau = {}
+        aehnlich = {}
+        for x in spiele:
+            genau.setdefault(x["name"], x)
+            aehnlich.setdefault(vergleichsname_gemerkt(x["name"]),
+                                []).append(x)
+        raus = []
+        for d in dateinamen:
+            d = os.path.basename(str(d or ""))
+            stamm, end = os.path.splitext(d)
+            if end.lower() not in (".png", ".jpg", ".jpeg"):
+                raus.append({"datei": d, "pfad": None, "name": None,
+                             "art": None})
+                continue
+            treffer, art = genau.get(stamm), "genau"
+            if treffer is None:
+                kand = aehnlich.get(vergleichsname_gemerkt(stamm)) or []
+                ohne = [x for x in kand if not self._cover_da(sk, x["name"])]
+                treffer = (ohne or kand or [None])[0]
+                art = "aehnlich" if treffer else None
+            raus.append({"datei": d,
+                         "pfad": treffer["pfad"] if treffer else None,
+                         "name": treffer["anzeige"] if treffer else None,
+                         "art": art})
+        return raus
+
+    # ------------------------------------------- Stufe 3: Statistik
+    def statistik(self, jetzt=None):
+        """Alles fuer die Statistikseite - nur gelesen (fe/playtime.py)."""
+        from fe import playtime as PT
+        from fe.naming import display_name
+        daten = PT.load_playtime()
+        name_sys = {k: e[0] for k, e in self.sysdef.items()}
+
+        def eintrag(label, e):
+            return {"name": display_name(label), "datei": label,
+                    "system": name_sys.get(e.get("syskey"),
+                                           e.get("syskey") or ""),
+                    "sekunden": int(e.get("seconds", 0) or 0),
+                    "starts": int(e.get("launches", 0) or 0)}
+        alle = [eintrag(k, v) for k, v in daten.items()]
+        je_system = {}
+        for x in alle:
+            s = je_system.setdefault(x["system"] or "?",
+                                     {"system": x["system"] or "?",
+                                      "sekunden": 0, "starts": 0,
+                                      "spiele": 0})
+            s["sekunden"] += x["sekunden"]
+            s["starts"] += x["starts"]
+            s["spiele"] += 1
+        tage = []
+        tagebuch = PT.load_diary()
+        heute = time.localtime(jetzt) if jetzt else time.localtime()
+        basis = time.mktime((heute.tm_year, heute.tm_mon, heute.tm_mday,
+                             12, 0, 0, 0, 0, -1))
+        for i in range(29, -1, -1):
+            tag = time.strftime("%Y-%m-%d", time.localtime(basis - i * 86400))
+            eintraege = tagebuch.get(tag) or []
+            tage.append({"tag": tag, "sekunden": int(sum(
+                (e.get("seconds", 0) or 0) for e in eintraege
+                if isinstance(e, dict))),
+                "spiele": sorted({display_name(e.get("name", ""))
+                                  for e in eintraege
+                                  if isinstance(e, dict) and e.get("name")})})
+        jahr = PT.compute_year_review_stats()
+        if jahr:
+            jahr = dict(jahr)
+            if jahr.get("top_game"):
+                jahr["top_game"] = display_name(jahr["top_game"])
+            jahr["favorite_system"] = name_sys.get(
+                jahr.get("favorite_system"), jahr.get("favorite_system"))
+        return {
+            "gesamt_sekunden": sum(x["sekunden"] for x in alle),
+            "gesamt_starts": sum(x["starts"] for x in alle),
+            "spiele": len([x for x in alle if x["sekunden"] > 0]),
+            "systeme": len([s for s in je_system.values()
+                            if s["system"] != "?"]),
+            "top_zeit": sorted([x for x in alle if x["sekunden"] > 0],
+                               key=lambda x: (-x["sekunden"], x["name"]))[:10],
+            "top_starts": sorted([x for x in alle if x["starts"] > 0],
+                                 key=lambda x: (-x["starts"],
+                                                -x["sekunden"],
+                                                x["name"]))[:10],
+            "je_system": sorted(je_system.values(),
+                                key=lambda s: (-s["sekunden"], s["system"])),
+            "tage": tage,
+            "jahr": jahr,
+        }
+
     # ---------------------------------------------------- Hochladen
     def _ordner_erlaubt(self, sk, ordner):
         if sk not in self.systeme:
@@ -681,19 +823,94 @@ class Sperre(object):
             self._d.pop(adresse, None)
 
 
+# ------------------------------------------------- Boxart-Download
+class BoxartLauf(object):
+    """Der vorhandene Boxart-Download (mister_boxart.py) fuer EIN
+    System - im Hintergrund, ohne die Konsole des Fernsehers. Er laedt
+    nur, was fehlt (das tut er von sich aus). Immer nur ein Lauf; was er
+    schreibt, steht in BOXART_LOG. Ist er fertig, erfaehrt das Frontend
+    es (fertig_fn) und leert seine Cover-Zwischenspeicher."""
+
+    def __init__(self, skript=None, log=None, fertig_fn=None,
+                 popen=subprocess.Popen):
+        self.skript = skript or BOXART
+        self.logdatei = log or BOXART_LOG
+        self.fertig_fn = fertig_fn or (lambda: None)
+        self.popen = popen
+        self.proc = None
+        self.system = None
+        self._lock = threading.Lock()
+
+    def laeuft(self):
+        return self.proc is not None and self.proc.poll() is None
+
+    def starten(self, sk, profil):
+        with self._lock:
+            if self.laeuft():
+                raise ValueError("es laeuft schon ein Download (%s)"
+                                 % self.system)
+            if not os.path.isfile(self.skript):
+                raise ValueError("mister_boxart.py fehlt")
+            if profil not in ("sd", "hd") or not re.fullmatch(
+                    r"[A-Za-z0-9_]+", str(sk or "")):
+                raise ValueError("ungueltig")
+            umg = dict(os.environ, PYTHONUNBUFFERED="1")
+            ausgabe = open(self.logdatei, "wb")
+            try:
+                self.proc = self.popen(
+                    [sys.executable, self.skript, profil, sk],
+                    stdout=ausgabe, stderr=subprocess.STDOUT,
+                    stdin=subprocess.DEVNULL, env=umg,
+                    start_new_session=True)
+            finally:
+                ausgabe.close()
+            self.system = sk
+            proc = self.proc
+        threading.Thread(target=self._warten, args=(proc,),
+                         name="boxart", daemon=True).start()
+        return True
+
+    def _warten(self, proc):
+        try:
+            proc.wait()
+        finally:
+            self.fertig_fn()
+
+    def stand(self, zeilen=15):
+        try:
+            with open(self.logdatei, "rb") as f:
+                f.seek(0, 2)
+                f.seek(max(0, f.tell() - 16384))
+                text = f.read().decode("utf-8", "replace")
+        except OSError:
+            text = ""
+        # \r-Fortschrittszeilen: nur der letzte Stand je Zeile
+        letzte = [z.split("\r")[-1] for z in text.split("\n")]
+        letzte = [z for z in letzte if z.strip()]
+        return {"laeuft": self.laeuft(), "system": self.system,
+                "code": None if self.proc is None else self.proc.poll(),
+                "zeilen": letzte[-zeilen:]}
+
+
 # ----------------------------------------------------------- Server
 class Verwaltung(object):
     """Der Webserver. start_fn(sk, pfad) gibt den Startauftrag an die
     Hauptschleife; sprache_fn() liefert "de" oder "en"."""
 
-    def __init__(self, bestand, start_fn=None, sprache_fn=None, port=PORT,
+    def __init__(self, bestand, start_fn=None, sprache_fn=None, port=None,
                  host="0.0.0.0", pin_fn=None, log=lambda *_: None,
-                 geaendert_fn=None):
+                 geaendert_fn=None, profil_fn=None, boxart=None):
         self.bestand = bestand
         self.start_fn = start_fn
         self.geaendert_fn = geaendert_fn or (lambda art: None)
+        self.profil_fn = profil_fn or (lambda: "hd")
+        self.boxart = boxart or BoxartLauf(
+            fertig_fn=lambda: self.geaendert_fn("cover"))
         self.sprache_fn = sprache_fn or (lambda: "de")
-        self.port = port
+        # Build 389: PORT erst hier lesen, nicht als Vorgabewert - der
+        # wird beim Laden des Moduls festgehalten, und die Adresse im
+        # Menue (verwaltung_adresse()) liest PORT zur Laufzeit.
+        self.port = PORT if port is None else port
         self.host = host
         self.pin_fn = pin_fn or pin
         self.log = log
@@ -710,6 +927,10 @@ class Verwaltung(object):
             self._httpd = None
             return False
         self._httpd.daemon_threads = True
+        # Port 0 heisst "irgendein freier" (die Pruefungen nutzen das, um
+        # sich nicht gegenseitig einen Port wegzunehmen) - danach steht
+        # hier der wirklich belegte.
+        self.port = self._httpd.server_address[1]
         threading.Thread(target=self._httpd.serve_forever, name="verwaltung",
                          daemon=True).start()
         self.log("Verwaltung laeuft auf Port %d" % self.port)
@@ -778,6 +999,13 @@ class Verwaltung(object):
                 return 200, "application/json", _j(b.spiele(sk))
             if pfad == "/api/papierkorb":
                 return 200, "application/json", _j(b.papierkorb())
+            if pfad == "/api/cover_stand":
+                return 200, "application/json", _j(
+                    b.cover_stand((q.get("sys") or [""])[0]))
+            if pfad == "/api/statistik":
+                return 200, "application/json", _j(b.statistik())
+            if pfad == "/api/boxart_stand":
+                return 200, "application/json", _j(self.boxart.stand())
             if pfad == "/api/cover":
                 c = b.cover((q.get("sys") or [""])[0],
                             (q.get("pfad") or [""])[0])
@@ -816,6 +1044,18 @@ class Verwaltung(object):
             self.geaendert_fn("cover")
             return 200, "application/json", _j({"pfade": ziele})
         k = koerper if isinstance(koerper, dict) else {}
+        if pfad == "/api/cover_zuordnen":
+            return 200, "application/json", _j(
+                b.cover_zuordnen(k.get("sys"), k.get("dateien")))
+        if pfad == "/api/boxart_laden":
+            sk = k.get("sys")
+            if sk not in b.systeme:
+                raise ValueError("unbekanntes System")
+            if not b.boxart_moeglich(sk):
+                raise ValueError("kein Boxart-Download fuer dieses System")
+            self.boxart.starten(sk, self.profil_fn())
+            self.log("Verwaltung: Boxart-Download fuer %s gestartet" % sk)
+            return 200, "application/json", _j({"ok": True})
         if pfad == "/api/name":
             neu = b.name_setzen(k.get("sys"), k.get("pfad"), k.get("name"))
             self.geaendert_fn("namen")

@@ -13919,3 +13919,55 @@ Nutzer: "Weiter" - die naechste Stufe (Cover, Namen, Favoriten).
   ersten, parallelen Lauf an einem schon vergebenen Port und wurden
   einzeln nachgeprueft (alle rot); Test 8 versucht jetzt bis zu fuenf
   Ports.
+
+## Nachtrag Build 389 - Verwaltung im Browser: Cover-Abgleich und Statistik
+
+**Stand:** 05.12.2026, `Dragend_Build_389.zip` (build_id
+`2026-11-28-389`). Version 5.2.
+
+Nutzer: "1,2,4 das machen wir bitte fehlerfrei!!" - 1 (Cover-Abgleich)
+und 2 (Statistik) in diesem Build, 4 (Miniaturen im Browser) folgt.
+
+- `fe/verwaltung.py`:
+  - `cover_stand(sk)`: Spiele, mit Cover, die fehlenden - gezaehlt ueber
+    `fe.art.cover_bekannt()` in beiden Cover-Ordnern, also wie das
+    Frontend (gamelist, fremde Datenbanken, Basis-Spiel); dazu
+    `boxart`: ob es fuer das System einen Download gibt
+    (`boxart_moeglich()` = `fe.systems.download_systeme()`, dieselbe
+    Liste wie `mister_boxart.py`; SMW-Hacks, Tracker, Game & Watch,
+    Astrocade, Gamate, Mega Duck, Pocket Challenge, VC 4000 nicht).
+  - `cover_zuordnen(sk, dateinamen)`: nur Namen (basename), nur
+    .png/.jpg/.jpeg, hoechstens 2000; "genau" = gleicher Stamm,
+    "aehnlich" = gleicher `vergleichsname_gemerkt()`, ein Spiel ohne
+    Cover hat Vorrang.
+  - `statistik()`: aus `fe/playtime.py` (nur gelesen) - Summen, je zehn
+    Bestenlisten, je System, 30 Tage (heute zuletzt), Jahresrueckblick
+    mit Anzeige- und Systemnamen.
+  - `BoxartLauf`: startet `mister_boxart.py <sd|hd> <SYS>` im Hintergrund
+    (eigene Sitzung, Ausgabe nach `/tmp/dragend_boxart.log`), immer nur
+    einer; `stand()` zeigt die letzten 15 Zeilen (bei \r-Fortschritt der
+    letzte Stand); danach `geaendert_fn("cover")`.
+  - API: GET `/api/cover_stand`, `/api/statistik`, `/api/boxart_stand`;
+    POST `/api/cover_zuordnen`, `/api/boxart_laden` (400 ohne Datenbank).
+  - Berichtigt: `Verwaltung(port=None)` liest `PORT` erst beim Anlegen
+    (vorher als Vorgabewert beim Laden des Moduls festgehalten); Port 0
+    = freier Port, `start()` traegt den belegten ein.
+- `frontend.py`: `profil_fn` - CRT "sd", sonst "hd" (wie "Boxarts
+  nachladen" im Menue).
+- `frontend/verwaltung.html`: Reiter *Cover* (Tabelle je System,
+  fehlende mit *Bild wählen*, Sammel-Ablage mit Vorschlag und Haken,
+  Boxart-Knopf mit Fortschritt) und *Statistik* (Kacheln, 30-Tage-
+  Balken, Bestenlisten, je System, Jahr). Berichtigt: schnelles
+  Umschalten des Systems - eine spaeter eintreffende Antwort fuer das
+  vorige System ueberschrieb die Liste (Laufzaehler, auch im
+  Cover-Reiter). Gefunden, weil Test 9 bei parallelen Laeufen wackelte.
+- Doku: Handbuch/Manual 13j.
+- PRUEFUNG: `tools/test_verwaltung.py` Test 10 (mit Chromium: Cover-
+  Reiter, Vorschlag, Hochladen, Boxart-Knopf je System, schnelles
+  Umschalten, Statistik); die Server der Pruefung laufen auf Port 0.
+- Suite: 248 gruen. Mutationen (`mut389`): 25 von 25 rot - fuenf erst
+  nach schaerferen Pruefungen (Cover nur in art_hd; Vorrang des Spiels
+  ohne Cover; eine .txt mit passendem Namen; ein Spiel mit 0 Sekunden;
+  das Boxart-Profil des Frontends); der Mutant gegen den Laufzaehler im
+  Cover-Reiter fiel erst, als die Pruefung die Zaehlung der Tabelle
+  abwartet.
