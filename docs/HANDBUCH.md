@@ -4023,6 +4023,22 @@ Bluetooth*.
 
 Die Listen am Fernseher aktualisiert der ROM-Wächter von selbst.
 
+**Seit Build 388 – je Spiel (Name anklicken):**
+
+- **Cover:** das jetzige ansehen und ein eigenes hochladen (JPG oder PNG,
+  bis 10 MB). Es kommt in beide Cover-Ordner (`art_hd` und `art`), damit
+  es bei jeder Auflösung gewinnt; ein bisheriges Cover gleichen Namens
+  wird nicht gelöscht, sondern beiseitegelegt
+  (`<Name>.<Endung>.dragend_alt` – umbenennen bringt es zurück).
+- **Anzeigename:** berichtigen, z. B. „Legend of Zelda, The“ → „The
+  Legend of Zelda“. Die Datei auf der Karte bleibt, wie sie ist; gemerkt
+  wird der Name in `/media/fat/frontend/eigene_namen.json`.
+  *Dateiname verwenden* nimmt ihn wieder zurück.
+- **Favorit:** der Stern (auch direkt in der Liste) – genau wie die
+  Favoritentaste am Fernseher.
+
+Das Frontend übernimmt die Änderungen sofort und zeichnet neu.
+
 **Sicherheit:**
 
 - nur aus dem Heimnetz erreichbar (private Adressen), nur unter der

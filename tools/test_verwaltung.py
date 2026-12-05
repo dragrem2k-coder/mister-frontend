@@ -399,13 +399,15 @@ try:
                                         state="attached")
                 seite.select_option("#system", "SNES")
                 seite.wait_for_function(
-                    "document.querySelectorAll('#liste td.name').length >= 4")
-                namen = seite.locator("#liste td.name").all_text_contents()
-                check("Liste im Browser", "Super Mario World (USA)" in namen
+                    "document.querySelectorAll('#liste .namelink').length >= 4")
+                namen = seite.locator("#liste .namelink").all_text_contents()
+                # Build 388: die Liste zeigt den Anzeigenamen (ohne
+                # Klammern), den Dateinamen als zweite Zeile
+                check("Liste im Browser", "Super Mario World" in namen
                       and "Neu" in namen, namen)
                 import re as _re
                 zeile = seite.locator("#liste tr").filter(
-                    has=seite.locator("td.name", has_text=_re.compile(
+                    has=seite.locator(".namelink", has_text=_re.compile(
                         "^Neu$")))
                 zeile.locator("button", has_text="Am Fernseher").click()
                 seite.wait_for_timeout(300)
@@ -424,7 +426,7 @@ try:
                       os.path.isfile(os.path.join(ziel, "Neu.sfc")))
                 seite.click("#tab-spiele")
                 seite.wait_for_function(
-                    "document.querySelectorAll('#liste td.name').length >= 4")
+                    "document.querySelectorAll('#liste .namelink').length >= 4")
                 seite.set_input_files("#dateien", hochlade)
                 seite.wait_for_selector("text=Pilotwings (USA)",
                                         timeout=5000)
@@ -487,7 +489,12 @@ try:
     VW.PORT = frei_port()
     try:
         fe._refresh_system_category = lambda: None
-        fe._verwaltung_starten()
+        # Laufen viele Pruefungen gleichzeitig, kann ein eben freier Port
+        # schon wieder vergeben sein - dann mit einem anderen.
+        for _ in range(5):
+            if fe._verwaltung_starten():
+                break
+            VW.PORT = frei_port()
         check("einschalten startet den Server", fe.verwaltung is not None
               and fe.verwaltung.laeuft())
         fe._verwaltung_stoppen()
@@ -529,6 +536,198 @@ try:
                  TR.TRANSLATIONS[k].get("de") and TR.TRANSLATIONS[k].get(
                      "en"))]
     check("Texte de/en", not fehlt, fehlt)
+    # -----------------------------------------------------------------
+    print()
+    print("Test 9: Stufe 2 - Cover, Name, Favorit (Build 388)")
+    # -----------------------------------------------------------------
+    import struct as _st
+    import zlib as _zl
+    import fe.naming as NAM
+    import fe.game_state as GS
+    _fav = GS.FAVORITES_FILE
+    GS.FAVORITES_FILE = os.path.join(TMP, "favorites.json")
+    ART_HD = os.path.join(TMP, "art_hd")
+    ART = os.path.join(TMP, "art")
+    B2 = VW.Bestand(SYS, wurzeln, art_basen=(ART_HD, ART))
+    mario = os.path.join(G, "SNES", "Super Mario World (USA).sfc")
+    try:
+        check("ohne Cover: None", B2.cover("SNES", mario) is None)
+        os.makedirs(os.path.join(ART, "SNES"))
+        pix = bytes([10, 20, 30, 0]) * 4                 # 2x2, BGRA
+        with open(os.path.join(ART, "SNES",
+                               "Super Mario World (USA).art"), "wb") as f_:
+            f_.write(b"ART1" + _st.pack("<HH", 2, 2) + _zl.compress(pix))
+        import fe.art as FA
+        FA.docs_caches_leeren()
+        c = B2.cover("SNES", mario)
+        check("unser .art kommt als PNG", c and c[0] == "image/png"
+              and c[1][:8] == b"\x89PNG\r\n\x1a\n", c and c[0])
+        # BGRA (10, 20, 30) -> RGBA (30, 20, 10, 255), Alpha deckend
+        _i = c[1].index(b"IDAT")
+        _laenge = _st.unpack(">I", c[1][_i - 4:_i])[0]
+        _roh = _zl.decompress(c[1][_i + 4:_i + 4 + _laenge])
+        check("... mit den richtigen Farben (BGRA -> RGBA, deckend)",
+              _roh[:9] == bytes([0, 30, 20, 10, 255, 30, 20, 10, 255]),
+              list(_roh[:9]))
+        for unsinn in (b"", b"GIF89a....", b"x" * (VW.COVER_MAX + 1)):
+            try:
+                B2.cover_setzen("SNES", mario, unsinn)
+                check("kein JPEG/PNG: abgelehnt", False)
+            except ValueError:
+                pass
+        check("leer, GIF, zu gross: abgelehnt", not os.path.exists(
+            os.path.join(ART_HD, "SNES")))
+        try:
+            B2.cover_setzen("SNES", draussen, b"\x89PNG\r\n\x1a\nxx")
+            check("Cover fuer eine Datei ausserhalb: abgelehnt", False)
+        except ValueError:
+            check("Cover fuer eine Datei ausserhalb: abgelehnt", True)
+        png = c[1]
+        ziele = B2.cover_setzen("SNES", mario, png)
+        check("in beide Cover-Ordner, das alte .art beiseite",
+              sorted(ziele) == sorted([
+                  os.path.join(ART_HD, "SNES", "Super Mario World (USA).png"),
+                  os.path.join(ART, "SNES", "Super Mario World (USA).png")])
+              and os.path.isfile(os.path.join(
+                  ART, "SNES", "Super Mario World (USA).art" + VW.COVER_ALT))
+              and not os.path.exists(os.path.join(
+                  ART, "SNES", "Super Mario World (USA).art")), ziele)
+        FA.docs_caches_leeren()
+        c2 = B2.cover("SNES", mario)
+        check("danach: das neue (PNG unveraendert)", c2 == ("image/png", png))
+        jpg = b"\xff\xd8\xff\xe0" + b"0" * 20
+        B2.cover_setzen("SNES", mario, jpg)
+        check("JPEG ersetzt PNG, das PNG liegt beiseite", os.path.isfile(
+            os.path.join(ART_HD, "SNES", "Super Mario World (USA).jpg"))
+            and os.path.isfile(os.path.join(
+                ART_HD, "SNES", "Super Mario World (USA).png" + VW.COVER_ALT)))
+        # Name
+        check("Name setzen", B2.name_setzen("SNES", mario,
+                                            "  Super Mario World\x07 ")
+              == "Super Mario World" and NAM.eigene_namen()
+              == {"Super Mario World (USA)": "Super Mario World"})
+        B2.name_setzen("SNES", mario, "SMW - Das Original")
+        NAM.eigene_namen_neu()
+        check("display_name nimmt den eigenen Namen",
+              NAM.display_name("Super Mario World (USA)")
+              == "SMW - Das Original")
+        sp = {x["pfad"]: x for x in B2.spiele("SNES")}
+        check("die Liste nennt ihn", sp[mario]["anzeige"]
+              == "SMW - Das Original")
+        check("leer: wieder der Dateiname", B2.name_setzen(
+            "SNES", mario, "") is None and NAM.eigene_namen() == {})
+        NAM.eigene_namen_neu()
+        check("... und display_name wie vorher",
+              NAM.display_name("Super Mario World (USA)")
+              == "Super Mario World")
+        # Favorit
+        check("Favorit an", B2.favorit("SNES", mario) is True
+              and [x[0] for x in GS.load_favorites()]
+              == ["Super Mario World (USA)"])
+        fav_arg = GS.load_favorites()[0][2]
+        check("... mit den Startdaten der Liste (SNES index 1)",
+              list(fav_arg) == [mario, ".sfc", "SNES", "_Console/SNES",
+                                [2, "f", 1]], fav_arg)
+        check("die Liste nennt ihn als Favorit", {
+            x["pfad"]: x for x in B2.spiele("SNES")}[mario]["favorit"])
+        check("Favorit aus", B2.favorit("SNES", mario) is False
+              and GS.load_favorites() == [])
+        # ueber die Anfrage
+        arten = []
+        V4 = VW.Verwaltung(B2, pin_fn=lambda: None,
+                           geaendert_fn=arten.append)
+        st = V4.anfrage("GET", "/api/cover?sys=SNES&pfad="
+                        + urllib.request.quote(mario), K, "192.168.1.2")
+        check("GET /api/cover", st[0] == 200 and st[1] == "image/jpeg")
+        gelesen = []
+
+        def lese(n):
+            gelesen.append(n)
+            return png[:n]
+        st = V4.anfrage("POST", "/api/cover?sys=SNES&pfad="
+                        + urllib.request.quote(draussen),
+                        dict(KP, **{"Content-Length": str(len(png))}),
+                        "192.168.1.2", None, lese)
+        check("Cover fuer Unerlaubtes: 400, ohne den Inhalt zu lesen",
+              st[0] == 400 and gelesen == [])
+        st = V4.anfrage("POST", "/api/cover?sys=SNES&pfad="
+                        + urllib.request.quote(mario),
+                        dict(KP, **{"Content-Length": str(len(png))}),
+                        "192.168.1.2", None, lese)
+        V4.anfrage("POST", "/api/name", KP, "192.168.1.2",
+                   {"sys": "SNES", "pfad": mario, "name": "X"})
+        V4.anfrage("POST", "/api/favorit", KP, "192.168.1.2",
+                   {"sys": "SNES", "pfad": mario})
+        check("Cover, Name, Favorit ueber die Anfrage - das Frontend "
+              "erfaehrt es", st[0] == 200 and arten
+              == ["cover", "namen", "favoriten"], (st[0], arten))
+        # im Frontend
+        fe2 = H.make_frontend(page=1)
+        fe2._verwaltung_geaendert("namen")
+        fe2._verwaltung_geaendert("favoriten")
+        fe2._verwaltung_geaendert("cover")
+        fe2.inp.read_action = lambda timeout=None: None
+        check("next_action(): 'verwaltung_neu'",
+              fe2.next_action() == "verwaltung_neu")
+        fe2._favorites_set = set()          # als waere es vorher gewesen
+        fm.ART.scaled = {("x", "box", 1, 1): (1, 1, b"1234")}
+        fm.ART.scaled_order = [("x", "box", 1, 1)]
+        FA._art_index_cache[("a", "b")] = {"x": "y"}
+        arten2 = fe2._verwaltung_uebernehmen()
+        check("uebernommen: Name, Favorit, Cover-Zwischenspeicher leer",
+              arten2 == {"namen", "favoriten", "cover"}
+              and NAM.display_name("Super Mario World (USA)") == "X"
+              and "Super Mario World (USA)" in fe2._favorites_set
+              and fm.ART.scaled == {} and FA._art_index_cache == {}
+              and fe2._vw_geaendert == set(), arten2)
+        check("danach nichts mehr zu tun", not fe2._vw_geaendert)
+        # im Browser
+        if sync_playwright:
+            port = frei_port()
+            V5 = VW.Verwaltung(B2, port=port, host="127.0.0.1",
+                               pin_fn=lambda: None, geaendert_fn=arten.append)
+            V5.start()
+            bild = os.path.join(TMP, "cover.png")
+            with open(bild, "wb") as f_:
+                f_.write(png)
+            try:
+                with sync_playwright() as pw:
+                    br = pw.chromium.launch()
+                    seite = br.new_page()
+                    fehler = []
+                    seite.on("pageerror", lambda e: fehler.append(str(e)))
+                    seite.on("dialog", lambda d: d.accept())
+                    seite.goto("http://127.0.0.1:%d/" % port)
+                    seite.wait_for_selector("#system option[value=SNES]",
+                                            state="attached")
+                    seite.select_option("#system", "SNES")
+                    seite.wait_for_selector(".namelink >> text=X")
+                    zeile = seite.locator("#liste tr", has=seite.locator(
+                        ".namelink", has_text="X"))
+                    zeile.locator(".stern").click()
+                    seite.wait_for_timeout(400)
+                    check("Stern im Browser: Favorit umgeschaltet",
+                          [x[0] for x in GS.load_favorites()] == [])
+                    zeile.locator(".namelink").click()
+                    seite.wait_for_selector("#details", state="visible")
+                    seite.fill("#d-name", "Mario Welt")
+                    seite.click("#d-name-ok")
+                    seite.wait_for_timeout(400)
+                    check("Name im Browser", NAM.eigene_namen()
+                          == {"Super Mario World (USA)": "Mario Welt"})
+                    seite.set_input_files("#d-coverdatei", bild)
+                    seite.wait_for_selector("#d-bild img", timeout=5000)
+                    check("Cover im Browser hochgeladen und gezeigt",
+                          open(os.path.join(ART_HD, "SNES",
+                                            "Super Mario World (USA).png"),
+                               "rb").read() == png)
+                    check("keine Skriptfehler (Details)", not fehler, fehler)
+                    br.close()
+            finally:
+                V5.stop()
+    finally:
+        GS.FAVORITES_FILE = _fav
+        NAM.eigene_namen_neu()
 finally:
     shutil.rmtree(TMP, ignore_errors=True)
 

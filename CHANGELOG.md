@@ -13,6 +13,11 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Verwaltung im Browser, Stufe 2.** Ein Klick auf ein Spiel: eigenes
+  Cover hochladen (JPG/PNG, das alte wird nur beiseitegelegt),
+  Anzeigenamen berichtigen, Favorit setzen – das Frontend zeichnet sofort
+  neu. Favoriten gehen auch direkt mit dem Stern in der Liste.
+
 - **Verwaltung im Browser.** Unter System → Wartung einschalten, dann im
   Heimnetz `http://<IP>:8090` öffnen: ROMs je System ansehen und suchen,
   am Fernseher starten, hochladen und löschen. Gelöschtes landet im

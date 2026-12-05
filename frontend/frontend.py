@@ -16169,6 +16169,8 @@ class Frontend:
             act = self.inp.read_action(timeout=timeout)
             if act is None and getattr(self, "_fern_auftrag", None):
                 return "fern_start"
+            if act is None and getattr(self, "_vw_geaendert", None):
+                return "verwaltung_neu"
             if act is not None:
                 # SICHERHEITSNETZ CRT-Wechsel (siehe die ausfuehrliche
                 # Begruendung weiter unten im Idle-Zweig sowie bei
@@ -18658,7 +18660,8 @@ class Frontend:
                              PL.wurzeln)
         self.verwaltung = VW.Verwaltung(
             bestand, start_fn=self._fern_auftrag_setzen,
-            sprache_fn=current_lang, log=LOG)
+            sprache_fn=current_lang, log=LOG,
+            geaendert_fn=self._verwaltung_geaendert)
         if not self.verwaltung.start():
             self.verwaltung = None
             return False
@@ -18677,6 +18680,44 @@ class Frontend:
             if e["verbunden"] and e["ip"]:
                 return "http://%s:%d" % (e["ip"], VW.PORT)
         return None
+
+    def _verwaltung_geaendert(self, art):
+        """Build 388, aus dem Faden des Webservers: Cover, Namen oder
+        Favoriten wurden im Browser geaendert. Nur merken - die
+        Hauptschleife raeumt ihre Zwischenspeicher selbst auf
+        (_verwaltung_uebernehmen())."""
+        neu = set(getattr(self, "_vw_geaendert", None) or ())
+        neu.add(art)
+        self._vw_geaendert = neu
+
+    def _verwaltung_uebernehmen(self):
+        """Build 388: Aenderungen aus dem Browser in der Hauptschleife
+        uebernehmen und neu zeichnen. Liefert die Arten."""
+        arten, self._vw_geaendert = (getattr(self, "_vw_geaendert", None)
+                                     or set()), set()
+        if "namen" in arten:
+            import fe.naming as _NAM
+            _NAM.eigene_namen_neu()
+        if "favoriten" in arten:
+            self._favorites_set = set(
+                e.get("label") for e in _load_favorites_raw()
+                if "label" in e)
+            self._sync_favorites_category()
+        if "cover" in arten:
+            docs_caches_leeren()
+            quelldaten_vergessen()
+            for _n in ("scaled", "scaled_order"):
+                _c = getattr(ART, _n, None)
+                if _c is not None:
+                    _c.clear()
+            if hasattr(ART, "scaled_bytes"):
+                ART.scaled_bytes = 0
+        if arten & {"namen", "favoriten"}:
+            self._anzeige_geaendert()
+        if arten:
+            LOG("Verwaltung: uebernommen: %s" % ", ".join(sorted(arten)))
+            self._force_full_redraw = True
+        return arten
 
     def _fern_auftrag_setzen(self, sk, pfad):
         """Aus dem Faden des Webservers: nur merken. Gestartet wird in
@@ -32250,6 +32291,15 @@ class Frontend:
                         self.item_i = jump_to_letter(
                             [it[0] for it in items], self.item_i, ch)
                         self.marquee_reset()
+                elif act == "verwaltung_neu":
+                    # Build 388: Cover/Namen/Favoriten aus dem Browser.
+                    try:
+                        self._verwaltung_uebernehmen()
+                    except Exception:                    # noqa: BLE001
+                        LOG("Verwaltung uebernehmen CRASH:\n"
+                            + traceback.format_exc())
+                    self.draw()
+                    continue
                 elif act == "fern_start":
                     # Build 387: ein Spiel aus der Verwaltung im Browser.
                     try:

@@ -13875,3 +13875,47 @@ erst WLAN/Bluetooth (Build 386), dann dies.
   scheitert still" erst nach einem eigenen Fall (Papierkorb-Index nicht
   schreibbar: die ROM bleibt an ihrem Platz); "next_action ohne Auftrag"
   endet im Zeitlimit (die Schleife wartet ewig) - auch rot.
+
+## Nachtrag Build 388 - Verwaltung im Browser, Stufe 2
+
+**Stand:** 05.12.2026, `Dragend_Build_388.zip` (build_id
+`2026-11-28-388`). Version 5.2.
+
+Nutzer: "Weiter" - die naechste Stufe (Cover, Namen, Favoriten).
+
+- `fe/verwaltung.py`:
+  - `cover(sk, pfad)`: ueber `fe.art.cover_datei()` (dieselbe Suche wie
+    das Frontend, art_hd vor art); JPEG/PNG unveraendert, ART1 ->
+    `art_als_png()`.
+  - `cover_setzen()`: nur JPEG/PNG (an den ersten Bytes erkannt), bis
+    10 MB, nur fuer ein erlaubtes Spiel; in BEIDE Cover-Ordner (art_hd
+    gewinnt ab 720 Zeilen, art darunter - siehe cover_quelle()); ein
+    vorhandenes Cover gleichen Namens (.art/.jpg/.png) wird nach
+    `<Datei>.dragend_alt` umbenannt (.art gewaenne sonst vor JPEG/PNG).
+  - `name_setzen()` -> `fe/naming.py` `eigenen_namen_setzen()`
+    (`/media/fat/frontend/eigene_namen.json`, Schluessel = Dateiname ohne
+    Endung, .tmp + os.replace); `display_name()` fragt das zuerst
+    (Woerterbuch, einmal gelesen, `eigene_namen_neu()` nach Aenderung).
+  - `favorit()` -> `toggle_favorite()` mit (rom, ext, sk, rbf, extmap).
+  - API: GET/POST `/api/cover` (POST: erst pruefen, dann lesen),
+    POST `/api/name`, POST `/api/favorit`; `geaendert_fn(art)`.
+  - `spiele()` liefert `anzeige` und `favorit`.
+- `frontend.py`: `_verwaltung_geaendert()` merkt (Faden des Servers),
+  `next_action()` liefert "verwaltung_neu", `_verwaltung_uebernehmen()`
+  in der Hauptschleife: Namen neu lesen, Favoritenmenge + Kategorie,
+  Cover-Zwischenspeicher (Index, Quelldaten, skalierte Bilder) leeren,
+  voller Neuaufbau.
+- `frontend/verwaltung.html`: Name als Link -> Detailfenster (Cover
+  ansehen/hochladen, Anzeigename, Favorit, Am Fernseher, Loeschen);
+  Stern in der Zeile; Liste zeigt den Anzeigenamen, den Dateinamen
+  darunter; Suche auch im Anzeigenamen.
+- `tools/_harness.py`: eigene Namen im Temp-Ordner.
+- Doku: Handbuch/Manual 13j.
+- PRUEFUNG: `tools/test_verwaltung.py` Test 9 (mit Chromium: Stern,
+  Name, Cover).
+- Suite: 248 gruen. Mutationen (`mut388`): 15 von 15 rot - zwei erst
+  nach schaerferen Pruefungen (die Farben des gewandelten .art-Covers;
+  die Favoritenmenge vor dem Uebernehmen leer). Drei Mutanten fielen im
+  ersten, parallelen Lauf an einem schon vergebenen Port und wurden
+  einzeln nachgeprueft (alle rot); Test 8 versucht jetzt bis zu fuenf
+  Ports.

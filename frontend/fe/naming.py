@@ -47,10 +47,74 @@ _DISC = re.compile(r"[\(\[]\s*(?:disc|disk|cd|side|part|tape|track)\s*"
 # Eingabe), daher bewusst OHNE Groessenlimit/Verdraengung.
 _DISPLAY_NAME_CACHE = {}
 
+# ---------------------------------------------------------------------
+# EIGENE ANZEIGENAMEN (Build 388)
+#
+# In der Verwaltung im Browser kann man den Namen eines Spiels
+# berichtigen ("Legend of Zelda, The" -> "The Legend of Zelda"). Die
+# Datei auf der Karte bleibt, wie sie ist - gemerkt wird nur
+# {Dateiname ohne Endung: Anzeigename}. display_name() fragt das ZUERST:
+# ein Woerterbuch-Zugriff, gelesen wird die Datei einmal beim ersten
+# Aufruf und nach jeder Aenderung (eigene_namen_neu()).
+# ---------------------------------------------------------------------
+EIGENE_NAMEN_FILE = "/media/fat/frontend/eigene_namen.json"
+EIGENER_NAME_MAX = 120
+_EIGENE = [None]
+
+
+def eigene_namen(pfad=None):
+    """{Dateiname ohne Endung: Anzeigename} - leer bei jedem Fehler."""
+    import json
+    try:
+        with open(pfad or EIGENE_NAMEN_FILE, encoding="utf-8") as f:
+            d = json.load(f)
+        return {str(k): str(v) for k, v in d.items() if str(v).strip()} \
+            if isinstance(d, dict) else {}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def eigene_namen_neu():
+    """Nach einer Aenderung: neu lesen, Zwischenspeicher verwerfen."""
+    _EIGENE[0] = eigene_namen()
+    _DISPLAY_NAME_CACHE.clear()
+
+
+def eigener_name_sauber(name):
+    name = "".join(c for c in str(name or "") if c >= " ").strip()
+    return name[:EIGENER_NAME_MAX]
+
+
+def eigenen_namen_setzen(stamm, name, pfad=None):
+    """Einen Namen merken (leer = wieder der Dateiname). Ueber .tmp und
+    os.replace(). Liefert den gemerkten Namen oder None."""
+    import json
+    import os
+    pfad = pfad or EIGENE_NAMEN_FILE
+    d = eigene_namen(pfad)
+    name = eigener_name_sauber(name)
+    if name and name != stamm:
+        d[stamm] = name
+    else:
+        d.pop(stamm, None)
+        name = None
+    tmp = pfad + ".tmp"
+    os.makedirs(os.path.dirname(pfad), exist_ok=True)
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=1, sort_keys=True)
+    os.replace(tmp, pfad)
+    return name
+
+
 def display_name(full):
     """Klammer-Zusaetze fuer die Anzeige entfernen - Disc-/CD-Marker
     bleiben aber stehen, sonst waeren mehrteilige Spiele in der Liste
     nicht auseinanderzuhalten."""
+    eigene = _EIGENE[0]
+    if eigene is None:
+        eigene = _EIGENE[0] = eigene_namen()
+    if eigene and full in eigene:
+        return eigene[full]
     if full in _DISPLAY_NAME_CACHE:
         return _DISPLAY_NAME_CACHE[full]
     short = _TAGS.sub("", full).strip()

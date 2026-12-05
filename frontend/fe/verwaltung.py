@@ -40,6 +40,13 @@ SICHERHEIT - und warum so:
     Papierkorb und nur mit Rueckfrage im Browser. Ersetzen beim Hochladen
     legt die alte Datei ebenfalls in den Papierkorb.
 
+STUFE 2 (Build 388): je Spiel ein eigenes Cover hochladen (JPEG/PNG; das
+bisherige wird beiseitegelegt, nicht geloescht), den Anzeigenamen
+berichtigen (fe/naming.py, die Datei bleibt, wie sie ist) und Favoriten
+setzen. Das Frontend erfaehrt davon ueber geaendert_fn() und zeichnet in
+seiner Hauptschleife neu - der Webserver fasst dessen Zwischenspeicher
+nie selbst an.
+
 Nur Standardbibliothek; Python 3.9.
 """
 import ipaddress
@@ -48,8 +55,10 @@ import os
 import random
 import re
 import shutil
+import struct
 import threading
 import time
+import zlib
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
@@ -67,6 +76,8 @@ PLATZ_RESERVE = 50 * 1024 ** 2  # so viel bleibt mindestens frei
 FEHLVERSUCHE = 5
 SPERRE_SEK = 60
 NAME_MAX = 200
+COVER_MAX = 10 * 1024 * 1024    # ein Cover ist ein paar hundert KB
+COVER_ALT = ".dragend_alt"      # so wird ein ersetztes Cover beiseitegelegt
 
 
 # ------------------------------------------------------------- Schalter
@@ -153,11 +164,20 @@ def basen(wurzel_liste):
 class Bestand(object):
     """Liest und aendert die ROM-Ordner. Ohne Server testbar."""
 
-    def __init__(self, systeme, wurzeln_fn, jetzt=time.time):
+    def __init__(self, systeme, wurzeln_fn, jetzt=time.time, art_basen=None):
         self.systeme, self.belegt = _schluessel_ordner(systeme)
+        self.sysdef = {e[1]: e for e in systeme}
         self.wurzeln_fn = wurzeln_fn
         self.jetzt = jetzt
+        self._art_basen = art_basen
         self._lock = threading.Lock()
+
+    def art_basen(self):
+        """(art_hd, art) - wie das Frontend: HD zuerst."""
+        if self._art_basen is None:
+            from fe.art import ART_HD, ART_BASE
+            self._art_basen = (ART_HD, ART_BASE)
+        return self._art_basen
 
     # ------------------------------------------------------- lesen
     def system_ordner(self, sk):
@@ -196,6 +216,8 @@ class Bestand(object):
             return []
         endungen = self.systeme[sk][2]
         raus = []
+        from fe.naming import display_name
+        favoriten = _favoriten()
         for b in basen(self.wurzeln_fn()):
             for f in self.systeme[sk][1]:
                 start = os.path.join(b, f)
@@ -224,8 +246,11 @@ class Bestand(object):
                         except OSError:
                             continue
                         if os.path.splitext(e.name)[1].lower() in endungen:
+                            stamm = os.path.splitext(e.name)[0]
                             raus.append({
-                                "name": os.path.splitext(e.name)[0],
+                                "name": stamm,
+                                "anzeige": display_name(stamm),
+                                "favorit": stamm in favoriten,
                                 "datei": e.name,
                                 "pfad": e.path,
                                 "ordner": os.path.relpath(ordner, start)
@@ -385,6 +410,94 @@ class Bestand(object):
             raise ValueError("nicht im Papierkorb")
         return n
 
+    # ------------------------------------- Stufe 2: Cover, Name, Favorit
+    def _spiel(self, sk, pfad):
+        """(Dateiname ohne Endung, Endung) eines erlaubten Spiels - sonst
+        ValueError."""
+        if not self._im_system(sk, pfad) or not os.path.isfile(pfad or ""):
+            raise ValueError("nicht erlaubt")
+        stamm, end = os.path.splitext(os.path.basename(pfad))
+        return stamm, end.lower()
+
+    def cover(self, sk, pfad):
+        """(Inhaltstyp, Bytes) des jetzigen Covers - oder None. JPEG und
+        PNG unveraendert, unser .art als PNG."""
+        stamm, _end = self._spiel(sk, pfad)
+        try:
+            from fe.art import cover_datei
+            datei = cover_datei(sk, stamm, self.art_basen())
+        except Exception:                                # noqa: BLE001
+            datei = None
+        if not datei:
+            return None
+        end = datei.rsplit(".", 1)[-1].lower()
+        try:
+            if os.path.getsize(datei) > COVER_MAX * 2:
+                return None
+            with open(datei, "rb") as f:
+                roh = f.read()
+        except OSError:
+            return None
+        if end in ("jpg", "jpeg"):
+            return "image/jpeg", roh
+        if end == "png":
+            return "image/png", roh
+        png = art_als_png(roh)
+        return ("image/png", png) if png else None
+
+    def cover_setzen(self, sk, pfad, daten):
+        """Ein eigenes Cover (JPEG oder PNG) fuer dieses Spiel - in beide
+        Cover-Ordner (art_hd und art), damit es bei jeder Aufloesung
+        gewinnt. Ein bisheriges Cover gleichen Namens wird beiseitegelegt
+        (<Name>.<Endung>.dragend_alt), nicht geloescht. Liefert die
+        geschriebenen Pfade."""
+        stamm, _end = self._spiel(sk, pfad)
+        if not daten or len(daten) > COVER_MAX:
+            raise ValueError("Cover zu gross oder leer")
+        if daten[:3] == b"\xff\xd8\xff":
+            endung = ".jpg"
+        elif daten[:8] == b"\x89PNG\r\n\x1a\n":
+            endung = ".png"
+        else:
+            raise ValueError("nur JPEG oder PNG")
+        geschrieben = []
+        with self._lock:
+            for base in self.art_basen():
+                if not base:
+                    continue
+                ordner = os.path.join(base, sk)
+                os.makedirs(ordner, exist_ok=True)
+                for alt_end in (".art", ".jpg", ".jpeg", ".png", ".JPG",
+                                ".PNG"):
+                    alt = os.path.join(ordner, stamm + alt_end)
+                    if os.path.isfile(alt):
+                        os.replace(alt, alt + COVER_ALT)
+                ziel = os.path.join(ordner, stamm + endung)
+                tmp = ziel + ".tmp"
+                with open(tmp, "wb") as f:
+                    f.write(daten)
+                os.replace(tmp, ziel)
+                geschrieben.append(ziel)
+        return geschrieben
+
+    def name_setzen(self, sk, pfad, name):
+        """Den Anzeigenamen berichtigen (leer = wieder der Dateiname)."""
+        stamm, _end = self._spiel(sk, pfad)
+        from fe.naming import eigenen_namen_setzen
+        with self._lock:
+            return eigenen_namen_setzen(stamm, name)
+
+    def favorit(self, sk, pfad):
+        """Favorit umschalten - mit denselben Startdaten wie die Liste im
+        Frontend. Liefert True, wenn es jetzt ein Favorit ist."""
+        stamm, end = self._spiel(sk, pfad)
+        e = self.sysdef.get(sk)
+        if e is None or end not in e[4]:
+            raise ValueError("als Favorit nicht moeglich")
+        from fe.game_state import toggle_favorite
+        with self._lock:
+            return toggle_favorite(stamm, (pfad, end, sk, e[3], e[4][end]))
+
     # ---------------------------------------------------- Hochladen
     def _ordner_erlaubt(self, sk, ordner):
         if sk not in self.systeme:
@@ -465,6 +578,44 @@ class Bestand(object):
         return ziel_pfad
 
 
+def _favoriten():
+    """Die Namen der Favoriten (fe/game_state.py)."""
+    try:
+        from fe.game_state import load_favorites
+        return {label for label, _k, _a in load_favorites()}
+    except Exception:                                    # noqa: BLE001
+        return set()
+
+
+def art_als_png(roh):
+    """Unser .art-Format (ART1: Breite, Hoehe, zlib-BGRA) als PNG - oder
+    None. Alpha wird deckend gesetzt (siehe stream_server.py)."""
+    if roh[:4] != b"ART1" or len(roh) < 8:
+        return None
+    w, h = struct.unpack("<HH", roh[4:8])
+    try:
+        pix = zlib.decompress(roh[8:])
+    except zlib.error:
+        return None
+    if len(pix) != w * h * 4 or not w or not h:
+        return None
+    b = bytearray(pix)
+    b[0::4], b[2::4] = b[2::4], b[0::4]
+    b[3::4] = b"\xff" * (len(b) // 4)
+
+    def stueck(typ, d):
+        return (struct.pack(">I", len(d)) + typ + d
+                + struct.pack(">I", zlib.crc32(typ + d) & 0xffffffff))
+    zeilen = bytearray()
+    for y in range(h):
+        zeilen.append(0)
+        zeilen += b[y * w * 4:(y + 1) * w * 4]
+    return (b"\x89PNG\r\n\x1a\n"
+            + stueck(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+            + stueck(b"IDAT", zlib.compress(bytes(zeilen), 6))
+            + stueck(b"IEND", b""))
+
+
 # ---------------------------------------------------------- Zugriff
 _PRIVAT = [ipaddress.ip_network(n) for n in (
     "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8",
@@ -536,9 +687,11 @@ class Verwaltung(object):
     Hauptschleife; sprache_fn() liefert "de" oder "en"."""
 
     def __init__(self, bestand, start_fn=None, sprache_fn=None, port=PORT,
-                 host="0.0.0.0", pin_fn=None, log=lambda *_: None):
+                 host="0.0.0.0", pin_fn=None, log=lambda *_: None,
+                 geaendert_fn=None):
         self.bestand = bestand
         self.start_fn = start_fn
+        self.geaendert_fn = geaendert_fn or (lambda art: None)
         self.sprache_fn = sprache_fn or (lambda: "de")
         self.port = port
         self.host = host
@@ -625,6 +778,12 @@ class Verwaltung(object):
                 return 200, "application/json", _j(b.spiele(sk))
             if pfad == "/api/papierkorb":
                 return 200, "application/json", _j(b.papierkorb())
+            if pfad == "/api/cover":
+                c = b.cover((q.get("sys") or [""])[0],
+                            (q.get("pfad") or [""])[0])
+                if not c:
+                    return 404, "application/json", _j({"fehler": "kein Cover"})
+                return 200, c[0], c[1]
             return 404, "application/json", _j({"fehler": "unbekannt"})
         if methode != "POST":
             return 405, "text/plain", b"nur GET/POST"
@@ -641,7 +800,30 @@ class Verwaltung(object):
             b.hochladen(sk, zp, lesen, groesse, ersetzen=ersetzen)
             self.log("Verwaltung: hochgeladen %s (%d Byte)" % (zp, groesse))
             return 200, "application/json", _j({"pfad": zp})
+        if pfad == "/api/cover":
+            try:
+                groesse = int(kopf.get("Content-Length", "-1"))
+            except ValueError:
+                groesse = -1
+            if groesse <= 0 or groesse > COVER_MAX:
+                raise ValueError("Cover zu gross oder leer")
+            sk = (q.get("sys") or [""])[0]
+            sp = (q.get("pfad") or [""])[0]
+            b._spiel(sk, sp)                 # erst pruefen, dann lesen
+            daten = lesen(groesse)
+            ziele = b.cover_setzen(sk, sp, daten)
+            self.log("Verwaltung: Cover gesetzt %s" % ", ".join(ziele))
+            self.geaendert_fn("cover")
+            return 200, "application/json", _j({"pfade": ziele})
         k = koerper if isinstance(koerper, dict) else {}
+        if pfad == "/api/name":
+            neu = b.name_setzen(k.get("sys"), k.get("pfad"), k.get("name"))
+            self.geaendert_fn("namen")
+            return 200, "application/json", _j({"name": neu})
+        if pfad == "/api/favorit":
+            jetzt = b.favorit(k.get("sys"), k.get("pfad"))
+            self.geaendert_fn("favoriten")
+            return 200, "application/json", _j({"favorit": jetzt})
         if pfad == "/api/start":
             if not b._im_system(k.get("sys"), k.get("pfad")) \
                     or not os.path.isfile(k.get("pfad") or ""):
@@ -693,7 +875,7 @@ class Verwaltung(object):
             def do_POST(self):
                 u = urlparse(self.path)
                 koerper = None
-                if u.path != "/api/hochladen":
+                if u.path not in ("/api/hochladen", "/api/cover"):
                     try:
                         n = int(self.headers.get("Content-Length", 0))
                         if n > 65536:
@@ -705,7 +887,7 @@ class Verwaltung(object):
                 self._antwort(*srv.anfrage("POST", self.path, self.headers,
                                            self.client_address[0], koerper,
                                            self.rfile.read))
-                if u.path == "/api/hochladen":
+                if u.path in ("/api/hochladen", "/api/cover"):
                     # Bei einem Fehler vor dem Lesen liegt der Inhalt noch
                     # in der Leitung - die Verbindung danach schliessen.
                     self.close_connection = True

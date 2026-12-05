@@ -13,6 +13,11 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Browser management, stage 2.** Click a game: upload your own cover
+  (JPG/PNG, the old one is only kept aside), correct the display name,
+  set it as favourite – the frontend redraws at once. Favourites also
+  work right from the star in the list.
+
 - **Browser management.** Switch it on under System → Maintenance, then
   open `http://<IP>:8090` in your home network: view and search ROMs per
   system, start them on the TV, upload and delete. Deleted files go to the

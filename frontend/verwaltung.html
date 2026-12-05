@@ -40,6 +40,21 @@ td.taten{text-align:right;white-space:nowrap}
 #pinbox div{background:var(--fl);border:1px solid var(--rand);border-radius:12px;padding:20px;width:min(320px,90vw)}
 #pinbox input{width:100%;font-size:24px;letter-spacing:8px;text-align:center;margin:10px 0}
 .versteckt{display:none}
+.stern{background:none;border:0;font-size:20px;line-height:1;cursor:pointer;color:var(--mu);padding:0 4px}
+.stern.an{color:var(--ak)}
+.namelink{background:none;border:0;color:var(--tx);font:inherit;text-align:left;cursor:pointer;padding:0}
+.namelink:hover{color:var(--ak);text-decoration:underline}
+.orig{display:block;color:var(--mu);font-size:12px}
+#details{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-start;justify-content:center;z-index:25;overflow:auto;padding:24px 16px}
+#details .fenster{background:var(--fl);border:1px solid var(--rand);border-radius:12px;padding:18px;width:min(560px,100%)}
+#details h3{margin:0 0 4px;font-size:18px;word-break:break-word}
+#d-cover{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin:12px 0}
+#d-bild{width:160px;min-height:120px;border:1px solid var(--rand);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:13px;overflow:hidden;background:var(--fl2)}
+#d-bild img{max-width:100%;display:block}
+#d-ablage{flex:1 1 200px;border:2px dashed var(--rand);border-radius:10px;padding:14px;text-align:center;color:var(--mu);cursor:pointer}
+#d-ablage.drueber{border-color:var(--ak);color:var(--tx)}
+#d-name{width:100%}
+.zeile{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 @media (max-width:640px){
   thead{display:none}
   #liste tr,#pk-liste tr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--rand)}
@@ -100,6 +115,30 @@ td.taten{text-align:right;white-space:nowrap}
   </section>
 </main>
 <div id="meldung"></div>
+<div id="details"><div class="fenster">
+  <div class="zeile" style="justify-content:space-between;margin:0">
+    <h3 id="d-titel"></h3><button class="knopf" id="d-zu" aria-label="Schließen">✕</button>
+  </div>
+  <div class="klein" id="d-datei"></div>
+  <div id="d-cover">
+    <div id="d-bild"></div>
+    <div id="d-ablage" tabindex="0"><span data-t="cover_neu">Neues Cover: JPG oder PNG hierher ziehen oder klicken</span></div>
+    <input type="file" id="d-coverdatei" accept="image/jpeg,image/png" class="versteckt">
+  </div>
+  <label class="klein" for="d-name" data-t="anzeigename">Anzeigename</label>
+  <div class="zeile" style="margin-top:4px">
+    <input type="text" id="d-name" maxlength="120">
+  </div>
+  <div class="zeile">
+    <button class="knopf gut" id="d-name-ok" data-t="name_speichern">Name speichern</button>
+    <button class="knopf" id="d-name-weg" data-t="name_weg">Dateiname verwenden</button>
+  </div>
+  <div class="zeile">
+    <button class="knopf" id="d-fav"></button>
+    <button class="knopf gut" id="d-start"></button>
+    <button class="knopf rot" id="d-loeschen"></button>
+  </div>
+</div></div>
 <div id="pinbox"><div>
   <b data-t="pin_titel">PIN eingeben</b>
   <div class="klein" data-t="pin_text">Die PIN steht am Fernseher unter System → Wartung → Browser-PIN.</div>
@@ -120,7 +159,11 @@ const T = {
     frage_ersetzen:"„%s“ gibt es dort schon. Ersetzen? Die alte Datei kommt in den Papierkorb.",
     hochgeladen:"Hochgeladen: ",fertig:"fertig",fehler:"Fehler: ",eintraege:"%s Einträge",pk_leer:"Der Papierkorb ist leer.",
     pk_anzahl:"%s Dateien, %s",endungen:"Erlaubt: ",keine:"Keine ROMs in diesem System.",ordner_neu:" (wird angelegt)",
-    gesperrt:"Zu viele falsche PINs – bitte eine Minute warten.",neu_einlesen:"Die Liste am Fernseher aktualisiert der ROM-Wächter von selbst."},
+    gesperrt:"Zu viele falsche PINs – bitte eine Minute warten.",neu_einlesen:"Die Liste am Fernseher aktualisiert der ROM-Wächter von selbst.",
+    cover_neu:"Neues Cover: JPG oder PNG hierher ziehen oder klicken",anzeigename:"Anzeigename",name_speichern:"Name speichern",
+    name_weg:"Dateiname verwenden",kein_cover:"kein Cover",cover_ok:"Cover gesetzt – das alte liegt beiseite (.dragend_alt).",
+    name_ok:"Name gespeichert.",fav_an:"★ Favorit",fav_aus:"☆ Als Favorit",fav_gesetzt:"Favorit: ",fav_weg:"Kein Favorit mehr: ",
+    details:"Details",nur_bild:"Nur JPG oder PNG."},
   en: {titel:"Management",spiele:"Games",papierkorb:"Trash",suchen:"Search …",hochladen:"Add ROMs",
     unterordner:"Sub-folder (empty = directly)",ablage:"Drop files here or click",spiel:"Game",ordner:"Folder",
     groesse:"Size",mehr:"Show more",leeren:"Empty trash",woher:"Was in",wann:"Deleted",
@@ -132,7 +175,11 @@ const T = {
     frage_ersetzen:"“%s” already exists there. Replace it? The old file goes to the trash.",
     hochgeladen:"Uploaded: ",fertig:"done",fehler:"Error: ",eintraege:"%s entries",pk_leer:"The trash is empty.",
     pk_anzahl:"%s files, %s",endungen:"Allowed: ",keine:"No ROMs in this system.",ordner_neu:" (will be created)",
-    gesperrt:"Too many wrong PINs – please wait a minute.",neu_einlesen:"The list on the TV is updated by the ROM watcher by itself."}
+    gesperrt:"Too many wrong PINs – please wait a minute.",neu_einlesen:"The list on the TV is updated by the ROM watcher by itself.",
+    cover_neu:"New cover: drop a JPG or PNG here or click",anzeigename:"Display name",name_speichern:"Save name",
+    name_weg:"Use file name",kein_cover:"no cover",cover_ok:"Cover set – the old one is kept aside (.dragend_alt).",
+    name_ok:"Name saved.",fav_an:"★ Favourite",fav_aus:"☆ Add to favourites",fav_gesetzt:"Favourite: ",fav_weg:"No longer a favourite: ",
+    details:"Details",nur_bild:"Only JPG or PNG."}
 };
 let L = T.de, PIN = "", systeme = [], spiele = [], gezeigt = 200;
 const $ = id => document.getElementById(id);
@@ -179,13 +226,18 @@ async function systemLaden(){
 }
 function zeigen(){
   const q=$("suche").value.trim().toLowerCase();
-  const treffer = q ? spiele.filter(x=>x.datei.toLowerCase().includes(q)||x.ordner.toLowerCase().includes(q)) : spiele;
+  const treffer = q ? spiele.filter(x=>x.datei.toLowerCase().includes(q)||(x.anzeige||"").toLowerCase().includes(q)||x.ordner.toLowerCase().includes(q)) : spiele;
   $("anzahl").textContent=f(L.eintraege, treffer.length);
   const tb=$("liste"); tb.innerHTML="";
   if(!treffer.length){ const tr=tb.insertRow(); const td=tr.insertCell(); td.colSpan=4; td.className="klein"; td.textContent=L.keine; }
   for(const x of treffer.slice(0, gezeigt)){
     const tr=tb.insertRow();
-    const a=tr.insertCell(); a.className="name"; a.textContent=x.name; a.title=x.pfad;
+    const a=tr.insertCell(); a.className="name"; a.title=x.pfad;
+    const st=document.createElement("button"); st.className="stern"+(x.favorit?" an":""); st.textContent=x.favorit?"★":"☆";
+    st.title=x.favorit?L.fav_an:L.fav_aus; st.onclick=()=>favorit(x);
+    const nl=document.createElement("button"); nl.className="namelink"; nl.textContent=x.anzeige||x.name; nl.onclick=()=>details(x);
+    a.appendChild(st); a.appendChild(nl);
+    if(x.anzeige && x.anzeige!==x.name){ const o=document.createElement("span"); o.className="orig"; o.textContent=x.name; a.appendChild(o); }
     const o=tr.insertCell(); o.className="ordner klein"; o.textContent=x.ordner||"–";
     const g=tr.insertCell(); g.className="zahl"; g.textContent=groesse(x.groesse);
     const t=tr.insertCell(); t.className="taten";
@@ -205,6 +257,66 @@ function zeigen(){
 $("mehr").onclick=()=>{ gezeigt+=500; zeigen(); };
 $("suche").oninput=()=>{ gezeigt=200; zeigen(); };
 $("system").onchange=()=>systemLaden().catch(e=>meldung(L.fehler+e.message,true));
+// ---------------------------------------------------- Details (Stufe 2)
+let aktuell=null;
+async function favorit(x){
+  try{ const j=await api("/api/favorit",{sys:$("system").value,pfad:x.pfad}); x.favorit=j.favorit;
+    meldung((j.favorit?L.fav_gesetzt:L.fav_weg)+(x.anzeige||x.name)); zeigen(); if(aktuell===x) detailKnoepfe(); }
+  catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message,true); }
+}
+function coverLaden(x){
+  const b=$("d-bild"); b.textContent=L.kein_cover;
+  const img=new Image(); img.alt="";
+  img.onload=()=>{ b.textContent=""; b.appendChild(img); };
+  fetch("/api/cover?sys="+encodeURIComponent($("system").value)+"&pfad="+encodeURIComponent(x.pfad)+"&t="+Date.now(),{headers:kopf()})
+    .then(r=>r.ok?r.blob():null).then(bl=>{ if(bl) img.src=URL.createObjectURL(bl); }).catch(()=>{});
+}
+function detailKnoepfe(){
+  const x=aktuell; $("d-fav").textContent=x.favorit?L.fav_an:L.fav_aus;
+  $("d-start").textContent=L.starten; $("d-start").classList.toggle("versteckt", x.datei.toLowerCase().endsWith(".zip"));
+  $("d-loeschen").textContent=L.loeschen;
+}
+function details(x){
+  aktuell=x; $("d-titel").textContent=x.anzeige||x.name; $("d-datei").textContent=x.pfad;
+  $("d-name").value=x.anzeige||x.name; detailKnoepfe(); coverLaden(x); $("details").style.display="flex";
+}
+function detailsZu(){ $("details").style.display="none"; aktuell=null; }
+$("d-zu").onclick=detailsZu;
+$("details").onclick=e=>{ if(e.target.id==="details") detailsZu(); };
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&aktuell) detailsZu(); });
+$("d-fav").onclick=()=>favorit(aktuell);
+$("d-start").onclick=async()=>{ try{ await api("/api/start",{sys:$("system").value,pfad:aktuell.pfad}); meldung(L.gestartet);}catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message,true);} };
+$("d-loeschen").onclick=async()=>{ const x=aktuell; if(!confirm(f(L.frage_loeschen, x.datei))) return;
+  try{ await api("/api/loeschen",{sys:$("system").value,pfad:x.pfad}); meldung(L.geloescht+x.datei); spiele=spiele.filter(y=>y!==x); detailsZu(); zeigen(); }
+  catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message,true);} };
+async function nameSetzen(name){
+  const x=aktuell;
+  try{ const j=await api("/api/name",{sys:$("system").value,pfad:x.pfad,name:name});
+    x.anzeige=j.name||null; if(!j.name){ const s=await api("/api/spiele?sys="+encodeURIComponent($("system").value));
+      const neu=s.find(y=>y.pfad===x.pfad); if(neu) x.anzeige=neu.anzeige; }
+    $("d-titel").textContent=x.anzeige||x.name; $("d-name").value=x.anzeige||x.name; meldung(L.name_ok); zeigen(); }
+  catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message,true); }
+}
+$("d-name-ok").onclick=()=>nameSetzen($("d-name").value);
+$("d-name").addEventListener("keydown",e=>{ if(e.key==="Enter") nameSetzen($("d-name").value); });
+$("d-name-weg").onclick=()=>nameSetzen("");
+async function coverHochladen(datei){
+  if(!/^image\/(jpeg|png)$/.test(datei.type)){ meldung(L.nur_bild,true); return; }
+  const x=aktuell;
+  const r=await fetch("/api/cover?sys="+encodeURIComponent($("system").value)+"&pfad="+encodeURIComponent(x.pfad),
+    {method:"POST",headers:{"X-Dragend":"1","X-Dragend-PIN":PIN},body:datei});
+  if(r.status===401){ pinFragen(); return; }
+  let j=null; try{ j=await r.json(); }catch(e){}
+  if(!r.ok){ meldung(L.fehler+((j&&j.fehler)||("HTTP "+r.status)),true); return; }
+  meldung(L.cover_ok); coverLaden(x);
+}
+const da=$("d-ablage");
+da.onclick=()=>$("d-coverdatei").click();
+da.onkeydown=e=>{ if(e.key==="Enter"||e.key===" ") $("d-coverdatei").click(); };
+$("d-coverdatei").onchange=e=>{ if(e.target.files[0]) coverHochladen(e.target.files[0]); e.target.value=""; };
+da.ondragover=e=>{ e.preventDefault(); da.classList.add("drueber"); };
+da.ondragleave=()=>da.classList.remove("drueber");
+da.ondrop=e=>{ e.preventDefault(); da.classList.remove("drueber"); if(e.dataTransfer.files[0]) coverHochladen(e.dataTransfer.files[0]); };
 // ---------------------------------------------------------------- Hochladen
 function hochladenEine(datei, ersetzen){
   return new Promise((ok, nein)=>{

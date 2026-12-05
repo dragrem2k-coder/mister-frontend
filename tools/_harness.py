@@ -145,6 +145,10 @@ _VER.TITELZAHL_FILE = os.path.join(_WT_ORDNER, "titelzahl.json")
 import fe.verwaltung as _VW                              # noqa: E402
 _VW.AN_DATEI = os.path.join(_WT_ORDNER, "verwaltung_an")
 _VW.PIN_DATEI = os.path.join(_WT_ORDNER, "verwaltung_pin")
+# Build 388: eigene Anzeigenamen nie auf der echten Karte.
+import fe.naming as _NAM                                 # noqa: E402
+_NAM.EIGENE_NAMEN_FILE = os.path.join(_WT_ORDNER, "eigene_namen.json")
+_NAM._EIGENE[0] = None
 # Build 356: Sicherung und Fehlerbericht schreiben nie auf die echte
 # Karte und lesen nie die echten Protokolle dieses Rechners.
 import fe.sicherung as _SICH                             # noqa: E402

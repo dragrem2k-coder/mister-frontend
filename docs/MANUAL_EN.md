@@ -3568,6 +3568,20 @@ It is also shown under *Network & Bluetooth*.
 
 The ROM watcher updates the lists on the TV by itself.
 
+**Since build 388 – per game (click the name):**
+
+- **Cover:** view the current one and upload your own (JPG or PNG, up to
+  10 MB). It goes into both cover folders (`art_hd` and `art`) so it wins
+  at any resolution; an existing cover of the same name is not deleted
+  but kept aside (`<name>.<ext>.dragend_alt` – renaming brings it back).
+- **Display name:** correct it, e.g. "Legend of Zelda, The" → "The Legend
+  of Zelda". The file on the card stays as it is; the name is stored in
+  `/media/fat/frontend/eigene_namen.json`. *Use file name* takes it back.
+- **Favourite:** the star (also right in the list) – just like the
+  favourite button on the TV.
+
+The frontend takes the changes over at once and redraws.
+
 **Security:**
 
 - reachable only from the home network (private addresses), only via the
