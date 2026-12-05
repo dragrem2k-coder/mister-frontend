@@ -73,6 +73,31 @@ def main():
     erg["cv_kacheln"] = [app.cv_k_spiele.cget("text"),
                          app.cv_k_mit.cget("text"),
                          app.cv_k_fehlen.cget("text")]
+    # Namen kopieren (Build 394): nichts markiert, zwei, Dateinamen, alle
+    b = app.cv_fbaum
+    b.selection_set(())
+    erg["k_nichts"] = app.kopieren(b)
+    ids = [i for i in b.get_children() if i != "leer"]
+    erg["k_selectmode"] = str(b.cget("selectmode"))
+    b.selection_set(ids[-1], ids[0])
+    erg["k_zwei"] = app.kopieren(b)
+    erg["k_ablage"] = root.clipboard_get()
+    erg["k_meldung"] = app.cv_hinweis.cget("text")
+    erg["k_dateien"] = app.kopieren(b, "datei")
+    b.selection_set(ids[0])
+    erg["k_alle"] = app.kopieren(b, alle=True)
+    b.focus_force()
+    root.update()
+    b.event_generate("<Control-a>")
+    root.update()
+    erg["k_strg_a"] = len(b.selection())
+    b.selection_set(ids[1])
+    root.clipboard_clear()
+    b.event_generate("<Control-c>")
+    root.update()
+    erg["k_strg_c"] = root.clipboard_get()
+    erg["k_zurueck"] = warten(lambda: app.cv_hinweis.cget("text")
+                              == PC.TEXTE["de"]["cv_zeile_hinweis"], 10)
     # ein einzelnes Bild fuer das erste fehlende Spiel
     vorher = len(app.cv_fehlend)
     erstes = app.cv_fehlend[0]["name"] if app.cv_fehlend else None
@@ -100,11 +125,34 @@ def main():
     erg["arcade"] = warten(lambda: [x["name"] for x in app.cv_fehlend]
                            == ["Donkey Kong", "Galaga", "Pac-Man"], 20)
     erg["arcade_boxart"] = str(app.cv_k_boxart.cget("state"))
-    # ROMs
+    erg["mister_build"] = app.mister_build
+    erg["alt_hinweis"] = app.alt_hinweis.cget("text")
+    # ROMs: die Liste des Systems
     app.zeige("rom")
     app.rom_sys.set("SNES")
     app.rom_system_neu()
     erg["rom_ziele"] = list(app.rom_ziel.cget("values"))
+
+    def namen():
+        return [app.rom_baum.item(i, "values")[0]
+                for i in app.rom_baum.get_children()]
+    warten(lambda: len(app.rom_spiele) == 3, 20)
+    erg["rom_liste_vorher"] = namen()
+    erg["rom_liste_vorher_dateien"] = [x["datei"] for x in app.rom_gezeigt]
+    app.rom_baum.selection_set("1")
+    erg["rom_kopiert"] = app.kopieren(app.rom_baum, "datei")
+    erg["rom_kopiert_meld"] = app.rom_hinweis.cget("text")
+    erg["rom_titel"] = app.rom_titel.cget("text")
+    app.rom_suche.set("zero")
+    root.update()
+    erg["rom_suche"] = namen()
+    erg["rom_titel_suche"] = app.rom_titel.cget("text")
+    app.rom_baum.selection_set("0")
+    app.rom_starten()
+    warten(lambda: "Startet" in app.rom_hinweis.cget("text"), 10)
+    erg["rom_start"] = app.rom_hinweis.cget("text")
+    app.rom_suche.set("")
+    root.update()
     app.rom_unter.set("Neu")
     app.rom_pfade([os.path.join(arbeit, "rom_ordner")])
     erg["rom_info"] = app.rom_info.cget("text")
@@ -112,6 +160,21 @@ def main():
     warten(lambda: app.lauf is not None, 5)
     erg["rom_fertig"] = warten(lambda: app.lauf is None, 60)
     erg["rom_meldung"] = app.letzte_meldung
+    # vier neu (Alt liegt danach zweimal: direkt und unter "Neu")
+    warten(lambda: len(app.rom_spiele) == 7, 20)
+    erg["rom_liste_nachher"] = namen()
+    # ZIP nicht am Fernseher
+    zi = erg["rom_liste_nachher"].index("Axelay")
+    app.rom_baum.selection_set(str(zi))
+    app.rom_starten()
+    erg["rom_zip"] = app.rom_hinweis.cget("text")
+    # in den Papierkorb
+    pi = erg["rom_liste_nachher"].index("Pilotwings")
+    app.rom_baum.selection_set(str(pi))
+    app.rom_loeschen(bestaetigt=True)
+    warten(lambda: len(app.rom_spiele) == 6, 20)
+    erg["rom_weg"] = app.rom_hinweis.cget("text")
+    erg["rom_liste_geloescht"] = namen()
     # Statistik
     app.zeige("stat")
     erg["stat"] = warten(lambda: app.statistik is not None, 20)
@@ -128,15 +191,35 @@ def main():
     erg["wert_nach_name"] = [e["anzeige"] for e in PC.wertungen_sortiert(
         app.wertungen["liste"], app._wert_art())]
     erg["wert_zeilen"] = len(app.w_zeilen)
+    # Cover-Miniaturen (Build 394)
+    erg["wert_cover"] = warten(lambda: len(app.w_cover) == 2
+                               and not app.w_lader, 20)
+    erg["wert_cover_groessen"] = sorted(
+        [k_[1], (list(v.cget("size")) if v is not None else None)]
+        for k_, v in app.w_cover.items())
+    def im_feld():
+        return sum(1 for felder in app.w_bildfelder.values() for f in felder
+                   if f.cget("image") is not None)
+    erg["wert_cover_im_feld"] = im_feld()
+    # neu gezeichnet (z. B. anders sortiert): sofort aus dem Speicher,
+    # ohne neue Anfrage
+    app._wert_zeigen()
+    erg["wert_cover_neu"] = [im_feld(), app.w_lader, len(app.w_offen)]
     # Fortschrittstext ohne Lauf
     erg["text_mini"] = PC.fortschritt_text("mini", {
         "cover": 10, "weg": 5, "cover_gesamt": 30, "neu": 20, "da": 1,
         "fehler": 0, "mini": 21, "t0": time.time() - 10}, PC.TEXTE["de"])[0]
     root.update()
-    if len(sys.argv) > 3:
+    # Bildschirmfotos zum Ansehen: Argument oder DRAGEND_PROBE_BILD
+    bild = sys.argv[3] if len(sys.argv) > 3 else \
+        os.environ.get("DRAGEND_PROBE_BILD")
+    if bild:
+        warten(lambda: False, 1)
+        os.system("import -window root %s 2>/dev/null"
+                  % (bild.replace(".png", "_wert.png")))
         app.zeige("cover")
         warten(lambda: False, 1)
-        os.system("import -window root %s 2>/dev/null" % sys.argv[3])
+        os.system("import -window root %s 2>/dev/null" % bild)
     root.destroy()
     print("ERGEBNIS " + json.dumps(erg, ensure_ascii=False))
 

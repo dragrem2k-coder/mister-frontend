@@ -50,7 +50,10 @@ if HIER not in sys.path:
 import dragend_pc_netz as NETZ                           # noqa: E402
 import dragend_pc_arbeit as ARB                          # noqa: E402
 
-VERSION = "1.1"
+VERSION = "1.2"
+# Ab diesem Frontend-Build kann der MiSTer alles, was das Programm fragt
+# (er meldet seinen Build seit 394 in /api/info). Aelter: Hinweis.
+MINDEST_BUILD = 394
 TITEL = "Dragend PC"
 SYMBOL_PNG = os.path.join(HIER, "dragend.png")
 SYMBOL_ICO = os.path.join(HIER, "dragend.ico")
@@ -101,7 +104,8 @@ TEXTE = {
         "boxart_laeuft": "Boxart-Download läuft …", "boxart_fertig":
         "Boxart-Download beendet.", "ohne_cover": "Ohne Cover (%s)",
         "bild_waehlen": "Bild wählen …", "cv_zeile_hinweis":
-        "Ein Bild auf eine Zeile ziehen – oder „Bild wählen …“ anklicken.",
+        "Bild auf eine Zeile ziehen oder „Bild wählen …“. Markieren und "
+        "Strg+C (oder rechte Maustaste) kopiert die Namen.",
         "alle_da": "Alle Spiele haben ein Cover.",
         "cv_einzeln_ok": "Cover gesetzt: %s", "ablage_cover":
         "Viele auf einmal: Bilder-Ordner hierher ziehen\n"
@@ -119,7 +123,7 @@ TEXTE = {
         "rom_sub": "Dateien oder ganze Ordner aufs MiSTer laden – "
         "Unterordner bleiben erhalten.", "system": "System",
         "ziel": "Ziel", "unterordner": "Unterordner", "ersetzen":
-        "Vorhandene ersetzen (die alte Datei kommt in den Papierkorb)",
+        "Vorhandene ersetzen (alte in den Papierkorb)",
         "rom_auswahl": "%s Dateien (%s) – %s passen nicht zum System.",
         "hochladen": "Hochladen", "rom_lauf": "%s von %s · %s neu · %s "
         "schon da · %s Fehler · %s",
@@ -144,6 +148,25 @@ TEXTE = {
         "fehler": "Fehler", "erst_verbinden": "Bitte zuerst verbinden.",
         "laeuft_schon": "Es läuft schon etwas – bitte warten oder "
         "anhalten.", "nur_bild": "Nur JPG oder PNG (bis 10 MB).",
+        "im_system": "Im System (%s)", "suchen_feld": "Suchen",
+        "k_name": "Name kopieren", "k_namen": "Namen kopieren (%d)",
+        "k_datei": "Dateiname kopieren", "k_dateien":
+        "Dateinamen kopieren (%d)", "k_alle": "Alle Namen kopieren (%d)",
+        "kopiert": "In die Zwischenablage kopiert: %d",
+        "c_ordner": "Ordner", "c_groesse": "Größe",
+        "am_tv": "▶ Am Fernseher", "papierkorb": "In den Papierkorb",
+        "hochladen_titel": "Hinzufügen", "keine_roms":
+        "Keine ROMs in diesem System.", "zip_am_tv": "ZIP-Dateien am "
+        "Fernseher aus der Liste starten.", "startet":
+        "Startet am Fernseher: %s", "frage_loeschen": "„%s“ in den "
+        "Papierkorb legen?\n\nWiederherstellen geht in der Verwaltung im "
+        "Browser (Reiter Papierkorb).", "geloescht":
+        "In den Papierkorb gelegt: %s",
+        "veraltet_kurz": "Frontend am MiSTer bitte aktualisieren",
+        "veraltet": "Das kann das Frontend auf deinem MiSTer noch nicht – "
+        "es ist älter als dieses Programm.\n\nBitte am MiSTer das Frontend "
+        "aktualisieren: Scripts → „Frontend Install“ noch einmal ausführen "
+        "(Einstellungen bleiben erhalten).",
     },
     "en": {
         "unter": "FOR MISTER FPGA", "mister": "MiSTer", "suchen": "Search",
@@ -182,7 +205,8 @@ TEXTE = {
         "boxart_laeuft": "Box art download running …", "boxart_fertig":
         "Box art download finished.", "ohne_cover": "Without cover (%s)",
         "bild_waehlen": "Choose image …", "cv_zeile_hinweis":
-        "Drop an image onto a row – or click “Choose image …”.",
+        "Drop an image onto a row or “Choose image …”. Select and Ctrl+C "
+        "(or right-click) copies the names.",
         "alle_da": "Every game has a cover.",
         "cv_einzeln_ok": "Cover set: %s", "ablage_cover":
         "Many at once: drop an image folder here\nmatched by file name",
@@ -199,7 +223,7 @@ TEXTE = {
         "rom_sub": "Upload files or whole folders to the MiSTer – "
         "sub-folders are kept.", "system": "System",
         "ziel": "Target", "unterordner": "Sub-folder", "ersetzen":
-        "Replace existing (the old file goes to the trash)",
+        "Replace existing (old one to the trash)",
         "rom_auswahl": "%s files (%s) – %s do not match the system.",
         "hochladen": "Upload", "rom_lauf": "%s of %s · %s new · %s already "
         "there · %s errors · %s",
@@ -224,6 +248,24 @@ TEXTE = {
         "fehler": "Error", "erst_verbinden": "Please connect first.",
         "laeuft_schon": "Something is running already – please wait or "
         "stop it.", "nur_bild": "Only JPG or PNG (up to 10 MB).",
+        "im_system": "In this system (%s)", "suchen_feld": "Search",
+        "k_name": "Copy name", "k_namen": "Copy names (%d)",
+        "k_datei": "Copy file name", "k_dateien": "Copy file names (%d)",
+        "k_alle": "Copy all names (%d)",
+        "kopiert": "Copied to the clipboard: %d",
+        "c_ordner": "Folder", "c_groesse": "Size",
+        "am_tv": "▶ On the TV", "papierkorb": "Move to trash",
+        "hochladen_titel": "Add", "keine_roms":
+        "No ROMs in this system.", "zip_am_tv": "Start ZIP files on the TV "
+        "from the list.", "startet": "Starting on the TV: %s",
+        "frage_loeschen": "Move “%s” to the trash?\n\nRestoring works in "
+        "the browser management (Trash tab).", "geloescht":
+        "Moved to the trash: %s",
+        "veraltet_kurz": "Please update the frontend on the MiSTer",
+        "veraltet": "The frontend on your MiSTer cannot do this yet – it is "
+        "older than this program.\n\nPlease update the frontend on the "
+        "MiSTer: run Scripts → “Frontend Install” once more (settings are "
+        "kept).",
     },
 }
 
@@ -281,6 +323,24 @@ def groesse(n):
         if n < 1024 or e == "GB":
             return ("%d %s" % (n, e)) if e == "B" else ("%.1f %s" % (n, e))
         n /= 1024.0
+
+
+MINI_B, MINI_H = 48, 64
+
+
+def miniatur_bild(roh, breite=MINI_B, hoehe=MINI_H):
+    """Bytes eines Covers (JPG/PNG) -> verkleinertes PIL-Bild (RGB) oder
+    None. Seitenverhaeltnis bleibt, passt in breite x hoehe."""
+    if not roh:
+        return None
+    try:
+        import io
+        from PIL import Image
+        b = Image.open(io.BytesIO(roh))
+        b.thumbnail((breite, hoehe))
+        return b.convert("RGB")
+    except Exception:                                    # noqa: BLE001
+        return None
 
 
 def fortschritt_text(art, st, t):
@@ -396,6 +456,14 @@ class Taskleiste(object):
 SCHRIFT = "Segoe UI" if sys.platform == "win32" else "DejaVu Sans"
 
 
+def build_nummer(build_id):
+    """'2026-11-28-394' -> 394; fehlt (Frontend vor Build 394) -> 0."""
+    try:
+        return int(str(build_id).rsplit("-", 1)[-1])
+    except (TypeError, ValueError):
+        return 0
+
+
 def kasten_farbe(eintrag):
     """Farbe des Wertungskastens: Hit rot, Klassiker lila, Gurke gruen,
     sonst gelb (wie das Heft)."""
@@ -455,7 +523,16 @@ class App(object):
         self.letzte_meldung = ""
         self.statistik = None
         self.wertungen = None
+        # Build 394: Cover-Miniaturen der Bewertungen - (sys, name) ->
+        # CTkImage oder None (keins); geladen nacheinander in einem Faden
+        self.w_cover = {}
+        self.w_bildfelder = {}
+        self.w_offen = []
+        self.w_lader = False
+        self.w_sperre = threading.Lock()
         self.seite = None
+        self.mister_build = 0
+        self.veraltet = False
         ctk.set_appearance_mode("dark")
         try:
             root.configure(fg_color=F["bg"])
@@ -544,7 +621,9 @@ class App(object):
         getattr(messagebox, art)(TITEL, text)
 
     def _fehler_zeigen(self, e):
-        if isinstance(e, NETZ.PinNoetig):
+        if isinstance(e, NETZ.Veraltet):
+            self._meldung("showwarning", self.t["veraltet"])
+        elif isinstance(e, NETZ.PinNoetig):
             self.pin_fragen(lambda: None)
         elif isinstance(e, NETZ.Gesperrt):
             self._meldung("showerror", self.t["gesperrt"])
@@ -623,12 +702,12 @@ class App(object):
             dropdown_text_color=F["text"], font=self._schrift(13),
             dynamic_resizing=False)
 
-    def _baum(self, eltern, spalten, hoehe=10):
+    def _baum(self, eltern, spalten, hoehe=10, auswahl="browse"):
         """(Rahmen, Treeview) - dunkel, mit Rollbalken."""
         rahmen = self.tk.Frame(eltern, bg=F["karte"])
         baum = self.ttk.Treeview(rahmen, columns=[s[0] for s in spalten],
                                  show="headings", height=hoehe,
-                                 style="D.Treeview", selectmode="browse")
+                                 style="D.Treeview", selectmode=auswahl)
         for name, titel, breite, dehnen in spalten:
             baum.heading(name, text=titel, anchor="w")
             baum.column(name, width=breite, stretch=dehnen, anchor="w")
@@ -640,6 +719,92 @@ class App(object):
         rollen.pack(side="right", fill="y")
         baum.tag_configure("leise", foreground=F["dunkel"])
         return rahmen, baum
+
+    # ------------------------------------------------------ Kopieren
+    def _kopierbar(self, baum, meld, grundtext):
+        """Build 394 (Nutzer: "die titel von denn fehlenden cover ...
+        makieren ... zum text und namen zu kopieren"): Strg+C und ein
+        Menue auf der rechten Maustaste kopieren Namen in die
+        Zwischenablage."""
+        baum._dragend_meld = (meld, grundtext)
+        for taste in ("<Control-c>", "<Control-C>"):
+            baum.bind(taste, lambda e, b=baum: self.kopieren(b) and "break")
+        if str(baum.cget("selectmode")) == "extended":
+            baum.bind("<Control-a>", lambda e, b=baum: (b.selection_set(
+                [i for i in b.get_children() if i != "leer"]), "break")[1])
+        baum.bind("<Button-3>", lambda e, b=baum: self._kopier_menue(b, e))
+
+    def _kopier_zeilen(self, baum):
+        """[(Name, Dateiname)] je Zeile der Liste, in ihrer Reihenfolge."""
+        if baum is getattr(self, "cv_fbaum", None):
+            quelle = self.cv_fehlend
+        else:
+            quelle = (getattr(self, "rom_gezeigt", None) or [])[:5000]
+        return [(x.get("anzeige") or x.get("name") or "",
+                 x.get("datei") or os.path.basename(x.get("pfad") or ""))
+                for x in quelle]
+
+    def _kopier_auswahl(self, baum, zeilen):
+        return sorted(int(i) for i in baum.selection()
+                      if i.isdigit() and int(i) < len(zeilen))
+
+    def kopieren(self, baum, art="name", alle=False):
+        """Namen ("name") oder Dateinamen ("datei") der markierten - oder
+        aller - Zeilen in die Zwischenablage, eine je Zeile. Gibt den Text
+        zurueck ("" = nichts markiert)."""
+        zeilen = self._kopier_zeilen(baum)
+        nr = list(range(len(zeilen))) if alle else \
+            self._kopier_auswahl(baum, zeilen)
+        teile = [zeilen[i][1 if art == "datei" else 0] for i in nr]
+        teile = [x for x in teile if x]
+        if not teile:
+            return ""
+        text = "\n".join(teile)
+        self.root.clipboard_clear()
+        self.root.clipboard_append(text)
+        self.letzte_meldung = self.t["kopiert"] % len(teile)
+        meld, grund = getattr(baum, "_dragend_meld", (None, ""))
+        if meld is not None:
+            meld.configure(text=self.letzte_meldung)
+            if grund:
+                def zurueck(m=meld, g=grund, alt=self.letzte_meldung):
+                    try:
+                        if m.cget("text") == alt:
+                            m.configure(text=g)
+                    except Exception:                    # noqa: BLE001
+                        pass
+                self.root.after(4000, zurueck)
+        return text
+
+    def _kopier_menue(self, baum, e):
+        zeile = baum.identify_row(e.y)
+        if zeile and zeile != "leer" and zeile not in baum.selection():
+            baum.selection_set(zeile)
+        baum.focus_set()
+        zeilen = self._kopier_zeilen(baum)
+        n = len(self._kopier_auswahl(baum, zeilen))
+        t = self.t
+        m = self.tk.Menu(self.root, tearoff=0, bg=F["feld"],
+                         fg=F["text"], activebackground=F["auswahl"],
+                         activeforeground=F["text"], bd=0,
+                         font=(SCHRIFT, 10))
+        zustand = "normal" if n else "disabled"
+        m.add_command(label=t["k_name"] if n < 2 else t["k_namen"] % n,
+                      accelerator="Strg+C" if self.sprache == "de"
+                      else "Ctrl+C", state=zustand,
+                      command=lambda: self.kopieren(baum))
+        m.add_command(label=t["k_datei"] if n < 2 else t["k_dateien"] % n,
+                      state=zustand,
+                      command=lambda: self.kopieren(baum, "datei"))
+        m.add_separator()
+        m.add_command(label=t["k_alle"] % len(zeilen),
+                      state="normal" if zeilen else "disabled",
+                      command=lambda: self.kopieren(baum, alle=True))
+        try:
+            m.tk_popup(e.x_root, e.y_root)
+        finally:
+            m.grab_release()
+        return "break"
 
     def _ablage(self, eltern, text_key, ziel_fn):
         """Ein Feld zum Ablegen - mit tkinterdnd2, sonst nur Hinweis."""
@@ -715,7 +880,10 @@ class App(object):
         self._knopf(z, t["verbinden"], self.verbinden, haupt=True,
                     width=100).pack(side="right")
         self.status = self._label(box, t["getrennt"], 12, farbe=F["leise"])
-        self.status.pack(anchor="w", padx=10, pady=(6, 10))
+        self.status.pack(anchor="w", padx=10, pady=(6, 0))
+        self.alt_hinweis = self._label(box, "", 11, farbe=F["gelb"],
+                                       wraplength=190, justify="left")
+        self.alt_hinweis.pack(anchor="w", padx=10, pady=(0, 10))
 
         self.inhalt = ctk.CTkFrame(self.root, fg_color=F["bg"],
                                    corner_radius=0)
@@ -806,13 +974,17 @@ class App(object):
         rahmen, self.cv_fbaum = self._baum(links, (
             ("spiel", t["c_spiel"], 160, True),
             ("datei", t["c_datei"], 120, True),
-            ("tun", "", 112, False)), hoehe=12)
+            ("tun", "", 112, False)), hoehe=12, auswahl="extended")
         rahmen.pack(fill="both", expand=True, padx=12)
         self.cv_fbaum.bind("<Button-1>", self.cv_fehlend_klick)
         if self.dnd:
             self._drop(self.cv_fbaum, self.cv_fehlend_drop)
-        self._label(links, t["cv_zeile_hinweis"], 11,
-                    farbe=F["dunkel"]).pack(anchor="w", padx=14, pady=8)
+        self.cv_hinweis = self._label(links, t["cv_zeile_hinweis"], 11,
+                                      farbe=F["dunkel"], wraplength=360,
+                                      justify="left")
+        self.cv_hinweis.pack(anchor="w", padx=14, pady=8)
+        self._kopierbar(self.cv_fbaum, self.cv_hinweis,
+                        t["cv_zeile_hinweis"])
         rechts = ctk.CTkFrame(unten, fg_color="transparent")
         rechts.grid(row=0, column=1, sticky="nsew")
         self._ablage(rechts, "ablage_cover", self.cv_pfade).pack(fill="x")
@@ -860,42 +1032,83 @@ class App(object):
 
     # Seite: ROMs
     def _seite_rom(self, s):
+        """Build 394 (Nutzer: "hier werden meine roms immer noch nicht
+        angezeigt"): links die ROMs des Systems - suchen, am Fernseher
+        starten, in den Papierkorb -, rechts das Hochladen."""
         ctk, tk, t = self.ctk, self.tk, self.t
         self._seitenkopf(s, t["n_rom"], t["rom_sub"])
-        k = self._karte(s)
-        k.pack(fill="x")
-        g = ctk.CTkFrame(k, fg_color="transparent")
-        g.pack(fill="x", padx=16, pady=(14, 6))
-        for i, (txt, w) in enumerate(((t["system"], None), (t["ziel"], None),
-                                      (t["unterordner"], None))):
+        g = ctk.CTkFrame(s, fg_color="transparent")
+        g.pack(fill="x")
+        for i, txt in enumerate((t["system"], t["ziel"], t["unterordner"])):
             self._label(g, txt, 12, farbe=F["leise"]).grid(
                 row=0, column=i, sticky="w", padx=(0, 12))
         self.rom_sys = self._menue(g, self.rom_system_neu, 220)
         self.rom_sys.grid(row=1, column=0, sticky="w", padx=(0, 12))
-        self.rom_ziel = self._menue(g, lambda: None, 340)
+        self.rom_ziel = self._menue(g, lambda: None, 320)
         self.rom_ziel.grid(row=1, column=1, sticky="w", padx=(0, 12))
         self.rom_unter = tk.StringVar()
-        ctk.CTkEntry(g, textvariable=self.rom_unter, width=200,
+        ctk.CTkEntry(g, textvariable=self.rom_unter, width=180,
                      fg_color=F["feld"], border_color=F["rand"],
                      text_color=F["text"]).grid(row=1, column=2, sticky="w")
+        unten = ctk.CTkFrame(s, fg_color="transparent")
+        unten.pack(fill="both", expand=True, pady=(14, 0))
+        unten.columnconfigure(0, weight=5)
+        unten.columnconfigure(1, weight=4)
+        unten.rowconfigure(0, weight=1)
+        # links: die ROMs im System
+        links = self._karte(unten)
+        links.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
+        z = ctk.CTkFrame(links, fg_color="transparent")
+        z.pack(fill="x", padx=14, pady=(12, 6))
+        self.rom_titel = self._label(z, t["im_system"] % "–", 14, True,
+                                     farbe="#c8c1ee")
+        self.rom_titel.pack(side="left")
+        self.rom_suche = tk.StringVar()
+        self.rom_suche.trace_add("write", lambda *_a: self._rom_zeigen())
+        ctk.CTkEntry(z, textvariable=self.rom_suche, width=180,
+                     fg_color=F["feld"], border_color=F["rand"],
+                     text_color=F["text"]).pack(side="right")
+        self._label(z, t["suchen_feld"], 12, farbe=F["leise"]).pack(
+            side="right", padx=6)
+        rahmen, self.rom_baum = self._baum(links, (
+            ("spiel", t["c_spiel"], 200, True),
+            ("ordner", t["c_ordner"], 110, True),
+            ("groesse", t["c_groesse"], 80, False)), hoehe=12)
+        rahmen.pack(fill="both", expand=True, padx=12)
+        self.rom_baum.bind("<Double-1>", lambda e: self.rom_starten())
+        z = ctk.CTkFrame(links, fg_color="transparent")
+        z.pack(fill="x", padx=14, pady=10)
+        self.rom_k_start = self._knopf(z, t["am_tv"], self.rom_starten)
+        self.rom_k_start.pack(side="left")
+        self.rom_k_weg = self._knopf(z, t["papierkorb"], self.rom_loeschen)
+        self.rom_k_weg.pack(side="left", padx=8)
+        self.rom_hinweis = self._label(z, "", 11, farbe=F["leise"])
+        self.rom_hinweis.pack(side="left", padx=4)
+        self._kopierbar(self.rom_baum, self.rom_hinweis, "")
+        # rechts: hochladen
+        k = self._karte(unten)
+        k.grid(row=0, column=1, sticky="nsew")
+        self._label(k, t["hochladen_titel"], 14, True, farbe="#c8c1ee").pack(
+            anchor="w", padx=14, pady=(12, 6))
         self.rom_ersetzen = tk.BooleanVar(value=False)
         ctk.CTkCheckBox(k, text=t["ersetzen"], variable=self.rom_ersetzen,
                         fg_color=F["akzent"], hover_color=F["akzent_hell"],
                         border_color=F["rand"], text_color=F["text"],
-                        font=self._schrift(12)).pack(anchor="w", padx=16,
-                                                     pady=8)
+                        font=self._schrift(12)).pack(anchor="w", padx=14,
+                                                     pady=4)
         self._ablage(k, "ablage_rom", self.rom_pfade).pack(
-            fill="x", padx=16, pady=4)
+            fill="x", padx=14, pady=6)
         z = ctk.CTkFrame(k, fg_color="transparent")
-        z.pack(anchor="w", padx=16, pady=8)
+        z.pack(anchor="w", padx=14, pady=4)
         self._knopf(z, t["ordner_waehlen"], lambda: self._waehlen(
             True, self.rom_pfade)).pack(side="left")
         self._knopf(z, t["dateien_waehlen"], lambda: self._waehlen(
             False, self.rom_pfade)).pack(side="left", padx=8)
-        self.rom_info = self._label(k, "", 13)
-        self.rom_info.pack(anchor="w", padx=16, pady=4)
+        self.rom_info = self._label(k, "", 12, wraplength=380,
+                                    justify="left")
+        self.rom_info.pack(anchor="w", padx=14, pady=4)
         z = ctk.CTkFrame(k, fg_color="transparent")
-        z.pack(anchor="w", padx=16, pady=4)
+        z.pack(anchor="w", padx=14, pady=4)
         self.rom_k_hoch = self._knopf(z, t["hochladen"], self.rom_hoch,
                                       haupt=True, state="disabled")
         self.rom_k_hoch.pack(side="left")
@@ -905,12 +1118,15 @@ class App(object):
         self.rom_balken = ctk.CTkProgressBar(k, progress_color=F["akzent"],
                                              fg_color=F["rand"], height=10)
         self.rom_balken.set(0)
-        self.rom_balken.pack(fill="x", padx=16, pady=(10, 4))
-        self.rom_text = self._label(k, "", 12, farbe=F["leise"])
-        self.rom_text.pack(anchor="w", padx=16)
-        self.rom_meld = self._label(k, "", 12, farbe=F["rot"],
-                                    wraplength=760, justify="left")
-        self.rom_meld.pack(anchor="w", padx=16, pady=(0, 14))
+        self.rom_balken.pack(fill="x", padx=14, pady=(10, 4))
+        self.rom_text = self._label(k, "", 11, farbe=F["leise"],
+                                    wraplength=380, justify="left")
+        self.rom_text.pack(anchor="w", padx=14)
+        self.rom_meld = self._label(k, "", 11, farbe=F["rot"],
+                                    wraplength=380, justify="left")
+        self.rom_meld.pack(anchor="w", padx=14, pady=(0, 12))
+        self.rom_spiele = []
+        self.rom_gezeigt = []
 
     # Seite: Statistik
     def _seite_stat(self, s):
@@ -995,6 +1211,10 @@ class App(object):
             info, systeme = erg
             self.klient = k
             self.systeme = systeme
+            self.mister_build = build_nummer(info.get("build"))
+            self.veraltet = self.mister_build < MINDEST_BUILD
+            self.alt_hinweis.configure(
+                text=self.t["veraltet_kurz"] if self.veraltet else "")
             self.status.configure(text="%s  ·  %s" % (self.t["verbunden"],
                                                       k.host),
                                   text_color=F["gruen"])
@@ -1367,6 +1587,86 @@ class App(object):
             self.rom_liste = []
             self.rom_info.configure(text="")
             self.rom_k_hoch.configure(state="disabled")
+        self.rom_liste_laden()
+
+    def rom_liste_laden(self):
+        """Die ROMs des gewaehlten Systems vom MiSTer holen."""
+        s = self._sys(self.rom_sys)
+        if s is None or self.klient is None:
+            return
+        k = self.klient
+
+        def fertig(spiele):
+            if self._sys(self.rom_sys) is not s:
+                return                       # inzwischen anderes System
+            self.rom_spiele = spiele
+            self._rom_zeigen()
+        self.hintergrund(lambda: k.spiele(s["key"]), fertig)
+
+    def _rom_zeigen(self):
+        if not hasattr(self, "rom_baum"):
+            return
+        q = self.rom_suche.get().strip().lower()
+        liste = [x for x in self.rom_spiele if not q or q in (
+            x.get("anzeige") or "").lower() or q in x["datei"].lower()
+            or q in (x.get("ordner") or "").lower()]
+        self.rom_gezeigt = liste
+        b = self.rom_baum
+        b.delete(*b.get_children())
+        for i, x in enumerate(liste[:5000]):
+            b.insert("", "end", iid=str(i), values=(
+                x.get("anzeige") or x["name"], x.get("ordner") or "",
+                groesse(x.get("groesse") or 0)))
+        if not self.rom_spiele:
+            b.insert("", "end", iid="leer", values=(self.t["keine_roms"],
+                                                    "", ""),
+                     tags=("leise",))
+        n = len(self.rom_spiele)
+        self.rom_titel.configure(text=self.t["im_system"] % (
+            n if len(liste) == n else "%d / %d" % (len(liste), n)))
+
+    def _rom_gewaehlt(self):
+        sel = self.rom_baum.selection()
+        if not sel or sel[0] == "leer":
+            return None
+        return self.rom_gezeigt[int(sel[0])]
+
+    def rom_starten(self):
+        s = self._sys(self.rom_sys)
+        x = self._rom_gewaehlt()
+        if s is None or x is None or self.klient is None:
+            return
+        if x["datei"].lower().endswith(".zip"):
+            self.rom_hinweis.configure(text=self.t["zip_am_tv"])
+            return
+        k = self.klient
+
+        def fertig(_e):
+            self.letzte_meldung = self.t["startet"] % (x.get("anzeige")
+                                                       or x["name"])
+            self.rom_hinweis.configure(text=self.letzte_meldung)
+        self.hintergrund(lambda: k.starten(s["key"], x["pfad"]), fertig)
+
+    def rom_loeschen(self, bestaetigt=None):
+        """In den Papierkorb des Laufwerks (wiederherstellbar ueber die
+        Verwaltung im Browser) - mit Rueckfrage."""
+        s = self._sys(self.rom_sys)
+        x = self._rom_gewaehlt()
+        if s is None or x is None or not self._bereit():
+            return
+        if bestaetigt is None:
+            from tkinter import messagebox
+            bestaetigt = messagebox.askyesno(
+                TITEL, self.t["frage_loeschen"] % x["datei"])
+        if not bestaetigt:
+            return
+        k = self.klient
+
+        def fertig(_e):
+            self.letzte_meldung = self.t["geloescht"] % x["datei"]
+            self.rom_hinweis.configure(text=self.letzte_meldung)
+            self.rom_liste_laden()
+        self.hintergrund(lambda: k.loeschen(s["key"], x["pfad"]), fertig)
 
     def rom_pfade(self, pfade):
         s = self._sys(self.rom_sys)
@@ -1481,6 +1781,8 @@ class App(object):
 
         def fertig(w):
             self.wertungen = w
+            # neu geladen: auch die Cover neu (eins kann neu sein)
+            self.w_cover = {}
             self._wert_zeigen()
         self.hintergrund(self.klient.bewertungen, fertig)
 
@@ -1494,6 +1796,7 @@ class App(object):
         for z in self.w_zeilen:
             z.destroy()
         self.w_zeilen = []
+        self.w_bildfelder = {}
         w = self.wertungen
         if not w:
             return
@@ -1503,9 +1806,21 @@ class App(object):
         liste = wertungen_sortiert(w.get("liste") or [], self._wert_art())
         self.w_info.configure(text=(t["w_anzahl"] % len(liste)) + "  ·  "
                               + t["w_sub"] if liste else t["w_leer"])
+        fehlt = []
         for e in liste[:500]:
             z = ctk.CTkFrame(self.w_liste, fg_color="transparent")
             z.pack(fill="x", padx=6, pady=4)
+            # Build 394 (Nutzer: "eine miniatur vom cover wäre dort noch
+            # schön"): das Cover klein vorne - nachgeladen
+            schl = (e.get("syskey") or "", e.get("label") or "")
+            feld = ctk.CTkLabel(z, text="", width=MINI_B, height=MINI_H,
+                                fg_color=F["feld"], corner_radius=6)
+            feld.pack(side="left", padx=(0, 8))
+            self.w_bildfelder.setdefault(schl, []).append(feld)
+            if schl in self.w_cover:
+                self._wert_bild_setzen(feld, self.w_cover[schl])
+            elif schl[0] and schl[1] and schl not in fehlt:
+                fehlt.append(schl)
             farbe, schrift = kasten_farbe(e)
             cv = tk.Canvas(z, width=74, height=64, bg=F["karte"],
                            highlightthickness=0)
@@ -1537,6 +1852,64 @@ class App(object):
             self._label(z, werte, 12, farbe="#c8c1ee",
                         justify="right").pack(side="right", padx=8)
             self.w_zeilen.append(z)
+        self._wert_cover_laden(fehlt)
+
+    def _wert_bild_setzen(self, feld, bild):
+        try:
+            if bild is None:
+                feld.configure(fg_color=F["feld"])
+            else:
+                feld.configure(image=bild, fg_color="transparent")
+        except Exception:                                # noqa: BLE001
+            pass                                         # Zeile schon weg
+
+    def _wert_cover_laden(self, schluessel):
+        """Die fehlenden Cover nacheinander holen - ein Faden, der sich
+        die naechsten aus w_offen nimmt; Ergebnis je Bild gleich zeigen."""
+        k = self.klient
+        if k is None:
+            return
+        with self.w_sperre:
+            for x in schluessel:
+                if x not in self.w_offen:
+                    self.w_offen.append(x)
+            if self.w_lader or not self.w_offen:
+                return
+            self.w_lader = True
+
+        def naechster():
+            with self.w_sperre:
+                if not self.w_offen:
+                    self.w_lader = False
+                    return None
+                return self.w_offen.pop(0)
+
+        def lauf():
+            while True:
+                schl = naechster()
+                if schl is None:
+                    return
+                try:
+                    roh = k.cover_bild(schl[0], schl[1])
+                except NETZ.Veraltet:
+                    with self.w_sperre:
+                        self.w_offen = []
+                        self.w_lader = False
+                    return
+                except Exception:                        # noqa: BLE001
+                    roh = None
+                self._post.put((self._wert_cover_da,
+                                (schl, miniatur_bild(roh))))
+        threading.Thread(target=lauf, daemon=True).start()
+
+    def _wert_cover_da(self, arg):
+        schl, pil = arg
+        bild = None
+        if pil is not None:
+            bild = self.ctk.CTkImage(pil, size=pil.size)
+        self.w_cover[schl] = bild
+        for feld in self.w_bildfelder.get(schl, []):
+            self._wert_bild_setzen(feld, bild)
 
     # ------------------------------------------------------------ Laeufe
     def _teile(self, art):
@@ -1627,6 +2000,7 @@ class App(object):
         elif art == "rom":
             self.rom_k_hoch.configure(
                 state="normal" if self.rom_liste else "disabled")
+            self.rom_liste_laden()
         self.mi_stand_laden()
 
     def schliessen(self):
@@ -1664,8 +2038,23 @@ def fenster_bauen():
     return ctk.CTk(), False
 
 
+def windows_kennung():
+    """Unter Windows eine eigene App-Kennung: dann zeigt die Taskleiste
+    das Dragend-Symbol und gruppiert das Fenster nicht unter Python."""
+    if sys.platform != "win32":
+        return False
+    try:
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
+            "Dragend.DragendPC")
+        return True
+    except Exception:                                    # noqa: BLE001
+        return False
+
+
 def main():
     multiprocessing.freeze_support()
+    windows_kennung()
     root, dnd = fenster_bauen()
     App(root, dnd=dnd)
     root.mainloop()

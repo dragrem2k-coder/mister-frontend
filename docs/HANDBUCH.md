@@ -4165,7 +4165,18 @@ Haken weg oder dazu, dann *Ausgewählte hochladen*. Ein Dateiname, der in
 mehreren Unterordnern vorkommt, zählt einmal. *Fehlende am MiSTer laden*
 startet den Boxart-Download für dieses System.
 
-**ROMs:** System und Zielordner wählen, auf Wunsch einen
+**Namen kopieren (seit Build 394):** Zeilen der Liste *Ohne Cover*
+markieren (Strg/Umschalt für mehrere, Strg+A für alle), dann **Strg+C**
+– oder die rechte Maustaste: *Name kopieren*, *Dateiname kopieren*,
+*Alle Namen kopieren*. In der Zwischenablage steht ein Name je Zeile,
+z. B. zum Suchen nach Covern. In der ROM-Liste geht das genauso.
+
+**ROMs:** links stehen die ROMs des gewählten Systems (seit Build 394)
+– mit Suchfeld; *▶ Am Fernseher* (oder Doppelklick) startet das Spiel
+am MiSTer, *In den Papierkorb* legt es mit Rückfrage in den Papierkorb
+des Laufwerks (wiederherstellen im Browser, Reiter *Papierkorb*).
+ZIP-Dateien startet man am Fernseher aus der Liste. Rechts das
+Hinzufügen: System und Zielordner wählen, auf Wunsch einen
 Unterordner. Dateien oder ganze Ordner auf das Feld ziehen – die
 Unterordner bleiben erhalten (aus `Sammlung/A-E/x.sfc` wird
 `<Ziel>/<Unterordner>/A-E/x.sfc`). Nur die Endungen des Systems (samt
@@ -4178,8 +4189,9 @@ Balken je Tag der letzten 30 Tage, am längsten gespielt, am häufigsten
 gestartet, Spielzeit je System.
 
 **Bewertungen:** deine eigenen Wertungen (Abschnitt Wertungen) im
-Heft-Stil – der Kasten mit dem Spielspaß (rot: Hit, lila: Klassiker,
-grün: Gurke), dazu System, Spielzeit, Kurzfazit und die Einzelwerte.
+Heft-Stil – vorne eine kleine Miniatur des Covers (seit Build 394; ohne
+Cover bleibt das Feld leer), dann der Kasten mit dem Spielspaß (rot:
+Hit, lila: Klassiker, grün: Gurke), dazu System, Spielzeit, Kurzfazit und die Einzelwerte.
 Sortieren nach Wertung, Name, System oder Spielzeit. Nur ansehen –
 gewertet wird weiter am Fernseher. Sind die Wertungen am MiSTer
 ausgeschaltet, steht das dort.
@@ -4187,6 +4199,12 @@ ausgeschaltet, steht das dort.
 **Schließen während eines Laufs:** das Programm fragt – *Ja* rechnet
 minimiert weiter, am Ende blinkt es in der Taskleiste und meldet
 „Fertig“; *Nein* hält an und beendet.
+
+**Frontend zu alt?** Das Programm fragt den MiSTer nach seinem Build.
+Ist das Frontend dort älter als das Programm, steht unten in der Leiste
+„Frontend am MiSTer bitte aktualisieren“, und Bereiche, die es noch
+nicht kennt, sagen das – dann am MiSTer *Scripts → Frontend Install*
+noch einmal ausführen (Einstellungen bleiben).
 
 Gespeichert werden nur Adresse, Sprache und (falls gesetzt) die PIN, in
 `%APPDATA%\Dragend-PC\einstellungen.json` (Linux/Mac:

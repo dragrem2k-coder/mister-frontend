@@ -38,6 +38,11 @@ class Gesperrt(Fehler):
     pass
 
 
+class Veraltet(Fehler):
+    """Der MiSTer kennt diese Anfrage nicht - sein Frontend ist aelter
+    als dieses Programm (Build 394)."""
+
+
 class Klient(object):
     """Eine Verbindung je Faden (Keep-Alive), bei Fehlern neu."""
 
@@ -106,6 +111,12 @@ class Klient(object):
                 text = json.loads(daten.decode("utf-8")).get("fehler", "")
             except (ValueError, AttributeError):
                 text = daten[:200].decode("utf-8", "replace")
+            # "unbekannt" sagt die Verwaltung zu einer Anfrage, die sie
+            # nicht kennt - ein Frontend, das aelter ist als das Programm
+            if r.status == 404 and text == "unbekannt" \
+                    and pfad.startswith("/api/"):
+                raise Veraltet("Frontend auf dem MiSTer zu alt fuer %s"
+                               % pfad.split("?", 1)[0], 404)
             raise Fehler(text or ("HTTP %d" % r.status), r.status)
         return r.status, daten
 
@@ -128,11 +139,29 @@ class Klient(object):
     def spiele(self, sk):
         return self.json("GET", "/api/spiele?sys=" + quote(sk))
 
+    def starten(self, sk, pfad):
+        return self.json("POST", "/api/start", {"sys": sk, "pfad": pfad})
+
+    def loeschen(self, sk, pfad):
+        return self.json("POST", "/api/loeschen", {"sys": sk, "pfad": pfad})
+
     def statistik(self):
         return self.json("GET", "/api/statistik")
 
     def bewertungen(self):
         return self.json("GET", "/api/bewertungen")
+
+    def cover_bild(self, sk, name):
+        """Die Bytes des Covers zu einem Spielnamen - oder None (keins)."""
+        try:
+            return self.anfrage("GET", "/api/cover_bild?sys=%s&name=%s" % (
+                quote(sk), quote(name)))[1]
+        except Veraltet:
+            raise
+        except Fehler as e:
+            if e.status == 404:
+                return None
+            raise
 
     # Miniaturen
     def miniaturen(self):

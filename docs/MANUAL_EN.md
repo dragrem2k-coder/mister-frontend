@@ -3702,7 +3702,18 @@ along. On the right for many at once: drop a folder of images
 once. *Fetch missing on the MiSTer* starts the box art download for this
 system.
 
-**ROMs:** choose system and target folder, optionally a sub-folder.
+**Copying names (since build 394):** select rows of the *Without cover*
+list (Ctrl/Shift for several, Ctrl+A for all), then **Ctrl+C** – or
+right-click: *Copy name*, *Copy file name*, *Copy all names*. The
+clipboard holds one name per line, e.g. for searching covers. The ROM
+list works the same way.
+
+**ROMs:** on the left the ROMs of the chosen system (since build 394) –
+with a search field; *▶ On the TV* (or a double click) starts the game
+on the MiSTer, *Move to trash* puts it into the drive's trash after
+asking (restore in the browser, *Trash* tab). ZIP files are started on
+the TV from the list. On the right adding: choose system and target
+folder, optionally a sub-folder.
 Drop files or whole folders onto the field – sub-folders are kept
 (`Collection/A-E/x.sfc` becomes `<target>/<sub-folder>/A-E/x.sfc`). Only
 the system's extensions (with `.zip`, the list comes from the MiSTer); the rest is counted and left out.
@@ -3714,7 +3725,8 @@ per day for the last 30 days, played longest, launched most, play time
 per system.
 
 **Ratings:** your own ratings (see the ratings section) in magazine
-style – the box with the fun score (red: hit, purple: classic, green:
+style – a small cover thumbnail in front (since build 394; empty
+without a cover), then the box with the fun score (red: hit, purple: classic, green:
 lemon), plus system, play time, verdict and the individual scores. Sort
 by rating, name, system or play time. View only – rating still happens
 on the TV. If ratings are switched off at the MiSTer, it says so.
@@ -3722,6 +3734,12 @@ on the TV. If ratings are switched off at the MiSTer, it says so.
 **Closing during a run:** the program asks – *Yes* keeps computing
 minimised, at the end it flashes in the taskbar and says "Done"; *No*
 stops and quits.
+
+**Frontend too old?** The program asks the MiSTer for its build. If the
+frontend there is older than the program, the bar says "Please update
+the frontend on the MiSTer" at the bottom, and sections it does not
+know yet say so – then run *Scripts → Frontend Install* on the MiSTer
+once more (settings are kept).
 
 Only the address, the language and (if set) the PIN are stored, in
 `%APPDATA%\Dragend-PC\einstellungen.json` (Linux/Mac:

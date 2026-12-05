@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-393",
-  "summary": "Dragend PC neu gestaltet: dunkel im Dragend-Look mit Symbol, fehlende Cover direkt in der Liste, Arcade, eigene Bewertungen. Der Auftrag zeigt jetzt auch die letzte Phase an.",
-  "details": "BUILD 393. pc_tools/dragend_pc.py: CustomTkinter 5.2.2 (Leiste, Kacheln, Treeview dunkel, Canvas-Balken, Wertungskaesten), Cover: Liste Ohne Cover mit Bild waehlen/Ablegen je Zeile (cv_einzeln), Arcade, Seite Bewertungen; Symbol dragend.ico/png (tools/pc_icon_erzeugen.py). fe/verwaltung.py: Arcade (arcade_ordner, spiele, nur_cover, _spiel nur_cover), bewertungen(), /api/bewertungen, Cover-Index nach cover_setzen vergessen. frontend.py: _prewarm_auftrag_schreiben liest den Cache-Ordner einmal, Anzeige thumb_auftrag_pruefen. Workflow: customtkinter, --icon."
+  "build_id": "2026-11-28-394",
+  "summary": "Dragend PC: ROM-Liste mit Suche, Start und Papierkorb, Cover-Miniaturen in den Bewertungen, Namen ohne Cover kopieren (Strg+C) und ein Hinweis, wenn das MiSTer-Frontend zu alt ist.",
+  "details": "BUILD 394. pc_tools/dragend_pc.py: ROM-Seite mit Liste (Suche, Doppelklick startet, Papierkorb mit Rueckfrage); Bewertungen mit Cover-Miniatur (nachgeladen in einem Faden, miniatur_bild()); Kopieren aus 'Ohne Cover' und ROM-Liste (Mehrfachauswahl, Strg+C, Strg+A, Rechtsklick-Menue); MINDEST_BUILD 394, build_nummer(), Hinweis bei altem Frontend; Windows-App-Kennung. dragend_pc_netz: Veraltet (404 'unbekannt'), starten(), loeschen(), cover_bild(). fe/verwaltung.py: /api/info mit build, /api/cover_bild (cover_nach_name: nur Name, kein Pfad)."
 }

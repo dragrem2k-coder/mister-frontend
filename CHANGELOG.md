@@ -13,6 +13,15 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Dragend PC: ROMs sehen, Cover-Miniaturen, Namen kopieren.** Unter
+  *ROMs* steht links die Liste der ROMs des Systems – mit Suche, *Am
+  Fernseher* starten und *In den Papierkorb*. Unter *Bewertungen* steht
+  vor jeder Wertung eine kleine Miniatur des Covers. Die Spiele *Ohne
+  Cover* lassen sich markieren und mit Strg+C oder der rechten
+  Maustaste kopieren (Name oder Dateiname, eine Zeile je Spiel). Ist das Frontend auf dem MiSTer älter als das Programm,
+  sagt es das jetzt (statt „Fehler: unbekannt“) – dann am MiSTer
+  *Frontend Install* noch einmal ausführen.
+
 - **Dragend PC, neu gestaltet.** Dunkel in den Farben des Dragend-Logos,
   Leiste links, Kacheln rechts, das Drachen-Emblem als Programmsymbol.
   Unter *Cover* stehen jetzt die Spiele **ohne Cover** – Bild wählen oder

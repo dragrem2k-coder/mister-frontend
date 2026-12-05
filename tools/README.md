@@ -14180,3 +14180,70 @@ gezeigt, gewaehlt: **A** (dunkel, Leiste links, Kacheln).
   war gleichwertig und ist mit seiner Zeile entfernt: die zusaetzliche
   Arcade-Sperre in /api/start - Arcade steht nicht in b.systeme,
   `_im_system()` sagt dort ohnehin nein.
+
+## Nachtrag Build 394 - Dragend PC: ROMs sehen, Cover-Miniaturen, Namen kopieren, Frontend zu alt?
+
+**Stand:** 05.12.2026, `Dragend_Build_394.zip` (build_id
+`2026-11-28-394`). Version 5.2.
+
+Nutzer mit vier Bildschirmfotos der EXE (pc-v1.1):
+"bewertungen_fehler" ("Fehler: unbekannt"), "hier werden meine roms
+immer noch nicht angezeigt", "kein arcade bei cover", "das sollte auch
+das dragend logo sein" (das Symbol der .exe im Explorer). Danach:
+"eine miniatur vom cover wäre dort noch schön" (Bewertungen) und
+"schön wäre es wenn ich die titel von denn fehlenden cover im programm
+makieren könnte zum text und namen zu kopieren".
+
+- Ursache "unbekannt" und "kein Arcade": das Frontend auf dem MiSTer
+  war noch nicht auf Build 393 (die Verwaltung antwortete auf
+  /api/bewertungen mit 404 "unbekannt", Arcade kennt sie erst seit 393).
+  Damit das Programm das sagen kann:
+  - `fe/verwaltung.py`: `build_id()` (LATEST_BUILD.json neben
+    frontend.py), `/api/info` liefert `build`.
+  - `dragend_pc_netz`: `Veraltet` bei 404 mit dem Text "unbekannt" auf
+    /api/ (nur das sagt die Verwaltung zu einer Anfrage, die sie nicht
+    kennt - ein 404 "kein Cover" ist kein altes Frontend); `dragend_pc`: `MINDEST_BUILD = 394`,
+    `build_nummer()`, Hinweis unten in der Leiste, Meldung mit dem Weg
+    (Scripts -> Frontend Install).
+- ROMs: die Seite zeigte nur das Hochladen. Jetzt links die Liste der
+  ROMs des Systems (`/api/spiele`): Suche (Anzeigename, Datei, Ordner),
+  "Am Fernseher" (auch Doppelklick; ZIP nicht - wie im Browser),
+  "In den Papierkorb" (Rueckfrage; `/api/loeschen`); nach dem Hochladen
+  und Loeschen neu geladen. `Klient.starten()`, `Klient.loeschen()`.
+- Symbol: im gepushten Stand stehen `--icon dragend.ico` und die Datei
+  - das Fenster zeigte es ja schon. Im Explorer vermutlich der
+  Symbol-Zwischenspeicher von Windows (die alte EXE gleichen Namens
+  hatte das Python-Symbol). Zusaetzlich jetzt eine eigene
+  App-Kennung (`SetCurrentProcessExplicitAppUserModelID`), damit die
+  Taskleiste nicht unter Python gruppiert.
+- Bewertungen mit Cover-Miniatur: neue Anfrage `GET /api/cover_bild?
+  sys=&name=` (`Bestand.cover_nach_name`). Nur ein NAME (so, wie
+  Wertungen und Spielzeit ein Spiel nennen), kein Pfad: `/`, `\`,
+  fuehrender Punkt, NUL, leer, zu lang, unbekanntes System -> 400;
+  gesucht mit `cover_datei` wie im Frontend, gelesen nur, was die findet
+  (.art als PNG); keins -> 404 "kein Cover". `Klient.cover_bild()` gibt
+  dann None. In `dragend_pc`: ein Feld 48x64 vor jedem Kasten, ein
+  Faden holt die fehlenden nacheinander (`w_offen`, `w_lader`), das
+  Bild (`miniatur_bild()`, Verhaeltnis bleibt) kommt ueber die
+  Warteschlange in die Oberflaeche; Zwischenspeicher je (System, Name),
+  beim Neuladen der Wertungen geleert. Ein altes Frontend (Veraltet)
+  beendet das Holen still.
+- Namen kopieren: Liste *Ohne Cover* mit Mehrfachauswahl
+  (`_baum(..., auswahl="extended")`), Strg+C, Strg+A, rechte Maustaste
+  (Name / Dateiname / alle). `App.kopieren(baum, art, alle)` legt eine
+  Zeile je Spiel in die Zwischenablage und gibt den Text zurueck; die
+  Meldung steht vier Sekunden unter der Liste. Die ROM-Liste bleibt
+  Einzelauswahl (Start/Papierkorb gelten fuer ein Spiel), kopieren geht
+  dort auch.
+- PRUEFUNG: `test_dragend_pc.py` (ROM-Liste, Suche, Start, ZIP,
+  Papierkorb, Build/Hinweis, Veraltet nur bei "unbekannt", cover_bild
+  samt Pfad-Abwehr, miniatur_bild, Miniaturen in den Bewertungen,
+  Kopieren: nichts/zwei/Dateinamen/alle, Strg+A, Strg+C),
+  `test_verwaltung.py` Test 9 (cover_nach_name, /api/cover_bild 200/
+  404/400) und Test 11 (`build` in /api/info, Arcade-Cover per Name).
+- Volle Testreihe: 250 von 250 gruen. Mutationen: mut394 11/11 und
+  mut394b 18/18 rot (Veraltet nur bei "unbekannt", Namenspruefung von
+  cover_nach_name, 404-Weg von cover_bild, Miniaturen laden/aus dem
+  Speicher, Kopieren: alle, Dateiname, Mehrfachauswahl, Zwischenablage,
+  Strg+C, Strg+A, Meldung). Ein Ueberlebender ("Miniatur aus dem
+  Speicher") fuehrte zur Pruefung "neu gezeichnet ohne neue Anfrage".

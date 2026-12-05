@@ -13,6 +13,16 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Dragend PC: see your ROMs, cover thumbnails, copy names.** *ROMs*
+  now lists the system's ROMs on the left – with search, start *On the
+  TV* and *Move to trash*. *Ratings* shows a small cover thumbnail in
+  front of each rating. The games *without a cover* can be selected and
+  copied with Ctrl+C or a right-click (name or file name, one line per
+  game). If the
+  frontend on the MiSTer is older than the program, it now says so
+  (instead of "Error: unknown") – then run *Frontend Install* on the
+  MiSTer once more.
+
 - **Dragend PC, redesigned.** Dark in the colours of the Dragend logo,
   bar on the left, tiles on the right, the dragon emblem as program icon.
   *Covers* now lists the games **without a cover** – choose an image or

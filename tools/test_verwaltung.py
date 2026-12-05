@@ -656,6 +656,38 @@ try:
         st = V4.anfrage("GET", "/api/cover?sys=SNES&pfad="
                         + urllib.request.quote(mario), K, "192.168.1.2")
         check("GET /api/cover", st[0] == 200 and st[1] == "image/jpeg")
+        # Build 394: das Cover zu einem NAMEN (Bewertungen in Dragend PC)
+        check("cover_nach_name: dasselbe Cover wie ueber den Pfad",
+              B2.cover_nach_name("SNES", "Super Mario World (USA)")
+              == B2.cover("SNES", mario)
+              and B2.cover_nach_name("SNES", "Gibt Es Nicht") is None)
+        schlecht = []
+        for sk_, n_ in (("SNES", "../SNES/Super Mario World (USA)"),
+                        ("SNES", "SNES/Super Mario World (USA)"),
+                        ("SNES", "a\\b"), ("SNES", ".versteckt"),
+                        ("SNES", ""), ("SNES", "   "), ("SNES", "x\x00"),
+                        ("SNES", "x" * (VW.NAME_MAX + 1)),
+                        ("GIBTSNICHT", "Super Mario World (USA)"),
+                        ("SNES", None)):
+            try:
+                B2.cover_nach_name(sk_, n_)
+                schlecht.append((sk_, n_))
+            except ValueError:
+                pass
+        check("cover_nach_name: Pfade, Versteckte, Leeres, zu Langes, "
+              "fremdes System abgelehnt", not schlecht, schlecht)
+        st = V4.anfrage("GET", "/api/cover_bild?sys=SNES&name="
+                        + urllib.request.quote("Super Mario World (USA)"),
+                        K, "192.168.1.2")
+        st_n = V4.anfrage("GET", "/api/cover_bild?sys=SNES&name=Nichts",
+                          K, "192.168.1.2")
+        st_b = V4.anfrage("GET", "/api/cover_bild?sys=SNES&name="
+                          + urllib.request.quote("../x"), K, "192.168.1.2")
+        check("GET /api/cover_bild: 200 mit Bild, 404 'kein Cover', "
+              "400 bei Pfad", st[0] == 200 and st[1] == "image/jpeg"
+              and st_n[0] == 404 and json.loads(st_n[2]) == {
+                  "fehler": "kein Cover"} and st_b[0] == 400, (st[:2], st_n,
+                                                               st_b))
         gelesen = []
 
         def lese(n):
@@ -1141,6 +1173,9 @@ try:
               sorted(ziele) == sorted(os.path.join(b, "ARCADE", "Pac-Man.png")
                                       for b in A5))
         st = B5.cover_stand("ARCADE")
+        check("cover_nach_name: Arcade (Name ohne Datum)",
+              B5.cover_nach_name("ARCADE", "Pac-Man") == ("image/png", png)
+              and B5.cover_nach_name("ARCADE", "Galaga") is None)
         check("... und sofort mitgezaehlt (Cover-Index vergessen)",
               st["mit"] == 1 and [x["name"] for x in st["fehlend"]]
               == ["Galaga"], st)
@@ -1227,6 +1262,11 @@ try:
               and smw["sekunden"] == 40 * 3600
               and bw["liste"][1]["werte"] == [["Nur noch ein Credit", 90]],
               smw)
+        bid = json.load(open(os.path.join(os.path.dirname(VW.HTML),
+                                          "LATEST_BUILD.json")))["build_id"]
+        check("/api/info nennt den Build (fuer Dragend PC: Frontend zu alt?)",
+              json.loads(V9.anfrage("GET", "/api/info", K, "192.168.1.2")[2])
+              .get("build") == bid and VW.build_id() == bid and bid)
         r = V9.anfrage("GET", "/api/bewertungen", K, "192.168.1.2")
         check("GET /api/bewertungen", r[0] == 200 and len(json.loads(
             r[2])["liste"]) == 3)

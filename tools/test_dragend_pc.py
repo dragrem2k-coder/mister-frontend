@@ -88,6 +88,13 @@ def datei(p, inhalt=b"rom"):
     return p
 
 
+def _png_bytes(b, h):
+    import io
+    out = io.BytesIO()
+    Image.new("RGB", (b, h), (200, 30, 30)).save(out, "PNG")
+    return out.getvalue()
+
+
 def zufall(n):
     return os.urandom(n)
 
@@ -150,14 +157,29 @@ def haupt():
         pin = [None]
         angefordert = []
         arten = []
+        gestartet = []
         V = VW.Verwaltung(BEST, port=0, host="127.0.0.1", pin_fn=lambda: pin[0],
+                          start_fn=lambda sk_, p_: gestartet.append((sk_, p_)),
                           auftrag_fn=lambda: angefordert.append(1),
                           auftrag_datei=fe.AUFTRAG_DATEI,
                           geaendert_fn=arten.append)
         V.start()
         K = NETZ.Klient("127.0.0.1", V.port)
         info = K.info()
-        check("info", info == {"pin": False, "sprache": "de"}, info)
+        bid = json.load(open(os.path.join(_WURZEL, "frontend",
+                                          "LATEST_BUILD.json")))["build_id"]
+        check("info (seit Build 394 mit dem Build des Frontends)",
+              info == {"pin": False, "sprache": "de", "build": bid}, info)
+        try:
+            K.json("GET", "/api/gibtsnicht")
+            check("unbekannte Anfrage: Veraltet (Frontend zu alt)", False)
+        except NETZ.Veraltet:
+            check("unbekannte Anfrage: Veraltet (Frontend zu alt)", True)
+        import dragend_pc as PC_
+        check("build_nummer: '2026-11-28-394' -> 394, fehlt -> 0",
+              PC_.build_nummer("2026-11-28-394") == 394
+              and PC_.build_nummer(None) == 0 and PC_.build_nummer("") == 0
+              and PC_.build_nummer(bid) >= PC_.MINDEST_BUILD)
         sy = K.systeme()
         snes = [s for s in sy if s["key"] == "SNES"]
         check("systeme: SNES mit Ordner, Zielen, Endungen (mit .zip)", snes
@@ -388,6 +410,46 @@ def haupt():
         check("in beiden Cover-Ordnern", all(os.path.exists(os.path.join(
             b, "SNES", n)) for b in (A_HD, A_SD) for n in (
                 "F-Zero (USA).png", "Super Mario World (USA).png")))
+        # Build 394: das Cover zu einem Namen (Miniaturen der Bewertungen)
+        roh_ = K.cover_bild("SNES", "F-Zero (USA)")
+        import dragend_pc as PC_
+        mb_ = PC_.miniatur_bild(roh_)
+        check("cover_bild: Bytes zum Namen, als Miniatur 48x64 (Verhaeltnis "
+              "bleibt)", roh_ is not None and roh_[:4] == b"\x89PNG"
+              and mb_ is not None and mb_.size == (40, 50), mb_ and mb_.size)
+        check("cover_bild: keins -> None (kein Fehler)",
+              K.cover_bild("SNES", "Alt (USA)") is None)
+        try:
+            K.cover_bild("SNES", "../SNES/F-Zero (USA)")
+            check("cover_bild: Pfad im Namen abgelehnt", False)
+        except NETZ.Veraltet:
+            check("cover_bild: Pfad im Namen abgelehnt", False, "Veraltet")
+        except NETZ.Fehler as e:
+            check("cover_bild: Pfad im Namen abgelehnt", e.status == 400,
+                  (e.status, str(e)))
+        check("miniatur_bild: leer/kaputt -> None, gross -> verkleinert",
+              PC_.miniatur_bild(None) is None
+              and PC_.miniatur_bild(b"kein Bild") is None
+              and PC_.miniatur_bild(_png_bytes(300, 200)).size == (48, 32))
+        # ein altes Frontend (kennt /api/cover_bild nicht): Veraltet bleibt
+        # Veraltet - nicht "kein Cover" (die Miniaturen hoeren dann auf)
+        class _AltK(NETZ.Klient):
+            def anfrage(self, *a, **k):
+                raise NETZ.Veraltet("alt", 404)
+        try:
+            _AltK("127.0.0.1", V.port).cover_bild("SNES", "F-Zero (USA)")
+            check("cover_bild: altes Frontend -> Veraltet", False)
+        except NETZ.Veraltet:
+            check("cover_bild: altes Frontend -> Veraltet", True)
+        # 404 mit anderem Text ist KEIN veraltetes Frontend
+        try:
+            K.json("GET", "/api/cover_bild?sys=SNES&name=Alt%20(USA)")
+            check("404 'kein Cover' ist nicht Veraltet", False)
+        except NETZ.Veraltet:
+            check("404 'kein Cover' ist nicht Veraltet", False)
+        except NETZ.Fehler as e:
+            check("404 'kein Cover' ist nicht Veraltet", e.status == 404
+                  and str(e) == "kein Cover", str(e))
 
         # -----------------------------------------------------------------
         print()
@@ -507,6 +569,9 @@ def haupt():
             shutil.rmtree(os.path.join(ziel, "Neu"), ignore_errors=True)
             for b in (A_HD, A_SD):
                 shutil.rmtree(os.path.join(b, "SNES"), ignore_errors=True)
+            # von aussen geloescht: den Namens-Index des Frontends vergessen
+            # (cover_bild in Test 4 hat ihn gefuellt)
+            ART._art_index_cache.clear()
             arten[:] = []
             ARBEIT = TMP
             r = subprocess.run([xvfb, "-a", py_tk,
@@ -548,6 +613,25 @@ def haupt():
                                               "Super Mario World (USA)"]
                       and len(o["cv_fbaum"]) == 3
                       and o["cv_kacheln"] == ["3", "0", "3"], o)
+                fb_ = o["cv_fbaum"]
+                check("Namen kopieren (Nutzer: 'titel von denn fehlenden "
+                      "cover ... makieren ... kopieren'): mehrere markieren, "
+                      "Zwischenablage, Meldung",
+                      o["k_selectmode"] == "extended" and o["k_nichts"] == ""
+                      and o["k_zwei"] == fb_[0] + "\n" + fb_[2]
+                      and o["k_ablage"] == o["k_zwei"]
+                      and "kopiert: 2" in o["k_meldung"],
+                      {k_: v_ for k_, v_ in o.items() if k_[:2] == "k_"})
+                check("... Dateinamen, alle, Strg+A, Strg+C",
+                      o["k_dateien"] == "Alt (USA).sfc\n"
+                      "Super Mario World (USA).sfc"
+                      and o["k_alle"] == "\n".join(fb_)
+                      and o["k_strg_a"] == 3 and o["k_strg_c"] == fb_[1]
+                      and o["k_zurueck"] is True,
+                      {k_: v_ for k_, v_ in o.items() if k_[:2] == "k_"})
+                check("ROM-Liste: Dateiname kopieren",
+                      o["rom_kopiert"] == o["rom_liste_vorher_dateien"][1]
+                      and "kopiert: 1" in o["rom_kopiert_meld"], o)
                 check("Cover: ein Bild fuer ein einzelnes Spiel",
                       o["cv_einzeln"] == "Alt (USA)"
                       and "Cover gesetzt" in o["cv_einzeln_meldung"]
@@ -567,6 +651,32 @@ def haupt():
                 check("Arcade: die .mra ohne Datum, je Name einmal; "
                       "Boxart-Download moeglich", o["arcade"]
                       and o["arcade_boxart"] == "normal", o)
+                check("ROMs: die ROMs des Systems stehen in der Liste "
+                      "(Nutzer: 'hier werden meine roms immer noch nicht "
+                      "angezeigt'), Suche", o["rom_liste_vorher"] == [
+                          "Alt", "F-Zero", "Super Mario World"]
+                      and o["rom_titel"] == "Im System (3)"
+                      and o["rom_suche"] == ["F-Zero"]
+                      and o["rom_titel_suche"] == "Im System (1 / 3)", o)
+                check("ROMs: nach dem Hochladen in der Liste",
+                      o["rom_liste_nachher"] == [
+                          "ActRaiser", "Alt", "Alt", "Axelay", "F-Zero",
+                          "Pilotwings", "Super Mario World"],
+                      {k_: o.get(k_) for k_ in ("rom_liste_nachher",
+                                                "rom_fertig", "rom_meldung",
+                                                "rom_info")})
+                check("ROMs: am Fernseher starten, ZIP nicht",
+                      gestartet[-1:] == [("SNES", os.path.join(
+                          G, "SNES", "F-Zero (USA).sfc"))]
+                      and "Startet am Fernseher" in o["rom_start"]
+                      and "ZIP" in o["rom_zip"], (gestartet, o))
+                check("ROMs: in den Papierkorb, Liste ohne die Datei",
+                      not os.path.exists(os.path.join(
+                          ziel, "Neu", "Pilotwings (USA).sfc"))
+                      and "Pilotwings" not in o["rom_liste_geloescht"]
+                      and "In den Papierkorb gelegt" in o["rom_weg"], o)
+                check("Frontend aktuell: kein Hinweis",
+                      o["mister_build"] >= 394 and o["alt_hinweis"] == "", o)
                 check("ROMs: Ziele, Auswahl, hochgeladen",
                       o["rom_ziele"] == snes[0]["ziele"]
                       and o["rom_info"].startswith("4 Dateien")
@@ -581,6 +691,11 @@ def haupt():
                       and o["wert_nach_name"] == ["F-Zero",
                                                   "Super Mario World"]
                       and o["wert_zeilen"] == 2
+                      and o["wert_cover"] and o["wert_cover_groessen"] == [
+                          ["F-Zero (USA)", [40, 50]],
+                          ["Super Mario World (USA)", [40, 50]]]
+                      and o["wert_cover_im_feld"] == 2
+                      and o["wert_cover_neu"] == [2, False, 0]
                       and o["wert_info"].startswith("2 bewertet"), o)
                 check("waehrend des Laufs ist Start gesperrt",
                       o["mi_gesperrt_waehrend"] == "disabled")

@@ -560,6 +560,21 @@ class Bestand(object):
         """(Inhaltstyp, Bytes) des jetzigen Covers - oder None. JPEG und
         PNG unveraendert, unser .art als PNG."""
         stamm, _end = self._spiel(sk, pfad, nur_cover=True)
+        return self._cover_lesen(sk, stamm)
+
+    def cover_nach_name(self, sk, name):
+        """Build 394: das Cover zu einem Spielnamen (so, wie Wertungen und
+        Spielzeit ein Spiel nennen) - fuer die Bewertungen in Dragend PC.
+        Nur ein Name, kein Pfad: gesucht wird mit derselben Suche wie im
+        Frontend (cover_datei), gelesen wird nur, was die findet."""
+        if not self.bekannt(sk) or not isinstance(name, str) \
+                or not name.strip() or len(name) > NAME_MAX \
+                or "/" in name or "\\" in name or name.startswith(".") \
+                or "\x00" in name:
+            raise ValueError("ungueltig")
+        return self._cover_lesen(sk, name)
+
+    def _cover_lesen(self, sk, stamm):
         try:
             from fe.art import cover_datei
             datei = cover_datei(sk, stamm, self.art_basen())
@@ -1072,6 +1087,18 @@ class BoxartLauf(object):
 
 # ----------------------------------------------------------- Server
 # ------------------------------------------- Stufe 4: Miniaturen (390)
+def build_id():
+    """Die build_id des Frontends (LATEST_BUILD.json neben frontend.py) -
+    seit Build 394 in /api/info, damit Dragend PC ein zu altes Frontend
+    erkennt und es sagen kann."""
+    try:
+        with open(os.path.join(os.path.dirname(HTML), "LATEST_BUILD.json"),
+                  encoding="utf-8") as f:
+            return str(json.load(f).get("build_id") or "")
+    except (OSError, ValueError, AttributeError):
+        return ""
+
+
 def bild_masse(pfad):
     """(breite, hoehe) eines Covers aus dem Dateikopf - ART1, PNG oder
     JPEG -, ohne zu dekodieren. None, wenn es keines davon ist.
@@ -1415,7 +1442,8 @@ class Verwaltung(object):
         if methode == "GET":
             if pfad == "/api/info":
                 return 200, "application/json", _j({
-                    "pin": bool(self.pin_fn()), "sprache": self.sprache_fn()})
+                    "pin": bool(self.pin_fn()), "sprache": self.sprache_fn(),
+                    "build": build_id()})
             if pfad == "/api/systeme":
                 return 200, "application/json", _j(b.uebersicht())
             if pfad == "/api/spiele":
@@ -1442,6 +1470,12 @@ class Verwaltung(object):
                 except ValueError:
                     raise ValueError("Eintrag unbekannt")
                 return 200, "application/octet-stream", self.mini.quelle(i)
+            if pfad == "/api/cover_bild":
+                c = b.cover_nach_name((q.get("sys") or [""])[0],
+                                      (q.get("name") or [""])[0])
+                if not c:
+                    return 404, "application/json", _j({"fehler": "kein Cover"})
+                return 200, c[0], c[1]
             if pfad == "/api/cover":
                 c = b.cover((q.get("sys") or [""])[0],
                             (q.get("pfad") or [""])[0])
