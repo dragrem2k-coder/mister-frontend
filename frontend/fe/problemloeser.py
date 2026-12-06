@@ -509,7 +509,7 @@ def pad_hinweis_merken(namen, pfad=None):
 
 def befunde(systeme, t, wurzel_liste=None, fat="/media/fat",
             cover=None, laufwerke=None, netz=None, pads=None,
-            tracker=None):
+            tracker=None, ausstiege=None):
     """Alle Befunde als [(stufe, titel, text)], das Schlimmste zuerst.
 
     t          Uebersetzer (fe.translations.t)
@@ -519,7 +519,9 @@ def befunde(systeme, t, wurzel_liste=None, fat="/media/fat",
     pads       [Name] der Pads ohne Zugang (pads_ohne_zugang()) oder
                None
     tracker    Liegt der SNES_Tracker-Core auf der Karte? None: selbst
-               nachsehen (core_check_path des Systems mit ZELDA_MSU)"""
+               nachsehen (core_check_path des Systems mit ZELDA_MSU)
+    ausstiege  [(Pad-Name, "L + R + Select")] der Pads, deren Ausstieg
+               ohne die OSD-Taste auskommt (Build 395) - oder None"""
     endungen = _endungen(systeme)
     if wurzel_liste is None:
         wurzel_liste = wurzeln()
@@ -582,6 +584,9 @@ def befunde(systeme, t, wurzel_liste=None, fat="/media/fat",
                          t("pl_platz", name, int(frei / 1024 ** 2))))
     for name in pads or ():
         raus.append((HINWEIS, t("pl_pad_t"), t("pl_pad", name)))
+    for name, kombi in ausstiege or ():
+        raus.append((HINWEIS, t("pl_ausstieg_t", kombi),
+                     t("pl_ausstieg", name, kombi)))
     if netz is False:
         raus.append((HINWEIS, t("pl_netz_t"), t("pl_netz")))
     elif netz is True:

@@ -13,6 +13,18 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Pads nach der OSD-Belegung.** Das Frontend liest jetzt mit, wie du
+  ein Pad im MiSTer-OSD unter *Define joypad buttons* belegt hast. Pads
+  ohne die üblichen Select/Start-Nummern (z. B. ein Empfänger im
+  PlayStation-Classic-Modus) funktionieren damit im Menü und beim
+  Ausstieg. Liegt dein OSD auf Select+Start, gilt an diesem Pad
+  **L + R + Select, eine Sekunde halten** – sonst ginge das OSD mit auf.
+  Alle anderen Pads bleiben wie bisher.
+- **Ohne Tastatur nicht mehr im OSD hängen.** Das F9 für den Bildwechsel
+  geht nur noch an ein Gerät, das F9 senden kann – notfalls an eine
+  eigene virtuelle Tastatur. Nach der Rückkehr aus einem Spiel wird es
+  wie beim Start nachgedrückt, solange MiSTer noch sein Menü zeigt.
+
 - **Dragend PC: ROMs sehen, Cover-Miniaturen, Namen kopieren.** Unter
   *ROMs* steht links die Liste der ROMs des Systems – mit Suche, *Am
   Fernseher* starten und *In den Papierkorb*. Unter *Bewertungen* steht

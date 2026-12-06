@@ -18632,9 +18632,24 @@ class Frontend:
             laufwerke = SPLATZ.laufwerke()
         except Exception:                                # noqa: BLE001
             laufwerke = None
+        # Build 395: Pads, deren Ausstieg wegen MiSTers OSD-Taste eine
+        # Taste weniger hat (fe/input.py, osd_belegung_setzen()).
+        ausstiege = []
+        try:
+            from fe import osd_belegung as _OSDB
+            for _d in list(self.inp.devices.values()):
+                _a = getattr(_d, "ausstieg", None)
+                if _a and _a[2]:
+                    _e = (_d.name, _OSDB.tasten_text(
+                        _a[0], getattr(_d, "osd_belegung", None)))
+                    if _e not in ausstiege:
+                        ausstiege.append(_e)
+        except Exception:                                # noqa: BLE001
+            ausstiege = None
         befunde = PL.befunde(
             list(GAME_SYSTEMS) + list(OPTIONAL_GAME_SYSTEMS), t,
-            cover=self._cover_stichprobe(), laufwerke=laufwerke, netz=netz)
+            cover=self._cover_stichprobe(), laufwerke=laufwerke, netz=netz,
+            ausstiege=ausstiege)
         # Build 378: das MiSTer-Hauptprogramm, das NES/SNES aus einer MGL
         # nicht laedt - und ob die Umgehung ueber den RA-Core greift.
         try:
@@ -21568,6 +21583,8 @@ class Frontend:
         # gilt unveraendert - beide kommen weiterhin NACH der Pause.
         self.back_to_frontend(vorzeichnen=True)
         _rk_bild = time.monotonic()
+        # Build 395: das F9 nach der Rueckkehr absichern wie beim Start.
+        self._f9_nach_rueckkehr()
         self.music.resume_after_core()
         # Overlay wieder auf den (jetzt evtl. veraenderten, z.B. neue
         # Spielzeit) Menue-Stand auffrischen.
@@ -28593,6 +28610,29 @@ class Frontend:
     # danach hat sich nie wieder etwas geaendert.
     F9_WIEDERHOLUNGEN = (2.0, 5.0, 9.0, 14.0, 21.0, 30.0, 45.0)
 
+    # BUILD 395: DIESELBE ABSICHERUNG NACH DER RUECKKEHR AUS EINEM SPIEL.
+    #
+    # NUTZER (MiSTer Pi): "bei der F1 Variante geht es aber dann bleib
+    # ich im osd hängen und Frontend läuft noch Musik". Im Log: beim
+    # Start brauchte das F9 auf diesem Geraet zwei Nachfasser ("F9 zur
+    # Absicherung 1/7, 2/7") - nach der Rueckkehr gab es nur das eine F9
+    # aus enter_console_mode(), ohne Nachfasser. Geht es verloren, bleibt
+    # das OSD stehen, und dahinter laeuft schon die Musik.
+    #
+    # Die Zeitpunkte zaehlen ab dem ersten Bild nach der Rueckkehr. Vor
+    # jedem F9 wird gemessen (_mister_last()): liegt unser Bild oben,
+    # endet die Absicherung ohne einen einzigen Druck - wer heute normal
+    # zurueckkommt, merkt davon nichts.
+    F9_RUECKKEHR = (1.5, 3.0, 5.0, 8.0, 12.0)
+
+    def _f9_nach_rueckkehr(self):
+        """Die F9-Nachfasser nach der Rueckkehr aus einem Core scharf
+        stellen (Build 395). Laufen tun sie wie beim Start aus der
+        Hauptschleife (_konsole_sichern())."""
+        self._f9_plan = self.F9_RUECKKEHR
+        self._f9_basis = time.monotonic()
+        self._f9_wiederholt = 0
+
     # Ab wieviel Prozent CPU gilt MiSTer als "zeichnet sein eigenes
     # Menue"? Gemessen auf dem Geraet des Nutzers, ueber je fuenf
     # Sekunden:
@@ -29037,7 +29077,11 @@ class Frontend:
         Aufgehoert wird, sobald
           - ein Core laeuft (dann gehoert die Anzeige dem Spiel), oder
           - die Liste der Zeitpunkte abgearbeitet ist."""
-        if self._f9_wiederholt >= len(self.F9_WIEDERHOLUNGEN):
+        # Build 395: nach einer Rueckkehr aus einem Core eigener Plan und
+        # eigene Uhr (_f9_nach_rueckkehr()); sonst wie bisher ab dem Start.
+        plan = getattr(self, "_f9_plan", None) or self.F9_WIEDERHOLUNGEN
+        rueckkehr = plan is not self.F9_WIEDERHOLUNGEN
+        if self._f9_wiederholt >= len(plan):
             return
         # NEU (Build 152): erst nachsehen, ob es ueberhaupt noch noetig
         # ist. Siehe _mister_last() - schlaeft MiSTer, liegt unser Bild
@@ -29045,24 +29089,31 @@ class Frontend:
         if last is self._NICHT_GEMESSEN:
             last = self._mister_last()
         if last is not None and last < self.MISTER_BESCHAEFTIGT:
-            self._f9_wiederholt = len(self.F9_WIEDERHOLUNGEN)
+            self._f9_wiederholt = len(plan)
             LOG("Konsolenmodus: MiSTer bei %.0f%% - unser Bild liegt oben, "
                 "Absicherung beendet" % last)
             return
-        el = time.monotonic() - self._boot_time
-        if el < self.F9_WIEDERHOLUNGEN[self._f9_wiederholt]:
+        # Nach der Rueckkehr nur mit Messung: ohne sie kaeme ein F9 auch
+        # dann, wenn das Bild laengst sitzt (Build 395).
+        if rueckkehr and last is None:
+            return
+        basis = getattr(self, "_f9_basis", None)
+        el = time.monotonic() - (basis if rueckkehr and basis is not None
+                                 else self._boot_time)
+        if el < plan[self._f9_wiederholt]:
             return
         try:
             core = open(CORENAME).read().strip("\x00 \n\r\t")
         except OSError:
             core = "MENU"
         if core and core != "MENU":
-            self._f9_wiederholt = len(self.F9_WIEDERHOLUNGEN)
+            self._f9_wiederholt = len(plan)
             LOG("Konsolenmodus: Absicherung beendet - Core %s laeuft" % core)
             return
         self._f9_wiederholt += 1
-        LOG("Konsolenmodus: F9 zur Absicherung (%d/%d, +%.0fs)"
-            % (self._f9_wiederholt, len(self.F9_WIEDERHOLUNGEN), el))
+        LOG("Konsolenmodus: F9 zur Absicherung%s (%d/%d, +%.0fs)"
+            % (" nach der Rueckkehr" if rueckkehr else "",
+               self._f9_wiederholt, len(plan), el))
         try:
             self.inp.inject(KEY_F9)
         except OSError as e:

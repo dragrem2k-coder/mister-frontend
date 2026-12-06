@@ -3980,6 +3980,33 @@ D-Input-Pads). Im Log steht dann `Start+Select+L+R am Pad
 dort F1 an der Tastatur oder Home → OSD → Core beenden. Der Hinweis nach
 dem Spiel aus Build 377 entfällt deshalb wieder.
 
+**Pads nach der OSD-Belegung (seit Build 395).** Hast du ein Pad im
+MiSTer-OSD unter *Define joypad buttons* belegt, liest das Frontend diese
+Belegung mit (`/media/fat/config/inputs/input_<Hersteller>_<Gerät>_v4.map`,
+nur lesend). Davon profitieren Pads, die Select und Start nicht unter den
+üblichen Nummern melden – etwa ein Empfänger im PlayStation-Classic-Modus
+(„Sony Interactive Entertainment Controller“, 054c:0cda): Select, Start,
+L, R, L2, R2 und die vier Aktionstasten wirken im Frontend dann so, wie
+du sie im OSD festgelegt hast. Pads mit den üblichen Nummern (Xbox,
+Switch, 8BitDo …) bleiben im Menü genau wie bisher. Für den Ausstieg im
+Spiel nimmt das Frontend L, R, Select und Start aus der Belegung. **Liegt
+dein OSD selbst auf Tasten der Kombination** (z. B. Select+Start), würde
+L+R+Select+Start auch das OSD öffnen – dann gilt an diesem Pad
+**L + R + Select, eine Sekunde halten**. Die *Erste Hilfe* sagt das je
+Pad. Wer lieber alle vier Tasten will, legt im OSD das OSD auf „Taste
+halten“. Ohne OSD-Belegung erkennt das Frontend ein PlayStation-Classic-
+Pad selbst (L, R, Select, Start = Tasten 7–10).
+
+**Ohne Tastatur hängen im OSD (seit Build 395 behoben).** Das Frontend
+schaltet das Bild mit einem F9 um. Ohne Tastatur ging das F9 bisher an die
+„Consumer Control“-Schnittstelle des Pads – die kann gar kein F9 senden,
+und man blieb im OSD, während schon die Musik lief. Jetzt nimmt das
+Frontend nur ein Gerät, das F9 wirklich kann; gibt es keins, legt es eine
+eigene virtuelle Tastatur an („Dragend virtuelle Tastatur“). Außerdem wird
+das F9 nach der Rückkehr aus einem Spiel wie beim Start nachgedrückt,
+solange MiSTer noch sein Menü zeigt (Log `F9 zur Absicherung nach der
+Rueckkehr`).
+
 **Deutsche Anführungszeichen, Gedankenstriche und Pfeile** zeichnet das
 Frontend seit Build 377 als `"`, `-` und `>` – vorher standen dort in
 manchen Erklärungen Fragezeichen.

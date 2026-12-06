@@ -436,6 +436,7 @@ Quelltext selbst beschrieben ist.
 - **mister_favs** - MiSTers
 - **netzstatus** - Netzwerk & Bluetooth: der Stand auf einen Blick (Build 386)
 - **obs_websocket** - Minimaler OBS-WebSocket-v5-Client (reine Python-Standardbibliothek, kein "websockets"-Paket verfuegbar auf dem MiSTer) - fuer genau
+- **osd_belegung** - Die Pad-Belegung aus MiSTers OSD ("Define joypad buttons") lesen - Build 395
 - **padtest** - Der Controller-Test unter System -> Eingabe & Sprache (Build 335)
 - **playtime** - Spielzeit-Tracking, Tagebuch, Jahresrueckblick, Meilensteine
 - **prewarm** - Cover-Miniaturen im Leerlauf vorberechnen
@@ -458,6 +459,7 @@ Quelltext selbst beschrieben ist.
 - **versionen** - Regionen und Versionen unter
 - **versteckt** - Ausgeblendete Eintraege (Build 256)
 - **verwaltung** - Die Verwaltung im Browser (Build 387)
+- **virtuelle_tastatur** - Eine eigene virtuelle Tastatur fuer das F9 - Build 395
 - **vorfuehrung** - Die Vorfuehrung: Dragend in sieben Kapiteln (Build 345, Kapitel 3 seit Build 367: ein Spiel - von der Liste und zurueck)
 - **weihnacht_bilder** - Bilder der Weihnachts-Deko (Build 342) - ERZEUGT, nicht von Hand bearbeiten
 - **weihnachten** - Die Weihnachts-Deko (Build 342)

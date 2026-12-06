@@ -23,6 +23,8 @@ from fe.hidraw import (_find_keyboard_hidraws, _hid_report_has_exit_key,
                         hidraw_kennung, ist_nintendo_pad,
                         nintendo_pad_tasten, PAD_AUSSTIEG)
 from fe.reset_trigger import send_reset_combo
+from fe import osd_belegung as OSDB
+from fe import virtuelle_tastatur as VTAST
 
 KEYMAP_CUSTOM_FILE = "/media/fat/frontend/keymap_custom.json"
 
@@ -1195,6 +1197,145 @@ def geraet_grund_zum_ueberspringen(block):
     return None
 
 
+# BUILD 395: WAS EIN GERAET KANN, UND WER ES IST.
+#
+# NUTZER (MiSTer Pi, ohne Tastatur, mit einem PlayStation-Classic-
+# Empfaenger): "bleib ich im osd hängen und Frontend läuft noch Musik".
+# Das F9 fuer den Bildwechsel ging in die "Consumer Control"-
+# Nebenschnittstelle des Pads - die hat einen kbd-Handler, kann aber
+# kein F9 senden (in /proc/bus/input/devices fehlt das Bit in "B: KEY=").
+# Der Kernel verwirft eine Taste, die ein Geraet nicht hat, still.
+#
+# Deshalb steht hier je Geraet, welche Tasten es ueberhaupt senden kann
+# (aus der KEY-Zeile) und seine Hersteller-/Geraetenummer (fuer die
+# OSD-Belegung, fe/osd_belegung.py). Gefuellt von scan_devices();
+# fehlt ein Geraet hier, gilt: unbekannt - und dann bleibt alles wie
+# bisher.
+GERAETE_INFO = {}     # Pfad -> {"vid", "pid", "tasten" (frozenset|None)}
+
+# Unser eigenes virtuelles Geraet (fe/virtuelle_tastatur.py) - wie
+# MiSTers eigenes nie als Eingabe oeffnen.
+from fe.virtuelle_tastatur import NAME as _EIGENES_VIRTUELLES   # noqa: E402
+
+_LONG_BITS = struct.calcsize("l") * 8
+
+
+def tasten_aus_block(block, wortbreite=None):
+    """Die Codes aller Tasten, die ein Geraet senden KANN (Zeile
+    "B: KEY=" in /proc/bus/input/devices) - oder None, wenn die Zeile
+    fehlt. Die Woerter sind so breit wie ein long des Kernels; das
+    niederwertigste steht hinten."""
+    m = re.search(r"^B: KEY=([0-9a-fA-F ]+)$", block, re.M)
+    if not m:
+        return None
+    breite = wortbreite or _LONG_BITS
+    raus = set()
+    for i, wort in enumerate(reversed(m.group(1).split())):
+        try:
+            w = int(wort, 16)
+        except ValueError:
+            return None
+        b = 0
+        while w:
+            if w & 1:
+                raus.add(i * breite + b)
+            w >>= 1
+            b += 1
+    return frozenset(raus)
+
+
+def kennung_aus_block(block):
+    """(vid, pid) aus der Zeile "I: Bus=... Vendor=... Product=..." -
+    oder (None, None)."""
+    m = re.search(r"^I: .*Vendor=([0-9a-fA-F]+) Product=([0-9a-fA-F]+)",
+                  block, re.M)
+    if not m:
+        return None, None
+    return int(m.group(1), 16), int(m.group(2), 16)
+
+
+def kann_taste(pfad, code):
+    """Kann dieses Geraet die Taste senden? Unbekannt zaehlt als ja."""
+    info = GERAETE_INFO.get(pfad)
+    tasten = info.get("tasten") if info else None
+    return tasten is None or code in tasten
+
+
+def ziel_waehlen(geraete, code=None):
+    """Der Pfad, in den eine Taste eingespeist wird - oder None, wenn
+    keins der Geraete sie senden kann.
+
+    geraete: [(Pfad, Name, ist_Tastatur)] in der Reihenfolge der Liste.
+    Die Wahl wie seit jeher: zuerst "keyboard" im Namen, dann ein Geraet
+    mit kbd-Handler, dann das erste ueberhaupt - seit Build 395 jeweils
+    nur, wenn es die Taste auch senden KANN (siehe GERAETE_INFO). Weiss
+    man das nicht, ist alles wie bisher. EINE Stelle fuer das Frontend
+    (InputManager.inject_ziel) und den Schnellstart
+    (dragend_frontend.geraet_wie_frontend)."""
+    code = KEY_F9 if code is None else code
+    geraete = list(geraete)
+    for pfad, name, _kbd in geraete:
+        if "keyboard" in (name or "").lower() and kann_taste(pfad, code):
+            return pfad
+    for pfad, _name, kbd in geraete:
+        if kbd and kann_taste(pfad, code):
+            return pfad
+    for pfad, _name, _kbd in geraete:
+        if kann_taste(pfad, code):
+            return pfad
+    return None
+
+
+def osd_belegung_setzen(dev, ordner=None):
+    """Build 395: die Belegung aus MiSTers OSD an ein Pad haengen.
+
+    dev.osd_belegung  was in input_<vid>_<pid>_v4.map steht (oder None)
+    dev.umbelegung    {Code am Pad: Code fuers Frontend} - nur bei Pads
+                      ohne die ueblichen Select/Start-Codes, sonst leer
+    dev.ausstieg      (Codes, lang, osd_im_weg) fuer L+R+Select+Start
+                      im Spiel - oder None (die festen Belegungen)
+
+    Nur gelesen. Ein Geraet, das keine der Tasten aus der Datei hat (die
+    Medientasten-Schnittstelle desselben Pads), bekommt nichts."""
+    info = GERAETE_INFO.get(getattr(dev, "path", None)) or {}
+    faehig = info.get("tasten")
+    # Nur Pads: Joystick-/Gamepad-Tasten (0x120-0x13f). Eine Tastatur -
+    # auch eine, die im OSD als Pad belegt wurde - und eine Maus bekommen
+    # nichts; ihre Tasten bleiben im Frontend, was sie sind.
+    pad = faehig is None or any(0x120 <= c < 0x140 for c in faehig)
+    bel = OSDB.lesen(info.get("vid"), info.get("pid"), ordner) if pad \
+        else None
+    if bel and faehig is not None \
+            and not set(bel["tasten"].values()) & set(faehig):
+        bel = None
+    dev.osd_belegung = bel
+    dev.umbelegung = OSDB.umbelegung(bel, faehig)
+    dev.ausstieg = OSDB.ausstieg(bel, faehig, ZUSTAND_AUSSTIEG[0][1]) \
+        if pad else None
+    if bel or dev.ausstieg:
+        teile = []
+        if bel:
+            teile.append("OSD-Belegung %s" % os.path.basename(
+                OSDB.datei_name(info["vid"], info["pid"], ordner)))
+        if dev.umbelegung:
+            teile.append("umgelegt %s" % ", ".join(
+                "%d->%d" % kv for kv in sorted(dev.umbelegung.items())))
+        if dev.ausstieg:
+            codes, lang, osd = dev.ausstieg
+            teile.append("Ausstieg %s%s%s" % (
+                OSDB.tasten_text(codes, bel), " (lang halten)" if lang
+                else "", " - OSD liegt auf einer der Tasten" if osd else ""))
+        LOG("Pad %s '%s': %s" % (getattr(dev, "path", "?"),
+                                 getattr(dev, "name", "?"),
+                                 "; ".join(teile)))
+
+
+def umgelegt(dev, code):
+    """Der Code, den das Frontend fuer diese Taste nimmt (Build 395)."""
+    um = getattr(dev, "umbelegung", None)
+    return um.get(code, code) if um else code
+
+
 def scan_devices():
     """Alle echten Input-Geraete finden (MiSTers virtuelles ueberspringen
     - und seit Build 320 alles, was kein Pad und keine Tastatur ist)."""
@@ -1204,8 +1345,10 @@ def scan_devices():
     except OSError:
         return devs
     del UEBERSPRUNGEN[:]
+    GERAETE_INFO.clear()
     for b in blocks:
-        if "event" not in b or "MiSTer virtual" in b:
+        if "event" not in b or "MiSTer virtual" in b \
+                or _EIGENES_VIRTUELLES in b:
             continue
         m = re.search(r"event(\d+)", b)
         n = re.search(r'N: Name="([^"]*)"', b)
@@ -1217,6 +1360,9 @@ def scan_devices():
         if grund:
             UEBERSPRUNGEN.append((path, name, grund))
             continue
+        vid, pid = kennung_aus_block(b)
+        GERAETE_INFO[path] = {"vid": vid, "pid": pid,
+                              "tasten": tasten_aus_block(b)}
         devs.append((path, name, "kbd" in b))
     return devs
 
@@ -1573,7 +1719,7 @@ class InputManager:
         gehalten wird, steht danach in axis_state - beim Loslassen wird
         sie sauber beendet, und der naechste Druck zaehlt wieder."""
         try:
-            tasten = dev.tasten_jetzt()
+            tasten = {umgelegt(dev, c) for c in dev.tasten_jetzt()}
         except Exception:                                # noqa: BLE001
             tasten = None
         _ax = getattr(dev, "axis", None) or {}
@@ -1762,6 +1908,7 @@ class InputManager:
                     self.devices[path] = d
                     LOG("Geraet: %s '%s' kbd=%s achsen=%s"
                         % (path, name, is_kbd, sorted(d.axis)))
+                    osd_belegung_setzen(d)
                 except OSError as e:
                     LOG("Geraet %s nicht nutzbar: %s" % (path, e))
         for path in list(self.devices):
@@ -1775,6 +1922,10 @@ class InputManager:
                 self._select_down.pop(path, None)
         if not self._select_down:
             self._select_kombiniert = False
+        try:
+            self._virtuell_bei_bedarf()
+        except Exception as e:                           # noqa: BLE001
+            LOG("Virtuelle Tastatur: %s" % e)
 
     def grab(self, on, ausser=None):
         """Eingabegeraete exklusiv uebernehmen - oder freigeben.
@@ -1796,22 +1947,34 @@ class InputManager:
         for d in self.devices.values():
             d.grab(on and d.path != ausser)
 
-    def inject_ziel(self):
+    def inject_ziel(self, code=None):
         """Das Geraet, in das inject() schreiben wuerde - oder None.
 
         HERAUSGELOEST (Build 268), damit der Aufrufer VORHER weiss,
         welches Geraet frei bleiben muss. Die Suche steht damit
         weiterhin an genau EINER Stelle; zwei Fassungen davon waeren
-        genau der Nachbau, der in Build 260 die Cover gekostet hat."""
-        for d in self.devices.values():
-            if "keyboard" in d.name.lower():
-                return d
-        for d in self.devices.values():
-            if d.is_kbd:
-                return d
-        if self.devices:
-            return next(iter(self.devices.values()))
-        return None
+        genau der Nachbau, der in Build 260 die Cover gekostet hat.
+
+        Build 395: die Wahl steht in ziel_waehlen() (auch fuer den
+        Schnellstart) und nimmt nur ein Geraet, das die Taste senden
+        kann. None heisst dann: keins kann es - inject() nimmt die
+        eigene virtuelle Tastatur."""
+        geraete = [(k, getattr(d, "name", ""), getattr(d, "is_kbd", False))
+                   for k, d in self.devices.items()]
+        pfad = ziel_waehlen(geraete, code)
+        return self.devices.get(pfad) if pfad else None
+
+    def _virtuell_bei_bedarf(self):
+        """Build 395: kann keins der Geraete F9 senden (und weiss man das
+        sicher), die virtuelle Tastatur gleich anlegen - nicht erst beim
+        ersten F9. Dann hat MiSTer sie schon geoeffnet, wenn es zaehlt."""
+        if VTAST.vorhanden() or not self.devices:
+            return
+        if any(GERAETE_INFO.get(p, {}).get("tasten") is None
+               for p in self.devices):
+            return
+        if self.inject_ziel(KEY_F9) is None:
+            VTAST.holen()
 
     def seiten_aktionen_setzen(self, aktionen):
         """Welche Richtungen gerade eine ganze Seite bewegen (Build 136).
@@ -2113,6 +2276,10 @@ class InputManager:
 
     def _translate(self, dev, etype, code, value):
         if etype == EV_KEY:
+            # Build 395: Pads ohne die ueblichen Select/Start-Codes (z. B.
+            # PlayStation Classic) nach ihrer OSD-Belegung - siehe
+            # osd_belegung_setzen(). Alle anderen: unveraendert.
+            code = umgelegt(dev, code)
             # NEU (Build 207). KEY_F9 ist in der KEYMAP auf None gelegt,
             # weil MiSTer die Taste fuer den Anzeigewechsel braucht
             # (siehe dort) - das Frontend erfaehrt davon deshalb bisher
@@ -2707,7 +2874,8 @@ class InputManager:
                         continue
                     _, _, etype, code, value = struct.unpack(EVENT_FMT, data)
                     if etype == EV_KEY and value == 1:
-                        return code
+                        # Build 395: derselbe Code wie im Betrieb
+                        return umgelegt(dev, code)
                     if etype == EV_ABS and code in (ABS_Z, ABS_RZ) and code in dev.axis:
                         # Analoger L2/R2-Trigger - unabhaengig von
                         # allow_axis_skip erkennbar, damit sich JEDE
@@ -2725,6 +2893,11 @@ class InputManager:
                 return None
 
     COMBO_HOLD = 0.8          # Sekunden Start+Select halten
+
+    # Build 395: hat eine Pad-Kombination eine Taste weniger, weil MiSTers
+    # OSD sonst mit aufginge (L+R+Select statt L+R+Select+Start), wird sie
+    # laenger gehalten - drei Tasten streift man leichter als vier.
+    PAD_COMBO_HOLD_LANG = 1.0
 
     PAD_COMBO_HOLD = 0.25     # Build 326: Sekunden Start+Select+L+R am Pad
                               # halten (rohe HID-Ebene, siehe PAD_AUSSTIEG
@@ -2803,8 +2976,21 @@ class InputManager:
                 LOG("wait_game_exit: Tastenzustand von %s nicht lesbar: %s"
                     % (pfad, e))
                 continue
+            # Build 395: das Pad hat seine eigene Kombination (aus der
+            # OSD-Belegung, siehe osd_belegung_setzen()) - sonst die
+            # festen Belegungen wie bisher.
+            eigene = getattr(dev, "ausstieg", None)
+            if eigene:
+                codes, lang, _osd = eigene
+                if codes <= tasten:
+                    self._zustand_halten = (self.PAD_COMBO_HOLD_LANG if lang
+                                            else self.PAD_COMBO_HOLD)
+                    return "OSD-Belegung" + (", ohne die OSD-Taste"
+                                             if lang else "")
+                continue
             belegung = zustand_ausstieg(tasten)
             if belegung:
+                self._zustand_halten = self.PAD_COMBO_HOLD
                 return belegung
         return None
 
@@ -3006,7 +3192,8 @@ class InputManager:
                 if _belegung:
                     if zustand_since is None:
                         zustand_since = now
-                    elif now - zustand_since >= self.PAD_COMBO_HOLD:
+                    elif now - zustand_since >= getattr(
+                            self, "_zustand_halten", self.PAD_COMBO_HOLD):
                         LOG("wait_game_exit: Start+Select+L+R am Pad "
                             "(Tastenzustand, %s) - zurueck ins Frontend"
                             % _belegung)
@@ -3267,12 +3454,17 @@ class InputManager:
         suchen, das "keyboard" im NAMEN traegt (deutlich zuverlaessigeres
         Signal als der generische Kernel-Handler) - nur wenn keins
         gefunden wird, auf die bisherige is_kbd-Heuristik zurueckfallen."""
-        target = self.inject_ziel()
+        target = self.inject_ziel(keycode)
+        halt = self.INJECT_PAUSE if pause is None else pause
         if target is None:
-            LOG("inject(%d): KEIN Zielgeraet!" % keycode)
+            # Build 395: keins der Geraete kann diese Taste senden (oder
+            # es gibt keins) - ueber die eigene virtuelle Tastatur.
+            if VTAST.senden(keycode, halt):
+                LOG("inject(%d) -> virtuelle Tastatur" % keycode)
+            else:
+                LOG("inject(%d): KEIN Zielgeraet!" % keycode)
             return
         LOG("inject(%d) -> %s" % (keycode, target.path))
-        halt = self.INJECT_PAUSE if pause is None else pause
         for value in (1, 0):
             ev  = struct.pack(EVENT_FMT, 0, 0, EV_KEY, keycode, value)
             syn = struct.pack(EVENT_FMT, 0, 0, EV_SYN, 0, 0)

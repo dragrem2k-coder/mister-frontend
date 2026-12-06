@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-394",
-  "summary": "Dragend PC: ROM-Liste mit Suche, Start und Papierkorb, Cover-Miniaturen in den Bewertungen, Namen ohne Cover kopieren (Strg+C) und ein Hinweis, wenn das MiSTer-Frontend zu alt ist.",
-  "details": "BUILD 394. pc_tools/dragend_pc.py: ROM-Seite mit Liste (Suche, Doppelklick startet, Papierkorb mit Rueckfrage); Bewertungen mit Cover-Miniatur (nachgeladen in einem Faden, miniatur_bild()); Kopieren aus 'Ohne Cover' und ROM-Liste (Mehrfachauswahl, Strg+C, Strg+A, Rechtsklick-Menue); MINDEST_BUILD 394, build_nummer(), Hinweis bei altem Frontend; Windows-App-Kennung. dragend_pc_netz: Veraltet (404 'unbekannt'), starten(), loeschen(), cover_bild(). fe/verwaltung.py: /api/info mit build, /api/cover_bild (cover_nach_name: nur Name, kein Pfad)."
+  "build_id": "2026-11-28-395",
+  "summary": "Pads nach der OSD-Belegung (PlayStation-Classic-Modus, Ausstieg ohne die OSD-Taste) und kein Hängen im OSD mehr ohne Tastatur: F9 nur an ein Gerät, das es kann, und nach dem Spiel nachgedrückt.",
+  "details": "BUILD 395. fe/osd_belegung.py (neu): liest input_<vid>_<pid>_v4.map (152 Bytes, 38 Eintraege, nur lesend) - Rollen, OSD-Tasten; umbelegung() nur fuer Pads ohne BTN_SELECT/START; ausstieg() je Pad, ohne die OSD-Taste und dann 1,0 s halten. fe/input.py: GERAETE_INFO (KEY-Bits, Kennung), ziel_waehlen() (nur Geraete, die F9 koennen; auch Schnellstart), osd_belegung_setzen(), umgelegt(). fe/virtuelle_tastatur.py (neu, uinput). frontend.py: F9_RUECKKEHR, _f9_nach_rueckkehr(), Erste Hilfe nennt die Kombination."
 }

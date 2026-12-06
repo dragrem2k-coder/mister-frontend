@@ -130,8 +130,14 @@ check("dort wird das F9 wiederholt",
       "F9_WIEDERHOLUNGEN" in sichern and "inject" in sichern)
 # BEGRENZT, kein Dauerfeuer: das war schon die Sorge von Build 146,
 # und sie gilt weiter - nur an der richtigen Stelle.
+# Build 395: der Plan ist F9_WIEDERHOLUNGEN (Start) oder F9_RUECKKEHR
+# (nach einem Spiel) - beide endlich, beide benannt.
 check("und zwar begrenzt, nicht im Dauerfeuer",
-      "_f9_wiederholt >= len(self.F9_WIEDERHOLUNGEN)" in sichern,
+      "_f9_wiederholt >= len(plan)" in sichern
+      and 'plan = getattr(self, "_f9_plan", None) or '
+          'self.F9_WIEDERHOLUNGEN' in sichern
+      and any(z.strip().startswith("F9_RUECKKEHR = (")
+              for z in fe_src.split("\n")),
       "ein Frontend, das einen aus dem OSD zurueckzerrt, waere "
       "schlimmer als das Problem")
 _konst = [z for z in fe_src.split("\n")

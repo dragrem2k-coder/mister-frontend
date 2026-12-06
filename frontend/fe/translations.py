@@ -1935,6 +1935,12 @@ TRANSLATIONS = {
     "pl_pad": {
         "en": "\"%s\" runs in Xbox mode (XInput). While a game runs, MiSTer locks the pad for every other program, and in this mode there is no second way in - so L+R+Start+Select cannot bring you back to the frontend. Switch the pad to Switch mode (see its manual), or use Home > OSD > exit the core; on the keyboard F1 works.",
         "de": "„%s“ läuft im Xbox-Modus (XInput). Während ein Spiel läuft, sperrt MiSTer das Pad für alle anderen Programme, und in diesem Modus gibt es keinen zweiten Zugang – L+R+Start+Select kann dich dann nicht ins Frontend zurückbringen. Stell das Pad auf den Switch-Modus (siehe seine Anleitung) oder nimm Home → OSD → Core beenden; an der Tastatur geht F1."},
+    # --- Build 395: die Kombination nach MiSTers OSD-Belegung ---
+    "pl_ausstieg_t": {"en": "Back to the frontend: %s",
+                      "de": "Zurück ins Frontend: %s"},
+    "pl_ausstieg": {
+        "en": "On \"%s\" the MiSTer OSD opens with buttons that are part of L+R+Select+Start (your setting under Define joypad buttons). So that the OSD stays closed, the frontend takes %s on this pad - hold it for one second during a game. If you prefer all four buttons: set the OSD to \"hold a button\" in Define joypad buttons.",
+        "de": "Bei „%s“ öffnet sich MiSTers OSD mit Tasten, die in L+R+Select+Start stecken (deine Einstellung unter Define joypad buttons). Damit das OSD zu bleibt, nimmt das Frontend an diesem Pad %s – im Spiel eine Sekunde halten. Lieber alle vier Tasten? Dann im OSD unter Define joypad buttons das OSD auf „Taste halten“ legen."},
     "pad_hinweis_titel": {"en": "Why L+R+Start+Select did not work",
                           "de": "Warum L+R+Start+Select nicht ging"},
     # --- Build 377: Update All im Frontend ---

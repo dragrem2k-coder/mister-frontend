@@ -147,17 +147,18 @@ def geraet_wie_frontend(geraete="/proc/bus/input/devices", scan=None):
         if scan is None:
             from fe.input import scan_devices as scan
         geraete_liste = list(scan())
+        from fe.input import ziel_waehlen
     except Exception:                                    # noqa: BLE001
         geraete_liste = None
     if geraete_liste is not None:
-        for pfad, name, _kbd in geraete_liste:
-            if "keyboard" in name.lower():
-                return pfad, name
-        for pfad, name, kbd in geraete_liste:
-            if kbd:
-                return pfad, name
-        if geraete_liste:
-            return geraete_liste[0][0], geraete_liste[0][1]
+        # Build 395: dieselbe Wahl wie das Frontend, aus EINER Stelle -
+        # samt "kann dieses Geraet F9 ueberhaupt senden?". Kann es
+        # keins, kein fruehes F9 (das Frontend nimmt dann seine
+        # virtuelle Tastatur, fe/virtuelle_tastatur.py).
+        pfad = ziel_waehlen(geraete_liste)
+        for p_, name, _kbd in geraete_liste:
+            if p_ == pfad:
+                return p_, name
         return None, None
     try:
         with open(geraete, "r") as f:

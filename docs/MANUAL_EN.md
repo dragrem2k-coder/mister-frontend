@@ -3526,6 +3526,33 @@ shows `Start+Select+L+R am Pad (Tastenzustand, Gamepad)`. A pad on
 exit the core. The hint after the game from build 377 is therefore gone
 again.
 
+**Pads by their OSD mapping (since build 395).** If you mapped a pad in
+the MiSTer OSD under *Define joypad buttons*, the frontend reads that
+mapping too (`/media/fat/config/inputs/input_<vendor>_<product>_v4.map`,
+read only). This helps pads that do not report Select and Start under the
+usual numbers – e.g. a receiver in PlayStation Classic mode ("Sony
+Interactive Entertainment Controller", 054c:0cda): Select, Start, L, R,
+L2, R2 and the four face buttons then act in the frontend as you set them
+in the OSD. Pads with the usual numbers (Xbox, Switch, 8BitDo …) stay
+exactly as before in the menus. For leaving a game the frontend takes L,
+R, Select and Start from the mapping. **If your OSD itself sits on
+buttons of the combination** (e.g. Select+Start), L+R+Select+Start would
+open the OSD as well – then this pad uses **L + R + Select, held for one
+second**. *First aid* names it per pad. If you prefer all four buttons,
+set the OSD to "hold a button" in the OSD. Without an OSD mapping the
+frontend recognises a PlayStation Classic pad by itself (L, R, Select,
+Start = buttons 7–10).
+
+**Stuck in the OSD without a keyboard (fixed since build 395).** The
+frontend switches the picture with an F9. Without a keyboard that F9 used
+to go to the pad's "Consumer Control" interface – which cannot send F9 at
+all, so you stayed in the OSD while the music already played. Now the
+frontend only takes a device that can really send F9; if there is none,
+it creates its own virtual keyboard ("Dragend virtuelle Tastatur").
+Also, after returning from a game the F9 is repeated like at start-up
+while MiSTer still shows its menu (log `F9 zur Absicherung nach der
+Rueckkehr`).
+
 **German quotation marks, dashes and arrows** are drawn as `"`, `-` and
 `>` since build 377 – some explanations showed question marks before.
 

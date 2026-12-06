@@ -14247,3 +14247,71 @@ makieren könnte zum text und namen zu kopieren".
   Speicher, Kopieren: alle, Dateiname, Mehrfachauswahl, Zwischenablage,
   Strg+C, Strg+A, Meldung). Ein Ueberlebender ("Miniatur aus dem
   Speicher") fuehrte zur Pruefung "neu gezeichnet ohne neue Anfrage".
+
+## Nachtrag Build 395 - Pads nach der OSD-Belegung, F9 ohne Tastatur
+
+**Stand:** 06.12.2026, `Dragend_Build_395.zip` (build_id
+`2026-11-28-395`). Version 5.2.
+
+Nutzer, MiSTer Pi mit einem anderen 8BitDo-Empfaenger, ohne Tastatur:
+"dort l,r,start,select nicht funktioniert, bei der F1 Variante geht es
+aber dann bleib ich im osd hängen und Frontend läuft noch Musik", dann
+"können wir die komplette define joypad buttons aus dem osd ins
+frontend mit übernehmen?" und "alles andere muss aber auch wie sonst
+weiter laufen". Dazu sein `/proc/bus/input/devices`, das Log und seine
+`input_054c_0cda_v4.map`.
+
+- Befund Pad: der Empfaenger laeuft im PlayStation-Classic-Modus
+  (054c:0cda, hid-generic), Tasten 304-313. Select/Start liegen laut
+  OSD auf 312/313 (fuer das Frontend bisher L2/R2), das OSD selbst auf
+  Select+Start - die steckten beide in L+R+Select+Start.
+- Befund F9: ohne Tastatur ging das F9 an "Sony ... Consumer Control"
+  (kbd-Handler, aber kein KEY_F9 in "B: KEY=") - der Kernel verwirft es.
+  MiSTers "MiSTer virtual input" hilft nicht: MiSTer liest es selbst nie
+  (input.cpp "skip our virtual device"). Nach der Rueckkehr gab es nur
+  ein F9 ohne Nachfasser; beim Start brauchte der Pi zwei.
+- `fe/osd_belegung.py` (neu): Format gegen Main_MiSTer `input.h`
+  geprueft (NUMBUTTONS 38, SYS_BTN_* 0-11, OSD 21/22, L2/R2 32/33,
+  KEY_EMU 0x300, Merker 0x10000.., OSD-Halten 0xFFFF in Stelle 21).
+  Nur v4 mit genau 152 Bytes, nur lesend. `umbelegung()` nur fuer
+  Pads ohne BTN_SELECT/BTN_START (Rollen -> Frontend-Codes); alle
+  anderen leer. `ausstieg()`: L/R/Select/Start aus der Datei; liegen
+  die OSD-Tasten ganz in der Kombination, faellt die OSD-Taste weg
+  (bevorzugt Start), dann `PAD_COMBO_HOLD_LANG` = 1,0 s. Ohne Datei:
+  PS-Classic-Pad 310-313.
+- `fe/input.py`: `GERAETE_INFO` aus `scan_devices()` (Tastenbits aus
+  "B: KEY=", Wortbreite = long des Kernels; vid/pid), `kann_taste()`,
+  `ziel_waehlen()` (dieselbe Reihenfolge wie bisher, nur Geraete, die
+  die Taste koennen; unbekannt = wie bisher) - auch fuer
+  `dragend_frontend.geraet_wie_frontend()`. `osd_belegung_setzen()` je
+  neuem Geraet (Medientasten-Schnittstelle ohne Tasten aus der Datei
+  und Tastaturen bekommen nichts), `umgelegt()` in `_translate()`,
+  `_neu_abgleichen()` und `read_raw_key()`. `_zustand_kombi()`: eigene
+  Kombination je Pad ersetzt die festen, Haltezeit je Treffer.
+  `inject()`: kein Ziel -> `fe/virtuelle_tastatur.py` (neu, uinput,
+  "Dragend virtuelle Tastatur", Tasten 1-255, bleibt bestehen; wird von
+  `scan_devices()` nie geoeffnet); `rescan()` legt sie gleich an, wenn
+  sicher keins der Geraete F9 kann.
+- `frontend.py`: `F9_RUECKKEHR` (1,5/3/5/8/12 s ab dem ersten Bild),
+  `_f9_nach_rueckkehr()` nach `back_to_frontend(vorzeichnen=True)`;
+  `_konsole_sichern()` mit Plan und Uhr, nach der Rueckkehr nur mit
+  Messung (sitzt das Bild, kein einziges F9). Erste Hilfe:
+  `befunde(..., ausstiege=)` nennt Pad und Kombination.
+- Hardware-Vorbehalt: ob MiSTer die virtuelle Tastatur sofort annimmt,
+  zeigt erst das Geraet (Log `inject(67) -> virtuelle Tastatur`,
+  `Virtuelle Tastatur: angelegt`).
+- PRUEFUNG: `test_osd_belegung.py` (neu, mit seiner echten Datei und
+  seinen Geraeteabschnitten: Format, nur lesen, Tastenbits, Umlegen,
+  Kombination je Pad, Menue, Spiel, F9-Ziel, Schnellstart, virtuelle
+  Tastatur, F9 nach der Rueckkehr, Erste Hilfe); `test_anleitung.py`
+  zaehlt die eine Stelle jetzt in `ziel_waehlen()`.
+- `test_vt_nachfassen.py`: die Begrenzung gilt jetzt fuer den Plan
+  (`F9_WIEDERHOLUNGEN` beim Start, `F9_RUECKKEHR` nach einem Spiel).
+- Volle Testreihe: 251 von 251 gruen. Mutationen: mut395 20/20 rot.
+  Ueberlebende unterwegs: "Merker als Taste" war gleichwertig (Merker
+  liegen ohnehin ueber KEY_EMU) - die ueberfluessige Pruefung ist raus;
+  "lang wie kurz" und "alte Belegung zusaetzlich" fuehrten zu laengeren
+  Haltefolgen im Test; "Tastatur bekommt Kombination" deckte einen
+  echten Fehler auf (eine Tastatur hat auch Codes ueber 0x100) - Pads
+  erkennt das Frontend jetzt an Tasten 0x120-0x13f, eine im OSD als Pad
+  belegte Tastatur bekommt nichts.

@@ -434,10 +434,13 @@ try:
     mgr.grab(True)
     check("ein normaler Grab nimmt alles und loescht die Ausnahme",
           tast.grabbed and pad.grabbed and mgr.grab_ausnahme is None)
+    # Build 395: die Stelle ist ziel_waehlen() - auch fuer den
+    # Schnellstart (dragend_frontend.geraet_wie_frontend()).
+    _q = io.open(os.path.join(_FRONTEND_DIR, "fe", "input.py"),
+                 encoding="utf-8").read()
     check("die Suche nach dem Ziel steht an genau EINER Stelle",
-          io.open(os.path.join(_FRONTEND_DIR, "fe", "input.py"),
-                  encoding="utf-8").read().count(
-                      '"keyboard" in d.name.lower()') == 1,
+          _q.count('"keyboard" in') == 1
+          and _q.count('"keyboard" in (name or "").lower()') == 1,
           "zwei Fassungen davon waeren der Nachbau aus Build 260")
 
     # -----------------------------------------------------------------

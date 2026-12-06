@@ -13,6 +13,17 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Pads by their OSD mapping.** The frontend now reads how you mapped a
+  pad in the MiSTer OSD under *Define joypad buttons*. Pads without the
+  usual Select/Start numbers (e.g. a receiver in PlayStation Classic
+  mode) now work in the menus and for leaving a game. If your OSD sits on
+  Select+Start, this pad uses **L + R + Select, held for one second** –
+  otherwise the OSD would open too. All other pads stay as before.
+- **No longer stuck in the OSD without a keyboard.** The F9 for switching
+  the picture only goes to a device that can send F9 – if need be to a
+  virtual keyboard of its own. After returning from a game it is repeated
+  like at start-up while MiSTer still shows its menu.
+
 - **Dragend PC: see your ROMs, cover thumbnails, copy names.** *ROMs*
   now lists the system's ROMs on the left – with search, start *On the
   TV* and *Move to trash*. *Ratings* shows a small cover thumbnail in
