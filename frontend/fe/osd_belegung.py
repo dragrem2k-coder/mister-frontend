@@ -142,51 +142,108 @@ def umbelegung(belegung, tasten_faehig):
     return {k: v for k, v in raus.items() if k != v}
 
 
-def ausstieg(belegung, tasten_faehig, grund_satz):
+# BUILD 396: WELCHE KOMBINATION.
+#
+# NUTZER (MiSTer Pi, 8BitDo-Empfaenger im PlayStation-Classic-Modus):
+# mit L + R + Select und mit L + R + Select + Start meldet sich der
+# EMPFAENGER selbst ab und neu an - im Pruefskript verschwand das Pad
+# nach gut einer Sekunde ("No such device"), im Log tauchte es waehrend
+# des Haltens alle paar Sekunden neu auf. In dem Moment gibt es das Pad
+# fuer Linux nicht; keine Kombination mit Select kann dort ankommen.
+# L1 + R1 + L2 + R2 dagegen: "[308, 309, 310, 311]" vier Abfragen lang,
+# das Pad blieb verbunden.
+#
+#   "lrss"       L + R + Select + Start (wie bisher)
+#   "schultern"  L + R + L2 + R2
+#   "auto"       schultern fuer Pads der PlayStation-Classic-Art (kein
+#                Select/Start-Code, aber die Tasten 308-313 - so meldet
+#                hid-generic diese Empfaenger), sonst lrss. Fuer jedes
+#                andere Pad also genau wie bisher.
+ARTEN = ("auto", "lrss", "schultern")
+ROLLEN_JE_ART = {"lrss": ("l", "r", "select", "start"),
+                 "schultern": ("l", "r", "l2", "r2")}
+PS_ART = frozenset((308, 309, 310, 311, 312, 313))
+# Ohne OSD-Datei, PlayStation-Classic-Art: Taste 5-8 = L2, R2, L, R
+PS_SCHULTERN = (310, 311, 308, 309)
+PS_LRSS = (310, 311, 312, 313)
+
+
+def ps_artig(tasten_faehig):
+    """Ein Pad wie das PlayStation-Classic-Pad: kein Select/Start-Code,
+    aber die Tasten 308-313."""
+    return (tasten_faehig is not None
+            and not hat_select_start(tasten_faehig)
+            and PS_ART <= tasten_faehig)
+
+
+def art_fuer(art, tasten_faehig):
+    """Die Art, die fuer dieses Pad gilt ("auto" aufgeloest)."""
+    if art in ROLLEN_JE_ART:
+        return art
+    return "schultern" if ps_artig(tasten_faehig) else "lrss"
+
+
+def ausstieg(belegung, tasten_faehig, grund_satz, art="lrss"):
     """(Codes, lang, osd_im_weg) der Kombination fuer dieses Pad - oder
     None (dann gelten die festen Belegungen in fe/input.py).
 
     grund_satz: die Codes, die ohne OSD-Datei gelten (fuer Pads mit den
     ueblichen Codes die Gamepad-Belegung).
+    art: "lrss", "schultern" oder "auto" (Build 396, siehe ARTEN).
 
     lang: True, wenn die Kombination eine Taste weniger hat, weil das
     OSD sonst mit aufginge - dann muss sie laenger gehalten werden."""
+    art = art_fuer(art, tasten_faehig)
+    rollen = ROLLEN_JE_ART[art]
+    t = belegung["tasten"] if belegung else {}
     codes = None
-    if belegung:
-        t = belegung["tasten"]
-        if all(r in t for r in AUSSTIEG_ROLLEN):
-            codes = [t[r] for r in AUSSTIEG_ROLLEN]
-        elif hat_select_start(tasten_faehig):
+    if belegung and all(r in t for r in rollen):
+        codes = [t[r] for r in rollen]
+    elif art == "lrss":
+        if belegung and hat_select_start(tasten_faehig):
             codes = list(grund_satz)
-        if codes is not None and len(set(codes)) != len(codes):
-            codes = None
+    elif ps_artig(tasten_faehig):
+        codes = list(PS_SCHULTERN)
+    elif hat_select_start(tasten_faehig):
+        # Ein gewoehnliches Pad: L2/R2 als Taste (312/313) - fehlen sie,
+        # setzt fe/input.py die Analog-Trigger ein
+        codes = [STANDARD[r] for r in rollen]
+    if codes is not None and len(set(codes)) != len(codes):
+        codes = None
     if codes is not None:
-        osd = belegung["osd"]
+        osd = belegung["osd"] if belegung else frozenset()
         if osd and osd <= set(codes):
             # Die Taste, die das OSD voll machen wuerde, faellt weg -
-            # bevorzugt Start (die zweite Haelfte von Select+Start)
-            weg = t.get("start") if t.get("start") in osd else max(osd)
+            # bevorzugt die letzte der Kombination (Start bzw. R2)
+            letzte = t.get(rollen[-1])
+            weg = letzte if letzte in osd else max(osd)
             codes = [c for c in codes if c != weg]
             return frozenset(codes), True, True
         return frozenset(codes), False, False
-    if tasten_faehig is not None and not hat_select_start(tasten_faehig):
+    if art == "lrss" and tasten_faehig is not None \
+            and not hat_select_start(tasten_faehig):
         # Ohne OSD-Datei: Pads ohne Select/Start (hid-generic, z. B.
         # PlayStation Classic) melden Taste 7-10 als 310-313 - dort
         # liegen L, R, Select, Start.
-        satz = frozenset((310, 311, 312, 313))
+        satz = frozenset(PS_LRSS)
         if satz <= tasten_faehig:
             return satz, False, False
     return None
 
 
-def tasten_text(codes, belegung):
+def tasten_text(codes, belegung, tasten_faehig=None):
     """"L + R + Select" - die Namen der Rollen in fester Reihenfolge."""
-    namen = {"l": "L", "r": "R", "select": "Select", "start": "Start"}
-    t = (belegung or {}).get("tasten", {})
+    namen = {"l": "L", "r": "R", "select": "Select", "start": "Start",
+             "l2": "L2", "r2": "R2"}
+    rollen_codes = dict(STANDARD)
+    if belegung:
+        rollen_codes.update(belegung.get("tasten", {}))
+    elif ps_artig(tasten_faehig):
+        rollen_codes.update(l2=308, r2=309, select=312, start=313)
     raus = []
-    for rolle in AUSSTIEG_ROLLEN:
-        code = t.get(rolle, STANDARD[rolle])
-        if code in codes:
+    for rolle in ("l", "r", "select", "start", "l2", "r2"):
+        code = rollen_codes[rolle]
+        if code in codes and namen[rolle] not in raus:
             raus.append(namen[rolle])
     return " + ".join(raus) if len(raus) == len(codes) else \
         " + ".join(str(c) for c in sorted(codes))

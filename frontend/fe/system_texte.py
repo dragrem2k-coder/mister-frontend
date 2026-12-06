@@ -480,6 +480,12 @@ GRUPPEN = [
               text="Für Pads, auf denen A und B andersherum liegen als "
                    "erwartet – ein Schalter statt der ganzen Belegung.",
               vorgabe="AUS", marken=("sofort",)),
+         dict(kinds=("pad_ausstieg",), titel="Ausstieg am Pad",
+              text="Welche Tasten im Spiel zurück ins Frontend führen: "
+                   "L+R+Select+Start oder L+R+L2+R2. Automatisch nehmen "
+                   "Pads im PlayStation-Classic-Modus die Schultertasten – "
+                   "ihr Empfänger meldet sich bei Select-Kombinationen neu an.",
+              vorgabe="automatisch", marken=("sofort",)),
          dict(kinds=("padtest",), titel="Controller-Test",
               text="Zeigt je Gerät, welche Taste gerade gedrückt ist. Eine "
                    "Taste 2 Sekunden halten oder Esc führt zurück.",

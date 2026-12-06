@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Ausstieg am Pad: L+R+L2+R2.** Ein 8BitDo-Empfänger im
+  PlayStation-Classic-Modus meldet sich bei Select-Kombinationen selbst ab
+  und neu an. Solche Pads nehmen jetzt automatisch **L + R + L2 + R2**
+  (kurz halten). Einstellbar unter *System → Eingabe & Sprache →
+  Ausstieg am Pad* (automatisch / L+R+Select+Start / L+R+L2+R2). Alle
+  anderen Pads bleiben bei L+R+Select+Start.
+
 - **Pads nach der OSD-Belegung.** Das Frontend liest jetzt mit, wie du
   ein Pad im MiSTer-OSD unter *Define joypad buttons* belegt hast. Pads
   ohne die üblichen Select/Start-Nummern (z. B. ein Empfänger im

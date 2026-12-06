@@ -14315,3 +14315,55 @@ weiter laufen". Dazu sein `/proc/bus/input/devices`, das Log und seine
   echten Fehler auf (eine Tastatur hat auch Codes ueber 0x100) - Pads
   erkennt das Frontend jetzt an Tasten 0x120-0x13f, eine im OSD als Pad
   belegte Tastatur bekommt nichts.
+
+## Nachtrag Build 396 - Ausstieg am Pad: L+R+L2+R2
+
+**Stand:** 06.12.2026, `Dragend_Build_396.zip` (build_id
+`2026-11-28-396`). Version 5.2.
+
+Nutzer nach Build 395, mit dem EVIOCGKEY-Pruefskript am MiSTer Pi
+(8BitDo-Empfaenger im PlayStation-Classic-Modus, 054c:0cda), waehrend ein
+Spiel lief:
+- wildes Druecken: alle Codes kommen an (L 310, R 311, Select 312,
+  Start 313, L2 308, R2 309) - der Tastenzustand ist im Spiel lesbar;
+- L+R+Select+Start gehalten: nach gut einer Sekunde "OSError: [Errno
+  19] No such device", im Log das Pad alle paar Sekunden neu
+  ("Geraet: /dev/input/event0 ..." 19:57:17, :22, :25);
+- L+R+Select (ohne Start): "[310, 311]", dann ebenfalls weg;
+- L1+R1+L2+R2: "[308, 309, 310, 311]" vier Abfragen lang, Pad bleibt.
+Der Empfaenger faengt Select-Kombinationen selbst ab und meldet sich neu
+an; in dem Moment gibt es das Pad fuer Linux nicht.
+
+- `fe/osd_belegung.py`: `ARTEN` = auto/lrss/schultern,
+  `ROLLEN_JE_ART`, `ps_artig()` (kein BTN_SELECT/START, aber 308-313),
+  `art_fuer()` (auto: schultern nur fuer die PlayStation-Classic-Art,
+  sonst lrss - fuer jedes andere Pad also wie bisher; D-Input-Pads der
+  Joystick-Klasse ausdruecklich nicht), `ausstieg(..., art)`: Rollen aus
+  der Datei, ohne Datei `PS_SCHULTERN` (310, 311, 308, 309) bzw. fuer
+  gewoehnliche Pads 310-313; OSD-Regel wie 395 (die letzte Rolle faellt
+  bevorzugt weg). `tasten_text()` kennt L2/R2 und die PS-Codes ohne
+  Datei.
+- `fe/input.py`: `PAD_AUSSTIEG_FILE` (/media/fat/frontend/pad_ausstieg,
+  fehlt = auto), `pad_ausstieg_art()`, `pad_ausstieg_weiter()` (.tmp +
+  os.replace, auto = Datei weg), `osd_belegung_setzen()` mit Art;
+  fehlen L2/R2 als Taste, aber ABS_Z/ABS_RZ sind da (Xbox-Art), werden
+  die Trigger als Achse verlangt (`ausstieg_achsen`,
+  `_trigger_gedrueckt()` ueber EVIOCGABS und `_richtung_aus_wert()`);
+  sonst bleibt fuer dieses Pad L+R+Select+Start (Log).
+  `InputManager.pad_ausstieg_neu()` stellt alle Pads nach dem Umstellen
+  neu ein.
+- Menue System -> Eingabe & Sprache -> "Ausstieg am Pad" (`pad_ausstieg`),
+  Erste Hilfe mit Grund (osd/art/gewaehlt), Hilfetext zum Pad-Ausstieg
+  (war seit Build 380 veraltet: "nur Nintendo-Pads").
+- PRUEFUNG: `test_osd_belegung.py` Test 12 (Arten, seine beiden
+  OSD-Einstellungen, PS ohne Datei, Xbox mit Analog-Triggern, im Spiel:
+  L1+R1+L2+R2 -> zurueck, L+R+Select -> nichts; Einstellung im Kreis,
+  Unsinn in der Datei -> auto; Menue; Erste Hilfe). Test 6-9 laufen mit
+  fester Einstellung "lrss" (Stand Build 395). `test_doku_menue.py`:
+  Zeile im Handbuch/Manual.
+- Dazu (von der Testreihe gefunden): `fe/system_texte.py` (Erklaerung
+  "Ausstieg am Pad"), `fe/vorfuehrung.py` (Gruppe Bedienung),
+  docs/Dragend_System_erklaert.html/.pdf neu erzeugt.
+- Volle Testreihe: 251 von 251 gruen. Mutationen: mut396 14/14 rot
+  (eine davon brach mit einem Fehler ab statt an einer Pruefung - die
+  OSD-Regel selbst sichert mut395 "OSD-Ueberschneidung egal").

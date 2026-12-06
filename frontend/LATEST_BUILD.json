@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-395",
-  "summary": "Pads nach der OSD-Belegung (PlayStation-Classic-Modus, Ausstieg ohne die OSD-Taste) und kein Hängen im OSD mehr ohne Tastatur: F9 nur an ein Gerät, das es kann, und nach dem Spiel nachgedrückt.",
-  "details": "BUILD 395. fe/osd_belegung.py (neu): liest input_<vid>_<pid>_v4.map (152 Bytes, 38 Eintraege, nur lesend) - Rollen, OSD-Tasten; umbelegung() nur fuer Pads ohne BTN_SELECT/START; ausstieg() je Pad, ohne die OSD-Taste und dann 1,0 s halten. fe/input.py: GERAETE_INFO (KEY-Bits, Kennung), ziel_waehlen() (nur Geraete, die F9 koennen; auch Schnellstart), osd_belegung_setzen(), umgelegt(). fe/virtuelle_tastatur.py (neu, uinput). frontend.py: F9_RUECKKEHR, _f9_nach_rueckkehr(), Erste Hilfe nennt die Kombination."
+  "build_id": "2026-11-28-396",
+  "summary": "Ausstieg am Pad: Pads im PlayStation-Classic-Modus nehmen automatisch L+R+L2+R2, weil sich ihr Empfänger bei Select-Kombinationen neu anmeldet – einstellbar unter Eingabe & Sprache.",
+  "details": "BUILD 396. fe/osd_belegung.py: ARTEN (auto/lrss/schultern), ps_artig(), art_fuer(), ausstieg(..., art), tasten_text mit L2/R2. fe/input.py: PAD_AUSSTIEG_FILE, pad_ausstieg_art(), pad_ausstieg_weiter(), Analog-Trigger als Achse (ausstieg_achsen, _trigger_gedrueckt), pad_ausstieg_neu(). Menue 'Ausstieg am Pad' unter Eingabe & Sprache; Erste Hilfe mit Grund (osd/art/gewaehlt); Hilfetext."
 }

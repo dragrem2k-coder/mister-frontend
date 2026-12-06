@@ -134,12 +134,13 @@ gerade geht.
 - `Beim Start auf NAS/Netzwerk warten: AUS -> einschalten (automatisch erkannt)`
 - `Autostart: AUS -> einschalten (Frontend startet zusammen mit dem MiSTer)`
 
-### Eingabe & Sprache (5 Eintraege)
+### Eingabe & Sprache (6 Eintraege)
 
 - `Sprache: Deutsch -> auf Englisch wechseln`
 - `Tastenbelegung anpassen`
 - `Auf Standardbelegung zurücksetzen`
 - `Bestätigen/Abbrechen vertauschen: AUS -> einschalten`
+- `Ausstieg am Pad: automatisch -> weiter`
 - `Controller-Test`
 
 ### Info (6 Eintraege)
@@ -400,7 +401,7 @@ Das Frontend bringt seine eigene Hilfe mit, unter
 - **RA-Erfolgsjäger** - Offene Erfolge in deiner Bibliothek
 - **Sammlungen** - Automatische Gruppierungen
 - **Select (Pad)** - Zeigt die Kombinationen an; GEHALTEN ist Select der Umschalter für Select+A, Select+X und Select+L/R (zurück geht B)
-- **Start+Select+L+R (Pad, kurz halten)** - Bei Nintendo-Pads (Pro Controller, Joy-Con) liest das Frontend die Tasten direkt, auch wenn MiSTer den Controller sperrt. Andere Pads: Start+Select (ca. 0,8s), nur wenn MiSTer sie nicht sperrt - verlässlich ist der Ausstieg über die Tastatur.
+- **Start+Select+L+R (Pad, kurz halten)** - L+R+Start+Select geht mit jedem Pad, auch wenn MiSTer es sperrt. Pads im PlayStation-Classic-Modus nehmen L+R+L2+R2 - einstellbar unter System → Eingabe & Sprache → Ausstieg am Pad.
 - **Statistiken & Erfolge** - Top-10-Listen, Trophäenraum, Jahresrückblick, Spieltagebuch
 - **Wartung** - Boxarts und Spieledaten nachträglich laden, Spieleliste neu einlesen, MiSTer-OSD öffnen
 - **Weiterspielen** - Dein zuletzt offenes Spiel

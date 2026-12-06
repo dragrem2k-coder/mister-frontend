@@ -408,14 +408,16 @@ TRANSLATIONS = {
     "help_playing_exit_pad_key": {"en": "Start+Select+L+R (pad, hold briefly)",
                                   "de": "Start+Select+L+R (Pad, kurz halten)"},
     "help_playing_exit_pad_desc":
-        {"en": "On Nintendo pads (Pro Controller, Joy-Con) the frontend reads "
-               "the buttons directly, even while MiSTer locks the controller. "
-               "Other pads: Start+Select (hold ~0.8s), only if MiSTer does not "
-               "lock them - the reliable way out is the keyboard.",
-         "de": "Bei Nintendo-Pads (Pro Controller, Joy-Con) liest das Frontend "
-               "die Tasten direkt, auch wenn MiSTer den Controller sperrt. "
-               "Andere Pads: Start+Select (ca. 0,8s), nur wenn MiSTer sie "
-               "nicht sperrt - verlässlich ist der Ausstieg über die Tastatur."},
+        # Build 396: seit Build 380 mit jedem Pad; Pads im PlayStation-
+        # Classic-Modus nehmen die Schultertasten (fe/osd_belegung.py).
+        {"en": "L+R+Start+Select works with every pad, even while MiSTer "
+               "locks it. Pads in PlayStation Classic mode use L+R+L2+R2 - "
+               "set under System > Input & language > Back to frontend on "
+               "the pad.",
+         "de": "L+R+Start+Select geht mit jedem Pad, auch wenn MiSTer es "
+               "sperrt. Pads im PlayStation-Classic-Modus nehmen L+R+L2+R2 "
+               "- einstellbar unter System → Eingabe & Sprache → Ausstieg am "
+               "Pad."},
     # KORRIGIERT (Build 88): stand als "ca. 0,6s halten" drin. Seit
     # Build 75 ist RESET_HOLD = 0.0, der Reset loest also beim ersten
     # erkannten Tastendruck aus - genau so war es damals gewuenscht.
@@ -1099,6 +1101,13 @@ TRANSLATIONS = {
                              "de": "Bestätigen/Abbrechen vertauschen: AUS -> einschalten"},
     "sys_swap_ok_back_on": {"en": "Swap Confirm/Cancel: ON -> turn off",
                             "de": "Bestätigen/Abbrechen vertauschen: AN -> ausschalten"},
+    # Build 396: die Pad-Kombination zurueck ins Frontend
+    "sys_pad_ausstieg": {"en": "Back to frontend on the pad: %s -> next",
+                         "de": "Ausstieg am Pad: %s -> weiter"},
+    "sys_pad_ausstieg_auto": {"en": "automatic", "de": "automatisch"},
+    "sys_pad_ausstieg_lrss": {"en": "L+R+Select+Start",
+                              "de": "L+R+Select+Start"},
+    "sys_pad_ausstieg_schultern": {"en": "L+R+L2+R2", "de": "L+R+L2+R2"},
     "sys_sfx_on": {"en": "Navigation sounds: ON -> turn off",
                    "de": "Navigations-Soundeffekte: AN -> ausschalten"},
     "sys_sfx_off": {"en": "Navigation sounds: OFF -> turn on",
@@ -1941,6 +1950,12 @@ TRANSLATIONS = {
     "pl_ausstieg": {
         "en": "On \"%s\" the MiSTer OSD opens with buttons that are part of L+R+Select+Start (your setting under Define joypad buttons). So that the OSD stays closed, the frontend takes %s on this pad - hold it for one second during a game. If you prefer all four buttons: set the OSD to \"hold a button\" in Define joypad buttons.",
         "de": "Bei „%s“ öffnet sich MiSTers OSD mit Tasten, die in L+R+Select+Start stecken (deine Einstellung unter Define joypad buttons). Damit das OSD zu bleibt, nimmt das Frontend an diesem Pad %s – im Spiel eine Sekunde halten. Lieber alle vier Tasten? Dann im OSD unter Define joypad buttons das OSD auf „Taste halten“ legen."},
+    "pl_ausstieg_art": {
+        "en": "On \"%s\" the frontend takes %s to leave a game (hold briefly). Pads like this one (PlayStation Classic mode) often catch Select combinations themselves and reconnect - so the frontend uses the shoulder buttons. Change it under System > Input & language > Back to frontend on the pad.",
+        "de": "An „%s“ führt %s aus dem Spiel zurück (kurz halten). Pads wie dieses (PlayStation-Classic-Modus) fangen Select-Kombinationen oft selbst ab und melden sich neu an – deshalb nimmt das Frontend die Schultertasten. Umstellen unter System → Eingabe & Sprache → Ausstieg am Pad."},
+    "pl_ausstieg_gewaehlt": {
+        "en": "On \"%s\" %s leads back from a game (your setting under System > Input & language).",
+        "de": "An „%s“ führt %s aus dem Spiel zurück (deine Einstellung unter System → Eingabe & Sprache)."},
     "pad_hinweis_titel": {"en": "Why L+R+Start+Select did not work",
                           "de": "Warum L+R+Start+Select nicht ging"},
     # --- Build 377: Update All im Frontend ---

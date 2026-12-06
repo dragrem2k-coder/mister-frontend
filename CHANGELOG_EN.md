@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Leaving a game on the pad: L+R+L2+R2.** An 8BitDo receiver in
+  PlayStation Classic mode disconnects and reconnects on Select
+  combinations by itself. Such pads now use **L + R + L2 + R2** (hold
+  briefly) automatically. Adjustable under *System → Input & language →
+  Back to frontend on the pad* (automatic / L+R+Select+Start /
+  L+R+L2+R2). All other pads stay on L+R+Select+Start.
+
 - **Pads by their OSD mapping.** The frontend now reads how you mapped a
   pad in the MiSTer OSD under *Define joypad buttons*. Pads without the
   usual Select/Start numbers (e.g. a receiver in PlayStation Classic

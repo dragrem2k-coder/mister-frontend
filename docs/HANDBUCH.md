@@ -3997,6 +3997,25 @@ Pad. Wer lieber alle vier Tasten will, legt im OSD das OSD auf „Taste
 halten“. Ohne OSD-Belegung erkennt das Frontend ein PlayStation-Classic-
 Pad selbst (L, R, Select, Start = Tasten 7–10).
 
+**Ausstieg am Pad: L+R+L2+R2 (seit Build 396).** Manche Empfänger fangen
+Select-Kombinationen selbst ab: Ein 8BitDo-Empfänger im
+PlayStation-Classic-Modus meldet sich bei L + R + Select (mit oder ohne
+Start) ab und neu an – in diesem Moment gibt es das Pad für den MiSTer gar
+nicht, keine Kombination mit Select kann ankommen. Deshalb gibt es unter
+*System → Eingabe & Sprache* den Punkt **„Ausstieg am Pad“**:
+
+- **automatisch** (Vorgabe): Pads im PlayStation-Classic-Modus nehmen
+  **L + R + L2 + R2** (alle vier Schultertasten, kurz halten), alle
+  anderen Pads wie bisher L + R + Select + Start.
+- **L+R+Select+Start**: für alle Pads.
+- **L+R+L2+R2**: für alle Pads; bei Pads mit analogen Triggern (Xbox-Art)
+  zählen L2/R2 als durchgedrückt ab der Hälfte.
+
+Liegt dein OSD auf einer der Tasten der Kombination, fällt diese Taste
+weg, und die Kombination wird eine Sekunde gehalten. Die *Erste Hilfe*
+nennt für jedes Pad, das nicht L+R+Select+Start nimmt, die geltende
+Kombination.
+
 **Ohne Tastatur hängen im OSD (seit Build 395 behoben).** Das Frontend
 schaltet das Bild mit einem F9 um. Ohne Tastatur ging das F9 bisher an die
 „Consumer Control“-Schnittstelle des Pads – die kann gar kein F9 senden,
@@ -4428,6 +4447,7 @@ umgekehrt läuft niemand in ein Menü, das nichts bewirken kann).
 | Tastenbelegung anpassen | `remap` |
 | Auf Standardbelegung zurücksetzen | `remap_reset` |
 | Bestätigen/Abbrechen vertauschen: AN/AUS | `swap_ok_back` |
+| Ausstieg am Pad: automatisch / L+R+Select+Start / L+R+L2+R2 (seit Build 396) | `pad_ausstieg` |
 | Controller-Test: zeigt jede gedrückte Taste (seit Build 335) | `padtest` |
 
 ### Info

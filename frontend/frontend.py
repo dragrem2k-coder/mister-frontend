@@ -1320,6 +1320,7 @@ from fe.input import (
     KEY_UP, KEY_Y, LETTER_KEYS,
     REPEAT_ACTIONS, REPEAT_DELAY, REPEAT_INTERVAL, scan_devices,
     SWAP_OK_BACK_FILE, swap_ok_back_enabled, save_swap_ok_back,
+    pad_ausstieg_weiter,
 )
 
 from fe.art import (
@@ -18634,16 +18635,28 @@ class Frontend:
             laufwerke = None
         # Build 395: Pads, deren Ausstieg wegen MiSTers OSD-Taste eine
         # Taste weniger hat (fe/input.py, osd_belegung_setzen()).
+        # Build 396: dazu die Pads mit L+R+L2+R2 (automatisch oder
+        # eingestellt).
         ausstiege = []
         try:
-            from fe import osd_belegung as _OSDB
+            from fe.input import pad_ausstieg_art as _paa
+            _wahl = _paa()
             for _d in list(self.inp.devices.values()):
                 _a = getattr(_d, "ausstieg", None)
-                if _a and _a[2]:
-                    _e = (_d.name, _OSDB.tasten_text(
-                        _a[0], getattr(_d, "osd_belegung", None)))
-                    if _e not in ausstiege:
-                        ausstiege.append(_e)
+                _text = getattr(_d, "ausstieg_text", None)
+                if not _a or not _text:
+                    continue
+                if _a[2]:
+                    _grund = "osd"
+                elif _wahl != "auto":
+                    _grund = "gewaehlt"
+                elif getattr(_d, "ausstieg_art", None) == "schultern":
+                    _grund = "art"
+                else:
+                    continue
+                _e = (_d.name, _text, _grund)
+                if _e not in ausstiege:
+                    ausstiege.append(_e)
         except Exception:                                # noqa: BLE001
             ausstiege = None
         befunde = PL.befunde(
@@ -33104,6 +33117,12 @@ class Frontend:
                             time.sleep(1.0)
                         elif kind == "swap_ok_back":
                             save_swap_ok_back(not swap_ok_back_enabled())
+                            self._refresh_system_category()
+                        elif kind == "pad_ausstieg":
+                            # Build 396: auto -> L+R+Select+Start ->
+                            # L+R+L2+R2; wirkt ab dem naechsten Spiel.
+                            pad_ausstieg_weiter()
+                            self.inp.pad_ausstieg_neu()
                             self._refresh_system_category()
                         elif kind == "curated":
                             toggle_curated_only()

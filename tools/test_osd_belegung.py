@@ -241,6 +241,12 @@ try:
     fe = H.make_frontend(page=0)
     inp = fe.inp
     _info_alt = dict(I.GERAETE_INFO)
+    # Test 6-9 pruefen Build 395: "Ausstieg am Pad" fest auf
+    # L+R+Select+Start (Build 396 stellt das ein, siehe Test 12).
+    _pa_alt = I.PAD_AUSSTIEG_FILE
+    I.PAD_AUSSTIEG_FILE = os.path.join(TMP, "pad_ausstieg")
+    with open(I.PAD_AUSSTIEG_FILE, "w") as f:
+        f.write("lrss")
 
     class Dev(object):
         def __init__(self, pfad, name, kbd, folge=None):
@@ -471,6 +477,7 @@ try:
         I.LOG = _log
         I.GERAETE_INFO.clear()
         I.GERAETE_INFO.update(_info_alt)
+        I.PAD_AUSSTIEG_FILE = _pa_alt
 
     # -----------------------------------------------------------------
     print()
@@ -547,6 +554,156 @@ try:
           not [x for x in PL.befunde([], _t, wurzel_liste=[], fat=TMP,
                                      tracker=False)
                if "+ Select" in x[1]])
+
+    # -----------------------------------------------------------------
+    print()
+    print("Test 12: Ausstieg am Pad - L+R+L2+R2 (Build 396)")
+    # -----------------------------------------------------------------
+    # NUTZER, mit dem Pruefskript am Geraet: bei L+R+Select (und mit
+    # Start) meldet sich der Empfaenger ab ("No such device"), bei
+    # L1+R1+L2+R2 kam "[308, 309, 310, 311]" und das Pad blieb.
+    check("drei Arten, Vorgabe automatisch",
+          O.ARTEN == ("auto", "lrss", "schultern"))
+    check("automatisch: PS-Classic-Art -> Schultern, alle anderen wie "
+          "bisher", O.art_fuer("auto", PS_TASTEN) == "schultern"
+          and O.art_fuer("auto", XBOX_TASTEN) == "lrss"
+          and O.art_fuer("auto", None) == "lrss"
+          and O.art_fuer("auto", frozenset(range(288, 300))) == "lrss"
+          and O.art_fuer("lrss", PS_TASTEN) == "lrss"
+          and O.art_fuer("schultern", XBOX_TASTEN) == "schultern")
+    SCH = frozenset((308, 309, 310, 311))
+    check("seine Datei (OSD auf Select+Start): L+R+L2+R2, kurz",
+          O.ausstieg(b, PS_TASTEN, GP, "schultern") == (SCH, False, False))
+    roh = bytearray(NUTZER_MAP)
+    roh[21 * 4:22 * 4] = (0xFFFF).to_bytes(4, "little")
+    roh[22 * 4:23 * 4] = (308).to_bytes(4, "little")
+    hl2 = O.auswerten(bytes(roh))
+    check("seine zweite Einstellung (OSD: L2 halten): ohne L2, lang",
+          O.ausstieg(hl2, PS_TASTEN, GP, "schultern")
+          == (frozenset((310, 311, 309)), True, True))
+    check("PS-Classic ohne Datei: 310, 311, 308, 309 - Text stimmt",
+          O.ausstieg(None, PS_TASTEN, GP, "schultern") == (SCH, False, False)
+          and O.tasten_text(SCH, None, PS_TASTEN) == "L + R + L2 + R2"
+          and O.tasten_text(SCH, b) == "L + R + L2 + R2")
+    check("gewoehnliches Pad ohne Datei: 310-313",
+          O.ausstieg(None, XBOX_TASTEN | {312, 313}, GP, "schultern")
+          == (frozenset((310, 311, 312, 313)), False, False))
+
+    log12 = []
+    _log = I.LOG
+    I.LOG = lambda text: log12.append(text)
+    _pa_alt = I.PAD_AUSSTIEG_FILE
+    I.PAD_AUSSTIEG_FILE = os.path.join(TMP, "pad_ausstieg12")
+    try:
+        I.GERAETE_INFO.clear()
+        I.GERAETE_INFO.update({
+            "/dev/input/event0": {"vid": 0x054c, "pid": 0x0cda,
+                                  "tasten": PS_TASTEN},
+            "/dev/input/event7": {"vid": 0x045e, "pid": 0x028e,
+                                  "tasten": XBOX_TASTEN}})
+        pad = Dev("/dev/input/event0", "Sony Interactive Entertainment "
+                  "Controller", False)
+        xbox = Dev("/dev/input/event7", "Xbox 360 Pad", False)
+        xbox.axis = {I.ABS_Z: (0, 255), I.ABS_RZ: (0, 255)}
+        for d in (pad, xbox):
+            I.osd_belegung_setzen(d, MAPS)
+        check("automatisch: sein Pad L+R+L2+R2, das Xbox-Pad wie bisher",
+              I.pad_ausstieg_art() == "auto"
+              and pad.ausstieg == (SCH, False, False)
+              and pad.ausstieg_text == "L + R + L2 + R2"
+              and pad.ausstieg_art == "schultern"
+              and xbox.ausstieg is None and xbox.ausstieg_art == "lrss")
+        check("ins Log", any("Ausstieg L + R + L2 + R2" in z for z in log12),
+              log12[-2:])
+        check("Einstellung: auto -> L+R+Select+Start -> L+R+L2+R2 -> auto",
+              [I.pad_ausstieg_weiter() for _ in range(3)]
+              == ["lrss", "schultern", "auto"]
+              and not os.path.exists(I.PAD_AUSSTIEG_FILE))
+        with open(I.PAD_AUSSTIEG_FILE, "w") as f:
+            f.write("quatsch")
+        check("Unsinn in der Datei: automatisch",
+              I.pad_ausstieg_art() == "auto")
+        with open(I.PAD_AUSSTIEG_FILE, "w") as f:
+            f.write("schultern")
+        inp.devices = {pad.path: pad, xbox.path: xbox}
+        inp.pad_ausstieg_neu()
+        check("L+R+L2+R2 eingestellt: Xbox-Pad mit Analog-Triggern",
+              xbox.ausstieg == (frozenset((310, 311)), False, False)
+              and xbox.ausstieg_achsen == frozenset((I.ABS_Z, I.ABS_RZ))
+              and xbox.ausstieg_text == "L + R + L2 + R2")
+        ohne = Dev("/dev/input/event7", "Xbox 360 Pad", False)
+        I.osd_belegung_setzen(ohne, MAPS)
+        check("... Pad ohne L2/R2 (weder Taste noch Achse): wie bisher, "
+              "mit Hinweis im Log", ohne.ausstieg is None
+              and any("geht an diesem Pad nicht" in z for z in log12))
+
+        r_fd, w_fd = os.pipe()
+        _cc = I.current_core
+        _hid = I._find_keyboard_hidraws
+        _glob = I.glob.glob
+        I._find_keyboard_hidraws = lambda: []
+        I.glob.glob = lambda m: [] if "hidraw" in m else _glob(m)
+        inp.rescan = lambda: None
+        inp._rescan_takt = lambda: 1e9
+
+        def spielen12(dev, folge, kerne):
+            kern = list(kerne)
+            I.current_core = lambda: kern.pop(0) if len(kern) > 1 \
+                else kern[0]
+            dev.folge = list(folge)
+            dev.fd = r_fd
+            inp.devices = {dev.path: dev}
+            inp._zustand_fehler = set()
+            inp.last_scan = H.NOW[0]
+            return inp.wait_game_exit()
+        try:
+            erg = spielen12(pad, [set()] + [set(SCH)] * 6,
+                            ["SNES"] * 20 + ["MENU"])
+            check("im Spiel: L1+R1+L2+R2 kurz gehalten -> zurueck",
+                  erg == "pad_combo", erg)
+            erg = spielen12(pad, [set()] + [{310, 311, 312}] * 6
+                            + [set()] * 6, ["SNES"] * 16 + ["MENU"])
+            check("L+R+Select loest nichts mehr aus", erg == "menu", erg)
+            trig = [0]
+            xbox.achse_jetzt = lambda ax: trig[0]
+            erg = spielen12(xbox, [set()] + [{310, 311}] * 6 + [set()] * 6,
+                            ["SNES"] * 16 + ["MENU"])
+            check("Xbox: L+R ohne Trigger -> nichts", erg == "menu", erg)
+            trig[0] = 255
+            erg = spielen12(xbox, [set()] + [{310, 311}] * 6,
+                            ["SNES"] * 20 + ["MENU"])
+            check("Xbox: L+R mit durchgedrueckten Triggern -> zurueck",
+                  erg == "pad_combo", erg)
+        finally:
+            I.current_core = _cc
+            I._find_keyboard_hidraws = _hid
+            I.glob.glob = _glob
+            os.close(r_fd)
+            os.close(w_fd)
+    finally:
+        I.LOG = _log
+        I.GERAETE_INFO.clear()
+        I.GERAETE_INFO.update(_info_alt)
+        I.PAD_AUSSTIEG_FILE = _pa_alt
+
+    import fe.menu as MEN
+    mq = open(MEN.__file__, encoding="utf-8").read()
+    fq = open(H.FRONTEND_PY, encoding="utf-8").read()
+    check("Menue: 'Ausstieg am Pad' unter Eingabe & Sprache, wirkt sofort",
+          '(pad_ausstieg_label, "pad_ausstieg", None)' in mq
+          and 'elif kind == "pad_ausstieg":' in fq
+          and "self.inp.pad_ausstieg_neu()" in fq.split(
+              'elif kind == "pad_ausstieg":')[1][:600]
+          and _t("sys_pad_ausstieg", _t("sys_pad_ausstieg_schultern"))
+          == "Ausstieg am Pad: L+R+L2+R2 -> weiter")
+    bef = PL.befunde([], _t, wurzel_liste=[], fat=TMP, tracker=False,
+                     ausstiege=[("Sony Pad", "L + R + L2 + R2", "art"),
+                                ("Xbox Pad", "L + R + L2 + R2",
+                                 "gewaehlt")])
+    texte = [x[2] for x in bef if "L2 + R2" in x[1]]
+    check("Erste Hilfe: automatisch (mit Grund) und eingestellt",
+          len(texte) == 2 and "Schultertasten" in texte[0]
+          and "deine Einstellung" in texte[1], texte)
 finally:
     shutil.rmtree(TMP, ignore_errors=True)
 

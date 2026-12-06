@@ -3543,6 +3543,24 @@ set the OSD to "hold a button" in the OSD. Without an OSD mapping the
 frontend recognises a PlayStation Classic pad by itself (L, R, Select,
 Start = buttons 7–10).
 
+**Leaving a game on the pad: L+R+L2+R2 (since build 396).** Some
+receivers catch Select combinations themselves: an 8BitDo receiver in
+PlayStation Classic mode disconnects and reconnects on L + R + Select
+(with or without Start) – at that moment the pad does not exist for the
+MiSTer, no combination with Select can arrive. So *System → Input &
+language* has the item **"Back to frontend on the pad"**:
+
+- **automatic** (default): pads in PlayStation Classic mode use **L + R +
+  L2 + R2** (all four shoulder buttons, hold briefly), all other pads
+  L + R + Select + Start as before.
+- **L+R+Select+Start**: for all pads.
+- **L+R+L2+R2**: for all pads; on pads with analog triggers (Xbox style)
+  L2/R2 count as pressed from halfway.
+
+If your OSD sits on one of the buttons of the combination, that button is
+left out and the combination is held for one second. *First aid* names
+the combination for every pad that does not use L+R+Select+Start.
+
 **Stuck in the OSD without a keyboard (fixed since build 395).** The
 frontend switches the picture with an F9. Without a keyboard that F9 used
 to go to the pad's "Consumer Control" interface – which cannot send F9 at
@@ -3957,6 +3975,7 @@ conversely nobody ends up in a menu that cannot do anything).
 | Configure key mapping | `remap` |
 | Reset to default mapping | `remap_reset` |
 | Swap confirm/cancel: ON/OFF | `swap_ok_back` |
+| Back to frontend on the pad: automatic / L+R+Select+Start / L+R+L2+R2 (since build 396) | `pad_ausstieg` |
 | Controller test: shows every pressed button (since build 335) | `padtest` |
 
 ### Info

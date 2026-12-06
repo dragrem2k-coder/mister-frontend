@@ -1310,8 +1310,35 @@ def osd_belegung_setzen(dev, ordner=None):
         bel = None
     dev.osd_belegung = bel
     dev.umbelegung = OSDB.umbelegung(bel, faehig)
-    dev.ausstieg = OSDB.ausstieg(bel, faehig, ZUSTAND_AUSSTIEG[0][1]) \
+    # Build 396: welche Kombination (System -> Eingabe & Sprache ->
+    # "Ausstieg am Pad"); "auto" ist fuer jedes Pad ausser der
+    # PlayStation-Classic-Art genau die bisherige.
+    art = OSDB.art_fuer(pad_ausstieg_art(), faehig)
+    dev.ausstieg_art = art
+    dev.ausstieg = OSDB.ausstieg(bel, faehig, ZUSTAND_AUSSTIEG[0][1], art) \
         if pad else None
+    dev.ausstieg_achsen = frozenset()
+    dev.ausstieg_text = None
+    if dev.ausstieg:
+        codes, lang, osd = dev.ausstieg
+        dev.ausstieg_text = OSDB.tasten_text(codes, bel, faehig)
+        if art == "schultern" and faehig is not None:
+            # L2/R2 als Analog-Trigger (Xbox-artige Pads): statt der
+            # Taste die Achse - der Zustand ist auch im Spiel lesbar
+            # (EVIOCGABS, wie EVIOCGKEY).
+            achsen = getattr(dev, "axis", None) or {}
+            ersatz = {STANDARD_L2: ABS_Z, STANDARD_R2: ABS_RZ}
+            fehlt = [c for c in codes if c not in faehig]
+            if fehlt and all(ersatz.get(c) in achsen for c in fehlt):
+                dev.ausstieg = (frozenset(c for c in codes if c in faehig),
+                                lang, osd)
+                dev.ausstieg_achsen = frozenset(ersatz[c] for c in fehlt)
+            elif fehlt:
+                LOG("Pad %s: L+R+L2+R2 geht an diesem Pad nicht (fehlt: %s)"
+                    " - es gilt L+R+Select+Start"
+                    % (getattr(dev, "path", "?"), fehlt))
+                dev.ausstieg = None
+                dev.ausstieg_text = None
     if bel or dev.ausstieg:
         teile = []
         if bel:
@@ -1322,12 +1349,51 @@ def osd_belegung_setzen(dev, ordner=None):
                 "%d->%d" % kv for kv in sorted(dev.umbelegung.items())))
         if dev.ausstieg:
             codes, lang, osd = dev.ausstieg
-            teile.append("Ausstieg %s%s%s" % (
-                OSDB.tasten_text(codes, bel), " (lang halten)" if lang
-                else "", " - OSD liegt auf einer der Tasten" if osd else ""))
+            teile.append("Ausstieg %s%s%s%s" % (
+                dev.ausstieg_text, " (lang halten)" if lang else "",
+                " - OSD liegt auf einer der Tasten" if osd else "",
+                " [Trigger als Achse]" if dev.ausstieg_achsen else ""))
         LOG("Pad %s '%s': %s" % (getattr(dev, "path", "?"),
                                  getattr(dev, "name", "?"),
                                  "; ".join(teile)))
+
+
+STANDARD_L2, STANDARD_R2 = OSDB.STANDARD["l2"], OSDB.STANDARD["r2"]
+
+# BUILD 396: "Ausstieg am Pad" - siehe ARTEN in fe/osd_belegung.py.
+PAD_AUSSTIEG_FILE = "/media/fat/frontend/pad_ausstieg"
+
+
+def pad_ausstieg_art():
+    """"auto" (Vorgabe), "lrss" oder "schultern"."""
+    try:
+        with open(PAD_AUSSTIEG_FILE, encoding="utf-8") as f:
+            art = f.read().strip()
+    except OSError:
+        return "auto"
+    return art if art in OSDB.ARTEN else "auto"
+
+
+def pad_ausstieg_weiter():
+    """Die naechste Art einstellen (ueber .tmp und os.replace) und
+    zurueckgeben. "auto" heisst: Datei weg."""
+    arten = OSDB.ARTEN
+    neu = arten[(arten.index(pad_ausstieg_art()) + 1) % len(arten)]
+    try:
+        if neu == "auto":
+            if os.path.exists(PAD_AUSSTIEG_FILE):
+                os.remove(PAD_AUSSTIEG_FILE)
+        else:
+            d = os.path.dirname(PAD_AUSSTIEG_FILE)
+            if d:
+                os.makedirs(d, exist_ok=True)
+            tmp = PAD_AUSSTIEG_FILE + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(neu)
+            os.replace(tmp, PAD_AUSSTIEG_FILE)
+    except OSError as e:
+        LOG("Ausstieg am Pad: nicht gespeichert: %s" % e)
+    return pad_ausstieg_art()
 
 
 def umgelegt(dev, code):
@@ -2982,17 +3048,38 @@ class InputManager:
             eigene = getattr(dev, "ausstieg", None)
             if eigene:
                 codes, lang, _osd = eigene
-                if codes <= tasten:
+                if codes <= tasten and self._trigger_gedrueckt(dev):
                     self._zustand_halten = (self.PAD_COMBO_HOLD_LANG if lang
                                             else self.PAD_COMBO_HOLD)
-                    return "OSD-Belegung" + (", ohne die OSD-Taste"
-                                             if lang else "")
+                    return ((getattr(dev, "ausstieg_text", None)
+                             or "eigene Belegung")
+                            + (", ohne die OSD-Taste" if lang else ""))
                 continue
             belegung = zustand_ausstieg(tasten)
             if belegung:
                 self._zustand_halten = self.PAD_COMBO_HOLD
                 return belegung
         return None
+
+    def _trigger_gedrueckt(self, dev):
+        """Build 396: sind die Analog-Trigger der Kombination (L2/R2 als
+        Achse, dev.ausstieg_achsen) durchgedrueckt? Ohne solche: ja."""
+        for ax in getattr(dev, "ausstieg_achsen", None) or ():
+            try:
+                if self._richtung_aus_wert(dev, ax, dev.achse_jetzt(ax)) != 1:
+                    return False
+            except (OSError, AttributeError, ValueError):
+                return False
+        return True
+
+    def pad_ausstieg_neu(self):
+        """Build 396: nach dem Umstellen im Menue jedes Pad neu einstellen
+        - wirkt ab dem naechsten Spiel, ohne Neustart."""
+        for d in list(self.devices.values()):
+            try:
+                osd_belegung_setzen(d)
+            except Exception as e:                       # noqa: BLE001
+                LOG("Ausstieg am Pad: %s" % e)
 
     @_mit_lesesperre
     def wait_game_exit(self, bis=None):

@@ -520,8 +520,10 @@ def befunde(systeme, t, wurzel_liste=None, fat="/media/fat",
                None
     tracker    Liegt der SNES_Tracker-Core auf der Karte? None: selbst
                nachsehen (core_check_path des Systems mit ZELDA_MSU)
-    ausstiege  [(Pad-Name, "L + R + Select")] der Pads, deren Ausstieg
-               ohne die OSD-Taste auskommt (Build 395) - oder None"""
+    ausstiege  [(Pad-Name, "L + R + Select"[, Grund])] der Pads mit einer
+               anderen Kombination als L+R+Select+Start (Build 395/396).
+               Grund: "osd" (ohne die OSD-Taste), "art" (automatisch
+               die Schultertasten), "gewaehlt" (Einstellung) - oder None"""
     endungen = _endungen(systeme)
     if wurzel_liste is None:
         wurzel_liste = wurzeln()
@@ -584,9 +586,14 @@ def befunde(systeme, t, wurzel_liste=None, fat="/media/fat",
                          t("pl_platz", name, int(frei / 1024 ** 2))))
     for name in pads or ():
         raus.append((HINWEIS, t("pl_pad_t"), t("pl_pad", name)))
-    for name, kombi in ausstiege or ():
+    for eintrag in ausstiege or ():
+        name, kombi = eintrag[0], eintrag[1]
+        grund = eintrag[2] if len(eintrag) > 2 else "osd"
+        text = {"osd": "pl_ausstieg", "art": "pl_ausstieg_art",
+                "gewaehlt": "pl_ausstieg_gewaehlt"}.get(grund,
+                                                        "pl_ausstieg")
         raus.append((HINWEIS, t("pl_ausstieg_t", kombi),
-                     t("pl_ausstieg", name, kombi)))
+                     t(text, name, kombi)))
     if netz is False:
         raus.append((HINWEIS, t("pl_netz_t"), t("pl_netz")))
     elif netz is True:
