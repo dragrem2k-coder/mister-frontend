@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-397",
-  "summary": "RetroAchievements: Ton bei einem Erfolg (eingebaut, aus, eigener) und Hardcore-Modus unter Popups & Anzeige – nur, wenn dein RA-Programm diese Einstellungen kennt.",
-  "details": "BUILD 397. fe/ra_settings.py: SOUND_KEY sound_file (''/off/Datei aus /media/fat/achievement_sounds, nur global), HARDCORE, hauptprogramme() (MiSTer, main= aus MiSTer.ini, MiSTer_RA), kennt() (Schluessel als Zeichenkette mit Ende im Programm, je Datei gemerkt), standard_fuer(), toene(), ton_lesen(), ton_weiter(). frontend.py: Gruppe 'Ton & Modus' nur bei kennt(); Handler 'ton'."
+  "build_id": "2026-11-28-398",
+  "summary": "Update All aus dem MiSTer-OSD: Dragend wartet, bis das Skript fertig ist – kein Bild, keine Ordnersuche, Tasten beim Skript. Dazu RA-Ton und Hardcore aus Build 397.",
+  "details": "BUILD 398 (enthaelt 397). fe/skript_wache.py (neu): laufende_skripte() - Prozesse mit /Scripts/ im Aufruf, die vom MiSTer-Hauptprogramm abstammen (popen aus dem OSD), ohne Dragend, seine Vorfahren und Kinder; SkriptWache (1 s). frontend.py: next_action -> _skript_pause() (Musik aus, grab frei, nicht zeichnen, danach back_to_frontend); open_osd: Tasten und Zeitlimit ruhen waehrend des Skripts. ra_settings: VORGESCHLAGEN (show_unlock_popup, show_game_info) nur bei kennt(). Build 397: Ton/Hardcore."
 }

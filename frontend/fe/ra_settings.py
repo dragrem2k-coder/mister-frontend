@@ -489,6 +489,18 @@ SOUND_ORDNER = "/media/fat/achievement_sounds"
 SOUND_ENDUNGEN = (".wav",)
 HARDCORE = ("hardcore", "ra_set_hardcore", False)
 
+# BUILD 398: zwei Schalter, die es (noch) in KEINEM RA-Programm gibt -
+# vorgeschlagen an Sute, damit das MiSTer-eigene Erfolgs-Popup und die
+# Startbox ("90 ACHIEVEMENTS / USER / SCORE") abschaltbar werden (beim
+# Streamen zeigt das Dragend-Overlay dieselben Erfolge, im Stream war
+# alles doppelt). Sie erscheinen erst, wenn ein RA-Programm sie kennt
+# (kennt()) - vorher nie. Vorgabe AN: wer nichts einstellt, sieht alles
+# wie bisher.
+VORGESCHLAGEN = (
+    ("show_unlock_popup", "ra_set_unlock_popup", True),
+    ("show_game_info",    "ra_set_game_info",    True),
+)
+
 FAT = "/media/fat"
 MISTER_INI = "/media/fat/MiSTer.ini"
 _kennt_cache = {}
@@ -544,7 +556,7 @@ def kennt(schluessel, programme=None):
 
 def standard_fuer(schluessel):
     """Vorgabe eines Schalters (auch Hardcore) - False, wenn unbekannt."""
-    for k, _tk, d in SCHALTER + (HARDCORE,):
+    for k, _tk, d in SCHALTER + (HARDCORE,) + VORGESCHLAGEN:
         if k == schluessel:
             return d
     return False

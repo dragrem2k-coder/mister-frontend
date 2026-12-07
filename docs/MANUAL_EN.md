@@ -1355,6 +1355,16 @@ you want to avoid even that (a very slow USB drive, a network share
 that spins down), switch it off under *Maintenance → Watch for ROM
 changes*.
 
+**Update All from the MiSTer OSD (since build 398).** If you start a
+script from the MiSTer menu (*Scripts*, e.g. Update All), Dragend stays
+out of the way until it is done: no picture, no folder scan, music off,
+and the buttons belong to the script – even B or Esc don't bring Dragend
+back meanwhile. Afterwards Dragend returns like after a game, and the ROM
+watch reads in what the script brought. Before, Dragend could cut into
+Update All (folder scan drawn over the Update All output, dialogs that
+could not be dismissed). Services that keep running from *Scripts*
+(e.g. Zaparoo) do not count.
+
 ## 8b-2. Portrait mode (TATE) — without a switch
 
 Turn the screen (TATE, 90 degrees) and the **width** suddenly becomes the

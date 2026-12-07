@@ -453,6 +453,7 @@ Quelltext selbst beschrieben ist.
 - **schriften** - MiSTers eigene OSD-Schriften, in Ordnern durchblaettert (Build 228)
 - **seasonal** - Saisonale Deko (Easter Egg): kleine, rein optische Jahreszeiten- Anzeige am 24.12./31.12
 - **sicherung** - Sicherung & Umzug (Build 356)
+- **skript_wache** - Laeuft gerade ein Skript, das MiSTer gestartet hat? - Build 398
 - **speicherplatz** - Speicherplatz-Uebersicht (Build 369)
 - **spielstaende** - Spielstaende sichern (Build 369)
 - **startweg** - Der Startweg beim Einschalten: wie lange war MiSTers OSD zu sehen? (Build 362) NUTZERWUNSCH: "gibt es irgendeine Moeglichkeit, dass wenn ich den MiSTer starte, man nicht erst das normale OSD-Menue sieht, sondern unser Frontend ...

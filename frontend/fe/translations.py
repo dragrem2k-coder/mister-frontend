@@ -517,6 +517,11 @@ TRANSLATIONS = {
     "ra_set_sound": {"en": "Achievement sound", "de": "Ton bei einem Erfolg"},
     "ra_set_sound_standard": {"en": "built-in", "de": "eingebaut"},
     "ra_set_hardcore": {"en": "Hardcore mode", "de": "Hardcore-Modus"},
+    # Build 398: erst sichtbar, wenn das RA-Programm sie kennt
+    "ra_set_unlock_popup": {"en": "Popup on achievement",
+                            "de": "Popup bei einem Erfolg"},
+    "ra_set_game_info": {"en": "Info box at game start",
+                         "de": "Infofenster beim Spielstart"},
     "ra_set_group_pos": {"en": "Position", "de": "Position"},
     "ra_set_challenge_start": {"en": "Challenge start popup",
                                "de": "Popup bei Herausforderungs-Start"},

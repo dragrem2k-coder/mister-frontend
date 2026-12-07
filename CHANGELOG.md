@@ -13,6 +13,15 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Update All aus dem MiSTer-OSD: Dragend wartet.** Läuft ein Skript aus
+  dem MiSTer-Menü (*Scripts*), zeichnet Dragend nichts, sucht keine
+  Ordner, schaltet die Musik aus und lässt die Tasten beim Skript – auch B
+  oder Esc holen es nicht mehr mittendrin zurück. Danach kommt Dragend
+  wie nach einem Spiel zurück.
+- **RetroAchievements vorbereitet:** Schalter für das MiSTer-eigene
+  Erfolgs-Popup und die Startbox erscheinen, sobald ein RA-Programm sie
+  kennt (heute noch keins).
+
 - **RetroAchievements: Ton und Hardcore.** Unter *Popups & Anzeige* gibt
   es die neue Gruppe **Ton & Modus**: der Ton bei einem Erfolg (eingebaut,
   aus oder ein eigener aus `/media/fat/achievement_sounds`) und der

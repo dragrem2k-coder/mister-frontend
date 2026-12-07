@@ -418,6 +418,7 @@ import fe.mister_system as MSYS
 # Kopf von fe/ra_settings.py. Deshalb hier als Modul importiert und
 # immer mit Praefix benutzt (RASET.schalter_lesen(...)), nie einzeln.
 import fe.ra_settings as RASET
+import fe.skript_wache as SKW       # Build 398: MiSTer-Skripte (Update All)
 # Modul-qualifiziert statt "from ... import C_BG": diese Werte werden
 # zur Laufzeit gesetzt (siehe farben_anwenden()), ein importierter Name
 # waere eine eingefrorene Kopie. Siehe den Modul-Kopf von
@@ -1915,6 +1916,9 @@ class Frontend:
         # geaendert hat. Beide melden und lesen NICHT von selbst
         # nach.
         self._romwacht = ROMWACHT.RomWaechter()
+        # Build 398: laeuft ein Skript aus MiSTers OSD (Update All ...),
+        # haelt Dragend still - siehe fe/skript_wache.py.
+        self._skriptwache = SKW.SkriptWache()
         # Build 296: was der Waechter gemeldet hat und noch nicht
         # nachgelesen ist, plus der Zeitpunkt, ab dem sich nichts mehr
         # geaendert hat. Siehe _rom_nachscan_pruefen(). Hier gesetzt
@@ -16168,6 +16172,11 @@ class Frontend:
                     candidates.append(0.5)
                 timeout = min(candidates)
             act = self.inp.read_action(timeout=timeout)
+            # Build 398: ein Skript aus MiSTers OSD laeuft (Update All
+            # ...) - nicht zeichnen, nicht einlesen, Tasten freigeben.
+            if act is None and self._skript_laeuft():
+                self._skript_pause()
+                continue
             if act is None and getattr(self, "_fern_auftrag", None):
                 return "fern_start"
             if act is None and getattr(self, "_vw_geaendert", None):
@@ -27315,6 +27324,11 @@ class Frontend:
             if key in ("list_desc_ticker", "list_hotkey"):
                 continue          # eigene Gruppe, siehe unten
             zeilen.append(schalter(key, tkey, standard))
+        # Build 398: Erfolgs-Popup und Startbox - nur, wenn ein
+        # RA-Programm die (vorgeschlagenen) Schluessel kennt.
+        for key, tkey, standard in RASET.VORGESCHLAGEN:
+            if RASET.kennt(key):
+                zeilen.append(schalter(key, tkey, standard))
 
         zeilen.append(("kopf", t("ra_set_group_list")))
         for key, tkey, standard in RASET.SCHALTER:
@@ -28381,6 +28395,59 @@ class Frontend:
             if act is not None:
                 break
 
+    def _skript_laeuft(self, sofort=False):
+        """Build 398: laeuft gerade ein Skript, das MiSTer gestartet hat
+        (OSD -> Scripts, z. B. Update All)? Hoechstens einmal je Sekunde
+        nachgesehen (fe/skript_wache.py)."""
+        w = getattr(self, "_skriptwache", None)
+        if w is None:
+            return False
+        try:
+            return w.pruefen(sofort=sofort)
+        except Exception:                                # noqa: BLE001
+            return False
+
+    # Wie oft waehrend eines MiSTer-Skripts nachgesehen wird, ob es fertig
+    # ist (Sekunden).
+    SKRIPT_PAUSE_TAKT = 1.0
+
+    def _skript_pause(self):
+        """Build 398 (Cirdan: Update All aus dem OSD, Dragend "klingt sich
+        ein und startet die Ordner Suche", die Dialoge "nicht
+        wegklickbar", Update All "sieht man nicht mehr").
+
+        Solange ein MiSTer-Skript laeuft: Musik aus, Pad und Tastatur
+        frei (die Tasten gehoeren dem Skript), NICHTS zeichnen, nichts
+        einlesen - der Bildspeicher gehoert dem Skript. Danach wie nach
+        einem Spiel zurueck (back_to_frontend); was das Skript an neuen
+        Dateien gebracht hat, liest der ROM-Waechter danach in Ruhe ein."""
+        namen = list(getattr(self._skriptwache, "laufend", []) or [])
+        LOG("MiSTer-Skript laeuft (%s) - Dragend haelt still"
+            % ", ".join(namen or ["?"]))
+        try:
+            self.music.pause_for_core()
+        except Exception:                                # noqa: BLE001
+            pass
+        self.inp.grab(False)
+        t0 = time.monotonic()
+        while True:
+            time.sleep(self.SKRIPT_PAUSE_TAKT)
+            # Was in der Zeit gedrueckt wurde, war fuer das Skript.
+            try:
+                self.inp.flush()
+            except Exception:                            # noqa: BLE001
+                pass
+            if not self._skript_laeuft(sofort=True):
+                break
+        LOG("MiSTer-Skript beendet nach %.0f s - Dragend kommt zurueck"
+            % (time.monotonic() - t0))
+        try:
+            self.music.resume_after_core()
+        except Exception:                                # noqa: BLE001
+            pass
+        self.back_to_frontend()
+        self._last_input_time = time.monotonic()
+
     def open_osd(self):
         """Echtes MiSTer-OSD oeffnen (fuer Joystick-Definition, Settings).
 
@@ -28482,11 +28549,34 @@ class Frontend:
             self.draw(t("osd_kam_nicht"), prominent=True)
             return
         grenze = time.monotonic() + self.OSD_WARTEN_MAX
+        skript_gemeldet = False
         while True:
             act = self.inp.read_action(timeout=0.5)
+            # Build 398: ein Skript aus dem OSD laeuft (Update All ...) -
+            # seine Tasten (B, Esc ...) sind KEINE Rueckkehr, und das
+            # Zeitlimit ruht. Erst danach zaehlt wieder, was gedrueckt
+            # wird.
+            if self._skript_laeuft():
+                if not skript_gemeldet:
+                    skript_gemeldet = True
+                    LOG("open_osd: MiSTer-Skript laeuft (%s) - Tasten gehen "
+                        "an das Skript, kein Zeitlimit" % ", ".join(
+                            self._skriptwache.laufend or ["?"]))
+                grenze = time.monotonic() + self.OSD_WARTEN_MAX
+                continue
+            if skript_gemeldet:
+                skript_gemeldet = False
+                LOG("open_osd: MiSTer-Skript beendet - warte weiter auf "
+                    "die Rueckkehr")
+                self.inp.flush()
+                continue
             if act is not None:
                 LOG("open_osd passthrough: %s" % act)
             if act in RETURN_ACTIONS:
+                # Der letzte Blick kann bis zu einer Sekunde alt sein -
+                # vor dem Zurueckholen noch einmal frisch nachsehen.
+                if self._skript_laeuft(sofort=True):
+                    continue
                 break
             if time.monotonic() > grenze:
                 LOG("open_osd: nach %.0f s keine Rueckkehr-Aktion - "

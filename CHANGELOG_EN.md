@@ -13,6 +13,15 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Update All from the MiSTer OSD: Dragend waits.** While a script from
+  the MiSTer menu (*Scripts*) runs, Dragend draws nothing, scans no
+  folders, turns the music off and leaves the buttons to the script – B
+  or Esc no longer bring it back halfway. Afterwards Dragend returns like
+  after a game.
+- **RetroAchievements prepared:** switches for MiSTer's own achievement
+  popup and start box appear as soon as an RA program knows them (none
+  does yet).
+
 - **RetroAchievements: sound and hardcore.** *Popups & display* has the
   new group **Sound & mode**: the achievement sound (built-in, off or one
   of your own from `/media/fat/achievement_sounds`) and hardcore mode. It

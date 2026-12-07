@@ -14406,3 +14406,41 @@ und die show_*-Schalter, nicht einmal die Offsets).
   (zwei Ueberlebende unterwegs: "kennt ohne Ende" und "ini-Pfade
   erlaubt" - der Test legt jetzt ein Programm mit "sound_fileX" und eine
   Datei ausserhalb von /media/fat an).
+
+## Nachtrag Build 398 - Update All aus dem OSD: Dragend wartet
+
+**Stand:** 07.12.2026, `Dragend_Build_398.zip` (build_id
+`2026-11-28-398`, enthaelt Build 397). Version 5.2.
+
+Cirdan (Foto: Update-All-Ausgabe, darueber Dragends Fortschritt "Disk
+System"): Update All aus dem OSD gestartet, Dragend "klingt sich ein und
+startet die Ordner Suche", Dialoge "nicht wegklickbar", Update All "sieht
+man nicht mehr". Nutzer: "baue das mal um das beim Update all er
+abwartet bis es fertig ist".
+
+- Ursache: open_osd() wartet auf eine Rueckkehr-Taste (back_fe, exit,
+  back, osd) bei geloestem Grab - die Tasten, mit denen man Update All
+  bedient, sind genau solche; oder OSD_WARTEN_MAX (180 s) laeuft ab.
+  Dann back_to_frontend() (F9, Grab, Bild), und der ROM-Waechter sieht
+  die neuen Dateien von Update All.
+- MiSTer startet Skripte mit popen() (Main_MiSTer menu.cpp,
+  MENU_SCRIPTS) - Kindprozess des Hauptprogramms.
+- `fe/skript_wache.py` (neu): `laufende_skripte()` liest /proc/*/stat und
+  cmdline; zaehlt nur Prozesse mit "/Scripts/" im Aufruf, die vom
+  MiSTer-Hauptprogramm (comm "MiSTer...") abstammen - nicht Dragend, nicht
+  seine Vorfahren (aus Scripts gestartet), nicht seine Kinder (was Dragend
+  selbst startet), nicht Dienste an init (zaparoo). `SkriptWache`: einmal
+  je Sekunde, `sofort=True` frisch.
+- `frontend.py`: `next_action()` -> `_skript_pause()` (Musik aus, Grab
+  frei, nichts zeichnen, Eingaben verwerfen, danach Musik an und
+  `back_to_frontend()`); `open_osd()`: waehrend des Skripts ruhen
+  Rueckkehr-Tasten und Zeitlimit, vor dem Zurueckholen frisch geprueft.
+- RA: `VORGESCHLAGEN` (show_unlock_popup, show_game_info, Vorgabe AN)
+  erscheinen nur, wenn ein RA-Programm sie kennt (Sute: "Ich baue nix in
+  die CFG ein" - heute kennt sie keins).
+- PRUEFUNG: `test_skript_wache.py` (neu, nachgebautes /proc): Update All
+  erkannt (auch Enkel, MiSTer_RA), zaparoo-Dienst/eigene Kinder/Dragend
+  aus Scripts nicht, ohne MiSTer nichts; Takt; Hauptschleife ohne Bild;
+  open_osd: B/Esc und 4 s > Zeitlimit waehrend des Skripts ohne
+  Rueckkehr, danach B wie bisher; RA-Zeilen nur mit kennt().
+- Volle Testreihe: 253 von 253 gruen. Mutationen: mut398 13/13 rot.

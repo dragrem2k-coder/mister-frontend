@@ -1614,6 +1614,16 @@ kurz stockte. Wer
 auch das vermeiden will (sehr langsame USB-Platte, Netzlaufwerk im
 Standby), schaltet ihn im Systemmenü unter *Wartung → ROM-Wächter* ab.
 
+**Update All aus dem MiSTer-OSD (seit Build 398).** Startest du ein
+Skript aus dem MiSTer-Menü (*Scripts*, z. B. Update All), hält sich Dragend
+heraus, bis es fertig ist: kein Bild, keine Ordnersuche, Musik aus, und die
+Tasten gehören dem Skript – auch B oder Esc holen Dragend in dieser Zeit
+nicht zurück. Danach kommt Dragend wie nach einem Spiel zurück, und der
+ROM-Wächter liest in Ruhe ein, was das Skript Neues gebracht hat. Vorher
+konnte Dragend sich mitten in Update All einklinken (Ordnersuche über der
+Update-All-Ausgabe, Dialoge nicht wegklickbar). Dienste, die aus
+*Scripts* dauerhaft laufen (z. B. Zaparoo), zählen nicht.
+
 ## 8b-2. Hochkant (TATE) — ohne Schalter
 
 Dreht man den Bildschirm (TATE, 90 Grad), ist die **Breite** plötzlich
