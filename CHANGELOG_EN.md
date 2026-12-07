@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **RetroAchievements: sound and hardcore.** *Popups & display* has the
+  new group **Sound & mode**: the achievement sound (built-in, off or one
+  of your own from `/media/fat/achievement_sounds`) and hardcore mode. It
+  only appears if your RA program knows these settings (e.g. Sute's RA
+  build from v1.17).
+
 - **Leaving a game on the pad: L+R+L2+R2.** An 8BitDo receiver in
   PlayStation Classic mode disconnects and reconnects on Select
   combinations by itself. Such pads now use **L + R + L2 + R2** (hold

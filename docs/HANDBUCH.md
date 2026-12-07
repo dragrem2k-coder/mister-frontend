@@ -4346,6 +4346,17 @@ Web-API-Zugangsdaten. Wer RA in MiSTer eingerichtet hat, aber bei uns
 keinen Schlüssel hinterlegt hat, kann sie trotzdem benutzen (und
 umgekehrt läuft niemand in ein Menü, das nichts bewirken kann).
 
+**Ton & Modus (seit Build 397):** Kennt dein RA-Programm die Einstellungen
+(z. B. Sutes RA-Fassung ab v1.17), stehen dort zusätzlich **Ton bei einem
+Erfolg** (eingebaut → AUS → eigene Töne aus
+`/media/fat/achievement_sounds`, `.wav`) und **Hardcore-Modus** (AN/AUS).
+Ob es sie kennt, sieht das Frontend im Programm selbst nach
+(`/media/fat/MiSTer` und jedes Programm, das die `MiSTer.ini` mit `main=`
+nennt, z. B. `MiSTer_RA`). Ältere Fassungen zeigen die Gruppe nicht – ein
+Schalter, der nichts bewirkt, wäre schlimmer als keiner. Ein Schalter, der
+MiSTers eigenes Erfolgs-Popup oder die Startbox abschaltet, gibt es im
+RA-Programm bisher nicht.
+
 ### Statistiken & Erfolge
 
 | Menüpunkt | Aktion |

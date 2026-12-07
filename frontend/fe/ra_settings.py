@@ -461,3 +461,125 @@ def core_name(rbf):
     if not rbf:
         return None
     return os.path.basename(str(rbf)).strip() or None
+
+
+# ======================================================================
+# BUILD 397: TON UND HARDCORE - NUR, WENN DAS RA-PROGRAMM SIE KENNT
+# ======================================================================
+#
+# NUTZER: "das oben erwähnte sollten wir auch mit rein nehmen" - gemeint
+# sind zwei Schluessel aus Sutes RA-Fassung (MiSTer-RA-Popups, Quelltext
+# v1.17.0-r1, achievements.cpp):
+#
+#   sound_file   der Ton bei einem Erfolg - leer = der eingebaute,
+#                "off" = keiner, sonst ein Dateiname aus
+#                /media/fat/achievement_sounds. Nur global ("no per-core
+#                sections").
+#   hardcore     Hardcore-Modus, 1/0, Vorgabe 0.
+#
+# ABER: sein MiSTer_RA auf dem Hauptgeraet ist aelter - dort fehlen
+# sogar die Offsets (sein "grep" zeigte nur popup_position und die
+# show_*-Schalter). Ein Schalter, den das Programm nicht kennt, waere
+# eine Luege. Deshalb fragt kennt() im Hauptprogramm nach: der Name des
+# Schluessels steht dort als Zeichenkette (strcasecmp(key, "hardcore")).
+# Nur was gefunden wird, erscheint im Menue.
+SOUND_KEY = "sound_file"
+SOUND_AUS = "off"
+SOUND_ORDNER = "/media/fat/achievement_sounds"
+SOUND_ENDUNGEN = (".wav",)
+HARDCORE = ("hardcore", "ra_set_hardcore", False)
+
+FAT = "/media/fat"
+MISTER_INI = "/media/fat/MiSTer.ini"
+_kennt_cache = {}
+
+
+def hauptprogramme(fat=None, ini=None):
+    """Die Hauptprogramme, die RA tragen koennen: /media/fat/MiSTer und
+    jedes, das MiSTer.ini mit "main=" nennt (z. B. MiSTer_RA fuer die
+    [RA_*]-Abschnitte). Nur Dateien, die es gibt."""
+    fat = fat or FAT
+    namen = ["MiSTer"]
+    try:
+        with open(ini or MISTER_INI, "r", encoding=KODIERUNG) as f:
+            for zeile in f:
+                k, _, v = zeile.partition("=")
+                if k.strip().lower() == "main":
+                    v = v.split(";")[0].split("#")[0].strip()
+                    if v and "/" not in v and v not in namen:
+                        namen.append(v)
+    except OSError:
+        pass
+    if "MiSTer_RA" not in namen:
+        namen.append("MiSTer_RA")
+    return [os.path.join(fat, n) for n in namen
+            if os.path.isfile(os.path.join(fat, n))]
+
+
+def kennt(schluessel, programme=None):
+    """Kennt eines der Hauptprogramme diesen Schluessel? Gesucht wird
+    die Zeichenkette mit ihrem Ende (b"hardcore\\0") - einmal je Datei
+    (Groesse, Zeit), die Programme sind gut 1-2 MB."""
+    muster = schluessel.encode("ascii") + b"\x00"
+    for pfad in (hauptprogramme() if programme is None else programme):
+        try:
+            st = os.stat(pfad)
+        except OSError:
+            continue
+        merk = (pfad, st.st_size, st.st_mtime, muster)
+        if merk not in _kennt_cache:
+            try:
+                if st.st_size > 32 * 1024 * 1024:
+                    gefunden = False
+                else:
+                    with open(pfad, "rb") as f:
+                        gefunden = muster in f.read()
+            except OSError:
+                gefunden = False
+            _kennt_cache[merk] = gefunden
+        if _kennt_cache[merk]:
+            return True
+    return False
+
+
+def standard_fuer(schluessel):
+    """Vorgabe eines Schalters (auch Hardcore) - False, wenn unbekannt."""
+    for k, _tk, d in SCHALTER + (HARDCORE,):
+        if k == schluessel:
+            return d
+    return False
+
+
+def toene(ordner=None):
+    """Die eigenen Toene (Dateinamen) - sortiert."""
+    try:
+        namen = os.listdir(ordner or SOUND_ORDNER)
+    except OSError:
+        return []
+    return sorted((n for n in namen
+                   if n.lower().endswith(SOUND_ENDUNGEN)
+                   and not n.startswith(".")), key=str.lower)
+
+
+def ton_lesen():
+    """"" (eingebauter Ton), "off" (keiner) oder ein Dateiname."""
+    roh = roh_lesen(SOUND_KEY)
+    if roh is None:
+        return ""
+    roh = roh.strip()
+    if roh.lower() == SOUND_AUS:
+        return SOUND_AUS
+    return roh
+
+
+def ton_weiter(richtung=1, ordner=None):
+    """Zum naechsten Ton wechseln: eingebaut -> aus -> eigene Toene ->
+    eingebaut. Liefert den neuen Wert (oder den alten, wenn das
+    Schreiben scheiterte)."""
+    folge = ["", SOUND_AUS] + toene(ordner)
+    jetzt = ton_lesen()
+    i = folge.index(jetzt) if jetzt in folge else 0
+    neu = folge[(i + (1 if richtung >= 0 else -1)) % len(folge)]
+    if roh_schreiben(SOUND_KEY, neu):
+        return neu
+    return jetzt

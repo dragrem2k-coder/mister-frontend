@@ -3874,6 +3874,16 @@ on MiSTer's own file — not on our Web-API credentials. Anyone who has RA
 set up in MiSTer but no key stored with us can still use it (and
 conversely nobody ends up in a menu that cannot do anything).
 
+**Sound & mode (since build 397):** If your RA program knows these
+settings (e.g. Sute's RA build from v1.17), there are also **Achievement
+sound** (built-in → OFF → your own sounds from
+`/media/fat/achievement_sounds`, `.wav`) and **Hardcore mode** (ON/OFF).
+Whether it knows them, the frontend looks up in the program itself
+(`/media/fat/MiSTer` and every program `MiSTer.ini` names with `main=`,
+e.g. `MiSTer_RA`). Older versions don't show the group – a switch that
+does nothing would be worse than none. A switch that turns off MiSTer's
+own achievement popup or start box does not exist in the RA program yet.
+
 ### Statistics & achievements
 
 | Entry | Action |

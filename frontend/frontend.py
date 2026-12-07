@@ -27321,6 +27321,21 @@ class Frontend:
             if key in ("list_desc_ticker", "list_hotkey"):
                 zeilen.append(schalter(key, tkey, standard))
 
+        # Build 397: Ton und Hardcore - nur, wenn das RA-Programm die
+        # Schluessel kennt (RASET.kennt(); aeltere Fassungen nicht).
+        extra = []
+        if RASET.kennt(RASET.SOUND_KEY):
+            ton = RASET.ton_lesen()
+            extra.append(("wert", "ton", RASET.SOUND_KEY, t("ra_set_sound"),
+                          t("ra_set_sound_standard") if ton == ""
+                          else t("ra_off") if ton == RASET.SOUND_AUS
+                          else os.path.splitext(ton)[0]))
+        if RASET.kennt(RASET.HARDCORE[0]):
+            extra.append(schalter(*RASET.HARDCORE))
+        if extra:
+            zeilen.append(("kopf", t("ra_set_group_extra")))
+            zeilen += extra
+
         # Position und Offsets stehen zusammen in einer eigenen Gruppe.
         # Im OSD steht die Position noch bei den Popups - hier gehoert
         # sie bewusst zu den Offsets, weil die drei sich denselben
@@ -27508,10 +27523,13 @@ class Frontend:
                     i = cores.index(sektion)
                     sektion = cores[(i + richtung) % len(cores)]
                 elif art == "schalter":
-                    standard = dict((k, d) for k, _tk, d
-                                    in RASET.SCHALTER)[key]
+                    # Build 397: auch Hardcore (RASET.standard_fuer)
+                    standard = RASET.standard_fuer(key)
                     vorher = RASET.schalter_lesen(key, standard)
                     fehler = RASET.schalter_umschalten(key, standard) == vorher
+                elif art == "ton":
+                    vorher = RASET.ton_lesen()
+                    fehler = RASET.ton_weiter(richtung) == vorher
                 elif art == "position":
                     vorher = RASET.position_lesen(sektion)
                     fehler = RASET.position_weiter(sektion) == vorher

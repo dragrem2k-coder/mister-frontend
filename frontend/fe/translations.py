@@ -512,6 +512,11 @@ TRANSLATIONS = {
                      "de": "RETROACHIEVEMENTS - POPUPS"},
     "ra_set_group_popups": {"en": "Popups", "de": "Popups"},
     "ra_set_group_list": {"en": "List", "de": "Liste"},
+    # Build 397: nur, wenn das RA-Programm die Schluessel kennt
+    "ra_set_group_extra": {"en": "Sound & mode", "de": "Ton & Modus"},
+    "ra_set_sound": {"en": "Achievement sound", "de": "Ton bei einem Erfolg"},
+    "ra_set_sound_standard": {"en": "built-in", "de": "eingebaut"},
+    "ra_set_hardcore": {"en": "Hardcore mode", "de": "Hardcore-Modus"},
     "ra_set_group_pos": {"en": "Position", "de": "Position"},
     "ra_set_challenge_start": {"en": "Challenge start popup",
                                "de": "Popup bei Herausforderungs-Start"},

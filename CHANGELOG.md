@@ -13,6 +13,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **RetroAchievements: Ton und Hardcore.** Unter *Popups & Anzeige* gibt
+  es die neue Gruppe **Ton & Modus**: der Ton bei einem Erfolg (eingebaut,
+  aus oder ein eigener aus `/media/fat/achievement_sounds`) und der
+  Hardcore-Modus. Sie erscheint nur, wenn dein RA-Programm diese
+  Einstellungen kennt (z. B. Sutes RA-Fassung ab v1.17).
+
 - **Ausstieg am Pad: L+R+L2+R2.** Ein 8BitDo-Empfänger im
   PlayStation-Classic-Modus meldet sich bei Select-Kombinationen selbst ab
   und neu an. Solche Pads nehmen jetzt automatisch **L + R + L2 + R2**

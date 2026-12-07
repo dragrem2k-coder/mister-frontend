@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-396",
-  "summary": "Ausstieg am Pad: Pads im PlayStation-Classic-Modus nehmen automatisch L+R+L2+R2, weil sich ihr Empfänger bei Select-Kombinationen neu anmeldet – einstellbar unter Eingabe & Sprache.",
-  "details": "BUILD 396. fe/osd_belegung.py: ARTEN (auto/lrss/schultern), ps_artig(), art_fuer(), ausstieg(..., art), tasten_text mit L2/R2. fe/input.py: PAD_AUSSTIEG_FILE, pad_ausstieg_art(), pad_ausstieg_weiter(), Analog-Trigger als Achse (ausstieg_achsen, _trigger_gedrueckt), pad_ausstieg_neu(). Menue 'Ausstieg am Pad' unter Eingabe & Sprache; Erste Hilfe mit Grund (osd/art/gewaehlt); Hilfetext."
+  "build_id": "2026-11-28-397",
+  "summary": "RetroAchievements: Ton bei einem Erfolg (eingebaut, aus, eigener) und Hardcore-Modus unter Popups & Anzeige – nur, wenn dein RA-Programm diese Einstellungen kennt.",
+  "details": "BUILD 397. fe/ra_settings.py: SOUND_KEY sound_file (''/off/Datei aus /media/fat/achievement_sounds, nur global), HARDCORE, hauptprogramme() (MiSTer, main= aus MiSTer.ini, MiSTer_RA), kennt() (Schluessel als Zeichenkette mit Ende im Programm, je Datei gemerkt), standard_fuer(), toene(), ton_lesen(), ton_weiter(). frontend.py: Gruppe 'Ton & Modus' nur bei kennt(); Handler 'ton'."
 }

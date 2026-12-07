@@ -57,7 +57,8 @@ GRUPPEN = [
          dict(kinds=("ra_settings", "ra_settings_missing"),
               titel="Popups & Anzeige",
               text="Stellt die Popups ein, die MiSTer selbst bei einem Erfolg "
-                   "zeigt. Das hängt an MiSTers eigener Datei "
+                   "zeigt – und Ton und Hardcore, wenn dein RA-Programm sie "
+                   "kennt. Das hängt an MiSTers eigener Datei "
                    "/media/fat/retroachievements.cfg; Dragend ändert darin nur "
                    "die eine Zeile, um die es geht, und legt sie nie an.",
               vorgabe=None, marken=("bedingt",),

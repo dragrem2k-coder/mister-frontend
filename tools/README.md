@@ -14367,3 +14367,42 @@ an; in dem Moment gibt es das Pad fuer Linux nicht.
 - Volle Testreihe: 251 von 251 gruen. Mutationen: mut396 14/14 rot
   (eine davon brach mit einem Fehler ab statt an einer Pruefung - die
   OSD-Regel selbst sichert mut395 "OSD-Ueberschneidung egal").
+
+## Nachtrag Build 397 - RetroAchievements: Ton und Hardcore
+
+**Stand:** 07.12.2026, `Dragend_Build_397.zip` (build_id
+`2026-11-28-397`). Version 5.2.
+
+Nutzer: "das oben erwähnte sollten wir auch mit rein nehmen" - der
+Erfolgs-Ton und Hardcore aus Sutes RA-Fassung (MiSTer-RA-Popups,
+v1.17.0-r1; Quelltext achievements.cpp gelesen: `sound_file` = "" fuer
+den eingebauten Ton, "off" = keiner, sonst Dateiname in
+/media/fat/achievement_sounds, nur global; `hardcore` 1/0, Vorgabe 0).
+Sein eigenes MiSTer_RA ist aelter (sein grep zeigte nur popup_position
+und die show_*-Schalter, nicht einmal die Offsets).
+
+- `fe/ra_settings.py`: `hauptprogramme()` (/media/fat/MiSTer, jedes
+  `main=` aus der MiSTer.ini ohne Pfadanteil, MiSTer_RA - nur vorhandene;
+  die ini wird nur gelesen), `kennt()` sucht `<schluessel>\0` im
+  Programm (das Ende zaehlt, weil der Linker "hardcore" in
+  "force_hardcore" legen darf), je (Pfad, Groesse, Zeit) gemerkt, ueber
+  32 MB nicht gelesen. `toene()`, `ton_lesen()`, `ton_weiter(richtung)`
+  (eingebaut -> aus -> eigene .wav -> eingebaut), `standard_fuer()`
+  (auch HARDCORE). Geschrieben wird wie bisher nur die eine Zeile
+  (`roh_schreiben`, latin-1, .tmp + os.replace, nie angelegt).
+- `frontend.py`: Gruppe "Ton & Modus" in `_ra_settings_zeilen()` nur,
+  wenn `kennt()`; Handler "ton"; Schalter-Vorgabe ueber
+  `standard_fuer()`.
+- Ein Schalter fuer MiSTers eigenes Erfolgs-Popup oder die Startbox
+  gibt es im RA-Programm nicht - Vorschlag an Sute: `show_unlock_popup`,
+  `show_game_info`.
+- PRUEFUNG: `test_ra_ton_hardcore.py` (neu): Programme, kennt() (alt
+  nein, Sute ja, Ende zaehlt, gemerkt), Ton im Kreis und rueckwaerts,
+  Passwort mit Umlaut Byte fuer Byte, nie angelegt, Hardcore mit
+  Schreibweise der Datei, Menue ohne/mit (13/15 Zeilen), Bedienung, CRT
+  und HDMI gezeichnet. `test_ra_einstellungen.py` unveraendert gruen
+  (13 Zeilen ohne die Schluessel).
+- Volle Testreihe: 252 von 252 gruen. Mutationen: mut397 13/13 rot
+  (zwei Ueberlebende unterwegs: "kennt ohne Ende" und "ini-Pfade
+  erlaubt" - der Test legt jetzt ein Programm mit "sound_fileX" und eine
+  Datei ausserhalb von /media/fat an).
