@@ -264,7 +264,20 @@ class TownBot(discord.Client):
         self._tafel_zeit = jetzt
 
 
+def ausgabe_sicher():
+    """Build 401: Server- und Nutzernamen koennen Emoji enthalten. Laeuft
+    die Ausgabe nicht in ein Konsolenfenster (Protokolldatei, Dienst in
+    der Cloud), schreibt Windows mit cp1252 - dann wuerde schon ein
+    print() den Bot beenden. Was nicht darstellbar ist, wird ersetzt."""
+    for strom in (sys.stdout, sys.stderr):
+        try:
+            strom.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def main(argv=None):
+    ausgabe_sicher()
     ap = argparse.ArgumentParser(description="Dragend Town Bot")
     ap.add_argument("--ordner", default=ordner_standard(),
                     help="wo town_bot.json und town.db liegen")

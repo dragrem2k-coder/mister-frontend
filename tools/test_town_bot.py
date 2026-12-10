@@ -35,6 +35,17 @@ import tempfile
 import urllib.error
 import urllib.request
 
+# Build 401: unter Windows (GitHub-Bau der EXE) schreibt Python in die
+# Ausgabe mit cp1252 - Emoji und das Nullbreite-Leerzeichen aus
+# entschaerfen() gibt es dort nicht, und schon das Ausgeben einer
+# bestandenen Pruefung brach ab. Also UTF-8, und was trotzdem nicht
+# geht, wird ersetzt statt abzubrechen.
+for _strom in (sys.stdout, sys.stderr):
+    try:
+        _strom.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _BOT = os.path.join(os.path.dirname(_HERE), "town_bot")
 sys.path.insert(0, _BOT)
@@ -321,13 +332,25 @@ try:
     print("Test 7: der Discord-Teil")
     # -----------------------------------------------------------------
     try:
-        import discord                                # noqa: F401
+        import discord
         import dragend_town_bot as B
     except ImportError:
         B = None
         print("  (discord.py fehlt hier - geprueft wird es beim Bau der EXE)")
     if B is not None:
-        import discord
+        import subprocess
+        # Build 401: Ausgabe nach cp1252 (wie unter Windows ohne
+        # Konsolenfenster) - ein Servername mit Emoji darf den Bot nicht
+        # beenden.
+        probe = subprocess.run(
+            [sys.executable, "-c",
+             "import sys; sys.path.insert(0, %r); import dragend_town_bot "
+             "as B; B.ausgabe_sicher(); print('Server \U0001F3AE \u200b ok')"
+             % _BOT], capture_output=True,
+            env=dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0"))
+        check("Ausgabe in cp1252: Emoji ersetzt statt Absturz",
+              probe.returncode == 0 and b"ok" in probe.stdout,
+              probe.stderr[-200:])
         d = K.Daten(":memory:")
         api = K.Api(d)
 

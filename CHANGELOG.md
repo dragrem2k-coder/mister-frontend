@@ -13,6 +13,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Town-Bot 1.1: Windows-Bau repariert.** Der Bau der `Dragend-Town-Bot.exe`
+  brach bei GitHub schon in der Prüfung ab: Windows gibt dort Text in
+  cp1252 aus, und Emoji bzw. das unsichtbare Leerzeichen, mit dem der Bot
+  Erwähnungen entschärft, ließen sich nicht ausgeben. Der Bot selbst
+  ersetzt solche Zeichen jetzt in seiner Ausgabe, statt sich zu beenden –
+  wichtig für Server- und Nutzernamen mit Emoji.
 - **Dragend Town mit eigenem Bot.** Der neue *Dragend Town Bot* (zum
   Testen als `Dragend-Town-Bot.exe` für Windows) hält im Discord eine
   angepinnte **Live-Tafel** aktuell – wer gerade am MiSTer ist, was gespielt

@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Town bot 1.1: Windows build fixed.** Building `Dragend-Town-Bot.exe` on
+  GitHub stopped already in the test step: Windows prints text there in
+  cp1252, and emoji or the invisible space the bot uses to defuse
+  mentions could not be printed. The bot itself now replaces such
+  characters in its output instead of quitting – important for server
+  and user names with emoji.
 - **Dragend Town with its own bot.** The new *Dragend Town Bot* (for
   testing as `Dragend-Town-Bot.exe` for Windows) keeps a pinned **live
   board** up to date in Discord – who is on the MiSTer right now, what they

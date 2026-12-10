@@ -14521,3 +14521,24 @@ exe vielleicht später dann als Cloud host".
   statt Webhook, Tafel AUS = sofort herunter, abschied, falscher Schluessel,
   Tafel am Fernseher (auch ohne Bot), Verwaltung, Fehlerbericht.
 - Volle Testreihe: 255 von 255 gruen. Mutationen: mut400 32/32 rot.
+
+## Nachtrag Build 401: Town-Bot - Windows-Bau repariert
+
+Nutzer (GitHub-Lauf "windows" rot): `UnicodeEncodeError: 'charmap' codec
+can't encode character '​'` in `tools/test_town_bot.py`.
+
+- Ursache: unter Windows schreibt Python in eine umgeleitete Ausgabe mit
+  cp1252. Schon das Ausgeben einer BESTANDENEN Pruefung (mit dem
+  Nullbreite-Leerzeichen aus `entschaerfen()`) brach ab. Hier unter Linux
+  (UTF-8) nicht zu sehen - nachgestellt mit `PYTHONIOENCODING=cp1252`.
+- Dasselbe haette den Bot selbst getroffen, sobald seine Ausgabe nicht in
+  ein Konsolenfenster geht (Dienst, Protokolldatei, Cloud) und ein Server-
+  oder Nutzername Emoji enthaelt.
+- `tools/test_town_bot.py`: stdout/stderr auf UTF-8 mit `errors=replace`;
+  neue Pruefung: ein Kindprozess mit `PYTHONIOENCODING=cp1252` gibt nach
+  `ausgabe_sicher()` Emoji und Nullbreite-Leerzeichen ohne Absturz aus.
+- `town_bot/dragend_town_bot.py`: `ausgabe_sicher()` am Anfang von `main()`.
+- Workflow: `PYTHONUTF8=1` fuer den Pruefschritt; Bot-Version 1.1, Tag
+  `bot-v1.1`.
+- Volle Testreihe: 255 von 255 gruen. Gegenprobe: ohne `ausgabe_sicher()` ist
+  die neue Pruefung rot.
