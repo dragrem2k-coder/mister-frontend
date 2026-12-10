@@ -13,6 +13,14 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Dragend Town with its own bot.** The new *Dragend Town Bot* (for
+  testing as `Dragend-Town-Bot.exe` for Windows) keeps a pinned **live
+  board** up to date in Discord – who is on the MiSTer right now, what they
+  play, play time and RA achievements of the week – and answers `/wer`,
+  `/bestenliste` and `/spiel`. Players get a personal key with `/anmelden`
+  and enter it in the browser (*Town* tab). The board is also **on the TV**
+  under *System → Dragend Town*. "Show me on the board" is a switch of its
+  own, off until you turn it on.
 - **Dragend Town: Discord.** On request Dragend posts into a channel of
   the Dragend Discord server: who is playing what, new RetroAchievements
   achievements and "looking for a netplay partner" (from a game's context

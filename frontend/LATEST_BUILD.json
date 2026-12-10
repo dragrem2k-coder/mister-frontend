@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-399",
-  "summary": "Dragend Town: Dragend meldet auf Wunsch in Discord, was du spielst, neue RA-Erfolge und Netplay-Suchen – mit Spitzname, einzeln schaltbar, eingerichtet im Browser.",
-  "details": "BUILD 399. fe/town.py (neu): Discord-Webhook (town.json), Schalter spielt/erfolge/netplay (Vorgabe AUS), Spitzname, entschaerfen + allowed_mentions leer, Sender-Faden mit Abstand und 429-Wiederholung, spielt je Spiel hoechstens alle 15 min. frontend.py: Spielstart, RA-Waechter, Kontextmenue 'Mitspieler suchen', System -> Dragend Town (Test + Schalter). Verwaltung: Reiter Town (/api/town, /api/town_test), Adresse nur gekuerzt. Sicherung ohne town.json, Fehlerbericht schwaerzt Webhooks."
+  "build_id": "2026-11-28-400",
+  "summary": "Dragend Town mit eigenem Bot: Live-Tafel und Bestenlisten im Discord, /wer, /spiel – und die Tafel am Fernseher. Dazu Build 399: Meldungen per Webhook.",
+  "details": "BUILD 400 (enthaelt 399). town_bot/ (neu): town_kern.py (SQLite, Schluessel nur als SHA-256, Tafel, Bestenlisten, Api mit Sperre nach Fehlversuchen und Bremse je Schluessel), town_server.py (HTTP, Port 8091), dragend_town_bot.py (discord.py: /town-einrichten, /anmelden, /abmelden, /wer, /bestenliste, /spiel, angepinnte Tafel); Workflow town_bot.yml (Tag bot-v*). fe/town.py: Server+Schluessel, modus(), Herzschlag, gespielt, tafel(), hallo(). Frontend: Tafel am TV, Schalter tafel. Verwaltung: Town-Bot-Felder."
 }

@@ -454,6 +454,235 @@ try:
         cwd=os.path.dirname(_HERE), capture_output=True, text=True).stdout
     check("kein echter Webhook im Repo (ausser diesem Test)",
           set(gefunden.split()) <= {"tools/test_town.py"}, gefunden)
+    # -----------------------------------------------------------------
+    print()
+    print("Test 10: mit dem Town-Bot (Build 400)")
+    # -----------------------------------------------------------------
+    check("Server-Adresse: ohne http ergaenzt, ohne Pfad",
+          TOWN.server_saeubern("192.168.178.30:8091")
+          == "http://192.168.178.30:8091"
+          and TOWN.server_saeubern(" https://town.example.de/ ")
+          == "https://town.example.de"
+          and TOWN.server_saeubern("http://[fe80::1]:8091")
+          == "http://[fe80::1]:8091")
+    check("Unsinn: leer", not any(TOWN.server_saeubern(u) for u in (
+        "", None, "ftp://x", "http://x/pfad", "http://x:0", "http://x:70000",
+        "http://a b", "javascript:alert(1)", "http://x?y=1")))
+    check("Schluessel: Form, gekuerzt",
+          TOWN.schluessel_gueltig("A" * 32)
+          and not TOWN.schluessel_gueltig("kurz")
+          and not TOWN.schluessel_gueltig("A" * 31 + "'")
+          and TOWN.schluessel_maskiert("Abcd" + "x" * 28) == "Abcd…")
+    check("Modus: Bot vor Webhook",
+          TOWN.modus({"server": "http://x:1", "schluessel": "A" * 32,
+                      "webhook": HOOK}) == "bot"
+          and TOWN.modus({"server": "http://x:1", "webhook": HOOK})
+          == "webhook"
+          and TOWN.modus({"schluessel": "A" * 32}) is None)
+
+    sys.path.insert(0, os.path.join(os.path.dirname(_HERE), "town_bot"))
+    import town_kern as BK
+    import town_server as BS
+    bdaten = BK.Daten(":memory:")
+    bapi = BK.Api(bdaten)
+    bsrv = BS.TownServer(bapi, port=0, host="127.0.0.1")
+    bport = bsrv.start()
+    BOT = "http://127.0.0.1:%d" % bport
+    BKEY = bdaten.anmelden(42, "Dragrem", 0)
+    try:
+        TOWN.speichern({"webhook": HOOK, "server": BOT, "schluessel": BKEY,
+                        "name": "egal"})
+        aufrufe = []
+
+        def mitschreiben(req, timeout=None):
+            aufrufe.append(req.full_url)
+            return TOWN.urllib.request.urlopen(req, timeout=timeout)
+        snd = TOWN.Sender(oeffnen=mitschreiben)
+        tw = TOWN.Town(sender=snd)
+        tw.zustand("spielt", "Super Mario World", "SNES")
+        snd.warten(5)
+        check("Tafel AUS: kein Lebenszeichen", aufrufe == []
+              and bdaten.online(BK.time.time()) == [])
+        check("alle Schalter AUS: nichts gemeldet",
+              not tw.spielt(fn, "SMW", "SNES")
+              and not tw.gespielt("SMW", "SNES", 600) and aufrufe == [])
+        TOWN.speichern(dict(TOWN.laden(), tafel=True))
+        tw.zustand("spielt", "Super Mario World", "SNES")
+        snd.warten(5)
+        on = bdaten.online(BK.time.time())
+        check("Tafel AN, 'spielt' AUS: auf der Tafel, aber ohne Spiel",
+              len(on) == 1 and on[0]["zustand"] == "spielt"
+              and on[0]["spiel"] == "", on)
+        TOWN.speichern(dict(TOWN.laden(), spielt=True, erfolge=True,
+                            netplay=True))
+        tw.herzschlag_einmal()
+        tw.spielt(fn, "Super Mario World", "SNES")
+        tw.erfolg(lambda *a: "x", "@everyone", 5000, "SMW")
+        tw.netplay(fn, "Street Fighter II", "Arcade")
+        tw.gespielt("Super Mario World", "SNES", 30)
+        tw.gespielt("Super Mario World", "SNES", 3700.6)
+        snd.warten(5)
+        on = bdaten.online(BK.time.time())
+        texte = [bapi.ausgang.get_nowait()
+                 for _ in range(bapi.ausgang.qsize())]
+        check("mit 'spielt': das Spiel auf der Tafel",
+              on[0]["spiel"] == "Super Mario World", on)
+        check("alles geht an den Bot - nichts an den Webhook",
+              aufrufe and all(u.startswith(BOT) for u in aufrufe)
+              and len(texte) == 3, aufrufe)
+        check("Erfolg: Punkte begrenzt, entschaerft",
+              "(+1000)" in texte[1] and "@​everyone" in texte[1], texte)
+        check("gespielt: unter einer Minute nicht, sonst ganze Sekunden",
+              bdaten.bestenliste("spielzeit") == [("Dragrem", 3700, 1)])
+        ok, tafel = tw.tafel()
+        check("Tafel holen", ok and tafel["online"][0]["name"] == "Dragrem"
+              and tafel["woche"][0]["sekunden"] == 3700)
+        check("hallo: der Name beim Bot", tw.hallo() == (True, 200,
+                                                          "Dragrem"))
+        TOWN.speichern(dict(TOWN.laden(), tafel=False))
+        tw.herzschlag_einmal()
+        snd.warten(5)
+        check("Tafel AUS geschaltet: sofort herunter",
+              bdaten.online(BK.time.time()) == [])
+        n = len(aufrufe)
+        tw.herzschlag_einmal()
+        snd.warten(5)
+        check("danach keine Lebenszeichen mehr", len(aufrufe) == n)
+        TOWN.speichern(dict(TOWN.laden(), tafel=True))
+        tw.herzschlag_einmal()
+        snd.warten(5)
+        check("Beenden: abschied() nimmt einen gleich herunter",
+              bdaten.online(BK.time.time()) and tw.abschied()
+              and bdaten.online(BK.time.time()) == []
+              and tw.abschied() is False)
+        check("Herzschlag-Faden nur einmal", tw.herzschlag_starten()
+              and not tw.herzschlag_starten())
+        TOWN.speichern(dict(TOWN.laden(), schluessel="Z" * 32))
+        check("falscher Schluessel: abgewiesen", tw.hallo()[:2]
+              == (False, 401) and tw.tafel() == (False, 401))
+        check("Schluessel nie im Protokoll",
+              not any(BKEY in z or "Z" * 32 in z for z in PROTOKOLL))
+        TOWN.speichern(dict(TOWN.laden(), schluessel=BKEY))
+
+        # Frontend
+        f = H.make_frontend(page=1, titles=["Super Mario World"])
+        f.town = TOWN.Town(sender=snd)
+        g = town_gruppe()["items"]
+        check("Systemmenue mit Bot: Tafel und Schalter dazu",
+              [e[1] for e in g][-2:] == ["town_tafel", "town_tafel_an"]
+              and g[-1][0] == fm.t("sys_town_tafel_an"))
+        check("Testnachricht am Fernseher: verbunden als",
+              f._town_test() == fm.t("town_bot_ok", "Dragrem"))
+        gezeigt = []
+        f._textseite = lambda titel, zeilen, hint=None: gezeigt.append(
+            [z[0] for z in zeilen])
+        f.inp.read_action = lambda timeout=None: "back"
+        f.town_tafel_bildschirm()
+        alles = " | ".join(gezeigt[-1])
+        check("Tafel am Fernseher: wer, was, Wochenliste",
+              fm.t("town_tafel_holt") in gezeigt[0]
+              and "Dragrem" in alles and fm.t("town_tafel_woche") in alles
+              and "1:01 h" in alles, gezeigt)
+        warte = ["x"]
+        f.inp.read_action = lambda timeout=None: (
+            warte.pop() if False else (None if warte and warte.pop() else
+                                       "back"))
+        gezeigt.clear()
+        f.town_tafel_bildschirm()
+        check("ohne Taste: nach 30 s neu geholt",
+              len([g_ for g_ in gezeigt
+                   if fm.t("town_tafel_holt") in g_]) == 2)
+        zl = f._town_tafel_zeilen({"online": [
+            {"name": "A", "zustand": "spielt", "spiel": "", "sekunden": 5},
+            {"name": "B", "zustand": "menue"}, "kaputt", 7],
+            "woche": "quatsch", "erfolge": [{"name": "C", "punkte": 3}]})
+        check("Tafel-Zeilen: ohne Spiel 'am MiSTer', Kaputtes uebergangen",
+              [z[0] for z in zl] == [fm.t("town_tafel_da", "A"),
+                                     fm.t("town_tafel_menue", "B"), "",
+                                     fm.t("town_tafel_erfolge"),
+                                     fm.t("town_tafel_punkte", 1, "C", 3)],
+              zl)
+        bsrv.stop()
+        gezeigt.clear()
+        f.inp.read_action = lambda timeout=None: "back"
+        f.town_tafel_bildschirm()
+        check("Bot aus: Hinweis statt Absturz",
+              gezeigt[-1] == [fm.t("town_tafel_fehler", 0)], gezeigt)
+        rc_q = QUELLE[QUELLE.index("    def run_core(self"):]
+        rc_q = rc_q[:rc_q.index("\n    def ", 10)]
+        nicht_vf = rc_q.split("if not vorfuehrung:\n            record_playtime"
+                              )[1].split("self._playtime_cache")[0]
+        check("Spielzeit und 'im Menue' nur ausserhalb der Vorfuehrung",
+              "\n            self._town_nach_spiel(label, syskey, "
+              "played_seconds)" in nicht_vf and 'self._town_zustand("spielt", label, syskey)'
+              in rc_q.split("if label and not vorfuehrung:")[1][:300])
+        bq = QUELLE[QUELLE.index("    def _beenden(self):"):][:5000]
+        check("Beenden: abschied() vor dem Freigeben",
+              bq.index("self.town.abschied()")
+              < bq.index('LOG("Exit: gebe Eingaben'))
+        rq = QUELLE[QUELLE.index("    def run(self):"):][:6000]
+        check("run(): Herzschlag gestartet", "self.town.herzschlag_starten()"
+              in rq)
+        hq = QUELLE[QUELLE.index('"town_tafel_an"):'):][:1200]
+        check("Schalter 'tafel': gleich ein Lebenszeichen",
+              "self.town.herzschlag_einmal()" in hq
+              and "self.town_tafel_bildschirm()" in hq)
+
+        # Verwaltung
+        gerufen = []
+        V2 = VW.Verwaltung(None, pin_fn=lambda: None,
+                           town_bot=lambda *a: (gerufen.append(a)
+                                                or (True, 200,
+                                                    {"name": "Dragrem"})))
+        st, _t, roh = V2.anfrage("GET", "/api/town", K, "192.168.1.2")
+        j = json.loads(roh)
+        check("GET: Modus Bot, Schluessel nur gekuerzt",
+              j["modus"] == "bot" and j["server"] == BOT
+              and j["schluessel"] == BKEY[:4] + "…"
+              and BKEY not in roh.decode() and j["tafel"] is True)
+        for falsch in ({"server": "ftp://x"}, {"schluessel": "kurz"}):
+            st = V2.anfrage("POST", "/api/town", KP, "192.168.1.2", falsch)[0]
+            if st != 400:
+                break
+        check("falsche Adresse / falscher Schluessel: 400, nichts geaendert",
+              st == 400 and TOWN.laden()["server"] == BOT
+              and TOWN.laden()["schluessel"] == BKEY)
+        st, _t, roh = V2.anfrage("POST", "/api/town", KP, "192.168.1.2",
+                                 {"server": "10.0.0.9:8091", "schluessel": "",
+                                  "tafel": False})
+        check("Adresse ergaenzt, leerer Schluessel laesst den alten",
+              st == 200 and TOWN.laden()["server"] == "http://10.0.0.9:8091"
+              and TOWN.laden()["schluessel"] == BKEY
+              and TOWN.laden()["tafel"] is False)
+        st, _t, roh = V2.anfrage("POST", "/api/town_test", KP, "192.168.1.2",
+                                 {})
+        check("Testnachricht mit Bot: hallo mit Namen",
+              json.loads(roh) == {"ok": True, "status": 200,
+                                  "name": "Dragrem"}
+              and gerufen[0][2] == "/api/hallo")
+        st, _t, roh = V2.anfrage("POST", "/api/town", KP, "192.168.1.2",
+                                 {"bot_entfernen": True})
+        check("Town-Bot entfernen: zurueck zum Webhook",
+              st == 200 and json.loads(roh)["modus"] == "webhook"
+              and TOWN.laden()["schluessel"] == "")
+        html = open(VW.HTML, encoding="utf-8").read()
+        check("Seite: Server, Schluessel (verdeckt), Tafel, Entfernen",
+              'id="town-server"' in html
+              and 'type="password" id="town-schluessel"' in html
+              and 'id="town-tafel"' in html and "bot_entfernen:true" in html
+              and html.count("town_frage_bot_weg:") == 2)
+        TOWN.speichern(dict(TOWN.laden(), schluessel=BKEY))
+        _tc = FB.TOWN_CFG
+        FB.TOWN_CFG = DATEI
+        try:
+            gs = FB.schwaerzen("schluessel %s im Text" % BKEY)
+        finally:
+            FB.TOWN_CFG = _tc
+        check("Fehlerbericht: Schluessel geschwaerzt", BKEY not in gs
+              and "<Town-Schluessel>" in gs)
+    finally:
+        bsrv.stop()
+
 finally:
     TOWN.DATEI, TOWN.LOG, TOWN.urllib.request.urlopen = _alt
     shutil.rmtree(TMP, ignore_errors=True)

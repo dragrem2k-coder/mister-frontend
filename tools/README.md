@@ -14478,3 +14478,46 @@ gibt es" - "Ja fangen wir mal an".
   Fehlerbericht, kein Webhook im Repo. `test_kontextmenue.py`: der neue
   Punkt nur bei Spiel und Netplay-Suche AN.
 - Volle Testreihe: 254 von 254 gruen. Mutationen: mut399 24/24 rot.
+
+## Nachtrag Build 400: Dragend Town mit eigenem Bot
+
+Nutzer: "Also Stufe 2 auch mit bot das will ich ausprobieren! Auch wenn es
+noch nicht viele nutzen mir egal" - gewaehlt: Live-Tafel in Discord,
+Bestenlisten & Befehle, Tafel auch am Fernseher; "erstmal zum testen eine
+exe vielleicht später dann als Cloud host".
+
+- `town_bot/town_kern.py` (neu, nur Standardbibliothek): SQLite (spieler,
+  status, ereignisse, einstellungen); `/anmelden` gibt einen Schluessel,
+  gespeichert wird nur sein SHA-256; `online()` (Tafel AN, nicht "weg",
+  Lebenszeichen < 180 s); `bestenliste()` (Spielzeit/Erfolge, Woche/gesamt);
+  `spiel_suche()` (LIKE mit Escape); `Api.anfrage()`: GET /api/tafel, POST
+  /api/hallo, /api/status, /api/ereignis - 401 ohne Schluessel, 429 nach 10
+  Fehlversuchen je Adresse und ueber 60 Anfragen je Schluessel und Minute,
+  413 ueber 8 KB, 400 bei kaputten Daten; Meldungen entschaerft in eine
+  Warteschlange fuer Discord.
+- `town_bot/town_server.py` (neu): ThreadingHTTPServer, Zeitlimit je
+  Verbindung, zu grosse Koerper ungelesen abgewiesen.
+- `town_bot/dragend_town_bot.py` (neu, discord.py): Ersteinrichtung im
+  Fenster (Token verdeckt, town_bot.json), Befehle /town-einrichten (nur
+  Admins), /anmelden, /abmelden, /wer, /bestenliste, /spiel; Tafel-Nachricht
+  angepinnt, nur bei Aenderung (oder jede Minute) neu; keine Erwaehnungen.
+- `.github/workflows/town_bot.yml` (neu): Windows-EXE, Tag `bot-v*`.
+- `fe/town.py`: server/schluessel/tafel; `modus()` (Bot vor Webhook);
+  `bot_anfrage()`; Sender fuer Bot-Auftraege; Town: Meldungen ueber den
+  Bot, `gespielt()` (ab 60 s, mit "spielt"), `zustand()`,
+  `herzschlag_einmal()` (Tafel AUS -> einmal "weg"), `herzschlag_starten()`,
+  `abschied()`, `tafel()`, `hallo()`.
+- Frontend: Zustand bei Spielstart/-ende (nicht in der Vorfuehrung),
+  Herzschlag ab run(), abschied() in _beenden(), Tafel am Fernseher
+  (`town_tafel`), Schalter `town_tafel_an`; Testnachricht mit Bot = hallo.
+- Verwaltung: Town-Server, Schluessel (verdeckt, nur gekuerzt zurueck),
+  "Town-Bot entfernen"; Fehlerbericht schwaerzt den Schluessel.
+- PRUEFUNG: `test_town_bot.py` (neu): Texte, Schluessel nur als Hash,
+  neuer Schluessel/abmelden, Tafel-Regeln, Bestenlisten, Suche mit %/_,
+  alle Fehlerfaelle der Api, Sperre und Bremse, HTTP ueber localhost,
+  Discord-Teil mit Attrappen (Befehle, Rechte, /anmelden, Tafel anlegen/
+  anpinnen/bearbeiten/neu, Meldungen). `test_town.py` Test 10: echter
+  Bot-Kern ueber localhost - Tafel/Spiel nach Schaltern, alles an den Bot
+  statt Webhook, Tafel AUS = sofort herunter, abschied, falscher Schluessel,
+  Tafel am Fernseher (auch ohne Bot), Verwaltung, Fehlerbericht.
+- Volle Testreihe: 255 von 255 gruen. Mutationen: mut400 32/32 rot.

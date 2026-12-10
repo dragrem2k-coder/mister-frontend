@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Dragend Town Bot - der Discord-Teil (Build 400).
+
+Startet den Town-Server (town_server.py) fuer Dragend und verbindet sich
+als Bot mit Discord:
+  - schreibt die Meldungen von Dragend in den Town-Kanal,
+  - haelt dort eine angepinnte Tafel aktuell (wer ist am MiSTer, die
+    Wochen-Bestenlisten),
+  - beantwortet /anmelden, /abmelden, /wer, /bestenliste, /spiel und
+    (nur fuer Admins) /town-einrichten.
+
+Gedacht zum Testen als Dragend-Town-Bot.exe auf dem Windows-PC (gebaut
+von .github/workflows/town_bot.yml), spaeter genauso auf einem Server:
+    python3 dragend_town_bot.py --ordner /pfad/zu/daten
+Der Token kann dort auch aus DRAGEND_TOWN_TOKEN kommen.
+
+DER TOKEN IST EIN GEHEIMNIS. Er steht nur in town_bot.json neben dem
+Programm, wird nie ausgegeben und nie ins Repo gelegt.
+"""
+import argparse
+import asyncio
+import getpass
+import json
+import logging
+import os
+import sys
+import time
+
+import discord
+from discord import app_commands
+
+import town_kern as K
+import town_server as S
+
+CONFIG = "town_bot.json"
+TAKT = 15.0                # Sekunden zwischen zwei Runden
+TAFEL_SPAETESTENS = 60.0   # so oft wird die Tafel mindestens neu gezeigt
+
+
+def ordner_standard():
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(os.path.abspath(sys.executable))
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+def config_laden(pfad):
+    try:
+        with open(pfad, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def config_speichern(pfad, d):
+    tmp = pfad + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, pfad)
+
+
+def ersteinrichtung(pfad, cfg):
+    print(__doc__.split("\n\n")[0])
+    print("""
+ERSTER START - einmal den Bot-Token eintragen.
+
+  1. https://discord.com/developers/applications -> New Application
+     (Name z. B. "Dragend Town").
+  2. Links "Bot" -> "Reset Token" -> Token kopieren.
+  3. Links "OAuth2" -> "URL Generator": Haken bei "bot" und
+     "applications.commands"; darunter bei den Rechten: View Channels,
+     Send Messages, Embed Links, Read Message History, Manage Messages.
+     Die Adresse unten oeffnen und den Bot auf deinen Server holen.
+
+Der Token wird nur in %s gespeichert - gib ihn niemandem.
+""" % pfad)
+    token = ""
+    while len(token) < 50:
+        token = getpass.getpass("Bot-Token einfuegen (wird nicht angezeigt): ")
+        token = token.strip()
+    cfg["token"] = token
+    port = input("Port fuer Dragend [%d]: " % S.PORT).strip()
+    cfg["port"] = int(port) if port.isdigit() else S.PORT
+    print("Adresse, unter der Dragend den Bot erreicht. Enter = dieser PC "
+          "im Heimnetz (%s)." % S.lan_adresse())
+    cfg["adresse"] = input("Adresse [automatisch]: ").strip()
+    config_speichern(pfad, cfg)
+    print("Gespeichert.\n")
+    return cfg
+
+
+class TownBot(discord.Client):
+    def __init__(self, daten, api, adresse, sprache="de"):
+        intents = discord.Intents.none()
+        intents.guilds = True
+        super().__init__(intents=intents,
+                         allowed_mentions=discord.AllowedMentions.none())
+        self.daten = daten
+        self.api = api
+        self.adresse = adresse
+        self.sprache = sprache
+        self.tree = app_commands.CommandTree(self)
+        self._tafel_alt = None
+        self._tafel_zeit = 0.0
+        self._befehle()
+
+    # ------------------------------------------------------------ Befehle
+    def _befehle(self):
+        bot = self
+
+        @self.tree.command(name="town-einrichten",
+                           description="Dieser Kanal wird der Town-Kanal "
+                                       "(mit Tafel). Nur fuer Admins.")
+        @app_commands.default_permissions(manage_guild=True)
+        @app_commands.guild_only()
+        async def einrichten(ia: discord.Interaction):
+            bot.daten.einstellung_setzen("kanal", ia.channel_id)
+            bot.daten.einstellung_setzen("tafel", "")
+            bot._tafel_alt = None
+            await ia.response.send_message(
+                "✅ Town-Kanal eingerichtet. Die Tafel erscheint gleich hier "
+                "und wird angepinnt. Mitspieler holen sich ihren Schlüssel "
+                "mit /anmelden.", ephemeral=True)
+            await bot._tafel_zeigen(sofort=True)
+
+        @self.tree.command(name="anmelden",
+                           description="Deinen Schluessel fuer Dragend holen "
+                                       "(ein alter gilt danach nicht mehr).")
+        @app_commands.describe(name="Dein Spitzname in der Town "
+                                    "(leer = dein Discord-Name)")
+        async def anmelden(ia: discord.Interaction, name: str = ""):
+            schl = bot.daten.anmelden(
+                ia.user.id, name or ia.user.display_name, time.time())
+            await ia.response.send_message(
+                "🔑 **Dein Dragend-Town-Zugang** (nur du siehst das):\n"
+                "Town-Server: `%s`\nSchlüssel: `%s`\n\n"
+                "Im Browser die Dragend-Verwaltung öffnen "
+                "(`http://<MiSTer>:8090`), Reiter **Town**, beides bei "
+                "„Town-Bot“ eintragen, Speichern, Testnachricht.\n"
+                "Behalte den Schlüssel für dich. /anmelden noch einmal = "
+                "neuer Schlüssel." % (bot.adresse, schl), ephemeral=True)
+
+        @self.tree.command(name="abmelden",
+                           description="Dich und deine Town-Daten loeschen.")
+        async def abmelden(ia: discord.Interaction):
+            ok = bot.daten.abmelden(ia.user.id)
+            bot._tafel_alt = None
+            await ia.response.send_message(
+                "🗑️ Abgemeldet, deine Daten sind gelöscht." if ok
+                else "Du warst nicht angemeldet.", ephemeral=True)
+
+        @self.tree.command(name="wer", description="Wer ist gerade am MiSTer?")
+        async def wer(ia: discord.Interaction):
+            text = K.tafel_text(bot.daten, time.time(), bot.sprache)
+            await ia.response.send_message(text.split("\n\n**")[0])
+
+        @self.tree.command(name="bestenliste",
+                           description="Spielzeit oder RA-Erfolge, Woche "
+                                       "oder gesamt.")
+        @app_commands.choices(
+            art=[app_commands.Choice(name="Spielzeit", value="spielzeit"),
+                 app_commands.Choice(name="RA-Erfolge", value="erfolge")],
+            zeitraum=[app_commands.Choice(name="diese Woche", value="woche"),
+                      app_commands.Choice(name="gesamt", value="gesamt")])
+        async def bestenliste(ia: discord.Interaction,
+                              art: app_commands.Choice[str],
+                              zeitraum: app_commands.Choice[str] = None):
+            await ia.response.send_message(K.bestenliste_text(
+                bot.daten, art.value, zeitraum.value if zeitraum else "woche",
+                time.time(), bot.sprache))
+
+        @self.tree.command(name="spiel",
+                           description="Wer hat ein Spiel gespielt?")
+        @app_commands.describe(name="Teil des Spielnamens")
+        async def spiel(ia: discord.Interaction, name: str):
+            await ia.response.send_message(
+                K.spiel_text(bot.daten, name, bot.sprache))
+
+    # ------------------------------------------------------------- Ablauf
+    async def setup_hook(self):
+        self.loop.create_task(self._takt())
+
+    async def _befehle_anmelden(self, guild):
+        try:
+            self.tree.copy_global_to(guild=guild)
+            await self.tree.sync(guild=guild)
+        except discord.HTTPException as e:
+            print("Befehle fuer %s nicht angemeldet: %s" % (guild.name, e))
+
+    async def on_ready(self):
+        print("In Discord als %s - auf %d Server(n)." % (self.user,
+                                                          len(self.guilds)))
+        for g in self.guilds:
+            await self._befehle_anmelden(g)
+        if not self.daten.einstellung("kanal"):
+            print("Noch kein Town-Kanal: in Discord im gewuenschten Kanal "
+                  "/town-einrichten eingeben.")
+
+    async def on_guild_join(self, guild):
+        await self._befehle_anmelden(guild)
+
+    async def _kanal(self):
+        kid = self.daten.einstellung("kanal")
+        if not kid:
+            return None
+        k = self.get_channel(int(kid))
+        if k is None:
+            try:
+                k = await self.fetch_channel(int(kid))
+            except discord.HTTPException:
+                return None
+        return k
+
+    async def _takt(self):
+        await self.wait_until_ready()
+        while not self.is_closed():
+            try:
+                await self._ausgang_leeren()
+                await self._tafel_zeigen()
+            except Exception as e:                       # noqa: BLE001
+                print("Fehler im Takt: %s" % type(e).__name__)
+            await asyncio.sleep(TAKT)
+
+    async def _ausgang_leeren(self):
+        kanal = await self._kanal()
+        if kanal is None:
+            return
+        while not self.api.ausgang.empty():
+            text = self.api.ausgang.get_nowait()
+            try:
+                await kanal.send(text)
+            except discord.HTTPException as e:
+                print("Meldung nicht gesendet: %s" % e.status)
+            await asyncio.sleep(1.0)
+
+    async def _tafel_zeigen(self, sofort=False):
+        kanal = await self._kanal()
+        if kanal is None:
+            return
+        jetzt = time.time()
+        text = K.tafel_text(self.daten, jetzt, self.sprache)
+        kern = text.rsplit("\n", 1)[0]           # ohne "Stand"
+        if not sofort and kern == self._tafel_alt \
+                and jetzt - self._tafel_zeit < TAFEL_SPAETESTENS:
+            return
+        mid = self.daten.einstellung("tafel")
+        nachricht = None
+        if mid:
+            try:
+                nachricht = await kanal.fetch_message(int(mid))
+                await nachricht.edit(content=text)
+            except discord.HTTPException:
+                nachricht = None
+        if nachricht is None:
+            nachricht = await kanal.send(text)
+            self.daten.einstellung_setzen("tafel", nachricht.id)
+            try:
+                await nachricht.pin()
+            except discord.HTTPException:
+                print("Tafel nicht angepinnt (Recht 'Manage Messages' / "
+                      "'Nachrichten verwalten' fehlt).")
+        self._tafel_alt = kern
+        self._tafel_zeit = jetzt
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Dragend Town Bot")
+    ap.add_argument("--ordner", default=ordner_standard(),
+                    help="wo town_bot.json und town.db liegen")
+    ap.add_argument("--port", type=int, default=None)
+    ap.add_argument("--adresse", default=None,
+                    help="wie Dragend den Bot erreicht (fuer /anmelden)")
+    ap.add_argument("--sprache", default=None, choices=("de", "en"))
+    a = ap.parse_args(argv)
+    os.makedirs(a.ordner, exist_ok=True)
+    pfad = os.path.join(a.ordner, CONFIG)
+    cfg = config_laden(pfad)
+    token = os.environ.get("DRAGEND_TOWN_TOKEN") or cfg.get("token") or ""
+    if not token:
+        if not sys.stdin or not sys.stdin.isatty():
+            print("Kein Token: DRAGEND_TOWN_TOKEN setzen oder einmal von "
+                  "Hand starten.")
+            return 2
+        cfg = ersteinrichtung(pfad, cfg)
+        token = cfg["token"]
+    port = a.port or int(cfg.get("port") or S.PORT)
+    sprache = a.sprache or cfg.get("sprache") or "de"
+    adresse = a.adresse or cfg.get("adresse") \
+        or "http://%s:%d" % (S.lan_adresse(), port)
+    daten = K.Daten(os.path.join(a.ordner, "town.db"))
+    api = K.Api(daten, sprache)
+    server = S.TownServer(api, port)
+    try:
+        server.start()
+    except OSError as e:
+        print("Port %d ist belegt oder gesperrt (%s)." % (port, e))
+        return 1
+    print("Dragend Town Bot %s" % K.VERSION)
+    print("Town-Server fuer Dragend: %s" % adresse)
+    print("Angemeldete Spieler: %d" % daten.anzahl_spieler())
+    print("Fenster offen lassen - Schliessen beendet den Bot.\n")
+    bot = TownBot(daten, api, adresse, sprache)
+    try:
+        bot.run(token, log_level=logging.WARNING)
+    except discord.LoginFailure:
+        print("Discord lehnt den Token ab. In %s den Eintrag \"token\" "
+              "loeschen und neu starten." % pfad)
+        return 1
+    finally:
+        server.stop()
+    return 0
+
+
+if __name__ == "__main__":
+    rc = main()
+    if getattr(sys, "frozen", False) and rc:
+        input("Enter zum Beenden ...")
+    sys.exit(rc)

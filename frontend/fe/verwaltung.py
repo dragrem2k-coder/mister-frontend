@@ -1340,12 +1340,13 @@ class Verwaltung(object):
                  host="0.0.0.0", pin_fn=None, log=lambda *_: None,
                  geaendert_fn=None, profil_fn=None, boxart=None,
                  auftrag_fn=None, auftrag_datei=None, town_datei=None,
-                 town_senden=None):
+                 town_senden=None, town_bot=None):
         self.bestand = bestand
         # Build 399: Dragend Town - die Einstellungen (fe/town.py) und, fuer
         # Tests, wie die Testnachricht verschickt wird.
         self.town_datei = town_datei
         self.town_senden = town_senden
+        self.town_bot = town_bot            # Build 400: fuer Tests
         self.start_fn = start_fn
         self.geaendert_fn = geaendert_fn or (lambda art: None)
         self.profil_fn = profil_fn or (lambda: "hd")
@@ -1374,7 +1375,11 @@ class Verwaltung(object):
         d = TOWN.laden(self.town_datei)
         raus = {k: d[k] for k in TOWN.SCHALTER}
         raus.update(eingerichtet=TOWN.eingerichtet(d), name=d["name"],
-                    webhook=TOWN.maskiert(d["webhook"]))
+                    webhook=TOWN.maskiert(d["webhook"]),
+                    # Build 400: der Town-Bot - der Schluessel nur gekuerzt
+                    server=d["server"],
+                    schluessel=TOWN.schluessel_maskiert(d["schluessel"]),
+                    modus=TOWN.modus(d) or "")
         return raus
 
     def _town_setzen(self, k):
@@ -1389,6 +1394,21 @@ class Verwaltung(object):
             if not TOWN.webhook_gueltig(k["webhook"]):
                 raise ValueError("keine Discord-Webhook-Adresse")
             d["webhook"] = k["webhook"].strip()
+        # Build 400: der Town-Bot. Leere Felder lassen das Alte stehen,
+        # "bot_entfernen" loescht beides.
+        if k.get("bot_entfernen") is True:
+            d["server"] = d["schluessel"] = ""
+        else:
+            if isinstance(k.get("server"), str) and k["server"].strip():
+                server = TOWN.server_saeubern(k["server"])
+                if not server:
+                    raise ValueError("keine Town-Bot-Adresse")
+                d["server"] = server
+            if isinstance(k.get("schluessel"), str) \
+                    and k["schluessel"].strip():
+                if not TOWN.schluessel_gueltig(k["schluessel"].strip()):
+                    raise ValueError("kein Town-Schluessel")
+                d["schluessel"] = k["schluessel"].strip()
         if isinstance(k.get("name"), str):
             d["name"] = TOWN.name_saeubern(k["name"])
         for s in TOWN.SCHALTER:
@@ -1397,7 +1417,8 @@ class Verwaltung(object):
         if not TOWN.speichern(d, self.town_datei):
             raise ValueError("nicht gespeichert")
         self.log("Verwaltung: Town gespeichert (%s)"
-                 % (TOWN.maskiert(d["webhook"]) or "ohne Webhook"))
+                 % (d["server"] if TOWN.modus(d) == "bot" else
+                    TOWN.maskiert(d["webhook"]) or "ohne Webhook"))
         self.geaendert_fn("town")
         return self._town_stand()
 
@@ -1601,6 +1622,14 @@ class Verwaltung(object):
             d = TOWN.laden(self.town_datei)
             if not TOWN.eingerichtet(d):
                 raise ValueError("Town nicht eingerichtet")
+            if TOWN.modus(d) == "bot":
+                # Build 400: beim Town-Bot "hallo" - er antwortet mit
+                # dem Namen, unter dem er einen kennt
+                ok, status, antwort = (self.town_bot or TOWN.bot_anfrage)(
+                    d["server"], d["schluessel"], "/api/hallo", {})
+                return 200, "application/json", _j({
+                    "ok": bool(ok), "status": status,
+                    "name": (antwort or {}).get("name", "")})
             text = ("👋 Test aus Dragend - **%s** ist mit der Town verbunden."
                     if self.sprache_fn() == "de" else
                     "👋 Test from Dragend - **%s** is connected to the town.")

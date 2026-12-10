@@ -191,7 +191,9 @@ GRUPPEN = (
       "verwaltung", "verwaltung_pin",
       "fehlerbericht",
       # Build 399: Dragend Town
-      "town_test", "town_spielt", "town_erfolge", "town_netplay_an"),
+      "town_test", "town_spielt", "town_erfolge", "town_netplay_an",
+      # Build 400: der Town-Bot
+      "town_tafel", "town_tafel_an"),
      ("autostart", "update_check", "timezone")),
 )
 

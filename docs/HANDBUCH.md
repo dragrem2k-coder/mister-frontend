@@ -179,6 +179,7 @@ Nachlesen (`CHANGELOG.md`).
    - 8k. RetroAchievements-Fortschritt
    - 8l. Standard- oder RA-Core wählen
    - 8l-2. Dragend Town: Discord (Build 399)
+   - 8l-3. Dragend Town mit dem Town-Bot (Build 400)
    - 8m. Durchgespielt-Status + eigene Erfolge
    - 8n. Easter-Egg-System (Geheimnisse) + Frontend-Level
    - 8o. CRT-Testbild
@@ -2317,6 +2318,75 @@ normal, im Protokoll steht nur der Grund.
 
 ROMs werden über Town **nicht** getauscht.
 
+## 8l-3. Dragend Town mit dem Town-Bot (Build 400)
+
+Der Webhook aus 8l-2 kann nur schreiben. Der **Town-Bot** merkt sich
+außerdem, wer gerade am MiSTer ist, und zählt mit. Damit gibt es:
+
+- **die Tafel in Discord:** eine angepinnte Nachricht im Town-Kanal, die der
+  Bot laufend aktualisiert – wer gerade am MiSTer ist und was gespielt wird,
+  dazu Spielzeit und RA-Erfolge der Woche;
+- **Befehle in Discord:** `/wer`, `/bestenliste` (Spielzeit oder RA-Erfolge,
+  Woche oder gesamt), `/spiel <Name>` (wer hat das gespielt?);
+- **die Tafel am Fernseher:** *System → Dragend Town (Discord) → Tafel: wer
+  ist am MiSTer* – alle 30 Sekunden neu, jede Taste führt zurück.
+
+Der Bot ist ein eigenes kleines Programm: **`Dragend-Town-Bot.exe`** für
+Windows (unter *Releases* auf GitHub) oder `town_bot/dragend_town_bot.py`
+mit Python und `discord.py`, etwa später auf einem Server.
+
+### Den Bot einrichten (einmal, der Admin)
+
+1. Auf <https://discord.com/developers/applications> **New Application**,
+   Name zum Beispiel „Dragend Town“.
+2. Links **Bot** → **Reset Token** → Token kopieren. Der Token ist ein
+   Passwort: niemandem geben, nirgends posten.
+3. Links **OAuth2** → **URL Generator**: Haken bei `bot` und
+   `applications.commands`; bei den Rechten *View Channels*, *Send
+   Messages*, *Embed Links*, *Read Message History*, *Manage Messages*. Die
+   erzeugte Adresse öffnen und den Bot auf deinen Server holen.
+4. `Dragend-Town-Bot.exe` in einen **eigenen Ordner** legen und starten.
+   Beim ersten Start fragt das Fenster nach dem Token (wird nicht
+   angezeigt), dem Port (Enter = 8091) und der Adresse (Enter = dieser PC
+   im Heimnetz). Gespeichert wird das in `town_bot.json` daneben, die
+   Daten in `town.db`.
+5. Fragt Windows nach der Firewall: **Private Netzwerke** erlauben.
+6. In Discord im gewünschten Kanal `/town-einrichten` eingeben. Die Tafel
+   erscheint dort und wird angepinnt.
+
+Das Fenster muss offen bleiben – Schließen beendet den Bot. Die Tafel ist
+nur aktuell, solange er läuft.
+
+### Mitspieler verbinden
+
+1. In Discord `/anmelden` (auf Wunsch mit Spitzname). Nur du siehst die
+   Antwort: **Town-Server** und **Schlüssel**.
+2. Im Browser die Verwaltung öffnen (`http://<MiSTer>:8090`), Reiter
+   **Town**, beides bei „Town-Bot“ eintragen, Häkchen setzen, **Speichern**,
+   **Testnachricht** – „Mit dem Town-Bot verbunden als …“.
+3. **„Mich auf der Tafel zeigen“** einschalten, damit man auf der Tafel
+   steht (jede Minute ein Lebenszeichen; das Spiel nur, wenn auch „Spielt
+   gerade“ an ist). Ausschalten nimmt einen sofort herunter.
+
+Ist der Bot eingetragen, geht alles über ihn; der Webhook ruht. Die
+Spielzeit fürs Ranking zählt mit dem Schalter „Spielt gerade“ (Runden ab
+einer Minute). `/anmelden` noch einmal gibt einen neuen Schlüssel, der alte
+gilt dann nicht mehr. `/abmelden` löscht dich mit allen Daten beim Bot.
+
+**Nur im Heimnetz oder von überall?** Läuft der Bot auf deinem PC, erreichen
+ihn zunächst nur MiSTer im selben Netz. Für Mitspieler von außen braucht es
+eine Portfreigabe im Router (TCP 8091 auf den PC) und eine feste Adresse
+(DynDNS) – oder später einen Server in der Cloud. Die Verbindung zwischen
+Dragend und dem Bot ist dann unverschlüsselt (`http`); für den Dauerbetrieb
+im Internet gehört ein Server mit `https` davor.
+
+**Sicherheit:** Der Bot speichert von jedem Schlüssel nur eine Prüfsumme.
+Ohne gültigen Schlüssel antwortet er nicht, nach zehn Fehlversuchen sperrt
+er die Adresse für eine Minute, und jeder Schlüssel darf höchstens 60
+Anfragen in der Minute stellen. In Dragend ist der Schlüssel geheim wie der
+Webhook: im Browser nur gekürzt, nicht in Sicherungen, im Fehlerbericht
+geschwärzt.
+
 ## 8m. Durchgespielt-Status + eigene Erfolge
 
 **Durchgespielt-Status:** F7 markiert das aktuelle Spiel als
@@ -4421,9 +4491,11 @@ RA-Programm bisher nicht.
 | „Spielt gerade“ melden: AN/AUS | `town_spielt` |
 | RA-Erfolge melden: AN/AUS | `town_erfolge` |
 | Netplay-Suche im Kontextmenü: AN/AUS | `town_netplay_an` |
+| Tafel: wer ist am MiSTer (seit Build 400, mit Town-Bot) | `town_tafel` |
+| Mich auf der Tafel zeigen: AN/AUS (seit Build 400, mit Town-Bot) | `town_tafel_an` |
 
 Die drei Schalter erscheinen erst, wenn Town im Browser eingerichtet ist
-(siehe 8l-2).
+(siehe 8l-2), die beiden Tafel-Punkte nur mit dem Town-Bot (8l-3).
 
 ### Statistiken & Erfolge
 

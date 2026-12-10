@@ -21518,6 +21518,8 @@ class Frontend:
         # Vorfuehrung, die verspricht, nichts zu merken).
         if label and not vorfuehrung:
             self._town_spielt(label, syskey)
+            # Build 400: und auf der Tafel des Town-Bots
+            self._town_zustand("spielt", label, syskey)
         _town_erfolge = (not vorfuehrung and label
                          and self._town_an("erfolge"))
         if (self.stream or _town_erfolge) and self._ra_lookup and label:
@@ -21595,6 +21597,8 @@ class Frontend:
             check_hidden_session_achievements(play_start_wall, time.monotonic() - play_start)
             check_hidden_session_achievements(play_start_wall, time.monotonic() - play_start,
                                               label=label, syskey=syskey)
+            # Build 400: Spielzeit an den Town-Bot, zurueck "im Menue"
+            self._town_nach_spiel(label, syskey, played_seconds)
         self._playtime_cache = load_playtime()
         # BUGFIX (Nutzer-Rueckmeldung: "Weiterspielen und Zuletzt gezockt
         # funktioniert bei mir doch nicht so richtig ... Tetris zeigt er
@@ -28474,12 +28478,89 @@ class Frontend:
             ok = False
         return t("town_gesendet") if ok else t("town_nicht_gesendet")
 
+    def _town_zustand(self, zustand, label=None, syskey=None):
+        """Build 400: "spielt"/"menue" fuer die Tafel des Town-Bots."""
+        try:
+            self.town.zustand(zustand, display_name(label) if label else "",
+                              self._town_systemname(syskey) if label else "")
+        except Exception:                                # noqa: BLE001
+            LOG("Town (Zustand):\n" + traceback.format_exc())
+
+    def _town_nach_spiel(self, label, syskey, sekunden):
+        """Build 400: die Spielzeit fuer die Bestenliste, dann wieder
+        "im Menue"."""
+        try:
+            if label:
+                self.town.gespielt(display_name(label),
+                                   self._town_systemname(syskey), sekunden)
+        except Exception:                                # noqa: BLE001
+            LOG("Town (gespielt):\n" + traceback.format_exc())
+        self._town_zustand("menue")
+
+    def _town_tafel_zeilen(self, tafel):
+        """Die Tafel vom Bot als Zeilen fuer _textseite()."""
+        z = []
+        online = [e for e in (tafel.get("online") or [])
+                  if isinstance(e, dict)][:12]
+        if not online:
+            z.append((t("town_tafel_leer"), C_DIM))
+        for e in online:
+            name = str(e.get("name") or "?")[:32]
+            if e.get("zustand") == "spielt" and e.get("spiel"):
+                z.append((t("town_tafel_spielt", name, str(e["spiel"])[:60],
+                            str(e.get("system") or "?")[:24],
+                            int(e.get("sekunden") or 0) // 60), C_TEXT))
+            elif e.get("zustand") == "spielt":
+                z.append((t("town_tafel_da", name), C_TEXT))
+            else:
+                z.append((t("town_tafel_menue", name), C_DIM))
+        woche = [e for e in (tafel.get("woche") or [])
+                 if isinstance(e, dict)][:5]
+        if woche:
+            z += [("", None), (t("town_tafel_woche"), C_TITLE)]
+            for i, e in enumerate(woche):
+                m = int(e.get("sekunden") or 0) // 60
+                z.append(("%d. %s - %d:%02d h" % (
+                    i + 1, str(e.get("name") or "?")[:32], m // 60, m % 60),
+                    C_TEXT))
+        erfolge = [e for e in (tafel.get("erfolge") or [])
+                   if isinstance(e, dict)][:5]
+        if erfolge:
+            z += [("", None), (t("town_tafel_erfolge"), C_TITLE)]
+            for i, e in enumerate(erfolge):
+                z.append((t("town_tafel_punkte", i + 1,
+                            str(e.get("name") or "?")[:32],
+                            int(e.get("punkte") or 0)), C_TEXT))
+        return z
+
+    def town_tafel_bildschirm(self):
+        """System -> Dragend Town -> Tafel (Build 400): wer ist gerade am
+        MiSTer und die Wochen-Bestenlisten - vom Town-Bot. Alle 30 s neu
+        geholt; jede Taste fuehrt zurueck."""
+        titel = t("town_tafel_titel")
+        while True:
+            self._textseite(titel, [(t("town_tafel_holt"), C_DIM)], hint="")
+            ok, tafel = self.town.tafel()
+            if ok:
+                zeilen = self._town_tafel_zeilen(tafel)
+            elif TOWN.modus(self.town.einstellungen()) != "bot":
+                zeilen = [(t("town_bot_fehlt"), C_TEXT)]
+            else:
+                zeilen = [(t("town_tafel_fehler", tafel), (230, 80, 70))]
+            self._textseite(titel, zeilen, hint=t("town_tafel_hinweis"))
+            if self.inp.read_action(timeout=30.0) is not None:
+                return
+
     def _town_test(self):
         """System -> Dragend Town -> Testnachricht (sofort, mit Ergebnis)."""
         d = self.town.einstellungen()
         if not TOWN.eingerichtet(d):
             return t("town_nicht_eingerichtet")
         self.draw(t("town_sende"))
+        if TOWN.modus(d) == "bot":
+            ok, status, name = self.town.hallo()
+            return t("town_bot_ok", name) if ok \
+                else t("town_test_fehler", status)
         ok, status = TOWN.senden_jetzt(d["webhook"], t(
             "town_test_text", TOWN.entschaerfen(TOWN.anzeigename(d))))
         return t("town_test_ok") if ok else t("town_test_fehler", status)
@@ -31503,6 +31584,12 @@ class Frontend:
         #    Rechnung dann selbst, zu seinem eigenen Zeitpunkt. Das ist
         #    unterm Strich dieselbe Zeit wie heute, nur nicht mehr fuer
         #    alle anderen.
+        # Build 400: Dragend Town - Lebenszeichen an den Town-Bot (tut
+        # nichts, solange keiner eingerichtet und "tafel" aus ist).
+        try:
+            self.town.herzschlag_starten()
+        except Exception:                                # noqa: BLE001
+            pass
         try:
             self.fb.clear(C_BG)
             if not os.path.exists(BOOTANIM_PLAYED_MARKER):
@@ -33373,11 +33460,25 @@ class Frontend:
                             self._force_full_redraw = True
                             self.draw(message=self._town_test())
                         elif kind in ("town_spielt", "town_erfolge",
-                                      "town_netplay_an"):
+                                      "town_netplay_an", "town_tafel_an"):
                             TOWN.umschalten({"town_spielt": "spielt",
                                              "town_erfolge": "erfolge",
-                                             "town_netplay_an": "netplay"}[kind])
+                                             "town_netplay_an": "netplay",
+                                             "town_tafel_an": "tafel"}[kind])
+                            if kind == "town_tafel_an":
+                                # Build 400: gleich auf die Tafel (bzw.
+                                # gleich herunter)
+                                self.town.herzschlag_einmal()
                             self._refresh_system_category()
+                        elif kind == "town_tafel":
+                            # Build 400: die Tafel des Town-Bots
+                            try:
+                                self.town_tafel_bildschirm()
+                            except Exception:            # noqa: BLE001
+                                LOG("town_tafel CRASH:\n"
+                                    + traceback.format_exc())
+                            self._force_full_redraw = True
+                            self.draw()
                         elif kind == "kultboy_an":
                             # Build 350: Heft-Tests von kultboy.com.
                             KB.toggle_an()
@@ -34355,6 +34456,11 @@ class Frontend:
           166  nach dem F12 auch tty1 nicht mehr anfassen, und
                messen, ob das OSD ueberhaupt gekommen ist"""
         self._notausgang_stellen()
+        # Build 400: sofort von der Tafel des Town-Bots (hoechstens 2 s)
+        try:
+            self.town.abschied()
+        except Exception:                                # noqa: BLE001
+            pass
         LOG("Exit: gebe Eingaben und Bildschirm frei")
         self.inp.grab(False)
         # DIE KONSOLE MUSS VORNE LIEGEN, SONST IST MISTER STUMM

@@ -1,0 +1,80 @@
+name: Dragend Town Bot (Windows-Programm bauen und anbieten)
+
+# Baut den Discord-Bot fuer Dragend Town (town_bot/dragend_town_bot.py)
+# als eine einzelne Dragend-Town-Bot.exe und bietet sie unter "Releases"
+# zum Download an.
+#
+#   * Bei einem Tag "bot-v..." (z.B. bot-v1.0): bauen, pruefen, Release.
+#   * Von Hand ("Run workflow"): bauen und pruefen, die EXE haengt dann
+#     als Artefakt am Lauf.
+#
+# Neues Release:  git tag bot-v1.0
+#                 git push origin bot-v1.0
+
+on:
+  push:
+    tags: ["bot-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pakete
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install discord.py==2.7.1 pyinstaller
+
+      - name: Bot pruefen (Daten, Rechte, Server, Discord-Teil)
+        run: python tools/test_town_bot.py
+
+      - name: EXE bauen
+        working-directory: town_bot
+        run: >
+          python -m PyInstaller --noconfirm --onefile --console
+          --name Dragend-Town-Bot
+          --icon ../pc_tools/dragend.ico
+          --hidden-import town_kern
+          --hidden-import town_server
+          dragend_town_bot.py
+
+      - name: EXE vorhanden
+        working-directory: town_bot
+        shell: pwsh
+        run: |
+          if (!(Test-Path dist/Dragend-Town-Bot.exe)) { throw "Dragend-Town-Bot.exe fehlt" }
+          (Get-Item dist/Dragend-Town-Bot.exe).Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dragend-Town-Bot
+          path: town_bot/dist/Dragend-Town-Bot.exe
+
+      - name: Release anlegen
+        if: startsWith(github.ref, 'refs/tags/bot-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Dragend Town Bot ${{ github.ref_name }}
+          files: town_bot/dist/Dragend-Town-Bot.exe
+          body: |
+            **Dragend Town Bot** – der Discord-Bot für Dragend Town (Stufe 2):
+            Live-Tafel im Discord, Bestenlisten, /wer, /spiel – und die Tafel
+            am Fernseher.
+
+            1. `Dragend-Town-Bot.exe` in einen eigenen Ordner legen und starten.
+            2. Beim ersten Start den Bot-Token eintragen (Anleitung steht im Fenster
+               und im Handbuch, Abschnitt 8l-3).
+            3. In Discord im Town-Kanal `/town-einrichten`, Mitspieler `/anmelden`.
+
+            Windows kann beim ersten Start warnen („unbekannter Herausgeber“):
+            *Weitere Informationen → Trotzdem ausführen*. Die Firewall-Frage
+            mit „Private Netzwerke“ erlauben.

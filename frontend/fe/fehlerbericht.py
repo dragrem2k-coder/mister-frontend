@@ -82,9 +82,14 @@ def _geheimnisse():
         pass
     try:
         with open(TOWN_CFG, encoding="utf-8") as f:
-            hook = json.load(f).get("webhook") or ""
+            town = json.load(f)
+        hook = town.get("webhook") or ""
         if isinstance(hook, str) and hook.strip():
             raus.append((hook.strip(), "<Discord-Webhook>"))
+        # Build 400: der persoenliche Schluessel fuer den Town-Bot
+        schl = town.get("schluessel") or ""
+        if isinstance(schl, str) and schl.strip():
+            raus.append((schl.strip(), "<Town-Schluessel>"))
     except (OSError, ValueError, AttributeError):
         pass
     # Kurze Werte nicht woertlich ersetzen: "a" oder "ab" wuerde den

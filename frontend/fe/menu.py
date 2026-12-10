@@ -634,6 +634,13 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
             (_town_schalter("erfolge"), "town_erfolge", None),
             (_town_schalter("netplay"), "town_netplay_an", None),
         ]
+    # Build 400: mit dem Town-Bot dazu die Tafel - zum Ansehen und der
+    # Schalter, ob man selbst darauf steht.
+    if TOWN.modus(_town) == "bot":
+        town_items += [
+            (t("sys_town_tafel"), "town_tafel", None),
+            (_town_schalter("tafel"), "town_tafel_an", None),
+        ]
 
     groups = {
         t("sys_group_ra"): folder(*ra_items),

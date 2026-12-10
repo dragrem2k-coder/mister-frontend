@@ -239,6 +239,7 @@ win.
 | **Clock** | MiSTer has no battery clock; the frontend fetches the time over SNTP, and you set the time zone once in half-hour steps |
 | **Prepare thumbnails** | Pre-compute covers once so nothing loads in later |
 | **Dragend PC** | Add-on program for Windows: compute thumbnails on the PC, upload cover and ROM folders, statistics — [download under Releases](https://github.com/dragrem2k-coder/mister-frontend/releases/latest) (`pc_tools/`) |
+| **Dragend Town** | On request post to Discord what you play, RA achievements and netplay searches; with the Town bot also a live board, leaderboards and the board on the TV (`town_bot/`) |
 | **C module** | `libdragend.so` scales images about 100× faster. Optional; without it Python does the work |
 | **Picture guard** | Brings the picture back when MiSTer re-initialises the framebuffer and the Linux console shows through (kernel 6.18) |
 | **JPEG thumbnails** | Large thumbnails are stored compactly — folders open noticeably faster |
@@ -481,6 +482,7 @@ taken on — exactly what otherwise has to be asked for every time.
 | `frontend/c/` | The optional C module and how to build it |
 | `Scripts/` | Installer, uninstaller, cover art download |
 | `pc_tools/` | Dragend PC, the add-on program for Windows (ready-made under *Releases*) |
+| `town_bot/` | The Discord bot for Dragend Town (ready-made as `Dragend-Town-Bot.exe` under *Releases*) |
 | `tools/` | Tests and diagnostics |
 | `docs/` | Manual, PDFs, changelog archive |
 

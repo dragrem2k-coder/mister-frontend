@@ -32,6 +32,23 @@ SENDEN BLOCKIERT NIE: ein eigener Faden mit Warteschlange. Der
 Spielstart wartet nicht auf Discord; geht etwas schief, steht es im
 Protokoll - ohne die Adresse.
 
+STUFE 2 (Build 400): DER TOWN-BOT. Nutzer: "Also Stufe 2 auch mit bot
+das will ich ausprobieren!" - Live-Tafel, Bestenlisten, Tafel am
+Fernseher. Der Bot (town_bot/ im Repo, als Dragend-Town-Bot.exe) nimmt
+Meldungen per HTTP an und schreibt selbst in Discord. Dragend braucht
+dafuer zwei Dinge aus /anmelden im Discord: die Adresse des Bots
+("server") und einen persoenlichen Schluessel ("schluessel" - ebenso
+geheim wie der Webhook: gekuerzt angezeigt, nicht in Sicherungen,
+geschwaerzt im Fehlerbericht). Ist beides da, geht ALLES ueber den Bot
+(modus() == "bot") und der Webhook ruht - sonst kaeme jede Meldung
+doppelt. Dazu kommt:
+
+  tafel    alle 60 s ein Lebenszeichen ("im Menue" / "spielt X"), damit
+           man auf der Tafel steht - nur, wenn eingeschaltet; das Spiel
+           nur, wenn auch "spielt" an ist
+  gespielt nach dem Spiel die Spielzeit (fuer die Bestenliste) - mit
+           dem Schalter "spielt"
+
 Nur Standardbibliothek (Python 3.9 auf dem MiSTer).
 """
 import json
@@ -46,7 +63,7 @@ import urllib.request
 from fe.log import LOG
 
 DATEI = "/media/fat/frontend/town.json"
-SCHALTER = ("spielt", "erfolge", "netplay")
+SCHALTER = ("spielt", "erfolge", "netplay", "tafel")
 NAME_MAX = 32
 TEXT_MAX = 1900                 # Discord erlaubt 2000 Zeichen
 ABSTAND = 2.0                   # Sekunden zwischen zwei Nachrichten
@@ -55,16 +72,24 @@ SPIELT_PAUSE = 15 * 60          # dasselbe Spiel nicht oefter melden
 USER_AGENT = ("DragendFrontend/1.0 "
               "(+https://github.com/dragrem2k-coder/mister-frontend)")
 ABSENDER = "Dragend Town"
+BOT_KOPF = "X-Town-Schluessel"
+HERZSCHLAG = 60.0               # Sekunden zwischen zwei Lebenszeichen
+GESPIELT_AB = 60                # kuerzere Runden zaehlen nicht
+SEKUNDEN_MAX = 24 * 3600
 
 _WEBHOOK = re.compile(
     r"^https://(?:(?:ptb|canary)\.)?discord(?:app)?\.com/api/webhooks/"
     r"(\d{5,25})/([A-Za-z0-9_\-]{20,100})$")
+_SERVER = re.compile(
+    r"^(https?)://([A-Za-z0-9.\-]{1,253}|\[[0-9A-Fa-f:.]{2,45}\])"
+    r"(?::(\d{1,5}))?/?$")
+_SCHLUESSEL = re.compile(r"^[A-Za-z0-9_\-]{20,80}$")
 
 
 # --------------------------------------------------------- Einstellungen
 def vorgaben():
     return {"webhook": "", "name": "", "spielt": False, "erfolge": False,
-            "netplay": False}
+            "netplay": False, "server": "", "schluessel": "", "tafel": False}
 
 
 def laden(pfad=None):
@@ -82,6 +107,10 @@ def laden(pfad=None):
         d["webhook"] = roh["webhook"].strip()
     if isinstance(roh.get("name"), str):
         d["name"] = name_saeubern(roh["name"])
+    if isinstance(roh.get("server"), str):
+        d["server"] = server_saeubern(roh["server"])
+    if schluessel_gueltig(roh.get("schluessel")):
+        d["schluessel"] = roh["schluessel"]
     for k in SCHALTER:
         d[k] = roh.get(k) is True
     return d
@@ -122,6 +151,37 @@ def maskiert(url):
     return "discord.com/api/webhooks/%s…/****" % m.group(1)[:4]
 
 
+def server_saeubern(text):
+    """Die Adresse des Town-Bots: "192.168.178.30:8091" wird
+    "http://192.168.178.30:8091"; nur Rechner und Port, kein Pfad.
+    Ungueltig: ""."""
+    text = (text or "").strip() if isinstance(text, str) else ""
+    if text and "://" not in text:
+        text = "http://" + text
+    m = _SERVER.match(text)
+    if not m or (m.group(3) and not 0 < int(m.group(3)) < 65536):
+        return ""
+    return text.rstrip("/")
+
+
+def schluessel_gueltig(schluessel):
+    return isinstance(schluessel, str) and bool(_SCHLUESSEL.match(schluessel))
+
+
+def schluessel_maskiert(schluessel):
+    return (schluessel[:4] + "…") if schluessel_gueltig(schluessel) else ""
+
+
+def modus(d=None):
+    """"bot" (Adresse und Schluessel), "webhook" oder None."""
+    d = laden() if d is None else d
+    if d.get("server") and schluessel_gueltig(d.get("schluessel")):
+        return "bot"
+    if d.get("webhook"):
+        return "webhook"
+    return None
+
+
 def name_saeubern(name):
     """Leerraum (auch Tab, Zeilenwechsel) wird ein Leerzeichen, andere
     Steuerzeichen fallen weg; hoechstens NAME_MAX Zeichen."""
@@ -131,8 +191,7 @@ def name_saeubern(name):
 
 
 def eingerichtet(d=None):
-    d = laden() if d is None else d
-    return bool(d.get("webhook"))
+    return modus(d) is not None
 
 
 def an(schalter, d=None):
@@ -210,6 +269,34 @@ def senden_jetzt(url, text, oeffnen=None, schlaf=time.sleep):
     return ok, status
 
 
+def bot_anfrage(server, schluessel, pfad, daten=None, timeout=6.0,
+                oeffnen=None):
+    """Eine Anfrage an den Town-Bot: GET (daten None) oder POST (JSON).
+    -> (ok, status, antwort als dict oder None). Der Schluessel steht nur
+    in der Kopfzeile, nie im Protokoll."""
+    server = server_saeubern(server)
+    if not server or not schluessel_gueltig(schluessel):
+        return False, 0, None
+    kopf = {BOT_KOPF: schluessel, "User-Agent": USER_AGENT}
+    roh = None
+    if daten is not None:
+        roh = json.dumps(daten).encode("utf-8")
+        kopf["Content-Type"] = "application/json"
+    req = urllib.request.Request(server + pfad, data=roh, headers=kopf,
+                                 method="GET" if daten is None else "POST")
+    try:
+        with (oeffnen or urllib.request.urlopen)(req, timeout=timeout) as r:
+            antwort = json.loads(r.read(65536).decode("utf-8") or "{}")
+            return True, getattr(r, "status", 200), \
+                antwort if isinstance(antwort, dict) else {}
+    except urllib.error.HTTPError as e:
+        LOG("Town-Bot: %s%s -> %s" % (server, pfad, e.code))
+        return False, e.code, None
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        LOG("Town-Bot: %s nicht erreichbar: %s" % (server, type(e).__name__))
+        return False, 0, None
+
+
 class Sender(object):
     """Ein Faden, der die Nachrichten nacheinander schickt - mit Abstand
     (ABSTAND) und hoechstens WARTESCHLANGE_MAX offenen."""
@@ -230,8 +317,17 @@ class Sender(object):
         """In die Warteschlange; False, wenn sie voll ist."""
         if not webhook_gueltig(url) or not text:
             return False
+        return self._einreihen(("webhook", url, text))
+
+    def bot(self, server, schluessel, pfad, daten):
+        """Eine Meldung an den Town-Bot einreihen."""
+        if not server_saeubern(server) or not schluessel_gueltig(schluessel):
+            return False
+        return self._einreihen(("bot", server, schluessel, pfad, daten))
+
+    def _einreihen(self, auftrag):
         try:
-            self._q.put_nowait((url, text))
+            self._q.put_nowait(auftrag)
         except queue.Full:
             LOG("Town: Warteschlange voll - Nachricht verworfen")
             return False
@@ -246,20 +342,25 @@ class Sender(object):
     def _lauf(self):
         while True:
             try:
-                url, text = self._q.get(timeout=30)
+                auftrag = self._q.get(timeout=30)
             except queue.Empty:
                 return
-            if self._zuletzt is not None:
-                rest = ABSTAND - (self._uhr() - self._zuletzt)
-                if rest > 0:
-                    self._schlaf(rest)
             try:
-                ok, _status = senden_jetzt(url, text, oeffnen=self._oeffnen,
-                                           schlaf=self._schlaf)
+                if auftrag[0] == "bot":
+                    ok = bot_anfrage(*auftrag[1:], oeffnen=self._oeffnen)[0]
+                else:
+                    # Abstand nur zwischen Discord-Nachrichten
+                    if self._zuletzt is not None:
+                        rest = ABSTAND - (self._uhr() - self._zuletzt)
+                        if rest > 0:
+                            self._schlaf(rest)
+                    ok = senden_jetzt(auftrag[1], auftrag[2],
+                                      oeffnen=self._oeffnen,
+                                      schlaf=self._schlaf)[0]
+                    self._zuletzt = self._uhr()
             except Exception as e:                       # noqa: BLE001
                 LOG("Town: Fehler beim Senden: %s" % type(e).__name__)
                 ok = False
-            self._zuletzt = self._uhr()
             with self._sperre:
                 if ok:
                     self.gesendet += 1
@@ -280,28 +381,28 @@ class Sender(object):
 
 class Town(object):
     """Was das Frontend benutzt: liest die Einstellungen frisch (die
-    Verwaltung im Browser kann sie jederzeit aendern) und schickt die
-    drei Arten von Nachrichten."""
+    Verwaltung im Browser kann sie jederzeit aendern) und meldet - ueber
+    den Bot, wenn einer eingerichtet ist, sonst ueber den Webhook."""
 
     def __init__(self, pfad=None, sender=None, uhr=time.monotonic):
         self.pfad = pfad
         self.sender = sender or Sender()
         self.uhr = uhr
         self._spielt_zuletzt = {}
+        self.jetzt = ("menue", "", "")       # zustand, spiel, system
+        self._auf_tafel = False
+        self._faden = None
 
     def einstellungen(self):
         return laden(self.pfad)
 
-    def _schicken(self, schalter, text):
-        d = self.einstellungen()
-        if not an(schalter, d):
-            return False
-        return self.sender.senden(d["webhook"], text)
+    def _bot(self, d, pfad, daten):
+        return self.sender.bot(d["server"], d["schluessel"], pfad, daten)
 
     def spielt(self, text_fn, spiel, system):
-        """text_fn(name, spiel, system) -> Text. Dasselbe Spiel innerhalb
-        von SPIELT_PAUSE nur einmal (wer mehrmals neu startet, schreibt
-        nicht den Kanal voll)."""
+        """text_fn(name, spiel, system) -> Text (nur fuer den Webhook).
+        Dasselbe Spiel innerhalb von SPIELT_PAUSE nur einmal (wer
+        mehrmals neu startet, schreibt nicht den Kanal voll)."""
         d = self.einstellungen()
         if not an("spielt", d):
             return False
@@ -311,6 +412,9 @@ class Town(object):
         if alt is not None and jetzt - alt < SPIELT_PAUSE:
             return False
         self._spielt_zuletzt[schl] = jetzt
+        if modus(d) == "bot":
+            return self._bot(d, "/api/ereignis", {
+                "art": "spielt", "spiel": spiel, "system": system})
         return self.sender.senden(d["webhook"], text_fn(
             entschaerfen(anzeigename(d)), entschaerfen(spiel),
             entschaerfen(system)))
@@ -319,6 +423,10 @@ class Town(object):
         d = self.einstellungen()
         if not an("erfolge", d):
             return False
+        if modus(d) == "bot":
+            return self._bot(d, "/api/ereignis", {
+                "art": "erfolg", "spiel": spiel or "?", "titel": titel,
+                "punkte": max(0, min(1000, int(punkte or 0)))})
         return self.sender.senden(d["webhook"], text_fn(
             entschaerfen(anzeigename(d)), entschaerfen(titel),
             int(punkte or 0), entschaerfen(spiel)))
@@ -327,6 +435,91 @@ class Town(object):
         d = self.einstellungen()
         if not an("netplay", d):
             return False
+        if modus(d) == "bot":
+            return self._bot(d, "/api/ereignis", {
+                "art": "netplay", "spiel": spiel, "system": system})
         return self.sender.senden(d["webhook"], text_fn(
             entschaerfen(anzeigename(d)), entschaerfen(spiel),
             entschaerfen(system)))
+
+    # ------------------------------------------------- nur mit dem Bot
+    def gespielt(self, spiel, system, sekunden):
+        """Die Spielzeit einer Runde (Bestenliste). Mit "spielt"."""
+        d = self.einstellungen()
+        if modus(d) != "bot" or not an("spielt", d) \
+                or not sekunden or sekunden < GESPIELT_AB:
+            return False
+        return self._bot(d, "/api/ereignis", {
+            "art": "gespielt", "spiel": spiel, "system": system,
+            "sekunden": int(min(sekunden, SEKUNDEN_MAX))})
+
+    def zustand(self, zustand, spiel="", system=""):
+        """"menue" oder "spielt" - und gleich ein Lebenszeichen."""
+        self.jetzt = (zustand, spiel or "", system or "")
+        return self.herzschlag_einmal()
+
+    def herzschlag_einmal(self):
+        """Ein Lebenszeichen, wenn Bot und "tafel" an sind. Ist "tafel"
+        gerade AUS geworden: einmal "weg", damit man gleich von der
+        Tafel verschwindet."""
+        d = self.einstellungen()
+        if modus(d) != "bot":
+            return False
+        if not an("tafel", d):
+            if not self._auf_tafel:
+                return False
+            self._auf_tafel = False
+            return self._bot(d, "/api/status", {"zustand": "weg",
+                                                "tafel": False})
+        zustand, spiel, system = self.jetzt
+        daten = {"zustand": zustand, "tafel": True}
+        if zustand == "spielt" and an("spielt", d):
+            daten.update(spiel=spiel, system=system)
+        self._auf_tafel = True
+        return self._bot(d, "/api/status", daten)
+
+    def herzschlag_starten(self):
+        """Ein Faden, der alle HERZSCHLAG Sekunden herzschlag_einmal()
+        ruft. Einmal je Town."""
+        if self._faden is not None:
+            return False
+
+        def lauf():
+            while True:
+                try:
+                    self.herzschlag_einmal()
+                except Exception as e:                   # noqa: BLE001
+                    LOG("Town: Herzschlag: %s" % type(e).__name__)
+                time.sleep(HERZSCHLAG)
+        self._faden = threading.Thread(target=lauf, daemon=True)
+        self._faden.start()
+        return True
+
+    def abschied(self, timeout=2.0, oeffnen=None):
+        """Beim Beenden: sofort "weg" (nicht ueber die Warteschlange -
+        der Faden lebt gleich nicht mehr)."""
+        d = self.einstellungen()
+        if modus(d) != "bot" or not self._auf_tafel:
+            return False
+        self._auf_tafel = False
+        return bot_anfrage(d["server"], d["schluessel"], "/api/status",
+                           {"zustand": "weg", "tafel": False},
+                           timeout=timeout, oeffnen=oeffnen)[0]
+
+    def tafel(self, timeout=5.0, oeffnen=None):
+        """Die Tafel vom Bot: (True, dict) oder (False, Status)."""
+        d = self.einstellungen()
+        if modus(d) != "bot":
+            return False, 0
+        ok, status, antwort = bot_anfrage(d["server"], d["schluessel"],
+                                          "/api/tafel", timeout=timeout,
+                                          oeffnen=oeffnen)
+        return (True, antwort) if ok else (False, status)
+
+    def hallo(self, timeout=6.0, oeffnen=None):
+        """Testnachricht an den Bot: (ok, status, name)."""
+        d = self.einstellungen()
+        ok, status, antwort = bot_anfrage(d["server"], d["schluessel"],
+                                          "/api/hallo", {}, timeout=timeout,
+                                          oeffnen=oeffnen)
+        return ok, status, (antwort or {}).get("name", "")

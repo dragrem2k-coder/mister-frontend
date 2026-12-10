@@ -177,6 +177,16 @@ tr.waehlbar{cursor:pointer}tr.waehlbar:hover td{background:var(--fl2)}tr.gewaehl
       <div class="zeile" style="margin-top:4px">
         <input type="password" id="town-webhook" autocomplete="off" style="flex:1 1 320px" placeholder="discord.com/api/webhooks/…">
       </div>
+      <h3 class="klein" style="margin:16px 0 4px" data-t="town_bot_kopf">Oder mit dem Town-Bot (Tafel, Bestenlisten)</h3>
+      <p class="klein" style="margin-top:0" data-t="town_bot_text">In Discord /anmelden eingeben – der Bot schickt dir Server und Schlüssel. Ist beides eingetragen, geht alles über den Bot.</p>
+      <label class="klein" for="town-server" data-t="town_server">Town-Server</label>
+      <div class="zeile" style="margin-top:4px">
+        <input type="text" id="town-server" autocomplete="off" style="flex:1 1 320px" placeholder="192.168.178.30:8091">
+      </div>
+      <label class="klein" for="town-schluessel" data-t="town_schluessel">Schlüssel</label>
+      <div class="zeile" style="margin-top:4px">
+        <input type="password" id="town-schluessel" autocomplete="off" style="flex:1 1 320px">
+      </div>
       <label class="klein" for="town-name" data-t="town_name">Spitzname in Discord</label>
       <div class="zeile" style="margin-top:4px">
         <input type="text" id="town-name" maxlength="32">
@@ -185,11 +195,13 @@ tr.waehlbar{cursor:pointer}tr.waehlbar:hover td{background:var(--fl2)}tr.gewaehl
         <label><input type="checkbox" id="town-spielt"> <span data-t="town_spielt">„Spielt gerade“ melden</span></label>
         <label><input type="checkbox" id="town-erfolge"> <span data-t="town_erfolge">RA-Erfolge melden</span></label>
         <label><input type="checkbox" id="town-netplay"> <span data-t="town_netplay">Netplay-Suche im Kontextmenü</span></label>
+        <label><input type="checkbox" id="town-tafel"> <span data-t="town_tafel">Mich auf der Tafel zeigen (nur mit Town-Bot)</span></label>
       </div>
       <div class="leiste" style="margin-top:12px">
         <button class="knopf gut" id="town-speichern" data-t="town_speichern">Speichern</button>
         <button class="knopf" id="town-test" data-t="town_test">Testnachricht</button>
         <button class="knopf rot" id="town-weg" data-t="town_weg">Webhook entfernen</button>
+        <button class="knopf rot" id="town-bot-weg" data-t="town_bot_weg">Town-Bot entfernen</button>
       </div>
     </div>
   </section>
@@ -457,7 +469,10 @@ const T = {
   de: {town_tab:"Town",town_titel:"Dragend Town (Discord)",town_text:"Dragend schreibt in einen Kanal auf dem Discord-Server – nur, was du hier einschaltest. Die Webhook-Adresse bekommst du vom Admin des Servers; gib sie nicht weiter.",
     town_webhook:"Webhook-Adresse",town_name:"Spitzname in Discord",town_spielt:"„Spielt gerade“ melden",town_erfolge:"RA-Erfolge melden",town_netplay:"Netplay-Suche im Kontextmenü",
     town_speichern:"Speichern",town_test:"Testnachricht",town_weg:"Webhook entfernen",town_ein:"Eingerichtet: %s",town_aus:"Noch nicht eingerichtet.",
-    town_gespeichert:"Gespeichert.",town_test_ok:"Testnachricht geschickt – schau in Discord nach.",town_test_fehler:"Testnachricht ging nicht (%s).",town_frage_weg:"Webhook-Adresse entfernen?",
+    town_gespeichert:"Gespeichert.",town_bot_kopf:"Oder mit dem Town-Bot (Tafel, Bestenlisten)",
+    town_bot_text:"In Discord /anmelden eingeben – der Bot schickt dir Server und Schlüssel. Ist beides eingetragen, geht alles über den Bot.",
+    town_server:"Town-Server",town_schluessel:"Schlüssel",town_tafel:"Mich auf der Tafel zeigen (nur mit Town-Bot)",town_bot_weg:"Town-Bot entfernen",
+    town_bot_ein:"Town-Bot: %s (Schlüssel %s)",town_bot_ok:"Mit dem Town-Bot verbunden als %s.",town_frage_bot_weg:"Verbindung zum Town-Bot entfernen?",town_test_ok:"Testnachricht geschickt – schau in Discord nach.",town_test_fehler:"Testnachricht ging nicht (%s).",town_frage_weg:"Webhook-Adresse entfernen?",
     titel:"Verwaltung",spiele:"Spiele",papierkorb:"Papierkorb",suchen:"Suchen …",hochladen:"ROMs hinzufügen",
     unterordner:"Unterordner (leer = direkt)",ablage:"Dateien hierher ziehen oder klicken",spiel:"Spiel",ordner:"Ordner",
     groesse:"Größe",mehr:"Mehr anzeigen",leeren:"Papierkorb leeren",woher:"War in",wann:"Gelöscht",
@@ -498,7 +513,10 @@ const T = {
   en: {town_tab:"Town",town_titel:"Dragend Town (Discord)",town_text:"Dragend posts into a channel on the Discord server – only what you switch on here. You get the webhook address from the server admin; don't pass it on.",
     town_webhook:"Webhook address",town_name:"Nickname in Discord",town_spielt:"Post \"now playing\"",town_erfolge:"Post RA achievements",town_netplay:"Netplay search in the context menu",
     town_speichern:"Save",town_test:"Test message",town_weg:"Remove webhook",town_ein:"Set up: %s",town_aus:"Not set up yet.",
-    town_gespeichert:"Saved.",town_test_ok:"Test message sent – have a look in Discord.",town_test_fehler:"Test message failed (%s).",town_frage_weg:"Remove the webhook address?",
+    town_gespeichert:"Saved.",town_bot_kopf:"Or with the Town bot (board, leaderboards)",
+    town_bot_text:"Type /anmelden in Discord – the bot sends you server and key. With both entered, everything goes through the bot.",
+    town_server:"Town server",town_schluessel:"Key",town_tafel:"Show me on the board (Town bot only)",town_bot_weg:"Remove Town bot",
+    town_bot_ein:"Town bot: %s (key %s)",town_bot_ok:"Connected to the Town bot as %s.",town_frage_bot_weg:"Remove the Town bot connection?",town_test_ok:"Test message sent – have a look in Discord.",town_test_fehler:"Test message failed (%s).",town_frage_weg:"Remove the webhook address?",
     titel:"Management",spiele:"Games",papierkorb:"Trash",suchen:"Search …",hochladen:"Add ROMs",
     unterordner:"Sub-folder (empty = directly)",ablage:"Drop files here or click",spiel:"Game",ordner:"Folder",
     groesse:"Size",mehr:"Show more",leeren:"Empty trash",woher:"Was in",wann:"Deleted",
@@ -988,24 +1006,36 @@ async function miStarten(){
 }
 $("mi-start").onclick = () => miStarten();
 $("mi-stopp").onclick = () => { if(miLauf) miLauf.stopp = true; };
-// ---------------------------------------------------- Town (Build 399)
+// ---------------------------------------------------- Town (Build 399, Bot: Build 400)
+$("town-bot-weg").onclick = async () => {
+  if(!confirm(L.town_frage_bot_weg)) return;
+  try{ townZeigen(await api("/api/town", {bot_entfernen:true})); meldung(L.town_gespeichert); }
+  catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message, true); }
+};
 function townZeigen(j){
-  $("town-stand").textContent = j.eingerichtet ? f(L.town_ein, j.webhook) : L.town_aus;
+  $("town-stand").textContent = j.modus==="bot" ? f(L.town_bot_ein, j.server, j.schluessel)
+    : (j.eingerichtet ? f(L.town_ein, j.webhook) : L.town_aus);
   $("town-webhook").value = ""; $("town-name").value = j.name || "";
+  $("town-server").value = j.server || ""; $("town-schluessel").value = "";
+  $("town-schluessel").placeholder = j.schluessel || "";
   $("town-spielt").checked = !!j.spielt; $("town-erfolge").checked = !!j.erfolge; $("town-netplay").checked = !!j.netplay;
-  $("town-test").disabled = !j.eingerichtet; $("town-weg").disabled = !j.eingerichtet;
+  $("town-tafel").checked = !!j.tafel;
+  $("town-test").disabled = !j.eingerichtet; $("town-weg").disabled = !j.webhook; $("town-bot-weg").disabled = !j.server;
 }
 async function townLaden(){
   try{ townZeigen(await api("/api/town")); }catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message, true); }
 }
 $("town-speichern").onclick = async () => {
   try{ townZeigen(await api("/api/town", {webhook:$("town-webhook").value.trim(), name:$("town-name").value.trim(),
-      spielt:$("town-spielt").checked, erfolge:$("town-erfolge").checked, netplay:$("town-netplay").checked}));
+      server:$("town-server").value.trim(), schluessel:$("town-schluessel").value.trim(),
+      spielt:$("town-spielt").checked, erfolge:$("town-erfolge").checked, netplay:$("town-netplay").checked,
+      tafel:$("town-tafel").checked}));
     meldung(L.town_gespeichert); }
   catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message, true); }
 };
 $("town-test").onclick = async () => {
-  try{ const j = await api("/api/town_test", {}); meldung(j.ok ? L.town_test_ok : f(L.town_test_fehler, j.status), !j.ok); }
+  try{ const j = await api("/api/town_test", {});
+    meldung(j.ok ? (j.name ? f(L.town_bot_ok, j.name) : L.town_test_ok) : f(L.town_test_fehler, j.status), !j.ok); }
   catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message, true); }
 };
 $("town-weg").onclick = async () => {

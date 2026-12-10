@@ -71,11 +71,11 @@ GRUPPEN = [
      [
          dict(kinds=("town_test",), titel="Testnachricht / Einrichten",
               text="Ist Town eingerichtet, schickt dieser Punkt eine "
-                   "Testnachricht in den Kanal. Sonst steht hier, wie es "
-                   "geht: im Browser die Verwaltung öffnen (http://<MiSTer>:8090), "
-                   "Reiter „Town“, die Webhook-Adresse vom Server-Admin "
-                   "einfügen und einen Spitznamen wählen. Die Adresse ist "
-                   "geheim – sie kommt nicht in Sicherungen und wird im "
+                   "Testnachricht – mit dem Town-Bot prüft er die "
+                   "Verbindung. Sonst steht hier, wie es geht: im Browser "
+                   "die Verwaltung öffnen (http://<MiSTer>:8090), Reiter "
+                   "„Town“, Webhook-Adresse oder Server und Schlüssel aus "
+                   "/anmelden eintragen. Beides ist geheim und wird im "
                    "Fehlerbericht geschwärzt.",
               vorgabe=None, marken=("netz",)),
          dict(kinds=("town_spielt",), titel="„Spielt gerade“ melden",
@@ -98,6 +98,20 @@ GRUPPEN = [
                    "verabreden kann man sich dann dort.",
               vorgabe="AUS", marken=("sofort", "bedingt"),
               bedingt="wenn Town eingerichtet ist"),
+         dict(kinds=("town_tafel",), titel="Tafel: wer ist am MiSTer",
+              text="Fragt den Town-Bot, wer gerade am MiSTer ist und was "
+                   "gespielt wird, dazu die Bestenlisten der Woche "
+                   "(Spielzeit und RA-Erfolge). Alle 30 Sekunden neu; "
+                   "jede Taste führt zurück.",
+              vorgabe=None, marken=("netz", "bedingt"),
+              bedingt="mit dem Town-Bot (Server und Schlüssel aus "
+                      "/anmelden)"),
+         dict(kinds=("town_tafel_an",), titel="Mich auf der Tafel zeigen",
+              text="Schickt dem Town-Bot jede Minute ein Lebenszeichen – "
+                   "„im Menü“ oder das Spiel, wenn auch „Spielt gerade“ an "
+                   "ist. Ausschalten nimmt dich sofort von der Tafel.",
+              vorgabe="AUS", marken=("sofort", "netz", "bedingt"),
+              bedingt="mit dem Town-Bot"),
      ]),
     ("sys_group_stats", "Statistiken & Erfolge",
      "Was Dragend über dein Spielen mitzählt – und die eigenen Wertungen "

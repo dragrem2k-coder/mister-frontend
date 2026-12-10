@@ -13,6 +13,15 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Dragend Town mit eigenem Bot.** Der neue *Dragend Town Bot* (zum
+  Testen als `Dragend-Town-Bot.exe` für Windows) hält im Discord eine
+  angepinnte **Live-Tafel** aktuell – wer gerade am MiSTer ist, was gespielt
+  wird, Spielzeit und RA-Erfolge der Woche – und beantwortet `/wer`,
+  `/bestenliste` und `/spiel`. Mitspieler holen sich mit `/anmelden` einen
+  persönlichen Schlüssel und tragen ihn im Browser (Reiter *Town*) ein. Die
+  Tafel gibt es auch **am Fernseher** unter *System → Dragend Town*.
+  „Mich auf der Tafel zeigen“ ist ein eigener Schalter, aus, bis man ihn
+  einschaltet.
 - **Dragend Town: Discord.** Dragend schreibt auf Wunsch in einen Kanal
   des Dragend-Discord-Servers: wer gerade was spielt, neue
   RetroAchievements-Erfolge und „Mitspieler suchen“ fürs Netplay (aus dem

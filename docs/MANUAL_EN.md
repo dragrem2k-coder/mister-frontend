@@ -175,6 +175,7 @@ history to read up on (`CHANGELOG.md`).
    - 8k. RetroAchievements progress
    - 8l. Choosing a standard or RA core
    - 8l-2. Dragend Town: Discord (build 399)
+   - 8l-3. Dragend Town with the Town bot (build 400)
    - 8m. Completed status + your own achievements
    - 8n. Easter-egg system (secrets) + frontend levels
    - 8o. CRT test pattern
@@ -2124,6 +2125,74 @@ reason.
 
 ROMs are **not** traded via Town.
 
+## 8l-3. Dragend Town with the Town bot (build 400)
+
+The webhook from 8l-2 can only post. The **Town bot** also remembers who
+is on the MiSTer right now and keeps count. That gives you:
+
+- **the board in Discord:** a pinned message in the Town channel that the
+  bot keeps updating – who is on the MiSTer and what they play, plus play
+  time and RA achievements of the week;
+- **commands in Discord:** `/wer` (who), `/bestenliste` (leaderboard: play
+  time or RA achievements, week or all time), `/spiel <name>` (who played
+  it?);
+- **the board on the TV:** *System → Dragend Town (Discord) → Board: who is
+  on the MiSTer* – refreshes every 30 seconds, any button goes back.
+
+The bot is a small program of its own: **`Dragend-Town-Bot.exe`** for
+Windows (under *Releases* on GitHub) or `town_bot/dragend_town_bot.py` with
+Python and `discord.py`, e.g. later on a server.
+
+### Setting up the bot (once, the admin)
+
+1. On <https://discord.com/developers/applications> **New Application**,
+   name e.g. "Dragend Town".
+2. On the left **Bot** → **Reset Token** → copy the token. The token is a
+   password: give it to nobody, post it nowhere.
+3. On the left **OAuth2** → **URL Generator**: tick `bot` and
+   `applications.commands`; permissions *View Channels*, *Send Messages*,
+   *Embed Links*, *Read Message History*, *Manage Messages*. Open the
+   generated address and add the bot to your server.
+4. Put `Dragend-Town-Bot.exe` into a **folder of its own** and start it. On
+   the first start the window asks for the token (not shown), the port
+   (Enter = 8091) and the address (Enter = this PC on the home network).
+   This is stored in `town_bot.json` next to it, the data in `town.db`.
+5. If Windows asks about the firewall: allow **Private networks**.
+6. In Discord type `/town-einrichten` in the channel you want. The board
+   appears there and is pinned.
+
+The window must stay open – closing it stops the bot. The board is only
+current while it runs.
+
+### Connecting players
+
+1. In Discord `/anmelden` (optionally with a nickname). Only you see the
+   reply: **Town server** and **key**.
+2. Open the management page in the browser (`http://<MiSTer>:8090`), tab
+   **Town**, enter both under "Town bot", tick the boxes, **Save**, **Test
+   message** – "Connected to the Town bot as …".
+3. Switch on **"Show me on the board"** to appear on the board (a sign of
+   life every minute; the game only if "now playing" is on too). Switching
+   it off removes you immediately.
+
+With the bot entered, everything goes through it; the webhook rests. Play
+time for the leaderboard counts with the "now playing" switch (rounds of a
+minute or more). `/anmelden` again gives a new key, the old one stops
+working. `/abmelden` deletes you and all your data at the bot.
+
+**Home network only or from anywhere?** With the bot on your PC, at first
+only MiSTers on the same network reach it. Players from outside need a port
+forward in the router (TCP 8091 to the PC) and a fixed address (DynDNS) – or
+later a server in the cloud. The connection between Dragend and the bot is
+then unencrypted (`http`); for permanent use on the internet put a server
+with `https` in front.
+
+**Security:** The bot stores only a checksum of each key. Without a valid
+key it does not answer, after ten failed attempts it blocks the address for
+a minute, and each key may make at most 60 requests a minute. In Dragend
+the key is secret like the webhook: shortened in the browser, excluded from
+backups, redacted in the error report.
+
 ## 8m. Completed status + your own achievements
 
 **Completed status:** F7 marks the current game as completed (press again
@@ -3947,9 +4016,11 @@ own achievement popup or start box does not exist in the RA program yet.
 | Post "now playing": ON/OFF | `town_spielt` |
 | Post RA achievements: ON/OFF | `town_erfolge` |
 | Netplay search in the context menu: ON/OFF | `town_netplay_an` |
+| Board: who is on the MiSTer (since build 400, with Town bot) | `town_tafel` |
+| Show me on the board: ON/OFF (since build 400, with Town bot) | `town_tafel_an` |
 
 The three switches only appear once Town is set up in the browser (see
-8l-2).
+8l-2), the two board entries only with the Town bot (8l-3).
 
 ### Statistics & achievements
 
