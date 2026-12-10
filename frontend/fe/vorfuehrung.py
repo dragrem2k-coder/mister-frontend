@@ -189,7 +189,9 @@ GRUPPEN = (
       "screen_mirror", "vorfuehrung", "sicherung", "spielstaende",
       "speicherplatz", "rueckfall", "erste_hilfe", "netzwerk",
       "verwaltung", "verwaltung_pin",
-      "fehlerbericht"),
+      "fehlerbericht",
+      # Build 399: Dragend Town
+      "town_test", "town_spielt", "town_erfolge", "town_netplay_an"),
      ("autostart", "update_check", "timezone")),
 )
 

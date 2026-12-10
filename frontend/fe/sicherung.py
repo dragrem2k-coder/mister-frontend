@@ -24,7 +24,8 @@ beim naechsten neuen Schalter schon veraltet. Die Regel:
 DRAUSSEN BLEIBT, und zwar beim Sichern UND beim Zurueckspielen:
 
     - Zugangsdaten. retroachievements.cfg (RA-Name und API-Schluessel)
-      und stream_config.json (OBS-Passwort). Eine Sicherung ist eine
+      und stream_config.json (OBS-Passwort), seit Build 399 auch
+      town.json (Discord-Webhook von Dragend Town). Eine Sicherung ist eine
       Datei, die man herumtraegt und verschickt - ein Schluessel hat
       darin nichts zu suchen. Nach einem Umzug traegt man ihn einmal
       neu ein. /media/fat/retroachievements.cfg (MiSTers eigene, mit
@@ -85,6 +86,9 @@ ENDUNGEN = ("", ".json", ".txt")
 DRAUSSEN = frozenset((
     # Zugangsdaten
     "retroachievements.cfg", "stream_config.json",
+    # Build 399: die Discord-Webhook-Adresse von Dragend Town - wer sie
+    # kennt, kann in den Kanal schreiben
+    "town.json",
     # nur lesen, nie anlegen
     "cover_basis.txt",
     # gehoert zu dieser einen Karte ("disable" schaltet Dragend ab -

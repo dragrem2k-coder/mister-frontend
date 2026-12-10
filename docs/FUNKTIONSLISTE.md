@@ -58,6 +58,10 @@ Frontend liest diese Datei, legt sie aber nie an und
 aendert darin hoechstens die eine Zeile, um die es
 gerade geht.
 
+### Dragend Town (Discord) (1 Eintraege)
+
+- `Nicht eingerichtet - im Browser einrichten (Reiter Town)`
+
 ### Statistiken & Erfolge (10 Eintraege)
 
 - `Top 10: meistgespielt`
@@ -207,6 +211,7 @@ ein Ordner oder eine Kategorie.
 - Als durchgespielt merken
 - Bewerten...
 - Heft-Tests (Kultboy)
+- Mitspieler suchen (Discord)
 - Arcade-Spiel prüfen
 - Diesen Eintrag ausblenden
 - Suchen
@@ -458,6 +463,7 @@ Quelltext selbst beschrieben ist.
 - **spielstaende** - Spielstaende sichern (Build 369)
 - **startweg** - Der Startweg beim Einschalten: wie lange war MiSTers OSD zu sehen? (Build 362) NUTZERWUNSCH: "gibt es irgendeine Moeglichkeit, dass wenn ich den MiSTer starte, man nicht erst das normale OSD-Menue sieht, sondern unser Frontend ...
 - **system_texte** - Die Texte fuer "Das Systemmenue erklaert" (Build 357)
+- **town** - Dragend Town - Dragend schreibt in einen Discord-Kanal (Build 399)
 - **versionen** - Regionen und Versionen unter
 - **versteckt** - Ausgeblendete Eintraege (Build 256)
 - **verwaltung** - Die Verwaltung im Browser (Build 387)

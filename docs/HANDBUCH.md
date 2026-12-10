@@ -178,6 +178,7 @@ Nachlesen (`CHANGELOG.md`).
    - 8j-4. Die Zeitmaschine
    - 8k. RetroAchievements-Fortschritt
    - 8l. Standard- oder RA-Core wählen
+   - 8l-2. Dragend Town: Discord (Build 399)
    - 8m. Durchgespielt-Status + eigene Erfolge
    - 8n. Easter-Egg-System (Geheimnisse) + Frontend-Level
    - 8o. CRT-Testbild
@@ -2270,6 +2271,51 @@ sortiert wie deine eigenen ROM-Unterordner, pro System nach Anzahl
 verfügbarer Erfolge (die größten Gelegenheiten zuerst). Taucht nur
 auf, wenn RetroAchievements eingerichtet ist und tatsächlich etwas
 gefunden wird.
+
+## 8l-2. Dragend Town: Discord (Build 399)
+
+Dragend kann in einen Kanal auf dem **Dragend-Discord-Server** schreiben –
+so sehen alle, die mitmachen, wer gerade was spielt, wer welchen
+RetroAchievements-Erfolg geholt hat und wer einen Mitspieler fürs
+Netplay sucht. **Alles ist aus, bis du es einschaltest.**
+
+**Was gemeldet wird** (jedes einzeln schaltbar):
+
+- **Spielt gerade:** beim Spielstart „🎮 *Spitzname* spielt *Spiel*
+  (*System*)“. Dasselbe Spiel höchstens alle 15 Minuten.
+- **RA-Erfolge:** „🏆 *Spitzname*: *Erfolg* (+Punkte) – *Spiel*“. Braucht
+  ein in Dragend eingerichtetes RA-Konto (8k).
+- **Netplay-Suche:** bringt im Kontextmenü eines Spiels den Punkt
+  **„Mitspieler suchen (Discord)“**. Verabreden kann man sich dann im
+  Kanal.
+
+Die Vorführung meldet nie etwas.
+
+**Einrichten (einmal):**
+
+1. Der Admin des Servers legt im Kanal einen Webhook an
+   (Kanal bearbeiten → Integrationen → Webhooks → Neuer Webhook →
+   Webhook-URL kopieren) und gibt die Adresse privat weiter.
+2. Im Browser die Verwaltung öffnen (`http://<MiSTer>:8090`, siehe
+   System → Verwaltung), Reiter **„Town“**: Adresse einfügen, einen
+   Spitznamen wählen, Häkchen setzen, **Speichern**. **Testnachricht**
+   prüft die Verbindung.
+3. Am Fernseher lassen sich die Schalter jederzeit unter **System →
+   Dragend Town (Discord)** umlegen.
+
+**Die Adresse ist ein Geheimnis:** wer sie kennt, kann in diesen einen
+Kanal schreiben (nicht lesen, nichts anderes). Sie steht nur in
+`/media/fat/frontend/town.json`, nie im Repo, im Protokoll und im Browser
+nur gekürzt (`discord.com/api/webhooks/1234…/****`), nicht in Sicherungen
+und im Fehlerbericht geschwärzt. Wird sie doch bekannt: der Admin löscht
+den Webhook und legt einen neuen an.
+
+**Keine Erwähnungen:** Nachrichten gehen ohne @-Erwähnungen hinaus – ein
+Spielname wie „@everyone“ pingt niemanden an. Gesendet wird in einem
+eigenen Faden; ohne Netz oder bei einem Fehler startet das Spiel ganz
+normal, im Protokoll steht nur der Grund.
+
+ROMs werden über Town **nicht** getauscht.
 
 ## 8m. Durchgespielt-Status + eigene Erfolge
 
@@ -4366,6 +4412,18 @@ nennt, z. B. `MiSTer_RA`). Ältere Fassungen zeigen die Gruppe nicht – ein
 Schalter, der nichts bewirkt, wäre schlimmer als keiner. Ein Schalter, der
 MiSTers eigenes Erfolgs-Popup oder die Startbox abschaltet, gibt es im
 RA-Programm bisher nicht.
+
+### Dragend Town (Discord) — seit Build 399
+
+| Menüpunkt | Aktion |
+|---|---|
+| Testnachricht senden (als …) bzw. *Einrichten: im Browser* | `town_test` |
+| „Spielt gerade“ melden: AN/AUS | `town_spielt` |
+| RA-Erfolge melden: AN/AUS | `town_erfolge` |
+| Netplay-Suche im Kontextmenü: AN/AUS | `town_netplay_an` |
+
+Die drei Schalter erscheinen erst, wenn Town im Browser eingerichtet ist
+(siehe 8l-2).
 
 ### Statistiken & Erfolge
 

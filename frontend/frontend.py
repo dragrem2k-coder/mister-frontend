@@ -419,6 +419,7 @@ import fe.mister_system as MSYS
 # immer mit Praefix benutzt (RASET.schalter_lesen(...)), nie einzeln.
 import fe.ra_settings as RASET
 import fe.skript_wache as SKW       # Build 398: MiSTer-Skripte (Update All)
+import fe.town as TOWN              # Build 399: Dragend Town (Discord)
 # Modul-qualifiziert statt "from ... import C_BG": diese Werte werden
 # zur Laufzeit gesetzt (siehe farben_anwenden()), ein importierter Name
 # waere eine eingefrorene Kopie. Siehe den Modul-Kopf von
@@ -1919,6 +1920,9 @@ class Frontend:
         # Build 398: laeuft ein Skript aus MiSTers OSD (Update All ...),
         # haelt Dragend still - siehe fe/skript_wache.py.
         self._skriptwache = SKW.SkriptWache()
+        # Build 399: Dragend Town - schreibt in einen Discord-Kanal, nur
+        # wenn eingerichtet und eingeschaltet (fe/town.py).
+        self.town = TOWN.Town()
         # Build 296: was der Waechter gemeldet hat und noch nicht
         # nachgelesen ist, plus der Zeitpunkt, ab dem sich nichts mehr
         # geaendert hat. Siehe _rom_nachscan_pruefen(). Hier gesetzt
@@ -4323,6 +4327,9 @@ class Frontend:
                     kind, markiert[2] if len(markiert) > 2 else None):
                 # Build 350: die Heft-Tests von kultboy.com.
                 eintraege.append((t("ctx_kultboy"), "kultboy"))
+            if kind == "game" and self._town_an("netplay"):
+                # Build 399: Dragend Town - nur eingerichtet und an.
+                eintraege.append((t("ctx_town_netplay"), "town_netplay"))
             if markiert is not None and WT.ist_automat(
                     kind, markiert[2] if len(markiert) > 2 else None):
                 # Build 359: startet dieses Arcade-Spiel, und wenn
@@ -18771,6 +18778,13 @@ class Frontend:
             _FA._thumb_cache_anzahl = None
         if arten & {"namen", "favoriten"}:
             self._anzeige_geaendert()
+        if "town" in arten:
+            # Build 399: Dragend Town im Browser eingerichtet - die
+            # Beschriftungen im Systemmenue nennen jetzt den Namen.
+            try:
+                self._refresh_system_category()
+            except Exception:                            # noqa: BLE001
+                pass
         if arten:
             LOG("Verwaltung: uebernommen: %s" % ", ".join(sorted(arten)))
             self._force_full_redraw = True
@@ -20631,7 +20645,8 @@ class Frontend:
                                     # Zuschauer noch "frisch" anfuehlt
 
     def _watch_ra_achievements_during_play(self, game_id, stop_event,
-                                           label=None, syskey=None):
+                                           label=None, syskey=None,
+                                           town=False):
         """Laeuft als Hintergrund-Thread WAEHREND ein Spiel laeuft
         (siehe run_core()) - fragt periodisch RAs Erfolgsliste fuer
         GENAU DIESES Spiel ab und pusht neu freigeschaltete Erfolge
@@ -20686,9 +20701,11 @@ class Frontend:
                     seen_titles = earned_now
                 else:
                     new_ones = earned_now - seen_titles
-                    if new_ones and self.stream:
+                    if new_ones:
                         for name, desc, points, badge, earned, date, hardcore in achievements:
-                            if name in new_ones:
+                            if name not in new_ones:
+                                continue
+                            if self.stream:
                                 try:
                                     self.stream.publish_achievement({
                                         "title": name, "description": desc,
@@ -20696,6 +20713,10 @@ class Frontend:
                                     })
                                 except Exception:
                                     pass   # Overlay-Push ist nie kritisch
+                            # Build 399: Dragend Town (nur wenn an, nie
+                            # in der Vorfuehrung - town kommt vom Start)
+                            if town:
+                                self._town_erfolg(name, points, label)
                     seen_titles = earned_now
                 # DIE WAND (Build 253, Nutzerwunsch nach einem
                 # Screenshot): alle Erfolge des Spiels als Raster,
@@ -21493,12 +21514,19 @@ class Frontend:
         # Build 327: die Sitzungsbilanz - nur fuer einen Start mit dem
         # RA-Core (ra=True), siehe _ra_bilanz_beginnen().
         bilanz = self._ra_bilanz_beginnen(label, syskey) if ra else None
-        if self.stream and self._ra_lookup and label:
+        # Build 399: Dragend Town - "spielt gerade" (nie in der
+        # Vorfuehrung, die verspricht, nichts zu merken).
+        if label and not vorfuehrung:
+            self._town_spielt(label, syskey)
+        _town_erfolge = (not vorfuehrung and label
+                         and self._town_an("erfolge"))
+        if (self.stream or _town_erfolge) and self._ra_lookup and label:
             ra_watch_stop = threading.Event()
             threading.Thread(
                 target=self._watch_ra_achievements_during_play,
                 args=(None, ra_watch_stop), daemon=True,
-                kwargs={"label": label, "syskey": syskey}).start()
+                kwargs={"label": label, "syskey": syskey,
+                        "town": bool(_town_erfolge)}).start()
         # Build 377: Pads im Xbox-Modus ins Protokoll (seit Build 380
         # geht die Kombination auch mit ihnen, siehe fe/input.py).
         self._pads_ohne_zugang_melden()
@@ -28395,6 +28423,67 @@ class Frontend:
             if act is not None:
                 break
 
+    # ------------------------------------------------------------------
+    # BUILD 399: DRAGEND TOWN (Discord) - siehe fe/town.py.
+    # ------------------------------------------------------------------
+    def _town_an(self, schalter):
+        try:
+            return TOWN.an(schalter, self.town.einstellungen())
+        except Exception:                                # noqa: BLE001
+            return False
+
+    @staticmethod
+    def _town_systemname(syskey):
+        for e in list(GAME_SYSTEMS) + list(OPTIONAL_GAME_SYSTEMS):
+            if e[1] == syskey:
+                return e[0]
+        return "Arcade" if syskey == "ARCADE" else (syskey or "?")
+
+    def _town_spielt(self, label, syskey):
+        """"spielt gerade" - nie blockierend, nie ein Fehler nach oben."""
+        try:
+            self.town.spielt(lambda n, sp, sy: t("town_spielt", n, sp, sy),
+                             display_name(label),
+                             self._town_systemname(syskey))
+        except Exception:                                # noqa: BLE001
+            LOG("Town (spielt):\n" + traceback.format_exc())
+
+    def _town_erfolg(self, titel, punkte, label):
+        try:
+            self.town.erfolg(
+                lambda n, ti, pu, sp: t("town_erfolg", n, ti, pu, sp),
+                titel, punkte, display_name(label) if label else "")
+        except Exception:                                # noqa: BLE001
+            LOG("Town (Erfolg):\n" + traceback.format_exc())
+
+    def _town_netplay(self):
+        """Aus dem Kontextmenue: "sucht Mitspieler" fuer das markierte
+        Spiel. Gibt die Meldung fuer den Bildschirm zurueck."""
+        items = self._display_items()
+        markiert = items[self.item_i] if items else None
+        if not markiert or markiert[1] != "game":
+            return t("info_kein_spiel")
+        kat_syskey = self.cats[self.cat_i][2] if self.cats else None
+        syskey = self._item_syskey(markiert, kat_syskey)
+        try:
+            ok = self.town.netplay(
+                lambda n, sp, sy: t("town_netplay", n, sp, sy),
+                display_name(markiert[0]), self._town_systemname(syskey))
+        except Exception:                                # noqa: BLE001
+            LOG("Town (Netplay):\n" + traceback.format_exc())
+            ok = False
+        return t("town_gesendet") if ok else t("town_nicht_gesendet")
+
+    def _town_test(self):
+        """System -> Dragend Town -> Testnachricht (sofort, mit Ergebnis)."""
+        d = self.town.einstellungen()
+        if not TOWN.eingerichtet(d):
+            return t("town_nicht_eingerichtet")
+        self.draw(t("town_sende"))
+        ok, status = TOWN.senden_jetzt(d["webhook"], t(
+            "town_test_text", TOWN.entschaerfen(TOWN.anzeigename(d))))
+        return t("town_test_ok") if ok else t("town_test_fehler", status)
+
     def _skript_laeuft(self, sofort=False):
         """Build 398: laeuft gerade ein Skript, das MiSTer gestartet hat
         (OSD -> Scripts, z. B. Update All)? Hoechstens einmal je Sekunde
@@ -32421,6 +32510,9 @@ class Frontend:
                         self._force_full_redraw = True
                         self.draw()
                         continue
+                    if gewaehlt == "town_netplay":
+                        self.draw(message=self._town_netplay())
+                        continue
                     if gewaehlt == "bewerten":
                         try:
                             self._wertung_bearbeiten()
@@ -33274,6 +33366,17 @@ class Frontend:
                             self.WERTUNG_SCHALTER[kind]()
                             self._anzeige_geaendert()
                             self._sync_testarchiv_category()
+                            self._refresh_system_category()
+                        elif kind == "town_test":
+                            # Build 399: Dragend Town - Testnachricht
+                            # bzw. der Hinweis, wie man einrichtet.
+                            self._force_full_redraw = True
+                            self.draw(message=self._town_test())
+                        elif kind in ("town_spielt", "town_erfolge",
+                                      "town_netplay_an"):
+                            TOWN.umschalten({"town_spielt": "spielt",
+                                             "town_erfolge": "erfolge",
+                                             "town_netplay_an": "netplay"}[kind])
                             self._refresh_system_category()
                         elif kind == "kultboy_an":
                             # Build 350: Heft-Tests von kultboy.com.

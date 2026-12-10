@@ -45,6 +45,7 @@ CRASHLOG = "/media/fat/frontend_crash.log"
 BENCH = "/tmp/dragend_bench.txt"
 RA_CFG = os.path.join(ORDNER, "retroachievements.cfg")
 STREAM_CFG = os.path.join(ORDNER, "stream_config.json")
+TOWN_CFG = os.path.join(ORDNER, "town.json")
 MAX_TEIL = 1024 * 1024          # je Datei hoechstens das ENDE davon
 
 _SCHLUESSEL = re.compile(
@@ -54,6 +55,10 @@ _SCHLUESSEL = re.compile(
 _URL = re.compile(
     r"(?i)([?&](?:y|z|u|p|key|apikey|token|password|ssid|sspassword)=)"
     r"[^&\s\"']+")
+# Build 399: Discord-Webhooks (Dragend Town) - der Teil nach der Nummer
+# ist der Schluessel. Auch wenn er nicht in town.json steht.
+_WEBHOOK = re.compile(
+    r"(?i)(discord(?:app)?\.com/api/webhooks/\d{0,4})\d*/[A-Za-z0-9_\-]+")
 
 
 def _geheimnisse():
@@ -75,6 +80,13 @@ def _geheimnisse():
             raus.append((pw, "<OBS-Passwort>"))
     except (OSError, ValueError, AttributeError):
         pass
+    try:
+        with open(TOWN_CFG, encoding="utf-8") as f:
+            hook = json.load(f).get("webhook") or ""
+        if isinstance(hook, str) and hook.strip():
+            raus.append((hook.strip(), "<Discord-Webhook>"))
+    except (OSError, ValueError, AttributeError):
+        pass
     # Kurze Werte nicht woertlich ersetzen: "a" oder "ab" wuerde den
     # ganzen Text zerhacken. Lange zuerst, damit ein Teilwort nicht
     # vor dem ganzen ersetzt wird.
@@ -89,6 +101,7 @@ def schwaerzen(text, geheim=None):
     for wert, ersatz in geheim:
         text = text.replace(wert, ersatz)
     text = _SCHLUESSEL.sub(lambda m: m.group(1) + m.group(2) + "***", text)
+    text = _WEBHOOK.sub(lambda m: m.group(1) + "…/****", text)
     return _URL.sub(lambda m: m.group(1) + "***", text)
 
 

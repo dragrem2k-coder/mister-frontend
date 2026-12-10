@@ -64,6 +64,41 @@ GRUPPEN = [
               vorgabe=None, marken=("bedingt",),
               bedingt="sinnvoll, wenn RA in MiSTer selbst eingerichtet ist"),
      ]),
+    ("sys_group_town", "Dragend Town (Discord)",
+     "Dragend schreibt in einen Kanal auf dem Dragend-Discord-Server – nur, "
+     "was du einschaltest. Eingerichtet wird im Browser (Verwaltung, Reiter "
+     "„Town“).",
+     [
+         dict(kinds=("town_test",), titel="Testnachricht / Einrichten",
+              text="Ist Town eingerichtet, schickt dieser Punkt eine "
+                   "Testnachricht in den Kanal. Sonst steht hier, wie es "
+                   "geht: im Browser die Verwaltung öffnen (http://<MiSTer>:8090), "
+                   "Reiter „Town“, die Webhook-Adresse vom Server-Admin "
+                   "einfügen und einen Spitznamen wählen. Die Adresse ist "
+                   "geheim – sie kommt nicht in Sicherungen und wird im "
+                   "Fehlerbericht geschwärzt.",
+              vorgabe=None, marken=("netz",)),
+         dict(kinds=("town_spielt",), titel="„Spielt gerade“ melden",
+              text="Beim Start eines Spiels schreibt Dragend „<Spitzname> "
+                   "spielt <Spiel> (<System>)“ in den Kanal. Dasselbe Spiel "
+                   "wird höchstens alle 15 Minuten gemeldet; die Vorführung "
+                   "meldet nichts.",
+              vorgabe="AUS", marken=("sofort", "netz", "bedingt"),
+              bedingt="wenn Town eingerichtet ist"),
+         dict(kinds=("town_erfolge",), titel="RA-Erfolge melden",
+              text="Schaltest du im Spiel einen RetroAchievements-Erfolg "
+                   "frei, steht er mit Punkten im Kanal. Braucht ein "
+                   "eingerichtetes RA-Konto in Dragend.",
+              vorgabe="AUS", marken=("sofort", "netz", "bedingt"),
+              bedingt="wenn Town eingerichtet ist"),
+         dict(kinds=("town_netplay_an",), titel="Mitspieler suchen",
+              text="Bringt im Kontextmenü jedes Spiels den Punkt „Mitspieler "
+                   "suchen (Discord)“. Er schreibt „<Spitzname> sucht "
+                   "Mitspieler fürs Netplay: <Spiel>“ in den Kanal – "
+                   "verabreden kann man sich dann dort.",
+              vorgabe="AUS", marken=("sofort", "bedingt"),
+              bedingt="wenn Town eingerichtet ist"),
+     ]),
     ("sys_group_stats", "Statistiken & Erfolge",
      "Was Dragend über dein Spielen mitzählt – und die eigenen Wertungen "
      "im Heft-Stil.",

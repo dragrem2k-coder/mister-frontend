@@ -13,6 +13,14 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Dragend Town: Discord.** Dragend schreibt auf Wunsch in einen Kanal
+  des Dragend-Discord-Servers: wer gerade was spielt, neue
+  RetroAchievements-Erfolge und „Mitspieler suchen“ fürs Netplay (aus dem
+  Kontextmenü eines Spiels) – mit eigenem Spitznamen, alles einzeln
+  schaltbar und aus, bis man es einschaltet. Eingerichtet wird im Browser
+  (Verwaltung, Reiter *Town*), geschaltet am Fernseher unter *System →
+  Dragend Town*. Die Webhook-Adresse bleibt geheim: nur gekürzt angezeigt,
+  nicht in Sicherungen, im Fehlerbericht geschwärzt.
 - **Update All aus dem MiSTer-OSD: Dragend wartet.** Läuft ein Skript aus
   dem MiSTer-Menü (*Scripts*), zeichnet Dragend nichts, sucht keine
   Ordner, schaltet die Musik aus und lässt die Tasten beim Skript – auch B

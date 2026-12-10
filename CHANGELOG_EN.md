@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Dragend Town: Discord.** On request Dragend posts into a channel of
+  the Dragend Discord server: who is playing what, new RetroAchievements
+  achievements and "looking for a netplay partner" (from a game's context
+  menu) – with your own nickname, each switchable and off until you turn
+  it on. Set up in the browser (management page, *Town* tab), switched on
+  the TV under *System → Dragend Town*. The webhook address stays secret:
+  shown only shortened, excluded from backups, redacted in error reports.
 - **Update All from the MiSTer OSD: Dragend waits.** While a script from
   the MiSTer menu (*Scripts*) runs, Dragend draws nothing, scans no
   folders, turns the music off and leaves the buttons to the script – B

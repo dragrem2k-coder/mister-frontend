@@ -176,6 +176,10 @@ class Attrappe(object):
         # Build 369: die Erklaerung im Systemmenue - fertige Antwort.
         return getattr(self, "erklaerung", None)
 
+    def _town_an(self, schalter):
+        # Build 399: Dragend Town - fertige Antwort (Vorgabe: aus).
+        return getattr(self, "town", False) and schalter == "netplay"
+
     def _wizard_choice(self, titel, optionen, **kw):
         self.gezeigt = list(optionen)
         return None          # Abbruch - uns interessiert nur die Liste
@@ -206,6 +210,18 @@ check("Wertungen AN: 'Bewerten...' bei Spiel und Arcade, nicht beim Ordner",
       and TR.t("ctx_bewerten") in a_m.gezeigt
       and TR.t("ctx_bewerten") not in a_o.gezeigt)
 _WT_AN[0] = False
+# Build 399: "Mitspieler suchen (Discord)" nur bei einem Spiel und nur,
+# wenn Dragend Town eingerichtet und die Netplay-Suche an ist.
+a_t = Attrappe(1, [SPIEL])
+a_t.town = True
+a_t.kontextmenue()
+a_to = Attrappe(1, [ORDNER])
+a_to.town = True
+a_to.kontextmenue()
+check("Town: 'Mitspieler suchen' nur bei Spiel und Netplay-Suche AN",
+      TR.t("ctx_town_netplay") in a_t.gezeigt
+      and TR.t("ctx_town_netplay") not in a.gezeigt
+      and TR.t("ctx_town_netplay") not in a_to.gezeigt)
 # Build 359: die Arcade-Pruefung - unabhaengig von Wertungen und Kultboy,
 # nur bei einem .mra-Eintrag.
 a_m2 = Attrappe(1, [("Pac-Man", "core", "/media/fat/_Arcade/Pac-Man.mra")])
@@ -357,7 +373,9 @@ namen |= set(re.findall(r'"([a-z_]+)"\)\)', _quelle))
 namen = {n for n in namen if not n.startswith("ctx_")}
 EIGENE = {"verstecken", "buchstabe", "zufall_fav", "anleitung",
           "core_spiel", "spiel_info", "bewerten", "kultboy",
-          "arcade_pruefen", "version_waehlen", "erklaerung"}
+          "arcade_pruefen", "version_waehlen", "erklaerung",
+          "town_netplay"}
+# "town_netplay" (Build 399): "Mitspieler suchen (Discord)", nur hier.
 # "erklaerung" (Build 369): "Was macht das?" im Systemmenue, nur hier.
 # "version_waehlen" (Build 360): die Fassungen eines Titels, nur hier.
 # "arcade_pruefen" (Build 359): die Arcade-Pruefung eines Spiels, nur hier.

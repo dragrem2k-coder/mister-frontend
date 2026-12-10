@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-398",
-  "summary": "Update All aus dem MiSTer-OSD: Dragend wartet, bis das Skript fertig ist – kein Bild, keine Ordnersuche, Tasten beim Skript. Dazu RA-Ton und Hardcore aus Build 397.",
-  "details": "BUILD 398 (enthaelt 397). fe/skript_wache.py (neu): laufende_skripte() - Prozesse mit /Scripts/ im Aufruf, die vom MiSTer-Hauptprogramm abstammen (popen aus dem OSD), ohne Dragend, seine Vorfahren und Kinder; SkriptWache (1 s). frontend.py: next_action -> _skript_pause() (Musik aus, grab frei, nicht zeichnen, danach back_to_frontend); open_osd: Tasten und Zeitlimit ruhen waehrend des Skripts. ra_settings: VORGESCHLAGEN (show_unlock_popup, show_game_info) nur bei kennt(). Build 397: Ton/Hardcore."
+  "build_id": "2026-11-28-399",
+  "summary": "Dragend Town: Dragend meldet auf Wunsch in Discord, was du spielst, neue RA-Erfolge und Netplay-Suchen – mit Spitzname, einzeln schaltbar, eingerichtet im Browser.",
+  "details": "BUILD 399. fe/town.py (neu): Discord-Webhook (town.json), Schalter spielt/erfolge/netplay (Vorgabe AUS), Spitzname, entschaerfen + allowed_mentions leer, Sender-Faden mit Abstand und 429-Wiederholung, spielt je Spiel hoechstens alle 15 min. frontend.py: Spielstart, RA-Waechter, Kontextmenue 'Mitspieler suchen', System -> Dragend Town (Test + Schalter). Verwaltung: Reiter Town (/api/town, /api/town_test), Adresse nur gekuerzt. Sicherung ohne town.json, Fehlerbericht schwaerzt Webhooks."
 }

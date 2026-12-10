@@ -16,7 +16,7 @@ nav button{background:none;border:1px solid var(--rand);color:var(--tx);padding:
 nav button.an{background:var(--ak);border-color:var(--ak);color:#111}
 main{max-width:1200px;margin:0 auto;padding:16px}
 .leiste{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-select,input[type=text],input[type=search]{background:var(--fl);color:var(--tx);border:1px solid var(--rand);border-radius:8px;padding:8px 10px;font:inherit;min-width:0}
+select,input[type=text],input[type=search],input[type=password]{background:var(--fl);color:var(--tx);border:1px solid var(--rand);border-radius:8px;padding:8px 10px;font:inherit;min-width:0}
 input[type=search]{flex:1 1 220px}
 .knopf{background:var(--fl2);border:1px solid var(--rand);color:var(--tx);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;white-space:nowrap}
 .knopf:hover{border-color:var(--ak)}.knopf.rot:hover{border-color:var(--rot);color:var(--rot)}.knopf.gut:hover{border-color:var(--gut);color:var(--gut)}
@@ -89,6 +89,7 @@ tr.waehlbar{cursor:pointer}tr.waehlbar:hover td{background:var(--fl2)}tr.gewaehl
     <button id="tab-stat" data-t="statistik">Statistik</button>
     <button id="tab-mini" data-t="miniaturen">Miniaturen</button>
     <button id="tab-pk" data-t="papierkorb">Papierkorb</button>
+    <button id="tab-town" data-t="town_tab">Town</button>
   </nav>
 </header>
 <main>
@@ -165,6 +166,31 @@ tr.waehlbar{cursor:pointer}tr.waehlbar:hover td{background:var(--fl2)}tr.gewaehl
       <div class="balken" style="height:10px;margin-top:6px"><i id="mi-balken"></i></div>
       <div id="mi-fortschritt" class="klein" style="margin-top:6px"></div>
       <div id="mi-fehler" class="klein versteckt" style="margin-top:6px;color:var(--rot);white-space:pre-line"></div>
+    </div>
+  </section>
+  <section id="ansicht-town" class="versteckt">
+    <div class="karte">
+      <h2 data-t="town_titel">Dragend Town (Discord)</h2>
+      <p class="klein" data-t="town_text">Dragend schreibt in einen Kanal auf dem Discord-Server – nur, was du hier einschaltest. Die Webhook-Adresse bekommst du vom Admin des Servers; gib sie nicht weiter.</p>
+      <div id="town-stand" class="klein" style="margin:4px 0 12px;font-weight:600"></div>
+      <label class="klein" for="town-webhook" data-t="town_webhook">Webhook-Adresse</label>
+      <div class="zeile" style="margin-top:4px">
+        <input type="password" id="town-webhook" autocomplete="off" style="flex:1 1 320px" placeholder="discord.com/api/webhooks/…">
+      </div>
+      <label class="klein" for="town-name" data-t="town_name">Spitzname in Discord</label>
+      <div class="zeile" style="margin-top:4px">
+        <input type="text" id="town-name" maxlength="32">
+      </div>
+      <div class="klein" style="margin-top:10px;display:grid;gap:6px">
+        <label><input type="checkbox" id="town-spielt"> <span data-t="town_spielt">„Spielt gerade“ melden</span></label>
+        <label><input type="checkbox" id="town-erfolge"> <span data-t="town_erfolge">RA-Erfolge melden</span></label>
+        <label><input type="checkbox" id="town-netplay"> <span data-t="town_netplay">Netplay-Suche im Kontextmenü</span></label>
+      </div>
+      <div class="leiste" style="margin-top:12px">
+        <button class="knopf gut" id="town-speichern" data-t="town_speichern">Speichern</button>
+        <button class="knopf" id="town-test" data-t="town_test">Testnachricht</button>
+        <button class="knopf rot" id="town-weg" data-t="town_weg">Webhook entfernen</button>
+      </div>
     </div>
   </section>
   <section id="ansicht-pk" class="versteckt">
@@ -428,7 +454,11 @@ const MK = (() => {
 <script>
 "use strict";
 const T = {
-  de: {titel:"Verwaltung",spiele:"Spiele",papierkorb:"Papierkorb",suchen:"Suchen …",hochladen:"ROMs hinzufügen",
+  de: {town_tab:"Town",town_titel:"Dragend Town (Discord)",town_text:"Dragend schreibt in einen Kanal auf dem Discord-Server – nur, was du hier einschaltest. Die Webhook-Adresse bekommst du vom Admin des Servers; gib sie nicht weiter.",
+    town_webhook:"Webhook-Adresse",town_name:"Spitzname in Discord",town_spielt:"„Spielt gerade“ melden",town_erfolge:"RA-Erfolge melden",town_netplay:"Netplay-Suche im Kontextmenü",
+    town_speichern:"Speichern",town_test:"Testnachricht",town_weg:"Webhook entfernen",town_ein:"Eingerichtet: %s",town_aus:"Noch nicht eingerichtet.",
+    town_gespeichert:"Gespeichert.",town_test_ok:"Testnachricht geschickt – schau in Discord nach.",town_test_fehler:"Testnachricht ging nicht (%s).",town_frage_weg:"Webhook-Adresse entfernen?",
+    titel:"Verwaltung",spiele:"Spiele",papierkorb:"Papierkorb",suchen:"Suchen …",hochladen:"ROMs hinzufügen",
     unterordner:"Unterordner (leer = direkt)",ablage:"Dateien hierher ziehen oder klicken",spiel:"Spiel",ordner:"Ordner",
     groesse:"Größe",mehr:"Mehr anzeigen",leeren:"Papierkorb leeren",woher:"War in",wann:"Gelöscht",
     pin_titel:"PIN eingeben",pin_text:"Die PIN steht am Fernseher unter System → Wartung → Browser-PIN.",
@@ -465,7 +495,11 @@ const T = {
     mi_lauf:"%s von %s Covern · %s neu · %s lagen schon · %s Fehler · %s/s",mi_rest:" · noch etwa %s",
     mi_fertig:"Fertig: %s Miniaturen neu abgelegt.",mi_angehalten:"Angehalten: %s Miniaturen neu abgelegt.",
     mi_nichts:"Im Auftrag fehlt nichts mehr – alles liegt schon auf dem MiSTer.",mi_ungenau:" (%s Cover vom Browser dekodiert, meist JPEG)"},
-  en: {titel:"Management",spiele:"Games",papierkorb:"Trash",suchen:"Search …",hochladen:"Add ROMs",
+  en: {town_tab:"Town",town_titel:"Dragend Town (Discord)",town_text:"Dragend posts into a channel on the Discord server – only what you switch on here. You get the webhook address from the server admin; don't pass it on.",
+    town_webhook:"Webhook address",town_name:"Nickname in Discord",town_spielt:"Post \"now playing\"",town_erfolge:"Post RA achievements",town_netplay:"Netplay search in the context menu",
+    town_speichern:"Save",town_test:"Test message",town_weg:"Remove webhook",town_ein:"Set up: %s",town_aus:"Not set up yet.",
+    town_gespeichert:"Saved.",town_test_ok:"Test message sent – have a look in Discord.",town_test_fehler:"Test message failed (%s).",town_frage_weg:"Remove the webhook address?",
+    titel:"Management",spiele:"Games",papierkorb:"Trash",suchen:"Search …",hochladen:"Add ROMs",
     unterordner:"Sub-folder (empty = directly)",ablage:"Drop files here or click",spiel:"Game",ordner:"Folder",
     groesse:"Size",mehr:"Show more",leeren:"Empty trash",woher:"Was in",wann:"Deleted",
     pin_titel:"Enter PIN",pin_text:"The PIN is shown on the TV under System → Maintenance → Browser PIN.",
@@ -954,12 +988,37 @@ async function miStarten(){
 }
 $("mi-start").onclick = () => miStarten();
 $("mi-stopp").onclick = () => { if(miLauf) miLauf.stopp = true; };
-function tab(welche){
-  for(const n of ["spiele","cover","stat","mini","pk"]){
-    $("tab-"+n).classList.toggle("an", welche===n); $("ansicht-"+n).classList.toggle("versteckt", welche!==n); }
-  if(welche==="pk") pkLaden(); else if(welche==="cover") cvLaden(); else if(welche==="stat") statLaden(); else if(welche==="mini") miStand(); else systemLaden().catch(()=>{});
+// ---------------------------------------------------- Town (Build 399)
+function townZeigen(j){
+  $("town-stand").textContent = j.eingerichtet ? f(L.town_ein, j.webhook) : L.town_aus;
+  $("town-webhook").value = ""; $("town-name").value = j.name || "";
+  $("town-spielt").checked = !!j.spielt; $("town-erfolge").checked = !!j.erfolge; $("town-netplay").checked = !!j.netplay;
+  $("town-test").disabled = !j.eingerichtet; $("town-weg").disabled = !j.eingerichtet;
 }
-$("tab-spiele").onclick=()=>tab("spiele"); $("tab-cover").onclick=()=>tab("cover"); $("tab-stat").onclick=()=>tab("stat"); $("tab-mini").onclick=()=>tab("mini"); $("tab-pk").onclick=()=>tab("pk");
+async function townLaden(){
+  try{ townZeigen(await api("/api/town")); }catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message, true); }
+}
+$("town-speichern").onclick = async () => {
+  try{ townZeigen(await api("/api/town", {webhook:$("town-webhook").value.trim(), name:$("town-name").value.trim(),
+      spielt:$("town-spielt").checked, erfolge:$("town-erfolge").checked, netplay:$("town-netplay").checked}));
+    meldung(L.town_gespeichert); }
+  catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message, true); }
+};
+$("town-test").onclick = async () => {
+  try{ const j = await api("/api/town_test", {}); meldung(j.ok ? L.town_test_ok : f(L.town_test_fehler, j.status), !j.ok); }
+  catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message, true); }
+};
+$("town-weg").onclick = async () => {
+  if(!confirm(L.town_frage_weg)) return;
+  try{ townZeigen(await api("/api/town", {entfernen:true})); meldung(L.town_gespeichert); }
+  catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message, true); }
+};
+function tab(welche){
+  for(const n of ["spiele","cover","stat","mini","pk","town"]){
+    $("tab-"+n).classList.toggle("an", welche===n); $("ansicht-"+n).classList.toggle("versteckt", welche!==n); }
+  if(welche==="pk") pkLaden(); else if(welche==="cover") cvLaden(); else if(welche==="stat") statLaden(); else if(welche==="mini") miStand(); else if(welche==="town") townLaden(); else systemLaden().catch(()=>{});
+}
+$("tab-spiele").onclick=()=>tab("spiele"); $("tab-cover").onclick=()=>tab("cover"); $("tab-stat").onclick=()=>tab("stat"); $("tab-mini").onclick=()=>tab("mini"); $("tab-pk").onclick=()=>tab("pk"); $("tab-town").onclick=()=>tab("town");
 (async()=>{
   PIN = speicher("pin") || "";
   try{ const info=await (await fetch("/api/info")).json(); if(info.sprache==="en"){ L=T.en; document.documentElement.lang="en"; }

@@ -253,7 +253,9 @@ check("der Waechter startet ohne Bedingung auf die Nummer",
       "if game_id:" not in _rc,
       "genau diese Zeile war der Fehler")
 check("gestartet wird, sobald RA ueberhaupt eingerichtet ist",
-      "if self.stream and self._ra_lookup and label:" in _rc)
+      # Build 399: auch fuer Dragend Town (RA-Erfolge in Discord)
+      "if (self.stream or _town_erfolge) and self._ra_lookup and label:"
+      in _rc)
 check("und die Nummer wird nicht mehr hier gesucht",
       "lookup_ra_game_id(" not in _rc,
       "das Suchen kann ins Netz gehen - der Spielstart darf darauf "

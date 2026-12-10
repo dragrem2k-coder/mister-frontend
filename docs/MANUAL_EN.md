@@ -174,6 +174,7 @@ history to read up on (`CHANGELOG.md`).
    - 8j-4. The time machine
    - 8k. RetroAchievements progress
    - 8l. Choosing a standard or RA core
+   - 8l-2. Dragend Town: Discord (build 399)
    - 8m. Completed status + your own achievements
    - 8n. Easter-egg system (secrets) + frontend levels
    - 8o. CRT test pattern
@@ -2079,6 +2080,50 @@ system like your own ROM subfolders, per system by the number of
 available achievements (the biggest opportunities first). Appears only
 when RetroAchievements is set up and something is actually found.
 
+## 8l-2. Dragend Town: Discord (build 399)
+
+Dragend can post into a channel on the **Dragend Discord server** – so
+everyone taking part sees who is playing what, who earned which
+RetroAchievements achievement, and who is looking for a netplay partner.
+**Everything is off until you switch it on.**
+
+**What gets posted** (each switchable on its own):
+
+- **Now playing:** on game start "🎮 *nickname* is playing *game*
+  (*system*)". The same game at most every 15 minutes.
+- **RA achievements:** "🏆 *nickname*: *achievement* (+points) – *game*".
+  Needs an RA account set up in Dragend (8k).
+- **Netplay search:** adds **"Look for netplay partner (Discord)"** to a
+  game's context menu. You then arrange the match in the channel.
+
+The demo never posts anything.
+
+**Setup (once):**
+
+1. The server admin creates a webhook in the channel (Edit channel →
+   Integrations → Webhooks → New webhook → Copy webhook URL) and shares
+   the address privately.
+2. Open the management page in the browser (`http://<MiSTer>:8090`, see
+   System → Management), tab **"Town"**: paste the address, choose a
+   nickname, tick the boxes, **Save**. **Test message** checks the
+   connection.
+3. On the TV you can flip the switches any time under **System → Dragend
+   Town (Discord)**.
+
+**The address is a secret:** whoever knows it can post into this one
+channel (not read, nothing else). It lives only in
+`/media/fat/frontend/town.json`, never in the repo, shortened in the log
+and the browser (`discord.com/api/webhooks/1234…/****`), excluded from
+backups and redacted in the error report. If it leaks anyway: the admin
+deletes the webhook and creates a new one.
+
+**No mentions:** messages go out with @-mentions disabled – a game name
+like "@everyone" pings nobody. Sending happens in its own thread; with no
+network or on an error the game starts normally, the log only shows the
+reason.
+
+ROMs are **not** traded via Town.
+
 ## 8m. Completed status + your own achievements
 
 **Completed status:** F7 marks the current game as completed (press again
@@ -3893,6 +3938,18 @@ Whether it knows them, the frontend looks up in the program itself
 e.g. `MiSTer_RA`). Older versions don't show the group – a switch that
 does nothing would be worse than none. A switch that turns off MiSTer's
 own achievement popup or start box does not exist in the RA program yet.
+
+### Dragend Town (Discord) — since build 399
+
+| Entry | Action |
+|---|---|
+| Send test message (as …) / *Set up: in the browser* | `town_test` |
+| Post "now playing": ON/OFF | `town_spielt` |
+| Post RA achievements: ON/OFF | `town_erfolge` |
+| Netplay search in the context menu: ON/OFF | `town_netplay_an` |
+
+The three switches only appear once Town is set up in the browser (see
+8l-2).
 
 ### Statistics & achievements
 

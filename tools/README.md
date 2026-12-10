@@ -14444,3 +14444,37 @@ abwartet bis es fertig ist".
   open_osd: B/Esc und 4 s > Zeitlimit waehrend des Skripts ohne
   Rueckkehr, danach B wie bisher; RA-Zeilen nur mit kennt().
 - Volle Testreihe: 253 von 253 gruen. Mutationen: mut398 13/13 rot.
+
+## Nachtrag Build 399: Dragend Town (Discord)
+
+Nutzer: "Wäre es möglich eine Art Dragend town zu machen? ... mit
+Nickname ... Ra achviements vergleichen, oder man darüber sich zum
+netplay core nutzen verabreden kann?" - "Einen Dragend discord Server
+gibt es" - "Ja fangen wir mal an".
+
+- Stufe 1 ohne eigenen Server: ein Discord-Webhook. Wer die Adresse
+  kennt, kann in diesen einen Kanal schreiben, sonst nichts.
+- `fe/town.py` (neu): `town.json` (webhook, name, spielt, erfolge,
+  netplay - Vorgabe alles AUS); `webhook_gueltig()` nur
+  discord(app).com/api/webhooks/<id>/<token>; `maskiert()`;
+  `entschaerfen()` (Markdown, "@" + Nullbreite) und `allowed_mentions`
+  leer; `Sender` (eigener Faden, ABSTAND 2 s, hoechstens 20 offen);
+  `senden_jetzt()` (429 -> einmal retry_after); `Town` (spielt je Spiel
+  hoechstens alle 15 min).
+- `frontend.py`: Spielstart (`_town_spielt`, nicht in der Vorfuehrung),
+  RA-Waechter mit `town=True` (`_town_erfolg`), Kontextmenue "Mitspieler
+  suchen (Discord)" (`town_netplay`), System -> Dragend Town:
+  `town_test` (Testnachricht oder Hinweis auf die Verwaltung) und die
+  Schalter `town_spielt`/`town_erfolge`/`town_netplay_an` (erst nach der
+  Einrichtung sichtbar).
+- Verwaltung: Reiter "Town", `GET/POST /api/town` (Adresse nur
+  gekuerzt, falsche Adresse 400, `entfernen`), `POST /api/town_test`.
+- Geheimnis: `town.json` in `sicherung.DRAUSSEN`; `fehlerbericht`
+  schwaerzt die Adresse aus town.json und jede Webhook-Adresse per Muster.
+- PRUEFUNG: `test_town.py` (neu): Adresse, Einstellungen, Entschaerfen,
+  Senden (429, 404, kein Netz, Protokoll ohne Adresse), Sender-Faden,
+  Schalter und 15-min-Sperre, Frontend (Vorfuehrung, Systemmenue,
+  Testnachricht, Mitspieler suchen), Verwaltungs-API, Sicherung und
+  Fehlerbericht, kein Webhook im Repo. `test_kontextmenue.py`: der neue
+  Punkt nur bei Spiel und Netplay-Suche AN.
+- Volle Testreihe: 254 von 254 gruen. Mutationen: mut399 24/24 rot.

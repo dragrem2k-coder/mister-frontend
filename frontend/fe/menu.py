@@ -64,6 +64,7 @@ import fe.ra_umgehung as RAU
 import fe.ladebild as LB
 import fe.verwaltung as VW
 import fe.netzstatus as NETZ
+import fe.town as TOWN
 
 
 def _verwaltung_label():
@@ -612,8 +613,31 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         (volume_label, "volume", None),
     ]
 
+    # Build 399: Dragend Town - Dragend schreibt in einen Discord-Kanal
+    # (fe/town.py). Eingerichtet wird im Browser (die Webhook-Adresse
+    # tippt niemand mit dem Pad ein), geschaltet hier.
+    _town = TOWN.laden()
+
+    def _town_schalter(schl):
+        return t("sys_town_%s_%s" % (schl, "an" if _town.get(schl)
+                                     else "aus"))
+    town_items = [
+        (t("sys_town_test", TOWN.anzeigename(_town))
+         if TOWN.eingerichtet(_town) else t("sys_town_einrichten"),
+         "town_test", None),
+    ]
+    # Die Schalter erst, wenn es eine Adresse gibt - vorher taeten sie
+    # nichts.
+    if TOWN.eingerichtet(_town):
+        town_items += [
+            (_town_schalter("spielt"), "town_spielt", None),
+            (_town_schalter("erfolge"), "town_erfolge", None),
+            (_town_schalter("netplay"), "town_netplay_an", None),
+        ]
+
     groups = {
         t("sys_group_ra"): folder(*ra_items),
+        t("sys_group_town"): folder(*town_items),
         t("sys_group_stats"): folder(
             (t("top10_time_action"), "top10_time", None),
             (t("top10_launches_action"), "top10_launches", None),

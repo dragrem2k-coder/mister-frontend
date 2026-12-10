@@ -1339,8 +1339,13 @@ class Verwaltung(object):
     def __init__(self, bestand, start_fn=None, sprache_fn=None, port=None,
                  host="0.0.0.0", pin_fn=None, log=lambda *_: None,
                  geaendert_fn=None, profil_fn=None, boxart=None,
-                 auftrag_fn=None, auftrag_datei=None):
+                 auftrag_fn=None, auftrag_datei=None, town_datei=None,
+                 town_senden=None):
         self.bestand = bestand
+        # Build 399: Dragend Town - die Einstellungen (fe/town.py) und, fuer
+        # Tests, wie die Testnachricht verschickt wird.
+        self.town_datei = town_datei
+        self.town_senden = town_senden
         self.start_fn = start_fn
         self.geaendert_fn = geaendert_fn or (lambda art: None)
         self.profil_fn = profil_fn or (lambda: "hd")
@@ -1361,6 +1366,40 @@ class Verwaltung(object):
         self.log = log
         self.sperre = Sperre()
         self._httpd = None
+
+    # ------------------------------------------------------ Build 399: Town
+    def _town_stand(self):
+        """Was die Seite sieht - die Webhook-Adresse NUR gekuerzt."""
+        from fe import town as TOWN
+        d = TOWN.laden(self.town_datei)
+        raus = {k: d[k] for k in TOWN.SCHALTER}
+        raus.update(eingerichtet=TOWN.eingerichtet(d), name=d["name"],
+                    webhook=TOWN.maskiert(d["webhook"]))
+        return raus
+
+    def _town_setzen(self, k):
+        """Name, Schalter, Webhook setzen. Ein leerer "webhook" laesst
+        den alten stehen; "entfernen": true loescht ihn. Eine falsche
+        Adresse wird abgelehnt (400), ohne etwas zu speichern."""
+        from fe import town as TOWN
+        d = TOWN.laden(self.town_datei)
+        if k.get("entfernen") is True:
+            d["webhook"] = ""
+        elif isinstance(k.get("webhook"), str) and k["webhook"].strip():
+            if not TOWN.webhook_gueltig(k["webhook"]):
+                raise ValueError("keine Discord-Webhook-Adresse")
+            d["webhook"] = k["webhook"].strip()
+        if isinstance(k.get("name"), str):
+            d["name"] = TOWN.name_saeubern(k["name"])
+        for s in TOWN.SCHALTER:
+            if isinstance(k.get(s), bool):
+                d[s] = k[s]
+        if not TOWN.speichern(d, self.town_datei):
+            raise ValueError("nicht gespeichert")
+        self.log("Verwaltung: Town gespeichert (%s)"
+                 % (TOWN.maskiert(d["webhook"]) or "ohne Webhook"))
+        self.geaendert_fn("town")
+        return self._town_stand()
 
     def auftrag_erledigt(self):
         """Das Frontend hat den angeforderten Miniaturen-Auftrag
@@ -1440,6 +1479,8 @@ class Verwaltung(object):
     def _api(self, methode, pfad, q, kopf, koerper, lesen):
         b = self.bestand
         if methode == "GET":
+            if pfad == "/api/town":
+                return 200, "application/json", _j(self._town_stand())
             if pfad == "/api/info":
                 return 200, "application/json", _j({
                     "pin": bool(self.pin_fn()), "sprache": self.sprache_fn(),
@@ -1553,6 +1594,20 @@ class Verwaltung(object):
             self.boxart.starten(sk, self.profil_fn())
             self.log("Verwaltung: Boxart-Download fuer %s gestartet" % sk)
             return 200, "application/json", _j({"ok": True})
+        if pfad == "/api/town":
+            return 200, "application/json", _j(self._town_setzen(k))
+        if pfad == "/api/town_test":
+            from fe import town as TOWN
+            d = TOWN.laden(self.town_datei)
+            if not TOWN.eingerichtet(d):
+                raise ValueError("Town nicht eingerichtet")
+            text = ("👋 Test aus Dragend - **%s** ist mit der Town verbunden."
+                    if self.sprache_fn() == "de" else
+                    "👋 Test from Dragend - **%s** is connected to the town.")
+            ok, status = (self.town_senden or TOWN.senden_jetzt)(
+                d["webhook"], text % TOWN.entschaerfen(TOWN.anzeigename(d)))
+            return 200, "application/json", _j({"ok": bool(ok),
+                                                "status": status})
         if pfad == "/api/name":
             neu = b.name_setzen(k.get("sys"), k.get("pfad"), k.get("name"))
             self.geaendert_fn("namen")
