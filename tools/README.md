@@ -14782,3 +14782,43 @@ halbe Sekunde im Startskript, nicht die F9-Frist). Grundlage Bench 32
 - Volle Testreihe: 258 von 258 gruen (der erste Lauf fand test_rueckfall
   und den Stand der Funktionsliste - beides behoben). Mutationen: mut408
   14/14 rot.
+
+## Nachtrag Build 409: Town-Tafel und Town-Fenster neu, Start-Fix
+
+Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
+"dann nehmen wir a bei der tafel auch a und denn fix machen ! fehlerfrei".
+
+- Start-Fix: Bench 32 mit Build 408 zeigte "davon Laufwerke/ROM-Ordner
+  gemerkt 868 ms" (vorher zusammen mit dem ROM-Waechter 536 ms) - der
+  RA-Erstabruf lud seit Build 408 seine Netz-Bibliotheken selbst, genau
+  waehrend des Aufbaus, und nahm dem Hauptfaden die Rechenzeit. Der Faden
+  wird jetzt im Konstruktor angelegt und erst nach "Rest des Aufbaus"
+  gestartet (Marke "RA-Abruf angestossen (nach dem Aufbau)"); bis dahin
+  kein Neuversuch (_ra_retry_next + 3600), beim Start wie bisher + 4 s.
+  test_start_ra_einmal.py prueft Stelle, Einmaligkeit und Sperre.
+- Tafel A (`_town_tafel_zeichnen`): Kopfband (KW, n online), links
+  "Jetzt am MiSTer" als Streifen in der Systemfarbe (`_town_sysfarbe`:
+  Anzeigename und Schluessel), Punkt gruen/gelb, Name gross, Spiel, System
+  und Minuten (rutschen in die zweite Zeile, wenn oben kein Platz ist),
+  "+n weitere"; rechts Spielzeit mit Plaketten Gold/Silber/Bronze und
+  `_wertung_segmente`, RA-Erfolge (1 Erfolg / n Erfolge / ohne Anzahl);
+  Stempel "Wochensieger" (`_town_stempel`, ohne Umlaut - das grosse Oe der
+  Schrift ist kaum lesbar). Zahlen vom Bot ueber `_town_zahl` (Unsinn = 0).
+- Fenster A (`_town_fenster_zeichnen`): Bloecke statt Zeilen - Tagestrenner,
+  Ereignisse (8x8-Symbole `TOWN_SYMBOLE`, Systemfarbe/gelb/lila, "~" am
+  Ende), Blasen (umbrochen, hoechstens 6 Zeilen, eigene rechts in
+  C_ACCENT, Discord mit Hinweis); unten ausgerichtet, Blaettern in
+  Bloecken; Seitenleiste aus `Town.online_liste` (neu: `online_saeubern()`
+  in `online_holen()`, beim Oeffnen einmal geholt, wenn unbekannt) und
+  Post; Eingabezeile.
+- Ab 640x400; darunter (Roehre) und wenn das Zeichnen scheitert die
+  bisherigen Textseiten (Log-Eintrag). Die bestehenden Pruefungen laufen
+  auf 320x240 und bleiben unveraendert.
+- PRUEFUNG: `test_town_bild.py` (neu: 640x480/1280x720/1920x1080 -
+  Inhalte, kein Text ueber den Rand, 25 Spieler, lange Namen, leer,
+  Unsinn vom Bot, Roehre, Rueckfall; Fenster: Ereignisse, Symbole/Farben,
+  Blasen links/rechts, Umbruch, Tagestrenner, Seitenleiste, Blaettern,
+  Tastenlogik, Online-Liste geholt/nicht geholt, online_saeubern).
+- Volle Testreihe: 259 von 259 gruen. Mutationen: mut409 15/15 rot (eine
+  fast gleichwertige Mutante fuehrte zu einer einfacheren Regel: System und
+  Minuten weichen nur noch nach unten, wenn der Name sonst gekuerzt wuerde).

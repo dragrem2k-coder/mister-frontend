@@ -77,6 +77,22 @@ check("und als daemon, damit er das Beenden nicht aufhaelt",
       "daemon=True" in _code[_code.index("_initial_ra_fetch"):
                              _code.index("_initial_ra_fetch") + 900])
 
+# Build 409: angelegt im Ablauf, GESTARTET erst nach dem Aufbau - seit
+# Build 408 laedt der Abruf seine Netz-Bibliotheken selbst und nahm dem
+# Aufbau die Rechenzeit (Bench 32: "Laufwerke/ROM-Ordner gemerkt 868 ms").
+_i_rest = _code.find('self._startmarke("Rest des Aufbaus")')
+_i_start = _code.find("_ra_faden.start()")
+check("gestartet erst NACH dem Aufbau (Rest des Aufbaus)",
+      0 < _i_rest < _i_start, (_i_rest, _i_start))
+check("und genau einmal", _code.count("_ra_faden.start()") == 1
+      and ".start()" not in _thread)
+_vor = _code[_code.rfind("\n", 0, _i_start) - 400:_i_start]
+check("erst beim Start gilt die 4-Sekunden-Sperre fuer Neuversuche",
+      "self._ra_retry_next = time.monotonic() + 4.0" in _vor
+      and "self._ra_retry_next = time.monotonic() + 3600.0" in _code)
+check("mit eigener Startmarke",
+      'self._startmarke("RA-Abruf angestossen (nach dem Aufbau)")' in _code)
+
 # ---------------------------------------------------------------------------
 print()
 print("Test 3: die Ergebnisse werden nachgetragen")

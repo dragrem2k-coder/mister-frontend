@@ -214,6 +214,24 @@ def umschalten(schalter, pfad=None):
     return (not alt) if speichern(d, pfad) else alt
 
 
+def online_saeubern(liste):
+    """Build 409: die "online"-Liste vom Bot fuer die Anzeige - nur
+    Eintraege mit Namen, nur Text, gekuerzt, hoechstens 30. Kein Liste:
+    None."""
+    if not isinstance(liste, list):
+        return None
+    raus = []
+    for e in liste[:30]:
+        if not isinstance(e, dict) or not e.get("name"):
+            continue
+        raus.append({"name": text_saeubern(str(e.get("name")))[:32],
+                     "zustand": "spielt" if e.get("zustand") == "spielt"
+                     else "menue",
+                     "spiel": text_saeubern(str(e.get("spiel") or ""))[:60],
+                     "system": text_saeubern(str(e.get("system") or ""))[:24]})
+    return raus
+
+
 def anzeigename(d=None, ersatz="Dragend-Spieler"):
     d = laden() if d is None else d
     return d.get("name") or ersatz
@@ -416,6 +434,10 @@ class Town(object):
         # zaehlt jede Aenderung, damit das Frontend weiss, ob es neu
         # zeichnen muss.
         self.online_andere = None
+        # Build 409: wer gerade da ist (fuer die Seitenleiste des
+        # Town-Fensters) - aus derselben Anfrage wie "2 online", also ohne
+        # eigene. None = nicht bekannt.
+        self.online_liste = None
         self.online_stand = 0
         # Build 405: ungelesene Freundesnachrichten (None = unbekannt) und
         # was der Bot zuletzt von unseren Schaltern post/dm erfahren hat
@@ -545,6 +567,9 @@ class Town(object):
             else None
         if _zahl(zahl):
             post = max(0, min(999, zahl))
+        # Build 409: die Liste selbst - nur Text, gekuerzt, hoechstens 30
+        self.online_liste = online_saeubern(tafel.get("online")) \
+            if ok and isinstance(tafel, dict) else None
         if neu != self.online_andere or post != self.post_neu:
             self.online_andere = neu
             self.post_neu = post

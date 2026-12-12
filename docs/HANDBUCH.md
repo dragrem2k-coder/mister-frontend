@@ -2330,7 +2330,13 @@ außerdem, wer gerade am MiSTer ist, und zählt mit. Damit gibt es:
   Woche oder gesamt), `/spiel <Name>` (wer hat das gespielt?), für Admins
   `/town-einrichten` und seit Build 407 `/town-adresse`;
 - **die Tafel am Fernseher:** *System → Dragend Town (Discord) → Tafel: wer
-  ist am MiSTer* – alle 30 Sekunden neu, jede Taste führt zurück;
+  ist am MiSTer* – alle 30 Sekunden neu, jede Taste führt zurück. Seit
+  Build 409 als Anzeigetafel: links „Jetzt am MiSTer“ als Streifen in der
+  Farbe des Systems (grüner Punkt = spielt, gelber = im Menü) mit Spiel,
+  System und Minuten, rechts die Spielzeit der Woche mit Plaketten
+  (Gold/Silber/Bronze) und Pegel wie beim Wertungskasten, darunter die
+  RA-Erfolge, unten der Stempel „Wochensieger“. Auf der Röhre bleibt es bei
+  der Textliste;
 - **„2 online“ auf der Hauptseite** (seit Build 403, ab Bot 1.3): unten rechts
   neben Uhr und Netzwerksymbol, wie viele **andere** gerade auf der Tafel
   stehen. Die Zahl holt Dragend einmal pro Minute im Hintergrund; ist niemand
@@ -2415,7 +2421,10 @@ Weitergeben an die Mitspieler, mit Bildern).
 Kontextmenü (X am Pad, F1) auf der Hauptseite und in jeder Liste: der Verlauf
 wie im Discord-Kanal, das Neueste unten – wer was spielt, Erfolge,
 Netplay-Suchen und Nachrichten, auch die direkt aus Discord. Alle 15 Sekunden
-neu; Hoch/Runter blättert.
+neu; Hoch/Runter blättert. Seit Build 409 als Chat: Ereignisse (spielt,
+Erfolg, Netplay) als farbige Zeilen mit eigenem Symbol, Nachrichten als Blasen
+– die eigenen rechts –, ein Trenner je Tag, rechts wer online ist und die
+Post, unten die Eingabezeile. Auf der Röhre bleibt es bei der Textliste.
 
 - **Schreiben mit Tastatur:** einfach lostippen (oder A → *Mit Tastatur
   schreiben*), Enter schickt, Esc bricht ab. Groß/klein, Ziffern, Umlaute und

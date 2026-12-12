@@ -2137,7 +2137,13 @@ is on the MiSTer right now and keeps count. That gives you:
   time or RA achievements, week or all time), `/spiel <name>` (who played
   it?), for admins `/town-einrichten` and since build 407 `/town-adresse`;
 - **the board on the TV:** *System → Dragend Town (Discord) → Board: who is
-  on the MiSTer* – refreshes every 30 seconds, any button goes back;
+  on the MiSTer* – refreshes every 30 seconds, any button goes back. Since
+  build 409 as a scoreboard: on the left "On the MiSTer now" as stripes in
+  the system's colour (green dot = playing, yellow = in the menu) with game,
+  system and minutes, on the right the play time of the week with plaques
+  (gold/silver/bronze) and meters like the rating box, below that the RA
+  achievements, at the bottom the "player of the week" stamp. On a CRT it
+  stays a text list;
 - **"2 online" on the main page** (since build 403, bot 1.3 or newer): bottom
   right next to the clock and network icon, how many **others** are on the
   board right now. Dragend fetches the number once a minute in the
@@ -2222,7 +2228,11 @@ players, with pictures; both in German).
 menu (X on the pad, F1) on the main page and in every list: the history like
 the Discord channel, newest at the bottom – who plays what, achievements,
 netplay searches and messages, also those straight from Discord. Refreshes
-every 15 seconds; Up/Down scrolls.
+every 15 seconds; Up/Down scrolls. Since build 409 as a chat: events
+(playing, achievement, netplay) as coloured lines with their own symbol,
+messages as bubbles – your own on the right –, a divider per day, on the
+right who is online and your post, at the bottom the input line. On a CRT it
+stays a text list.
 
 - **Writing with a keyboard:** just start typing (or A → *Type with
   keyboard*), Enter sends, Esc cancels. Upper/lower case, digits, umlauts and

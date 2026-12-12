@@ -2198,13 +2198,17 @@ class Frontend:
         # (siehe dortiger Kommentar - "es darf nichts kaputt gehen"
         # hat hier Vorrang vor "RA-Kategorie garantiert sofort da").
         self._ra_pending_result = None
+        _ra_faden = None
         if ra_enabled():
             # _ra_retry_next hochsetzen, BEVOR der Hintergrund-Thread
             # gestartet wird - verhindert, dass _maybe_retry_ra() (das
             # unabhaengig davon periodisch aus draw() geprueft wird)
             # sofort einen ZWEITEN, ueberlappenden Abruf lostritt, noch
             # bevor der erste ueberhaupt eine Chance hatte zu antworten.
-            self._ra_retry_next = time.monotonic() + 4.0
+            # Build 409: bis zum Start des Fadens (am Ende dieses
+            # Konstruktors, siehe dort) gar kein Neuversuch; dort dann
+            # wie bisher 4 Sekunden.
+            self._ra_retry_next = time.monotonic() + 3600.0
 
             def _initial_ra_fetch():
                 ra_data = fetch_ra_progress_bounded(timeout=3.0)
@@ -2222,7 +2226,10 @@ class Frontend:
                         # waere. Neuversuch, sobald die Zeit sich (per
                         # _maybe_retry_ra()) doch noch synchronisiert.
                         self._ra_retry_next = time.monotonic() + 30.0
-            threading.Thread(target=_initial_ra_fetch, daemon=True).start()
+            # Build 409: angelegt hier, GESTARTET erst am Ende dieses
+            # Konstruktors - siehe "RA-Abruf angestossen" weiter unten.
+            _ra_faden = threading.Thread(target=_initial_ra_fetch,
+                                         daemon=True)
 
         # REIHENFOLGE KORRIGIERT (Build 276). Vorher stand die Marke
         # "davon Metadaten-Vorwaermer angestossen" VOR der Marke
@@ -2857,6 +2864,24 @@ class Frontend:
         self._search_picker = False
         self._picker_i = 0
         self._startmarke("Rest des Aufbaus")
+        # BUILD 409: DER RA-ABRUF STARTET ERST JETZT, NICHT VOR DEM AUFBAU.
+        #
+        # Bench 32 mit Build 408: "davon Laufwerke/ROM-Ordner gemerkt
+        # 868 ms" - vorher stand dasselbe mit dem ROM-Waechter zusammen
+        # bei 536 ms, und der ganze Start wurde 217 ms LANGSAMER statt
+        # schneller. Grund: seit Build 408 laedt der Abruf seine
+        # Netz-Bibliotheken (urllib mit ssl, http.client, email) erst
+        # selbst (fe/faul.py) - und das tat er GENAU waehrend des
+        # Aufbaus, im eigenen Faden, und nahm dem Hauptfaden die
+        # Rechenzeit (ein Python-Prozess rechnet immer nur in einem Faden
+        # zugleich). Hier steht der Aufbau, gleich danach ist das Menue
+        # zu sehen; die Ergebnisse traegt _maybe_apply_pending_ra_data()
+        # wie bisher nach, und _maybe_rebuild_ra_categories() baut die
+        # Erfolgsjaeger-Kategorie, sobald es gefahrlos geht.
+        if _ra_faden is not None:
+            self._ra_retry_next = time.monotonic() + 4.0
+            _ra_faden.start()
+            self._startmarke("RA-Abruf angestossen (nach dem Aufbau)")
         # DIE LETZTE MARKE GEHOERT HINTER DEN MUSIKSTART (Build 276).
         #
         # Vorher wurde die Liste HIER dicht gemacht - und music.tick()
@@ -28758,6 +28783,506 @@ class Frontend:
                             int(e.get("punkte") or 0)), C_TEXT))
         return z
 
+    # ------------------------------------------------------------------
+    # BUILD 409: TAFEL UND TOWN-FENSTER ALS BILD (ab 640 Breite)
+    #
+    # NUTZER: "die tafel vom dragend town am mister sieht noch etwas
+    # langweilig aus ... genauso town fenster am mister ... eventuell so
+    # die richtung wie das wertungs system?" - aus fuenf Entwuerfen
+    # gewaehlt: "dann nehmen wir a bei der tafel auch a".
+    #
+    # Tafel A: Kopfband, links "Jetzt am MiSTer" als Streifen in der
+    # Systemfarbe (gruener Punkt = spielt, gelber = im Menue), rechts die
+    # Spielzeit der Woche mit Plaketten 1-3 (Gold/Silber/Bronze) und Pegel
+    # wie beim Wertungskasten, darunter die RA-Erfolge, unten links der
+    # Stempel "Wochenkoenig". Fenster A: der Verlauf als Chat - Ereignisse
+    # als farbige Zeilen mit eigenem Pixel-Symbol, Nachrichten als Blasen
+    # (die eigenen rechts in der Akzentfarbe), rechts "Online" und die
+    # Post, unten die Eingabezeile.
+    #
+    # Auf der Roehre (unter 640 Breite) bleibt es bei den Textseiten -
+    # fuer Streifen und Blasen ist dort kein Platz. Geht beim Zeichnen
+    # etwas schief, faellt die Seite ebenfalls auf den Text zurueck.
+    # Alle Symbole sind eigene 8x8-Pixelzeichnungen.
+    # ------------------------------------------------------------------
+    TOWN_GOLD = (230, 186, 60)
+    TOWN_SILBER = (190, 196, 206)
+    TOWN_BRONZE = (196, 128, 72)
+    TOWN_NETPLAY = (200, 110, 230)
+    TOWN_SYMBOLE = {
+        "spielt": ("..X.....", "..XX....", "..XXX...", "..XXXX..",
+                   "..XXX...", "..XX....", "..X.....", "........"),
+        "erfolg": ("XXXXXXX.", "XXXXXXX.", ".XXXXX..", "..XXX...",
+                   "...X....", "...X....", ".XXXXX..", "........"),
+        "netplay": (".XX..XX.", "X..XX..X", "X..XX..X", ".XX..XX.",
+                    "...XX...", "..X..X..", ".X....X.", "........"),
+        "post": ("XXXXXXXX", "XX....XX", "X.X..X.X", "X..XX..X",
+                 "X......X", "XXXXXXXX", "........", "........"),
+    }
+
+    def _town_gross(self):
+        return self.fb.width >= 640 and self.fb.height >= 400
+
+    def _town_symbol(self, x, y, art, farbe, px):
+        """Ein 8x8-Pixelsymbol, jedes Pixel px gross."""
+        fb = self.fb
+        for j, zeile in enumerate(self.TOWN_SYMBOLE[art]):
+            i = 0
+            while i < 8:
+                if zeile[i] != "X":
+                    i += 1
+                    continue
+                k = i
+                while k < 8 and zeile[k] == "X":
+                    k += 1
+                fb.rect(x + i * px, y + j * px, (k - i) * px, px, farbe)
+                i = k
+
+    def _town_sysfarbe(self, system):
+        """Die Akzentfarbe zu einem Systemnamen, wie ihn der Bot liefert
+        (z.B. "SNES", "Arcade")."""
+        karte = getattr(self, "_town_syskarte", None)
+        if karte is None:
+            karte = {}
+            for e in list(GAME_SYSTEMS) + list(OPTIONAL_GAME_SYSTEMS):
+                karte.setdefault(e[0], e[1])      # "Mega Drive"
+            for e in list(GAME_SYSTEMS) + list(OPTIONAL_GAME_SYSTEMS):
+                karte.setdefault(e[1], e[1])      # "Genesis" (aeltere Bots)
+            karte.setdefault("Arcade", "ARCADE")
+            self._town_syskarte = karte
+        sk = karte.get(str(system or ""))
+        return accent_for(sk) if sk else C_ACCENT
+
+    def _town_stempel(self, x, y, zeilen, s, bg):
+        """Der rote Doppelrahmen wie beim Wertungskasten, mit eigenem
+        Text. -> (Breite, Hoehe)."""
+        fb = self.fb
+        rot = self.WERTUNG_STEMPEL_FARBE
+        bw = max(len(z) for z in zeilen) * 8 * s + 16 * s
+        bh = len(zeilen) * 10 * s + 10 * s
+        d = max(2, s + 1)
+        for dx, ww, hh, dd in ((0, bw, bh, d),
+                               (3 * s, bw - 6 * s, bh - 6 * s, max(1, s // 2))):
+            fb.rect(x + dx, y + dx, ww, dd, rot)
+            fb.rect(x + dx, y + dx + hh - dd, ww, dd, rot)
+            fb.rect(x + dx, y + dx, dd, hh, rot)
+            fb.rect(x + dx + ww - dd, y + dx, dd, hh, rot)
+        ty = y + 6 * s
+        for z in zeilen:
+            fb.text(x + (bw - len(z) * 8 * s) // 2, ty, z, s, rot, bg)
+            ty += 10 * s
+        return bw, bh
+
+    def _town_kopfband(self, titel, rechts):
+        """Das Kopfband (Akzentfarbe) mit Titel links, Text rechts.
+        -> (ox, oy, s, y unter dem Band)."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        s = _skala(W, H)
+        ox = max(4, W * OVERSCAN_X // 100)
+        oy = max(4, H * OVERSCAN_Y // 100)
+        fb.clear(C_BG)
+        ts = s + 1
+        kh = 10 * ts + 6 * s
+        fb.rect(ox, oy, W - 2 * ox, kh, C_ACCENT)
+        weiss = self.WERTUNG_WEISS
+        rechts = rechts or ""
+        platz_r = (len(rechts) * 8 * s + 6 * s) if rechts else 0
+        maxc = max(4, (W - 2 * ox - 12 * s - platz_r) // (8 * ts))
+        fb.text(ox + 6 * s, oy + 3 * s + s, titel[:maxc], ts, weiss, C_ACCENT)
+        if rechts:
+            fb.text(W - ox - 6 * s - len(rechts) * 8 * s,
+                    oy + (kh - 8 * s) // 2, rechts, s, weiss, C_ACCENT)
+        return ox, oy, s, oy + kh + 6 * s
+
+    @staticmethod
+    def _town_kuerzen(text, maxc):
+        """Passt der Text nicht, endet er auf "~" (wie in den Listen)."""
+        maxc = max(1, maxc)
+        return text if len(text) <= maxc else text[:maxc - 1] + "~"
+
+    @staticmethod
+    def _town_zahl(wert):
+        """Eine Zahl vom Bot - Unsinn wird 0 statt eines Absturzes."""
+        try:
+            return max(0, int(wert or 0))
+        except (TypeError, ValueError, OverflowError):
+            return 0
+
+    def _town_dauer(self, sekunden):
+        m = self._town_zahl(sekunden) // 60
+        return "%d:%02d h" % (m // 60, m % 60)
+
+    def _town_tafel_zeichnen(self, tafel, hint):
+        """Tafel A (siehe oben). Zeichnet und flippt."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        weiss = self.WERTUNG_WEISS
+        gruen = self.WERTUNG_FARBEN["gruen"]
+        gelb = self.WERTUNG_FARBEN["gelb"]
+        online = [e for e in (tafel.get("online") or [])
+                  if isinstance(e, dict)][:30]
+        woche = [e for e in (tafel.get("woche") or [])
+                 if isinstance(e, dict)][:5]
+        erfolge = [e for e in (tafel.get("erfolge") or [])
+                   if isinstance(e, dict)][:5]
+        import datetime as _dt
+        kw = _dt.date.today().isocalendar()[1]
+        ox, oy, s, top = self._town_kopfband(
+            t("town_fenster_titel").upper(),
+            t("town_tafel_kopf", kw, len(online)))
+        ts = s + 1
+        sc = s - 1 if s > 1 else 1
+        unten = H - oy - self._hinweis_hoehe(hint, sc) - 2 * s
+        luecke = 8 * s
+        lw = (W - 2 * ox - luecke) * 48 // 100
+        lx, rx = ox, ox + lw + luecke
+        rw = W - ox - rx
+        fb.rect(lx, top, lw, unten - top, C_PANEL)
+        fb.rect(rx, top, rw, unten - top, C_PANEL)
+        # --- links: wer ist da --------------------------------------
+        innen = 6 * s
+        fb.text(lx + innen, top + 5 * s,
+                t("town_tafel_jetzt").upper()[:max(1, (lw - 2 * innen)
+                                                   // (8 * s))],
+                s, C_TITLE, C_PANEL)
+        y = top + 5 * s + 8 * s + 6 * s
+        koenig = None
+        if woche and self._town_zahl(woche[0].get("sekunden")) > 0:
+            koenig = [t("town_tafel_koenig").upper(),
+                      str(woche[0].get("name") or "?").upper()[:14]]
+        stempel_h = (len(koenig) * 10 * s + 10 * s + 6 * s) if koenig else 0
+        ch = 8 * ts + 20 * s
+        kw_x, kw_w = lx + innen, lw - 2 * innen
+        platz = unten - 4 * s - stempel_h - y
+        passen = max(0, platz // (ch + 4 * s))
+        zeige = online
+        rest = 0
+        if len(online) > passen:
+            zeige = online[:max(0, passen - 1)]
+            rest = len(online) - len(zeige)
+        if not online:
+            fb.text(kw_x, y, t("town_tafel_leer")[:max(1, kw_w // (8 * s))],
+                    s, C_DIM, C_PANEL)
+        for e in zeige:
+            spielt = e.get("zustand") == "spielt"
+            band = (self._town_sysfarbe(e.get("system")) if spielt
+                    else fb._darken(C_TEXT, 0.35))
+            karte = fb._darken(band, 0.55)
+            fb.rect_rounded(kw_x, y, kw_w, ch, karte, 3 * s)
+            fb.rect(kw_x, y, 4 * s, ch, band)
+            fb.rect_rounded(kw_x + 8 * s, y + 6 * s, 6 * s, 6 * s,
+                            gruen if spielt else gelb, 3 * s)
+            rechts = ""
+            if spielt and e.get("spiel"):
+                rechts = "%s  %s" % (str(e.get("system") or "")[:12],
+                                     t("town_tafel_min",
+                                       self._town_zahl(e.get("sekunden")) // 60))
+            name = str(e.get("name") or "?").upper()
+            platz_r = (len(rechts) + 1) * 8 * s if rechts else 0
+            maxn = max(1, (kw_w - 18 * s - 4 * s - platz_r) // (8 * ts))
+            # Schmaler Schirm: lieber der ganze Name, System und Minuten
+            # wandern in die zweite Zeile
+            nach_unten = ""
+            if rechts and maxn < min(len(name), 12):
+                nach_unten, rechts, platz_r = rechts, "", 0
+                maxn = max(1, (kw_w - 18 * s - 4 * s) // (8 * ts))
+            fb.text(kw_x + 18 * s, y + 4 * s,
+                    self._town_kuerzen(name, maxn), ts, weiss, karte)
+            if rechts:
+                fb.text(kw_x + kw_w - 4 * s - len(rechts) * 8 * s,
+                        y + 4 * s + (8 * ts - 8 * s) // 2, rechts, s, weiss,
+                        karte)
+            if spielt and e.get("spiel"):
+                zeile, farbe = str(e.get("spiel")), C_TEXT
+            elif spielt:
+                zeile, farbe = t("town_tafel_am_mister"), C_DIM
+            else:
+                zeile, farbe = t("town_tafel_im_menue"), C_DIM
+            maxz = max(1, (kw_w - 14 * s) // (8 * s))
+            y2 = y + 4 * s + 8 * ts + 5 * s
+            if nach_unten and len(nach_unten) + 4 <= maxz:
+                fb.text(kw_x + kw_w - 4 * s - len(nach_unten) * 8 * s, y2,
+                        nach_unten, s, weiss, karte)
+                maxz -= len(nach_unten) + 2
+            fb.text(kw_x + 10 * s, y2, self._town_kuerzen(zeile, maxz), s,
+                    farbe, karte)
+            y += ch + 4 * s
+        if rest:
+            fb.text(kw_x, y + 2 * s, t("town_tafel_weitere", rest), s,
+                    C_DIM, C_PANEL)
+        if koenig:
+            sw = max(len(z) for z in koenig) * 8 * s + 16 * s
+            if sw <= lw - 2 * innen:
+                self._town_stempel(lx + lw - innen - sw,
+                                   unten - 4 * s - (stempel_h - 6 * s),
+                                   koenig, s, C_PANEL)
+        # --- rechts: Bestenlisten -----------------------------------
+        maxr = max(1, (rw - 2 * innen) // (8 * s))
+        y = top + 5 * s
+        fb.text(rx + innen, y, t("town_tafel_woche").upper()[:maxr], s,
+                C_TITLE, C_PANEL)
+        y += 8 * s + 8 * s
+        medaillen = (self.TOWN_GOLD, self.TOWN_SILBER, self.TOWN_BRONZE)
+        zeile_h = 15 * s
+        name_c = 10
+        bar_x = rx + innen + 18 * s + (name_c + 1) * 8 * s
+        zeit_w = 8 * 8 * s
+        bar_w = rx + rw - innen - zeit_w - 6 * s - bar_x
+
+        def plakette(py, k):
+            farbe = medaillen[k] if k < 3 else fb._darken(C_TEXT, 0.3)
+            fb.rect_rounded(rx + innen, py - s, 14 * s, 10 * s, farbe, 2 * s)
+            fb.text(rx + innen + 3 * s, py, str(k + 1)[:1], s,
+                    C_BG if k < 3 else C_TEXT, farbe)
+
+        if not woche:
+            fb.text(rx + innen, y, t("town_tafel_woche_leer")[:maxr], s,
+                    C_DIM, C_PANEL)
+            y += zeile_h
+        hoechst = max([self._town_zahl(e.get("sekunden")) for e in woche] + [1])
+        for k, e in enumerate(woche):
+            plakette(y, k)
+            fb.text(rx + innen + 18 * s, y,
+                    str(e.get("name") or "?")[:name_c], s, C_TEXT, C_PANEL)
+            sek = self._town_zahl(e.get("sekunden"))
+            if bar_w >= 10 * (2 * s + 1):
+                self._wertung_segmente(bar_x, y, bar_w, 8 * s,
+                                       min(100, sek * 100 // hoechst), s)
+            dauer = self._town_dauer(sek)
+            fb.text(rx + rw - innen - len(dauer) * 8 * s, y, dauer, s,
+                    C_TEXT, C_PANEL)
+            y += zeile_h
+        y += 4 * s
+        fb.rect(rx + innen, y, rw - 2 * innen, max(1, s // 2 or 1),
+                fb._darken(C_TEXT, 0.25))
+        y += 8 * s
+        fb.text(rx + innen, y, t("town_tafel_erfolge").upper()[:maxr], s,
+                C_TITLE, C_PANEL)
+        y += 8 * s + 8 * s
+        if not erfolge:
+            fb.text(rx + innen, y, t("town_tafel_erfolge_leer")[:maxr], s,
+                    C_DIM, C_PANEL)
+        for k, e in enumerate(erfolge):
+            if y + 8 * s > unten - 4 * s:
+                break
+            plakette(y, k)
+            fb.text(rx + innen + 18 * s, y,
+                    str(e.get("name") or "?")[:name_c], s, C_TEXT, C_PANEL)
+            self._town_symbol(bar_x, y - s // 2, "erfolg", gelb, s)
+            punkte = self._town_zahl(e.get("punkte"))
+            anzahl = self._town_zahl(e.get("anzahl"))
+            if anzahl == 1:
+                txt = t("town_tafel_pkt_1", punkte)
+            elif anzahl > 1:
+                txt = t("town_tafel_pkt", punkte, anzahl)
+            else:
+                txt = t("town_tafel_pkt_0", punkte)
+            tx = bar_x + 10 * s
+            fb.text(tx, y, self._town_kuerzen(
+                txt, (rx + rw - innen - tx) // (8 * s)), s, gelb, C_PANEL)
+            y += zeile_h
+        self._hinweis_unten(hint, sc)
+        fb.flip()
+
+    def _town_fenster_zeichnen(self, eintraege, zurueck, hint):
+        """Fenster A (siehe oben). Zeichnet und flippt. -> wie weit
+        hoechstens zurueckgeblaettert werden kann (in Bloecken)."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        weiss = self.WERTUNG_WEISS
+        gruen = self.WERTUNG_FARBEN["gruen"]
+        gelb = self.WERTUNG_FARBEN["gelb"]
+        online = getattr(self.town, "online_liste", None)
+        post = getattr(self.town, "post_neu", None)
+        rechts = t("town_online", len(online)) if online is not None else ""
+        if post:
+            rechts = (rechts + "  * " if rechts else "") \
+                + t("town_post_neu_zeile", post)
+        ox, oy, s, top = self._town_kopfband(
+            t("town_fenster_titel").upper(), rechts)
+        sc = s - 1 if s > 1 else 1
+        unten_hint = H - oy - self._hinweis_hoehe(hint, sc) - 2 * s
+        eh = 14 * s
+        ey = unten_hint - eh
+        unten = ey - 6 * s
+        luecke = 8 * s
+        cw = (W - 2 * ox - luecke) * 70 // 100
+        cx = ox
+        sx = cx + cw + luecke
+        sw = W - ox - sx
+        fb.rect(cx, top, cw, unten - top, C_PANEL)
+        fb.rect(sx, top, sw, unten - top, C_PANEL)
+        innen = 6 * s
+        # --- rechts: Online und Post --------------------------------
+        maxs = max(1, (sw - 2 * innen) // (8 * s))
+        y = top + 5 * s
+        fb.text(sx + innen, y, t("town_fenster_online").upper()[:maxs], s,
+                C_TITLE, C_PANEL)
+        y += 8 * s + 8 * s
+        if online is not None and not online:
+            for z in self._wrap_text(t("town_tafel_leer"), maxs)[:3]:
+                fb.text(sx + innen, y, z, sc, C_DIM, C_PANEL)
+                y += 10 * sc
+        frei = unten - 30 * s
+        for e in (online or []):
+            if y + 20 * s > frei:
+                break
+            spielt = e.get("zustand") == "spielt"
+            fb.rect_rounded(sx + innen, y + s, 6 * s, 6 * s,
+                            gruen if spielt else gelb, 3 * s)
+            fb.text(sx + innen + 10 * s, y, self._town_kuerzen(
+                str(e.get("name") or "?"), maxs - 2), s, weiss, C_PANEL)
+            if spielt and e.get("system"):
+                unter, farbe = str(e.get("system")), \
+                    self._town_sysfarbe(e.get("system"))
+            elif spielt:
+                unter, farbe = t("town_tafel_am_mister"), C_DIM
+            else:
+                unter, farbe = t("town_tafel_im_menue"), C_DIM
+            fb.text(sx + innen + 10 * s, y + 10 * s,
+                    unter[:max(1, (sw - 2 * innen - 10 * s) // (8 * sc))],
+                    sc, farbe, C_PANEL)
+            y += 10 * s + 10 * sc + 4 * s
+        if post:
+            py = max(y + 4 * s, frei)
+            py = min(py, unten - 14 * s)
+            fb.rect(sx + innen, py - 4 * s, sw - 2 * innen,
+                    max(1, s // 2 or 1), fb._darken(C_TEXT, 0.25))
+            self._town_symbol(sx + innen, py, "post", gelb, s)
+            ptxt = t("town_post_neu_zeile", post)
+            fb.text(sx + innen + 12 * s, py, ptxt[:max(1, maxs - 2)], s,
+                    gelb, C_PANEL)
+        # --- links: der Verlauf als Bloecke -------------------------
+        eigen = str(TOWN.anzeigename(self.town.einstellungen()) or "") \
+            .strip().lower()
+        heute = time.localtime()
+        bloecke = []          # (Hoehe, Art, Daten)
+        tag_vorher = None
+        bmax = (cw - 2 * innen) * 78 // 100
+        maxc_b = max(4, (bmax - 16 * s) // (8 * s))
+        for e in eintraege:
+            art = e.get("art")
+            if art not in ("spielt", "erfolg", "netplay", "nachricht",
+                           "discord"):
+                continue
+            try:
+                z = time.localtime(float(e.get("zeit")))
+                tag = (z.tm_year, z.tm_yday)
+            except (TypeError, ValueError, OverflowError, OSError):
+                tag = None
+            if tag is not None and tag != tag_vorher:
+                if tag == (heute.tm_year, heute.tm_yday):
+                    marke = t("town_fenster_heute").upper()
+                else:
+                    marke = time.strftime("%d.%m.", z)
+                bloecke.append((10 * s, "tag", marke))
+                tag_vorher = tag
+            name = str(e.get("name") or "?")[:32]
+            text = str(e.get("text") or "")[:260]
+            zeit = self._town_zeit(e.get("zeit"))
+            if art in ("nachricht", "discord"):
+                zeilen = (self._wrap_text(text, maxc_b) or [""])[:6]
+                kopf = name + (" (Discord)" if art == "discord" else "") \
+                    + "  " + zeit
+                bh = 4 * s + 8 * sc + 4 * s + len(zeilen) * 10 * s + 2 * s
+                bloecke.append((bh, "blase",
+                                (kopf, zeilen,
+                                 art == "nachricht"
+                                 and name.strip().lower() == eigen)))
+            else:
+                bloecke.append((16 * s, art, (name, text, zeit)))
+        platz = unten - top - 2 * innen
+        abstand = 4 * s
+        # Wie viele passen von oben? Daraus: wie weit zurueck es geht.
+        summe, von_oben = 0, 0
+        for bh, _a, _d in bloecke:
+            if summe + bh > platz:
+                break
+            summe += bh + abstand
+            von_oben += 1
+        hoechstens = max(0, len(bloecke) - von_oben)
+        zurueck = max(0, min(zurueck, hoechstens))
+        ende = len(bloecke) - zurueck
+        sichtbar = []
+        summe = 0
+        i = ende - 1
+        while i >= 0:
+            bh = bloecke[i][0]
+            if summe + bh > platz:
+                break
+            sichtbar.insert(0, bloecke[i])
+            summe += bh + abstand
+            i -= 1
+        if not bloecke:
+            fb.text(cx + innen, top + innen, t("town_fenster_leer"), s,
+                    C_DIM, C_PANEL)
+        y = top + innen
+        if zurueck == 0 and summe < platz:
+            y = top + innen + (platz - summe)      # unten ausgerichtet
+        maxc_l = max(4, (cw - 2 * innen) // (8 * s))
+        for bh, art, daten in sichtbar:
+            bx = cx + innen
+            bw_voll = cw - 2 * innen
+            if art == "tag":
+                linie = fb._darken(C_TEXT, 0.25)
+                tw = (len(daten) + 2) * 8 * sc
+                fb.rect(bx, y + 4 * s, bw_voll, max(1, s // 2 or 1), linie)
+                fb.rect(bx + (bw_voll - tw) // 2, y, tw, 10 * s, C_PANEL)
+                fb.text(bx + (bw_voll - len(daten) * 8 * sc) // 2,
+                        y + (10 * s - 8 * sc) // 2, daten, sc, C_DIM,
+                        C_PANEL)
+            elif art == "blase":
+                kopf, zeilen, mein = daten
+                breite = max(len(kopf) * 8 * sc,
+                             max(len(z) for z in zeilen) * 8 * s) + 16 * s
+                breite = min(breite, bw_voll)
+                x = bx + bw_voll - breite if mein else bx
+                farbe = C_ACCENT if mein else fb._darken(C_TEXT, 0.3)
+                fb.rect_rounded(x, y, breite, bh, farbe, 4 * s)
+                fb.text(x + 8 * s, y + 4 * s,
+                        kopf[:max(1, (breite - 16 * s) // (8 * sc))], sc,
+                        weiss if mein else gelb, farbe)
+                ty = y + 4 * s + 8 * sc + 4 * s
+                for z in zeilen:
+                    fb.text(x + 8 * s, ty, z, s, weiss, farbe)
+                    ty += 10 * s
+            else:
+                name, text, zeit = daten
+                if art == "spielt":
+                    farbe = self._town_sysfarbe(
+                        text[text.rfind("(") + 1:-1]
+                        if text.endswith(")") and "(" in text else "")
+                    zeile = t("town_f_spielt", name, text)
+                elif art == "erfolg":
+                    farbe = gelb
+                    zeile = t("town_f_erfolg", name, text)
+                else:
+                    farbe = self.TOWN_NETPLAY
+                    zeile = t("town_f_netplay", name, text)
+                grund = fb._darken(farbe, 0.35)
+                fb.rect_rounded(bx, y, bw_voll, bh, grund, 3 * s)
+                self._town_symbol(bx + 4 * s, y + 4 * s, art, farbe, s)
+                zw = len(zeit) * 8 * sc + 6 * s
+                maxz = max(1, (bw_voll - 14 * s - zw - 6 * s) // (8 * s))
+                fb.text(bx + 14 * s, y + 4 * s,
+                        self._town_kuerzen(zeile, maxz), s, weiss, grund)
+                fb.text(bx + bw_voll - zw, y + (bh - 8 * sc) // 2, zeit, sc,
+                        C_DIM, grund)
+            y += bh + abstand
+        # --- unten: die Eingabezeile --------------------------------
+        fb.rect_rounded(ox, ey, W - 2 * ox, eh, C_PANEL, 3 * s)
+        d = max(2, s)
+        fb.rect(ox, ey, W - 2 * ox, d, C_ACCENT)
+        fb.rect(ox, ey + eh - d, W - 2 * ox, d, C_ACCENT)
+        fb.rect(ox, ey, d, eh, C_ACCENT)
+        fb.rect(W - ox - d, ey, d, eh, C_ACCENT)
+        fb.text(ox + 6 * s, ey + (eh - 8 * s) // 2,
+                t("town_fenster_tippen")[:max(1, maxc_l)], s, C_DIM, C_PANEL)
+        self._hinweis_unten(hint, sc)
+        fb.flip()
+        return hoechstens
+
     def town_tafel_bildschirm(self):
         """System -> Dragend Town -> Tafel (Build 400): wer ist gerade am
         MiSTer und die Wochen-Bestenlisten - vom Town-Bot. Alle 30 s neu
@@ -28766,6 +29291,20 @@ class Frontend:
         while True:
             self._textseite(titel, [(t("town_tafel_holt"), C_DIM)], hint="")
             ok, tafel = self.town.tafel()
+            gezeichnet = False
+            if ok and isinstance(tafel, dict) and self._town_gross():
+                # Build 409: die Anzeigetafel (siehe oben); geht dabei
+                # etwas schief, die Textseite wie bisher
+                try:
+                    self._town_tafel_zeichnen(tafel, t("town_tafel_hinweis"))
+                    gezeichnet = True
+                except Exception:                        # noqa: BLE001
+                    LOG("Town-Tafel: Zeichnen fehlgeschlagen:\n"
+                        + traceback.format_exc())
+            if gezeichnet:
+                if self.inp.read_action(timeout=30.0) is not None:
+                    return
+                continue
             if ok:
                 zeilen = self._town_tafel_zeilen(tafel)
             elif TOWN.modus(self.town.einstellungen()) != "bot":
@@ -28939,20 +29478,45 @@ class Frontend:
         zurueck = 0
         zeilen = [(t("town_fenster_holt"), C_DIM)]
         faellig = 0.0
+        # Build 409: Chat-Ansicht (siehe _town_fenster_zeichnen()), sobald
+        # der Verlauf da ist; die Seitenleiste nimmt, was der Herzschlag
+        # zuletzt geholt hat - beim Oeffnen einmal frisch, wenn noch
+        # nichts da ist.
+        bild = None
+        if (self._town_gross() and self._town_bot()
+                and getattr(self.town, "online_liste", None) is None):
+            try:
+                self.town.online_holen(timeout=3.0)
+            except Exception:                            # noqa: BLE001
+                pass
         while True:
             if time.monotonic() >= faellig:
                 ok, eintraege = self.town.verlauf()
+                bild = None
                 if ok:
                     zeilen = (self._town_verlauf_zeilen(eintraege)
                               or [(t("town_fenster_leer"), C_DIM)])
+                    if self._town_gross():
+                        bild = list(eintraege)
                 elif not self._town_bot():
                     zeilen = [(t("town_bot_fehlt"), C_TEXT)]
                 else:
                     zeilen = [(self._town_ergebnis(False, eintraege, ""),
                                (230, 80, 70))]
                 faellig = time.monotonic() + self.TOWN_FENSTER_TAKT
-            hoechstens = self._town_seite(titel, zeilen,
-                                          t("town_fenster_hinweis"), zurueck)
+            hoechstens = None
+            if bild is not None:
+                try:
+                    hoechstens = self._town_fenster_zeichnen(
+                        bild, zurueck, t("town_fenster_hinweis"))
+                except Exception:                        # noqa: BLE001
+                    LOG("Town-Fenster: Zeichnen fehlgeschlagen:\n"
+                        + traceback.format_exc())
+                    bild = None
+            if hoechstens is None:
+                hoechstens = self._town_seite(titel, zeilen,
+                                              t("town_fenster_hinweis"),
+                                              zurueck)
             act = self.inp.read_action(
                 timeout=max(0.2, faellig - time.monotonic()))
             if act is None:

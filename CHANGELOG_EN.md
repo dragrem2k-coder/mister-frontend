@@ -13,6 +13,16 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Town board and Town window redesigned.** The board is now a scoreboard
+  in the style of the rating box: who is on the MiSTer as coloured stripes
+  per system, the play time of the week with gold/silver/bronze and meters,
+  the RA achievements and the "player of the week" stamp. The Town window is
+  a chat: events with their own symbols, messages as bubbles (your own on the
+  right), day dividers, on the right who is online and your post. On a CRT it
+  stays the text pages.
+- **Startup faster again.** The RetroAchievements fetch only starts once the
+  categories are built – with build 408 it loaded its network libraries
+  right during the build and slowed it down.
 - **Faster startup.** Dragend loads network and server libraries only
   when they are needed (mostly in the background after the first picture) –
   measured on a PC, the program loads about a quarter faster. The collections

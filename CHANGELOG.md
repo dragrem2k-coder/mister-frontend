@@ -13,6 +13,16 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Town-Tafel und Town-Fenster neu gestaltet.** Die Tafel ist jetzt eine
+  Anzeigetafel im Stil des Wertungskastens: wer gerade am MiSTer ist als
+  farbige Streifen je System, die Spielzeit der Woche mit Gold/Silber/Bronze
+  und Pegel, die RA-Erfolge und der Stempel „Wochensieger“. Das Town-Fenster
+  ist ein Chat: Ereignisse mit eigenen Symbolen, Nachrichten als Blasen (die
+  eigenen rechts), Tagestrenner, rechts wer online ist und die Post. Auf der
+  Röhre bleibt es bei den Textseiten.
+- **Start wieder schneller.** Der RetroAchievements-Abruf startet erst, wenn
+  die Kategorien stehen – mit Build 408 lud er seine Netz-Bibliotheken genau
+  während des Aufbaus und bremste ihn.
 - **Schnellerer Start.** Dragend lädt Netz- und Server-Bibliotheken erst,
   wenn sie gebraucht werden (meist im Hintergrund nach dem ersten Bild) – am
   PC gemessen lädt das Programm dadurch rund ein Viertel schneller. Die

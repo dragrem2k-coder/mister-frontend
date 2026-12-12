@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-408",
-  "summary": "Schnellerer Start: Netz- und Server-Bibliotheken erst bei Bedarf, Sammlungen suchen nur ihre Spiele; der Bench teilt den Start feiner auf.",
-  "details": "BUILD 408. fe/faul.py (Modul-Stellvertreter, laedt beim ersten Zugriff, Untermodule nach): urllib in frontend.py, fe/town, kultboy, retroachievements, art, update_check, verwaltung, stream_server, rainwave; http.server in verwaltung/stream_server; xml.etree in arcade (zipfile bewusst nicht: fe/rueckfall.py und fe/sicherung.py laufen auch ohne Paket fe). build_collections_category(): Kandidaten zuerst, _sammlung_eintraege() sucht nur diese (erster Treffer, Pool-Reihenfolge); _attract_games_pool() merkt sich ein Ergebnis nur, wenn self.cats unveraendert ist. Startmarken: 'davon Laufwerke/ROM-Ordner gemerkt', 'davon ROM-Waechter angemeldet'; fe/scan.CORES_ZEITEN, Bench A 'CORE-ORDNER'."
+  "build_id": "2026-11-28-409",
+  "summary": "Town-Tafel als Anzeigetafel und Town-Fenster als Chat neu gestaltet; der Start ist wieder schneller (RA-Abruf erst nach dem Aufbau).",
+  "details": "BUILD 409. frontend.py: _town_tafel_zeichnen() (Kopfband, Jetzt am MiSTer als Streifen je Systemfarbe, Spielzeit mit Plaketten und _wertung_segmente, RA-Erfolge, Stempel Wochensieger), _town_fenster_zeichnen() (Ereignisse mit 8x8-Symbolen, Blasen, Tagestrenner, Seitenleiste Online/Post, Eingabezeile, Blaettern in Bloecken); ab 640 Breite, sonst und bei Fehlern die Textseiten. fe/town.py: online_saeubern(), Town.online_liste aus online_holen(). Start: RA-Erstabruf-Faden erst nach 'Rest des Aufbaus' (Marke 'RA-Abruf angestossen (nach dem Aufbau)'). Test: test_town_bild.py."
 }
