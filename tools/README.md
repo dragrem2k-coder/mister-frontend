@@ -14672,3 +14672,35 @@ fehlerfrei!!"
   echter Bot-Kern: Abgleich, Nachricht, Post, Fernseher-Ablaeufe,
   Statuszeile, Schalter), `test_kontextmenue.py`.
 - Volle Testreihe: 255 von 255 gruen. Mutationen: mut405 33/33 rot.
+
+## Nachtrag Build 406: Schnee pausiert beim Blaettern, Spieleliste gebuendelt
+
+Nutzer: "Ich will unbedingt noch das es schneller und fluessiger laeuft!"
+- "1 und 2 machen" (1 = Taste halten in langen Spielelisten, 2 = Schnee beim
+Blaettern pausieren). Grundlage Bench 32: U 58 ms je Wanderschritt (6,64
+MB), W Tastendruck 50 ms ohne / 69 ms mit liegendem Schnee.
+
+- `fe/weihnachten.py`: `SCHNEE_RUHE = 1.0`. `frontend.py`
+  `_schnee_einsetzen_erlaubt()`: nach einer Taste erst nach 1 s Ruhe wieder
+  (nicht im Attract-Modus); der erste Druck raeumt ihn weg, er kommt an
+  denselben Stellen zurueck.
+- `frontend.py`: im Listenaufbau (`_draw_page_items_impl`, try/finally)
+  sammelt `draw_list_row()` Randbalken (FEIN) und gedimmte Namen der nicht
+  markierten Zeilen in `self._zeilen_buendel`; `_zeilen_buendel_zeichnen()`
+  zeichnet sie mit `rect_viele` je Farbe und EINEM `text_viele`, ohne C
+  ueber `text()`. Schalter `ZEILEN_BUENDELN`. Die Abschneideregeln stehen
+  nur in C (wie bei `text_viele` vorgesehen).
+- `fe/framebuffer.py` `_glyphbytes()`: schneller Weg ueber
+  `b"".join(map(tab.__getitem__, s))`, fehlende Zeichen ueber die alte
+  Schleife.
+- x86 ohne Flip: Wanderschritt ~1,27 -> ~1,06-1,15 ms. Am Geraet ungemessen.
+- Handbuch/Manual (Weihnachts-Deko), `system_texte` "Weihnachts-Deko",
+  System-PDF neu.
+- PRUEFUNG: `test_zeilen_buendel.py` (neu; Byte fuer Byte gegen den alten
+  Weg auf 1080p, 720p, 320x240, hochkant, gemischte Systeme, Favoriten,
+  Ordner, Feinheiten an/aus, Laufschrift, ohne C; Buendelung gezaehlt;
+  `_glyphbytes`; Gegenprobe), `test_weihnachten.py` Block Build 406.
+- Volle Testreihe: 256 von 256 gruen (`test_ruckler_posten.py` unter
+  Parallellast einmal rot, allein 3x gruen). Mutationen: mut406 11/11 rot
+  (eine gleichwertige Mutante - doppelte Randpruefung - durch Entfernen der
+  Doppelung erledigt).

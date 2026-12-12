@@ -2742,10 +2742,11 @@ which button does what.
 From **December 1 to January 6** the frontend decorates itself:
 
 - **Falling snow** on the main page and in the lists, at 30 frames per
-  second in even steps (since build 371). With single button presses
-  it **stays** and only stands still for a moment; when you **hold** a
-  button to scroll fast (from the first repeat after 0.4 s, since build
-  372) it is gone and comes back right after you let go. There is none in windows; since build 372 it also snows in attract
+  second in even steps (since build 371). **While you scroll, no snow
+  falls** (since build 406): the first button press clears it, and only
+  after about **one second of rest** does it start again – at the same
+  spots it was. That way it costs no time while you scroll (measured on
+  the device, lying snow made every press about 19 ms slower). There is none in windows; since build 372 it also snows in attract
   mode. Round flakes in
   three depths on HDMI, deliberately pixel snow with fewer flakes on a
   CRT. Since build 374 libdragend draws the snow (one snow frame used to

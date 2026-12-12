@@ -407,6 +407,53 @@ ticks(3, nav=True)
 check("gehaltene Taste: kein Schnee", not fe._schnee.gezeichnet)
 fe.inp.held = _held
 fe._schnee_weg()
+# Build 406: nach einem ECHTEN Tastendruck (next_action setzt
+# _last_input_time) pausiert der Schnee eine Sekunde - weg aus Puffer UND
+# Schirm, kein Wiedereinsetzen beim Neuzeichnen, danach an derselben
+# Stelle zurueck. Bench 32: mit liegendem Schnee kostete jeder Druck
+# 19 ms mehr.
+check("Pause nach einer Taste: eine Sekunde", WN.SCHNEE_RUHE == 1.0)
+fe._last_input_time = H.NOW[0] - 5.0
+fe.draw()
+sauber406 = bytes(fe.fb.buf)
+ticks(3)
+vorher406 = stellen()
+check("vorher liegt Schnee", len(vorher406) > 20)
+fe._last_input_time = H.NOW[0]           # wie next_action() beim Druck
+fe._schnee_im_draw = False
+fe._schnee_weg(sanft=True)
+_alt_i = fe.cat_i
+fe.cat_i = (fe.cat_i + 1) % len(fe.cats)
+if not fe._draw_navigate_cats(_alt_i):
+    fe.draw()
+check("Taste gedrueckt: der Schnee ist weg - im Puffer und auf dem Schirm",
+      not fe._schnee.gezeichnet and bytes(fe.fb.mm) == bytes(fe.fb.buf)
+      and fe.fb.vor_flip is None)
+fe.cat_i = _alt_i
+fe.draw()
+check("... und ein weiteres Neuzeichnen setzt ihn nicht wieder ein",
+      not fe._schnee.gezeichnet and bytes(fe.fb.buf) == sauber406)
+for _ in range(15):                      # 0,9 s Leerlauf
+    H.NOW[0] += 0.06
+    fe._schnee_tick(False, False)
+check("in der Sekunde danach faellt keiner",
+      not fe._schnee.gezeichnet and bytes(fe.fb.buf) == sauber406)
+_t406 = H.NOW[0]
+fe._last_input_time = H.NOW[0]           # noch ein Druck: kostet nichts
+fe._schnee_weg(sanft=True)
+check("weitere Tasten in der Pause: nichts zu raeumen",
+      fe.fb.vor_flip is None and not fe._schnee_offen)
+H.NOW[0] = _t406 + 1.0
+fe._schnee_tick(False, False)
+check("nach einer Sekunde Ruhe: wieder da, an derselben Stelle",
+      stellen() == vorher406 and bytes(fe.fb.mm) == bytes(fe.fb.buf))
+fe.attract_mode = True
+fe._last_input_time = H.NOW[0]
+check("im Attract-Modus haelt die Pause nichts auf",
+      fe._schnee_einsetzen_erlaubt())
+fe.attract_mode = False
+fe._last_input_time = H.NOW[0] - 5.0
+fe._schnee_weg()
 for label, kw, vorher in (("kein Schnee bei offenem Fenster", {"dialog": True}, None),
                           ("kein Schnee auf anderer Seite", {},
                            lambda: setattr(fe, "page", 2))):

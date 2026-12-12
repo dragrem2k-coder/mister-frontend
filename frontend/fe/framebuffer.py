@@ -119,8 +119,20 @@ def _glyphbytes(s):
     Tabelle, 0xA0 bis 0xFF immer unsere eigene Latin-1-Ergaenzung (eine
     MiSTer-.pf hat 96 Zeichen und endet bei 0x7F - ohne diese Zeile
     stuende "Koenig der Loewen" voller Fragezeichen da), alles andere
-    als "?"."""
+    als "?".
+
+    BUILD 406, DER SCHNELLE WEG: sind alle Zeichen schon in der Tabelle
+    (beim Blaettern praktisch immer), setzt ein einziges join() ueber
+    map() die Bytes zusammen - ohne Python-Schleife je Zeichen. Beim
+    Halten der Taste in der Spieleliste waren das rund 560 Zeichen je
+    Schritt, jedes mit eigenem get() und append(). Fehlt ein Zeichen,
+    faellt es in die alte Schleife, die es nachtraegt - das Ergebnis ist
+    Byte fuer Byte dasselbe (tools/test_zeilen_buendel.py)."""
     tab = _GLYPHBYTES
+    try:
+        return b"".join(map(tab.__getitem__, s))
+    except KeyError:
+        pass
     teile = []
     for ch in s:
         g = tab.get(ch)

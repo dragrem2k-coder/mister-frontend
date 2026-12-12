@@ -12058,26 +12058,37 @@ class Frontend:
                               + (time.monotonic() - _tre))
 
         _tr = time.monotonic()
-        for idx in range(self.scroll, end):
-            # BUGFIX (Nutzer-Rueckmeldung: "beim Scrollen durch meine
-            # NES-Sammlung auf HDMI fuehlt es sich immer noch laghaft
-            # an" - echtes Profiling auf echter Hardware zeigte
-            # fb.rect() als Hauptkosten, 37 Aufrufe pro Bildaufbau bei
-            # 17-18 sichtbaren Zeilen). Ursache gefunden: bg_fresh war
-            # bisher NUR True, wenn ein Bild-Hintergrund kopiert wurde
-            # (den gibt es seit Build 87 nicht mehr) - der GENAUSO
-            # gueltige Fall "gerade eben fb.clear(C_BG) aufgerufen"
-            # (einfarbiger Hintergrund) wurde dabei NICHT
-            # als "frisch" erkannt, obwohl auch clear() den KOMPLETTEN
-            # Puffer (inklusive aller Zeilenbereiche) bereits mit der
-            # exakt gleichen Farbe fuellt, die draw_list_row() fuer
-            # nicht markierte Zeilen sonst extra nochmal zeichnet -
-            # bei JEDER einzelnen der 17-18 sichtbaren Zeilen komplett
-            # redundant. bg_fresh=True gilt jetzt fuer BEIDE Faelle
-            # (direkt nach fb.buf[:]=... ODER fb.clear() in diesem
-            # Durchlauf) - draw_list_row() selbst wurde entsprechend
-            # um einen dritten Zweig ergaenzt (siehe dort).
-            self.draw_list_row(idx, bg_fresh=True)
+        # Build 406: Schrift und Randbalken der nicht markierten Zeilen
+        # gesammelt und in EINEM Sprung nach C gezeichnet (siehe
+        # _zeilen_buendel_zeichnen()).
+        self._zeilen_buendel = ({"balken": {}, "texte": []}
+                                if self.ZEILEN_BUENDELN else None)
+        try:
+            for idx in range(self.scroll, end):
+                # BUGFIX (Nutzer-Rueckmeldung: "beim Scrollen durch meine
+                # NES-Sammlung auf HDMI fuehlt es sich immer noch laghaft
+                # an" - echtes Profiling auf echter Hardware zeigte
+                # fb.rect() als Hauptkosten, 37 Aufrufe pro Bildaufbau bei
+                # 17-18 sichtbaren Zeilen). Ursache gefunden: bg_fresh war
+                # bisher NUR True, wenn ein Bild-Hintergrund kopiert wurde
+                # (den gibt es seit Build 87 nicht mehr) - der GENAUSO
+                # gueltige Fall "gerade eben fb.clear(C_BG) aufgerufen"
+                # (einfarbiger Hintergrund) wurde dabei NICHT
+                # als "frisch" erkannt, obwohl auch clear() den KOMPLETTEN
+                # Puffer (inklusive aller Zeilenbereiche) bereits mit der
+                # exakt gleichen Farbe fuellt, die draw_list_row() fuer
+                # nicht markierte Zeilen sonst extra nochmal zeichnet -
+                # bei JEDER einzelnen der 17-18 sichtbaren Zeilen komplett
+                # redundant. bg_fresh=True gilt jetzt fuer BEIDE Faelle
+                # (direkt nach fb.buf[:]=... ODER fb.clear() in diesem
+                # Durchlauf) - draw_list_row() selbst wurde entsprechend
+                # um einen dritten Zweig ergaenzt (siehe dort).
+                self.draw_list_row(idx, bg_fresh=True)
+        finally:
+            _buendel = self._zeilen_buendel
+            self._zeilen_buendel = None
+        if _buendel:
+            self._zeilen_buendel_zeichnen(_buendel)
         # BUGFIX (uebernommen aus einer parallelen Fehlerdiagnose - siehe
         # Kopfkommentar-Changelog): der obige Durchlauf zeichnet die
         # Zeilen in AUFSTEIGENDER Reihenfolge - die markierte Zeile (samt
@@ -15450,9 +15461,15 @@ class Frontend:
         # WAS ER KOSTET: ein Rechteck je Zeile. Im leichten Pfad sind
         # das zwei je Schritt (alte und neue Zeile), beim vollen Aufbau
         # so viele wie Zeilen. Gemessen in tools/diag_feinheiten.py.
+        _buendel = getattr(self, "_zeilen_buendel", None)
         if FEIN and not sel:
-            fb.rect(x0, y_top + 2 * s, 3 * s, max(1, band_h - 4 * s),
-                    accent)
+            if _buendel is not None:
+                # Build 406: gesammelt, siehe _zeilen_buendel_zeichnen().
+                _buendel["balken"].setdefault(accent, []).append(
+                    (x0, y_top + 2 * s, 3 * s, max(1, band_h - 4 * s)))
+            else:
+                fb.rect(x0, y_top + 2 * s, 3 * s, max(1, band_h - 4 * s),
+                        accent)
 
         # GEAENDERT (Nutzerwunsch: "glow Effekt komplett raus"): hier
         # standen drei konzentrische Leucht-Ringe um die markierte Zeile
@@ -15560,6 +15577,9 @@ class Frontend:
                 fb.text(list_x, y, prefix, s, C_TEXT, bg)
             fb.text_window(list_x + len(prefix) * 8 * s, y, full,
                            mq_off, maxc, s, C_TEXT, bg)
+        elif _buendel is not None and not sel:
+            # Build 406: gesammelt, siehe _zeilen_buendel_zeichnen().
+            _buendel["texte"].append((list_x, y, label, s, C_DIM, bg))
         else:
             fb.text(list_x, y, label, s, C_TEXT if sel else C_DIM, bg)
         # NEU (Build 103): festhalten, WIE WEIT diese Zeile tatsaechlich
@@ -15583,6 +15603,41 @@ class Frontend:
             spur = (list_x, y, tw, 8 * s)
         self._zeilen_spur[y_top] = spur
         return y
+
+    # Build 406: Zeilen der Spieleliste gebuendelt zeichnen (Test: aus).
+    ZEILEN_BUENDELN = True
+
+    def _zeilen_buendel_zeichnen(self, buendel):
+        """Build 406: was draw_list_row() fuer die NICHT markierten Zeilen
+        gesammelt hat - die schmalen Randbalken je Farbe in einem Aufruf
+        (rect_viele), die Namen in EINEM Sprung nach C (text_viele).
+
+        NUTZER: "Ich will unbedingt noch das es schneller und fluessiger
+        laeuft" - Bench 32: ein Schritt der Spieleliste kostet beim Halten
+        58 ms, wenn das Fenster wandert; dabei wird jede sichtbare Zeile
+        neu geschrieben. Einzeln ist jeder Name entweder ein eigener
+        Sprung nach C (rund 1 ms auf dem DE10) oder eine Python-Schleife
+        ueber den Streifen, jeder Randbalken ein weiterer Aufruf.
+
+        BITGENAU DASSELBE: Balken, Namen und die markierte Zeile
+        ueberlappen sich nicht (der Balken endet vor list_x, das Band der
+        markierten Zeile bleibt wegen rowh >= 14*s - 1 in seiner Zeile),
+        die Reihenfolge spielt also keine Rolle; rect_viele() und
+        text_viele() sind bitgenau wie rect() und text()
+        (tools/test_flaechen_in_c.py, tools/test_text_in_c.py). Was text()
+        nicht zeichnen wuerde (ausserhalb des Bildes, ueber den rechten
+        Rand), laesst C mit denselben Pruefungen in derselben Reihenfolge
+        weg - deshalb stehen sie hier NICHT noch einmal (siehe
+        Framebuffer.text_viele()). Ohne C zeichnet text() wie bisher.
+        tools/test_zeilen_buendel.py vergleicht beide Wege Byte fuer
+        Byte."""
+        fb = self.fb
+        for farbe, rechtecke in buendel["balken"].items():
+            fb.rect_viele(rechtecke, farbe)
+        auftraege = buendel["texte"]
+        if auftraege and not fb.text_viele(auftraege):
+            for (x, y, text, scale, fg, bg) in auftraege:
+                fb.text(x, y, text, scale, fg, bg)
 
     # Build 327: Vorzeichen fuer die RA-Auszeichnung in der Liste.
     RA_VORZEICHEN = {"mastered": "M ", "completed": "M ",
@@ -17229,6 +17284,13 @@ class Frontend:
             return False
         if not getattr(self, "_weihnacht_an", False):
             return False
+        # Build 406: kurz nach einer Taste nicht wieder einsetzen - der
+        # Schnee pausiert, bis eine Sekunde Ruhe war (SCHNEE_RUHE). Im
+        # Attract-Modus gibt es keine Taste, die ihn aufhaelt.
+        if (not self.attract_mode
+                and time.monotonic() - self._last_input_time
+                < WEIHNACHT.SCHNEE_RUHE):
+            return False
         # Build 372: der Attract-Modus zaehlt mit (sein Bild ist die
         # ganze Seite, wie die Hauptseite).
         if self.page not in (0, 1) and not self.attract_mode:
@@ -17240,9 +17302,10 @@ class Frontend:
         EINEM Flip ueber die kleinen Rechtecke. Hoechstens alle
         SCHNEE_TAKT Sekunden.
 
-        Build 371: im festen Takt (_schnee_zeit + TAKT, nicht "jetzt");
-        kurz nach einem Tastendruck (nav_active, aber nichts gehalten)
-        bleibt er liegen und steht still."""
+        Build 371: im festen Takt (_schnee_zeit + TAKT, nicht "jetzt").
+        Build 406: nach einem Tastendruck ist er weg und setzt erst nach
+        SCHNEE_RUHE (1 s) Ruhe wieder ein - siehe
+        _schnee_einsetzen_erlaubt()."""
         self._schnee_offen_aufloesen()
         if (not self._schnee_moeglich(any_dialog, nav_active)
                 or self._schnee_gehalten()):

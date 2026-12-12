@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-405",
-  "summary": "Town-Fenster und Post: am MiSTer den Kanal lesen und schreiben (Tastatur oder Schnellnachricht), Freundesnachrichten mit Antworten, Blockieren und „Post: 1“.",
-  "details": "BUILD 405. Bot 1.5 (town_kern): Tabellen verlauf/post/block, Spalten post/dm (Migration alter town.db), Wege /api/verlauf, /api/nachricht (3 s, 10/min), /api/einstellung, /api/spieler, /api/post, /api/post_senden (10/min, stilles Blockieren, DM-Auftrag), /api/post_gelesen, /api/post_loeschen, /api/blockieren; Tafel liefert post_neu. Discord-Teil: on_message (Message Content Intent, Rueckfall ohne), DMs. Dragend: InputManager.read_text_key (QWERTZ, Umschalt, AltGr), fe/town.py verlauf/nachricht/freunde/post/abgleichen, Town-Fenster, Eingabe, Schnellnachrichten, Post, 'Post: n', Kontextmenue, Systemmenue, Verwaltung."
+  "build_id": "2026-11-28-406",
+  "summary": "Schnee pausiert beim Blättern und setzt nach einer Sekunde Ruhe wieder ein; lange Spielelisten zeichnen beim Halten der Taste ihre Zeilen gebündelt – gleiches Bild, weniger Arbeit.",
+  "details": "BUILD 406. fe/weihnachten.py SCHNEE_RUHE 1.0; _schnee_einsetzen_erlaubt() wartet nach einer Taste 1 s (nicht im Attract-Modus). frontend.py: draw_list_row() sammelt im Listenaufbau Namen (gedimmt) und Randbalken der nicht markierten Zeilen, _zeilen_buendel_zeichnen() zeichnet sie mit text_viele/rect_viele (ZEILEN_BUENDELN); fe/framebuffer.py _glyphbytes() schneller Weg ueber map(). Tests: test_zeilen_buendel.py (Byte fuer Byte gegen den alten Weg), test_weihnachten.py."
 }

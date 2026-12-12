@@ -386,9 +386,9 @@ GRUPPEN = [
          dict(kinds=("weihnachten",), titel="Weihnachts-Deko",
               text="Schnee, Lichterkette, Mütze und Wichtel-Zock. "
                    "„automatisch“ schmückt vom 1. Dezember bis 6. Januar, "
-                   "dazu „immer an“ und „aus“. Der Schnee bleibt beim Drücken "
-                   "liegen; nur beim Halten einer Taste (schnelles Blättern) "
-                   "ist er kurz weg.",
+                   "dazu „immer an“ und „aus“. Solange du blätterst, fällt kein "
+                   "Schnee; nach etwa einer Sekunde Ruhe setzt er wieder "
+                   "ein.",
               vorgabe="automatisch", marken=("sofort",)),
          dict(kinds=("ladebild",), titel="Ladebildschirm",
               text="Vor dem Start eines Spiels gut anderthalb Sekunden eine "

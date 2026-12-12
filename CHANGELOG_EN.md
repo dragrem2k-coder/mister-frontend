@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Snow pauses while you scroll, faster game list when holding a button.**
+  While you scroll, no Christmas snow falls; after about one second of rest
+  it starts again at the same spots (lying snow cost about 19 ms per press
+  on the device). When you hold a button in a long game list, the list now
+  draws the names and side bars of the other rows in one go instead of row
+  by row – exactly the same picture, just less work.
 - **Town window and friend messages.** With the Town bot (1.5 or newer) the
   MiSTer gets its own **Town window** – the history like the Discord channel,
   including what is written directly in Discord – and you can write to the

@@ -3112,10 +3112,11 @@ selbst:
 
 - **Fallender Schnee** auf der Hauptseite und in den Listen, mit 30
   Bildern je Sekunde und in gleichmäßigen Schritten (seit Build 371).
-  Bei einzelnen Tastendrücken **bleibt er liegen** und steht nur einen
-  Augenblick still; **hältst** du eine Taste zum schnellen Blättern
-  (ab der ersten Wiederholung nach 0,4 s, seit Build 372),
-  ist er weg und kommt nach dem Loslassen gleich wieder. In Fenstern
+  **Solange du blätterst, fällt kein Schnee** (seit Build 406): mit dem
+  ersten Tastendruck ist er weg, und erst nach etwa **einer Sekunde
+  Ruhe** setzt er wieder ein – an denselben Stellen, an denen er war.
+  So kostet er beim Blättern keine Zeit (am Gerät gemessen machte
+  liegender Schnee jeden Tastendruck rund 19 ms langsamer). In Fenstern
   fällt keiner; im Attract-Modus schneit es seit Build 372 auch. Auf HDMI
   runde Flocken in drei Tiefen, auf der Röhre bewusst Pixel-Schnee mit
   weniger Flocken. Seit Build 374 zeichnet libdragend den Schnee (ein

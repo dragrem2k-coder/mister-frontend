@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Schnee pausiert beim Blättern, Spieleliste schneller beim Halten.**
+  Solange du blätterst, fällt kein Weihnachts-Schnee; nach etwa einer
+  Sekunde Ruhe setzt er an denselben Stellen wieder ein (liegender Schnee
+  kostete am Gerät rund 19 ms je Tastendruck). Hältst du in einer langen
+  Spieleliste die Taste, zeichnet die Liste die Namen und Randbalken der
+  übrigen Zeilen jetzt in einem Rutsch statt Zeile für Zeile – Bild für
+  Bild genau dasselbe, nur mit weniger Aufwand.
 - **Town-Fenster und Freundesnachrichten.** Mit dem Town-Bot (ab 1.5) gibt es
   am MiSTer ein eigenes **Town-Fenster** – der Verlauf wie im Discord-Kanal,
   auch mit dem, was direkt in Discord geschrieben wird – und man kann von dort

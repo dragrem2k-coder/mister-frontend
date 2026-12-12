@@ -373,7 +373,15 @@ SCHNEE_TAKT = 1.0 / 30.0
 # beim Druecken liegen (frontend.py, _schnee_weg(sanft=True)) und steht
 # nur so lange still, wie _nav_active() es sagt; bei GEHALTENER Taste
 # wird er weggeraeumt.
-SCHNEE_RUHE = 0.0
+#
+# Build 406: WIEDER EINE PAUSE, und zwar ohne Liegenbleiben. Bench 32 am
+# Geraet: ein Tastendruck kostet mit liegendem Schnee 69 statt 50 ms
+# (+19 ms) - jedes Mal wird er im Puffer weggeraeumt und vor dem Flip
+# wieder eingesetzt. Nutzer: "Ich will unbedingt noch das es schneller
+# und fluessiger laeuft" - gewaehlt: "Solange du blaetterst, faellt kein
+# Schnee, er setzt erst nach etwa einer Sekunde Ruhe wieder ein." Der
+# erste Druck raeumt ihn weg (einmal), alle weiteren kosten nichts mehr.
+SCHNEE_RUHE = 1.0
 
 _RUND4 = (".##.", "####", "####", ".##.")
 _RUND6 = ("..##..", ".####.", "######", "######", ".####.", "..##..")
