@@ -48,6 +48,9 @@ import shutil
 import stat
 import sys
 import time
+# Build 408: hier BEWUSST sofort und nicht ueber fe/faul.py - dieses
+# Modul laeuft auch allein (Frontend_Install*.sh: "python3
+# .../fe/rueckfall.py vor-update"), und dort gibt es das Paket fe nicht.
 import zipfile
 
 ORDNER = "/media/fat/frontend"

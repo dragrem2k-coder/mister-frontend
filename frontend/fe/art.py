@@ -12,12 +12,15 @@ mehreren weit entfernten Stellen im restlichen Code verwendet) -
 frontend.py importiert sie von hier zurueck, damit alle bisherigen
 Verwendungsstellen unveraendert weiterlaufen.
 """
-import os, re, struct, zlib, json, time, urllib.request, hashlib, threading
+import os, re, struct, zlib, json, time, hashlib, threading
 import errno
 import operator
 import itertools
 from fe.log import LOG
 from fe.translations import t, alle_fassungen
+# Build 408: erst beim ersten Gebrauch geladen (fe/faul.py).
+from fe.faul import Modul as _Modul
+urllib = _Modul("urllib")
 
 # Systembibliotheken fuer Bilder (Build 115). Bewusst mit Netz und
 # doppeltem Boden geladen: fehlt das Modul oder laesst sich keine

@@ -1306,9 +1306,11 @@ from fe.framebuffer import (FBDEV, Framebuffer,
 
 import select
 import threading
-import urllib.request
-import urllib.parse
-import urllib.error
+# Build 408: erst beim ersten Gebrauch geladen (fe/faul.py) - urllib
+# zieht ssl, http.client und email nach sich, und das kostete beim Start
+# ein gutes Drittel der Ladezeit.
+import fe.faul as _FAUL
+urllib = _FAUL.Modul("urllib")
 
 from fe.input import (
     ABS_HAT0X, ABS_HAT0Y, ABS_RZ, ABS_X, ABS_Y, ABS_Z,
@@ -3226,6 +3228,13 @@ class Frontend:
         # meldet der ROM-Waechter die gerade eingelesene Aenderung
         # gleich noch einmal.
         self._romwacht.merken(self._beobachtete_ordner())
+        # Build 408: Punkt 3 (Start). Bench 32 nannte "davon
+        # scan_games() 536 ms", obwohl der Vorlauf die Spieleliste schon
+        # ganz getragen hatte (0 ms abgewartet) - in dieser Marke steckten
+        # also auch die Merker hier und das Anmelden beim ROM-Waechter.
+        # Jetzt einzeln, damit der naechste Bench sagt, WO die Zeit liegt.
+        if hasattr(self, "_t_letzte_marke"):
+            self._startmarke("davon Laufwerke/ROM-Ordner gemerkt")
         # Build 361: nachlesen = Systeme, die der ROM-Waechter in einem
         # Unterordner geaendert gesehen hat - die liest scan_games() neu,
         # auch wenn sich die oberste Ebene nicht geaendert hat.
@@ -3240,13 +3249,15 @@ class Frontend:
                                warte_cb=(None if still
                                          else self._draw_laufwerk_warten),
                                erzwingen=nachlesen)
-        self._rom_melder_starten()
         # Build 158: der Scan ist der groesste Einzelposten des Starts,
         # und er hat zwei sehr verschiedene Faelle - Fingerabdruck passt
         # (Pickle laden) oder Baum neu aufbauen. Ohne getrennte Zahl
         # weiss man nicht, welchen man gerade misst.
         if hasattr(self, "_t_letzte_marke"):
             self._startmarke("davon scan_games()")
+        self._rom_melder_starten()
+        if hasattr(self, "_t_letzte_marke"):
+            self._startmarke("davon ROM-Waechter angemeldet")
             # BUILD 303: und daneben, was der Vorlauf davon getragen
             # hat. Steht bei "noch abgewartet" eine grosse Zahl, hat
             # die Ueberlappung NICHT funktioniert - das soll zu sehen
@@ -3354,6 +3365,14 @@ class Frontend:
             marked_recent, force_rescan=force_rescan)
         if hasattr(self, "_t_letzte_marke"):
             self._startmarke("davon _partition_core_cats()")
+            # Build 408: woraus die Zeit bestand (fe/scan.py)
+            try:
+                from fe.scan import CORES_ZEITEN as _cz
+                LOG("Core-Ordner: Arcade-Baum %.0f ms, %d weitere _-Ordner "
+                    "%.0f ms" % (_cz["arcade"] * 1000.0, _cz["ordner"],
+                                 _cz["uebrige"] * 1000.0))
+            except Exception:                            # noqa: BLE001
+                pass
         # GEAENDERT (Nutzerfrage: Arcade-Unterordner wie "alternatives"/
         # "organized"/"ST-V" fehlten im Frontend, siehe _arcade_folder_
         # tree() in fe/scan.py): scan_cores() liefert fuer Arcade jetzt
@@ -6672,43 +6691,58 @@ class Frontend:
         taucht dann gar nicht auf, siehe build_categories())."""
         self._attract_pool = None   # sicherstellen, dass der frische
                                     # Kategorienstand gescannt wird
-        pool = self._attract_games_pool()
-        pool_by_name = {}
-        for name, _syskey, arg in pool:
-            pool_by_name.setdefault(name, arg)   # erster Treffer
-                                                 # gewinnt bei
-                                                 # Namenskollisionen
-
+        # BUILD 408: ZUERST DIE KANDIDATEN, DANN DER BAUM. Bis hierher
+        # baute diese Methode bei JEDEM Start den ganzen Spiele-Pool
+        # (_attract_games_pool(): eine flache Liste aller 41.855 Spiele)
+        # und daraus ein Verzeichnis Name -> Eintrag - Bench 32: "davon
+        # build_collections_category() 208 ms". Gebraucht werden davon
+        # aber nur die Namen aus first_played.json (dieses Jahr) und aus
+        # der Spielzeit (kurzweilige) - eine Handvoll. Jetzt sucht
+        # _sammlung_eintraege() nur DIESE im Baum, in derselben
+        # Reihenfolge wie der Pool (erster Treffer gewinnt, wie vorher);
+        # das Ergebnis ist dasselbe (tools/test_sammlungen_schnell.py
+        # vergleicht mit dem alten Weg). Den Pool selbst baut, wer ihn
+        # braucht (Attract-Modus, Zufalls-Zock, RA-Vorwaermen) - wie
+        # vorher auch nach jedem anderen Neuaufbau.
         folders = {}
 
         # --- "Dieses Jahr entdeckt" ---
         year = _current_year()
         first_played = _load_first_played()
-        discovered = sorted(name for name, y in first_played.items()
-                            if y == year and name in pool_by_name)
         # Gleicher Kompatibilitaets-Grund wie in compute_year_review_stats():
         # first_played.json speichert jetzt volle Datumsangaben statt nur
         # Jahreszahlen - [:4] funktioniert fuer beide Formate.
-        discovered = sorted(name for name, y in first_played.items()
-                            if y[:4] == year and name in pool_by_name)
-        if discovered:
-            items = [(name, "game", pool_by_name[name]) for name in discovered]
-            label = t("collection_discovered_this_year", year) + " (%d)" % len(items)
-            folders[label] = {"folders": {}, "items": items}
+        jahr_namen = [name for name, y in first_played.items()
+                      if y[:4] == year]
 
         # --- "Kurzweilige Spiele" (kurze durchschnittliche Sitzung) ---
         playtime = load_playtime()
-        quick = []
+        quick_kandidaten = []
         for name, e in playtime.items():
             launches = e.get("launches", 0)
             seconds = e.get("seconds", 0)
             # Mindestens QUICK_GAME_MIN_LAUNCHES Starts noetig, sonst
             # zu wenig Aussagekraft (ein einzelner kurzer Testlauf
             # soll nicht sofort als "kurzweiliges Spiel" gelten).
-            if launches >= self.QUICK_GAME_MIN_LAUNCHES and name in pool_by_name:
-                avg = seconds / launches
+            if launches >= self.QUICK_GAME_MIN_LAUNCHES:
+                try:
+                    avg = seconds / launches
+                except (TypeError, ZeroDivisionError):
+                    continue      # kaputter Eintrag - zaehlt nicht
                 if avg <= self.QUICK_GAME_MAX_AVG_SECONDS:
-                    quick.append((name, avg))
+                    quick_kandidaten.append((name, avg))
+
+        pool_by_name = self._sammlung_eintraege(
+            set(jahr_namen) | set(n for n, _a in quick_kandidaten))
+        discovered = sorted(name for name in jahr_namen
+                            if name in pool_by_name)
+        if discovered:
+            items = [(name, "game", pool_by_name[name]) for name in discovered]
+            label = t("collection_discovered_this_year", year) + " (%d)" % len(items)
+            folders[label] = {"folders": {}, "items": items}
+
+        quick = [(name, avg) for name, avg in quick_kandidaten
+                 if name in pool_by_name]
         if quick:
             quick.sort(key=lambda g: g[1])   # kuerzeste zuerst
             items = [(name, "game", pool_by_name[name]) for name, _avg in quick]
@@ -6718,6 +6752,34 @@ class Frontend:
         if not folders:
             return None
         return {"folders": folders, "items": []}
+
+    def _sammlung_eintraege(self, gesucht):
+        """Name -> Startargument fuer die Namen in gesucht (Build 408).
+
+        Dieselbe Reihenfolge wie _attract_games_pool(): die Kategorien
+        mit Systemkey der Reihe nach, in jedem Knoten erst die Eintraege,
+        dann die Unterordner. Bei gleichem Namen gewinnt der ERSTE
+        Treffer - genau wie pool_by_name.setdefault() vorher. Nur
+        Spiele (kind "game"). Sind alle gefunden, endet die Suche."""
+        gefunden = {}
+        if not gesucht:
+            return gefunden
+
+        def walk(node):
+            for it in node["items"]:
+                if it[1] == "game":
+                    name = it[0]
+                    if name in gesucht and name not in gefunden:
+                        gefunden[name] = it[2]
+            for sub in node["folders"].values():
+                walk(sub)
+
+        for _name, node, syskey in self.cats:
+            if syskey:
+                walk(node)
+                if len(gefunden) == len(gesucht):
+                    break
+        return gefunden
 
     def build_ra_hunter_category(self):
         """Baut die "RA-Erfolgsjaeger"-Kategorie: ein Ordner pro
@@ -6801,7 +6863,12 @@ class Frontend:
             return found
 
         alle = []
-        for _name, node, syskey in self.cats:
+        # Build 408: der Pool entsteht jetzt erst, wenn ihn jemand
+        # braucht - beim RA-Vorwaermen in dessen Faden. Laeuft waehrenddessen
+        # ein Neuaufbau (neue Liste in self.cats), wird das Ergebnis
+        # nicht gemerkt: es gehoerte zum alten Stand.
+        kats = self.cats
+        for _name, node, syskey in kats:
             if syskey:
                 alle.extend(walk(node, syskey))
         # BUILD 335: HIER WIRD NICHT MEHR GEFILTERT. Build 334 hat an
@@ -6816,8 +6883,9 @@ class Frontend:
         # alle sechs Sekunden zeigt. Die Cover-Frage stellt jetzt
         # _attract_waehlen(), und zwar nur fuer die Kandidaten, die er
         # wirklich zieht.
-        self._attract_cover_cache = {}
-        self._attract_pool = alle
+        if self.cats is kats:
+            self._attract_cover_cache = {}
+            self._attract_pool = alle
         return alle
 
     # Wie lange _attract_waehlen() hoechstens sucht - in Zuegen und in

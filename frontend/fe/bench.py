@@ -597,6 +597,19 @@ def _abschnitt_a(b, fe, spiele, startdauer):
                  ((_vd - _vw) / _vd * 100.0) if _vd > 0 else 0.0))
     except Exception:                                    # noqa: BLE001
         pass
+    # BUILD 408: WORAUS "_partition_core_cats()" BESTEHT. Bench 32
+    # nannte 230 ms ohne Aufteilung - der Arcade-Baum kommt aus einem
+    # Zwischenspeicher, die uebrigen _-Ordner (_Computer, _Console, ...)
+    # werden je Start gelesen.
+    try:
+        from fe.scan import CORES_ZEITEN as _cz
+        b("")
+        b("   CORE-ORDNER (Build 408, letzter Aufruf)")
+        b("   %-38s %8.0f ms" % ("Arcade-Baum", _cz["arcade"] * 1000.0))
+        b("   %-38s %8.0f ms" % ("%d weitere _-Ordner gelesen" % _cz["ordner"],
+                                 _cz["uebrige"] * 1000.0))
+    except Exception:                                    # noqa: BLE001
+        pass
     # BUILD 362: DER STARTWEG BEIM EINSCHALTEN. Der Bench selbst
     # startet von Hand und kann nicht messen, wie lange beim Einschalten
     # das OSD zu sehen war - das hat der Start beim Einschalten in /tmp

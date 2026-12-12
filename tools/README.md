@@ -14740,3 +14740,45 @@ Free" spaeter; "machen wir so und pdf fuer die nutzer auch machen!"
   Anleitungen: Inhalt, Bilder lokal, PDF da), `test_town.py` (https-Texte,
   `/api/town_test`, kein Text-Schluessel doppelt in der Verwaltung).
 - Volle Testreihe: 256 von 256 gruen. Mutationen: mut407 14/14 rot.
+
+## Nachtrag Build 408: schnellerer Start (Punkt 3, sicherer Teil)
+
+Nutzer: "Ja machen" (Punkt 3: der Start, nur der sichere Teil - nicht die
+halbe Sekunde im Startskript, nicht die F9-Frist). Grundlage Bench 32
+(Build 406): "Programm geladen 899 ms", "davon _partition_core_cats()
+230 ms", "davon build_collections_category() 208 ms", "davon scan_games()
+536 ms" trotz voll getragenem Vorlauf.
+
+- `fe/faul.py`: `Modul(name)` - Stellvertreter, laedt beim ersten Zugriff,
+  Untermodule (urllib -> urllib.request) nach, Setzen trifft das echte
+  Modul (so bleiben die Attrappen der Pruefungen gueltig), eine fehlende
+  Abhaengigkeit IM Untermodul bleibt ModuleNotFoundError. Umgestellt:
+  urllib in frontend.py, fe/town, fe/kultboy, fe/retroachievements,
+  fe/art, fe/update_check, fe/verwaltung, stream_server, rainwave;
+  http.server in fe/verwaltung und stream_server; xml.etree in fe/arcade.
+  NICHT zipfile: fe/rueckfall.py laeuft auch allein (die Installer rufen
+  es vor dem Update, ohne das Paket fe) und holt fe/sicherung.py als
+  "import sicherung" - beide bleiben ohne fe/faul.py (die volle
+  Testreihe hat das gefunden: test_rueckfall).
+  Am PC: frontend.py laden 90,9 -> 69,2 ms (Untergrenze mit allem vorab
+  48,7 ms).
+- `build_collections_category()`: erst die Kandidaten (first_played dieses
+  Jahr, Spielzeit), dann `_sammlung_eintraege()` - sucht nur diese im Baum,
+  in Pool-Reihenfolge, erster Treffer gewinnt; kein Pool mehr beim Start.
+  Ein kaputter Spielzeit-Eintrag wird uebergangen. Am PC bei 40.000
+  Spielen 9,5 -> 2,6 ms. `_attract_games_pool()` merkt sich sein Ergebnis
+  nur, wenn `self.cats` waehrenddessen dieselbe Liste blieb (der Pool
+  entsteht jetzt beim RA-Vorwaermen in dessen Faden).
+- Messen statt raten: Startmarken "davon Laufwerke/ROM-Ordner gemerkt" und
+  "davon ROM-Waechter angemeldet" (bisher in "davon scan_games()"
+  enthalten), `fe/scan.CORES_ZEITEN` + Logzeile "Core-Ordner: ..." + Bench
+  A "CORE-ORDNER".
+- PRUEFUNG: `test_faul_laden.py` (neu: nach dem Laden keine schwere
+  Bibliothek, Stellvertreter, alle Stellen fuehren zum echten Modul, kein
+  schwerer Import oben in den Dateien, fe/rueckfall.py und fe/sicherung.py
+  laufen ohne Paket fe, Ladezeit), `test_sammlungen_schnell.py`
+  (neu: 300 Zufallsbaeume gleich wie der alte Weg, Randfaelle, kein Pool,
+  Neuaufbau waehrend des Pool-Baus, Zeit).
+- Volle Testreihe: 258 von 258 gruen (der erste Lauf fand test_rueckfall
+  und den Stand der Funktionsliste - beides behoben). Mutationen: mut408
+  14/14 rot.

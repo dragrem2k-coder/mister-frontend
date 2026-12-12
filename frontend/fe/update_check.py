@@ -23,7 +23,11 @@ Scripts/-Kopien der Installationsskripte gefunden und behoben. Jetzt
 genau eine Quelle, die beiden anderen Stellen importieren von hier
 (direkt bzw. transitiv ueber fe/menu.py).
 """
-import os, json, urllib.request
+import os, json
+# Build 408: erst beim ersten Gebrauch geladen (fe/faul.py) - die
+# Pruefung laeuft in einem Faden nach dem Start.
+from fe.faul import Modul as _Modul
+urllib = _Modul("urllib")
 from fe.log import LOG
 
 FRONTEND_VERSION = "5.2"

@@ -40,9 +40,10 @@ import html
 import json
 import os
 import re
-import urllib.error
-import urllib.parse
-import urllib.request
+
+# Build 408: erst beim ersten Gebrauch geladen (fe/faul.py).
+from fe.faul import Modul as _Modul
+urllib = _Modul("urllib")
 
 BASIS = "https://www.kultboy.com"
 ORDNER = "/media/fat/frontend"

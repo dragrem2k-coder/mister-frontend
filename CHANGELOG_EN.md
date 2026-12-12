@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Faster startup.** Dragend loads network and server libraries only
+  when they are needed (mostly in the background after the first picture) –
+  measured on a PC, the program loads about a quarter faster. The collections
+  ("Discovered this year", "Quick games") now look up just their few games at
+  startup instead of going through the whole collection – same result, about
+  three times as fast. The bench (section A) now breaks the startup down in
+  more detail.
 - **Dragend Town from anywhere, with a guide for players.** The Town bot
   (1.6) can be reached from the internet through **Tailscale Funnel**, free
   and encrypted (`https`), without a router port forward. The admin sets the

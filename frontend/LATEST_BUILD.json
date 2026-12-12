@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-407",
-  "summary": "Dragend Town von überall: Town-Bot 1.6 über Tailscale Funnel (https), /town-adresse in Discord, neue PDF für Mitspieler und überarbeitete Einrichtung.",
-  "details": "BUILD 407. Bot 1.6: town_server.echte_ip() (X-Forwarded-For nur von localhost, letzter Eintrag) fuer die Fehlversuch-Sperre; town_kern.adresse_saeubern(); /town-adresse (Admins: anzeigen, setzen, auto; speichert in town_bot.json); Startpruefung der Adresse, Heimnetz-Hinweis. Dragend: town_bot_weg_https (kein Firewall-Hinweis bei https), /api/town_test meldet https; verwaltung.html: Meldung mit eigenem Schluessel (der Knopf 'Town-Bot entfernen' trug sie). docs: town_mitspieler_source.html -> Dragend_Town_Mitspieler.pdf, town_einrichtung_source.html -> Dragend_Town_Einrichtung.pdf, Bilder _anleitung_assets/town_*.png, Handbuch/Manual 8l-3."
+  "build_id": "2026-11-28-408",
+  "summary": "Schnellerer Start: Netz- und Server-Bibliotheken erst bei Bedarf, Sammlungen suchen nur ihre Spiele; der Bench teilt den Start feiner auf.",
+  "details": "BUILD 408. fe/faul.py (Modul-Stellvertreter, laedt beim ersten Zugriff, Untermodule nach): urllib in frontend.py, fe/town, kultboy, retroachievements, art, update_check, verwaltung, stream_server, rainwave; http.server in verwaltung/stream_server; xml.etree in arcade (zipfile bewusst nicht: fe/rueckfall.py und fe/sicherung.py laufen auch ohne Paket fe). build_collections_category(): Kandidaten zuerst, _sammlung_eintraege() sucht nur diese (erster Treffer, Pool-Reihenfolge); _attract_games_pool() merkt sich ein Ergebnis nur, wenn self.cats unveraendert ist. Startmarken: 'davon Laufwerke/ROM-Ordner gemerkt', 'davon ROM-Waechter angemeldet'; fe/scan.CORES_ZEITEN, Bench A 'CORE-ORDNER'."
 }

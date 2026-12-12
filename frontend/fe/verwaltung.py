@@ -69,8 +69,11 @@ import threading
 import time
 import zlib
 
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse, parse_qs
+# Build 408: erst beim ersten Gebrauch geladen (fe/faul.py) - der Server
+# startet nur, wenn er eingeschaltet ist.
+from fe.faul import Modul as _Modul
+urllib = _Modul("urllib")
+_http_server = _Modul("http.server")
 
 PORT = 8090
 AN_DATEI = "/media/fat/frontend/verwaltung_an"
@@ -1430,8 +1433,8 @@ class Verwaltung(object):
 
     def start(self):
         try:
-            self._httpd = ThreadingHTTPServer((self.host, self.port),
-                                              self._handler())
+            self._httpd = _http_server.ThreadingHTTPServer(
+                (self.host, self.port), self._handler())
         except OSError as e:
             self.log("Verwaltung: Port %d nicht verfuegbar: %s"
                      % (self.port, e))
@@ -1464,8 +1467,8 @@ class Verwaltung(object):
                 lesen=None):
         """(Status, Inhaltstyp, Bytes). koerper: JSON-Objekt (POST),
         lesen: zum Hochladen (Inhalt wird gestreamt)."""
-        u = urlparse(pfad)
-        q = parse_qs(u.query)
+        u = urllib.parse.urlparse(pfad)
+        q = urllib.parse.parse_qs(u.query)
         if not adresse_privat(adresse):
             return 403, "text/plain", b"nur im Heimnetz"
         if not host_erlaubt(kopf.get("Host", "")):
@@ -1678,7 +1681,7 @@ class Verwaltung(object):
     def _handler(self):
         srv = self
 
-        class H(BaseHTTPRequestHandler):
+        class H(_http_server.BaseHTTPRequestHandler):
             protocol_version = "HTTP/1.1"
 
             def log_message(self, *a):
@@ -1701,7 +1704,7 @@ class Verwaltung(object):
                                            self.client_address[0]))
 
             def do_POST(self):
-                u = urlparse(self.path)
+                u = urllib.parse.urlparse(self.path)
                 koerper = None
                 roh = u.path in ("/api/hochladen", "/api/cover",
                                  "/api/miniatur")

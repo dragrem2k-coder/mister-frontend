@@ -38,8 +38,13 @@ DREI ERGEBNISSE je Spiel:
 """
 import os
 import time
-import xml.etree.ElementTree as ET
+
 import zipfile
+
+# Build 408: erst beim ersten Gebrauch geladen (fe/faul.py) - gebraucht
+# erst, wenn eine .mra gelesen wird.
+from fe.faul import Modul as _Modul
+ET = _Modul("xml.etree.ElementTree")
 
 ARCADE_ORDNER = "/media/fat/_Arcade"
 SD_WURZEL = "/media/fat"

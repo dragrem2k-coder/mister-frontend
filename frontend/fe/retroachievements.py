@@ -7,7 +7,11 @@ RA-Web-API, Erfolgs-Cache, Name/System-Zuordnung zwischen unseren
 Spielenamen und RAs Datenbank. Ausgelagert aus frontend.py
 (Modularisierung, Git-Branch 'modular-refactor').
 """
-import os, json, time, re, urllib.request, urllib.parse, urllib.error, threading
+import os, json, time, re, threading
+# Build 408: erst beim ersten Gebrauch geladen (fe/faul.py) - der Abruf
+# laeuft ohnehin in einem Faden nach dem ersten Bild.
+from fe.faul import Modul as _Modul
+urllib = _Modul("urllib")
 from fe.log import LOG
 from fe.zwischenspeicher import hole as _hole, vergessen as _vergessen
 from fe.art import BADGES

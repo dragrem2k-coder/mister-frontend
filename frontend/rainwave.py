@@ -15,7 +15,9 @@ eine "via Rainwave"-Nennung im UI wird empfohlen.
 import json
 import threading
 import time
-import urllib.request
+# Build 408: erst beim ersten Gebrauch geladen (fe/faul.py).
+from fe.faul import Modul as _Modul
+urllib = _Modul("urllib")
 
 RAINWAVE_API = "https://rainwave.cc/api4/info"
 

@@ -433,8 +433,15 @@ def scan_cores(skip_dir=None, force=False, melden=None):
     vollstaendigen Neuaufbau des Baums, ignoriert also einen eventuell
     noch passenden Cache-Eintrag.
 
-    melden (Build 336) geht an _arcade_folder_tree() - siehe dort."""
+    melden (Build 336) geht an _arcade_folder_tree() - siehe dort.
+
+    Build 408: die Zeit steht danach in CORES_ZEITEN (Arcade-Baum und
+    die uebrigen Ordner getrennt) - Bench 32 nannte fuer den ganzen
+    Aufruf 230 ms beim Start, ohne zu sagen, wofuer."""
     cats = []
+    t_start = time.monotonic()
+    t_arcade = 0.0
+    n_ordner = 0
     skip_real = os.path.realpath(skip_dir) if skip_dir else None
     for d in sorted(glob.glob(os.path.join(BASE, "_*"))):
         if not os.path.isdir(d) or os.path.basename(d) in SKIP_DIRS:
@@ -445,17 +452,27 @@ def scan_cores(skip_dir=None, force=False, melden=None):
         base = os.path.basename(d).lstrip("_").lower()
         syskey = "ARCADE" if "arcade" in base else None
         if syskey == "ARCADE":
+            t_a = time.monotonic()
             node = _arcade_tree_cached(d, force=force, melden=melden)
+            t_arcade += time.monotonic() - t_a
             if node["folders"] or node["items"]:
                 cats.append((nice_name(os.path.basename(d)), node, syskey))
             continue
         # .mgl mit aufnehmen: so tauchen MGL-Shortcut-Ordner (z.B. das
         # "Recently Played"-Skript) auf und sind direkt startbar - der
         # Start-Pfad (load_core) verarbeitet .mgl genauso wie .rbf/.mra.
+        n_ordner += 1
         items = _folder_items(d)
         if items:
             cats.append((nice_name(os.path.basename(d)), items, syskey))
+    gesamt = time.monotonic() - t_start
+    CORES_ZEITEN.update(arcade=t_arcade, uebrige=gesamt - t_arcade,
+                        ordner=n_ordner)
     return cats
+
+
+# Build 408: wofuer scan_cores() zuletzt seine Zeit brauchte (Sekunden).
+CORES_ZEITEN = {"arcade": 0.0, "uebrige": 0.0, "ordner": 0}
 
 # BUGFIX (Nutzer-Rueckmeldung anhand einer echten Verzeichnisliste mit
 # 3202 Dateien: "es werden immer noch nur zwei Spiele angezeigt" - TROTZ

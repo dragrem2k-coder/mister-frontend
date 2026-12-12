@@ -44,13 +44,14 @@ import re
 import struct
 import threading
 import time
-import urllib.error
-import urllib.request
 import zlib
 
 from fe.obs_websocket import switch_scene as _obs_switch_scene
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse, parse_qs, unquote
+# Build 408: erst beim ersten Gebrauch geladen (fe/faul.py) - der Server
+# startet nur, wenn er eingeschaltet ist.
+from fe.faul import Modul as _Modul
+urllib = _Modul("urllib")
+_http_server = _Modul("http.server")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -215,8 +216,8 @@ class StreamServer:
     # -- Public API -------------------------------------------------------
     def start(self):
         try:
-            self._httpd = ThreadingHTTPServer((self.host, self.port),
-                                              self._make_handler())
+            self._httpd = _http_server.ThreadingHTTPServer(
+                (self.host, self.port), self._make_handler())
         except OSError as e:
             self.log("StreamServer: Port %d nicht verfuegbar: %s"
                      % (self.port, e))
@@ -633,7 +634,7 @@ class StreamServer:
     def _make_handler(server):
         srv = server
 
-        class H(BaseHTTPRequestHandler):
+        class H(_http_server.BaseHTTPRequestHandler):
             def log_message(self, *a):
                 pass  # keine Konsolen-Spam
 
@@ -658,7 +659,7 @@ class StreamServer:
                     self._send(404, "text/plain", b"not found")
 
             def do_GET(self):
-                u = urlparse(self.path)
+                u = urllib.parse.urlparse(self.path)
                 p = u.path
                 if p == "/" or p == "/overlay":
                     self._file("stream_overlay.html", "text/html; charset=utf-8")
@@ -673,9 +674,9 @@ class StreamServer:
                         body = json.dumps(srv._config).encode()
                     self._send(200, "application/json", body)
                 elif p == "/art":
-                    q = parse_qs(u.query)
-                    sysk = unquote((q.get("sys") or [""])[0])
-                    name = unquote((q.get("name") or [""])[0])
+                    q = urllib.parse.parse_qs(u.query)
+                    sysk = urllib.parse.unquote((q.get("sys") or [""])[0])
+                    name = urllib.parse.unquote((q.get("name") or [""])[0])
                     antwort = (srv._art_antwort(sysk, name)
                                if sysk and name else None)
                     if antwort:
@@ -683,8 +684,8 @@ class StreamServer:
                     else:
                         self._send(404, "text/plain", b"no art")
                 elif p == "/badge":
-                    q = parse_qs(u.query)
-                    badge_name = unquote((q.get("name") or [""])[0])
+                    q = urllib.parse.parse_qs(u.query)
+                    badge_name = urllib.parse.unquote((q.get("name") or [""])[0])
                     png = srv._badge_png(badge_name) if badge_name else None
                     if png:
                         # Badges aendern sich nie mehr - der Browser
@@ -713,7 +714,7 @@ class StreamServer:
                     self._send(404, "text/plain", b"not found")
 
             def do_POST(self):
-                u = urlparse(self.path)
+                u = urllib.parse.urlparse(self.path)
                 if u.path != "/config":
                     self._send(404, "text/plain", b"not found")
                     return

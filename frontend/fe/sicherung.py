@@ -56,6 +56,10 @@ import os
 import re
 import stat
 import time
+# Build 408: zipfile hier BEWUSST sofort und nicht ueber fe/faul.py -
+# fe/rueckfall.py laeuft allein (vor dem Update) und holt dieses Modul
+# als "import sicherung", ohne das Paket fe. zipfile laedt ohnehin
+# fe/rueckfall.py beim Start.
 import zipfile
 
 ORDNER = "/media/fat/frontend"

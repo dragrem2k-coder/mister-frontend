@@ -57,8 +57,9 @@ import queue
 import re
 import threading
 import time
-import urllib.error
-import urllib.request
+# Build 408: erst beim ersten Gebrauch geladen (fe/faul.py).
+from fe.faul import Modul as _Modul
+urllib = _Modul("urllib")
 
 from fe.log import LOG
 

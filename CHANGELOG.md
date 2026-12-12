@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Schnellerer Start.** Dragend lädt Netz- und Server-Bibliotheken erst,
+  wenn sie gebraucht werden (meist im Hintergrund nach dem ersten Bild) – am
+  PC gemessen lädt das Programm dadurch rund ein Viertel schneller. Die
+  Sammlungen („Dieses Jahr entdeckt“, „Kurzweilige Spiele“) suchen beim Start
+  nur noch ihre paar Spiele, statt die ganze Sammlung durchzugehen – gleiches
+  Ergebnis, etwa dreimal so schnell. Der Bench (Abschnitt A) zeigt den Start
+  jetzt feiner aufgeteilt.
 - **Dragend Town von überall, mit Anleitung für Mitspieler.** Der Town-Bot
   (1.6) lässt sich über **Tailscale Funnel** kostenlos und verschlüsselt
   (`https`) aus dem Internet erreichen, ohne Freigabe im Router. Die Adresse,
