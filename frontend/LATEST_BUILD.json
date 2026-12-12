@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-404",
-  "summary": "Town-Bot 1.4: Die Testnachricht steht jetzt auch im Discord, das Bot-Fenster zeigt jede Verbindung, und Fehler kommen mit Grund – etwa die Windows-Firewall.",
-  "details": "BUILD 404. Nutzer: Testnachricht vom MiSTer und aus dem Browser - im Discord kommt nichts an. Bei Bot-Modus schickte hallo nur eine Antwort, keine Discord-Zeile; das Bot-Fenster zeigte nichts. town_kern: hallo stellt '👋 ... verbunden' in den Kanal (je Spieler alle 2 min), protokoll() fuer Verbunden/Abgewiesen (je Adresse 1x/min). Bot: Zeilen mit Uhrzeit, Town-Kanal beim Start, Firewall-Hinweis. Dragend/Verwaltung: 0 -> nicht erreichbar (Firewall), 401 -> Schluessel unbekannt, 429 -> warten. Handbuch: 'Wenn Dragend den Bot nicht erreicht'. Bot 1.4."
+  "build_id": "2026-11-28-405",
+  "summary": "Town-Fenster und Post: am MiSTer den Kanal lesen und schreiben (Tastatur oder Schnellnachricht), Freundesnachrichten mit Antworten, Blockieren und „Post: 1“.",
+  "details": "BUILD 405. Bot 1.5 (town_kern): Tabellen verlauf/post/block, Spalten post/dm (Migration alter town.db), Wege /api/verlauf, /api/nachricht (3 s, 10/min), /api/einstellung, /api/spieler, /api/post, /api/post_senden (10/min, stilles Blockieren, DM-Auftrag), /api/post_gelesen, /api/post_loeschen, /api/blockieren; Tafel liefert post_neu. Discord-Teil: on_message (Message Content Intent, Rueckfall ohne), DMs. Dragend: InputManager.read_text_key (QWERTZ, Umschalt, AltGr), fe/town.py verlauf/nachricht/freunde/post/abgleichen, Town-Fenster, Eingabe, Schnellnachrichten, Post, 'Post: n', Kontextmenue, Systemmenue, Verwaltung."
 }

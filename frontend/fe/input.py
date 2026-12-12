@@ -1396,6 +1396,45 @@ def pad_ausstieg_weiter():
     return pad_ausstieg_art()
 
 
+# ---------------------------------------------------------------------
+# Build 405: TEXT TIPPEN (Town-Fenster, Freundesnachrichten). Die KEYMAP
+# kennt nur grosse Buchstaben ("letter:A") - fuer Nachrichten braucht es
+# klein/gross, Ziffern, Satzzeichen und Umlaute. Deutsche Belegung
+# (QWERTZ) wie bei LETTER_KEYS. Nur Zeichen, die die Schrift des
+# Frontends zeigen kann.
+# ---------------------------------------------------------------------
+KEY_LEFTSHIFT, KEY_RIGHTSHIFT, KEY_RIGHTALT = 42, 54, 100
+TEXT_TASTEN = {
+    # code: (normal, mit Umschalt, mit AltGr)
+    2: ("1", "!", None), 3: ("2", '"', None), 4: ("3", "§", None),
+    5: ("4", "$", None), 6: ("5", "%", None), 7: ("6", "&", None),
+    8: ("7", "/", "{"), 9: ("8", "(", "["), 10: ("9", ")", "]"),
+    11: ("0", "=", "}"), 12: ("ß", "?", "\\"),
+    16: ("q", "Q", "@"), 17: ("w", "W", None), 18: ("e", "E", None),
+    19: ("r", "R", None), 20: ("t", "T", None), 21: ("z", "Z", None),
+    22: ("u", "U", None), 23: ("i", "I", None), 24: ("o", "O", None),
+    25: ("p", "P", None), 26: ("ü", "Ü", None), 27: ("+", "*", "~"),
+    30: ("a", "A", None), 31: ("s", "S", None), 32: ("d", "D", None),
+    33: ("f", "F", None), 34: ("g", "G", None), 35: ("h", "H", None),
+    36: ("j", "J", None), 37: ("k", "K", None), 38: ("l", "L", None),
+    39: ("ö", "Ö", None), 40: ("ä", "Ä", None), 43: ("#", "'", None),
+    44: ("y", "Y", None), 45: ("x", "X", None), 46: ("c", "C", None),
+    47: ("v", "V", None), 48: ("b", "B", None), 49: ("n", "N", None),
+    50: ("m", "M", None), 51: (",", ";", None), 52: (".", ":", None),
+    53: ("-", "_", None), 86: ("<", ">", "|"), 57: (" ", " ", None),
+}
+
+
+def zeichen_fuer(code, umschalt=False, altgr=False):
+    """Das Zeichen zu einem Tastencode (deutsche Belegung) - oder None."""
+    eintrag = TEXT_TASTEN.get(code)
+    if eintrag is None:
+        return None
+    if altgr:
+        return eintrag[2]
+    return eintrag[1] if umschalt else eintrag[0]
+
+
 def umgelegt(dev, code):
     """Der Code, den das Frontend fuer diese Taste nimmt (Build 395)."""
     um = getattr(dev, "umbelegung", None)
@@ -2891,6 +2930,69 @@ class InputManager:
                                      and len(kid) > 2
                                      and kid[1] in ("k", "key") else None)
                 return act
+            if deadline is not None and time.monotonic() >= deadline:
+                return None
+
+    @_wartezeit_zaehlen
+    @_mit_lesesperre
+    def read_text_key(self, timeout=None):
+        """Build 405: fuer das Tippen einer Nachricht. Liefert
+            ("zeichen", "a")      eine Zeichentaste (mit Umschalt/AltGr)
+            ("loeschen", None)    Ruecktaste
+            ("aktion", "ok")      alles andere, wie im Betrieb belegt
+                                  (Enter -> ok, Esc -> exit, Pad-Tasten)
+        oder None nach timeout. Gehaltene Zeichen- und Ruecktasten
+        wiederholen sich (Wiederholung der Tastatur)."""
+        deadline = None if timeout is None else time.monotonic() + timeout
+        while True:
+            now = time.monotonic()
+            if now - self.last_scan > self._rescan_takt():
+                self.rescan()
+            wait = self._rescan_takt()
+            if deadline is not None:
+                wait = min(wait, max(0.0, deadline - now))
+            fds = {d.fd: d for d in self.devices.values()}
+            if not fds:
+                time.sleep(min(0.3, wait))
+            else:
+                try:
+                    r, _, _ = select.select(list(fds), [], [], wait)
+                except OSError:
+                    self.rescan()
+                    continue
+                for fd in r:
+                    dev = fds.get(fd)
+                    if not dev:
+                        continue
+                    try:
+                        data = os.read(fd, EVENT_SIZE)
+                    except OSError:
+                        self.rescan()
+                        continue
+                    if len(data) < EVENT_SIZE:
+                        continue
+                    _, _, etype, code, value = struct.unpack(EVENT_FMT, data)
+                    if etype != EV_KEY or value not in (1, 2):
+                        continue
+                    if code == KEY_BACKSPACE:
+                        return ("loeschen", None)
+                    if code in TEXT_TASTEN:
+                        try:
+                            gedrueckt = dev.tasten_jetzt()
+                        except (OSError, AttributeError):
+                            gedrueckt = set()
+                        z = zeichen_fuer(
+                            code,
+                            bool(gedrueckt & {KEY_LEFTSHIFT, KEY_RIGHTSHIFT}),
+                            KEY_RIGHTALT in gedrueckt)
+                        if z is not None:
+                            return ("zeichen", z)
+                        continue
+                    if value != 1:
+                        continue
+                    act = KEYMAP.get(umgelegt(dev, code))
+                    if act:
+                        return ("aktion", act)
             if deadline is not None and time.monotonic() >= deadline:
                 return None
 

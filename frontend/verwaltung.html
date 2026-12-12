@@ -196,6 +196,8 @@ tr.waehlbar{cursor:pointer}tr.waehlbar:hover td{background:var(--fl2)}tr.gewaehl
         <label><input type="checkbox" id="town-erfolge"> <span data-t="town_erfolge">RA-Erfolge melden</span></label>
         <label><input type="checkbox" id="town-netplay"> <span data-t="town_netplay">Netplay-Suche im Kontextmenü</span></label>
         <label><input type="checkbox" id="town-tafel"> <span data-t="town_tafel">Mich auf der Tafel zeigen (nur mit Town-Bot)</span></label>
+        <label><input type="checkbox" id="town-post"> <span data-t="town_post">Freundesnachrichten empfangen (nur mit Town-Bot)</span></label>
+        <label><input type="checkbox" id="town-dm"> <span data-t="town_dm">… auch als Discord-Direktnachricht</span></label>
       </div>
       <div class="leiste" style="margin-top:12px">
         <button class="knopf gut" id="town-speichern" data-t="town_speichern">Speichern</button>
@@ -469,7 +471,7 @@ const T = {
   de: {town_tab:"Town",town_titel:"Dragend Town (Discord)",town_text:"Dragend schreibt in einen Kanal auf dem Discord-Server – nur, was du hier einschaltest. Die Webhook-Adresse bekommst du vom Admin des Servers; gib sie nicht weiter.",
     town_webhook:"Webhook-Adresse",town_name:"Spitzname in Discord",town_spielt:"„Spielt gerade“ melden",town_erfolge:"RA-Erfolge melden",town_netplay:"Netplay-Suche im Kontextmenü",
     town_speichern:"Speichern",town_test:"Testnachricht",town_weg:"Webhook entfernen",town_ein:"Eingerichtet: %s",town_aus:"Noch nicht eingerichtet.",
-    town_gespeichert:"Gespeichert.",town_bot_kopf:"Oder mit dem Town-Bot (Tafel, Bestenlisten)",
+    town_gespeichert:"Gespeichert.",town_post:"Freundesnachrichten empfangen (nur mit Town-Bot)",town_dm:"… auch als Discord-Direktnachricht",town_bot_kopf:"Oder mit dem Town-Bot (Tafel, Bestenlisten)",
     town_bot_text:"In Discord /anmelden eingeben – der Bot schickt dir Server und Schlüssel. Ist beides eingetragen, geht alles über den Bot.",
     town_server:"Town-Server",town_schluessel:"Schlüssel",town_tafel:"Mich auf der Tafel zeigen (nur mit Town-Bot)",town_bot_weg:"Town-Bot entfernen",
     town_bot_ein:"Town-Bot: %s (Schlüssel %s)",town_bot_ok:"Mit dem Town-Bot verbunden als %s – die Testnachricht steht im Discord-Kanal.",
@@ -516,7 +518,7 @@ const T = {
   en: {town_tab:"Town",town_titel:"Dragend Town (Discord)",town_text:"Dragend posts into a channel on the Discord server – only what you switch on here. You get the webhook address from the server admin; don't pass it on.",
     town_webhook:"Webhook address",town_name:"Nickname in Discord",town_spielt:"Post \"now playing\"",town_erfolge:"Post RA achievements",town_netplay:"Netplay search in the context menu",
     town_speichern:"Save",town_test:"Test message",town_weg:"Remove webhook",town_ein:"Set up: %s",town_aus:"Not set up yet.",
-    town_gespeichert:"Saved.",town_bot_kopf:"Or with the Town bot (board, leaderboards)",
+    town_gespeichert:"Saved.",town_post:"Receive friend messages (Town bot only)",town_dm:"… also as Discord direct message",town_bot_kopf:"Or with the Town bot (board, leaderboards)",
     town_bot_text:"Type /anmelden in Discord – the bot sends you server and key. With both entered, everything goes through the bot.",
     town_server:"Town server",town_schluessel:"Key",town_tafel:"Show me on the board (Town bot only)",town_bot_weg:"Remove Town bot",
     town_bot_ein:"Town bot: %s (key %s)",town_bot_ok:"Connected to the Town bot as %s – a test message is in the Discord channel.",
@@ -1026,6 +1028,7 @@ function townZeigen(j){
   $("town-schluessel").placeholder = j.schluessel || "";
   $("town-spielt").checked = !!j.spielt; $("town-erfolge").checked = !!j.erfolge; $("town-netplay").checked = !!j.netplay;
   $("town-tafel").checked = !!j.tafel;
+  $("town-post").checked = !!j.post; $("town-dm").checked = !!j.dm;
   $("town-test").disabled = !j.eingerichtet; $("town-weg").disabled = !j.webhook; $("town-bot-weg").disabled = !j.server;
 }
 async function townLaden(){
@@ -1035,7 +1038,8 @@ $("town-speichern").onclick = async () => {
   try{ townZeigen(await api("/api/town", {webhook:$("town-webhook").value.trim(), name:$("town-name").value.trim(),
       server:$("town-server").value.trim(), schluessel:$("town-schluessel").value.trim(),
       spielt:$("town-spielt").checked, erfolge:$("town-erfolge").checked, netplay:$("town-netplay").checked,
-      tafel:$("town-tafel").checked}));
+      tafel:$("town-tafel").checked, post:$("town-post").checked,
+      dm:$("town-post").checked && $("town-dm").checked}));
     meldung(L.town_gespeichert); }
   catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message, true); }
 };

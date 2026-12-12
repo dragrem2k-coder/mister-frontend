@@ -176,6 +176,10 @@ class Attrappe(object):
         # Build 369: die Erklaerung im Systemmenue - fertige Antwort.
         return getattr(self, "erklaerung", None)
 
+    def _town_bot(self):
+        # Build 405: Town-Fenster nur mit Town-Bot (fertige Antwort)
+        return getattr(self, "town_bot", False)
+
     def _town_an(self, schalter):
         # Build 399: Dragend Town - fertige Antwort (Vorgabe: aus).
         return getattr(self, "town", False) and schalter == "netplay"
@@ -222,6 +226,17 @@ check("Town: 'Mitspieler suchen' nur bei Spiel und Netplay-Suche AN",
       TR.t("ctx_town_netplay") in a_t.gezeigt
       and TR.t("ctx_town_netplay") not in a.gezeigt
       and TR.t("ctx_town_netplay") not in a_to.gezeigt)
+# Build 405: "Dragend Town" nur mit Town-Bot - dann auf beiden Seiten
+a_tb = Attrappe(1, [SPIEL])
+a_tb.town_bot = True
+a_tb.kontextmenue()
+a_tb0 = Attrappe(0, [])
+a_tb0.town_bot = True
+a_tb0.kontextmenue()
+check("Town-Fenster: nur mit Bot, auf Liste und Hauptseite",
+      TR.t("ctx_town_fenster") in a_tb.gezeigt
+      and TR.t("ctx_town_fenster") in a_tb0.gezeigt
+      and TR.t("ctx_town_fenster") not in a.gezeigt)
 # Build 359: die Arcade-Pruefung - unabhaengig von Wertungen und Kultboy,
 # nur bei einem .mra-Eintrag.
 a_m2 = Attrappe(1, [("Pac-Man", "core", "/media/fat/_Arcade/Pac-Man.mra")])
@@ -374,7 +389,8 @@ namen = {n for n in namen if not n.startswith("ctx_")}
 EIGENE = {"verstecken", "buchstabe", "zufall_fav", "anleitung",
           "core_spiel", "spiel_info", "bewerten", "kultboy",
           "arcade_pruefen", "version_waehlen", "erklaerung",
-          "town_netplay"}
+          "town_netplay", "town_fenster"}
+# "town_fenster" (Build 405): das Town-Fenster, nur hier.
 # "town_netplay" (Build 399): "Mitspieler suchen (Discord)", nur hier.
 # "erklaerung" (Build 369): "Was macht das?" im Systemmenue, nur hier.
 # "version_waehlen" (Build 360): die Fassungen eines Titels, nur hier.

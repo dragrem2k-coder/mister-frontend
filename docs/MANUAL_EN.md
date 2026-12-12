@@ -2154,7 +2154,10 @@ Python and `discord.py`, e.g. later on a server.
 1. On <https://discord.com/developers/applications> **New Application**,
    name e.g. "Dragend Town".
 2. On the left **Bot** → **Reset Token** → copy the token. The token is a
-   password: give it to nobody, post it nowhere.
+   password: give it to nobody, post it nowhere. On the same page under
+   *Privileged Gateway Intents* switch on **Message Content Intent** (since
+   build 405: then the Town window on the MiSTer also shows what is written
+   directly in Discord; the bot still runs without it).
 3. On the left **OAuth2** → **URL Generator**: tick `bot` and
    `applications.commands`; permissions *View Channels*, *Send Messages*,
    *Embed Links*, *Read Message History*, *Manage Messages*. Open the
@@ -2195,6 +2198,44 @@ forward in the router (TCP 8091 to the PC) and a fixed address (DynDNS) – or
 later a server in the cloud. The connection between Dragend and the bot is
 then unencrypted (`http`); for permanent use on the internet put a server
 with `https` in front.
+
+### Town window and friend messages (since build 405, bot 1.5)
+
+**The Town window** – *System → Dragend Town → Town window* or in the context
+menu (X on the pad, F1) on the main page and in every list: the history like
+the Discord channel, newest at the bottom – who plays what, achievements,
+netplay searches and messages, also those straight from Discord. Refreshes
+every 15 seconds; Up/Down scrolls.
+
+- **Writing with a keyboard:** just start typing (or A → *Type with
+  keyboard*), Enter sends, Esc cancels. Upper/lower case, digits, umlauts and
+  punctuation work (German layout, AltGr+Q = @). At most 200 characters.
+- **With the pad:** A → a **quick message** ("I'm in!", "Netplay, anyone?",
+  "Back in a minute", "Good game!", "Who's playing along?", "Good night!").
+- The message appears in the Discord channel as "💬 *nickname*: …". Against
+  spam: at most one every 3 seconds and 10 per minute.
+
+**Post: friend messages** – messages from player to player.
+
+1. *System → Dragend Town →* switch on **Receive friend messages** (or in
+   the browser, Town tab). Only then can others write to you and you to them.
+2. Open *Post* (or **Y** in the Town window): **Write a new message** → pick
+   the recipient (a * means: online right now) → keyboard or quick message.
+3. New post shows at the bottom of the main page as **"Post: 1"**. Opening
+   the post marks everything as read. Pick a message: **Reply**, **Delete**
+   or **block** the sender. Under *Blocked players* you unblock someone.
+4. **Also as Discord direct message** (switch, only with friend messages
+   ON): every new friend message also arrives as a direct message from the
+   bot – handy when you are not at the MiSTer.
+
+A blocked player does not notice – their messages simply do not arrive. The
+bot deletes read messages after 14 days, unread ones after 30. At most 10
+friend messages per minute.
+
+**To be honest:** the messages run through the Town bot and are stored in
+its database. Whoever runs the bot could read them – this is not an
+encrypted messenger. Your Discord server's rules apply to what is written
+through the bot.
 
 ### When Dragend cannot reach the bot
 
@@ -4053,6 +4094,10 @@ own achievement popup or start box does not exist in the RA program yet.
 | Netplay search in the context menu: ON/OFF | `town_netplay_an` |
 | Board: who is on the MiSTer (since build 400, with Town bot) | `town_tafel` |
 | Show me on the board: ON/OFF (since build 400, with Town bot) | `town_tafel_an` |
+| Town window: history & messages (since build 405, with Town bot) | `town_fenster` |
+| Post: friend messages (since build 405, with Town bot) | `town_post` |
+| Receive friend messages: ON/OFF (since build 405) | `town_post_an` |
+| Also as Discord direct message: ON/OFF (since build 405, only with friend messages ON) | `town_dm_an` |
 
 The three switches only appear once Town is set up in the browser (see
 8l-2), the two board entries only with the Town bot (8l-3).

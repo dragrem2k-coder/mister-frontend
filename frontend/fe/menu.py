@@ -640,7 +640,13 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         town_items += [
             (t("sys_town_tafel"), "town_tafel", None),
             (_town_schalter("tafel"), "town_tafel_an", None),
+            # Build 405: Town-Fenster und Freundesnachrichten
+            (t("sys_town_fenster"), "town_fenster", None),
+            (t("sys_town_post_kurz"), "town_post", None),
+            (_town_schalter("post"), "town_post_an", None),
         ]
+        if _town.get("post"):
+            town_items.append((_town_schalter("dm"), "town_dm_an", None))
 
     groups = {
         t("sys_group_ra"): folder(*ra_items),

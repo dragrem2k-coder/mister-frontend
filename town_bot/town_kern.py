@@ -35,7 +35,7 @@ import threading
 import time
 from collections import deque
 
-VERSION = "1.4"
+VERSION = "1.5"
 ONLINE_SEK = 180               # so lange gilt man nach einem Lebenszeichen
 MAX_KOERPER = 8192
 MAX_TEXT = 120
@@ -43,6 +43,15 @@ NAME_MAX = 32
 ANFRAGEN_JE_MINUTE = 60        # je Schluessel
 FEHLVERSUCHE_JE_MINUTE = 10    # je Adresse
 WOCHE = 7 * 86400
+# Build 405: Town-Fenster, Kanal-Nachrichten, Freundesnachrichten
+TEXT_LAENGE = 200              # eine Nachricht
+VERLAUF_MAX = 300              # so viele Eintraege merkt sich der Verlauf
+VERLAUF_ABRUF = 50             # so viele bekommt Dragend auf einmal
+NACHRICHT_ABSTAND = 3.0        # Sekunden zwischen zwei Kanal-Nachrichten
+NACHRICHTEN_JE_MINUTE = 10     # Kanal-Nachrichten je Spieler
+POST_JE_MINUTE = 10            # Freundesnachrichten je Spieler
+POST_GELESEN_TAGE = 14         # gelesene Post wird danach geloescht
+POST_TAGE = 30                 # ungelesene auch
 HALLO_PAUSE = 120.0            # Testnachricht je Spieler hoechstens so oft
 ABGEWIESEN_PAUSE = 60.0        # "falscher Schluessel" je Adresse im Fenster
 ARTEN = ("spielt", "erfolg", "netplay", "gespielt")
@@ -87,6 +96,9 @@ TEXTE = {
         "erfolg": "🏆 **%s**: %s (+%d) – %s",
         "netplay": "🤝 **%s** sucht Mitspieler fürs Netplay: %s (%s)",
         "hallo": "👋 **%s** ist mit der Dragend Town verbunden.",
+        "nachricht": "💬 **%s**: %s",
+        "dm": "✉️ **%s** schreibt dir (Dragend Town): %s\n"
+              "_Antworten am MiSTer: System → Dragend Town → Post._",
         "tafel_titel": "📺 **Dragend Town – wer ist am MiSTer?**",
         "tafel_leer": "_Gerade niemand._",
         "tafel_spielt": "🎮 **%s** – %s (%s), seit %s",
@@ -110,6 +122,9 @@ TEXTE = {
         "erfolg": "🏆 **%s**: %s (+%d) – %s",
         "netplay": "🤝 **%s** is looking for a netplay partner: %s (%s)",
         "hallo": "👋 **%s** is connected to Dragend Town.",
+        "nachricht": "💬 **%s**: %s",
+        "dm": "✉️ **%s** writes to you (Dragend Town): %s\n"
+              "_Reply on the MiSTer: System → Dragend Town → Post._",
         "tafel_titel": "📺 **Dragend Town – who is on the MiSTer?**",
         "tafel_leer": "_Nobody right now._",
         "tafel_spielt": "🎮 **%s** – %s (%s), for %s",
@@ -178,7 +193,24 @@ class Daten(object):
                     ON ereignisse(art, zeit);
                 CREATE TABLE IF NOT EXISTS einstellungen(
                     schluessel TEXT PRIMARY KEY, wert TEXT);
+                CREATE TABLE IF NOT EXISTS verlauf(
+                    id INTEGER PRIMARY KEY, zeit REAL, art TEXT,
+                    spieler_id INTEGER, name TEXT, text TEXT);
+                CREATE TABLE IF NOT EXISTS post(
+                    id INTEGER PRIMARY KEY, von INTEGER, an INTEGER,
+                    zeit REAL, text TEXT, gelesen REAL);
+                CREATE INDEX IF NOT EXISTS post_an ON post(an);
+                CREATE TABLE IF NOT EXISTS block(
+                    wer INTEGER, wen INTEGER, PRIMARY KEY(wer, wen));
             """)
+            # Build 405: zwei Schalter je Spieler - eine town.db von Bot
+            # 1.0 bis 1.4 bekommt die Spalten dazu (Vorgabe AUS).
+            spalten = {z[1] for z in
+                       self.db.execute("PRAGMA table_info(spieler)")}
+            for neu in ("post", "dm"):
+                if neu not in spalten:
+                    self.db.execute("ALTER TABLE spieler ADD COLUMN %s "
+                                    "INTEGER DEFAULT 0" % neu)
             self.db.commit()
 
     def _eins(self, sql, werte=()):
@@ -222,6 +254,9 @@ class Daten(object):
             return False
         self._schreiben(("DELETE FROM ereignisse WHERE spieler_id=?", z),
                         ("DELETE FROM status WHERE spieler_id=?", z),
+                        ("DELETE FROM verlauf WHERE spieler_id=?", z),
+                        ("DELETE FROM post WHERE von=? OR an=?", z + z),
+                        ("DELETE FROM block WHERE wer=? OR wen=?", z + z),
                         ("DELETE FROM spieler WHERE id=?", z))
         return True
 
@@ -303,6 +338,107 @@ class Daten(object):
             "AND e.spiel LIKE ? ESCAPE '\\' GROUP BY e.spieler_id, e.spiel "
             "ORDER BY 2 DESC, 1 LIMIT ?", (muster, n))
         return [(a, int(b or 0), c) for a, b, c in zeilen]
+
+    # ------------------------------------------------ Build 405: Verlauf
+    def verlauf_dazu(self, art, name, text, jetzt, sid=None):
+        """Ein Eintrag fuers Town-Fenster; es bleiben VERLAUF_MAX."""
+        self._schreiben(
+            ("INSERT INTO verlauf(zeit, art, spieler_id, name, text) "
+             "VALUES(?,?,?,?,?)", (jetzt, art, sid,
+                                   saeubern(name, NAME_MAX),
+                                   saeubern(text, TEXT_LAENGE + 60))),
+            ("DELETE FROM verlauf WHERE id <= (SELECT MAX(id) FROM verlauf)"
+             " - ?", (VERLAUF_MAX,)))
+
+    def verlauf(self, n=VERLAUF_ABRUF):
+        """Die neuesten n Eintraege, aelteste zuerst."""
+        zeilen = self._alle("SELECT id, zeit, art, name, text FROM verlauf "
+                            "ORDER BY id DESC LIMIT ?", (n,))
+        return [{"id": i, "zeit": z, "art": a, "name": nm, "text": tx}
+                for i, z, a, nm, tx in reversed(zeilen)]
+
+    # --------------------------------------------- Build 405: Freunde
+    def schalter(self, sid):
+        """(post, dm) eines Spielers."""
+        z = self._eins("SELECT post, dm FROM spieler WHERE id=?", (sid,))
+        return (bool(z[0]), bool(z[1])) if z else (False, False)
+
+    def schalter_setzen(self, sid, post, dm):
+        self._schreiben(("UPDATE spieler SET post=?, dm=? WHERE id=?",
+                         (1 if post else 0, 1 if (dm and post) else 0, sid)))
+
+    def discord_id(self, sid):
+        z = self._eins("SELECT discord_id FROM spieler WHERE id=?", (sid,))
+        return z[0] if z else None
+
+    def name_von(self, sid):
+        z = self._eins("SELECT name FROM spieler WHERE id=?", (sid,))
+        return z[0] if z else None
+
+    def blockiert(self, wer, wen):
+        """Hat wer den Spieler wen blockiert?"""
+        return self._eins("SELECT 1 FROM block WHERE wer=? AND wen=?",
+                          (wer, wen)) is not None
+
+    def blockieren(self, wer, wen, an):
+        if an:
+            self._schreiben(("INSERT OR IGNORE INTO block VALUES(?,?)",
+                             (wer, wen)),
+                            # was der Blockierte schon geschickt hat, weg
+                            ("DELETE FROM post WHERE von=? AND an=?",
+                             (wen, wer)))
+        else:
+            self._schreiben(("DELETE FROM block WHERE wer=? AND wen=?",
+                             (wer, wen)))
+
+    def freunde(self, sid, jetzt):
+        """Wem man schreiben kann (Freundesnachrichten AN, nicht man
+        selbst) - und wen man blockiert hat, damit man ihn wieder
+        freigeben kann."""
+        online = {e["name"] for e in self.online(jetzt)}
+        zeilen = self._alle(
+            "SELECT p.id, p.name, p.post, "
+            "EXISTS(SELECT 1 FROM block b WHERE b.wer=? AND b.wen=p.id) "
+            "FROM spieler p WHERE p.id!=? ORDER BY lower(p.name), p.id",
+            (sid, sid))
+        return [{"id": i, "name": n, "online": n in online,
+                 "blockiert": bool(b)}
+                for i, n, post, b in zeilen if post or b]
+
+    def post_aufraeumen(self, jetzt):
+        self._schreiben(("DELETE FROM post WHERE (gelesen IS NOT NULL AND "
+                         "gelesen < ?) OR zeit < ?",
+                         (jetzt - POST_GELESEN_TAGE * 86400,
+                          jetzt - POST_TAGE * 86400)))
+
+    def post_dazu(self, von, an, text, jetzt):
+        self._schreiben(("INSERT INTO post(von, an, zeit, text) "
+                         "VALUES(?,?,?,?)", (von, an, jetzt, text)))
+
+    def post_eingang(self, sid, n=50):
+        zeilen = self._alle(
+            "SELECT m.id, m.von, p.name, m.zeit, m.text, m.gelesen "
+            "FROM post m JOIN spieler p ON p.id=m.von WHERE m.an=? "
+            "ORDER BY m.id DESC LIMIT ?", (sid, n))
+        return [{"id": i, "von_id": v, "von": nm, "zeit": z, "text": tx,
+                 "gelesen": g is not None}
+                for i, v, nm, z, tx, g in zeilen]
+
+    def post_neu(self, sid):
+        return self._eins("SELECT COUNT(*) FROM post WHERE an=? AND "
+                          "gelesen IS NULL", (sid,))[0]
+
+    def post_gelesen(self, sid, jetzt):
+        self._schreiben(("UPDATE post SET gelesen=? WHERE an=? AND "
+                         "gelesen IS NULL", (jetzt, sid)))
+
+    def post_loeschen(self, sid, mid=None):
+        """Nur aus dem EIGENEN Eingang. mid None: alles."""
+        if mid is None:
+            self._schreiben(("DELETE FROM post WHERE an=?", (sid,)))
+        else:
+            self._schreiben(("DELETE FROM post WHERE an=? AND id=?",
+                             (sid, mid)))
 
     # Einstellungen (Kanal, Tafel-Nachricht)
     def einstellung(self, k, standard=None):
@@ -424,6 +560,10 @@ class Api(object):
         self.protokoll = protokoll or (lambda text: None)
         self._hallo_zuletzt = {}
         self._abgewiesen_zuletzt = {}
+        # Build 405: Bremsen fuer das, was Menschen schreiben
+        self._nachricht_abstand = Ratenbremse(1, NACHRICHT_ABSTAND)
+        self._nachricht_minute = Ratenbremse(NACHRICHTEN_JE_MINUTE)
+        self._post_minute = Ratenbremse(POST_JE_MINUTE)
 
     def anfrage(self, methode, pfad, kopf, koerper, ip):
         jetzt = self.uhr()
@@ -431,7 +571,17 @@ class Api(object):
         wege = {("GET", "/api/tafel"): self._tafel,
                 ("POST", "/api/hallo"): self._hallo,
                 ("POST", "/api/status"): self._status,
-                ("POST", "/api/ereignis"): self._ereignis}
+                ("POST", "/api/ereignis"): self._ereignis,
+                # Build 405: Town-Fenster und Freundesnachrichten
+                ("GET", "/api/verlauf"): self._verlauf,
+                ("POST", "/api/nachricht"): self._nachricht,
+                ("POST", "/api/einstellung"): self._einstellung,
+                ("GET", "/api/spieler"): self._spieler,
+                ("GET", "/api/post"): self._post,
+                ("POST", "/api/post_senden"): self._post_senden,
+                ("POST", "/api/post_gelesen"): self._post_gelesen,
+                ("POST", "/api/post_loeschen"): self._post_loeschen,
+                ("POST", "/api/blockieren"): self._blockieren}
         weg = wege.get((methode, pfad))
         if weg is None:
             return 404, {"fehler": "unbekannt"}
@@ -519,10 +669,15 @@ class Api(object):
                                 punkte=punkte)
             text = t(self.sprache, "erfolg", name, entschaerfen(titel),
                      punkte, entschaerfen(spiel))
+            # Build 405: auch ins Town-Fenster (ohne Discord-Formatierung)
+            self.daten.verlauf_dazu("erfolg", sp[1], "%s (+%d) - %s"
+                                    % (titel, punkte, spiel), jetzt, sp[0])
         else:
             self.daten.ereignis(sp[0], art, jetzt, spiel, system)
             text = t(self.sprache, art, name, entschaerfen(spiel),
                      entschaerfen(system or "?"))
+            self.daten.verlauf_dazu(art, sp[1], "%s (%s)"
+                                    % (spiel, system or "?"), jetzt, sp[0])
         try:
             self.ausgang.put_nowait(text)
         except queue.Full:
@@ -534,6 +689,8 @@ class Api(object):
             # Build 403: wie viele ANDERE gerade da sind - fuer "2 online"
             # auf der Hauptseite von Dragend (man selbst zaehlt nicht)
             "andere": len(self.daten.online(jetzt, ohne=sp[0])),
+            # Build 405: ungelesene Freundesnachrichten ("Post: 1")
+            "post_neu": self.daten.post_neu(sp[0]),
             "online": [{"name": e["name"], "zustand": e["zustand"],
                         "spiel": e["spiel"], "system": e["system"],
                         "sekunden": int(jetzt - e["seit"])}
@@ -543,3 +700,106 @@ class Api(object):
             "erfolge": [{"name": n, "punkte": w, "anzahl": a} for n, w, a in
                         self.daten.bestenliste("erfolge", jetzt - WOCHE, 5)],
         }
+
+    # ---------------------------------------- Build 405: Town-Fenster
+    def _verlauf(self, _sp, _d, _jetzt):
+        return 200, {"eintraege": self.daten.verlauf()}
+
+    def _text(self, d):
+        text = saeubern(d.get("text"), TEXT_LAENGE)
+        if not text:
+            raise ValueError("text")
+        return text
+
+    def _nachricht(self, sp, d, jetzt):
+        """Eine Nachricht in den Town-Kanal (und ins Town-Fenster)."""
+        text = self._text(d)
+        if not self._nachricht_abstand.zaehlen(sp[0], jetzt) \
+                or not self._nachricht_minute.zaehlen(sp[0], jetzt):
+            return 429, {"fehler": "zu schnell"}
+        self.daten.verlauf_dazu("nachricht", sp[1], text, jetzt, sp[0])
+        try:
+            self.ausgang.put_nowait(t(self.sprache, "nachricht",
+                                      entschaerfen(sp[1]),
+                                      entschaerfen(text)))
+        except queue.Full:
+            pass
+        self.protokoll("Nachricht von %s" % sp[1])
+        return 200, {"ok": True}
+
+    def discord_nachricht(self, name, text, jetzt=None):
+        """Was jemand direkt in Discord in den Town-Kanal schreibt - fuer
+        das Town-Fenster am MiSTer (vom Discord-Teil aufgerufen)."""
+        text = saeubern(text, TEXT_LAENGE)
+        if text:
+            self.daten.verlauf_dazu("discord", name, text,
+                                    self.uhr() if jetzt is None else jetzt)
+
+    # ------------------------------------ Build 405: Freundesnachrichten
+    def _einstellung(self, sp, d, _jetzt):
+        post = d.get("post") is True
+        dm = d.get("dm") is True
+        self.daten.schalter_setzen(sp[0], post, dm)
+        return 200, {"ok": True, "post": post, "dm": dm and post}
+
+    def _spieler(self, sp, _d, jetzt):
+        return 200, {"spieler": self.daten.freunde(sp[0], jetzt),
+                     "post": self.daten.schalter(sp[0])[0]}
+
+    def _post(self, sp, _d, jetzt):
+        self.daten.post_aufraeumen(jetzt)
+        return 200, {"nachrichten": self.daten.post_eingang(sp[0]),
+                     "neu": self.daten.post_neu(sp[0])}
+
+    @staticmethod
+    def _ziel(d, schluessel):
+        ziel = d.get(schluessel)
+        if not isinstance(ziel, int) or isinstance(ziel, bool):
+            raise ValueError(schluessel)
+        return ziel
+
+    def _post_senden(self, sp, d, jetzt):
+        """Eine Freundesnachricht. Beide muessen Freundesnachrichten AN
+        haben. Hat der Empfaenger den Absender blockiert, sieht der
+        Absender trotzdem "ok" - er soll nicht erfahren, dass er
+        blockiert ist (und es nicht mit neuen Namen versuchen)."""
+        an = self._ziel(d, "an")
+        text = self._text(d)
+        if not self.daten.schalter(sp[0])[0]:
+            return 403, {"fehler": "Freundesnachrichten sind aus"}
+        if an == sp[0] or not self.daten.schalter(an)[0]:
+            return 404, {"fehler": "unbekannt"}
+        if not self._post_minute.zaehlen(sp[0], jetzt):
+            return 429, {"fehler": "zu schnell"}
+        if self.daten.blockiert(an, sp[0]):
+            return 200, {"ok": True}
+        self.daten.post_aufraeumen(jetzt)
+        self.daten.post_dazu(sp[0], an, text, jetzt)
+        if self.daten.schalter(an)[1]:
+            did = self.daten.discord_id(an)
+            if did:
+                try:
+                    self.ausgang.put_nowait(("dm", did, t(
+                        self.sprache, "dm", entschaerfen(sp[1]),
+                        entschaerfen(text))))
+                except queue.Full:
+                    pass
+        return 200, {"ok": True}
+
+    def _post_gelesen(self, sp, _d, jetzt):
+        self.daten.post_gelesen(sp[0], jetzt)
+        return 200, {"ok": True}
+
+    def _post_loeschen(self, sp, d, _jetzt):
+        if d.get("alle") is True:
+            self.daten.post_loeschen(sp[0])
+        else:
+            self.daten.post_loeschen(sp[0], self._ziel(d, "id"))
+        return 200, {"ok": True}
+
+    def _blockieren(self, sp, d, _jetzt):
+        wen = self._ziel(d, "id")
+        if wen == sp[0] or self.daten.name_von(wen) is None:
+            return 404, {"fehler": "unbekannt"}
+        self.daten.blockieren(sp[0], wen, d.get("blockiert") is not False)
+        return 200, {"ok": True}

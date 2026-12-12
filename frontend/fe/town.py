@@ -63,7 +63,10 @@ import urllib.request
 from fe.log import LOG
 
 DATEI = "/media/fat/frontend/town.json"
-SCHALTER = ("spielt", "erfolge", "netplay", "tafel")
+SCHALTER = ("spielt", "erfolge", "netplay", "tafel",
+            # Build 405: Freundesnachrichten empfangen / auch als Discord-DM
+            "post", "dm")
+TEXT_LAENGE = 200               # eine Nachricht (wie beim Bot)
 NAME_MAX = 32
 TEXT_MAX = 1900                 # Discord erlaubt 2000 Zeichen
 ABSTAND = 2.0                   # Sekunden zwischen zwei Nachrichten
@@ -89,7 +92,8 @@ _SCHLUESSEL = re.compile(r"^[A-Za-z0-9_\-]{20,80}$")
 # --------------------------------------------------------- Einstellungen
 def vorgaben():
     return {"webhook": "", "name": "", "spielt": False, "erfolge": False,
-            "netplay": False, "server": "", "schluessel": "", "tafel": False}
+            "netplay": False, "server": "", "schluessel": "", "tafel": False,
+            "post": False, "dm": False}
 
 
 def laden(pfad=None):
@@ -379,6 +383,18 @@ class Sender(object):
         return False
 
 
+def _zahl(x):
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def text_saeubern(text):
+    """Eine Nachricht: druckbar, Leerraum zu einem Leerzeichen, hoechstens
+    TEXT_LAENGE Zeichen (der Bot prueft dasselbe noch einmal)."""
+    text = "".join(" " if c.isspace() else c for c in str(text or "")
+                   if c.isspace() or c.isprintable())
+    return " ".join(text.split())[:TEXT_LAENGE]
+
+
 class Town(object):
     """Was das Frontend benutzt: liest die Einstellungen frisch (die
     Verwaltung im Browser kann sie jederzeit aendern) und meldet - ueber
@@ -400,6 +416,10 @@ class Town(object):
         # zeichnen muss.
         self.online_andere = None
         self.online_stand = 0
+        # Build 405: ungelesene Freundesnachrichten (None = unbekannt) und
+        # was der Bot zuletzt von unseren Schaltern post/dm erfahren hat
+        self.post_neu = None
+        self._abgeglichen = None
 
     def einstellungen(self):
         return laden(self.pfad)
@@ -499,6 +519,7 @@ class Town(object):
                 except Exception as e:                   # noqa: BLE001
                     LOG("Town: Herzschlag: %s" % type(e).__name__)
                 try:
+                    self.abgleichen()
                     self.online_holen()
                 except Exception as e:                   # noqa: BLE001
                     LOG("Town: online: %s" % type(e).__name__)
@@ -511,15 +532,21 @@ class Town(object):
         """Build 403: wie viele andere gerade auf der Tafel stehen - vom
         Bot ("andere", ab Bot 1.3). Ohne Bot, bei einem Fehler oder bei
         einem aelteren Bot: None (dann zeigt Dragend nichts an)."""
-        neu = None
+        neu = post = None
         # tafel() fragt ohne Bot gar nicht erst (False, 0)
         ok, tafel = self.tafel(timeout=timeout, oeffnen=oeffnen)
         zahl = tafel.get("andere") if ok and isinstance(tafel, dict) \
             else None
-        if isinstance(zahl, int) and not isinstance(zahl, bool):
+        if _zahl(zahl):
             neu = max(0, min(999, zahl))
-        if neu != self.online_andere:
+        # Build 405: "Post: 1" - mit derselben Anfrage, kein zweiter Weg
+        zahl = tafel.get("post_neu") if ok and isinstance(tafel, dict) \
+            else None
+        if _zahl(zahl):
+            post = max(0, min(999, zahl))
+        if neu != self.online_andere or post != self.post_neu:
             self.online_andere = neu
+            self.post_neu = post
             self.online_stand += 1
         return neu
 
@@ -551,3 +578,88 @@ class Town(object):
                                           "/api/hallo", {}, timeout=timeout,
                                           oeffnen=oeffnen)
         return ok, status, (antwort or {}).get("name", "")
+
+    # ------------------------------ Build 405: Town-Fenster und Post
+    def _bot_jetzt(self, pfad, daten=None, timeout=6.0, oeffnen=None):
+        d = self.einstellungen()
+        if modus(d) != "bot":
+            return False, 0, None
+        return bot_anfrage(d["server"], d["schluessel"], pfad, daten,
+                           timeout=timeout, oeffnen=oeffnen)
+
+    def verlauf(self, **kw):
+        """Das Town-Fenster: (True, [Eintraege]) oder (False, Status)."""
+        ok, status, a = self._bot_jetzt("/api/verlauf", **kw)
+        if not ok:
+            return False, status
+        return True, [e for e in (a or {}).get("eintraege") or []
+                      if isinstance(e, dict)]
+
+    def nachricht(self, text, **kw):
+        """In den Town-Kanal schreiben: (ok, Status)."""
+        text = text_saeubern(text)
+        if not text:
+            return False, 400
+        ok, status, _a = self._bot_jetzt("/api/nachricht", {"text": text},
+                                         **kw)
+        return ok, status
+
+    def freunde(self, **kw):
+        """Wem man schreiben kann: (True, [{"id","name","online",
+        "blockiert"}]) oder (False, Status)."""
+        ok, status, a = self._bot_jetzt("/api/spieler", **kw)
+        if not ok:
+            return False, status
+        return True, [e for e in (a or {}).get("spieler") or []
+                      if isinstance(e, dict) and _zahl(e.get("id"))]
+
+    def post(self, **kw):
+        """Der Eingang: (True, [Nachrichten]) oder (False, Status)."""
+        ok, status, a = self._bot_jetzt("/api/post", **kw)
+        if not ok:
+            return False, status
+        return True, [e for e in (a or {}).get("nachrichten") or []
+                      if isinstance(e, dict) and _zahl(e.get("id"))]
+
+    def post_senden(self, an, text, **kw):
+        text = text_saeubern(text)
+        if not text or not _zahl(an):
+            return False, 400
+        ok, status, _a = self._bot_jetzt("/api/post_senden",
+                                         {"an": an, "text": text}, **kw)
+        return ok, status
+
+    def post_gelesen(self, **kw):
+        ok, _st, _a = self._bot_jetzt("/api/post_gelesen", {}, **kw)
+        if ok and self.post_neu:
+            self.post_neu = 0
+            self.online_stand += 1
+        return ok
+
+    def post_loeschen(self, mid=None, **kw):
+        daten = {"alle": True} if mid is None else {"id": mid}
+        return self._bot_jetzt("/api/post_loeschen", daten, **kw)[0]
+
+    def blockieren(self, sid, blockiert=True, **kw):
+        return self._bot_jetzt("/api/blockieren",
+                               {"id": sid, "blockiert": bool(blockiert)},
+                               **kw)[0]
+
+    def abgleichen(self, oeffnen=None):
+        """Dem Bot sagen, ob man Freundesnachrichten empfaengt und ob sie
+        auch als Discord-Direktnachricht kommen - nur, wenn sich etwas
+        geaendert hat (im Herzschlag einmal je Minute; im Systemmenue
+        sofort). True, wenn der Bot auf dem Stand ist."""
+        d = self.einstellungen()
+        if modus(d) != "bot":
+            self._abgeglichen = None
+            return False
+        wunsch = (d.get("post") is True, d.get("dm") is True)
+        if wunsch == self._abgeglichen:
+            return True
+        ok = bot_anfrage(d["server"], d["schluessel"], "/api/einstellung",
+                         {"post": wunsch[0], "dm": wunsch[1]},
+                         oeffnen=oeffnen)[0]
+        if ok:
+            self._abgeglichen = wunsch
+        return ok

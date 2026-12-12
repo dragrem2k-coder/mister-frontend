@@ -112,6 +112,35 @@ GRUPPEN = [
                    "ist. Ausschalten nimmt dich sofort von der Tafel.",
               vorgabe="AUS", marken=("sofort", "netz", "bedingt"),
               bedingt="mit dem Town-Bot"),
+         dict(kinds=("town_fenster",), titel="Town-Fenster",
+              text="Der Verlauf wie im Discord-Kanal: wer was spielt, "
+                   "Erfolge, Netplay-Suchen und Nachrichten – auch die, die "
+                   "direkt in Discord geschrieben werden. A oder ein "
+                   "Buchstabe auf der Tastatur schreibt in den Kanal, mit "
+                   "dem Pad gibt es Schnellnachrichten. Y öffnet die Post. "
+                   "Auch im Kontextmenü.",
+              vorgabe=None, marken=("netz", "bedingt"),
+              bedingt="mit dem Town-Bot"),
+         dict(kinds=("town_post",), titel="Post: Freundesnachrichten",
+              text="Nachrichten von Spieler zu Spieler: lesen, antworten, "
+                   "löschen, jemanden blockieren oder wieder freigeben. "
+                   "Neue Post steht unten auf der Hauptseite. Die "
+                   "Nachrichten laufen über den Town-Bot – wer ihn "
+                   "betreibt, könnte sie lesen.",
+              vorgabe=None, marken=("netz", "bedingt"),
+              bedingt="mit dem Town-Bot"),
+         dict(kinds=("town_post_an",), titel="Freundesnachrichten empfangen",
+              text="Erst wenn das an ist, können dir andere schreiben und du "
+                   "ihnen. Ausschalten nimmt dich aus der Liste der "
+                   "Empfänger.",
+              vorgabe="AUS", marken=("sofort", "netz", "bedingt"),
+              bedingt="mit dem Town-Bot"),
+         dict(kinds=("town_dm_an",), titel="Auch als Discord-Direktnachricht",
+              text="Schickt jede Freundesnachricht zusätzlich als "
+                   "Direktnachricht in Discord – praktisch, wenn du gerade "
+                   "nicht am MiSTer bist.",
+              vorgabe="AUS", marken=("sofort", "netz", "bedingt"),
+              bedingt="wenn Freundesnachrichten an sind"),
      ]),
     ("sys_group_stats", "Statistiken & Erfolge",
      "Was Dragend über dein Spielen mitzählt – und die eigenen Wertungen "

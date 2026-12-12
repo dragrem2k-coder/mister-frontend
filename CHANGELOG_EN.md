@@ -13,6 +13,15 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Town window and friend messages.** With the Town bot (1.5 or newer) the
+  MiSTer gets its own **Town window** – the history like the Discord channel,
+  including what is written directly in Discord – and you can write to the
+  channel from there: with an attached keyboard (upper/lower case, umlauts,
+  punctuation) or with a **quick message** on the pad. Plus **Post**: friend
+  messages from player to player with reply, delete, block and optionally also
+  as a Discord direct message. New post shows at the bottom of the main page
+  as "Post: 1". Everything is off until you switch it on; messages run
+  through the bot (not an encrypted messenger).
 - **Town bot 1.4: visible test message, errors with a reason.** The test
   message from Dragend now also appears in the Town channel ("👋 … is
   connected to Dragend Town."), and the bot window shows every connection

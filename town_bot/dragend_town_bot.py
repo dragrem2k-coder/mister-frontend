@@ -89,7 +89,9 @@ ERSTER START - einmal den Bot-Token eintragen.
 
   1. https://discord.com/developers/applications -> New Application
      (Name z. B. "Dragend Town").
-  2. Links "Bot" -> "Reset Token" -> Token kopieren.
+  2. Links "Bot" -> "Reset Token" -> Token kopieren. Auf derselben Seite
+     "Message Content Intent" einschalten (dann zeigt Dragend auch, was
+     im Discord-Kanal geschrieben wird).
   3. Links "OAuth2" -> "URL Generator": Haken bei "bot" und
      "applications.commands"; darunter bei den Rechten: View Channels,
      Send Messages, Embed Links, Read Message History, Manage Messages.
@@ -117,9 +119,17 @@ Der Token wird nur in %s gespeichert - gib ihn niemandem.
 
 
 class TownBot(discord.Client):
-    def __init__(self, daten, api, adresse, sprache="de"):
+    def __init__(self, daten, api, adresse, sprache="de", lesen=True):
         intents = discord.Intents.none()
         intents.guilds = True
+        # Build 405: was im Town-Kanal geschrieben wird, auch am MiSTer
+        # zeigen - dafuer muss der Bot Nachrichten lesen duerfen
+        # ("Message Content Intent" im Entwicklerportal). Fehlt die
+        # Freigabe, startet main() ohne Lesen neu.
+        self.lesen = lesen
+        if lesen:
+            intents.guild_messages = True
+            intents.message_content = True
         super().__init__(intents=intents,
                          allowed_mentions=discord.AllowedMentions.none())
         self.daten = daten
@@ -252,16 +262,45 @@ class TownBot(discord.Client):
                 print("Fehler im Takt: %s" % type(e).__name__)
             await asyncio.sleep(TAKT)
 
+    async def on_message(self, nachricht):
+        """Build 405: Nachrichten im Town-Kanal ins Town-Fenster - nicht
+        die eigenen (die stehen schon drin) und keine anderer Bots."""
+        if not self.lesen or nachricht.author.bot or nachricht.webhook_id:
+            return
+        kid = self.daten.einstellung("kanal")
+        if not kid or str(nachricht.channel.id) != str(kid):
+            return
+        text = nachricht.clean_content
+        if nachricht.attachments and not text:
+            text = "[Bild/Datei]"
+        name = getattr(nachricht.author, "display_name", None) \
+            or str(nachricht.author)
+        self.api.discord_nachricht(name, text)
+
+    async def _dm_senden(self, discord_id, text):
+        """Build 405: eine Freundesnachricht als Discord-Direktnachricht."""
+        try:
+            nutzer = await self.fetch_user(int(discord_id))
+            await nutzer.send(text)
+        except discord.Forbidden:
+            print("Direktnachricht nicht moeglich (Empfaenger hat "
+                  "Direktnachrichten aus).")
+        except (discord.HTTPException, ValueError) as e:
+            print("Direktnachricht nicht gesendet: %s" % type(e).__name__)
+
     async def _ausgang_leeren(self):
         kanal = await self._kanal()
-        if kanal is None:
-            return
         while not self.api.ausgang.empty():
-            text = self.api.ausgang.get_nowait()
-            try:
-                await kanal.send(text)
-            except discord.HTTPException as e:
-                print("Meldung nicht gesendet: %s" % e.status)
+            auftrag = self.api.ausgang.get_nowait()
+            if isinstance(auftrag, tuple) and auftrag[0] == "dm":
+                await self._dm_senden(auftrag[1], auftrag[2])
+            elif kanal is None:
+                continue                  # ohne Kanal: verwerfen
+            else:
+                try:
+                    await kanal.send(auftrag)
+                except discord.HTTPException as e:
+                    print("Meldung nicht gesendet: %s" % e.status)
             await asyncio.sleep(1.0)
 
     async def _tafel_zeigen(self, sofort=False):
@@ -365,9 +404,20 @@ def main(argv=None):
           "\"Verbunden: ...\",\nblockt die Windows-Firewall Port %d "
           "(Handbuch 8l-3, \"Wenn Dragend den Bot nicht erreicht\").\n"
           % port)
-    bot = TownBot(daten, api, adresse, sprache)
+    lesen = cfg.get("kanal_lesen") is not False
+    bot = TownBot(daten, api, adresse, sprache, lesen=lesen)
     try:
-        bot.run(token, log_level=logging.WARNING)
+        try:
+            bot.run(token, log_level=logging.WARNING)
+        except discord.PrivilegedIntentsRequired:
+            # Build 405: "Message Content Intent" ist nicht freigegeben -
+            # dann ohne Mitlesen des Kanals weiter.
+            print("Hinweis: Was im Discord-Kanal geschrieben wird, sieht man "
+                  "am MiSTer erst,\nwenn im Entwicklerportal unter \"Bot\" "
+                  "der Schalter \"Message Content Intent\" an ist.\n"
+                  "Der Bot laeuft jetzt ohne diese Funktion weiter.\n")
+            bot = TownBot(daten, api, adresse, sprache, lesen=False)
+            bot.run(token, log_level=logging.WARNING)
     except discord.LoginFailure:
         print("Discord lehnt den Token ab. In %s den Eintrag \"token\" "
               "loeschen und neu starten." % pfad)

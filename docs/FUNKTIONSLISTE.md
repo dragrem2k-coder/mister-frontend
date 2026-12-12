@@ -217,6 +217,7 @@ ein Ordner oder eine Kategorie.
 - Suchen
 - Filter
 - Zu Buchstabe springen
+- Dragend Town (Verlauf & Nachrichten)
 - Ansicht wechseln
 - Zufälliges Spiel
 - Zufälliger Favorit

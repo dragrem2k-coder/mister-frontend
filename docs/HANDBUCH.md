@@ -2345,7 +2345,10 @@ mit Python und `discord.py`, etwa später auf einem Server.
 1. Auf <https://discord.com/developers/applications> **New Application**,
    Name zum Beispiel „Dragend Town“.
 2. Links **Bot** → **Reset Token** → Token kopieren. Der Token ist ein
-   Passwort: niemandem geben, nirgends posten.
+   Passwort: niemandem geben, nirgends posten. Auf derselben Seite unter
+   *Privileged Gateway Intents* **Message Content Intent** einschalten (seit
+   Build 405: dann steht auch im Town-Fenster am MiSTer, was direkt in
+   Discord geschrieben wird; ohne den Schalter läuft der Bot trotzdem).
 3. Links **OAuth2** → **URL Generator**: Haken bei `bot` und
    `applications.commands`; bei den Rechten *View Channels*, *Send
    Messages*, *Embed Links*, *Read Message History*, *Manage Messages*. Die
@@ -2386,6 +2389,48 @@ eine Portfreigabe im Router (TCP 8091 auf den PC) und eine feste Adresse
 (DynDNS) – oder später einen Server in der Cloud. Die Verbindung zwischen
 Dragend und dem Bot ist dann unverschlüsselt (`http`); für den Dauerbetrieb
 im Internet gehört ein Server mit `https` davor.
+
+### Town-Fenster und Freundesnachrichten (seit Build 405, Bot 1.5)
+
+**Das Town-Fenster** – *System → Dragend Town → Town-Fenster* oder im
+Kontextmenü (X am Pad, F1) auf der Hauptseite und in jeder Liste: der Verlauf
+wie im Discord-Kanal, das Neueste unten – wer was spielt, Erfolge,
+Netplay-Suchen und Nachrichten, auch die direkt aus Discord. Alle 15 Sekunden
+neu; Hoch/Runter blättert.
+
+- **Schreiben mit Tastatur:** einfach lostippen (oder A → *Mit Tastatur
+  schreiben*), Enter schickt, Esc bricht ab. Groß/klein, Ziffern, Umlaute und
+  Satzzeichen gehen (deutsche Belegung, AltGr+Q = @). Höchstens 200 Zeichen.
+- **Mit dem Pad:** A → eine **Schnellnachricht** („Bin dabei!“, „Jemand Lust
+  auf Netplay?“, „Gleich zurück“, „Gute Runde!“, „Wer spielt mit?“, „Gute
+  Nacht!“).
+- Die Nachricht steht im Discord-Kanal als „💬 *Spitzname*: …“. Gegen Spam:
+  höchstens eine alle 3 Sekunden und 10 pro Minute.
+
+**Post: Freundesnachrichten** – Nachrichten von Spieler zu Spieler.
+
+1. *System → Dragend Town →* **Freundesnachrichten empfangen** einschalten
+   (oder im Browser, Reiter Town). Erst dann können dir andere schreiben und
+   du ihnen.
+2. *Post* öffnen (oder **Y** im Town-Fenster): **Neue Nachricht schreiben** →
+   Empfänger wählen (ein * heißt: gerade online) → Tastatur oder
+   Schnellnachricht.
+3. Neue Post steht unten auf der Hauptseite als **„Post: 1“**. Beim Öffnen
+   der Post gilt alles als gelesen. Eine Nachricht auswählen: **Antworten**,
+   **Löschen** oder den Absender **blockieren**. Unter *Blockierte Spieler*
+   gibt man jemanden wieder frei.
+4. **Auch als Discord-Direktnachricht** (Schalter, erst mit
+   Freundesnachrichten AN): jede neue Freundesnachricht kommt zusätzlich als
+   Direktnachricht vom Bot – praktisch, wenn man gerade nicht am MiSTer ist.
+
+Wer blockiert ist, merkt es nicht – seine Nachrichten kommen einfach nicht an.
+Gelesene Nachrichten löscht der Bot nach 14 Tagen, ungelesene nach 30.
+Höchstens 10 Freundesnachrichten pro Minute.
+
+**Ehrlich gesagt:** Die Nachrichten laufen über den Town-Bot und liegen in
+seiner Datenbank. Wer den Bot betreibt, könnte sie lesen – das ist kein
+verschlüsselter Messenger. Für das, was über den Bot geschrieben wird, gelten
+die Regeln deines Discord-Servers.
 
 ### Wenn Dragend den Bot nicht erreicht
 
@@ -4526,6 +4571,10 @@ RA-Programm bisher nicht.
 | Netplay-Suche im Kontextmenü: AN/AUS | `town_netplay_an` |
 | Tafel: wer ist am MiSTer (seit Build 400, mit Town-Bot) | `town_tafel` |
 | Mich auf der Tafel zeigen: AN/AUS (seit Build 400, mit Town-Bot) | `town_tafel_an` |
+| Town-Fenster: Verlauf & Nachrichten (seit Build 405, mit Town-Bot) | `town_fenster` |
+| Post: Freundesnachrichten (seit Build 405, mit Town-Bot) | `town_post` |
+| Freundesnachrichten empfangen: AN/AUS (seit Build 405) | `town_post_an` |
+| Auch als Discord-Direktnachricht: AN/AUS (seit Build 405, nur mit Freundesnachrichten AN) | `town_dm_an` |
 
 Die drei Schalter erscheinen erst, wenn Town im Browser eingerichtet ist
 (siehe 8l-2), die beiden Tafel-Punkte nur mit dem Town-Bot (8l-3).

@@ -13,6 +13,15 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Town-Fenster und Freundesnachrichten.** Mit dem Town-Bot (ab 1.5) gibt es
+  am MiSTer ein eigenes **Town-Fenster** – der Verlauf wie im Discord-Kanal,
+  auch mit dem, was direkt in Discord geschrieben wird – und man kann von dort
+  in den Kanal schreiben: mit angeschlossener Tastatur (Groß/klein, Umlaute,
+  Satzzeichen) oder per **Schnellnachricht** mit dem Pad. Dazu **Post**:
+  Freundesnachrichten von Spieler zu Spieler mit Antworten, Löschen,
+  Blockieren und auf Wunsch zusätzlich als Discord-Direktnachricht. Neue Post
+  zeigt die Hauptseite unten als „Post: 1“. Alles aus, bis man es einschaltet;
+  die Nachrichten laufen über den Bot (kein verschlüsselter Messenger).
 - **Town-Bot 1.4: Testnachricht sichtbar, Fehler mit Grund.** Die
   Testnachricht aus Dragend steht jetzt auch im Town-Kanal („👋 … ist mit der
   Dragend Town verbunden.“), und das Bot-Fenster zeigt jede Verbindung und

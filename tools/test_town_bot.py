@@ -351,6 +351,158 @@ try:
 
     # -----------------------------------------------------------------
     print()
+    print("Test 8: Town-Fenster, Kanal-Nachrichten, Freundesnachrichten "
+          "(Build 405)")
+    # -----------------------------------------------------------------
+    import sqlite3
+    altdb = os.path.join(TMP, "alt.db")
+    roh_db = sqlite3.connect(altdb)
+    roh_db.executescript("""CREATE TABLE spieler(id INTEGER PRIMARY KEY,
+        discord_id TEXT UNIQUE, name TEXT, schluessel_hash TEXT UNIQUE,
+        angelegt REAL); INSERT INTO spieler VALUES(1,'9','Alt','h',0);""")
+    roh_db.commit()
+    roh_db.close()
+    d_alt = K.Daten(altdb)
+    check("alte town.db (Bot 1.4): Spalten post/dm dazu, Vorgabe AUS, "
+          "Spieler bleibt", d_alt.schalter(1) == (False, False)
+          and d_alt.name_von(1) == "Alt")
+    d_alt.db.close()
+    uhr8 = [100000.0]
+    d = K.Daten(":memory:")
+    aus8 = queue.Queue(maxsize=50)
+    api = K.Api(d, uhr=lambda: uhr8[0], ausgang=aus8)
+    kA = d.anmelden(1, "Anna", 0)
+    kB = d.anmelden(2, "@Bert", 0)
+    kC = d.anmelden(3, "Carl", 0)
+    iA, iB, iC = (d.spieler(k)[0] for k in (kA, kB, kC))
+
+    def an8(m, pfad, daten=None, key=kA):
+        return api.anfrage(m, pfad, {K.KOPF: key},
+                           json.dumps(daten).encode() if daten is not None
+                           else b"", "10.0.0.1")
+
+    def leeren():
+        return [aus8.get_nowait() for _ in range(aus8.qsize())]
+    an8("POST", "/api/ereignis", {"art": "spielt", "spiel": "SMW",
+                                  "system": "SNES"})
+    an8("POST", "/api/ereignis", {"art": "erfolg", "spiel": "SMW",
+                                  "titel": "Top", "punkte": 10})
+    st, ant = an8("POST", "/api/nachricht", {"text": "  Hallo\n@everyone  "})
+    leeren_1 = leeren()
+    uhr8[0] += 1
+    zu_schnell = an8("POST", "/api/nachricht", {"text": "noch mal"})[0]
+    check("Kanal-Nachricht: in den Kanal (entschaerft), 3 s Abstand",
+          st == 200 and leeren_1[-1] == "💬 **Anna**: Hallo @​everyone"
+          and zu_schnell == 429, leeren_1)
+    for i in range(12):
+        uhr8[0] += 3.1
+        st = an8("POST", "/api/nachricht", {"text": "n%d" % i})[0]
+    check("hoechstens 10 Kanal-Nachrichten je Minute", st == 429)
+    check("leer / nur Leerraum / zu lang", an8("POST", "/api/nachricht",
+                                               {"text": "   "})[0] == 400
+          and an8("POST", "/api/nachricht", {})[0] == 400)
+    api.discord_nachricht("Dora", "aus <Discord>")
+    api.discord_nachricht("Dora", "   ")
+    v = an8("GET", "/api/verlauf")[1]["eintraege"]
+    arten = [e["art"] for e in v]
+    check("Verlauf: gespielt, Erfolg, Nachricht, Discord - aelteste zuerst, "
+          "ohne Discord-Formatierung",
+          arten[:3] == ["spielt", "erfolg", "nachricht"]
+          and v[0]["text"] == "SMW (SNES)"
+          and v[1]["text"] == "Top (+10) - SMW"
+          and v[2]["text"] == "Hallo @everyone"
+          and v[-1] == dict(v[-1], art="discord", name="Dora",
+                            text="aus <Discord>")
+          and arten.count("discord") == 1, v[:3])
+    for i in range(K.VERLAUF_MAX + 20):
+        d.verlauf_dazu("nachricht", "x", "t%d" % i, 1.0)
+    check("Verlauf: hoechstens 300 gemerkt, 50 abgerufen",
+          d._eins("SELECT COUNT(*) FROM verlauf")[0] == K.VERLAUF_MAX
+          and len(d.verlauf()) == K.VERLAUF_ABRUF
+          and d.verlauf()[-1]["text"] == "t%d" % (K.VERLAUF_MAX + 19))
+    leeren()
+
+    # Freundesnachrichten
+    st = an8("POST", "/api/post_senden", {"an": iB, "text": "hi"})[0]
+    check("Post mit Schalter AUS: 403", st == 403)
+    for k in (kA, kB):
+        an8("POST", "/api/einstellung", {"post": True}, key=k)
+    check("Einstellung: dm nur mit post", an8(
+        "POST", "/api/einstellung", {"post": False, "dm": True},
+        key=kC)[1] == {"ok": True, "post": False, "dm": False})
+    fr = an8("GET", "/api/spieler")[1]
+    check("Spielerliste: nur wer Post AN hat, ohne mich",
+          [f["name"] for f in fr["spieler"]] == ["@Bert"] and fr["post"])
+    check("an Unbekannte / an mich / an Carl (Post AUS): 404",
+          an8("POST", "/api/post_senden", {"an": 999, "text": "x"})[0] == 404
+          and an8("POST", "/api/post_senden", {"an": iA, "text": "x"})[0]
+          == 404
+          and an8("POST", "/api/post_senden", {"an": iC, "text": "x"})[0]
+          == 404
+          and an8("POST", "/api/post_senden", {"an": "2", "text": "x"})[0]
+          == 400
+          and an8("POST", "/api/post_senden", {"an": True, "text": "x"})[0]
+          == 400)
+    st = an8("POST", "/api/post_senden", {"an": iB, "text": "Hallo *Bert*"})[0]
+    pb = an8("GET", "/api/post", key=kB)[1]
+    check("zugestellt, ungelesen, keine DM ohne Schalter",
+          st == 200 and pb["neu"] == 1
+          and pb["nachrichten"][0] == dict(pb["nachrichten"][0], von="Anna",
+                                           von_id=iA, text="Hallo *Bert*",
+                                           gelesen=False)
+          and aus8.empty())
+    check("Tafel zaehlt ungelesene Post", an8("GET", "/api/tafel",
+                                              key=kB)[1]["post_neu"] == 1)
+    an8("POST", "/api/einstellung", {"post": True, "dm": True}, key=kB)
+    an8("POST", "/api/post_senden", {"an": iB, "text": "zwei"})
+    dm = leeren()
+    check("mit DM-Schalter: Direktnachricht an Berts Discord-Konto, "
+          "entschaerft", len(dm) == 1 and dm[0][0] == "dm"
+          and dm[0][1] == "2" and "**Anna** schreibt dir" in dm[0][2]
+          and "zwei" in dm[0][2], dm)
+    an8("POST", "/api/post_gelesen", {}, key=kB)
+    check("gelesen", an8("GET", "/api/post", key=kB)[1]["neu"] == 0)
+    mid = an8("GET", "/api/post", key=kB)[1]["nachrichten"][0]["id"]
+    check("fremde Post loeschen geht nicht",
+          an8("POST", "/api/post_loeschen", {"id": mid})[0] == 200
+          and len(an8("GET", "/api/post", key=kB)[1]["nachrichten"]) == 2)
+    an8("POST", "/api/post_loeschen", {"id": mid}, key=kB)
+    check("eigene loeschen", len(an8("GET", "/api/post",
+                                     key=kB)[1]["nachrichten"]) == 1)
+    an8("POST", "/api/blockieren", {"id": iA}, key=kB)
+    st = an8("POST", "/api/post_senden", {"an": iB, "text": "geblockt?"})[0]
+    pb = an8("GET", "/api/post", key=kB)[1]
+    check("blockiert: Absender sieht ok, nichts kommt an, alte Post weg",
+          st == 200 and pb["nachrichten"] == [] and aus8.empty())
+    fb_ = an8("GET", "/api/spieler", key=kB)[1]["spieler"]
+    check("Blockierte stehen zum Freigeben in der Liste",
+          [(f["name"], f["blockiert"]) for f in fb_] == [("Anna", True)])
+    an8("POST", "/api/blockieren", {"id": iA, "blockiert": False}, key=kB)
+    an8("POST", "/api/post_senden", {"an": iB, "text": "wieder da"})
+    check("freigegeben: kommt wieder an",
+          an8("GET", "/api/post", key=kB)[1]["neu"] == 1)
+    check("sich selbst / Unbekannte blockieren: 404",
+          an8("POST", "/api/blockieren", {"id": iA})[0] == 404
+          and an8("POST", "/api/blockieren", {"id": 999})[0] == 404)
+    for i in range(K.POST_JE_MINUTE + 1):
+        st = an8("POST", "/api/post_senden", {"an": iB, "text": "s%d" % i})[0]
+    check("hoechstens 10 Freundesnachrichten je Minute", st == 429)
+    uhr8[0] += K.POST_TAGE * 86400 + 1
+    check("nach 30 Tagen weg", an8("GET", "/api/post",
+                                   key=kB)[1]["nachrichten"] == [])
+    an8("POST", "/api/post_senden", {"an": iB, "text": "x"})
+    an8("POST", "/api/post_loeschen", {"alle": True}, key=kB)
+    check("alle loeschen", an8("GET", "/api/post", key=kB)[1]["neu"] == 0)
+    an8("POST", "/api/post_senden", {"an": iB, "text": "x"})
+    an8("POST", "/api/blockieren", {"id": iB}, key=kA)
+    d.abmelden(1)
+    check("abmelden: Post, Sperren und Verlauf der Person weg",
+          d._eins("SELECT COUNT(*) FROM post")[0] == 0
+          and d._eins("SELECT COUNT(*) FROM block")[0] == 0
+          and not any(e["name"] == "Anna" for e in d.verlauf(500)))
+
+    # -----------------------------------------------------------------
+    print()
     print("Test 7: der Discord-Teil")
     # -----------------------------------------------------------------
     try:
@@ -489,6 +641,62 @@ try:
             await bot.tree.get_command("abmelden").callback(ia)
             check("/abmelden", d.spieler(schl) is None
                   and ia.response.gesendet[0][1] is True)
+            # Build 405: Discord-Nachrichten ins Town-Fenster, DMs
+            class Autor(object):
+                def __init__(self, bot_=False, name="Sute"):
+                    self.bot = bot_
+                    self.display_name = name
+
+            class Msg(object):
+                def __init__(self, kanal_id, text, bot_=False, webhook=None,
+                             anhang=()):
+                    self.author = Autor(bot_)
+                    self.webhook_id = webhook
+                    self.channel = type("K", (), {"id": kanal_id})()
+                    self.clean_content = text
+                    self.attachments = list(anhang)
+            vorher = len(d.verlauf(500))
+            await bot.on_message(Msg(999, "Bin dabei!"))
+            await bot.on_message(Msg(999, "vom Bot", bot_=True))
+            await bot.on_message(Msg(999, "vom Webhook", webhook=5))
+            await bot.on_message(Msg(123, "anderer Kanal"))
+            await bot.on_message(Msg(999, "", anhang=[1]))
+            neu_v = d.verlauf(500)[vorher:]
+            check("Discord-Kanal ins Town-Fenster: nur Menschen, nur der "
+                  "Town-Kanal", [(e["name"], e["text"]) for e in neu_v]
+                  == [("Sute", "Bin dabei!"), ("Sute", "[Bild/Datei]")],
+                  neu_v)
+            bot.lesen = False
+            await bot.on_message(Msg(999, "ohne Lesen"))
+            check("ohne Message Content Intent: nichts",
+                  len(d.verlauf(500)) == vorher + 2)
+            gesendet_dm = []
+
+            class Nutzer2(object):
+                async def send(self, text):
+                    gesendet_dm.append(text)
+
+            async def hol(uid):
+                gesendet_dm.append(uid)
+                return Nutzer2()
+            bot.fetch_user = hol
+            api.ausgang.put(("dm", "4711", "geheim"))
+            api.ausgang.put("kanal")
+            B.asyncio.sleep = kein_schlaf
+            try:
+                await bot._ausgang_leeren()
+            finally:
+                B.asyncio.sleep = _schlaf
+            check("Direktnachricht an den Empfaenger, Kanal-Meldung in den "
+                  "Kanal", gesendet_dm == [4711, "geheim"]
+                  and kanal.gesendet[-1] == "kanal")
+            b2 = B.TownBot(d, api, "x", lesen=True)
+            b3 = B.TownBot(d, api, "x", lesen=False)
+            check("Message Content Intent nur, wenn gelesen wird",
+                  b2.intents.message_content and not b3.intents.message_content
+                  and b2.intents.guild_messages)
+            await b2.close()
+            await b3.close()
             await bot.close()
         asyncio.run(ablauf())
 

@@ -4341,6 +4341,10 @@ class Frontend:
             eintraege.append((t("ctx_suche"), "search"))
             eintraege.append((t("ctx_filter"), "filter"))
             eintraege.append((t("ctx_buchstabe"), "buchstabe"))
+        if self._town_bot():
+            # Build 405: das Town-Fenster - auf der Hauptseite und in
+            # jeder Liste
+            eintraege.append((t("ctx_town_fenster"), "town_fenster"))
         eintraege.append((t("ctx_ansicht"), "ansicht"))
         eintraege.append((t("ctx_zufall"), "random"))
         if getattr(self, "_favorites_set", None):
@@ -11444,6 +11448,7 @@ class Frontend:
                 fb.rect(bx, base_y - bh, bar_w, bh, C_DIM)
             links = icon_x
         links = self._town_online_zeichnen(L, y, links, message)
+        links = self._town_post_zeichnen(L, y, links, message)
         self._draw_tastenlegende(L, y, links, message)
 
     TOWN_ONLINE_FARBE = (70, 190, 110)
@@ -11486,6 +11491,29 @@ class Frontend:
         fb.rect(x, y + 4 * ls - punkt // 2, punkt, punkt,
                 self.TOWN_ONLINE_FARBE)
         fb.text(x + punkt + 3 * s, y, text, ls, C_DIM, C_BG)
+        return x
+
+    def _town_post_zeichnen(self, L, y, rechts, message=None):
+        """Build 405: "Post: 1" - ungelesene Freundesnachrichten. Wie
+        "2 online": nur eine Zahl aus dem Herzschlag-Faden lesen."""
+        n = getattr(getattr(self, "town", None), "post_neu", None)
+        if not isinstance(n, int) or isinstance(n, bool) or n <= 0:
+            return rechts
+        fb = self.fb
+        W = fb.width
+        s, ox = L["s"], L["ox"]
+        ls = max(1, s - 1)
+        text = t("town_post_neu_zeile", n)
+        breite = len(text) * 8 * ls
+        frei_ab = ox
+        if message:
+            msg_scale = self._fit_scale(message, W - 2 * ox, s)
+            msg_w = len(message) * 8 * msg_scale
+            frei_ab = max(frei_ab, (W - msg_w) // 2 + msg_w + 8 * s)
+        x = rechts - 6 * s - breite
+        if x < frei_ab:
+            return rechts
+        fb.text(x, y, text, ls, accent_for(None), C_BG)
         return x
 
     def _town_online_neu(self):
@@ -28617,6 +28645,302 @@ class Frontend:
             if self.inp.read_action(timeout=30.0) is not None:
                 return
 
+    # ------------------------------------------------------------------
+    # BUILD 405: TOWN-FENSTER UND FREUNDESNACHRICHTEN
+    #
+    # NUTZER: "kann man sich wohl auch nachrichten vom mister selbst per
+    # angeschlossener tastatur von benutzer zu benutzer schicken oder dort
+    # auch quasi aehnlich wie im discord ein eigenes fenster anzeigen
+    # lassen wo alles drin steht? ... freundsnachrichten hin und her
+    # schicken?" - "alles umsetzen fehlerfrei!!"
+    #
+    # Alles laeuft ueber den Town-Bot (town_bot/), nichts davon ohne ihn.
+    # Getippt wird mit der Tastatur (InputManager.read_text_key, deutsche
+    # Belegung); wer nur ein Pad hat, nimmt Schnellnachrichten.
+    # ------------------------------------------------------------------
+    TOWN_SCHNELL = ("town_schnell_1", "town_schnell_2", "town_schnell_3",
+                    "town_schnell_4", "town_schnell_5", "town_schnell_6")
+    TOWN_FENSTER_TAKT = 15.0       # so oft holt das Fenster neu
+
+    def _town_bot(self):
+        try:
+            return TOWN.modus(self.town.einstellungen()) == "bot"
+        except Exception:                                # noqa: BLE001
+            return False
+
+    @staticmethod
+    def _town_zeit(zeit):
+        """"12:03" heute, sonst "11.12. 12:03"."""
+        try:
+            z = time.localtime(float(zeit))
+        except (TypeError, ValueError, OverflowError, OSError):
+            return "--:--"
+        heute = time.localtime()
+        if (z.tm_year, z.tm_yday) == (heute.tm_year, heute.tm_yday):
+            return time.strftime("%H:%M", z)
+        return time.strftime("%d.%m. %H:%M", z)
+
+    def _town_verlauf_zeilen(self, eintraege):
+        """Eintraege des Bots -> [(Text, Farbe)] fuer das Town-Fenster.
+        Was geschrieben wurde, hell; was passiert ist, gedimmt."""
+        zeilen = []
+        for e in eintraege:
+            art = e.get("art")
+            schl = {"spielt": "town_v_spielt", "erfolg": "town_v_erfolg",
+                    "netplay": "town_v_netplay",
+                    "nachricht": "town_v_nachricht",
+                    "discord": "town_v_discord"}.get(art)
+            if schl is None:
+                continue
+            zeilen.append((t(schl, self._town_zeit(e.get("zeit")),
+                             str(e.get("name") or "?")[:32],
+                             str(e.get("text") or "")[:260]),
+                           C_TEXT if art in ("nachricht", "discord")
+                           else C_DIM))
+        return zeilen
+
+    def _town_seite(self, titel, zeilen, hint, zurueck=0):
+        """Wie _textseite(), aber von UNTEN gefuellt (das Neueste steht
+        unten, wie im Chat) und um `zurueck` Zeilen nach oben geblaettert.
+        -> wie weit hoechstens zurueckgeblaettert werden kann."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        s = _skala(W, H)
+        ox = W * OVERSCAN_X // 100
+        oy = H * OVERSCAN_Y // 100
+        maxc = max(8, (W - 2 * ox) // (8 * s))
+        fb.clear(C_BG)
+        ts = self._fit_scale(titel, W - 2 * ox, s + 1)
+        fb.text(ox, oy, titel, ts, C_TITLE, C_BG)
+        oben = oy + 10 * ts + 10 * s
+        sc = s - 1 if s > 1 else 1
+        unten = H - oy - (self._hinweis_hoehe(hint, sc) if hint else 0)
+        umbrochen = []
+        for text, farbe in zeilen:
+            for z in (self._wrap_text(text, maxc) or [""]):
+                umbrochen.append((z, farbe))
+        platz = max(1, (unten - oben) // (11 * s))
+        hoechstens = max(0, len(umbrochen) - platz)
+        zurueck = max(0, min(zurueck, hoechstens))
+        ende = len(umbrochen) - zurueck
+        sichtbar = umbrochen[max(0, ende - platz):ende]
+        y = oben
+        for z, farbe in sichtbar:
+            fb.text(ox, y, z, s, farbe or C_TEXT, C_BG)
+            y += 11 * s
+        if hint:
+            self._hinweis_unten(hint, sc)
+        fb.flip()
+        return hoechstens
+
+    def _town_kurz(self, text):
+        """Eine kurze Rueckmeldung (1,5 s oder bis zur naechsten Taste)."""
+        self._textseite(t("town_fenster_titel"), [(text, C_TEXT)], hint="")
+        self.inp.read_action(timeout=1.5)
+
+    def _town_eingabe(self, titel, vorgabe=""):
+        """Eine Nachricht mit der Tastatur tippen. Enter schickt, Esc oder
+        B bricht ab. -> der Text oder None."""
+        text = vorgabe[:TOWN.TEXT_LAENGE]
+        hint = t("town_eingabe_hinweis")
+        while True:
+            self._textseite(titel, [
+                (text + "_", C_TITLE), ("", None),
+                ("%d/%d" % (len(text), TOWN.TEXT_LAENGE), C_DIM)], hint=hint)
+            k = self.inp.read_text_key(timeout=None)
+            if k is None:
+                continue
+            art, wert = k
+            if art == "zeichen":
+                if len(text) < TOWN.TEXT_LAENGE:
+                    text += wert
+            elif art == "loeschen":
+                text = text[:-1]
+            elif wert == "ok":
+                fertig = TOWN.text_saeubern(text)
+                if fertig:
+                    return fertig
+            elif wert in ("exit", "back", "back_fe"):
+                return None
+
+    def _town_text_waehlen(self, titel, vorgabe=""):
+        """Tastatur oder Schnellnachricht? -> der Text oder None. Mit
+        einem schon getippten Buchstaben (vorgabe) geht es gleich zur
+        Tastatur."""
+        if vorgabe:
+            return self._town_eingabe(titel, vorgabe)
+        wahl = self._wizard_choice(
+            titel, [t("town_mit_tastatur")] + [t(k) for k in self.TOWN_SCHNELL],
+            hint_key="choice_hint_plain")
+        if wahl is None:
+            return None
+        if wahl == 0:
+            return self._town_eingabe(titel)
+        return t(self.TOWN_SCHNELL[wahl - 1])
+
+    def _town_ergebnis(self, ok, status, gut):
+        if ok:
+            return gut
+        if status == 429:
+            return t("town_zu_schnell")
+        return t({0: "town_bot_weg", 401: "town_bot_schluessel"}.get(
+            status, "town_nicht_geklappt"),
+            *((status,) if status not in (0, 401) else ()))
+
+    def town_fenster_bildschirm(self, schreiben_vorgabe=""):
+        """Das Town-Fenster: Verlauf wie im Discord-Kanal (gespielt,
+        Erfolge, Netplay, Nachrichten - auch die aus Discord), alle 15 s
+        neu. A schreibt, ein Buchstabe auf der Tastatur auch, Y oeffnet die
+        Post, B fuehrt zurueck."""
+        titel = t("town_fenster_titel")
+        zurueck = 0
+        zeilen = [(t("town_fenster_holt"), C_DIM)]
+        faellig = 0.0
+        while True:
+            if time.monotonic() >= faellig:
+                ok, eintraege = self.town.verlauf()
+                if ok:
+                    zeilen = (self._town_verlauf_zeilen(eintraege)
+                              or [(t("town_fenster_leer"), C_DIM)])
+                elif not self._town_bot():
+                    zeilen = [(t("town_bot_fehlt"), C_TEXT)]
+                else:
+                    zeilen = [(self._town_ergebnis(False, eintraege, ""),
+                               (230, 80, 70))]
+                faellig = time.monotonic() + self.TOWN_FENSTER_TAKT
+            hoechstens = self._town_seite(titel, zeilen,
+                                          t("town_fenster_hinweis"), zurueck)
+            act = self.inp.read_action(
+                timeout=max(0.2, faellig - time.monotonic()))
+            if act is None:
+                continue
+            if act == "up":
+                zurueck = min(hoechstens, zurueck + 1)
+            elif act == "down":
+                zurueck = max(0, zurueck - 1)
+            elif act == "left":
+                zurueck = min(hoechstens, zurueck + 8)
+            elif act == "right":
+                zurueck = max(0, zurueck - 8)
+            elif act == "ok" or act.startswith("letter:"):
+                vorgabe = act.split(":", 1)[1].strip() \
+                    if act.startswith("letter:") else ""
+                text = self._town_text_waehlen(t("town_schreiben_titel"),
+                                               vorgabe)
+                if text:
+                    ok, status = self.town.nachricht(text)
+                    self._town_kurz(self._town_ergebnis(
+                        ok, status, t("town_gesendet_kanal")))
+                    zurueck = 0
+                faellig = 0.0
+            elif act == "music_next":
+                self.town_post_bildschirm()
+                faellig = 0.0
+            elif act in ("back", "exit", "back_fe"):
+                return
+
+    def _town_schreiben_an(self, sid, name):
+        text = self._town_text_waehlen(t("town_post_an_titel", name))
+        if not text:
+            return
+        ok, status = self.town.post_senden(sid, text)
+        self._town_kurz(self._town_ergebnis(ok, status,
+                                            t("town_post_gesendet")))
+
+    def _town_neue_post(self):
+        ok, freunde = self.town.freunde()
+        if not ok:
+            self._town_kurz(self._town_ergebnis(False, freunde, ""))
+            return
+        ziele = [f for f in freunde if not f.get("blockiert")]
+        if not ziele:
+            self._town_kurz(t("town_post_niemand"))
+            return
+        wahl = self._wizard_choice(
+            t("town_post_an_wen"),
+            [("* " if f.get("online") else "") + str(f.get("name"))[:32]
+             for f in ziele], hint_key="choice_hint_plain")
+        if wahl is not None:
+            self._town_schreiben_an(ziele[wahl]["id"],
+                                    str(ziele[wahl].get("name"))[:32])
+
+    def _town_blockierte(self):
+        ok, freunde = self.town.freunde()
+        if not ok:
+            self._town_kurz(self._town_ergebnis(False, freunde, ""))
+            return
+        gesperrt = [f for f in freunde if f.get("blockiert")]
+        if not gesperrt:
+            self._town_kurz(t("town_post_keine_blockierten"))
+            return
+        wahl = self._wizard_choice(t("town_post_freigeben_titel"),
+                                   [str(f.get("name"))[:32] for f in gesperrt],
+                                   hint_key="choice_hint_plain")
+        if wahl is not None and self.town.blockieren(gesperrt[wahl]["id"],
+                                                      False):
+            self._town_kurz(t("town_post_frei",
+                              str(gesperrt[wahl].get("name"))[:32]))
+
+    def _town_post_lesen(self, m):
+        """Eine Nachricht ganz - und was man damit tun kann."""
+        name = str(m.get("von") or "?")[:32]
+        wahl = self._wizard_choice(
+            t("town_post_von", name, self._town_zeit(m.get("zeit"))),
+            [t("town_post_antworten"), t("town_post_loeschen"),
+             t("town_post_blockieren", name), t("town_post_zurueck")],
+            hint_key="choice_hint_plain",
+            lines=[str(m.get("text") or "")[:TOWN.TEXT_LAENGE]])
+        if wahl == 0 and isinstance(m.get("von_id"), int):
+            self._town_schreiben_an(m["von_id"], name)
+        elif wahl == 1:
+            if self.town.post_loeschen(m["id"]):
+                self._town_kurz(t("town_post_geloescht"))
+        elif wahl == 2 and isinstance(m.get("von_id"), int):
+            if self.town.blockieren(m["von_id"], True):
+                self._town_kurz(t("town_post_blockiert", name))
+
+    def town_post_bildschirm(self):
+        """Freundesnachrichten: der Eingang, neue Nachricht, blockierte
+        Spieler. Beim Oeffnen gilt alles als gelesen."""
+        if not self.town.einstellungen().get("post"):
+            self._textseite(t("town_post_titel"),
+                            [(t("town_post_aus"), C_TEXT)],
+                            hint=t("town_tafel_hinweis").split(" - ")[-1])
+            self.inp.read_action(timeout=60.0)
+            return
+        while True:
+            self._textseite(t("town_post_titel"),
+                            [(t("town_fenster_holt"), C_DIM)], hint="")
+            ok, liste = self.town.post()
+            if not ok:
+                self._town_kurz(self._town_ergebnis(False, liste, ""))
+                return
+            if any(not m.get("gelesen") for m in liste):
+                self.town.post_gelesen()
+            optionen = [t("town_post_schreiben")]
+            for m in liste:
+                optionen.append(t("town_post_eintrag",
+                                  "" if m.get("gelesen") else "* ",
+                                  str(m.get("von") or "?")[:32],
+                                  self._town_zeit(m.get("zeit")),
+                                  str(m.get("text") or "")[:60]))
+            optionen.append(t("town_post_blockierte"))
+            if liste:
+                optionen.append(t("town_post_alle_loeschen"))
+            wahl = self._wizard_choice(
+                t("town_post_titel"), optionen, hint_key="choice_hint_plain",
+                lines=[t("town_post_hinweis")] if not liste else None)
+            if wahl is None:
+                return
+            if wahl == 0:
+                self._town_neue_post()
+            elif wahl <= len(liste):
+                self._town_post_lesen(liste[wahl - 1])
+            elif wahl == len(liste) + 1:
+                self._town_blockierte()
+            elif self.town.post_loeschen(None):
+                self._town_kurz(t("town_post_geloescht"))
+
     def _town_test(self):
         """System -> Dragend Town -> Testnachricht (sofort, mit Ergebnis)."""
         d = self.town.einstellungen()
@@ -32670,6 +32994,16 @@ class Frontend:
                     if gewaehlt == "town_netplay":
                         self.draw(message=self._town_netplay())
                         continue
+                    if gewaehlt == "town_fenster":
+                        # Build 405
+                        try:
+                            self.town_fenster_bildschirm()
+                        except Exception:                # noqa: BLE001
+                            LOG("town_fenster CRASH:\n"
+                                + traceback.format_exc())
+                        self._force_full_redraw = True
+                        self.draw()
+                        continue
                     if gewaehlt == "bewerten":
                         try:
                             self._wertung_bearbeiten()
@@ -33549,6 +33883,28 @@ class Frontend:
                                     + traceback.format_exc())
                             self._force_full_redraw = True
                             self.draw()
+                        elif kind in ("town_fenster", "town_post"):
+                            # Build 405: Town-Fenster / Freundesnachrichten
+                            try:
+                                if kind == "town_fenster":
+                                    self.town_fenster_bildschirm()
+                                else:
+                                    self.town_post_bildschirm()
+                            except Exception:            # noqa: BLE001
+                                LOG("%s CRASH:\n" % kind
+                                    + traceback.format_exc())
+                            self._force_full_redraw = True
+                            self.draw()
+                        elif kind in ("town_post_an", "town_dm_an"):
+                            # Build 405: der Bot muss es erfahren - sonst
+                            # stuende der Schalter AN und keiner koennte
+                            # schreiben. Antwortet er nicht: zurueck.
+                            schl = "post" if kind == "town_post_an" else "dm"
+                            TOWN.umschalten(schl)
+                            if not self.town.abgleichen():
+                                TOWN.umschalten(schl)
+                                self.draw(message=t("town_abgleich_fehler"))
+                            self._refresh_system_category()
                         elif kind == "kultboy_an":
                             # Build 350: Heft-Tests von kultboy.com.
                             KB.toggle_an()

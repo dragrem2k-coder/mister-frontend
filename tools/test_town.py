@@ -569,8 +569,8 @@ try:
         f.town = TOWN.Town(sender=snd)
         g = town_gruppe()["items"]
         check("Systemmenue mit Bot: Tafel und Schalter dazu",
-              [e[1] for e in g][-2:] == ["town_tafel", "town_tafel_an"]
-              and g[-1][0] == fm.t("sys_town_tafel_an"))
+              [e[1] for e in g][4:6] == ["town_tafel", "town_tafel_an"]
+              and g[5][0] == fm.t("sys_town_tafel_an"), [e[1] for e in g])
         check("Testnachricht am Fernseher: verbunden als",
               f._town_test() == fm.t("town_bot_ok", "Dragrem"))
         # Build 404: die Testnachricht steht auch im Kanal
@@ -824,6 +824,317 @@ try:
     check("Hauptschleife: nur bei geaendertem Stand",
           '!= getattr(self, "_town_online_gezeigt", 0)):\n'
           "                self._town_online_neu()" in nq)
+
+    # -----------------------------------------------------------------
+    print()
+    print("Test 12: Town-Fenster und Freundesnachrichten (Build 405)")
+    # -----------------------------------------------------------------
+    import struct
+    import fe.input as INP
+    check("Tastatur: deutsche Belegung mit Umschalt und AltGr",
+          [INP.zeichen_fuer(c) for c in (30, 21, 44, 2, 12, 26, 52, 57)]
+          == ["a", "z", "y", "1", "ß", "ü", ".", " "]
+          and [INP.zeichen_fuer(c, True) for c in (30, 2, 9, 52, 53)]
+          == ["A", "!", "(", ":", "_"]
+          and INP.zeichen_fuer(16, altgr=True) == "@"
+          and INP.zeichen_fuer(30, altgr=True) is None
+          and INP.zeichen_fuer(59) is None)
+    lies, schreib = os.pipe()
+
+    class Tastatur(object):
+        fd = lies
+        gedrueckt = set()
+
+        def tasten_jetzt(self):
+            return set(self.gedrueckt)
+    tast = Tastatur()
+    im = INP.InputManager.__new__(INP.InputManager)
+    im.devices = {"kbd": tast}
+    im.last_scan = 10 ** 12
+
+    def taste(code, wert=1, typ=INP.EV_KEY):
+        os.write(schreib, struct.pack(INP.EVENT_FMT, 0, 0, typ, code, wert))
+    try:
+        taste(30)
+        a1 = im.read_text_key()
+        tast.gedrueckt = {INP.KEY_LEFTSHIFT}
+        taste(30)
+        a2 = im.read_text_key()
+        tast.gedrueckt = {INP.KEY_RIGHTALT}
+        taste(16)
+        a3 = im.read_text_key()
+        tast.gedrueckt = set()
+        taste(30, 0)                       # Loslassen: nichts
+        taste(4, 1, typ=3)                 # keine Taste: nichts
+        taste(30, 2)                       # Wiederholung: Zeichen
+        a4 = im.read_text_key()
+        taste(INP.KEY_BACKSPACE)
+        a5 = im.read_text_key()
+        taste(INP.KEY_ENTER)
+        a6 = im.read_text_key()
+        taste(INP.KEY_ESC)
+        a7 = im.read_text_key()
+        taste(INP.BTN_B)
+        a8 = im.read_text_key()
+        taste(INP.KEY_ENTER, 2)            # Enter wiederholt: nichts
+        taste(INP.KEY_F1)
+        a9 = im.read_text_key()
+    finally:
+        os.close(lies)
+        os.close(schreib)
+    check("read_text_key: Zeichen, Umschalt, AltGr, Wiederholung, "
+          "Ruecktaste, Enter/Esc/Pad als Aktion",
+          [a1, a2, a3, a4, a5, a6, a7, a8] == [
+              ("zeichen", "a"), ("zeichen", "A"), ("zeichen", "@"),
+              ("zeichen", "a"), ("loeschen", None), ("aktion", "ok"),
+              ("aktion", "exit"), ("aktion", "back")]
+          and a9 == ("aktion", INP.KEYMAP.get(INP.KEY_F1)),
+          [a1, a2, a3, a4, a5, a6, a7, a8, a9])
+    check("Nachricht saeubern: Leerraum, Steuerzeichen, 200 Zeichen",
+          TOWN.text_saeubern("  a\n\tb\x00 ") == "a b"
+          and len(TOWN.text_saeubern("x" * 500)) == 200)
+
+    b3daten = BK.Daten(":memory:")
+    uhr3 = [5000.0]
+
+    def uhr3_weiter():
+        uhr3[0] += 10.0
+        return uhr3[0]
+    b3api = BK.Api(b3daten, uhr=uhr3_weiter)
+    b3srv = BS.TownServer(b3api, port=0, host="127.0.0.1")
+    BOT3 = "http://127.0.0.1:%d" % b3srv.start()
+    K_ICH = b3daten.anmelden(1, "Dragrem", 0)
+    K_SUTE = b3daten.anmelden(2, "Sute", 0)
+    i_sute = b3daten.spieler(K_SUTE)[0]
+    i_ich = b3daten.spieler(K_ICH)[0]
+    try:
+        TOWN.speichern({"server": BOT3, "schluessel": K_ICH})
+        tw3 = TOWN.Town(sender=TOWN.Sender())
+        check("Abgleich ohne Aenderung: nichts gesendet, Bot kennt AUS",
+              tw3.abgleichen() and b3daten.schalter(i_ich) == (False, False))
+        TOWN.speichern(dict(TOWN.laden(), post=True, dm=True))
+        check("Abgleich: post/dm beim Bot", tw3.abgleichen()
+              and b3daten.schalter(i_ich) == (True, True))
+        gefragt = []
+        TOWN.speichern(dict(TOWN.laden(), server="http://127.0.0.1:1",
+                            post=False))
+        check("Bot weg: Abgleich scheitert", not tw3.abgleichen())
+        TOWN.speichern(dict(TOWN.laden(), server=BOT3))
+        gefragt0 = []
+        check("Bot wieder da: der gescheiterte Abgleich wird nachgeholt",
+              tw3.abgleichen(oeffnen=lambda req, timeout=None: (
+                  gefragt0.append(req.full_url),
+                  TOWN.urllib.request.urlopen(req, timeout=timeout))[1])
+              and gefragt0 and b3daten.schalter(i_ich) == (False, False))
+        TOWN.speichern(dict(TOWN.laden(), post=True, dm=True))
+        tw3.abgleichen()
+        check("zweiter Abgleich ohne Aenderung: keine Anfrage",
+              tw3.abgleichen(oeffnen=lambda *a, **k: gefragt.append(1))
+              and gefragt == [])
+        check("der Herzschlag gleicht ab", "self.abgleichen()" in
+              inspect.getsource(TOWN.Town.herzschlag_starten))
+        ok, st = tw3.nachricht("  Hallo Town!  ")
+        v_ok, verlauf = tw3.verlauf()
+        check("Kanal-Nachricht und Verlauf", ok and v_ok
+              and verlauf[-1]["text"] == "Hallo Town!"
+              and verlauf[-1]["name"] == "Dragrem")
+        check("leere Nachricht: gar nicht erst gesendet",
+              tw3.nachricht("   ") == (False, 400))
+        check("Freunde: Sute hat Post noch AUS", tw3.freunde() == (True, []))
+        b3daten.schalter_setzen(i_sute, True, False)
+        ok, fr = tw3.freunde()
+        check("Freunde: Sute", ok and [f["name"] for f in fr] == ["Sute"])
+        check("Post an Sute", tw3.post_senden(i_sute, "Hi Sute") == (True, 200)
+              and b3daten.post_neu(i_sute) == 1)
+        check("Post: falsche Empfaenger-Form", tw3.post_senden("2", "x")
+              == (False, 400) and tw3.post_senden(i_sute, "") == (False, 400))
+        b3api.anfrage("POST", "/api/post_senden", {BK.KOPF: K_SUTE},
+                      json.dumps({"an": i_ich, "text": "Hi zurueck"}).encode(),
+                      "1.1.1.1")
+        tw3.online_holen()
+        check("ungelesene Post kommt mit dem Herzschlag (Post: 1)",
+              tw3.post_neu == 1)
+        stand = tw3.online_stand
+        ok, liste = tw3.post()
+        check("Eingang", ok and liste[0]["von"] == "Sute"
+              and liste[0]["text"] == "Hi zurueck" and not liste[0]["gelesen"])
+        check("gelesen: sofort Post: 0 (ohne auf den Herzschlag zu warten)",
+              tw3.post_gelesen() and tw3.post_neu == 0
+              and tw3.online_stand == stand + 1
+              and b3daten.post_neu(i_ich) == 0)
+        check("blockieren und freigeben", tw3.blockieren(i_sute)
+              and b3daten.blockiert(i_ich, i_sute)
+              and tw3.blockieren(i_sute, False)
+              and not b3daten.blockiert(i_ich, i_sute))
+        for txt in ("eins", "zwei"):
+            b3api.anfrage("POST", "/api/post_senden", {BK.KOPF: K_SUTE},
+                          json.dumps({"an": i_ich, "text": txt}).encode(),
+                          "1.1.1.1")
+        mid = tw3.post()[1][0]["id"]
+        check("eine loeschen, dann alle", tw3.post_loeschen(mid)
+              and len(tw3.post()[1]) == 1 and tw3.post_loeschen(None)
+              and tw3.post()[1] == [])
+        TOWN.speichern({"webhook": HOOK})
+        check("ohne Bot: nichts davon geht ins Netz",
+              tw3.verlauf() == (False, 0) and tw3.nachricht("x") == (False, 0)
+              and tw3.post() == (False, 0) and not tw3.abgleichen())
+        TOWN.speichern({"server": BOT3, "schluessel": K_ICH, "post": True})
+        tw3._abgeglichen = None
+
+        # Am Fernseher
+        H.set_screen(320, 240)
+        f5 = H.make_frontend(page=0)
+        f5.town = tw3
+        g = town_gruppe()["items"]
+        check("Systemmenue: Fenster, Post, Schalter - DM nur mit Post AN",
+              [e[1] for e in g][-4:] == ["town_fenster", "town_post",
+                                         "town_post_an", "town_dm_an"])
+        TOWN.speichern(dict(TOWN.laden(), post=False))
+        check("Post AUS: kein DM-Schalter",
+              [e[1] for e in town_gruppe()["items"]][-1] == "town_post_an")
+        TOWN.speichern(dict(TOWN.laden(), post=True))
+        for i in range(40):
+            b3daten.verlauf_dazu("nachricht", "X", "zeile %d" % i, 1.0)
+        b3daten.verlauf_dazu("nachricht", "Dragrem", "Hallo Town!", 2.0)
+        gezeigt5 = []
+        _seite = f5._town_seite
+
+        def seite(titel, zeilen, hint, zurueck=0):
+            gezeigt5.append((zeilen, zurueck))
+            return _seite(titel, zeilen, hint, zurueck)
+        f5._town_seite = seite
+        schritte = ["up", "up", "down", "letter:H", "back"]
+        f5.inp.read_action = lambda timeout=None: (schritte.pop(0)
+                                                   if schritte else "back")
+        tippen = [("zeichen", c) for c in "allo"] + [("loeschen", None),
+                                                    ("zeichen", "o"),
+                                                    ("aktion", "ok")]
+        f5.inp.read_text_key = lambda timeout=None: tippen.pop(0)
+        kurz = []
+        f5._town_kurz = kurz.append
+        f5.town_fenster_bildschirm()
+        texte = [z[0] for z in gezeigt5[0][0]]
+        check("Town-Fenster: Verlauf mit Uhrzeit und Namen",
+              any("Dragrem: Hallo Town!" in x for x in texte), texte)
+        check("Tastatur-Buchstabe: gleich tippen, Enter schickt",
+              kurz == [fm.t("town_gesendet_kanal")]
+              and b3daten.verlauf()[-1]["text"] == "Hallo" and tippen == [])
+        check("Blaettern hoch/runter",
+              [z for _l, z in gezeigt5[:4]] == [0, 1, 2, 1],
+              [z for _l, z in gezeigt5])
+        schritte[:] = ["ok", "back"]
+        f5._wizard_choice = lambda *a, **k: 2      # Schnellnachricht 2
+        kurz.clear()
+        f5.town_fenster_bildschirm()
+        check("Pad: A -> Schnellnachricht",
+              kurz == [fm.t("town_gesendet_kanal")]
+              and b3daten.verlauf()[-1]["text"] == fm.t("town_schnell_2"),
+              kurz)
+        tippen[:] = [("zeichen", "x"), ("aktion", "exit")]
+        check("Eingabe: Esc bricht ab", f5._town_eingabe("T") is None)
+        tippen[:] = [("aktion", "ok"), ("zeichen", " "), ("aktion", "ok"),
+                     ("zeichen", "y"), ("aktion", "ok")]
+        check("Eingabe: leer/Leerraum schickt nicht", f5._town_eingabe("T")
+              == "y")
+        tippen[:] = [("zeichen", "z")] * 250 + [("aktion", "ok")]
+        zaehler = []
+        _ts5 = f5._textseite
+        f5._textseite = lambda titel, zeilen, hint=None: (
+            zaehler.append(zeilen[2][0]), _ts5(titel, zeilen, hint))
+        try:
+            fertig5 = f5._town_eingabe("T")
+        finally:
+            f5._textseite = _ts5
+        check("Eingabe: hoechstens 200 Zeichen (auch in der Anzeige)",
+              fertig5 == "z" * 200 and zaehler[-1] == "200/200"
+              and max(int(z.split("/")[0]) for z in zaehler) == 200)
+
+        # Post am Fernseher
+        b3api.anfrage("POST", "/api/post_senden", {BK.KOPF: K_SUTE},
+                      json.dumps({"an": i_ich, "text": "Netplay?"}).encode(),
+                      "1.1.1.1")
+        wahlen = []
+        antworten = [1, 0, None]   # Nachricht 1 oeffnen -> Antworten; Ende
+
+        def wahl(titel, optionen, **kw):
+            wahlen.append((titel, list(optionen), kw.get("lines")))
+            return antworten.pop(0) if antworten else None
+        f5._wizard_choice = wahl
+        f5._town_text_waehlen = lambda titel, vorgabe="": "Ja, gern!"
+        kurz.clear()
+        f5.town_post_bildschirm()
+        check("Post: Liste mit ungelesener Nachricht, dann gelesen",
+              "* Sute" in wahlen[0][1][1] and "Netplay?" in wahlen[0][1][1]
+              and b3daten.post_neu(i_ich) == 0, wahlen[0][1])
+        check("Post: lesen zeigt den ganzen Text, Antworten geht an Sute",
+              wahlen[1][2] == ["Netplay?"]
+              and b3daten.post_eingang(i_sute)[0]["text"] == "Ja, gern!"
+              and kurz == [fm.t("town_post_gesendet")])
+        antworten[:] = [1, 2, None]                # blockieren
+        kurz.clear()
+        f5.town_post_bildschirm()
+        check("Post: Absender blockieren", b3daten.blockiert(i_ich, i_sute)
+              and kurz == [fm.t("town_post_blockiert", "Sute")])
+        antworten[:] = [1, 0, None]                # Blockierte -> freigeben
+        f5.town_post_bildschirm()
+        check("Post: Blockierte freigeben",
+              not b3daten.blockiert(i_ich, i_sute))
+        antworten[:] = [0, 0, None]                # neue Nachricht an Sute
+        kurz.clear()
+        f5.town_post_bildschirm()
+        check("Post: neue Nachricht an Sute",
+              b3daten.post_eingang(i_sute)[0]["text"] == "Ja, gern!"
+              and len(b3daten.post_eingang(i_sute)) == 3
+              and kurz == [fm.t("town_post_gesendet")],
+              (kurz, [m["text"] for m in b3daten.post_eingang(i_sute)]))
+        TOWN.speichern(dict(TOWN.laden(), post=False))
+        seiten5 = []
+        f5._textseite = lambda titel, zeilen, hint=None: seiten5.append(
+            zeilen[0][0])
+        f5.inp.read_action = lambda timeout=None: "back"
+        f5.town_post_bildschirm()
+        check("Post AUS: Hinweis, wie man einschaltet",
+              seiten5 == [fm.t("town_post_aus")])
+        TOWN.speichern(dict(TOWN.laden(), post=True))
+
+        # Statuszeile: "Post: 2"
+        H.set_screen(1920, 1080)
+        f6 = H.make_frontend(page=0)
+        geschrieben6 = []
+        _t6 = f6.fb.text
+        f6.fb.text = lambda x, y, text, *a, **k: (geschrieben6.append(text),
+                                                  _t6(x, y, text, *a, **k))
+        f6.town.post_neu = 2
+        f6.town.online_andere = 1
+        f6._force_full_redraw = True
+        f6.draw()
+        check("Hauptseite: 'Post: 2' neben '1 online'",
+              fm.t("town_post_neu_zeile", 2) in geschrieben6
+              and fm.t("town_online", 1) in geschrieben6)
+        f6.town.post_neu = 0
+        geschrieben6.clear()
+        f6._force_full_redraw = True
+        f6.draw()
+        check("keine neue Post: nichts", not any(
+            x.startswith("Post") for x in geschrieben6))
+
+        # Systemmenue-Schalter: der Bot muss es erfahren
+        hq = QUELLE[QUELLE.index('elif kind in ("town_post_an", "town_dm_an"):'):][:900]
+        check("Schalter Post/DM: abgleichen, sonst zurueck mit Meldung",
+              "self.town.abgleichen()" in hq and hq.count("TOWN.umschalten(schl)")
+              == 2 and 'town_abgleich_fehler' in hq)
+        f7 = H.make_frontend(page=0)
+        f7.town = TOWN.Town(sender=TOWN.Sender())
+        TOWN.speichern(dict(TOWN.laden(), server="http://127.0.0.1:1"))
+        alt_post = TOWN.laden()["post"]
+        f7.town.abgleichen()
+        TOWN.umschalten("post")
+        if not f7.town.abgleichen():
+            TOWN.umschalten("post")
+        check("Bot weg: Schalter bleibt, wie er war",
+              TOWN.laden()["post"] == alt_post)
+    finally:
+        b3srv.stop()
 
 finally:
     TOWN.DATEI, TOWN.LOG, TOWN.urllib.request.urlopen = _alt

@@ -14627,3 +14627,48 @@ im discord kommt nichts an".
   im Kanal, falscher Schluessel und Bot aus mit Grund am Fernseher, Antwort
   der Verwaltung mit `bot`).
 - Volle Testreihe: 254 gruen, 1 rot (test_hintergrund, Zeitmessung waehrend paralleler Gegenproben) - einzeln dreimal gruen. Gegenproben: 8/8 rot.
+
+## Nachtrag Build 405: Town-Fenster und Freundesnachrichten
+
+Nutzer: "kann man sich wohl auch nachrichten vom mister selbst per
+angeschlossener tastatur von benutzer zu benutzer schicken oder dort auch
+quasi aehnlich wie im discord ein eigenes fenster anzeigen lassen wo alles
+drin steht? ... freundsnachrichten hin und her schicken?" - "alles umsetzen
+fehlerfrei!!"
+
+- Bot 1.5, `town_bot/town_kern.py`: Tabellen `verlauf` (300 Eintraege),
+  `post`, `block`; Spalten `post`/`dm` in `spieler` (alte town.db per
+  ALTER TABLE, Vorgabe AUS). Wege: `GET /api/verlauf` (50), `POST
+  /api/nachricht` (200 Zeichen, 3 s Abstand, 10/min, entschaerft in den
+  Kanal), `POST /api/einstellung`, `GET /api/spieler` (wer Post AN hat, plus
+  selbst Blockierte), `GET /api/post`, `POST /api/post_senden` (beide Post
+  AN, 10/min, stilles Blockieren, DM-Auftrag bei `dm`), `post_gelesen`,
+  `post_loeschen` (nur eigener Eingang), `blockieren` (loescht auch die
+  Post des Blockierten). Ereignisse landen auch im Verlauf. Tafel liefert
+  `post_neu`. Aufraeumen: gelesen 14 Tage, sonst 30. `/abmelden` loescht
+  Post, Sperren und Verlauf der Person.
+- `dragend_town_bot.py`: `on_message` (nur Menschen, nur Town-Kanal) ->
+  Verlauf; Message Content Intent mit Rueckfall (`PrivilegedIntentsRequired`
+  -> ohne Mitlesen neu starten); Ausgang mit `("dm", discord_id, text)` ->
+  Direktnachricht.
+- `fe/input.py`: `TEXT_TASTEN`/`zeichen_fuer()` (QWERTZ), `read_text_key()`
+  (Zeichen mit Umschalt/AltGr ueber EVIOCGKEY, Ruecktaste, sonst Aktion).
+- `fe/town.py`: Schalter `post`/`dm`, `text_saeubern()`, `verlauf()`,
+  `nachricht()`, `freunde()`, `post()`, `post_senden()`, `post_gelesen()`,
+  `post_loeschen()`, `blockieren()`, `abgleichen()` (nur bei Aenderung; im
+  Herzschlag), `post_neu` aus der Tafel-Abfrage.
+- `frontend.py`: `town_fenster_bildschirm()` (von unten gefuellt, 15 s,
+  blaettern, A/Buchstabe schreibt, Y = Post), `_town_eingabe()`,
+  `_town_text_waehlen()` (Tastatur oder Schnellnachricht),
+  `town_post_bildschirm()` (Liste, lesen, antworten, loeschen, blockieren,
+  freigeben, alle loeschen), "Post: n" in der Statuszeile, Kontextmenue
+  "Dragend Town", Systemmenue `town_fenster`/`town_post`/`town_post_an`/
+  `town_dm_an` (Schalter erst nach Bestaetigung des Bots).
+- Verwaltung: Schalter Post/DM. Handbuch 8l-3 / Manual, system_texte,
+  Vorfuehrung, Message Content Intent in der Einrichtung.
+- PRUEFUNG: `test_town_bot.py` Test 8 + Discord-Teil (Migration, Verlauf,
+  Bremsen, Post mit allen Regeln, Blockieren, Aufraeumen, abmelden,
+  on_message, DM, Intent), `test_town.py` Test 12 (Tastatur ueber eine Pipe,
+  echter Bot-Kern: Abgleich, Nachricht, Post, Fernseher-Ablaeufe,
+  Statuszeile, Schalter), `test_kontextmenue.py`.
+- Volle Testreihe: 255 von 255 gruen. Mutationen: mut405 33/33 rot.

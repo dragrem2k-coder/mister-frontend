@@ -193,7 +193,9 @@ GRUPPEN = (
       # Build 399: Dragend Town
       "town_test", "town_spielt", "town_erfolge", "town_netplay_an",
       # Build 400: der Town-Bot
-      "town_tafel", "town_tafel_an"),
+      "town_tafel", "town_tafel_an",
+      # Build 405: Town-Fenster und Freundesnachrichten
+      "town_fenster", "town_post", "town_post_an", "town_dm_an"),
      ("autostart", "update_check", "timezone")),
 )
 
