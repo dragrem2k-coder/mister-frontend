@@ -128,6 +128,17 @@ cp screenshots/preview_10_liste_galerie.png   docs/_anleitung_assets/shot_galeri
 cp screenshots/preview_7_hauptseite_raster.png docs/_anleitung_assets/shot_kacheln.png
 ```
 
+Die Town-Bilder für die Mitspieler-Anleitung sind seit Build 410 die
+verkleinerten README-Bilder (Tafel und Town-Fenster, 1220×686):
+
+```bash
+python3 -c "
+from PIL import Image
+for a, b in [('preview_16_town_tafel', 'town_tafel'), ('preview_17_town_fenster', 'town_fenster')]:
+    Image.open('screenshots/%s.png' % a).convert('RGB').resize((1220, 686), Image.LANCZOS) \
+        .save('docs/_anleitung_assets/%s.png' % b, optimize=True)"
+```
+
 ## Danach anschauen
 
 Nicht nur erzeugen — **hinsehen**. Am schnellsten geht das so:

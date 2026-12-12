@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-409",
-  "summary": "Town-Tafel als Anzeigetafel und Town-Fenster als Chat neu gestaltet; der Start ist wieder schneller (RA-Abruf erst nach dem Aufbau).",
-  "details": "BUILD 409. frontend.py: _town_tafel_zeichnen() (Kopfband, Jetzt am MiSTer als Streifen je Systemfarbe, Spielzeit mit Plaketten und _wertung_segmente, RA-Erfolge, Stempel Wochensieger), _town_fenster_zeichnen() (Ereignisse mit 8x8-Symbolen, Blasen, Tagestrenner, Seitenleiste Online/Post, Eingabezeile, Blaettern in Bloecken); ab 640 Breite, sonst und bei Fehlern die Textseiten. fe/town.py: online_saeubern(), Town.online_liste aus online_holen(). Start: RA-Erstabruf-Faden erst nach 'Rest des Aufbaus' (Marke 'RA-Abruf angestossen (nach dem Aufbau)'). Test: test_town_bild.py."
+  "build_id": "2026-11-28-410",
+  "summary": "Version 5.3: Dragend Town, Verwaltung im Browser, Pads nach OSD-Belegung, schnellerer Start. Neue Bilder und Anleitungen; Dragend PC gibt es als eigenen Download (Release pc-v1.2).",
+  "details": "BUILD 410 = VERSION 5.3. Version ueberall 5.3 (VERSION, frontend/VERSION, FRONTEND_VERSION, frontend.py, README, Einsteiger-Quellen); Changelog: 'Nach v5.3' leer, Block 'v5.3' mit Builds 371-410. Dragend-PC-Links von releases/latest auf releases/tag/pc-v1.2 (README, Handbuch, Manual, pc_tools/README). screenshots/ neu aus tools/screenshots_bauen.py (Platzhalter-Cover mit Titel, neu: Town-Tafel, Town-Fenster, Weihnachten; alte Bilder weg). Bildpfade in HANDBUCH, MANUAL_EN, notizen/VORSCHAU korrigiert. Alle PDFs neu, Town-Bilder in der Mitspieler-PDF neu. docs/RELEASE_v5.3.md (Release-Text). Test: test_release_links.py."
 }

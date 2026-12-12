@@ -1,6 +1,6 @@
 # Dragend PC – das Zusatzprogramm für Windows
 
-**Fertig zum Herunterladen: [Dragend-PC.exe unter „Releases“](https://github.com/dragrem2k-coder/mister-frontend/releases/latest)**
+**Fertig zum Herunterladen: [Dragend-PC.exe im eigenen Release pc-v1.2](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.2)** – getrennt vom Release von Dragend selbst; unter *Releases* das mit „pc-v“ im Namen.
 
 Miniaturen auf dem PC rechnen, Cover-Ordner zuordnen und hochladen, ROMs
 (auch ganze Ordner mit Unterordnern) aufs MiSTer laden, Statistik. Findet

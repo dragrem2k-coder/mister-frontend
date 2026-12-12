@@ -116,8 +116,16 @@ _TMP = tempfile.mkdtemp(prefix="screenshots_")
 COVER_B, COVER_H = 400, 533
 
 
-def cover_bauen(pfad, farbe, w=COVER_B, h=COVER_H):
-    """Ein Ersatzcover als .art - Rahmen, Flaeche, Titelbalken.
+def cover_bauen(pfad, farbe, w=COVER_B, h=COVER_H, titel=None):
+    """Ein Ersatzcover als .art.
+
+    BUILD 410 (Version 5.3): mit Titel. Ein Verlauf in der Farbe, ein
+    heller Innenrahmen, der Spieltitel in grosser Schrift und unten klein
+    "Platzhalter" - eine eigene, schlichte Gestaltung, die mit keiner
+    echten Verpackung zu verwechseln ist. Ohne Titel (oder ohne Schrift
+    auf dem Rechner) die alte Fassung:
+
+    Rahmen, Flaeche, Titelbalken.
 
     Als .art statt PNG, weil das Frontend das ohne Bildbibliothek
     liest: so entstehen die Bilder auch auf einem Rechner ohne libpng
@@ -129,6 +137,8 @@ def cover_bauen(pfad, farbe, w=COVER_B, h=COVER_H):
     Sekunden und zehn Minuten."""
     import struct
     import zlib
+    if titel and _cover_mit_titel(pfad, farbe, w, h, titel):
+        return
     r, g, b = farbe
     hell = (min(255, r + 55), min(255, g + 55), min(255, b + 55))
     dunkel = (r // 3, g // 3, b // 3)
@@ -159,6 +169,66 @@ def cover_bauen(pfad, farbe, w=COVER_B, h=COVER_H):
         f.write(b"ART1" + struct.pack("<HH", w, h) + zlib.compress(roh, 6))
 
 
+def _cover_mit_titel(pfad, farbe, w, h, titel):
+    """Das Ersatzcover mit Titel (Build 410). -> False, wenn keine
+    Schrift da ist."""
+    import struct
+    import zlib
+    from PIL import ImageDraw, ImageFont
+    schrift = None
+    for kandidat in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+                     "DejaVuSans-Bold.ttf", "arialbd.ttf"):
+        try:
+            schrift = ImageFont.truetype(kandidat, w // 9)
+            klein = ImageFont.truetype(kandidat, w // 22)
+            break
+        except OSError:
+            continue
+    if schrift is None:
+        return False
+    r, g, b = farbe
+    bild = Image.new("RGB", (w, h))
+    zeichnen = ImageDraw.Draw(bild)
+    for y in range(h):                              # Verlauf nach unten
+        k = 1.0 - 0.55 * y / h
+        zeichnen.line([(0, y), (w, y)],
+                      fill=(int(r * k), int(g * k), int(b * k)))
+    rand = w // 18
+    hell = (min(255, r + 90), min(255, g + 90), min(255, b + 90))
+    zeichnen.rectangle([rand, rand, w - rand - 1, h - rand - 1],
+                       outline=hell, width=max(2, w // 80))
+    # Titel umbrechen: Woerter auffuellen, solange die Zeile passt
+    zeilen, zeile = [], ""
+    for wort in titel.replace(" - ", " ").split():
+        probe = (zeile + " " + wort).strip()
+        if zeichnen.textlength(probe, font=schrift) <= w - 4 * rand:
+            zeile = probe
+        else:
+            if zeile:
+                zeilen.append(zeile)
+            zeile = wort
+    if zeile:
+        zeilen.append(zeile)
+    zeilen = zeilen[:5]
+    hoehe = w // 9 + w // 40
+    y = (h - len(zeilen) * hoehe) // 2 - h // 12
+    for z in zeilen:
+        breite = zeichnen.textlength(z, font=schrift)
+        zeichnen.text(((w - breite) // 2 + 3, y + 3), z, font=schrift,
+                      fill=(0, 0, 0))
+        zeichnen.text(((w - breite) // 2, y), z, font=schrift,
+                      fill=(255, 255, 255))
+        y += hoehe
+    unten = "PLATZHALTER"
+    breite = zeichnen.textlength(unten, font=klein)
+    zeichnen.text(((w - breite) // 2, h - rand - w // 10), unten,
+                  font=klein, fill=hell)
+    roh = bild.convert("RGBA").tobytes("raw", "BGRA")
+    with open(pfad, "wb") as f:
+        f.write(b"ART1" + struct.pack("<HH", w, h) + zlib.compress(roh, 6))
+    return True
+
+
 def cover_vorbereiten():
     """Fuer jeden Beispieltitel ein Ersatzcover anlegen und ART_BASE
     darauf zeigen lassen."""
@@ -170,7 +240,7 @@ def cover_vorbereiten():
     # Ergebnis war ein Raster aus lauter leeren Kacheln.
     for i, titel in enumerate(TITEL):
         cover_bauen(os.path.join(basis, "SNES", titel + ".art"),
-                    FARBEN[i % len(FARBEN)])
+                    FARBEN[i % len(FARBEN)], titel=titel)
     fm.ART_BASE = basis
     fm.ART_HD = basis
     import fe.art as A
@@ -384,8 +454,116 @@ def hauptseite(breite, hoehe):
     return f
 
 
+def alte_bilder_weg():
+    """Build 410 (Version 5.3): vor einem vollen Lauf in den Ordner
+    screenshots/ des Repos alles weg, was dieses Skript erzeugt oder
+    frueher von Hand dort lag - sonst bleiben Bilder liegen, die keiner
+    mehr erzeugt (und die etwas Altes zeigen). Nur im eigenen Ordner,
+    nie in einem angegebenen Ziel."""
+    if os.path.abspath(ZIEL) != os.path.join(_REPO, "screenshots"):
+        return
+    for n in os.listdir(ZIEL):
+        if n.lower().endswith((".png", ".jpg")):
+            os.remove(os.path.join(ZIEL, n))
+
+
+def town_bilder():
+    """Build 410: Tafel und Town-Fenster (Build 409) mit einem echten
+    Bot-Kern im selben Prozess - Namen und Nachrichten sind erfunden."""
+    import json
+    import time
+    sys.path.insert(0, os.path.join(_REPO, "town_bot"))
+    import fe.town as TOWN
+    import town_kern as BK
+    import town_server as BS
+    TOWN.DATEI = os.path.join(_TMP, "town.json")
+    TOWN.LOG = lambda *a: None
+    d = BK.Daten(":memory:")
+    api = BK.Api(d)
+    srv = BS.TownServer(api, port=0, host="127.0.0.1")
+    bot = "http://127.0.0.1:%d" % srv.start()
+    jetzt = time.time()
+    k_ich = d.anmelden(1, "Dragrem", 0)
+    k_s = d.anmelden(2, "Sute", 0)
+    k_c = d.anmelden(3, "Cirdan", 0)
+    i_ich, i_s, i_c = (d.spieler(k)[0] for k in (k_ich, k_s, k_c))
+    for i in (i_ich, i_s, i_c):
+        d.schalter_setzen(i, True, False)
+    for sid, spiel, system, vor in ((i_s, "Super Mario World", "SNES", 1460),
+                                    (i_c, "F-Zero", "SNES", 400)):
+        d.status(sid, "spielt", spiel, system, True, jetzt - vor)
+        d.status(sid, "spielt", spiel, system, True, jetzt)
+    d.status(i_ich, "menue", "", "", True, jetzt)
+    for sid, sek in ((i_ich, 24000), (i_s, 11100), (i_c, 6300)):
+        d.ereignis(sid, "gespielt", jetzt - 3600, "Super Mario World", "SNES",
+                   sekunden=sek)
+    d.ereignis(i_c, "erfolg", jetzt - 3000, "F-Zero", "SNES",
+               "Mute City gewonnen", 25)
+    d.ereignis(i_s, "erfolg", jetzt - 2000, "Super Mario World", "SNES",
+               "Yoshi gefunden", 10)
+    t0 = jetzt - 47 * 60
+    for n, (art, name, text) in enumerate((
+            ("spielt", "Cirdan", "F-Zero (SNES)"),
+            ("erfolg", "Cirdan", "Mute City gewonnen (+25) - F-Zero"),
+            ("nachricht", "Sute", "Wer hat heute Abend Lust auf Netplay?"),
+            ("netplay", "Dragrem", "Secret of Mana (SNES)"),
+            ("nachricht", "Cirdan", "Bin dabei! In 10 Minuten?"),
+            ("nachricht", "Dragrem", "Passt, bis gleich!"),
+            ("spielt", "Sute", "Super Mario World (SNES)"),
+            ("erfolg", "Sute", "Yoshi gefunden (+10) - Super Mario World"))):
+        d.verlauf_dazu(art, name, text, t0 + n * 6 * 60)
+    for k, text in ((k_s, "Danke fürs Mitspielen gestern!"),
+                    (k_c, "Hab endlich Welt 8 geschafft!")):
+        api.anfrage("POST", "/api/post_senden", {BK.KOPF: k},
+                    json.dumps({"an": i_ich, "text": text}).encode(),
+                    "127.0.0.2")
+    TOWN.speichern({"server": bot, "schluessel": k_ich, "name": "Dragrem",
+                    "spielt": True, "erfolge": True, "netplay": True,
+                    "tafel": True, "post": True})
+    # Echte Uhrzeiten (der Harness setzt sonst ueberall "13:37")
+    alt_strftime = fm.time.strftime
+    fm.time.strftime = H._echt_strftime
+    try:
+        H.set_screen(1920, 1080)
+        f = ohne_vorauslader(H.make_frontend(page=0))
+        f.town = TOWN.Town(sender=TOWN.Sender())
+        f.town.online_holen()
+        f.inp.read_action = lambda *a, **k: "back"
+        f.town_tafel_bildschirm()
+        speichern(f.fb, "preview_16_town_tafel.png")
+        f.town_fenster_bildschirm()
+        speichern(f.fb, "preview_17_town_fenster.png")
+    finally:
+        fm.time.strftime = alt_strftime
+        srv.stop()
+
+
+def weihnachts_bild():
+    """Build 410: die Hauptseite mit Schnee, Muetze und Lichterkette
+    (fe/weihnachten.py) - erzwungen, damit das Bild nicht vom Datum
+    abhaengt."""
+    import fe.weihnachten as WN
+    WN.ERZWUNGEN = True
+    try:
+        f = hauptseite(1920, 1080)
+        f.ansicht_haupt_setzen("liste")
+        f.draw()
+        f._last_input_time = H.NOW[0] - 5.0
+        for _ in range(12):
+            H.NOW[0] += 0.06
+            f._schnee_tick(False, False)
+        speichern(f.fb, "preview_18_weihnachten.png")
+    finally:
+        WN.ERZWUNGEN = False
+
+
 def main():
     os.makedirs(ZIEL, exist_ok=True)
+    alte_bilder_weg()
+    # Build 410: die Weihnachts-Deko nur auf ihrem eigenen Bild - sonst
+    # haengt es vom Datum des Laufs ab, ob ueberall Muetzen sitzen.
+    import fe.weihnachten as WN
+    WN.ERZWUNGEN = False
     cover_vorbereiten()
     daten_unterschieben()
     beschreibungen_unterschieben()
@@ -533,6 +711,11 @@ def main():
     f.ansicht_haupt_setzen("liste")
     f.draw()
     speichern(f.fb, "preview_crt_0_hauptseite.png")
+
+    print("  Dragend Town (Build 409):")
+    town_bilder()
+    print("  Weihnachts-Deko:")
+    weihnachts_bild()
 
     shutil.rmtree(_TMP, ignore_errors=True)
     print()

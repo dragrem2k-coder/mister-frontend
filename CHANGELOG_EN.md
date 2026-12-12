@@ -11,7 +11,21 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ---
 
-## After v5.2 — not released yet
+## After v5.3 — not released yet
+
+Nothing yet.
+
+## v5.3 — Dragend Town, management in the browser and Dragend PC
+
+- **Version 5.3.** New pictures in the README and the manual – all rendered
+  straight from Dragend, with placeholder covers –, all guides as PDF
+  rebuilt. **Dragend PC** has its own release on GitHub (*Dragend PC
+  pc-v…*); the links in the README and the guides now point straight there
+  instead of to "the latest release", which from 5.3 on is Dragend itself.
+  The pictures in the manual show on GitHub again (wrong path). New
+  among them: the Christmas decoration, the Town board and the Town window,
+  in the README and in the guide for fellow players. The text for the
+  GitHub release is in `docs/RELEASE_v5.3.md`.
 
 - **Town board and Town window redesigned.** The board is now a scoreboard
   in the style of the rating box: who is on the MiSTer as coloured stripes

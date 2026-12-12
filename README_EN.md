@@ -1,4 +1,4 @@
-# Dragend — MiSTer Custom Frontend v5.2
+# Dragend — MiSTer Custom Frontend v5.3
 
 **By Dragrem2K**, with contributions from **TheRealSuTefan** and **Dfense**.
 
@@ -13,22 +13,54 @@ keyboard control, background music, CRT and HDMI treated as equals.
 Plain standard Python — not a single extra dependency on the MiSTer.
 
 <p align="center">
-  <img src="screenshots/preview_1_kategorien.png" width="420" alt="Category menu">
+  <img src="screenshots/preview_13_haupt_kachelwand.png" width="420" alt="Main page as a tile wall">
   &nbsp;&nbsp;
-  <img src="screenshots/preview_2_spieleliste.png" width="420" alt="Game list with cover art">
+  <img src="screenshots/preview_2_spieleliste.png" width="420" alt="Game list with covers">
 </p>
 <p align="center">
   <img src="screenshots/preview_9_liste_raster.png" width="280" alt="Grid view">
   &nbsp;
-  <img src="screenshots/preview_10_liste_galerie.png" width="280" alt="Gallery view">
-  &nbsp;
-  <img src="screenshots/preview_5_trophaeenraum.png" width="280" alt="Trophy room">
+  <img src="screenshots/preview_12_galerie_flow.png" width="280" alt="Cover flow">
   &nbsp;
   <img src="screenshots/preview_11_spiel_info.png" width="280" alt="Game info page">
 </p>
-<p align="center"><sub>List, grid, gallery, trophy room — and a game’s info page. Every image rendered straight from the program code (<code>tools/screenshots_bauen.py</code>); cover art and save data are placeholders.</sub></p>
+<p align="center">
+  <img src="screenshots/preview_16_town_tafel.png" width="280" alt="Dragend Town: the board">
+  &nbsp;
+  <img src="screenshots/preview_17_town_fenster.png" width="280" alt="Dragend Town: the Town window">
+  &nbsp;
+  <img src="screenshots/preview_18_weihnachten.png" width="280" alt="Christmas decoration with snow">
+</p>
+<p align="center"><sub>Main page as a tile wall, game list, grid, cover flow, info page, Dragend Town (board and Town window) and the Christmas decoration. Every image rendered straight from the program code (<code>tools/screenshots_bauen.py</code>); covers, names, messages and save data are placeholders.</sub></p>
 
 ---
+
+## New in v5.3
+
+Forty builds since v5.2 (371–410). The highlights in six points —
+everything else is in the [changelog](CHANGELOG_EN.md):
+
+- **Dragend Town:** your MiSTer in Discord — who is playing what, RA
+  achievements, netplay search. With the own **Town bot** you also get a
+  live **board**, leaderboards, “2 online” on the main page, the **Town
+  window** to read and write on the TV and **mail** from player to player;
+  reachable from anywhere through Tailscale Funnel. PDF guides for the
+  host and for fellow players.
+- **Management in the browser:** rename, move, delete and upload games,
+  assign covers, statistics, thumbnails — from phone or PC. Plus
+  **Dragend PC** for Windows (separate release, see below).
+- **Pads and OSD:** pads follow the OSD mapping, L+R+Start+Select returns
+  with every pad (optionally L+R+L2+R2), no more getting stuck in the OSD
+  without a keyboard, **Update All from the OSD** (Dragend waits), Network
+  & Bluetooth under System → Maintenance.
+- **RetroAchievements:** sound and hardcore mode, NES and SNES through the
+  RA core; **arcade** with one line per game, a **loading screen per
+  system**, the main page counts games instead of files.
+- **Faster:** the game list while holding a button, and the first own
+  picture appears about half a second earlier at power-on; the Christmas
+  snow runs in C and pauses while scrolling.
+- **First aid** knows SMW hacks, Zelda randomizers and pads in Xbox mode;
+  the **Kultboy** reviews span several magazine pages.
 
 ## New in v5.2
 
@@ -128,8 +160,9 @@ No internet on the MiSTer, or prefer SSH or a manual install? See
 
 ### Add-on program for Windows: Dragend PC
 
-**[Download Dragend-PC.exe](https://github.com/dragrem2k-coder/mister-frontend/releases/latest)** (GitHub → *Releases*, a single file,
-no installation)
+**[Download Dragend-PC.exe](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.2)** – Dragend PC has its **own release**
+(*Dragend PC pc-v1.2*), separate from Dragend itself: under *Releases*
+the one with “pc-v” in its name. A single file, no installation.
 
 Compute thumbnails on the PC (hours become minutes), drop a whole cover
 folder and let it be matched, upload ROMs – whole folders with
@@ -238,7 +271,7 @@ win.
 | **Screen mirror** | On CRT? `:8080/mirror` shows the frontend screen in a browser — phone, second monitor, stream. The running game comes from the FPGA and is not part of it |
 | **Clock** | MiSTer has no battery clock; the frontend fetches the time over SNTP, and you set the time zone once in half-hour steps |
 | **Prepare thumbnails** | Pre-compute covers once so nothing loads in later |
-| **Dragend PC** | Add-on program for Windows: compute thumbnails on the PC, upload cover and ROM folders, statistics — [download under Releases](https://github.com/dragrem2k-coder/mister-frontend/releases/latest) (`pc_tools/`) |
+| **Dragend PC** | Add-on program for Windows: compute thumbnails on the PC, upload cover and ROM folders, statistics — [download: own release pc-v1.2](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.2) (`pc_tools/`) |
 | **Dragend Town** | On request post to Discord what you play, RA achievements and netplay searches; with the Town bot also a live board, leaderboards and the board on the TV (`town_bot/`) |
 | **C module** | `libdragend.so` scales images about 100× faster. Optional; without it Python does the work |
 | **Picture guard** | Brings the picture back when MiSTer re-initialises the framebuffer and the Linux console shows through (kernel 6.18) |

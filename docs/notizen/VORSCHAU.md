@@ -6,39 +6,39 @@ selbst. Gebaut von Dragrem2K, mit Beiträgen von TheRealSuTefan
 und Dfense.
 
 <p align="center">
-  <img src="screenshots/preview_1_kategorien.png" width="420" alt="Kategorien-Menü">
+  <img src="../../screenshots/preview_1_kategorien.png" width="420" alt="Kategorien-Menü">
   &nbsp;&nbsp;
-  <img src="screenshots/preview_2_spieleliste.png" width="420" alt="Spieleliste mit Boxart">
+  <img src="../../screenshots/preview_2_spieleliste.png" width="420" alt="Spieleliste mit Boxart">
 </p>
 <p align="center">
-  <img src="screenshots/preview_3_ordner.png" width="420" alt="Ordner-Navigation bei Mehrfach-CD-Spielen">
+  <img src="../../screenshots/preview_3_ordner.png" width="420" alt="Ordner-Navigation bei Mehrfach-CD-Spielen">
   &nbsp;&nbsp;
-  <img src="screenshots/preview_4_attract.png" width="420" alt="Attract-Modus / Bildschirmschoner">
+  <img src="../../screenshots/preview_4_attract.png" width="420" alt="Attract-Modus / Bildschirmschoner">
 </p>
 <p align="center"><sub>Links: Ordner-Navigation — Boxart erscheint auch auf Ordner-Ebene bei Mehrfach-CD-Spielen &nbsp;|&nbsp;
 Rechts: Attract-Modus — nach kurzer Untätigkeit zeigt das Menü von selbst eine Diashow der eigenen Sammlung</sub></p>
 <p align="center">
-  <img src="screenshots/preview_5_trophaeenraum.png" width="420" alt="Trophäenraum - persönlicher Profil-Bildschirm">
+  <img src="../../screenshots/preview_5_trophaeenraum.png" width="420" alt="Trophäenraum - persönlicher Profil-Bildschirm">
   &nbsp;&nbsp;
-  <img src="screenshots/preview_6_jahresrueckblick.png" width="420" alt="Jahresrückblick">
+  <img src="../../screenshots/preview_6_jahresrueckblick.png" width="420" alt="Jahresrückblick">
 </p>
 <p align="center"><sub>Links: Trophäenraum — Cover des meistgespielten Spiels, Lieblingssystem, Erfolgs-Zähler &nbsp;|&nbsp;
 Rechts: Jahresrückblick — eingegrenzt auf das laufende Kalenderjahr, nicht "seit Aufzeichnungsbeginn"</sub></p>
 
 <p align="center">
-  <img src="screenshots/preview_9_liste_raster.png" width="280" alt="Spieleliste als Raster">
+  <img src="../../screenshots/preview_9_liste_raster.png" width="280" alt="Spieleliste als Raster">
   &nbsp;
-  <img src="screenshots/preview_10_liste_galerie.png" width="280" alt="Spieleliste als Galerie">
+  <img src="../../screenshots/preview_10_liste_galerie.png" width="280" alt="Spieleliste als Galerie">
   &nbsp;
-  <img src="screenshots/preview_8_hauptseite_galerie.png" width="280" alt="Hauptseite als Galerie">
+  <img src="../../screenshots/preview_8_hauptseite_galerie.png" width="280" alt="Hauptseite als Galerie">
 </p>
 <p align="center"><sub>Die drei Ansichten (Build 122/124) — Raster, Galerie, und dieselbe Galerie auf der Hauptseite. In der Galerie steht seit Build 139 eine deutsche Spielbeschreibung neben dem Cover.</sub></p>
 <p align="center">
-  <img src="screenshots/preview_crt_1_liste.png" width="240" alt="CRT: Liste">
+  <img src="../../screenshots/preview_crt_1_liste.png" width="240" alt="CRT: Liste">
   &nbsp;
-  <img src="screenshots/preview_crt_2_raster.png" width="240" alt="CRT: Raster">
+  <img src="../../screenshots/preview_crt_2_raster.png" width="240" alt="CRT: Raster">
   &nbsp;
-  <img src="screenshots/preview_crt_3_galerie.png" width="240" alt="CRT: Galerie">
+  <img src="../../screenshots/preview_crt_3_galerie.png" width="240" alt="CRT: Galerie">
 </p>
 <p align="center"><sub>Dieselben Ansichten auf der Röhre, 320×240 in Originalgröße</sub></p>
 

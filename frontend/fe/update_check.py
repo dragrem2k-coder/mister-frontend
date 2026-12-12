@@ -30,7 +30,7 @@ from fe.faul import Modul as _Modul
 urllib = _Modul("urllib")
 from fe.log import LOG
 
-FRONTEND_VERSION = "5.2"
+FRONTEND_VERSION = "5.3"
 
 UPDATE_CHECK_URL = ("https://raw.githubusercontent.com/dragrem2k-coder/"
                     "mister-frontend/main/frontend/VERSION")

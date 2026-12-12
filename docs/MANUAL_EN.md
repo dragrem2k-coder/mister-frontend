@@ -19,12 +19,12 @@ are placeholders, the system logos are real. They are generated with
 overview is additionally available in `notizen/VORSCHAU.md`.
 
 <p align="center">
-  <img src="screenshots/preview_1_kategorien.png" width="420" alt="Category menu with clock and network icon">
+  <img src="../screenshots/preview_1_kategorien.png" width="420" alt="Category menu with clock and network icon">
   &nbsp;&nbsp;
-  <img src="screenshots/preview_2_spieleliste.png" width="420" alt="Game list with boxart, accent color and glow effect">
+  <img src="../screenshots/preview_2_spieleliste.png" width="420" alt="Game list with boxart, accent color and glow effect">
 </p>
 <p align="center">
-  <img src="screenshots/preview_3_ordner.png" width="420" alt="Folder navigation for multi-CD games">
+  <img src="../screenshots/preview_3_ordner.png" width="420" alt="Folder navigation for multi-CD games">
 </p>
 <p align="center"><sub>Left: main menu with clock, network icon, accent color and pulsing highlight &nbsp;|&nbsp; Center: game list with boxart, glow effect and drop shadow &nbsp;|&nbsp; Right: folder navigation - boxart also appears at the folder level for multi-CD games</sub></p>
 
@@ -33,9 +33,9 @@ these, which make your own collection feel personal instead of merely
 searchable:
 
 <p align="center">
-  <img src="screenshots/preview_5_trophaeenraum.png" width="420" alt="Trophy Room - personal profile screen">
+  <img src="../screenshots/preview_5_trophaeenraum.png" width="420" alt="Trophy Room - personal profile screen">
   &nbsp;&nbsp;
-  <img src="screenshots/preview_6_jahresrueckblick.png" width="420" alt="Year in Review - stats for the current calendar year">
+  <img src="../screenshots/preview_6_jahresrueckblick.png" width="420" alt="Year in Review - stats for the current calendar year">
 </p>
 <p align="center"><sub>Left: Trophy Room - cover of your most-played game, favorite system, achievement counter &nbsp;|&nbsp; Right: Year in Review - limited to the current calendar year, not "since records began"</sub></p>
 
@@ -43,11 +43,11 @@ searchable:
 be switched between list, grid and gallery (section 8r):
 
 <p align="center">
-  <img src="screenshots/preview_9_liste_raster.png" width="280" alt="Game list as a dense grid">
+  <img src="../screenshots/preview_9_liste_raster.png" width="280" alt="Game list as a dense grid">
   &nbsp;
-  <img src="screenshots/preview_10_liste_galerie.png" width="280" alt="Game list as a gallery with a large cover and a neighbour strip">
+  <img src="../screenshots/preview_10_liste_galerie.png" width="280" alt="Game list as a gallery with a large cover and a neighbour strip">
   &nbsp;
-  <img src="screenshots/preview_8_hauptseite_galerie.png" width="280" alt="Main page as a gallery with category badges">
+  <img src="../screenshots/preview_8_hauptseite_galerie.png" width="280" alt="Main page as a gallery with category badges">
 </p>
 <p align="center"><sub>Left: grid - 21 games at a glance on HDMI &nbsp;|&nbsp; Center: gallery - large cover, data beside it, neighbours as a strip &nbsp;|&nbsp; Right: the same gallery on the main page, with the category badges</sub></p>
 
@@ -55,11 +55,11 @@ be switched between list, grid and gallery (section 8r):
 are the same views at 320x240:
 
 <p align="center">
-  <img src="screenshots/preview_crt_1_liste.png" width="240" alt="CRT: list">
+  <img src="../screenshots/preview_crt_1_liste.png" width="240" alt="CRT: list">
   &nbsp;
-  <img src="screenshots/preview_crt_2_raster.png" width="240" alt="CRT: grid">
+  <img src="../screenshots/preview_crt_2_raster.png" width="240" alt="CRT: grid">
   &nbsp;
-  <img src="screenshots/preview_crt_3_galerie.png" width="240" alt="CRT: gallery">
+  <img src="../screenshots/preview_crt_3_galerie.png" width="240" alt="CRT: gallery">
 </p>
 <p align="center"><sub>CRT 320x240, original size - list, grid, gallery</sub></p>
 
@@ -2150,6 +2150,13 @@ is on the MiSTer right now and keeps count. That gives you:
   background; if nobody else is there or the bot does not answer, nothing
   is shown.
 
+<p align="center">
+  <img src="../screenshots/preview_16_town_tafel.png" width="420" alt="The board on the TV">
+  &nbsp;&nbsp;
+  <img src="../screenshots/preview_17_town_fenster.png" width="420" alt="The Town window on the TV">
+</p>
+<p align="center"><sub>Left the board, right the Town window (build 409) – with made-up sample data.</sub></p>
+
 The bot is a small program of its own: **`Dragend-Town-Bot.exe`** for
 Windows (built by hand on GitHub: *Actions* → "Dragend Town Bot" → *Run workflow*,
 then under *Artifacts* at the bottom of the run) or `town_bot/dragend_town_bot.py` with
@@ -2788,6 +2795,10 @@ From **December 1 to January 6** the frontend decorates itself:
   all six main page views.
 - **Zufalls-Zock** becomes **Wichtel-Zock**. If you hid or moved the
   category, it stays where you put it.
+
+<p align="center">
+  <img src="../screenshots/preview_18_weihnachten.png" width="560" alt="Main page with the Christmas decoration">
+</p>
 
 Set it in the system menu under *Display & Sound → Christmas
 decoration*: **automatic (Dec 1 - Jan 6)** (default), **always on** or
@@ -3940,7 +3951,7 @@ review. The numbers are the same as on the TV – the page only reads them.
 What the browser management can do, as a program of its own – plus a
 few things a program does better.
 
-**Download:** [Dragend-PC.exe under "Releases"](https://github.com/dragrem2k-coder/mister-frontend/releases/latest) – a single file, no
+**Download:** [Dragend-PC.exe in its own release pc-v1.2](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.2) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
 installation. Windows may warn on the first start ("unknown publisher"):
 *More info → Run anyway*. Without the EXE (also Linux and Mac): in the
 `pc_tools` folder run `python3 dragend_pc.py` (plus `pip install pillow

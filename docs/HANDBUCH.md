@@ -18,12 +18,12 @@ Platzhalter, die Systemlogos sind echt. Erzeugt werden sie mit
 Kompakter Überblick zusätzlich in `notizen/VORSCHAU.md`.
 
 <p align="center">
-  <img src="screenshots/preview_1_kategorien.png" width="420" alt="Kategorien-Menue mit Uhrzeit und Netzwerksymbol">
+  <img src="../screenshots/preview_1_kategorien.png" width="420" alt="Kategorien-Menue mit Uhrzeit und Netzwerksymbol">
   &nbsp;&nbsp;
-  <img src="screenshots/preview_2_spieleliste.png" width="420" alt="Spieleliste mit Boxart, Akzentfarbe und Glow-Effekt">
+  <img src="../screenshots/preview_2_spieleliste.png" width="420" alt="Spieleliste mit Boxart, Akzentfarbe und Glow-Effekt">
 </p>
 <p align="center">
-  <img src="screenshots/preview_3_ordner.png" width="420" alt="Ordner-Navigation bei Mehrfach-CD-Spielen">
+  <img src="../screenshots/preview_3_ordner.png" width="420" alt="Ordner-Navigation bei Mehrfach-CD-Spielen">
 </p>
 <p align="center"><sub>Links: Hauptmenue mit Uhrzeit, Netzwerksymbol, Akzentfarbe und pulsierender Markierung &nbsp;|&nbsp; Mitte: Spieleliste mit Boxart, Glow-Effekt und Schlagschatten &nbsp;|&nbsp; Rechts: Ordner-Navigation - Boxart erscheint auch auf Ordner-Ebene bei Mehrfach-CD-Spielen</sub></p>
 
@@ -32,9 +32,9 @@ Bildschirme wie diese, die die eigene Sammlung persönlich machen statt
 nur durchsuchbar:
 
 <p align="center">
-  <img src="screenshots/preview_5_trophaeenraum.png" width="420" alt="Trophaeenraum - persoenlicher Profil-Bildschirm">
+  <img src="../screenshots/preview_5_trophaeenraum.png" width="420" alt="Trophaeenraum - persoenlicher Profil-Bildschirm">
   &nbsp;&nbsp;
-  <img src="screenshots/preview_6_jahresrueckblick.png" width="420" alt="Jahresrueckblick - Statistik fuer das laufende Kalenderjahr">
+  <img src="../screenshots/preview_6_jahresrueckblick.png" width="420" alt="Jahresrueckblick - Statistik fuer das laufende Kalenderjahr">
 </p>
 <p align="center"><sub>Links: Trophäenraum - Cover des meistgespielten Spiels, Lieblingssystem, Erfolgs-Zähler &nbsp;|&nbsp; Rechts: Jahresrückblick - eingegrenzt auf das laufende Kalenderjahr, nicht "seit Aufzeichnungsbeginn"</sub></p>
 
@@ -42,11 +42,11 @@ nur durchsuchbar:
 zwischen Liste, Raster und Galerie umschalten (Abschnitt 8r):
 
 <p align="center">
-  <img src="screenshots/preview_9_liste_raster.png" width="280" alt="Spieleliste als dichtes Kachelraster">
+  <img src="../screenshots/preview_9_liste_raster.png" width="280" alt="Spieleliste als dichtes Kachelraster">
   &nbsp;
-  <img src="screenshots/preview_10_liste_galerie.png" width="280" alt="Spieleliste als Galerie mit grossem Cover und Nachbarleiste">
+  <img src="../screenshots/preview_10_liste_galerie.png" width="280" alt="Spieleliste als Galerie mit grossem Cover und Nachbarleiste">
   &nbsp;
-  <img src="screenshots/preview_8_hauptseite_galerie.png" width="280" alt="Hauptseite als Galerie mit Kategorie-Abzeichen">
+  <img src="../screenshots/preview_8_hauptseite_galerie.png" width="280" alt="Hauptseite als Galerie mit Kategorie-Abzeichen">
 </p>
 <p align="center"><sub>Links: Raster - auf HDMI 21 Spiele auf einen Blick &nbsp;|&nbsp; Mitte: Galerie - großes Cover, Daten und seit Build 139 eine deutsche Spielbeschreibung daneben, Nachbarn als Leiste &nbsp;|&nbsp; Rechts: dieselbe Galerie auf der Hauptseite, mit den Kategorie-Abzeichen</sub></p>
 
@@ -54,11 +54,11 @@ zwischen Liste, Raster und Galerie umschalten (Abschnitt 8r):
 entscheidet - deshalb hier dieselben Ansichten in 320×240:
 
 <p align="center">
-  <img src="screenshots/preview_crt_1_liste.png" width="240" alt="CRT: Liste">
+  <img src="../screenshots/preview_crt_1_liste.png" width="240" alt="CRT: Liste">
   &nbsp;
-  <img src="screenshots/preview_crt_2_raster.png" width="240" alt="CRT: Raster">
+  <img src="../screenshots/preview_crt_2_raster.png" width="240" alt="CRT: Raster">
   &nbsp;
-  <img src="screenshots/preview_crt_3_galerie.png" width="240" alt="CRT: Galerie">
+  <img src="../screenshots/preview_crt_3_galerie.png" width="240" alt="CRT: Galerie">
 </p>
 <p align="center"><sub>CRT 320×240, Originalgröße - Liste, Raster, Galerie</sub></p>
 
@@ -2342,6 +2342,13 @@ außerdem, wer gerade am MiSTer ist, und zählt mit. Damit gibt es:
   stehen. Die Zahl holt Dragend einmal pro Minute im Hintergrund; ist niemand
   sonst da oder antwortet der Bot nicht, steht dort nichts.
 
+<p align="center">
+  <img src="../screenshots/preview_16_town_tafel.png" width="420" alt="Die Tafel am Fernseher">
+  &nbsp;&nbsp;
+  <img src="../screenshots/preview_17_town_fenster.png" width="420" alt="Das Town-Fenster am Fernseher">
+</p>
+<p align="center"><sub>Links die Tafel, rechts das Town-Fenster (Build 409) – mit erfundenen Beispieldaten.</sub></p>
+
 Der Bot ist ein eigenes kleines Programm: **`Dragend-Town-Bot.exe`** für
 Windows (von Hand auf GitHub gebaut: *Actions* → „Dragend Town Bot“ → *Run workflow*,
 dann unten am Lauf unter *Artifacts*) oder `town_bot/dragend_town_bot.py`
@@ -3160,6 +3167,10 @@ selbst:
   in allen sechs Ansichten der Hauptseite.
 - Aus **Zufalls-Zock** wird **Wichtel-Zock**. Ausgeblendet oder
   verschoben bleibt die Kategorie dabei, wo du sie hingestellt hast.
+
+<p align="center">
+  <img src="../screenshots/preview_18_weihnachten.png" width="560" alt="Hauptseite mit Weihnachts-Deko">
+</p>
 
 Einstellen im Systemmenü unter *Anzeige & Sound → Weihnachts-Deko*:
 **automatisch (1.12. – 6.1.)** (Vorgabe), **immer an** oder **aus**.
@@ -4407,7 +4418,7 @@ Fernseher – die Seite liest sie nur.
 Was die Verwaltung im Browser kann, als eigenes Programm – und dazu ein
 paar Dinge, die ein Programm besser kann.
 
-**Herunterladen:** [Dragend-PC.exe unter „Releases“](https://github.com/dragrem2k-coder/mister-frontend/releases/latest) – eine
+**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v1.2](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.2) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
 einzelne Datei, keine Installation. Windows warnt beim ersten Start
 womöglich („unbekannter Herausgeber“): *Weitere Informationen →
 Trotzdem ausführen*. Ohne EXE (auch Linux und Mac): im Ordner

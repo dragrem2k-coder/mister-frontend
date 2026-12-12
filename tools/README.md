@@ -14822,3 +14822,37 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Volle Testreihe: 259 von 259 gruen. Mutationen: mut409 15/15 rot (eine
   fast gleichwertige Mutante fuehrte zu einer einfacheren Regel: System und
   Minuten weichen nur noch nach unten, wenn der Name sonst gekuerzt wuerde).
+
+## Nachtrag Build 410: Version 5.3 (Release-Vorbereitung)
+
+- Version ueberall 5.3 (`VERSION`, `frontend/VERSION`, `FRONTEND_VERSION`,
+  Kopf von `frontend.py`, README-Titel, Einsteiger-Quellen DE/EN). Changelog:
+  oben "Nach v5.3" (leer), darunter der Block "v5.3" mit den Builds 371-410.
+- Dragend PC: alle Download-Links zeigen auf `releases/tag/pc-v1.2` statt
+  `releases/latest` - ab dem 5.3-Release ist "latest" Dragend selbst, und
+  dort haengt keine EXE. README, Handbuch, Manual, `pc_tools/README.md` und
+  `docs/RELEASE_v5.3.md` (Text fuers GitHub-Release) sagen es ausdruecklich.
+  Bei einem neuen Dragend-PC-Release den Tag an allen Stellen nachziehen -
+  `test_release_links.py` verlangt ueberall denselben.
+- `screenshots_bauen.py`: Platzhalter-Cover mit Titel (`_cover_mit_titel`),
+  `alte_bilder_weg()` (nur im screenshots/-Ordner des Repos), neu
+  `town_bilder()` (Tafel und Town-Fenster mit Beispieldaten ueber einen
+  Bot im selben Prozess) und `weihnachts_bild()`. Alle 23 Bilder neu, die
+  alten Reste (`crt_vorher_nachher.png`, `preview_9_liste_raster.jpg`,
+  `screenshot_1/2_*.png`) weg. Erzeugen: `TZ=Europe/Berlin python3
+  tools/screenshots_bauen.py`.
+- Bildpfade: `docs/HANDBUCH.md` und `docs/MANUAL_EN.md` banden
+  `screenshots/...` ein (von docs/ aus falsch, auf GitHub leere Bilder),
+  jetzt `../screenshots/...`; ebenso `docs/notizen/VORSCHAU.md`. Handbuch und
+  Manual zeigen jetzt auch Tafel, Town-Fenster und Weihnachts-Deko.
+- PDFs: alle neu (Anleitung, Installation, Einsteiger je DE/EN,
+  Funktionsliste, System erklaert, Town Einrichtung/Mitspieler). Die
+  Mitspieler-PDF hat die neuen Bilder von Tafel und Fenster (1220x686, siehe
+  PDF_ERZEUGEN.md). Unbenutzte `docs/Dragend_Anleitung_1.pdf` (alt) entfernt.
+- PRUEFUNG: `test_release_links.py` (neu) - kein `releases/latest`, alle
+  Dragend-PC-Links auf denselben festen pc-v-Tag, jedes eingebundene Bild
+  existiert relativ zum Dokument, screenshots/ nur `preview_*.png`,
+  Changelog-Abschnitte "Nach v<VERSION>" / "v<VERSION>".
+- Volle Testreihe: 260 von 260 gruen. Mutationen: mut410 13/13 rot (Links
+  zurueck auf latest, alter pc-Tag, Release-Text ohne Tag, Bildpfade alt,
+  Weihnachtsbild fehlt, Changelog-Abschnitte, Versionsstellen).

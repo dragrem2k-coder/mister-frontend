@@ -11,7 +11,21 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ---
 
-## Nach v5.2 — noch nicht veröffentlicht
+## Nach v5.3 — noch nicht veröffentlicht
+
+Noch nichts.
+
+## v5.3 — Dragend Town, die Verwaltung im Browser und Dragend PC
+
+- **Version 5.3.** Neue Bilder im README und im Handbuch – alle direkt aus
+  Dragend erzeugt, mit Platzhalter-Covers –, alle Anleitungen als PDF neu.
+  **Dragend PC** liegt als eigenes Release auf GitHub (*Dragend PC pc-v…*);
+  die Links in README und Anleitungen zeigen jetzt direkt dorthin statt auf
+  „das neueste Release“, das ab 5.3 Dragend selbst ist. Die Bilder im
+  Handbuch werden auf GitHub wieder angezeigt (falscher Pfad). Neu dabei:
+  die Weihnachts-Deko, die Town-Tafel und das Town-Fenster im README und
+  in der Mitspieler-Anleitung. Der Text fürs GitHub-Release steht in
+  `docs/RELEASE_v5.3.md`.
 
 - **Town-Tafel und Town-Fenster neu gestaltet.** Die Tafel ist jetzt eine
   Anzeigetafel im Stil des Wertungskastens: wer gerade am MiSTer ist als
