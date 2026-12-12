@@ -2332,7 +2332,8 @@ außerdem, wer gerade am MiSTer ist, und zählt mit. Damit gibt es:
   ist am MiSTer* – alle 30 Sekunden neu, jede Taste führt zurück.
 
 Der Bot ist ein eigenes kleines Programm: **`Dragend-Town-Bot.exe`** für
-Windows (unter *Releases* auf GitHub) oder `town_bot/dragend_town_bot.py`
+Windows (von Hand auf GitHub gebaut: *Actions* → „Dragend Town Bot“ → *Run workflow*,
+dann unten am Lauf unter *Artifacts*) oder `town_bot/dragend_town_bot.py`
 mit Python und `discord.py`, etwa später auf einem Server.
 
 ### Den Bot einrichten (einmal, der Admin)

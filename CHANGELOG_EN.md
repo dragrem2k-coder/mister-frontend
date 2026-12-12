@@ -18,7 +18,9 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
   cp1252, and emoji or the invisible space the bot uses to defuse
   mentions could not be printed. The bot itself now replaces such
   characters in its output instead of quitting – important for server
-  and user names with emoji.
+  and user names with emoji. The EXE is no longer under *Releases*: the
+  bot is for the server admin only, who builds it by hand when needed
+  (*Actions* → "Dragend Town Bot" → *Run workflow*).
 - **Dragend Town with its own bot.** The new *Dragend Town Bot* (for
   testing as `Dragend-Town-Bot.exe` for Windows) keeps a pinned **live
   board** up to date in Discord – who is on the MiSTer right now, what they

@@ -486,7 +486,7 @@ genau die Angaben, die sonst jedes Mal nachgefragt werden müssen.
 | `frontend/c/` | Das optionale C-Modul samt Bauanleitung |
 | `Scripts/` | Installer, Deinstaller, Boxart-Download |
 | `pc_tools/` | Dragend PC, das Zusatzprogramm für Windows (fertig unter *Releases*) |
-| `town_bot/` | Der Discord-Bot für Dragend Town (fertig als `Dragend-Town-Bot.exe` unter *Releases*) |
+| `town_bot/` | Der Discord-Bot für Dragend Town (nur für den Server-Admin; als `Dragend-Town-Bot.exe` von Hand unter *Actions* gebaut) |
 | `tools/` | Tests und Diagnosewerkzeuge |
 | `docs/` | Handbuch, PDFs, Changelog-Archiv |
 

@@ -1,5 +1,5 @@
 {
   "build_id": "2026-11-28-401",
-  "summary": "Town-Bot 1.1: Der Windows-Bau der EXE läuft wieder durch, und Namen mit Emoji bringen den Bot nicht mehr zum Absturz.",
-  "details": "BUILD 401. Der GitHub-Lauf 'Dragend Town Bot' brach in tools/test_town_bot.py ab: UnicodeEncodeError (cp1252, '\\u200b'). test_town_bot.py stellt stdout/stderr auf UTF-8 (errors=replace), der Workflow setzt PYTHONUTF8=1, dragend_town_bot.ausgabe_sicher() ersetzt nicht darstellbare Zeichen statt abzubrechen (neue Pruefung mit PYTHONIOENCODING=cp1252). Bot-Version 1.1, Tag bot-v1.1."
+  "summary": "Town-Bot 1.1: Der Windows-Bau läuft wieder durch, Namen mit Emoji bringen den Bot nicht mehr zum Absturz, und die EXE wird nur noch von Hand gebaut.",
+  "details": "BUILD 401. Der GitHub-Lauf 'Dragend Town Bot' brach in tools/test_town_bot.py ab: UnicodeEncodeError (cp1252, '\\u200b'). test_town_bot.py stellt stdout/stderr auf UTF-8 (errors=replace), der Workflow setzt PYTHONUTF8=1, dragend_town_bot.ausgabe_sicher() ersetzt nicht darstellbare Zeichen statt abzubrechen (neue Pruefung mit PYTHONIOENCODING=cp1252). Bot-Version 1.1. Workflow nur noch von Hand (workflow_dispatch), kein Tag, kein Release, Artefakt 90 Tage, contents: read."
 }

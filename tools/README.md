@@ -14538,7 +14538,10 @@ can't encode character '​'` in `tools/test_town_bot.py`.
   neue Pruefung: ein Kindprozess mit `PYTHONIOENCODING=cp1252` gibt nach
   `ausgabe_sicher()` Emoji und Nullbreite-Leerzeichen ohne Absturz aus.
 - `town_bot/dragend_town_bot.py`: `ausgabe_sicher()` am Anfang von `main()`.
-- Workflow: `PYTHONUTF8=1` fuer den Pruefschritt; Bot-Version 1.1, Tag
-  `bot-v1.1`.
+- Workflow: `PYTHONUTF8=1` fuer den Pruefschritt; Bot-Version 1.1.
+- Nutzer: "denn bot braucht ja sonst keiner ueber github zu beziehen der
+  sollte ja nur fuer mich sein" - "nur von hand": Workflow nur noch
+  `workflow_dispatch`, kein Tag-Ausloeser, kein Release-Schritt,
+  `contents: read`, Artefakt 90 Tage. Handbuch/README entsprechend.
 - Volle Testreihe: 255 von 255 gruen. Gegenprobe: ohne `ausgabe_sicher()` ist
   die neue Pruefung rot.

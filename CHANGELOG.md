@@ -18,7 +18,9 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
   cp1252 aus, und Emoji bzw. das unsichtbare Leerzeichen, mit dem der Bot
   Erwähnungen entschärft, ließen sich nicht ausgeben. Der Bot selbst
   ersetzt solche Zeichen jetzt in seiner Ausgabe, statt sich zu beenden –
-  wichtig für Server- und Nutzernamen mit Emoji.
+  wichtig für Server- und Nutzernamen mit Emoji. Die EXE gibt es nicht mehr
+  unter *Releases*: Der Bot ist nur für den Server-Admin, er baut ihn bei
+  Bedarf von Hand (*Actions* → „Dragend Town Bot“ → *Run workflow*).
 - **Dragend Town mit eigenem Bot.** Der neue *Dragend Town Bot* (zum
   Testen als `Dragend-Town-Bot.exe` für Windows) hält im Discord eine
   angepinnte **Live-Tafel** aktuell – wer gerade am MiSTer ist, was gespielt

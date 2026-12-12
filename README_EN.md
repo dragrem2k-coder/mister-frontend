@@ -482,7 +482,7 @@ taken on — exactly what otherwise has to be asked for every time.
 | `frontend/c/` | The optional C module and how to build it |
 | `Scripts/` | Installer, uninstaller, cover art download |
 | `pc_tools/` | Dragend PC, the add-on program for Windows (ready-made under *Releases*) |
-| `town_bot/` | The Discord bot for Dragend Town (ready-made as `Dragend-Town-Bot.exe` under *Releases*) |
+| `town_bot/` | The Discord bot for Dragend Town (for the server admin only; built by hand as `Dragend-Town-Bot.exe` under *Actions*) |
 | `tools/` | Tests and diagnostics |
 | `docs/` | Manual, PDFs, changelog archive |
 

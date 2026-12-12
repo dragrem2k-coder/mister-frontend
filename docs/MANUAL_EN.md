@@ -2140,7 +2140,8 @@ is on the MiSTer right now and keeps count. That gives you:
   on the MiSTer* – refreshes every 30 seconds, any button goes back.
 
 The bot is a small program of its own: **`Dragend-Town-Bot.exe`** for
-Windows (under *Releases* on GitHub) or `town_bot/dragend_town_bot.py` with
+Windows (built by hand on GitHub: *Actions* → "Dragend Town Bot" → *Run workflow*,
+then under *Artifacts* at the bottom of the run) or `town_bot/dragend_town_bot.py` with
 Python and `discord.py`, e.g. later on a server.
 
 ### Setting up the bot (once, the admin)
