@@ -35,7 +35,7 @@ import threading
 import time
 from collections import deque
 
-VERSION = "1.2"
+VERSION = "1.3"
 ONLINE_SEK = 180               # so lange gilt man nach einem Lebenszeichen
 MAX_KOERPER = 8192
 MAX_TEXT = 120
@@ -242,15 +242,16 @@ class Daten(object):
                          (sid, jetzt, zustand, spiel, system, seit,
                           1 if tafel else 0)))
 
-    def online(self, jetzt):
+    def online(self, jetzt, ohne=None):
         """Wer auf der Tafel steht: Tafel AN, nicht abgemeldet, ein
         Lebenszeichen in den letzten ONLINE_SEK Sekunden. Wer spielt,
-        zuerst."""
+        zuerst. ohne: diesen Spieler nicht mitzaehlen (Build 403)."""
         zeilen = self._alle(
             "SELECT p.name, s.zustand, s.spiel, s.system, s.seit "
             "FROM status s JOIN spieler p ON p.id = s.spieler_id "
-            "WHERE s.tafel=1 AND s.zustand!='weg' AND s.zuletzt>=?",
-            (jetzt - ONLINE_SEK,))
+            "WHERE s.tafel=1 AND s.zustand!='weg' AND s.zuletzt>=? "
+            "AND s.spieler_id!=?",
+            (jetzt - ONLINE_SEK, -1 if ohne is None else ohne))
         raus = [{"name": n, "zustand": z, "spiel": sp or "",
                  "system": sy or "", "seit": se}
                 for n, z, sp, sy, se in zeilen]
@@ -494,8 +495,11 @@ class Api(object):
             pass                      # lieber eine Meldung weniger
         return 200, {"ok": True}
 
-    def _tafel(self, _sp, _d, jetzt):
+    def _tafel(self, sp, _d, jetzt):
         return 200, {
+            # Build 403: wie viele ANDERE gerade da sind - fuer "2 online"
+            # auf der Hauptseite von Dragend (man selbst zaehlt nicht)
+            "andere": len(self.daten.online(jetzt, ohne=sp[0])),
             "online": [{"name": e["name"], "zustand": e["zustand"],
                         "spiel": e["spiel"], "system": e["system"],
                         "sekunden": int(jetzt - e["seit"])}

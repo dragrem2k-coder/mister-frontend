@@ -11443,7 +11443,67 @@ class Frontend:
                 bx = icon_x + i * (bar_w + gap)
                 fb.rect(bx, base_y - bh, bar_w, bh, C_DIM)
             links = icon_x
+        links = self._town_online_zeichnen(L, y, links, message)
         self._draw_tastenlegende(L, y, links, message)
+
+    TOWN_ONLINE_FARBE = (70, 190, 110)
+
+    def _town_online_zeichnen(self, L, y, rechts, message=None):
+        """Build 403: "2 online" links neben Netzwerksymbol und Uhr - wie
+        viele ANDERE gerade auf der Tafel des Town-Bots stehen.
+
+        NUTZER: "am mister selber kann ich nicht sehen wer gerade online
+        ist? das waere nice to have" - "Dann mach das fehlerfrei und ohne
+        Performance verlust".
+
+        OHNE PERFORMANCE-VERLUST: gelesen wird hier nur eine Zahl, die
+        der Herzschlag-Faden von fe/town.py einmal je Minute vom Bot holt
+        (Town.online_andere). Keine Datei, kein Netz beim Zeichnen.
+
+        Nichts zu sehen, wenn kein Bot eingerichtet ist, er nicht
+        antwortet, niemand sonst da ist - oder der Platz nicht reicht
+        (eine Meldung steht da, CRT zu schmal). Gibt den neuen rechten
+        Rand fuer die Tastenlegende zurueck."""
+        n = getattr(getattr(self, "town", None), "online_andere", None)
+        if not isinstance(n, int) or isinstance(n, bool) or n <= 0:
+            return rechts
+        fb = self.fb
+        W = fb.width
+        s, ox = L["s"], L["ox"]
+        ls = max(1, s - 1)
+        text = t("town_online", n)
+        punkt = 4 * ls
+        breite = punkt + 3 * s + len(text) * 8 * ls
+        frei_ab = ox
+        if message:
+            msg_scale = self._fit_scale(message, W - 2 * ox, s)
+            msg_w = len(message) * 8 * msg_scale
+            frei_ab = max(frei_ab, (W - msg_w) // 2 + msg_w + 8 * s)
+        x = rechts - 6 * s - breite
+        if x < frei_ab:
+            return rechts
+        # wie die Tastenlegende: kleinere Stufe, oben buendig
+        fb.rect(x, y + 4 * ls - punkt // 2, punkt, punkt,
+                self.TOWN_ONLINE_FARBE)
+        fb.text(x + punkt + 3 * s, y, text, ls, C_DIM, C_BG)
+        return x
+
+    def _town_online_neu(self):
+        """Build 403: hat sich die Zahl der anderen geaendert, zeigt die
+        Hauptseite sie - aber nur im Leerlauf (nicht mitten im Scrollen,
+        nicht ueber einen Dialog), und nur einmal je Aenderung. Ist die
+        Hauptseite gerade nicht zu sehen, zeigt sie die Zahl beim
+        naechsten Aufbau ohnehin. -> True, wenn neu gezeichnet wurde."""
+        stand = self.town.online_stand
+        if self.page != 0 or self.attract_mode:
+            self._town_online_gezeigt = stand
+            return False
+        if (self._search_mode or self.confirm_quit or self.confirm_update
+                or time.monotonic() - self._last_input_time < 1.0):
+            return False
+        self._town_online_gezeigt = stand
+        self.draw()
+        return True
 
     def _draw_tastenlegende(self, L, y, rechts, message=None):
         """Die Tastenlegende links neben Symbol und Uhr (Build 257).
@@ -16494,6 +16554,12 @@ class Frontend:
             # angefangen oder aufgehoert hat.
             if time.monotonic() >= getattr(self, "_weihnacht_naechste", 0.0):
                 self._weihnacht_pruefen()
+            # Build 403: "2 online" auf der Hauptseite - nur wenn sich die
+            # Zahl geaendert hat (ein Zahlenvergleich je Runde).
+            _tw = getattr(self, "town", None)
+            if (_tw is not None and getattr(_tw, "online_stand", 0)
+                    != getattr(self, "_town_online_gezeigt", 0)):
+                self._town_online_neu()
             if self.attract_mode:
                 # Build 372: auch im Attract-Modus faellt Schnee (Nutzer:
                 # "wenn der Attract-Modus laeuft, faellt kein Schnee

@@ -13,6 +13,11 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **"2 online" on the main page.** With the Town bot (version 1.3 or newer)
+  the bottom right next to the clock and network icon shows how many others
+  are on the MiSTer right now – with a green dot. The number arrives once a
+  minute in the background; nothing is loaded while drawing, and the page is
+  only redrawn when the number changes and nobody is pressing buttons.
 - **Town bot 1.2: token cleaned when pasted.** On the first start under
   Windows an invisible control character could end up in the pasted token;
   the bot then stopped with "Forbidden control character detected in

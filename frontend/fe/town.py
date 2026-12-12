@@ -392,6 +392,14 @@ class Town(object):
         self.jetzt = ("menue", "", "")       # zustand, spiel, system
         self._auf_tafel = False
         self._faden = None
+        # Build 403: wie viele ANDERE gerade online sind (fuer "2 online"
+        # auf der Hauptseite) - None, wenn unbekannt oder kein Bot.
+        # Geschrieben nur vom Herzschlag-Faden; das Frontend liest nur
+        # diese Zahl (keine Datei, kein Netz beim Zeichnen). online_stand
+        # zaehlt jede Aenderung, damit das Frontend weiss, ob es neu
+        # zeichnen muss.
+        self.online_andere = None
+        self.online_stand = 0
 
     def einstellungen(self):
         return laden(self.pfad)
@@ -490,10 +498,30 @@ class Town(object):
                     self.herzschlag_einmal()
                 except Exception as e:                   # noqa: BLE001
                     LOG("Town: Herzschlag: %s" % type(e).__name__)
+                try:
+                    self.online_holen()
+                except Exception as e:                   # noqa: BLE001
+                    LOG("Town: online: %s" % type(e).__name__)
                 time.sleep(HERZSCHLAG)
         self._faden = threading.Thread(target=lauf, daemon=True)
         self._faden.start()
         return True
+
+    def online_holen(self, timeout=5.0, oeffnen=None):
+        """Build 403: wie viele andere gerade auf der Tafel stehen - vom
+        Bot ("andere", ab Bot 1.3). Ohne Bot, bei einem Fehler oder bei
+        einem aelteren Bot: None (dann zeigt Dragend nichts an)."""
+        neu = None
+        # tafel() fragt ohne Bot gar nicht erst (False, 0)
+        ok, tafel = self.tafel(timeout=timeout, oeffnen=oeffnen)
+        zahl = tafel.get("andere") if ok and isinstance(tafel, dict) \
+            else None
+        if isinstance(zahl, int) and not isinstance(zahl, bool):
+            neu = max(0, min(999, zahl))
+        if neu != self.online_andere:
+            self.online_andere = neu
+            self.online_stand += 1
+        return neu
 
     def abschied(self, timeout=2.0, oeffnen=None):
         """Beim Beenden: sofort "weg" (nicht ueber die Warteschlange -

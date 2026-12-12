@@ -553,6 +553,7 @@ TRANSLATIONS = {
                            "de": "Alle 30 s neu - beliebige Taste: zurück"},
     "town_bot_fehlt": {"en": "The board needs the Town bot: in Discord /anmelden, then enter server and key in the browser (Town tab).",
                        "de": "Die Tafel braucht den Town-Bot: in Discord /anmelden, dann Server und Schlüssel im Browser eintragen (Reiter Town)."},
+    "town_online": {"en": "%d online", "de": "%d online"},
     "town_bot_ok": {"en": "Connected to the Town bot as %s.",
                     "de": "Mit dem Town-Bot verbunden als %s."},
     "sys_town_spielt_an": {"en": "Post \"now playing\": ON -> turn off",

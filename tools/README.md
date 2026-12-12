@@ -14570,3 +14570,29 @@ character detected in headers. Potential header injection attack.` - aus
   Netzfehler, Ersteinrichtung mit erst falscher, dann verschmutzter
   Eingabe. Gegenproben: alle 7 Mutanten rot.
 - Volle Testreihe: 255 von 255 gruen.
+
+## Nachtrag Build 403: "2 online" auf der Hauptseite
+
+Nutzer: "am mister selber kann ich nicht sehen wer gerade online ist? das
+waere nice to have" - "Dann mach das fehlerfrei und ohne Performance
+verlust".
+
+- `town_bot/town_kern.py`: `Daten.online(jetzt, ohne=)`; `/api/tafel`
+  liefert zusaetzlich `andere` (ohne den Fragenden). Bot 1.3.
+- `fe/town.py`: `Town.online_andere` (None = nichts zeigen) und
+  `online_stand` (zaehlt Aenderungen); `online_holen()` laeuft im
+  Herzschlag-Faden einmal je Minute. Ohne Bot, bei Fehlern, bei einem
+  aelteren Bot ohne `andere` oder Unsinn: None.
+- `frontend.py`: `_town_online_zeichnen()` in `_draw_status_bar()` - liest
+  nur die Zahl (keine Datei, kein Netz), gruener Punkt + "%d online" in der
+  Stufe der Tastenlegende, weicht einer Meldung und zu wenig Platz; die
+  Tastenlegende rueckt nach links. `_town_online_neu()` im Leerlauf von
+  `next_action()`: nur wenn sich `online_stand` geaendert hat, nur auf der
+  Hauptseite, nicht in der ersten Sekunde nach einer Taste, nicht ueber
+  Suche/Dialogen; sonst nur gemerkt.
+- PRUEFUNG: `test_town.py` Test 11 (echter Bot-Kern: man selbst/versteckte/
+  abgemeldete zaehlen nicht, Stand nur bei Aenderung, Ablehnung/Webhook/
+  aelterer Bot/Unsinn = nichts; Zeichnen auf CRT und HDMI ohne Datei- und
+  Netzzugriff, gruener Punkt, weicht langer Meldung; Leerlauf-Regeln),
+  `test_town_bot.py` (`andere`).
+- Volle Testreihe: 255 von 255 gruen. Mutationen: mut403 15/15 rot (ein gleichwertiger Mutant entfernt: die doppelte Bot-Pruefung in online_holen, tafel() prueft selbst).

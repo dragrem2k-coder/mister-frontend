@@ -2137,7 +2137,12 @@ is on the MiSTer right now and keeps count. That gives you:
   time or RA achievements, week or all time), `/spiel <name>` (who played
   it?);
 - **the board on the TV:** *System → Dragend Town (Discord) → Board: who is
-  on the MiSTer* – refreshes every 30 seconds, any button goes back.
+  on the MiSTer* – refreshes every 30 seconds, any button goes back;
+- **"2 online" on the main page** (since build 403, bot 1.3 or newer): bottom
+  right next to the clock and network icon, how many **others** are on the
+  board right now. Dragend fetches the number once a minute in the
+  background; if nobody else is there or the bot does not answer, nothing
+  is shown.
 
 The bot is a small program of its own: **`Dragend-Town-Bot.exe`** for
 Windows (built by hand on GitHub: *Actions* → "Dragend Town Bot" → *Run workflow*,

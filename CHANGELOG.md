@@ -13,6 +13,11 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **„2 online“ auf der Hauptseite.** Mit dem Town-Bot (ab Version 1.3) steht
+  unten rechts neben Uhr und Netzwerksymbol, wie viele andere gerade am
+  MiSTer sind – mit grünem Punkt. Die Zahl kommt einmal pro Minute im
+  Hintergrund; beim Zeichnen wird nichts geladen, und neu gezeichnet wird
+  nur, wenn sich die Zahl ändert und gerade niemand bedient.
 - **Town-Bot 1.2: Token beim Einfügen bereinigt.** Beim ersten Start unter
   Windows konnte beim Einfügen ein unsichtbares Steuerzeichen in den Token
   geraten; der Bot brach dann mit „Forbidden control character detected in

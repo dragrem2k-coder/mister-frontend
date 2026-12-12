@@ -683,6 +683,135 @@ try:
     finally:
         bsrv.stop()
 
+    # -----------------------------------------------------------------
+    print()
+    print("Test 11: '2 online' auf der Hauptseite (Build 403)")
+    # -----------------------------------------------------------------
+    b2daten = BK.Daten(":memory:")
+    b2api = BK.Api(b2daten)
+    b2srv = BS.TownServer(b2api, port=0, host="127.0.0.1")
+    BOT2 = "http://127.0.0.1:%d" % b2srv.start()
+    ICH = b2daten.anmelden(1, "Dragrem", 0)
+    try:
+        jetzt_b = BK.time.time()
+        for i, (nm, tafel_an, zst) in enumerate((
+                ("Cirdan", True, "spielt"), ("Sute", True, "menue"),
+                ("Versteckt", False, "menue"), ("Weg", True, "weg"))):
+            sid = b2daten.spieler(b2daten.anmelden(10 + i, nm, 0))[0]
+            b2daten.status(sid, zst, "SMW", "SNES", tafel_an, jetzt_b)
+        b2daten.status(b2daten.spieler(ICH)[0], "menue", "", "", True,
+                       jetzt_b)
+        TOWN.speichern({"server": BOT2, "schluessel": ICH})
+        tw2 = TOWN.Town(sender=TOWN.Sender())
+        check("vorher: unbekannt", tw2.online_andere is None
+              and tw2.online_stand == 0)
+        check("andere online: ich selbst, Versteckte und Abgemeldete "
+              "zaehlen nicht", tw2.online_holen() == 2
+              and tw2.online_andere == 2 and tw2.online_stand == 1)
+        tw2.online_holen()
+        check("gleiche Zahl: kein neuer Stand", tw2.online_stand == 1)
+        TOWN.speichern({"server": BOT2, "schluessel": "Q" * 32})
+        check("Bot lehnt ab: nichts anzeigen", tw2.online_holen() is None
+              and tw2.online_stand == 2)
+        TOWN.speichern({"webhook": HOOK})
+        tw2.online_holen()
+        check("nur Webhook: nichts, und gar nicht erst gefragt",
+              tw2.online_andere is None and tw2.online_stand == 2)
+        TOWN.speichern({"server": BOT2, "schluessel": ICH})
+
+        class AltAntwort(io.BytesIO):
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+        tw2.online_holen(oeffnen=lambda req, timeout=None: AltAntwort(
+            json.dumps({"online": [{"name": "x"}]}).encode()))
+        check("aelterer Bot ohne 'andere': nichts (statt sich selbst zu "
+              "zaehlen)", tw2.online_andere is None)
+        tw2.online_holen(oeffnen=lambda req, timeout=None: AltAntwort(
+            json.dumps({"andere": True}).encode()))
+        check("Unsinn statt Zahl: nichts", tw2.online_andere is None)
+        tw2.online_holen()
+        check("wieder da: 2", tw2.online_andere == 2)
+        HQ = TOWN.Town.herzschlag_starten
+        import inspect
+        check("der Herzschlag-Faden holt die Zahl mit",
+              "self.online_holen()" in inspect.getsource(HQ))
+    finally:
+        b2srv.stop()
+
+    # Zeichnen: nur eine Zahl lesen - keine Datei, kein Netz
+    for w, h, name in ((320, 240, "CRT"), (1920, 1080, "HDMI")):
+        H.set_screen(w, h)
+        f3 = H.make_frontend(page=0)
+        f3._network_connected = lambda: True
+        geschrieben = []
+        _txt = f3.fb.text
+
+        def mit(x, y, text, *a, **k):
+            geschrieben.append(text)
+            return _txt(x, y, text, *a, **k)
+        f3.fb.text = mit
+        _laden, _anfrage = TOWN.laden, TOWN.bot_anfrage
+
+        def verboten(*a, **k):
+            raise AssertionError("beim Zeichnen gelesen")
+        TOWN.laden = TOWN.bot_anfrage = verboten
+        try:
+            for n in (None, 0, True):
+                f3.town.online_andere = n
+                geschrieben.clear()
+                f3._force_full_redraw = True
+                f3.draw()
+                if any("online" in g for g in geschrieben):
+                    break
+            ohne = not any("online" in g for g in geschrieben)
+            f3.town.online_andere = 3
+            geschrieben.clear()
+            f3._force_full_redraw = True
+            f3.draw()
+            mit_zahl = fm.t("town_online", 3) in geschrieben
+            gruen = bytes((110, 190, 70)) in bytes(f3.fb.buf)
+        finally:
+            TOWN.laden, TOWN.bot_anfrage = _laden, _anfrage
+        check("%s: ohne Zahl (None/0/Unsinn) nichts" % name, ohne)
+        check("%s: '3 online' mit gruenem Punkt, ohne Datei und Netz"
+              % name, mit_zahl and gruen)
+        geschrieben.clear()
+        f3._force_full_redraw = True
+        f3.draw(message="Eine wirklich sehr lange Meldung, die fast "
+                        "die ganze Zeile braucht")
+        check("%s: lange Meldung - die Anzeige weicht" % name,
+              fm.t("town_online", 3) not in geschrieben, geschrieben[-6:])
+
+    # Leerlauf: neu zeichnen nur bei Aenderung und nur, wenn es passt
+    H.set_screen(320, 240)
+    f4 = H.make_frontend(page=0)
+    gezeichnet = []
+    f4.draw = lambda *a, **k: gezeichnet.append(1)
+    f4.town.online_stand = 5
+    f4._last_input_time = H.NOW[0] - 0.5
+    check("gerade bedient: noch nicht", not f4._town_online_neu()
+          and gezeichnet == [])
+    f4._last_input_time = H.NOW[0] - 5
+    f4.confirm_quit = True
+    check("Dialog offen: nicht", not f4._town_online_neu())
+    f4.confirm_quit = False
+    check("im Leerlauf: einmal neu gezeichnet", f4._town_online_neu()
+          and gezeichnet == [1] and f4._town_online_gezeigt == 5)
+    f4.page = 1
+    f4.town.online_stand = 6
+    check("in der Spieleliste: nur gemerkt, nicht gezeichnet",
+          not f4._town_online_neu() and gezeichnet == [1]
+          and f4._town_online_gezeigt == 6)
+    nq = QUELLE[QUELLE.index("    def next_action(self):"):][:40000]
+    check("Hauptschleife: nur bei geaendertem Stand",
+          '!= getattr(self, "_town_online_gezeigt", 0)):\n'
+          "                self._town_online_neu()" in nq)
+
 finally:
     TOWN.DATEI, TOWN.LOG, TOWN.urllib.request.urlopen = _alt
     shutil.rmtree(TMP, ignore_errors=True)

@@ -272,6 +272,13 @@ try:
           and tafel["woche"] == [{"name": "@Dragrem", "sekunden": 1800}]
           and tafel["erfolge"] == [{"name": "@Dragrem", "punkte": 10,
                                     "anzahl": 1}], tafel)
+    andere_key = d.anmelden(77, "Cirdan", 0)
+    d.status(d.spieler(andere_key)[0], "menue", "", "", True, uhr[0])
+    _st1, t_ich = an("GET", "/api/tafel")
+    _st2, t_cirdan = an("GET", "/api/tafel", kopf={K.KOPF: andere_key})
+    check("'andere': man selbst zaehlt nicht (Build 403)",
+          t_ich["andere"] == 1 and t_cirdan["andere"] == 1
+          and len(t_ich["online"]) == 2)
 
     # -----------------------------------------------------------------
     print()

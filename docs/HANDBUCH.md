@@ -2329,7 +2329,11 @@ außerdem, wer gerade am MiSTer ist, und zählt mit. Damit gibt es:
 - **Befehle in Discord:** `/wer`, `/bestenliste` (Spielzeit oder RA-Erfolge,
   Woche oder gesamt), `/spiel <Name>` (wer hat das gespielt?);
 - **die Tafel am Fernseher:** *System → Dragend Town (Discord) → Tafel: wer
-  ist am MiSTer* – alle 30 Sekunden neu, jede Taste führt zurück.
+  ist am MiSTer* – alle 30 Sekunden neu, jede Taste führt zurück;
+- **„2 online“ auf der Hauptseite** (seit Build 403, ab Bot 1.3): unten rechts
+  neben Uhr und Netzwerksymbol, wie viele **andere** gerade auf der Tafel
+  stehen. Die Zahl holt Dragend einmal pro Minute im Hintergrund; ist niemand
+  sonst da oder antwortet der Bot nicht, steht dort nichts.
 
 Der Bot ist ein eigenes kleines Programm: **`Dragend-Town-Bot.exe`** für
 Windows (von Hand auf GitHub gebaut: *Actions* → „Dragend Town Bot“ → *Run workflow*,

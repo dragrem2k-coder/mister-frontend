@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-402",
-  "summary": "Town-Bot 1.2: Ein beim Einfügen eingeschlepptes Steuerzeichen im Token wird entfernt – der Bot startet wieder. Dazu: Bot-EXE nur noch von Hand gebaut.",
-  "details": "BUILD 402 (enthaelt den Nachtrag zu 401: Workflow nur von Hand, ohne Release). Foto vom ersten Start: ValueError 'Forbidden control character detected in headers' (aiohttp) - im gespeicherten Token steckte ein Steuerzeichen (getpass unter Windows, Strg+V = \\x16). dragend_town_bot: token_saeubern(), token_gueltig() (drei Teile mit Punkten), Ersteinrichtung fragt neu, gespeicherter Token wird beim Start bereinigt und zurueckgeschrieben, ungueltiger verworfen; andere Startfehler als Meldung ohne Token. Bot-Version 1.2."
+  "build_id": "2026-11-28-403",
+  "summary": "„2 online“ auf der Hauptseite: mit dem Town-Bot 1.3 siehst du unten rechts, wie viele andere gerade am MiSTer sind – im Hintergrund geholt, ohne Ruckeln. Enthält Build 402.",
+  "details": "BUILD 403 (enthaelt 402: Token bereinigt, Bot-EXE nur von Hand). town_kern: Daten.online(ohne=), /api/tafel liefert 'andere' (ohne den Fragenden), Bot 1.3. fe/town.py: Town.online_andere/online_stand, online_holen() im Herzschlag-Faden (1x je Minute). frontend.py: _town_online_zeichnen() in der Statuszeile (nur die Zahl lesen, weicht einer Meldung), _town_online_neu() im Leerlauf nur bei geaendertem Stand, nicht beim Bedienen/Dialog."
 }
