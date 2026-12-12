@@ -2177,7 +2177,9 @@ current while it runs.
    reply: **Town server** and **key**.
 2. Open the management page in the browser (`http://<MiSTer>:8090`), tab
    **Town**, enter both under "Town bot", tick the boxes, **Save**, **Test
-   message** – "Connected to the Town bot as …".
+   message** – "Connected to the Town bot as …". Since build 404 (bot 1.4)
+   the Town channel also shows "👋 *nickname* is connected to Dragend Town."
+   and the bot window "Verbunden: *nickname*".
 3. Switch on **"Show me on the board"** to appear on the board (a sign of
    life every minute; the game only if "now playing" is on too). Switching
    it off removes you immediately.
@@ -2193,6 +2195,32 @@ forward in the router (TCP 8091 to the PC) and a fixed address (DynDNS) – or
 later a server in the cloud. The connection between Dragend and the bot is
 then unencrypted (`http`); for permanent use on the internet put a server
 with `https` in front.
+
+### When Dragend cannot reach the bot
+
+If the test message says "Town bot not reachable" and the bot window shows
+no line "Verbunden: …", Dragend never reaches the bot. It is almost always
+the **Windows firewall**:
+
+1. **Check with your phone** (same Wi-Fi): open `http://<PC>:8091/` in the
+   browser, i.e. the address the bot window shows as Town server. If
+   `{"dienst": "Dragend Town Bot", …}` appears, the way is open. If the page
+   loads forever, the firewall blocks it.
+2. **Network to "Private":** Windows Settings → *Network & internet* → your
+   Wi-Fi/LAN → *Network profile type* **Private**.
+3. **Allow the bot:** *Windows Security* → *Firewall & network protection* →
+   *Allow an app through firewall* → *Change settings* → find
+   **Dragend-Town-Bot** and tick **Private**. Not in the list: *Allow another
+   app…* → pick the EXE. If the EXE moved, an old permission no longer
+   applies.
+4. Or with one command (command prompt **as administrator**):
+   `netsh advfirewall firewall add rule name="Dragend Town Bot" dir=in action=allow protocol=TCP localport=8091 profile=private`
+
+If the bot window shows "Abgewiesen: Schluessel ungueltig", Dragend arrives
+but with an old key: type `/anmelden` in Discord and enter the new key. If
+the PC got a new address on the home network, the bot window shows it –
+then update the Town server in the browser (or give the PC a fixed address
+in the router).
 
 **Security:** The bot stores only a checksum of each key. Without a valid
 key it does not answer, after ten failed attempts it blocks the address for

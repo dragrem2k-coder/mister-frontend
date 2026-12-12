@@ -573,6 +573,16 @@ try:
               and g[-1][0] == fm.t("sys_town_tafel_an"))
         check("Testnachricht am Fernseher: verbunden als",
               f._town_test() == fm.t("town_bot_ok", "Dragrem"))
+        # Build 404: die Testnachricht steht auch im Kanal
+        im_kanal = [bapi.ausgang.get_nowait()
+                    for _ in range(bapi.ausgang.qsize())]
+        check("Testnachricht: auch im Discord-Kanal",
+              any("Dragrem" in x and "verbunden" in x for x in im_kanal),
+              im_kanal)
+        TOWN.speichern(dict(TOWN.laden(), schluessel="W" * 32))
+        check("falscher Schluessel: der Grund am Fernseher",
+              f._town_test() == fm.t("town_bot_schluessel"))
+        TOWN.speichern(dict(TOWN.laden(), schluessel=BKEY))
         gezeigt = []
         f._textseite = lambda titel, zeilen, hint=None: gezeigt.append(
             [z[0] for z in zeilen])
@@ -608,6 +618,9 @@ try:
         f.town_tafel_bildschirm()
         check("Bot aus: Hinweis statt Absturz",
               gezeigt[-1] == [fm.t("town_tafel_fehler", 0)], gezeigt)
+        check("Bot aus: Testnachricht nennt die Gruende (Fenster, Adresse, "
+              "Firewall)", f._town_test() == fm.t("town_bot_weg")
+              and "8091" in fm.t("town_bot_weg"))
         rc_q = QUELLE[QUELLE.index("    def run_core(self"):]
         rc_q = rc_q[:rc_q.index("\n    def ", 10)]
         nicht_vf = rc_q.split("if not vorfuehrung:\n            record_playtime"
@@ -657,7 +670,7 @@ try:
         st, _t, roh = V2.anfrage("POST", "/api/town_test", KP, "192.168.1.2",
                                  {})
         check("Testnachricht mit Bot: hallo mit Namen",
-              json.loads(roh) == {"ok": True, "status": 200,
+              json.loads(roh) == {"ok": True, "status": 200, "bot": True,
                                   "name": "Dragrem"}
               and gerufen[0][2] == "/api/hallo")
         st, _t, roh = V2.anfrage("POST", "/api/town", KP, "192.168.1.2",

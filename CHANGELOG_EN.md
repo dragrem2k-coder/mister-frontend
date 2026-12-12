@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Town bot 1.4: visible test message, errors with a reason.** The test
+  message from Dragend now also appears in the Town channel ("👋 … is
+  connected to Dragend Town."), and the bot window shows every connection
+  and every rejection with the time, plus the Town channel. If it fails,
+  Dragend says why on the TV and in the browser: bot not reachable (window,
+  address, Windows firewall), unknown key or too many failed attempts. The
+  manual explains the firewall permission step by step.
 - **"2 online" on the main page.** With the Town bot (version 1.3 or newer)
   the bottom right next to the clock and network icon shows how many others
   are on the MiSTer right now – with a green dot. The number arrives once a

@@ -472,7 +472,10 @@ const T = {
     town_gespeichert:"Gespeichert.",town_bot_kopf:"Oder mit dem Town-Bot (Tafel, Bestenlisten)",
     town_bot_text:"In Discord /anmelden eingeben – der Bot schickt dir Server und Schlüssel. Ist beides eingetragen, geht alles über den Bot.",
     town_server:"Town-Server",town_schluessel:"Schlüssel",town_tafel:"Mich auf der Tafel zeigen (nur mit Town-Bot)",town_bot_weg:"Town-Bot entfernen",
-    town_bot_ein:"Town-Bot: %s (Schlüssel %s)",town_bot_ok:"Mit dem Town-Bot verbunden als %s.",town_frage_bot_weg:"Verbindung zum Town-Bot entfernen?",town_test_ok:"Testnachricht geschickt – schau in Discord nach.",town_test_fehler:"Testnachricht ging nicht (%s).",town_frage_weg:"Webhook-Adresse entfernen?",
+    town_bot_ein:"Town-Bot: %s (Schlüssel %s)",town_bot_ok:"Mit dem Town-Bot verbunden als %s – die Testnachricht steht im Discord-Kanal.",
+    town_bot_weg:"Town-Bot nicht erreichbar. Läuft das Bot-Fenster? Stimmt der Town-Server? Windows-Firewall: Port 8091 im privaten Netz erlauben.",
+    town_bot_schluessel:"Der Town-Bot kennt den Schlüssel nicht – in Discord /anmelden und den neuen Schlüssel eintragen.",
+    town_bot_gesperrt:"Zu viele Fehlversuche – eine Minute warten.",town_frage_bot_weg:"Verbindung zum Town-Bot entfernen?",town_test_ok:"Testnachricht geschickt – schau in Discord nach.",town_test_fehler:"Testnachricht ging nicht (%s).",town_frage_weg:"Webhook-Adresse entfernen?",
     titel:"Verwaltung",spiele:"Spiele",papierkorb:"Papierkorb",suchen:"Suchen …",hochladen:"ROMs hinzufügen",
     unterordner:"Unterordner (leer = direkt)",ablage:"Dateien hierher ziehen oder klicken",spiel:"Spiel",ordner:"Ordner",
     groesse:"Größe",mehr:"Mehr anzeigen",leeren:"Papierkorb leeren",woher:"War in",wann:"Gelöscht",
@@ -516,7 +519,10 @@ const T = {
     town_gespeichert:"Saved.",town_bot_kopf:"Or with the Town bot (board, leaderboards)",
     town_bot_text:"Type /anmelden in Discord – the bot sends you server and key. With both entered, everything goes through the bot.",
     town_server:"Town server",town_schluessel:"Key",town_tafel:"Show me on the board (Town bot only)",town_bot_weg:"Remove Town bot",
-    town_bot_ein:"Town bot: %s (key %s)",town_bot_ok:"Connected to the Town bot as %s.",town_frage_bot_weg:"Remove the Town bot connection?",town_test_ok:"Test message sent – have a look in Discord.",town_test_fehler:"Test message failed (%s).",town_frage_weg:"Remove the webhook address?",
+    town_bot_ein:"Town bot: %s (key %s)",town_bot_ok:"Connected to the Town bot as %s – a test message is in the Discord channel.",
+    town_bot_weg:"Town bot not reachable. Is the bot window open? Is the Town server right? Windows firewall: allow port 8091 on the private network.",
+    town_bot_schluessel:"The Town bot does not know this key – type /anmelden in Discord and enter the new key.",
+    town_bot_gesperrt:"Too many failed attempts – wait a minute.",town_frage_bot_weg:"Remove the Town bot connection?",town_test_ok:"Test message sent – have a look in Discord.",town_test_fehler:"Test message failed (%s).",town_frage_weg:"Remove the webhook address?",
     titel:"Management",spiele:"Games",papierkorb:"Trash",suchen:"Search …",hochladen:"Add ROMs",
     unterordner:"Sub-folder (empty = directly)",ablage:"Drop files here or click",spiel:"Game",ordner:"Folder",
     groesse:"Size",mehr:"Show more",leeren:"Empty trash",woher:"Was in",wann:"Deleted",
@@ -1035,7 +1041,8 @@ $("town-speichern").onclick = async () => {
 };
 $("town-test").onclick = async () => {
   try{ const j = await api("/api/town_test", {});
-    meldung(j.ok ? (j.name ? f(L.town_bot_ok, j.name) : L.town_test_ok) : f(L.town_test_fehler, j.status), !j.ok); }
+    const grund = j.bot && ({0:L.town_bot_weg, 401:L.town_bot_schluessel, 429:L.town_bot_gesperrt})[j.status];
+    meldung(j.ok ? (j.name ? f(L.town_bot_ok, j.name) : L.town_test_ok) : (grund || f(L.town_test_fehler, j.status)), !j.ok); }
   catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message, true); }
 };
 $("town-weg").onclick = async () => {

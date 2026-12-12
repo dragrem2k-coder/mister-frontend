@@ -1628,7 +1628,7 @@ class Verwaltung(object):
                 ok, status, antwort = (self.town_bot or TOWN.bot_anfrage)(
                     d["server"], d["schluessel"], "/api/hallo", {})
                 return 200, "application/json", _j({
-                    "ok": bool(ok), "status": status,
+                    "ok": bool(ok), "status": status, "bot": True,
                     "name": (antwort or {}).get("name", "")})
             text = ("👋 Test aus Dragend - **%s** ist mit der Town verbunden."
                     if self.sprache_fn() == "de" else

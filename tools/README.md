@@ -14596,3 +14596,34 @@ verlust".
   Netzzugriff, gruener Punkt, weicht langer Meldung; Leerlauf-Regeln),
   `test_town_bot.py` (`andere`).
 - Volle Testreihe: 255 von 255 gruen. Mutationen: mut403 15/15 rot (ein gleichwertiger Mutant entfernt: die doppelte Bot-Pruefung in online_holen, tafel() prueft selbst).
+
+## Nachtrag Build 404: Town-Bot 1.4 - Testnachricht sichtbar, Fehler mit Grund
+
+Nutzer (Foto: Bot 1.3 laeuft, "In Discord als Dragend-Town#7756", Town-Reiter
+mit Server und Schluessel): "neuer bot macht nichts ich kann keine
+testnachricht schicken nicht vom mister selbst und auch nicht aus dem web !
+im discord kommt nichts an".
+
+- Zwei Luecken zugleich: (1) im Bot-Modus prueft die Testnachricht nur die
+  Verbindung (`/api/hallo`) - in Discord erschien bewusst nichts, das sah
+  wie ein Fehler aus; (2) das Bot-Fenster zeigte nicht, ob Dragend
+  ueberhaupt ankommt, und Dragend meldete nur "(0)" bzw. "(401)". So war
+  nicht zu unterscheiden, ob die Windows-Firewall blockt, der Schluessel
+  alt ist oder alles geht.
+- `town_kern.Api`: `protokoll` (Zeilen fuers Fenster): "Verbunden: Name (von
+  IP)" bei jedem hallo, "Abgewiesen: Schluessel ungueltig (von IP)" je
+  Adresse hoechstens einmal je Minute; `_hallo` stellt "👋 Name ist mit der
+  Dragend Town verbunden." in den Kanal, je Spieler hoechstens alle 2 min.
+- `dragend_town_bot.py`: `fenster_zeile()` mit Uhrzeit; beim Start der
+  Town-Kanal (oder der Hinweis auf /town-einrichten) und ein Hinweis auf die
+  Firewall. Version 1.4.
+- Dragend (`_town_test`) und Verwaltung (`bot: true` in der Antwort, JS):
+  Status 0 -> `town_bot_weg` (Fenster, Adresse, Firewall Port 8091), 401 ->
+  `town_bot_schluessel`, 429 -> `town_bot_gesperrt`.
+- Handbuch 8l-3 / Manual: "Wenn Dragend den Bot nicht erreicht" (Gegenprobe
+  mit dem Handy, Netzwerkprofil Privat, App zulassen, netsh-Befehl).
+- PRUEFUNG: `test_town_bot.py` (hallo im Kanal nur alle 2 min, entschaerft;
+  Fenster-Zeilen; Abweisung je Adresse 1x/min), `test_town.py` (Testnachricht
+  im Kanal, falscher Schluessel und Bot aus mit Grund am Fernseher, Antwort
+  der Verwaltung mit `bot`).
+- Volle Testreihe: 254 gruen, 1 rot (test_hintergrund, Zeitmessung waehrend paralleler Gegenproben) - einzeln dreimal gruen. Gegenproben: 8/8 rot.

@@ -35,7 +35,7 @@ import threading
 import time
 from collections import deque
 
-VERSION = "1.3"
+VERSION = "1.4"
 ONLINE_SEK = 180               # so lange gilt man nach einem Lebenszeichen
 MAX_KOERPER = 8192
 MAX_TEXT = 120
@@ -43,6 +43,8 @@ NAME_MAX = 32
 ANFRAGEN_JE_MINUTE = 60        # je Schluessel
 FEHLVERSUCHE_JE_MINUTE = 10    # je Adresse
 WOCHE = 7 * 86400
+HALLO_PAUSE = 120.0            # Testnachricht je Spieler hoechstens so oft
+ABGEWIESEN_PAUSE = 60.0        # "falscher Schluessel" je Adresse im Fenster
 ARTEN = ("spielt", "erfolg", "netplay", "gespielt")
 ZUSTAENDE = ("menue", "spielt", "weg")
 AUSGANG_MAX = 100
@@ -84,6 +86,7 @@ TEXTE = {
         "spielt": "🎮 **%s** spielt %s (%s)",
         "erfolg": "🏆 **%s**: %s (+%d) – %s",
         "netplay": "🤝 **%s** sucht Mitspieler fürs Netplay: %s (%s)",
+        "hallo": "👋 **%s** ist mit der Dragend Town verbunden.",
         "tafel_titel": "📺 **Dragend Town – wer ist am MiSTer?**",
         "tafel_leer": "_Gerade niemand._",
         "tafel_spielt": "🎮 **%s** – %s (%s), seit %s",
@@ -106,6 +109,7 @@ TEXTE = {
         "spielt": "🎮 **%s** is playing %s (%s)",
         "erfolg": "🏆 **%s**: %s (+%d) – %s",
         "netplay": "🤝 **%s** is looking for a netplay partner: %s (%s)",
+        "hallo": "👋 **%s** is connected to Dragend Town.",
         "tafel_titel": "📺 **Dragend Town – who is on the MiSTer?**",
         "tafel_leer": "_Nobody right now._",
         "tafel_spielt": "🎮 **%s** – %s (%s), for %s",
@@ -404,13 +408,22 @@ class Api(object):
     (Status, dict). Discord-Meldungen landen in self.ausgang (Text),
     der Discord-Teil schickt sie ab."""
 
-    def __init__(self, daten, sprache="de", uhr=time.time, ausgang=None):
+    def __init__(self, daten, sprache="de", uhr=time.time, ausgang=None,
+                 protokoll=None):
         self.daten = daten
         self.sprache = sprache
         self.uhr = uhr
         self.ausgang = ausgang or queue.Queue(maxsize=AUSGANG_MAX)
         self.je_schluessel = Ratenbremse(ANFRAGEN_JE_MINUTE)
         self.fehlversuche = Ratenbremse(FEHLVERSUCHE_JE_MINUTE)
+        # Build 404: Zeilen fuers Bot-Fenster. NUTZER: "neuer bot macht
+        # nichts ich kann keine testnachricht schicken ... im discord
+        # kommt nichts an" - das Fenster zeigte nicht, ob Dragend ueberhaupt
+        # ankommt. Jetzt steht dort jede Verbindung und jede Abweisung
+        # (je Adresse hoechstens einmal je Minute).
+        self.protokoll = protokoll or (lambda text: None)
+        self._hallo_zuletzt = {}
+        self._abgewiesen_zuletzt = {}
 
     def anfrage(self, methode, pfad, kopf, koerper, ip):
         jetzt = self.uhr()
@@ -427,6 +440,12 @@ class Api(object):
         sp = self.daten.spieler(kopf.get(KOPF, ""))
         if sp is None:
             self.fehlversuche.zaehlen(ip, jetzt)
+            alt = self._abgewiesen_zuletzt.get(ip)
+            if alt is None or jetzt - alt >= ABGEWIESEN_PAUSE:
+                self._abgewiesen_zuletzt[ip] = jetzt
+                self.protokoll("Abgewiesen: Schluessel ungueltig (von %s) - "
+                               "in Discord /anmelden, neuen Schluessel "
+                               "eintragen." % ip)
             return 401, {"fehler": "Schluessel ungueltig"}
         if not self.je_schluessel.zaehlen(sp[0], jetzt):
             return 429, {"fehler": "zu viele Anfragen"}
@@ -441,11 +460,26 @@ class Api(object):
             if not isinstance(daten, dict):
                 return 400, {"fehler": "kein Objekt"}
         try:
+            if weg == self._hallo:
+                return weg(sp, daten, jetzt, ip)
             return weg(sp, daten, jetzt)
         except ValueError as e:
             return 400, {"fehler": str(e)}
 
-    def _hallo(self, sp, _d, _jetzt):
+    def _hallo(self, sp, _d, jetzt, ip="?"):
+        """Die Testnachricht aus Dragend: Antwort mit dem Namen UND
+        (Build 404) eine Zeile im Town-Kanal - sonst sah man in Discord
+        nichts und hielt den Test fuer gescheitert. Je Spieler hoechstens
+        alle HALLO_PAUSE Sekunden."""
+        self.protokoll("Verbunden: %s (von %s)" % (sp[1], ip))
+        alt = self._hallo_zuletzt.get(sp[0])
+        if alt is None or jetzt - alt >= HALLO_PAUSE:
+            self._hallo_zuletzt[sp[0]] = jetzt
+            try:
+                self.ausgang.put_nowait(t(self.sprache, "hallo",
+                                          entschaerfen(sp[1])))
+            except queue.Full:
+                pass
         return 200, {"ok": True, "name": sp[1], "version": VERSION}
 
     def _status(self, sp, d, jetzt):

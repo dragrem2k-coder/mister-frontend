@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Town-Bot 1.4: Testnachricht sichtbar, Fehler mit Grund.** Die
+  Testnachricht aus Dragend steht jetzt auch im Town-Kanal („👋 … ist mit der
+  Dragend Town verbunden.“), und das Bot-Fenster zeigt jede Verbindung und
+  jede Abweisung mit Uhrzeit sowie den Town-Kanal. Geht es nicht, sagt
+  Dragend am Fernseher und im Browser, woran es liegt: Bot nicht erreichbar
+  (Fenster, Adresse, Windows-Firewall), Schlüssel unbekannt oder zu viele
+  Fehlversuche. Das Handbuch erklärt die Firewall-Freigabe Schritt für Schritt.
 - **„2 online“ auf der Hauptseite.** Mit dem Town-Bot (ab Version 1.3) steht
   unten rechts neben Uhr und Netzwerksymbol, wie viele andere gerade am
   MiSTer sind – mit grünem Punkt. Die Zahl kommt einmal pro Minute im

@@ -28625,8 +28625,12 @@ class Frontend:
         self.draw(t("town_sende"))
         if TOWN.modus(d) == "bot":
             ok, status, name = self.town.hallo()
-            return t("town_bot_ok", name) if ok \
-                else t("town_test_fehler", status)
+            if ok:
+                return t("town_bot_ok", name)
+            # Build 404: der Grund statt nur einer Zahl
+            return t({0: "town_bot_weg", 401: "town_bot_schluessel",
+                      429: "town_bot_gesperrt"}.get(status, "town_test_fehler"),
+                     *((status,) if status not in (0, 401, 429) else ()))
         ok, status = TOWN.senden_jetzt(d["webhook"], t(
             "town_test_text", TOWN.entschaerfen(TOWN.anzeigename(d))))
         return t("town_test_ok") if ok else t("town_test_fehler", status)

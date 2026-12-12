@@ -2368,7 +2368,9 @@ nur aktuell, solange er läuft.
    Antwort: **Town-Server** und **Schlüssel**.
 2. Im Browser die Verwaltung öffnen (`http://<MiSTer>:8090`), Reiter
    **Town**, beides bei „Town-Bot“ eintragen, Häkchen setzen, **Speichern**,
-   **Testnachricht** – „Mit dem Town-Bot verbunden als …“.
+   **Testnachricht** – „Mit dem Town-Bot verbunden als …“. Seit Build 404
+   (Bot 1.4) steht dazu im Town-Kanal „👋 *Spitzname* ist mit der Dragend
+   Town verbunden.“ und im Bot-Fenster „Verbunden: *Spitzname*“.
 3. **„Mich auf der Tafel zeigen“** einschalten, damit man auf der Tafel
    steht (jede Minute ein Lebenszeichen; das Spiel nur, wenn auch „Spielt
    gerade“ an ist). Ausschalten nimmt einen sofort herunter.
@@ -2384,6 +2386,32 @@ eine Portfreigabe im Router (TCP 8091 auf den PC) und eine feste Adresse
 (DynDNS) – oder später einen Server in der Cloud. Die Verbindung zwischen
 Dragend und dem Bot ist dann unverschlüsselt (`http`); für den Dauerbetrieb
 im Internet gehört ein Server mit `https` davor.
+
+### Wenn Dragend den Bot nicht erreicht
+
+Meldet die Testnachricht „Town-Bot nicht erreichbar“ und erscheint im
+Bot-Fenster keine Zeile „Verbunden: …“, kommt Dragend gar nicht bis zum Bot.
+Fast immer ist es die **Windows-Firewall**:
+
+1. **Gegenprobe mit dem Handy** (im selben WLAN): im Browser
+   `http://<PC>:8091/` öffnen, also die Adresse, die das Bot-Fenster als
+   Town-Server zeigt. Erscheint `{"dienst": "Dragend Town Bot", …}`, ist der
+   Weg frei. Lädt die Seite ewig, blockt die Firewall.
+2. **Netzwerk auf „Privat“:** Windows-Einstellungen → *Netzwerk und
+   Internet* → dein WLAN/LAN → *Netzwerkprofiltyp* **Privat**.
+3. **Bot zulassen:** *Windows-Sicherheit* → *Firewall- & Netzwerkschutz* →
+   *Zugriff von App durch Firewall zulassen* → *Einstellungen ändern* →
+   **Dragend-Town-Bot** suchen und bei **Privat** einen Haken setzen. Steht
+   er nicht in der Liste: *Andere App zulassen…* → die EXE auswählen.
+   Hat die EXE ihren Ort gewechselt, gilt eine alte Freigabe nicht mehr.
+4. Oder mit einem Befehl (Eingabeaufforderung **als Administrator**):
+   `netsh advfirewall firewall add rule name="Dragend Town Bot" dir=in action=allow protocol=TCP localport=8091 profile=private`
+
+Steht im Bot-Fenster „Abgewiesen: Schlüssel ungültig“, kommt Dragend an,
+aber mit einem alten Schlüssel: in Discord `/anmelden` und den neuen
+Schlüssel eintragen. Hat der PC eine neue Adresse im Heimnetz bekommen,
+steht die neue im Bot-Fenster – dann den Town-Server im Browser anpassen
+(oder dem PC im Router immer dieselbe Adresse geben).
 
 **Sicherheit:** Der Bot speichert von jedem Schlüssel nur eine Prüfsumme.
 Ohne gültigen Schlüssel antwortet er nicht, nach zehn Fehlversuchen sperrt

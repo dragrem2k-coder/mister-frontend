@@ -186,7 +186,9 @@ try:
     # -----------------------------------------------------------------
     uhr = [5000.0]
     d = K.Daten(":memory:")
-    api = K.Api(d, uhr=lambda: uhr[0], ausgang=queue.Queue(maxsize=3))
+    zeilen_fenster = []
+    api = K.Api(d, uhr=lambda: uhr[0], ausgang=queue.Queue(maxsize=3),
+                protokoll=zeilen_fenster.append)
     key = d.anmelden(1, "@Dragrem", 0)
     KO = {K.KOPF: key}
 
@@ -214,6 +216,19 @@ try:
              for _ in range(K.ANFRAGEN_JE_MINUTE + 1)]
     check("Bremse je Schluessel: 60 je Minute",
           stati.count(200) == K.ANFRAGEN_JE_MINUTE and stati[-1] == 429)
+    # Build 404: die Testnachricht steht im Kanal - aber trotz ~70 hallo
+    # nur alle zwei Minuten einmal; das Fenster zeigt Verbindungen und
+    # Abweisungen (je Adresse hoechstens einmal je Minute).
+    hallos = [api.ausgang.get_nowait() for _ in range(api.ausgang.qsize())]
+    check("hallo: Testnachricht im Kanal, entschaerft, nicht gespammt",
+          hallos == ["👋 **@\u200bDragrem** ist mit der Dragend Town "
+                     "verbunden."] * 2, hallos)
+    check("Fenster: Verbindungen mit Absender",
+          "Verbunden: @Dragrem (von 1.2.3.4)" in zeilen_fenster)
+    abgew = [z for z in zeilen_fenster if z.startswith("Abgewiesen")]
+    check("Fenster: Abweisung je Adresse hoechstens einmal je Minute",
+          len(abgew) == 2 and "6.6.6.6" in abgew[1]
+          and "/anmelden" in abgew[0], abgew)
     uhr[0] += 61
     check("zu gross: 413", an("POST", "/api/status",
                               roh=b"{" + b" " * K.MAX_KOERPER + b"}")[0] == 413)

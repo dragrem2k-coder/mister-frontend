@@ -219,9 +219,13 @@ class TownBot(discord.Client):
                                                           len(self.guilds)))
         for g in self.guilds:
             await self._befehle_anmelden(g)
-        if not self.daten.einstellung("kanal"):
+        kanal = await self._kanal()
+        if kanal is None:
             print("Noch kein Town-Kanal: in Discord im gewuenschten Kanal "
                   "/town-einrichten eingeben.")
+        else:
+            # Build 404: zeigen, WOHIN der Bot schreibt
+            print("Town-Kanal: #%s" % getattr(kanal, "name", kanal))
 
     async def on_guild_join(self, guild):
         await self._befehle_anmelden(guild)
@@ -290,6 +294,11 @@ class TownBot(discord.Client):
         self._tafel_zeit = jetzt
 
 
+def fenster_zeile(text):
+    """Build 404: eine Zeile mit Uhrzeit ins Bot-Fenster."""
+    print("%s  %s" % (time.strftime("%H:%M:%S"), text), flush=True)
+
+
 def ausgabe_sicher():
     """Build 401: Server- und Nutzernamen koennen Emoji enthalten. Laeuft
     die Ausgabe nicht in ein Konsolenfenster (Protokolldatei, Dienst in
@@ -340,7 +349,7 @@ def main(argv=None):
     adresse = a.adresse or cfg.get("adresse") \
         or "http://%s:%d" % (S.lan_adresse(), port)
     daten = K.Daten(os.path.join(a.ordner, "town.db"))
-    api = K.Api(daten, sprache)
+    api = K.Api(daten, sprache, protokoll=fenster_zeile)
     server = S.TownServer(api, port)
     try:
         server.start()
@@ -350,7 +359,12 @@ def main(argv=None):
     print("Dragend Town Bot %s" % K.VERSION)
     print("Town-Server fuer Dragend: %s" % adresse)
     print("Angemeldete Spieler: %d" % daten.anzahl_spieler())
-    print("Fenster offen lassen - Schliessen beendet den Bot.\n")
+    print("Fenster offen lassen - Schliessen beendet den Bot.")
+    # Build 404: der haeufigste Grund, warum Dragend nicht ankommt
+    print("Erscheint bei der Testnachricht aus Dragend hier keine Zeile "
+          "\"Verbunden: ...\",\nblockt die Windows-Firewall Port %d "
+          "(Handbuch 8l-3, \"Wenn Dragend den Bot nicht erreicht\").\n"
+          % port)
     bot = TownBot(daten, api, adresse, sprache)
     try:
         bot.run(token, log_level=logging.WARNING)
