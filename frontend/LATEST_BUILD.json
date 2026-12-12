@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-401",
-  "summary": "Town-Bot 1.1: Der Windows-Bau läuft wieder durch, Namen mit Emoji bringen den Bot nicht mehr zum Absturz, und die EXE wird nur noch von Hand gebaut.",
-  "details": "BUILD 401. Der GitHub-Lauf 'Dragend Town Bot' brach in tools/test_town_bot.py ab: UnicodeEncodeError (cp1252, '\\u200b'). test_town_bot.py stellt stdout/stderr auf UTF-8 (errors=replace), der Workflow setzt PYTHONUTF8=1, dragend_town_bot.ausgabe_sicher() ersetzt nicht darstellbare Zeichen statt abzubrechen (neue Pruefung mit PYTHONIOENCODING=cp1252). Bot-Version 1.1. Workflow nur noch von Hand (workflow_dispatch), kein Tag, kein Release, Artefakt 90 Tage, contents: read."
+  "build_id": "2026-11-28-402",
+  "summary": "Town-Bot 1.2: Ein beim Einfügen eingeschlepptes Steuerzeichen im Token wird entfernt – der Bot startet wieder. Dazu: Bot-EXE nur noch von Hand gebaut.",
+  "details": "BUILD 402 (enthaelt den Nachtrag zu 401: Workflow nur von Hand, ohne Release). Foto vom ersten Start: ValueError 'Forbidden control character detected in headers' (aiohttp) - im gespeicherten Token steckte ein Steuerzeichen (getpass unter Windows, Strg+V = \\x16). dragend_town_bot: token_saeubern(), token_gueltig() (drei Teile mit Punkten), Ersteinrichtung fragt neu, gespeicherter Token wird beim Start bereinigt und zurueckgeschrieben, ungueltiger verworfen; andere Startfehler als Meldung ohne Token. Bot-Version 1.2."
 }

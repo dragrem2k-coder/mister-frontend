@@ -2347,8 +2347,8 @@ mit Python und `discord.py`, etwa später auf einem Server.
    Messages*, *Embed Links*, *Read Message History*, *Manage Messages*. Die
    erzeugte Adresse öffnen und den Bot auf deinen Server holen.
 4. `Dragend-Town-Bot.exe` in einen **eigenen Ordner** legen und starten.
-   Beim ersten Start fragt das Fenster nach dem Token (wird nicht
-   angezeigt), dem Port (Enter = 8091) und der Adresse (Enter = dieser PC
+   Beim ersten Start fragt das Fenster nach dem Token (einfügen mit
+   Rechtsklick; wird nicht angezeigt), dem Port (Enter = 8091) und der Adresse (Enter = dieser PC
    im Heimnetz). Gespeichert wird das in `town_bot.json` daneben, die
    Daten in `town.db`.
 5. Fragt Windows nach der Firewall: **Private Netzwerke** erlauben.

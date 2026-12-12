@@ -24,6 +24,7 @@ import getpass
 import json
 import logging
 import os
+import re
 import sys
 import time
 
@@ -60,6 +61,27 @@ def config_speichern(pfad, d):
     os.replace(tmp, pfad)
 
 
+# Build 402: ein Discord-Bot-Token sind drei Teile mit Punkten dazwischen.
+# NUTZER (Foto vom ersten Start): "ValueError: Forbidden control character
+# detected in headers" - beim Einfuegen unter Windows war ein Steuerzeichen
+# mit in den Token geraten (getpass liest Taste fuer Taste; Strg+V kommt
+# dort als Zeichen \x16 an). Gespeichert wurde er trotzdem, und aiohttp
+# lehnte die Kopfzeile ab.
+_TOKEN = re.compile(r"^[A-Za-z0-9_\-]{20,}\.[A-Za-z0-9_\-]{4,}"
+                    r"\.[A-Za-z0-9_\-]{20,}$")
+
+
+def token_saeubern(roh):
+    """Steuerzeichen, Leerraum und Anfuehrungszeichen raus."""
+    roh = "".join(c for c in str(roh or "")
+                  if c.isprintable() and not c.isspace())
+    return roh.strip("\"'")
+
+
+def token_gueltig(token):
+    return isinstance(token, str) and bool(_TOKEN.match(token))
+
+
 def ersteinrichtung(pfad, cfg):
     print(__doc__.split("\n\n")[0])
     print("""
@@ -75,10 +97,14 @@ ERSTER START - einmal den Bot-Token eintragen.
 
 Der Token wird nur in %s gespeichert - gib ihn niemandem.
 """ % pfad)
-    token = ""
-    while len(token) < 50:
-        token = getpass.getpass("Bot-Token einfuegen (wird nicht angezeigt): ")
-        token = token.strip()
+    while True:
+        token = token_saeubern(getpass.getpass(
+            "Bot-Token einfuegen (Rechtsklick; wird nicht angezeigt): "))
+        if token_gueltig(token):
+            break
+        print("Das ist kein Bot-Token (drei Teile mit Punkten dazwischen). "
+              "Im Entwicklerportal unter \"Bot\" kopieren und noch einmal "
+              "einfuegen.")
     cfg["token"] = token
     port = input("Port fuer Dragend [%d]: " % S.PORT).strip()
     cfg["port"] = int(port) if port.isdigit() else S.PORT
@@ -289,7 +315,19 @@ def main(argv=None):
     os.makedirs(a.ordner, exist_ok=True)
     pfad = os.path.join(a.ordner, CONFIG)
     cfg = config_laden(pfad)
-    token = os.environ.get("DRAGEND_TOWN_TOKEN") or cfg.get("token") or ""
+    aus_env = bool(os.environ.get("DRAGEND_TOWN_TOKEN"))
+    roh = os.environ.get("DRAGEND_TOWN_TOKEN") or cfg.get("token") or ""
+    token = token_saeubern(roh)
+    if token and not token_gueltig(token):
+        print("Der gespeicherte Token ist kein gueltiger Bot-Token - bitte "
+              "neu eingeben.")
+        token = ""
+        cfg.pop("token", None)
+    elif token and token != roh and not aus_env:
+        # Build 402: mit Steuerzeichen gespeichert - gereinigt zurueck
+        cfg["token"] = token
+        config_speichern(pfad, cfg)
+        print("Token bereinigt (es war ein unsichtbares Zeichen darin).")
     if not token:
         if not sys.stdin or not sys.stdin.isatty():
             print("Kein Token: DRAGEND_TOWN_TOKEN setzen oder einmal von "
@@ -319,6 +357,14 @@ def main(argv=None):
     except discord.LoginFailure:
         print("Discord lehnt den Token ab. In %s den Eintrag \"token\" "
               "loeschen und neu starten." % pfad)
+        return 1
+    except Exception as e:                               # noqa: BLE001
+        # Build 402: verstaendlich statt PyInstaller-Absturz - und ohne
+        # den Token, falls er in der Meldung steckt
+        text = str(e).replace(token, "***")[:200]
+        print("Fehler: %s: %s" % (type(e).__name__, text))
+        if isinstance(e, (OSError, asyncio.TimeoutError)):
+            print("Hat dieser PC Internet? Discord ist nicht erreichbar.")
         return 1
     finally:
         server.stop()

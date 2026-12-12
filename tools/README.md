@@ -14545,3 +14545,28 @@ can't encode character '​'` in `tools/test_town_bot.py`.
   `contents: read`, Artefakt 90 Tage. Handbuch/README entsprechend.
 - Volle Testreihe: 255 von 255 gruen. Gegenprobe: ohne `ausgabe_sicher()` ist
   die neue Pruefung rot.
+
+## Nachtrag Build 402: Town-Bot 1.2 - Token mit Steuerzeichen
+
+Nutzer (Foto vom ersten Start der EXE): `ValueError: Forbidden control
+character detected in headers. Potential header injection attack.` - aus
+`discord.http.static_login` -> aiohttp.
+
+- Ursache: im gespeicherten Token steckte ein Steuerzeichen. Unter Windows
+  liest `getpass` Taste fuer Taste; Strg+V kommt dort als Zeichen `\x16`
+  an, eingefuegter Text kann zusaetzlich `\r` mitbringen. Die alte Pruefung
+  (`len >= 50`, `strip()`) liess das durch, der Token wurde so gespeichert
+  und aiohttp lehnte die Kopfzeile `Authorization` ab.
+- `town_bot/dragend_town_bot.py`: `token_saeubern()` (nicht druckbare
+  Zeichen, Leerraum, Anfuehrungszeichen raus), `token_gueltig()` (drei Teile
+  mit Punkten); Ersteinrichtung fragt bei Unsinn neu; ein gespeicherter
+  Token wird beim Start bereinigt und zurueckgeschrieben, ein ungueltiger
+  verworfen (neu eingeben); jeder andere Fehler aus `bot.run()` als Meldung
+  ohne den Token, bei Netzfehlern mit Hinweis auf das Internet. Version 1.2.
+- Enthaelt den noch nicht hochgeladenen Nachtrag zu Build 401 (Workflow nur
+  von Hand).
+- PRUEFUNG (`test_town_bot.py`): Token-Form, Reinigung, `main()` mit
+  verschmutztem/ungueltigem Token, Startfehler ohne Token in der Ausgabe,
+  Netzfehler, Ersteinrichtung mit erst falscher, dann verschmutzter
+  Eingabe. Gegenproben: alle 7 Mutanten rot.
+- Volle Testreihe: 255 von 255 gruen.

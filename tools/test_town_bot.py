@@ -487,6 +487,101 @@ try:
             if _env is not None:
                 os.environ["DRAGEND_TOWN_TOKEN"] = _env
         check("ohne Token und ohne Fenster: Hinweis statt Warten", rc == 2)
+
+        # Build 402: Foto vom ersten Start - "Forbidden control character
+        # detected in headers": beim Einfuegen war ein Steuerzeichen in
+        # den Token geraten.
+        import contextlib
+        import io
+        import socket
+        TOK = "M" * 24 + ".Gx1a2b." + "z_-9" * 8
+        check("Token-Form: drei Teile mit Punkten",
+              B.token_gueltig(TOK) and not B.token_gueltig("x" * 60)
+              and not B.token_gueltig("\x16" + TOK)
+              and not B.token_gueltig(None))
+        check("Steuerzeichen, Leerraum, Anfuehrungszeichen raus",
+              B.token_saeubern("\x16" + TOK + "\r\n") == TOK
+              and B.token_saeubern(' "%s" ' % TOK) == TOK
+              and B.token_saeubern(TOK[:10] + "\x00" + TOK[10:]) == TOK)
+
+        def freier_port():
+            so = socket.socket()
+            so.bind(("127.0.0.1", 0))
+            pt = so.getsockname()[1]
+            so.close()
+            return pt
+
+        gestartet = []
+        _run = B.TownBot.run
+
+        def start(argv, fehler=None):
+            def run(self, token, **kw):
+                gestartet.append(token)
+                if fehler:
+                    raise fehler
+            B.TownBot.run = run
+            aus = io.StringIO()
+            _env2 = os.environ.pop("DRAGEND_TOWN_TOKEN", None)
+            try:
+                with contextlib.redirect_stdout(aus):
+                    rc_ = B.main(argv)
+            finally:
+                B.TownBot.run = _run
+                if _env2 is not None:
+                    os.environ["DRAGEND_TOWN_TOKEN"] = _env2
+            return rc_, aus.getvalue()
+
+        ordner = os.path.join(TMP, "schmutzig")
+        os.makedirs(ordner)
+        cfgp2 = os.path.join(ordner, B.CONFIG)
+        B.config_speichern(cfgp2, {"token": "\x16" + TOK, "port": 8091})
+        rc, aus = start(["--ordner", ordner, "--port", str(freier_port()),
+                         "--adresse", "http://x:1"])
+        check("gespeicherter Token mit Steuerzeichen: gereinigt benutzt und "
+              "zurueckgeschrieben", rc == 0 and gestartet[-1] == TOK
+              and B.config_laden(cfgp2)["token"] == TOK
+              and "bereinigt" in aus and TOK not in aus, aus)
+        B.config_speichern(cfgp2, {"token": "kaputt", "port": 8091})
+        _stdin = sys.stdin
+        sys.stdin = None
+        try:
+            n = len(gestartet)
+            rc, aus = start(["--ordner", ordner, "--port",
+                             str(freier_port())])
+        finally:
+            sys.stdin = _stdin
+        check("ungueltiger Token ohne Fenster: Hinweis, kein Start",
+              rc == 2 and len(gestartet) == n and "neu eingeben" in aus, aus)
+        B.config_speichern(cfgp2, {"token": TOK, "port": 8091})
+        rc, aus = start(["--ordner", ordner, "--port", str(freier_port()),
+                         "--adresse", "http://x:1"],
+                        fehler=ValueError("kaputt: %s" % TOK))
+        check("anderer Fehler beim Start: Meldung statt Absturz, ohne Token",
+              rc == 1 and "Fehler: ValueError" in aus and TOK not in aus, aus)
+        rc, aus = start(["--ordner", ordner, "--port", str(freier_port()),
+                         "--adresse", "http://x:1"],
+                        fehler=ConnectionError("weg"))
+        check("kein Internet: Hinweis", rc == 1 and "Internet" in aus, aus)
+        eingaben = ["\x16falsch", "\x16" + TOK + "\r"]
+        _gp = B.getpass.getpass
+        B.getpass.getpass = lambda prompt="": eingaben.pop(0)
+        import builtins
+        _binput = builtins.input
+        builtins.input = lambda prompt="": ""
+        aus = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(aus):
+                neu_cfg = B.ersteinrichtung(os.path.join(ordner, "e.json"), {})
+        finally:
+            B.getpass.getpass = _gp
+            builtins.input = _binput
+        check("Ersteinrichtung: falscher Token abgewiesen, gereinigter "
+              "gespeichert, Vorgaben fuer Port/Adresse",
+              neu_cfg["token"] == TOK and eingaben == []
+              and "kein Bot-Token" in aus.getvalue()
+              and neu_cfg["port"] == 8091 and neu_cfg["adresse"] == ""
+              and B.config_laden(os.path.join(ordner, "e.json"))["token"]
+              == TOK and TOK not in aus.getvalue())
 finally:
     shutil.rmtree(TMP, ignore_errors=True)
 

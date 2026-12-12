@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Town-Bot 1.2: Token beim Einfügen bereinigt.** Beim ersten Start unter
+  Windows konnte beim Einfügen ein unsichtbares Steuerzeichen in den Token
+  geraten; der Bot brach dann mit „Forbidden control character detected in
+  headers“ ab. Der Bot entfernt solche Zeichen jetzt, prüft die Form des
+  Tokens (drei Teile mit Punkten) und fragt bei Unsinn neu. Ein schon
+  gespeicherter Token wird beim nächsten Start von selbst bereinigt. Andere
+  Fehler beim Start zeigt er verständlich an, statt abzustürzen.
 - **Town-Bot 1.1: Windows-Bau repariert.** Der Bau der `Dragend-Town-Bot.exe`
   brach bei GitHub schon in der Prüfung ab: Windows gibt dort Text in
   cp1252 aus, und Emoji bzw. das unsichtbare Leerzeichen, mit dem der Bot
