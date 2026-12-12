@@ -14704,3 +14704,39 @@ MB), W Tastendruck 50 ms ohne / 69 ms mit liegendem Schnee.
   Parallellast einmal rot, allein 3x gruen). Mutationen: mut406 11/11 rot
   (eine gleichwertige Mutante - doppelte Randpruefung - durch Entfernen der
   Doppelung erledigt).
+
+## Nachtrag Build 407: Dragend Town von ueberall, Anleitung fuer Mitspieler
+
+Nutzer: "wir braeuchten noch eine pdf fuer die nutzer damit diese wissen was
+sie tun muessen um dragend town zu bekommen und einzurichten!" - Hosting:
+"Ein kleiner Server in der Cloud mit https ... gibt es irgendwo was das man
+kostenlos nutzen kann?" -> Empfehlung Tailscale Funnel jetzt, Oracle "Always
+Free" spaeter; "machen wir so und pdf fuer die nutzer auch machen!"
+
+- Bot 1.6, `town_bot/town_server.py`: `echte_ip()` - kommt die Verbindung
+  von localhost (Funnel, spaeter Caddy), zaehlt der LETZTE Eintrag von
+  `X-Forwarded-For` (die davor kann der Absender selbst schicken); sonst die
+  Verbindung. Damit sperrt die Fehlversuch-Sperre nicht alle zugleich.
+- `town_kern.adresse_saeubern()` (dieselbe Regel wie Dragends
+  `server_saeubern()`). `dragend_town_bot.py`: `/town-adresse` (Admins;
+  leer = anzeigen, `auto` = Heimnetz; speichert ueber `adresse_speichern`
+  in `town_bot.json`, Token bleibt), Startpruefung der Adresse (ungueltig ->
+  Hinweis, automatische), Heimnetz-Hinweis auf Funnel, Ersteinrichtung
+  nennt `/town-adresse`.
+- Dragend: `town_bot_weg_https` (kein Firewall-Hinweis bei https-Adresse,
+  am Fernseher und im Browser; `/api/town_test` meldet `https`).
+  `verwaltung.html`: die Meldung "nicht erreichbar" hatte denselben
+  Schluessel `town_bot_weg` wie der Knopf "Town-Bot entfernen" im selben
+  Objekt - der Knopf trug den Fehlertext (seit Build 404). Jetzt
+  `town_bot_fern`/`town_bot_fern_https`.
+- docs: `town_mitspieler_source.html` -> `Dragend_Town_Mitspieler.pdf` (11
+  Seiten, echte Bilder aus Dragend und der Verwaltung),
+  `town_einrichtung_source.html` -> `Dragend_Town_Einrichtung.pdf` (16
+  Seiten: EXE von Hand ueber Actions, Message Content Intent, Kapitel 10
+  Tailscale Funnel, Bot 1.6). `docs/PDF_ERZEUGEN.md`, Handbuch/Manual 8l-3.
+- PRUEFUNG: `test_town_bot.py` (echte_ip, Sperre je Absender hinter dem
+  Funnel ueber echten HTTP-Server, `/town-adresse` mit allen Faellen, Start
+  mit ungueltiger/gueltiger Adresse, Speichern behaelt Token, die beiden
+  Anleitungen: Inhalt, Bilder lokal, PDF da), `test_town.py` (https-Texte,
+  `/api/town_test`, kein Text-Schluessel doppelt in der Verwaltung).
+- Volle Testreihe: 256 von 256 gruen. Mutationen: mut407 14/14 rot.

@@ -2327,7 +2327,8 @@ außerdem, wer gerade am MiSTer ist, und zählt mit. Damit gibt es:
   Bot laufend aktualisiert – wer gerade am MiSTer ist und was gespielt wird,
   dazu Spielzeit und RA-Erfolge der Woche;
 - **Befehle in Discord:** `/wer`, `/bestenliste` (Spielzeit oder RA-Erfolge,
-  Woche oder gesamt), `/spiel <Name>` (wer hat das gespielt?);
+  Woche oder gesamt), `/spiel <Name>` (wer hat das gespielt?), für Admins
+  `/town-einrichten` und seit Build 407 `/town-adresse`;
 - **die Tafel am Fernseher:** *System → Dragend Town (Discord) → Tafel: wer
   ist am MiSTer* – alle 30 Sekunden neu, jede Taste führt zurück;
 - **„2 online“ auf der Hauptseite** (seit Build 403, ab Bot 1.3): unten rechts
@@ -2384,11 +2385,29 @@ einer Minute). `/anmelden` noch einmal gibt einen neuen Schlüssel, der alte
 gilt dann nicht mehr. `/abmelden` löscht dich mit allen Daten beim Bot.
 
 **Nur im Heimnetz oder von überall?** Läuft der Bot auf deinem PC, erreichen
-ihn zunächst nur MiSTer im selben Netz. Für Mitspieler von außen braucht es
-eine Portfreigabe im Router (TCP 8091 auf den PC) und eine feste Adresse
-(DynDNS) – oder später einen Server in der Cloud. Die Verbindung zwischen
-Dragend und dem Bot ist dann unverschlüsselt (`http`); für den Dauerbetrieb
-im Internet gehört ein Server mit `https` davor.
+ihn zunächst nur MiSTer im selben Netz. Seit Build 407 (Bot 1.6) geht es von
+überall mit **Tailscale Funnel** – kostenlos, mit `https`, ohne Freigabe im
+Router; die MiSTer der Mitspieler brauchen dafür nichts:
+
+1. Auf dem Bot-PC Tailscale installieren (tailscale.com/download) und
+   anmelden.
+2. In der Eingabeaufforderung `tailscale funnel --bg 8091`. Beim ersten Mal
+   den angezeigten Link öffnen, Funnel erlauben, den Befehl wiederholen.
+   Tailscale nennt die Adresse, z. B. `https://dein-pc.tail1234.ts.net`.
+3. Die Adresse im Browser prüfen: es erscheint „Dragend Town Bot“.
+4. In Discord **`/town-adresse https://dein-pc.tail1234.ts.net`** (nur
+   Admins). Ab jetzt verschickt `/anmelden` diese Adresse; `/town-adresse`
+   ohne Angabe zeigt sie, `/town-adresse auto` geht zurück aufs Heimnetz.
+5. Wer schon verbunden ist, trägt im Browser nur den neuen Town-Server ein –
+   der Schlüssel bleibt.
+
+Der PC muss dafür laufen. Hinter Funnel kommt jede Anfrage scheinbar vom PC
+selbst; der Bot nimmt deshalb für die Sperre nach Fehlversuchen die Adresse
+des wirklichen Absenders, die Funnel mitschickt – wer falsch klopft, sperrt
+nur sich. Eine Portfreigabe mit DynDNS ginge auch, liefe aber unverschlüsselt
+(`http`). Ausführlich, mit allen Schritten: **`docs/Dragend_Town_Einrichtung.pdf`**
+(für dich als Betreiber) und **`docs/Dragend_Town_Mitspieler.pdf`** (zum
+Weitergeben an die Mitspieler, mit Bildern).
 
 ### Town-Fenster und Freundesnachrichten (seit Build 405, Bot 1.5)
 

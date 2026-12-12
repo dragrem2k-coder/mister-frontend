@@ -111,7 +111,8 @@ Der Token wird nur in %s gespeichert - gib ihn niemandem.
     port = input("Port fuer Dragend [%d]: " % S.PORT).strip()
     cfg["port"] = int(port) if port.isdigit() else S.PORT
     print("Adresse, unter der Dragend den Bot erreicht. Enter = dieser PC "
-          "im Heimnetz (%s)." % S.lan_adresse())
+          "im Heimnetz (%s).\nSpaeter aenderbar in Discord mit "
+          "/town-adresse (z. B. fuer Tailscale Funnel)." % S.lan_adresse())
     cfg["adresse"] = input("Adresse [automatisch]: ").strip()
     config_speichern(pfad, cfg)
     print("Gespeichert.\n")
@@ -119,7 +120,8 @@ Der Token wird nur in %s gespeichert - gib ihn niemandem.
 
 
 class TownBot(discord.Client):
-    def __init__(self, daten, api, adresse, sprache="de", lesen=True):
+    def __init__(self, daten, api, adresse, sprache="de", lesen=True,
+                 adresse_speichern=None, adresse_auto=None):
         intents = discord.Intents.none()
         intents.guilds = True
         # Build 405: was im Town-Kanal geschrieben wird, auch am MiSTer
@@ -135,6 +137,11 @@ class TownBot(discord.Client):
         self.daten = daten
         self.api = api
         self.adresse = adresse
+        # Build 407: /town-adresse speichert ueber diesen Weg in
+        # town_bot.json ("" = wieder automatisch); adresse_auto ist die
+        # Heimnetz-Adresse, die dann gilt.
+        self.adresse_speichern = adresse_speichern or (lambda neu: None)
+        self.adresse_auto = adresse_auto or adresse
         self.sprache = sprache
         self.tree = app_commands.CommandTree(self)
         self._tafel_alt = None
@@ -159,6 +166,43 @@ class TownBot(discord.Client):
                 "und wird angepinnt. Mitspieler holen sich ihren Schlüssel "
                 "mit /anmelden.", ephemeral=True)
             await bot._tafel_zeigen(sofort=True)
+
+        @self.tree.command(name="town-adresse",
+                           description="Adresse, die /anmelden verschickt "
+                                       "(z. B. Tailscale Funnel). Nur fuer "
+                                       "Admins.")
+        @app_commands.default_permissions(manage_guild=True)
+        @app_commands.guild_only()
+        @app_commands.describe(adresse="z. B. https://mein-pc.xyz.ts.net - "
+                                       "leer = anzeigen, auto = Heimnetz")
+        async def town_adresse(ia: discord.Interaction, adresse: str = ""):
+            # Build 407 (Bot 1.6). NUTZER: Mitspieler von aussen ueber
+            # Tailscale Funnel (https). Bisher stand die Adresse nur in
+            # town_bot.json - aendern hiess Datei von Hand bearbeiten.
+            wunsch = (adresse or "").strip()
+            if not wunsch:
+                await ia.response.send_message(
+                    "Town-Server für /anmelden: `%s`" % bot.adresse,
+                    ephemeral=True)
+                return
+            if wunsch.lower() == "auto":
+                neu, gespeichert = bot.adresse_auto, ""
+            else:
+                neu = gespeichert = K.adresse_saeubern(wunsch)
+            if not neu:
+                await ia.response.send_message(
+                    "❌ Das ist keine gültige Adresse. Beispiel: "
+                    "`https://mein-pc.xyz.ts.net` (ohne Pfad dahinter).",
+                    ephemeral=True)
+                return
+            bot.adresse_speichern(gespeichert)
+            bot.adresse = neu
+            fenster_zeile("Neue Adresse fuer /anmelden: %s" % neu)
+            await ia.response.send_message(
+                "✅ /anmelden verschickt jetzt: `%s`\nWer schon verbunden "
+                "ist, trägt in Dragend (Verwaltung, Reiter Town) nur den "
+                "Town-Server neu ein – der Schlüssel bleibt gleich." % neu,
+                ephemeral=True)
 
         @self.tree.command(name="anmelden",
                            description="Deinen Schluessel fuer Dragend holen "
@@ -385,8 +429,24 @@ def main(argv=None):
         token = cfg["token"]
     port = a.port or int(cfg.get("port") or S.PORT)
     sprache = a.sprache or cfg.get("sprache") or "de"
-    adresse = a.adresse or cfg.get("adresse") \
-        or "http://%s:%d" % (S.lan_adresse(), port)
+    auto = "http://%s:%d" % (S.lan_adresse(), port)
+    # Build 407: eine Adresse mit Tippfehler wuerde /anmelden an alle
+    # verschicken - dann lieber die automatische, mit Hinweis.
+    wunsch = a.adresse or cfg.get("adresse") or ""
+    adresse = K.adresse_saeubern(wunsch) if wunsch else ""
+    if wunsch and not adresse:
+        print("Die Adresse \"%s\" ist ungueltig (Beispiel: "
+              "https://mein-pc.xyz.ts.net) - es gilt die automatische."
+              % wunsch[:80])
+    adresse = adresse or auto
+
+    def adresse_speichern(neu):
+        stand = config_laden(pfad)
+        if neu:
+            stand["adresse"] = neu
+        else:
+            stand.pop("adresse", None)
+        config_speichern(pfad, stand)
     daten = K.Daten(os.path.join(a.ordner, "town.db"))
     api = K.Api(daten, sprache, protokoll=fenster_zeile)
     server = S.TownServer(api, port)
@@ -397,6 +457,10 @@ def main(argv=None):
         return 1
     print("Dragend Town Bot %s" % K.VERSION)
     print("Town-Server fuer Dragend: %s" % adresse)
+    if adresse == auto:
+        print("Diese Adresse erreichen nur MiSTer in deinem Heimnetz. Fuer "
+              "Mitspieler von aussen:\nTailscale Funnel einrichten und in "
+              "Discord /town-adresse eingeben (Einrichtung, Kapitel 10).")
     print("Angemeldete Spieler: %d" % daten.anzahl_spieler())
     print("Fenster offen lassen - Schliessen beendet den Bot.")
     # Build 404: der haeufigste Grund, warum Dragend nicht ankommt
@@ -405,7 +469,8 @@ def main(argv=None):
           "(Handbuch 8l-3, \"Wenn Dragend den Bot nicht erreicht\").\n"
           % port)
     lesen = cfg.get("kanal_lesen") is not False
-    bot = TownBot(daten, api, adresse, sprache, lesen=lesen)
+    bot = TownBot(daten, api, adresse, sprache, lesen=lesen,
+                  adresse_speichern=adresse_speichern, adresse_auto=auto)
     try:
         try:
             bot.run(token, log_level=logging.WARNING)
@@ -416,7 +481,9 @@ def main(argv=None):
                   "am MiSTer erst,\nwenn im Entwicklerportal unter \"Bot\" "
                   "der Schalter \"Message Content Intent\" an ist.\n"
                   "Der Bot laeuft jetzt ohne diese Funktion weiter.\n")
-            bot = TownBot(daten, api, adresse, sprache, lesen=False)
+            bot = TownBot(daten, api, bot.adresse, sprache, lesen=False,
+                          adresse_speichern=adresse_speichern,
+                          adresse_auto=auto)
             bot.run(token, log_level=logging.WARNING)
     except discord.LoginFailure:
         print("Discord lehnt den Token ab. In %s den Eintrag \"token\" "

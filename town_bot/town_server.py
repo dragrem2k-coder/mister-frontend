@@ -6,6 +6,7 @@ Nimmt die Anfragen von Dragend an und reicht sie an town_kern.Api
 weiter. Laeuft in eigenen Faeden neben Discord. Jede Verbindung hat
 ein Zeitlimit; ein zu grosser Koerper wird gar nicht erst gelesen.
 """
+import ipaddress
 import json
 import socket
 import threading
@@ -14,6 +15,29 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import town_kern as K
 
 PORT = 8091
+
+
+def echte_ip(direkt, weitergeleitet):
+    """Build 407 (Bot 1.6): von wem eine Anfrage wirklich kommt.
+
+    Laeuft der Bot hinter Tailscale Funnel (oder spaeter hinter Caddy auf
+    einem Server), kommt JEDE Verbindung von 127.0.0.1 - die Sperre nach
+    zehn Fehlversuchen traefe dann alle Mitspieler zugleich, sobald einer
+    (oder ein Fremder) falsch klopft. Ein solcher Vorschalter haengt die
+    Adresse des Absenders hinten an "X-Forwarded-For" an. Geglaubt wird
+    das NUR, wenn die Verbindung selbst vom eigenen Rechner kommt (sonst
+    koennte sich jeder im Netz eine Adresse ausdenken), und nur der
+    LETZTE Eintrag - die davor kann der Absender selbst mitschicken."""
+    try:
+        if not ipaddress.ip_address(direkt).is_loopback:
+            return direkt
+    except ValueError:
+        return direkt
+    letzter = (weitergeleitet or "").split(",")[-1].strip()
+    try:
+        return str(ipaddress.ip_address(letzter))
+    except ValueError:
+        return direkt
 
 
 class _Server(ThreadingHTTPServer):
@@ -43,12 +67,16 @@ def _handler(api):
         def _kopf(self):
             return {k.lower(): v for k, v in self.headers.items()}
 
+        def _ip(self):
+            return echte_ip(self.client_address[0],
+                            self.headers.get("X-Forwarded-For"))
+
         def do_GET(self):
             if self.path in ("/", "/index.html"):
                 return self._antwort(200, {"dienst": "Dragend Town Bot",
                                            "version": K.VERSION})
             status, daten = api.anfrage("GET", self.path, self._kopf(), b"",
-                                        self.client_address[0])
+                                        self._ip())
             self._antwort(status, daten)
 
         def do_POST(self):
@@ -61,7 +89,7 @@ def _handler(api):
                 return self._antwort(413, {"fehler": "zu gross"})
             koerper = self.rfile.read(laenge) if laenge else b""
             status, daten = api.anfrage("POST", self.path, self._kopf(),
-                                        koerper, self.client_address[0])
+                                        koerper, self._ip())
             self._antwort(status, daten)
 
     return H

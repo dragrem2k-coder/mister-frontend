@@ -13,6 +13,17 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.2 — not released yet
 
+- **Dragend Town from anywhere, with a guide for players.** The Town bot
+  (1.6) can be reached from the internet through **Tailscale Funnel**, free
+  and encrypted (`https`), without a router port forward. The admin sets the
+  address that `/anmelden` sends with **`/town-adresse`** in Discord. Behind
+  Funnel the bot only locks out whoever knocks wrong after failed attempts,
+  not everyone. New: **`Dragend_Town_Mitspieler.pdf`** – everything for
+  players step by step with real pictures – and the revised
+  **`Dragend_Town_Einrichtung.pdf`** for the operator (both in German). With
+  an `https` address, "not reachable" no longer mentions a firewall. Fixed: in
+  the browser the "Remove Town bot" button carried the text of an error
+  message.
 - **Snow pauses while you scroll, faster game list when holding a button.**
   While you scroll, no Christmas snow falls; after about one second of rest
   it starts again at the same spots (lying snow cost about 19 ms per press

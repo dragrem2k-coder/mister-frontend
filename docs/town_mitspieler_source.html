@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dragend Town – für Mitspieler</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+:root{
+  --gold:#a8790f; --gold2:#f6ecd2; --ink:#1d2230; --mu:#5d6578; --linie:#d9dde6;
+  --gruen:#1f7a45; --gruen2:#e5f4ea; --rot:#a8322a; --rot2:#fbe9e7; --blau:#245f9e; --blau2:#e8f0fa;
+}
+*{box-sizing:border-box}
+body{font-family:"Inter","DejaVu Sans",sans-serif;color:var(--ink);font-size:10.4pt;line-height:1.5;margin:0}
+h1{font-size:25pt;margin:0 0 4px;letter-spacing:-.3px}
+h2{font-size:15pt;margin:0 0 10px;padding-bottom:5px;border-bottom:2px solid var(--gold);color:var(--ink);break-after:avoid}
+h3{font-size:11.5pt;margin:16px 0 6px;color:var(--gold);break-after:avoid}
+p{margin:0 0 8px}
+.kapitel{break-before:page}
+.titelseite{height:255mm;display:flex;flex-direction:column;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.logo img{width:64px;height:64px}
+.logo .marke{font-size:13pt;font-weight:700;color:var(--gold);letter-spacing:.5px}
+.untertitel{font-size:13pt;color:var(--mu);margin-bottom:26px}
+.inhalt{border:1px solid var(--linie);border-radius:10px;padding:14px 18px;background:#fafbfc}
+.inhalt ol{margin:6px 0 0;padding-left:20px}
+.inhalt li{margin:3px 0}
+.fuss{color:var(--mu);font-size:9pt}
+.stufen{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.stufe{border:1px solid var(--linie);border-radius:10px;padding:12px 14px;break-inside:avoid}
+.stufe .kopf{font-weight:700;font-size:11pt;margin-bottom:4px}
+.stufe ul{margin:4px 0 0;padding-left:18px}
+.marke-s{display:inline-block;font-size:8pt;font-weight:700;border-radius:20px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+.m1{background:var(--blau2);color:var(--blau)}
+.m2{background:var(--gold2);color:var(--gold)}
+.wer{display:inline-block;font-size:8.5pt;font-weight:700;color:#fff;background:var(--ink);border-radius:4px;padding:1px 7px;margin-bottom:6px}
+.wer.alle{background:var(--gruen)}
+ol.schritte{list-style:none;counter-reset:s;padding:0;margin:8px 0 12px}
+ol.schritte>li{counter-increment:s;position:relative;padding:2px 0 8px 38px;break-inside:avoid}
+ol.schritte>li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#fff;font-weight:700;font-size:10.5pt;display:flex;align-items:center;justify-content:center}
+ol.schritte>li b.t{display:block}
+.pfad{font-weight:600;background:#f1f3f7;border:1px solid var(--linie);border-radius:4px;padding:0 5px;white-space:nowrap}
+code,.code{font-family:"DejaVu Sans Mono",monospace;font-size:9pt;background:#f1f3f7;border:1px solid var(--linie);border-radius:4px;padding:0 4px}
+pre{font-family:"DejaVu Sans Mono",monospace;font-size:9pt;background:#1d2230;color:#e8ecf3;border-radius:8px;padding:10px 12px;margin:6px 0 10px;white-space:pre-wrap;break-inside:avoid}
+.kasten{border-radius:8px;padding:10px 13px;margin:10px 0;break-inside:avoid;border-left:5px solid}
+.kasten b.k{display:block;margin-bottom:2px}
+.tipp{background:var(--gruen2);border-color:var(--gruen)}
+.warn{background:var(--rot2);border-color:var(--rot)}
+.info{background:var(--blau2);border-color:var(--blau)}
+table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:9.6pt;break-inside:auto}
+th{background:#f1f3f7;text-align:left;font-weight:700}
+th,td{border:1px solid var(--linie);padding:5px 8px;vertical-align:top}
+tr{break-inside:avoid}
+.ja{color:var(--gruen);font-weight:700}
+.nein{color:var(--rot);font-weight:700}
+.klein{font-size:8.8pt;color:var(--mu)}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bild{border:1px solid var(--linie);border-radius:10px;padding:12px;margin:10px 0;break-inside:avoid;background:#fafbfc}
+.fluss{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:9pt;text-align:center}
+.fluss .b{border:1.5px solid var(--gold);border-radius:8px;padding:8px 6px;background:#fff;flex:1}
+.fluss .b b{display:block;font-size:10pt}
+.fluss .p{color:var(--gold);font-weight:700;font-size:14pt}
+a{color:var(--blau);text-decoration:none}
+/* Build 407: eigene Klassen der Mitspieler-Anleitung */
+.foto{display:block;width:100%;border-radius:8px;border:1px solid var(--linie);margin:6px 0 4px}
+.foto.tv{background:#0f1117}
+.unterschrift{font-size:8.8pt;color:var(--mu);margin:0 0 12px}
+.discord{background:#313338;color:#dbdee1;border-radius:10px;padding:12px 16px;font-size:9.8pt;line-height:1.55;margin:8px 0 6px;break-inside:avoid}
+.discord .wer{background:#5865f2;margin:0 0 6px}
+.discord .eingabe{background:#383a40;border-radius:8px;padding:7px 12px;color:#dbdee1;font-family:"DejaVu Sans Mono",monospace;font-size:9.4pt;margin-bottom:10px}
+.discord .nur{font-size:8.4pt;color:#949ba4;margin-bottom:4px}
+.discord code{background:#2b2d31;border-color:#1e1f22;color:#dbdee1}
+.discord b{color:#f2f3f5}
+.check{list-style:none;padding:0;margin:6px 0 12px}
+.check li{padding:3px 0 3px 28px;position:relative;break-inside:avoid}
+.check li::before{content:"✓";position:absolute;left:4px;top:2px;color:var(--gruen);font-weight:700}
+.taste{display:inline-block;min-width:18px;text-align:center;font-weight:700;font-size:8.8pt;border:1px solid #b8bfcc;border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff}
+</style>
+</head>
+<body>
+
+<!-- ============================ TITELSEITE ============================ -->
+<section class="titelseite">
+  <div>
+    <div class="logo"><img src="_anleitung_assets/logo.png" alt=""><span class="marke">DRAGEND</span></div>
+    <h1>Dragend Town</h1>
+    <div class="untertitel">Für Mitspieler: mitmachen in fünf Schritten</div>
+    <p>Dragend Town verbindet deinen MiSTer mit unserem Discord-Server. Du siehst, wer gerade am MiSTer
+    sitzt und was gespielt wird, kannst vom Fernseher aus in den Kanal schreiben, Freunden Nachrichten
+    schicken und dich zum Netplay verabreden.</p>
+    <p><b>Alles ist aus, bis du es einschaltest.</b> Du entscheidest selbst, was die anderen sehen.</p>
+    <div class="inhalt" style="margin-top:22px">
+      <b>Inhalt</b>
+      <ol>
+        <li>Was ist Dragend Town?</li>
+        <li>Was du brauchst</li>
+        <li>Schritt 1 und 2: Discord – beitreten und anmelden</li>
+        <li>Schritt 3: die Verwaltung im Browser öffnen</li>
+        <li>Schritt 4 und 5: eintragen und testen</li>
+        <li>Am Fernseher: Tafel, Town-Fenster, Post</li>
+        <li>In Discord: die Befehle</li>
+        <li>Deine Daten und die Regeln</li>
+        <li>Wenn etwas nicht klappt</li>
+      </ol>
+    </div>
+  </div>
+  <div class="fuss">Für Dragend Build 405 oder neuer · Stand: Dezember 2026 · Die Einrichtung des Bots selbst
+  (für den Betreiber) steht in „Dragend Town – Einrichtung“ und im Handbuch, Abschnitt 8l-3.</div>
+</section>
+
+<!-- ============================ 1 ============================ -->
+<section class="kapitel">
+  <h2>1. Was ist Dragend Town?</h2>
+  <p>Auf unserem Discord-Server läuft ein kleines Programm, der <b>Town-Bot</b>. Dein Dragend meldet sich
+  bei ihm – und der Bot schreibt in den Town-Kanal und schickt die Neuigkeiten zurück an deinen Fernseher.</p>
+  <div class="bild">
+    <div class="fluss">
+      <div class="b"><b>Dein MiSTer</b>mit Dragend</div><div class="p">⇄</div>
+      <div class="b"><b>Town-Bot</b>beim Betreiber</div><div class="p">⇄</div>
+      <div class="b"><b>Discord</b>Town-Kanal</div>
+    </div>
+  </div>
+  <h3>Was du davon hast</h3>
+  <table>
+    <tr><th style="width:30%">Was</th><th>Wo</th></tr>
+    <tr><td><b>Die Tafel</b></td><td>Wer gerade am MiSTer ist und was gespielt wird, dazu Spielzeit und
+        RA-Erfolge der Woche – angepinnt im Discord und am Fernseher.</td></tr>
+    <tr><td><b>„2 online“</b></td><td>Unten auf der Hauptseite: wie viele <i>andere</i> gerade da sind.</td></tr>
+    <tr><td><b>Das Town-Fenster</b></td><td>Der Kanal am Fernseher – lesen und schreiben, mit Tastatur oder Pad.</td></tr>
+    <tr><td><b>Post</b></td><td>Freundesnachrichten von Spieler zu Spieler. Neue Post steht unten als „Post: 1“.</td></tr>
+    <tr><td><b>Meldungen</b></td><td>„🎮 Dragrem spielt Super Mario World (SNES)“, neue RA-Erfolge,
+        „sucht Mitspieler fürs Netplay“ – jedes einzeln schaltbar.</td></tr>
+    <tr><td><b>Bestenlisten</b></td><td>In Discord mit <code>/bestenliste</code>: Spielzeit oder RA-Erfolge.</td></tr>
+  </table>
+  <img class="foto tv" src="_anleitung_assets/town_hauptseite_unten.png" alt="">
+  <p class="unterschrift">Unten rechts auf der Hauptseite: zwei ungelesene Freundesnachrichten, zwei andere sind gerade online.</p>
+  <div class="kasten info"><b class="k">Kein Tauschplatz</b>
+  Über Dragend Town werden <b>keine ROMs oder Dateien</b> getauscht – nur Spielnamen, Erfolge und kurze Nachrichten.</div>
+</section>
+
+<!-- ============================ 2 ============================ -->
+<section class="kapitel">
+  <h2>2. Was du brauchst</h2>
+  <ul class="check">
+    <li><b>Dragend Build 405 oder neuer</b> – einfach wie gewohnt aktualisieren (am besten immer auf dem neuesten Stand).</li>
+    <li><b>Internet am MiSTer</b> – per Kabel oder WLAN. Ohne Netz startet jedes Spiel ganz normal, es wird dann nur nichts gemeldet.</li>
+    <li><b>Ein Discord-Konto</b> – kostenlos, App oder Browser.</li>
+    <li><b>Den Einladungslink</b> zu unserem Discord-Server – bekommst du vom Betreiber der Town.</li>
+    <li><b>Ein Handy oder PC im selben WLAN wie der MiSTer</b> – nur einmal, zum Eintragen im Browser.</li>
+    <li><b>Eine Tastatur am MiSTer</b> – <i>nur</i>, wenn du frei schreiben willst. Mit dem Pad gehen Schnellnachrichten.</li>
+  </ul>
+  <div class="kasten tipp"><b class="k">Dauert etwa zehn Minuten</b>
+  Danach musst du nie wieder etwas eintragen. Alles Weitere schaltest du bequem am Fernseher unter
+  <span class="pfad">System → Dragend Town (Discord)</span>.</div>
+  <h3>Was du NICHT brauchst</h3>
+  <p>Kein eigenes Programm, keine Freigabe im Router, kein Konto außer Discord. Den Town-Bot betreibt jemand anderes für alle.</p>
+</section>
+
+<!-- ============================ 3 ============================ -->
+<section class="kapitel">
+  <h2>3. Schritt 1 und 2: Discord – beitreten und anmelden</h2>
+  <ol class="schritte">
+    <li><b class="t">Dem Server beitreten</b>
+      Den Einladungslink öffnen und <span class="pfad">Einladung annehmen</span>. Den Town-Kanal
+      (z. B. <b>#dragend-town</b>) siehst du dann links in der Kanalliste.</li>
+    <li><b class="t">/anmelden eingeben</b>
+      In einem Kanal des Servers ins Nachrichtenfeld <code>/anmelden</code> tippen, den Befehl des Bots aus der
+      Liste wählen und Enter drücken. Wer will, gibt dahinter einen Spitznamen an – sonst gilt dein Discord-Name.</li>
+  </ol>
+  <p>Die Antwort siehst <b>nur du</b>. Sie sieht ungefähr so aus:</p>
+  <div class="discord">
+    <div class="eingabe">/anmelden name: Dragrem</div>
+    <div class="nur">👁 Nur du kannst das sehen</div>
+    🔑 <b>Dein Dragend-Town-Zugang</b> (nur du siehst das):<br>
+    Town-Server: <code>https://beispiel.tail1234.ts.net</code><br>
+    Schlüssel: <code>Xy7…(eine lange Zeichenkette)…Q2</code><br><br>
+    Im Browser die Dragend-Verwaltung öffnen (<code>http://&lt;MiSTer&gt;:8090</code>), Reiter <b>Town</b>,
+    beides bei „Town-Bot“ eintragen, Speichern, Testnachricht.
+  </div>
+  <p class="unterschrift">Beispiel – dein Town-Server und dein Schlüssel sehen anders aus.</p>
+  <div class="kasten warn"><b class="k">Der Schlüssel gehört nur dir</b>
+  Wer ihn kennt, kann in deinem Namen schreiben. Nicht weitergeben, nicht in einen Kanal posten, nicht abfotografieren.
+  Ist er doch bekannt geworden: einfach noch einmal <code>/anmelden</code> – der alte gilt sofort nicht mehr.</div>
+  <div class="kasten tipp"><b class="k">Lass die Antwort offen</b>
+  Im nächsten Schritt kopierst du Town-Server und Schlüssel in den Browser. Am einfachsten machst du die Schritte
+  3 bis 5 am selben Gerät, auf dem auch Discord offen ist.</div>
+</section>
+
+<!-- ============================ 4 ============================ -->
+<section class="kapitel">
+  <h2>4. Schritt 3: die Verwaltung im Browser öffnen</h2>
+  <p>Die Verwaltung ist eine Webseite, die dein MiSTer selbst anbietet. Dort trägst du die beiden Angaben ein –
+  am Fernseher müsstest du sie sonst Zeichen für Zeichen mit dem Pad tippen.</p>
+  <ol class="schritte">
+    <li><b class="t">Am Fernseher einschalten</b>
+      <span class="pfad">System → Wartung → Verwaltung im Browser: AUS</span> wählen und mit <b>A</b> einschalten.
+      Danach steht dort die Adresse, z. B. <span class="pfad">Verwaltung im Browser: AN – http://192.168.178.20:8090</span>.</li>
+    <li><b class="t">Im Browser öffnen</b>
+      Diese Adresse am Handy oder PC im <b>selben WLAN</b> in die Adresszeile tippen (nicht in die Google-Suche).</li>
+    <li><b class="t">PIN, falls gefragt</b>
+      Hast du eine PIN für die Verwaltung gesetzt, gib sie ein. Sie steht am Fernseher direkt darunter.</li>
+    <li><b class="t">Reiter „Town“</b>
+      Oben rechts auf <b>Town</b> tippen.</li>
+  </ol>
+  <div class="kasten info"><b class="k">Nach dem Eintragen wieder ausschalten?</b>
+  Kannst du – die Verwaltung braucht Dragend Town nicht. Sie ist nur zum Eintragen da.</div>
+</section>
+
+<!-- ============================ 5 ============================ -->
+<section class="kapitel">
+  <h2>5. Schritt 4 und 5: eintragen und testen</h2>
+  <img class="foto" src="_anleitung_assets/town_verwaltung.png" alt="" style="width:78%;margin:0 auto 4px">
+  <p class="unterschrift" style="text-align:center">Die Verwaltung im Browser, Reiter Town – so sieht es vor dem Speichern aus.</p>
+  <ol class="schritte">
+    <li><b class="t">Webhook-Adresse leer lassen</b>
+      Die brauchst du mit dem Town-Bot nicht.</li>
+    <li><b class="t">Town-Server und Schlüssel einfügen</b>
+      Beides genau so aus der Discord-Antwort kopieren (ohne die Anführungszeichen drumherum).
+      Der Schlüssel wird als Punkte angezeigt – das ist richtig so.</li>
+    <li><b class="t">Spitzname</b>
+      So erscheinst du in der Town (höchstens 32 Zeichen).</li>
+    <li><b class="t">Häkchen setzen</b> – siehe Tabelle unten. Was du nicht anhakst, passiert nicht.</li>
+    <li><b class="t">Speichern, dann Testnachricht</b>
+      Erwartet: <i>„Mit dem Town-Bot verbunden als Dragrem – die Testnachricht steht im Discord-Kanal.“</i>
+      Im Town-Kanal steht dann „👋 Dragrem ist mit der Dragend Town verbunden.“ <b>Fertig!</b></li>
+  </ol>
+</section>
+
+<section class="kapitel">
+  <h2>Die Häkchen</h2>
+  <table>
+    <tr><th style="width:36%">Häkchen</th><th>Was dann passiert</th></tr>
+    <tr><td>„Spielt gerade“ melden</td><td>Beim Spielstart: „🎮 <i>Spitzname</i> spielt <i>Spiel</i> (<i>System</i>)“
+        – dasselbe Spiel höchstens alle 15 Minuten. Auf der Tafel steht dein Spiel, und deine Spielzeit zählt für
+        die Bestenliste (Runden ab einer Minute).</td></tr>
+    <tr><td>RA-Erfolge melden</td><td>Jeder neue RetroAchievements-Erfolg mit Punkten. Braucht ein in Dragend
+        eingerichtetes RA-Konto.</td></tr>
+    <tr><td>Netplay-Suche im Kontextmenü</td><td>Bringt im Kontextmenü jedes Spiels den Punkt „Mitspieler suchen (Discord)“.</td></tr>
+    <tr><td>Mich auf der Tafel zeigen</td><td>Du stehst auf der Tafel, solange Dragend läuft („im Menü“ oder dein
+        Spiel). Ausschalten nimmt dich sofort herunter. Ist „Spielt gerade“ aus, steht dort nur „am MiSTer“.</td></tr>
+    <tr><td>Freundesnachrichten empfangen</td><td>Andere können dir Post schicken – und du ihnen. Ohne dieses
+        Häkchen gibt es keine Post.</td></tr>
+    <tr><td>… auch als Discord-Direktnachricht</td><td>Jede neue Freundesnachricht kommt zusätzlich als
+        Direktnachricht vom Bot – praktisch, wenn du nicht am MiSTer sitzt.</td></tr>
+  </table>
+  <div class="kasten tipp"><b class="k">Alles später am Fernseher umschaltbar</b>
+  Unter <span class="pfad">System → Dragend Town (Discord)</span> steht jeder Schalter einzeln, z. B.
+  <span class="pfad">Mich auf der Tafel zeigen: AN -&gt; ausschalten</span>.</div>
+  <h3>Was die Testnachricht sonst sagen kann</h3>
+  <table>
+    <tr><th style="width:42%">Meldung</th><th>Was du tust</th></tr>
+    <tr><td>„Town-Bot nicht erreichbar …“</td><td>Town-Server genau so wie in Discord eingetragen? Hat der MiSTer
+        Internet? Läuft der Bot gerade – frag den Betreiber. Mehr in Kapitel 9.</td></tr>
+    <tr><td>„Der Town-Bot kennt den Schlüssel nicht …“</td><td>In Discord noch einmal <code>/anmelden</code>
+        und den <b>neuen</b> Schlüssel eintragen.</td></tr>
+    <tr><td>„Zu viele Fehlversuche – eine Minute warten.“</td><td>Eine Minute warten, Schlüssel prüfen, noch einmal.</td></tr>
+  </table>
+</section>
+
+<!-- ============================ 6 ============================ -->
+<section class="kapitel">
+  <h2>6. Am Fernseher: Tafel, Town-Fenster, Post</h2>
+  <p>Alles findest du unter <span class="pfad">System → Dragend Town (Discord)</span>. Town-Fenster und Post gibt es
+  außerdem im <b>Kontextmenü</b> (<span class="taste">X</span> am Pad bzw. <span class="taste">F1</span>) auf der
+  Hauptseite und in jeder Liste.</p>
+  <h3>Das Town-Fenster</h3>
+  <img class="foto tv" src="_anleitung_assets/town_fenster.png" alt="">
+  <p class="unterschrift">Der Verlauf wie im Discord-Kanal, das Neueste unten – auch was direkt in Discord geschrieben wird. Alle 15 Sekunden neu.</p>
+  <table>
+    <tr><th style="width:30%">Taste</th><th>Was sie tut</th></tr>
+    <tr><td><span class="taste">↑</span> <span class="taste">↓</span></td><td>blättern</td></tr>
+    <tr><td>Tastatur: einfach lostippen</td><td>Schreiben – <span class="taste">Enter</span> schickt,
+        <span class="taste">Esc</span> bricht ab. Groß/klein, Umlaute und Satzzeichen gehen (deutsche Belegung,
+        <span class="taste">AltGr</span>+<span class="taste">Q</span> = @). Höchstens 200 Zeichen.</td></tr>
+    <tr><td><span class="taste">A</span> am Pad</td><td>Schnellnachricht: „Bin dabei!“, „Jemand Lust auf Netplay?“,
+        „Gleich zurück“, „Gute Runde!“, „Wer spielt mit?“, „Gute Nacht!“</td></tr>
+    <tr><td><span class="taste">Y</span></td><td>zur Post</td></tr>
+    <tr><td><span class="taste">B</span></td><td>zurück</td></tr>
+  </table>
+  <p class="klein">Gegen Spam: höchstens eine Nachricht alle 3 Sekunden und 10 pro Minute.</p>
+</section>
+
+<section class="kapitel">
+  <h3 style="margin-top:0">Post: Freundesnachrichten</h3>
+  <img class="foto tv" src="_anleitung_assets/town_post.png" alt="" style="width:82%">
+  <p class="unterschrift">Ein * heißt: noch ungelesen. Beim Öffnen der Post gilt alles als gelesen.</p>
+  <ol class="schritte">
+    <li><b class="t">Einschalten</b>
+      <span class="pfad">System → Dragend Town → Freundesnachrichten empfangen</span> (oder das Häkchen im Browser).</li>
+    <li><b class="t">Schreiben</b>
+      <span class="pfad">Neue Nachricht schreiben …</span> → Empfänger wählen (ein * heißt: gerade online) →
+      Tastatur oder Schnellnachricht.</li>
+    <li><b class="t">Lesen und antworten</b>
+      Eine Nachricht wählen: <b>Antworten</b>, <b>Löschen</b> oder den Absender <b>blockieren</b>.
+      Unter <span class="pfad">Blockierte Spieler …</span> gibst du jemanden wieder frei.</li>
+  </ol>
+  <p class="klein">Wer blockiert ist, merkt es nicht – seine Nachrichten kommen einfach nicht an. Gelesene Post
+  löscht der Bot nach 14 Tagen, ungelesene nach 30.</p>
+  <h3>Die Tafel</h3>
+  <img class="foto tv" src="_anleitung_assets/town_tafel.png" alt="" style="width:82%">
+  <p class="unterschrift"><span class="pfad">System → Dragend Town → Tafel: wer ist am MiSTer</span> – alle 30 Sekunden neu, jede Taste führt zurück.</p>
+  <h3>Mitspieler suchen</h3>
+  <p>Spiel in der Liste markieren → Kontextmenü (<span class="taste">X</span> / <span class="taste">F1</span>) →
+  <b>„Mitspieler suchen (Discord)“</b>. Im Kanal steht dann z. B. „🤝 Dragrem sucht Mitspieler fürs Netplay:
+  Street Fighter II (Arcade)“. Verabreden könnt ihr euch im Kanal oder im Town-Fenster.</p>
+</section>
+
+<!-- ============================ 7 ============================ -->
+<section class="kapitel">
+  <h2>7. In Discord: die Befehle</h2>
+  <table>
+    <tr><th style="width:30%">Befehl</th><th>Was er tut</th></tr>
+    <tr><td><code>/anmelden</code> [Name]</td><td>Town-Server und Schlüssel für Dragend – nur für dich sichtbar.
+        Noch einmal = neuer Schlüssel, der alte gilt dann nicht mehr (deine Statistik bleibt).</td></tr>
+    <tr><td><code>/wer</code></td><td>wer gerade am MiSTer ist</td></tr>
+    <tr><td><code>/bestenliste</code></td><td>Spielzeit oder RA-Erfolge – diese Woche oder gesamt</td></tr>
+    <tr><td><code>/spiel</code> Name</td><td>wer ein Spiel gespielt hat und wie lange (ein Teil des Namens genügt)</td></tr>
+    <tr><td><code>/abmelden</code></td><td>dich mit allen deinen Daten beim Bot löschen (Post, Sperren, Verlauf, Statistik)</td></tr>
+  </table>
+  <p>Im Town-Kanal kannst du ganz normal schreiben – mit eingeschaltetem Mitlesen beim Betreiber steht das dann
+  auch im Town-Fenster am Fernseher.</p>
+
+  <!-- ============================ 8 ============================ -->
+  <h2 style="margin-top:22px">8. Deine Daten und die Regeln</h2>
+  <table>
+    <tr><th>Wird gesendet (nur mit Häkchen)</th><th>Wird nie gesendet</th></tr>
+    <tr><td>Spitzname, Spielname und System<br>RA-Erfolg mit Punkten<br>Spielzeit einer Runde<br>
+        „im Menü“ / „am MiSTer“<br>was du schreibst</td>
+        <td>ROMs oder Dateien<br>Passwörter, dein RA-Zugang<br>Adressen aus deinem Heimnetz<br>
+        irgendetwas aus der Vorführung</td></tr>
+  </table>
+  <ul>
+    <li><b>Ehrlich gesagt:</b> Nachrichten und Post laufen über den Town-Bot und liegen in seiner Datenbank. Wer den
+      Bot betreibt, könnte sie lesen – Dragend Town ist kein verschlüsselter Messenger.</li>
+    <li>Der Schlüssel steht auf deinem MiSTer, wird im Browser nur gekürzt gezeigt, steht nicht in Sicherungen
+      und ist im Fehlerbericht geschwärzt.</li>
+    <li>Niemand kann über Dragend Town jemanden anpingen – <code>@everyone</code> in Namen wird entschärft.</li>
+    <li>Es gelten die Regeln unseres Discord-Servers.</li>
+  </ul>
+  <h3>Aussteigen</h3>
+  <p>Kurz Pause: die Häkchen ausschalten. Ganz raus: in Discord <code>/abmelden</code> und im Browser
+  <span class="pfad">Town-Bot entfernen</span>.</p>
+</section>
+
+<!-- ============================ 9 ============================ -->
+<section class="kapitel">
+  <h2>9. Wenn etwas nicht klappt</h2>
+  <table>
+    <tr><th style="width:36%">Problem</th><th>Lösung</th></tr>
+    <tr><td>Die Verwaltung im Browser öffnet nicht</td><td>Ist sie am Fernseher eingeschaltet (AN)? Ist das Handy im
+        selben WLAN wie der MiSTer (nicht im mobilen Netz)? Adresse in die <b>Adresszeile</b> tippen, mit
+        <code>http://</code> und <code>:8090</code>.</td></tr>
+    <tr><td>„Town-Bot nicht erreichbar“</td><td>Town-Server Zeichen für Zeichen mit der Discord-Antwort vergleichen.
+        Hat der MiSTer Internet (z. B. funktionieren RA oder Cover-Downloads)? Läuft der Bot gerade – frag den
+        Betreiber. Ist er nur kurz weg, geht danach alles von allein weiter.</td></tr>
+    <tr><td>„Der Town-Bot kennt den Schlüssel nicht“</td><td>Hast du später noch einmal <code>/anmelden</code>
+        gemacht? Dann gilt nur der neueste Schlüssel – eintragen, Speichern.</td></tr>
+    <tr><td>Der Betreiber sagt, die Adresse hat sich geändert</td><td>In Discord <code>/anmelden</code> – oder nur den
+        neuen Town-Server eintragen, der Schlüssel bleibt gleich. Speichern, Testnachricht.</td></tr>
+    <tr><td>/anmelden fehlt in Discord</td><td>Bist du auf dem richtigen Server? Discord-App neu laden
+        (am PC <span class="taste">Strg</span>+<span class="taste">R</span>).</td></tr>
+    <tr><td>Ich stehe nicht auf der Tafel</td><td>„Mich auf der Tafel zeigen“ an? Nach dem Einschalten kann es bis
+        zu einer Minute dauern.</td></tr>
+    <tr><td>Auf der Tafel steht kein Spiel</td><td>„Spielt gerade“ ist aus – dann steht dort nur „am MiSTer“.</td></tr>
+    <tr><td>Niemand kann mir Post schicken</td><td>„Freundesnachrichten empfangen“ muss an sein – bei dir <i>und</i>
+        beim anderen.</td></tr>
+    <tr><td>Ich kann nicht schreiben</td><td>Ohne Tastatur gibt es nur Schnellnachrichten (<span class="taste">A</span>).
+        „Zu schnell“: höchstens eine Nachricht alle 3 Sekunden, 10 pro Minute.</td></tr>
+    <tr><td>„2 online“ fehlt</td><td>Ist sonst gerade niemand da, steht dort nichts. Die Zahl kommt einmal pro Minute.</td></tr>
+  </table>
+  <div class="kasten info"><b class="k">Hilft alles nichts?</b>
+  Am MiSTer <span class="pfad">System → Wartung → Fehler melden</span>. Schlüssel und Adressen sind darin
+  geschwärzt – den Bericht kannst du dem Betreiber gefahrlos schicken.</div>
+</section>
+
+</body>
+</html>

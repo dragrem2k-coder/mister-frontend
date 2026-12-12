@@ -28,6 +28,7 @@ Ausfuehren:
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -417,6 +418,26 @@ try:
                             {"webhook": HOOK})
     check("neue Adresse eingetragen", st == 200
           and TOWN.laden()["webhook"] == HOOK)
+    # Build 407: im Browser ueberschrieb die Meldung "nicht erreichbar"
+    # die Beschriftung des Knopfs "Town-Bot entfernen" (derselbe
+    # Schluessel zweimal im selben Objekt) - kein Schluessel doppelt.
+    import collections as _col
+    _h = open(os.path.join(os.path.dirname(H.FRONTEND_PY), "verwaltung.html"),
+              encoding="utf-8").read()
+    _i = _h.index("const T = {")
+    _de, _en = _h.index("  de: {", _i), _h.index("  en: {", _i)
+    _ende = _h.index("\n};", _en)
+    for _sp, _a, _b in (("de", _de, _en), ("en", _en, _ende)):
+        _k = re.findall(r'(?:[{,]\s*)([A-Za-z_][A-Za-z0-9_]*):["\'`]',
+                        _h[_a:_b])
+        _dop = [k_ for k_, n_ in _col.Counter(_k).items() if n_ > 1]
+        check("Verwaltung (%s): kein Text-Schluessel doppelt (%d)"
+              % (_sp, len(_k)), len(_k) > 100 and not _dop, _dop)
+    check("Verwaltung: Knopf 'Town-Bot entfernen' heisst so, die Meldung "
+          "hat eigene Schluessel (auch fuer https)",
+          'town_bot_weg:"Town-Bot entfernen"' in _h
+          and "town_bot_fern:" in _h and "town_bot_fern_https:" in _h
+          and "j.https ? L.town_bot_fern_https : L.town_bot_fern" in _h)
     st = V.anfrage("POST", "/api/town", K, "192.168.1.2", {"entfernen": True})
     check("POST ohne X-Dragend: 403", st[0] == 403
           and TOWN.laden()["webhook"] == HOOK)
@@ -621,6 +642,20 @@ try:
         check("Bot aus: Testnachricht nennt die Gruende (Fenster, Adresse, "
               "Firewall)", f._town_test() == fm.t("town_bot_weg")
               and "8091" in fm.t("town_bot_weg"))
+        # Build 407: Bot beim Betreiber ueber https (Tailscale Funnel) -
+        # dann gilt die Firewall-Frage nicht dem am MiSTer.
+        _srv_alt = TOWN.laden()["server"]
+        TOWN.speichern(dict(TOWN.laden(), server="https://127.0.0.1:1"))
+        https_text = f._town_test()
+        https_send = f._town_ergebnis(False, 0, "gut")
+        TOWN.speichern(dict(TOWN.laden(), server=_srv_alt))
+        check("https-Adresse: 'nicht erreichbar' ohne Firewall, mit "
+              "Betreiber", https_text == fm.t("town_bot_weg_https")
+              and https_send == fm.t("town_bot_weg_https")
+              and "8091" not in https_text and "Betreiber" in https_text,
+              https_text)
+        check("http-Adresse: beim Senden weiter mit Firewall-Hinweis",
+              f._town_ergebnis(False, 0, "gut") == fm.t("town_bot_weg"))
         rc_q = QUELLE[QUELLE.index("    def run_core(self"):]
         rc_q = rc_q[:rc_q.index("\n    def ", 10)]
         nicht_vf = rc_q.split("if not vorfuehrung:\n            record_playtime"
@@ -671,8 +706,15 @@ try:
                                  {})
         check("Testnachricht mit Bot: hallo mit Namen",
               json.loads(roh) == {"ok": True, "status": 200, "bot": True,
-                                  "name": "Dragrem"}
+                                  "name": "Dragrem", "https": False}
               and gerufen[0][2] == "/api/hallo")
+        # Build 407: mit https-Adresse meldet der Browser das mit
+        TOWN.speichern(dict(TOWN.laden(), server="https://pc.xyz.ts.net"))
+        st, _t, roh = V2.anfrage("POST", "/api/town_test", KP, "192.168.1.2",
+                                 {})
+        check("Testnachricht mit Bot ueber https: 'https' gemeldet",
+              json.loads(roh).get("https") is True)
+        TOWN.speichern(dict(TOWN.laden(), server="http://10.0.0.9:8091"))
         st, _t, roh = V2.anfrage("POST", "/api/town", KP, "192.168.1.2",
                                  {"bot_entfernen": True})
         check("Town-Bot entfernen: zurueck zum Webhook",

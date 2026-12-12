@@ -30,6 +30,38 @@ for p in anleitung_source:Dragend_Anleitung \
 done
 ```
 
+## Dragend Town: Einrichtung und Mitspieler (seit Build 407)
+
+Zwei eigene Anleitungen, nur auf Deutsch, mit eigener Fußzeile (Seitenzahl)
+– deshalb über Playwright statt `--print-to-pdf`:
+
+| PDF | Quelle | Inhalt |
+|---|---|---|
+| `Dragend_Town_Einrichtung.pdf` | `town_einrichtung_source.html` | für den Betreiber: Webhook, Bot anlegen und starten, Tailscale Funnel, Sicherheit, Fehler |
+| `Dragend_Town_Mitspieler.pdf` | `town_mitspieler_source.html` | für Mitspieler: beitreten, `/anmelden`, Verwaltung, Fernseher, Discord, Datenschutz |
+
+Die Bilder `_anleitung_assets/town_*.png` sind echte Dragend-Bilder (Town-Fenster,
+Post, Tafel, Hauptseite) und die echte Verwaltung im Browser, mit erfundenen
+Beispieldaten.
+
+```bash
+cat > /tmp/town_pdf.js <<'JS'
+const { chromium } = require('playwright');
+(async () => {
+  const [src, out, titel] = process.argv.slice(2);
+  const b = await chromium.launch(); const p = await b.newPage();
+  await p.goto('file://' + src); await p.waitForLoadState('networkidle');
+  await p.pdf({path: out, format: 'A4', printBackground: true, preferCSSPageSize: true,
+    displayHeaderFooter: true, headerTemplate: '<div></div>',
+    footerTemplate: '<div style="font-size:8px;color:#8a90a0;width:100%;text-align:center">'
+      + titel + ' · Seite <span class="pageNumber"></span> von <span class="totalPages"></span></div>'});
+  await b.close();
+})();
+JS
+node /tmp/town_pdf.js "$PWD/docs/town_einrichtung_source.html" docs/Dragend_Town_Einrichtung.pdf "Dragend Town – Einrichtung"
+node /tmp/town_pdf.js "$PWD/docs/town_mitspieler_source.html" docs/Dragend_Town_Mitspieler.pdf "Dragend Town – für Mitspieler"
+```
+
 ## Die Funktionsliste ist der siebte Fall — und läuft anders
 
 `Dragend_Funktionsliste.pdf` hat **keine** handgeschriebene HTML-Quelle.

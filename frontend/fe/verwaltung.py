@@ -1629,7 +1629,10 @@ class Verwaltung(object):
                     d["server"], d["schluessel"], "/api/hallo", {})
                 return 200, "application/json", _j({
                     "ok": bool(ok), "status": status, "bot": True,
-                    "name": (antwort or {}).get("name", "")})
+                    "name": (antwort or {}).get("name", ""),
+                    # Build 407: Bot beim Betreiber (https) - dann kein
+                    # Firewall-Hinweis
+                    "https": d["server"].lower().startswith("https://")})
             text = ("👋 Test aus Dragend - **%s** ist mit der Town verbunden."
                     if self.sprache_fn() == "de" else
                     "👋 Test from Dragend - **%s** is connected to the town.")

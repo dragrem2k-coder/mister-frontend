@@ -349,6 +349,40 @@ try:
     check("Adresse im Heimnetz: eine IPv4-Adresse",
           S.lan_adresse().count(".") == 3)
 
+    # Build 407 (Bot 1.6): hinter Tailscale Funnel kommt alles von
+    # 127.0.0.1 - gesperrt wird trotzdem nur, wer falsch klopft.
+    check("echte_ip: direkt aus dem Netz - X-Forwarded-For egal",
+          S.echte_ip("192.168.1.9", "1.2.3.4") == "192.168.1.9")
+    check("echte_ip: vom eigenen Rechner - der letzte Eintrag zaehlt",
+          S.echte_ip("127.0.0.1", "6.6.6.6, 5.6.7.8") == "5.6.7.8"
+          and S.echte_ip("::1", " 2001:db8::1 ") == "2001:db8::1")
+    check("echte_ip: ohne oder mit Unsinn - die Verbindung selbst",
+          S.echte_ip("127.0.0.1", None) == "127.0.0.1"
+          and S.echte_ip("127.0.0.1", "x, kaputt") == "127.0.0.1"
+          and S.echte_ip("127.0.0.1", "") == "127.0.0.1"
+          and S.echte_ip("kein-ip", "1.2.3.4") == "kein-ip")
+    api_f = K.Api(K.Daten(os.path.join(TMP, "funnel.db")), "de")
+    srv = S.TownServer(api_f, port=0, host="127.0.0.1")
+    port = srv.start()
+    basis = "http://127.0.0.1:%d" % port
+    try:
+        for _ in range(K.FEHLVERSUCHE_JE_MINUTE + 1):
+            st_a = http("GET", "/api/tafel",
+                        kopf={"X-Town-Schluessel": "f" * 30,
+                              "X-Forwarded-For": "203.0.113.7"})[0]
+        st_b = http("GET", "/api/tafel",
+                    kopf={"X-Town-Schluessel": "f" * 30,
+                          "X-Forwarded-For": "203.0.113.8"})[0]
+        st_c = http("GET", "/api/tafel",
+                    kopf={"X-Town-Schluessel": "f" * 30,
+                          "X-Forwarded-For": "203.0.113.8, 203.0.113.7"})[0]
+        check("hinter dem Funnel: der Falschklopfer gesperrt (429), ein "
+              "anderer nicht (401)", st_a == 429 and st_b == 401, (st_a, st_b))
+        check("vorangestellte Adresse hilft dem Gesperrten nicht",
+              st_c == 429, st_c)
+    finally:
+        srv.stop()
+
     # -----------------------------------------------------------------
     print()
     print("Test 8: Town-Fenster, Kanal-Nachrichten, Freundesnachrichten "
@@ -582,7 +616,8 @@ try:
             bot = B.TownBot(d, api, "http://192.168.1.5:8091")
             namen = sorted(c.name for c in bot.tree.get_commands())
             check("Befehle", namen == ["abmelden", "anmelden", "bestenliste",
-                                       "spiel", "town-einrichten", "wer"],
+                                       "spiel", "town-adresse",
+                                       "town-einrichten", "wer"],
                   namen)
             ein = bot.tree.get_command("town-einrichten")
             check("/town-einrichten nur fuer Admins",
@@ -598,6 +633,49 @@ try:
             check("/anmelden: nur fuer ihn, mit Adresse und Schluessel",
                   privat and "http://192.168.1.5:8091" in text
                   and d.spieler(schl) == (1, "Dragrem"))
+            # Build 407 (Bot 1.6): /town-adresse
+            gespeichert = []
+            bot.adresse_speichern = gespeichert.append
+            ta = bot.tree.get_command("town-adresse")
+            check("/town-adresse nur fuer Admins",
+                  ta.default_permissions is not None
+                  and ta.default_permissions.manage_guild)
+            ia = Ia()
+            await ta.callback(ia, adresse="")
+            check("/town-adresse leer: zeigt die jetzige, aendert nichts",
+                  "http://192.168.1.5:8091" in ia.response.gesendet[0][0]
+                  and ia.response.gesendet[0][1] is True and not gespeichert)
+            for falsch in ("https://x.ts.net/api", "ftp://x", "a b",
+                           "https://x:70000"):
+                ia = Ia()
+                await ta.callback(ia, adresse=falsch)
+                if "keine gültige" not in ia.response.gesendet[0][0]:
+                    break
+            check("/town-adresse ungueltig: abgewiesen, nichts gespeichert",
+                  "keine gültige" in ia.response.gesendet[0][0]
+                  and not gespeichert
+                  and bot.adresse == "http://192.168.1.5:8091", falsch)
+            ia = Ia()
+            await ta.callback(ia, adresse=" https://mein-pc.xyz.ts.net/ ")
+            check("/town-adresse gueltig: gesaeubert, gespeichert, privat",
+                  gespeichert == ["https://mein-pc.xyz.ts.net"]
+                  and bot.adresse == "https://mein-pc.xyz.ts.net"
+                  and ia.response.gesendet[0][1] is True
+                  and "Schlüssel bleibt" in ia.response.gesendet[0][0])
+            ia = Ia()
+            await bot.tree.get_command("anmelden").callback(ia, name="")
+            schl2 = ia.response.gesendet[0][0].split("Schlüssel: `")[1] \
+                .split("`")[0]
+            check("/anmelden verschickt danach die neue Adresse",
+                  "`https://mein-pc.xyz.ts.net`" in ia.response.gesendet[0][0]
+                  and d.spieler(schl2) == (1, "Dragrem"))
+            schl = schl2
+            bot.adresse_auto = "http://192.168.1.5:8091"
+            ia = Ia()
+            await ta.callback(ia, adresse="AUTO")
+            check("/town-adresse auto: zurueck aufs Heimnetz, Eintrag weg",
+                  gespeichert[-1] == ""
+                  and bot.adresse == "http://192.168.1.5:8091")
             kanal = Kanal()
 
             async def k():
@@ -792,6 +870,45 @@ try:
                          "--adresse", "http://x:1"],
                         fehler=ConnectionError("weg"))
         check("kein Internet: Hinweis", rc == 1 and "Internet" in aus, aus)
+        # Build 407 (Bot 1.6)
+        rc, aus = start(["--ordner", ordner, "--port", str(freier_port())])
+        check("ohne Adresse: Heimnetz, mit Hinweis auf Funnel und "
+              "/town-adresse", rc == 0 and "nur MiSTer in deinem Heimnetz"
+              in aus and "/town-adresse" in aus, aus)
+        B.config_speichern(cfgp2, {"token": TOK, "port": 8091,
+                                   "adresse": "https://x.ts.net/pfad"})
+        rc, aus = start(["--ordner", ordner, "--port", str(freier_port())])
+        check("ungueltige Adresse in town_bot.json: Hinweis, es gilt die "
+              "automatische", rc == 0 and "ungueltig" in aus
+              and "Town-Server fuer Dragend: http://" in aus, aus)
+        B.config_speichern(cfgp2, {"token": TOK, "port": 8091,
+                                   "adresse": "https://mein-pc.xyz.ts.net/"})
+        gebaut = []
+        _init = B.TownBot.__init__
+
+        def init(self, *a_, **kw):
+            gebaut.append(kw)
+            _init(self, *a_, **kw)
+        B.TownBot.__init__ = init
+        try:
+            rc, aus = start(["--ordner", ordner, "--port",
+                             str(freier_port())])
+        finally:
+            B.TownBot.__init__ = _init
+        check("gueltige Adresse: gesaeubert benutzt, kein Heimnetz-Hinweis",
+              rc == 0 and "Town-Server fuer Dragend: "
+              "https://mein-pc.xyz.ts.net\n" in aus
+              and "Heimnetz" not in aus.split("Town-Server")[1]
+              .split("Fenster offen")[0], aus)
+        kw0 = gebaut[-1] if gebaut else {}
+        kw0.get("adresse_speichern", lambda n: None)("https://neu.ts.net")
+        nach = B.config_laden(cfgp2)
+        kw0.get("adresse_speichern", lambda n: None)("")
+        nach2 = B.config_laden(cfgp2)
+        check("/town-adresse speichert in town_bot.json, Token bleibt",
+              nach.get("adresse") == "https://neu.ts.net"
+              and nach.get("token") == TOK and "adresse" not in nach2
+              and nach2.get("token") == TOK, (nach, nach2))
         eingaben = ["\x16falsch", "\x16" + TOK + "\r"]
         _gp = B.getpass.getpass
         B.getpass.getpass = lambda prompt="": eingaben.pop(0)
@@ -814,6 +931,34 @@ try:
               == TOK and TOK not in aus.getvalue())
 finally:
     shutil.rmtree(TMP, ignore_errors=True)
+
+# Build 407: die beiden Town-Anleitungen (docs/PDF_ERZEUGEN.md)
+_DOCS = os.path.join(os.path.dirname(_BOT), "docs")
+import re as _re
+for _q, _pdf, _muss in (
+        ("town_einrichtung_source.html", "Dragend_Town_Einrichtung.pdf",
+         ("tailscale funnel --bg 8091", "/town-adresse", "Run workflow",
+          "Message Content Intent", "Dragend_Town_Mitspieler.pdf")),
+        ("town_mitspieler_source.html", "Dragend_Town_Mitspieler.pdf",
+         ("/anmelden", "Verwaltung im Browser: AUS", "Town-Bot entfernen",
+          "Freundesnachrichten empfangen", "/abmelden",
+          "kein verschlüsselter Messenger"))):
+    with open(os.path.join(_DOCS, _q), encoding="utf-8") as _f:
+        _h = _f.read()
+    _fehlt = [m for m in _muss if m not in _h]
+    _bilder = _re.findall(r'src="([^"]+)"', _h)
+    _ohne = [b for b in _bilder if b.startswith("http")
+             or not os.path.isfile(os.path.join(_DOCS, b))]
+    _pdf_p = os.path.join(_DOCS, _pdf)
+    # (Kein Vergleich der Dateizeiten: nach einem git clone sagen sie
+    # nichts ueber die Reihenfolge.)
+    _ok = (not _fehlt and _bilder and not _ohne and os.path.isfile(_pdf_p)
+           and os.path.getsize(_pdf_p) > 50000)
+    print(("  OK   " if _ok else "  FEHL ") + "Anleitung %s: Inhalt, Bilder "
+          "vorhanden und lokal, PDF da" % _q,
+          _fehlt, _ohne)
+    if not _ok:
+        fails.append("Anleitung " + _q)
 
 # Kein Token und keine Webhook-Adresse im Bot-Ordner
 for n in os.listdir(_BOT):

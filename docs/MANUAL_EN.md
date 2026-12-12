@@ -2135,7 +2135,7 @@ is on the MiSTer right now and keeps count. That gives you:
   time and RA achievements of the week;
 - **commands in Discord:** `/wer` (who), `/bestenliste` (leaderboard: play
   time or RA achievements, week or all time), `/spiel <name>` (who played
-  it?);
+  it?), for admins `/town-einrichten` and since build 407 `/town-adresse`;
 - **the board on the TV:** *System → Dragend Town (Discord) → Board: who is
   on the MiSTer* – refreshes every 30 seconds, any button goes back;
 - **"2 online" on the main page** (since build 403, bot 1.3 or newer): bottom
@@ -2193,11 +2193,28 @@ minute or more). `/anmelden` again gives a new key, the old one stops
 working. `/abmelden` deletes you and all your data at the bot.
 
 **Home network only or from anywhere?** With the bot on your PC, at first
-only MiSTers on the same network reach it. Players from outside need a port
-forward in the router (TCP 8091 to the PC) and a fixed address (DynDNS) – or
-later a server in the cloud. The connection between Dragend and the bot is
-then unencrypted (`http`); for permanent use on the internet put a server
-with `https` in front.
+only MiSTers on the same network reach it. Since build 407 (bot 1.6) it works
+from anywhere with **Tailscale Funnel** – free, with `https`, no router port
+forward; the players' MiSTers need nothing for it:
+
+1. Install Tailscale on the bot PC (tailscale.com/download) and sign in.
+2. In a command prompt: `tailscale funnel --bg 8091`. The first time, open
+   the link shown, allow Funnel, run the command again. Tailscale shows the
+   address, e.g. `https://your-pc.tail1234.ts.net`.
+3. Check the address in a browser: it shows "Dragend Town Bot".
+4. In Discord **`/town-adresse https://your-pc.tail1234.ts.net`** (admins
+   only). From now on `/anmelden` sends this address; `/town-adresse` without
+   an address shows it, `/town-adresse auto` goes back to the home network.
+5. Anyone already connected only enters the new Town server in the browser –
+   the key stays the same.
+
+The PC has to be running. Behind Funnel every request seems to come from the
+PC itself, so for the lock after failed attempts the bot uses the real
+sender's address that Funnel passes on – whoever knocks wrong only locks
+themselves out. A port forward with DynDNS would also work, but unencrypted
+(`http`). In full detail: **`docs/Dragend_Town_Einrichtung.pdf`** (for you as
+the operator) and **`docs/Dragend_Town_Mitspieler.pdf`** (to pass on to the
+players, with pictures; both in German).
 
 ### Town window and friend messages (since build 405, bot 1.5)
 

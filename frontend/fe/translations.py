@@ -635,6 +635,11 @@ TRANSLATIONS = {
     # Build 404: WARUM es nicht geht, statt nur einer Zahl
     "town_bot_weg": {"en": "Town bot not reachable. Is the bot window open? Is the Town server right? Windows firewall: allow port 8091 on the private network.",
                      "de": "Town-Bot nicht erreichbar. Läuft das Bot-Fenster? Stimmt der Town-Server? Windows-Firewall: Port 8091 im privaten Netz erlauben."},
+    # Build 407: ueber eine https-Adresse (Tailscale Funnel, Server) laeuft
+    # der Bot beim Betreiber - die Firewall-Frage gilt dann nicht dem, der
+    # am MiSTer sitzt.
+    "town_bot_weg_https": {"en": "Town bot not reachable. Is the Town server right? Is the bot running right now (ask whoever runs it)? Does the MiSTer have internet?",
+                           "de": "Town-Bot nicht erreichbar. Stimmt der Town-Server? Läuft der Bot gerade (frag den Betreiber)? Hat der MiSTer Internet?"},
     "town_bot_schluessel": {"en": "The Town bot does not know this key - type /anmelden in Discord and enter the new key.",
                             "de": "Der Town-Bot kennt den Schlüssel nicht - in Discord /anmelden und den neuen Schlüssel eintragen."},
     "town_bot_gesperrt": {"en": "Too many failed attempts - wait a minute.",

@@ -28841,12 +28841,24 @@ class Frontend:
             return self._town_eingabe(titel)
         return t(self.TOWN_SCHNELL[wahl - 1])
 
+    def _town_weg_schluessel(self):
+        """Build 407: "nicht erreichbar" - mit Firewall-Hinweis fuer den
+        Bot im eigenen Heimnetz (http), ohne fuer eine https-Adresse
+        (Tailscale Funnel, Server beim Betreiber)."""
+        try:
+            server = str(self.town.einstellungen().get("server") or "")
+        except Exception:                                # noqa: BLE001
+            server = ""
+        return ("town_bot_weg_https" if server.lower().startswith("https://")
+                else "town_bot_weg")
+
     def _town_ergebnis(self, ok, status, gut):
         if ok:
             return gut
         if status == 429:
             return t("town_zu_schnell")
-        return t({0: "town_bot_weg", 401: "town_bot_schluessel"}.get(
+        return t({0: self._town_weg_schluessel(),
+                  401: "town_bot_schluessel"}.get(
             status, "town_nicht_geklappt"),
             *((status,) if status not in (0, 401) else ()))
 
@@ -29015,7 +29027,8 @@ class Frontend:
             if ok:
                 return t("town_bot_ok", name)
             # Build 404: der Grund statt nur einer Zahl
-            return t({0: "town_bot_weg", 401: "town_bot_schluessel",
+            return t({0: self._town_weg_schluessel(),
+                      401: "town_bot_schluessel",
                       429: "town_bot_gesperrt"}.get(status, "town_test_fehler"),
                      *((status,) if status not in (0, 401, 429) else ()))
         ok, status = TOWN.senden_jetzt(d["webhook"], t(

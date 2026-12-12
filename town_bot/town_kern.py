@@ -35,7 +35,7 @@ import threading
 import time
 from collections import deque
 
-VERSION = "1.5"
+VERSION = "1.6"
 ONLINE_SEK = 180               # so lange gilt man nach einem Lebenszeichen
 MAX_KOERPER = 8192
 MAX_TEXT = 120
@@ -153,6 +153,27 @@ def t(sprache, schluessel, *werte):
 
 
 # ---------------------------------------------------------- Schluessel
+# Build 407 (Bot 1.6): die Adresse, die /anmelden verschickt - dieselbe
+# Regel wie in Dragend (fe/town.py, server_saeubern()): http oder https,
+# Rechnername oder IP, hoechstens ein Port, kein Pfad. Sonst merkt man
+# einen Tippfehler erst, wenn ein Mitspieler sie eintraegt.
+_ADRESSE = re.compile(
+    r"^(https?)://([A-Za-z0-9.\-]{1,253}|\[[0-9A-Fa-f:.]{2,45}\])"
+    r"(?::(\d{1,5}))?/?$")
+
+
+def adresse_saeubern(text):
+    """"https://pc.tailnet.ts.net/" -> "https://pc.tailnet.ts.net";
+    ungueltig -> "". Ohne "://" gilt http, wie in Dragend."""
+    text = (text or "").strip() if isinstance(text, str) else ""
+    if text and "://" not in text:
+        text = "http://" + text
+    m = _ADRESSE.match(text)
+    if not m or (m.group(3) and not 0 < int(m.group(3)) < 65536):
+        return ""
+    return text.rstrip("/")
+
+
 def neuer_schluessel():
     return secrets.token_urlsafe(24)          # 32 Zeichen
 

@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dragend Town – Einrichtung</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+:root{
+  --gold:#a8790f; --gold2:#f6ecd2; --ink:#1d2230; --mu:#5d6578; --linie:#d9dde6;
+  --gruen:#1f7a45; --gruen2:#e5f4ea; --rot:#a8322a; --rot2:#fbe9e7; --blau:#245f9e; --blau2:#e8f0fa;
+}
+*{box-sizing:border-box}
+body{font-family:"Inter","DejaVu Sans",sans-serif;color:var(--ink);font-size:10.4pt;line-height:1.5;margin:0}
+h1{font-size:25pt;margin:0 0 4px;letter-spacing:-.3px}
+h2{font-size:15pt;margin:0 0 10px;padding-bottom:5px;border-bottom:2px solid var(--gold);color:var(--ink);break-after:avoid}
+h3{font-size:11.5pt;margin:16px 0 6px;color:var(--gold);break-after:avoid}
+p{margin:0 0 8px}
+.kapitel{break-before:page}
+.titelseite{height:255mm;display:flex;flex-direction:column;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.logo img{width:64px;height:64px}
+.logo .marke{font-size:13pt;font-weight:700;color:var(--gold);letter-spacing:.5px}
+.untertitel{font-size:13pt;color:var(--mu);margin-bottom:26px}
+.inhalt{border:1px solid var(--linie);border-radius:10px;padding:14px 18px;background:#fafbfc}
+.inhalt ol{margin:6px 0 0;padding-left:20px}
+.inhalt li{margin:3px 0}
+.fuss{color:var(--mu);font-size:9pt}
+.stufen{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.stufe{border:1px solid var(--linie);border-radius:10px;padding:12px 14px;break-inside:avoid}
+.stufe .kopf{font-weight:700;font-size:11pt;margin-bottom:4px}
+.stufe ul{margin:4px 0 0;padding-left:18px}
+.marke-s{display:inline-block;font-size:8pt;font-weight:700;border-radius:20px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+.m1{background:var(--blau2);color:var(--blau)}
+.m2{background:var(--gold2);color:var(--gold)}
+.wer{display:inline-block;font-size:8.5pt;font-weight:700;color:#fff;background:var(--ink);border-radius:4px;padding:1px 7px;margin-bottom:6px}
+.wer.alle{background:var(--gruen)}
+ol.schritte{list-style:none;counter-reset:s;padding:0;margin:8px 0 12px}
+ol.schritte>li{counter-increment:s;position:relative;padding:2px 0 8px 38px;break-inside:avoid}
+ol.schritte>li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#fff;font-weight:700;font-size:10.5pt;display:flex;align-items:center;justify-content:center}
+ol.schritte>li b.t{display:block}
+.pfad{font-weight:600;background:#f1f3f7;border:1px solid var(--linie);border-radius:4px;padding:0 5px;white-space:nowrap}
+code,.code{font-family:"DejaVu Sans Mono",monospace;font-size:9pt;background:#f1f3f7;border:1px solid var(--linie);border-radius:4px;padding:0 4px}
+pre{font-family:"DejaVu Sans Mono",monospace;font-size:9pt;background:#1d2230;color:#e8ecf3;border-radius:8px;padding:10px 12px;margin:6px 0 10px;white-space:pre-wrap;break-inside:avoid}
+.kasten{border-radius:8px;padding:10px 13px;margin:10px 0;break-inside:avoid;border-left:5px solid}
+.kasten b.k{display:block;margin-bottom:2px}
+.tipp{background:var(--gruen2);border-color:var(--gruen)}
+.warn{background:var(--rot2);border-color:var(--rot)}
+.info{background:var(--blau2);border-color:var(--blau)}
+table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:9.6pt;break-inside:auto}
+th{background:#f1f3f7;text-align:left;font-weight:700}
+th,td{border:1px solid var(--linie);padding:5px 8px;vertical-align:top}
+tr{break-inside:avoid}
+.ja{color:var(--gruen);font-weight:700}
+.nein{color:var(--rot);font-weight:700}
+.klein{font-size:8.8pt;color:var(--mu)}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bild{border:1px solid var(--linie);border-radius:10px;padding:12px;margin:10px 0;break-inside:avoid;background:#fafbfc}
+.fluss{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:9pt;text-align:center}
+.fluss .b{border:1.5px solid var(--gold);border-radius:8px;padding:8px 6px;background:#fff;flex:1}
+.fluss .b b{display:block;font-size:10pt}
+.fluss .p{color:var(--gold);font-weight:700;font-size:14pt}
+a{color:var(--blau);text-decoration:none}
+</style>
+</head>
+<body>
+
+<!-- ============================ TITELSEITE ============================ -->
+<section class="titelseite">
+  <div>
+    <div class="logo"><img src="_anleitung_assets/logo.png" alt=""><span class="marke">DRAGEND</span></div>
+    <h1>Dragend Town</h1>
+    <div class="untertitel">Discord-Anbindung für Dragend – Einrichtung Schritt für Schritt</div>
+    <p>Mit Dragend Town sehen alle in eurem Discord, wer gerade was am MiSTer spielt, wer welchen
+    RetroAchievements-Erfolg geholt hat und wer einen Mitspieler fürs Netplay sucht. Mit dem
+    eigenen <b>Town-Bot</b> kommen eine Live-Tafel, Bestenlisten und die Tafel am Fernseher dazu.</p>
+    <p><b>Alles ist aus, bis du es einschaltest.</b> Jeder entscheidet selbst, was er zeigt.</p>
+    <div class="inhalt" style="margin-top:22px">
+      <b>Inhalt</b>
+      <ol>
+        <li>Was ist Dragend Town? – Stufe 1 und Stufe 2</li>
+        <li>Bevor du anfängst</li>
+        <li>Stufe 1: Discord-Webhook (Admin)</li>
+        <li>Stufe 1: Am MiSTer verbinden (jeder Mitspieler)</li>
+        <li>Stufe 2: Den Town-Bot anlegen (Admin)</li>
+        <li>Stufe 2: Den Bot starten (Admin)</li>
+        <li>Stufe 2: Mitspieler verbinden (jeder Mitspieler)</li>
+        <li>Benutzen: Fernseher und Discord</li>
+        <li>Wo läuft der Bot? PC, Raspberry Pi oder Cloud</li>
+        <li>Mitspieler von außerhalb: Tailscale Funnel</li>
+        <li>Sicherheit und Datenschutz</li>
+        <li>Wenn etwas nicht klappt</li>
+      </ol>
+    </div>
+  </div>
+  <div class="fuss">Gilt ab Dragend Build 405 und Town-Bot 1.6 · Stand: Dezember 2026 · Für die Mitspieler gibt es
+  eine eigene, kürzere Anleitung: <b>Dragend_Town_Mitspieler.pdf</b> · Ausführlich auch im Handbuch, Abschnitte 8l-2 und 8l-3</div>
+</section>
+
+<!-- ============================ 1 ============================ -->
+<section class="kapitel">
+  <h2>1. Was ist Dragend Town?</h2>
+  <p>Dragend Town gibt es in zwei Stufen. Du kannst mit Stufe 1 anfangen und später auf Stufe 2
+  wechseln – oder gleich Stufe 2 nehmen.</p>
+  <div class="stufen">
+    <div class="stufe">
+      <div class="kopf"><span class="marke-s m1">STUFE 1</span>Webhook</div>
+      Dragend schreibt direkt in einen Discord-Kanal.
+      <ul>
+        <li>„Dragrem spielt Super Mario World (SNES)“</li>
+        <li>neue RetroAchievements-Erfolge</li>
+        <li>„sucht Mitspieler fürs Netplay“</li>
+      </ul>
+      <p class="klein" style="margin-top:8px">Kein eigenes Programm nötig. Einrichtung: 5 Minuten.</p>
+    </div>
+    <div class="stufe">
+      <div class="kopf"><span class="marke-s m2">STUFE 2</span>Town-Bot</div>
+      Alles aus Stufe 1, und zusätzlich:
+      <ul>
+        <li>angepinnte <b>Live-Tafel</b> im Discord</li>
+        <li><b>Bestenlisten</b> (Spielzeit, RA-Erfolge)</li>
+        <li>Befehle <code>/wer</code>, <code>/bestenliste</code>, <code>/spiel</code></li>
+        <li>die <b>Tafel am Fernseher</b> und „2 online“</li>
+        <li><b>Town-Fenster</b> und <b>Post</b> (Freundesnachrichten)</li>
+      </ul>
+      <p class="klein" style="margin-top:8px">Braucht ein Programm, das dauerhaft läuft (den Bot).</p>
+    </div>
+  </div>
+
+  <h3>Wie die Teile zusammenhängen</h3>
+  <div class="bild">
+    <div class="klein" style="margin-bottom:6px"><span class="marke-s m1">STUFE 1</span></div>
+    <div class="fluss">
+      <div class="b"><b>MiSTer</b>mit Dragend</div><div class="p">→</div>
+      <div class="b"><b>Webhook</b>Adresse vom Admin</div><div class="p">→</div>
+      <div class="b"><b>Discord-Kanal</b>#dragend-town</div>
+    </div>
+    <div class="klein" style="margin:14px 0 6px"><span class="marke-s m2">STUFE 2</span></div>
+    <div class="fluss">
+      <div class="b"><b>MiSTer</b>mit Dragend</div><div class="p">⇄</div>
+      <div class="b"><b>Town-Bot</b>auf PC oder Server<br>Port 8091</div><div class="p">⇄</div>
+      <div class="b"><b>Discord</b>Tafel, Befehle,<br>Meldungen</div>
+    </div>
+    <p class="klein" style="margin:10px 0 0">Bei Stufe 2 schreibt Dragend nicht mehr selbst in Discord, sondern meldet alles dem Bot.
+    Der Bot schreibt in Discord und schickt die Tafel zurück an den Fernseher.</p>
+  </div>
+
+  <h3>Wer macht was?</h3>
+  <table>
+    <tr><th style="width:26%"></th><th>Admin (du, einmal)</th><th>Jeder Mitspieler</th></tr>
+    <tr><td><b>Stufe 1</b></td><td>Kanal und Webhook anlegen, Adresse privat weitergeben</td><td>Adresse im Browser eintragen, Häkchen setzen</td></tr>
+    <tr><td><b>Stufe 2</b></td><td>Bot anlegen, <code>Dragend-Town-Bot.exe</code> starten, <code>/town-einrichten</code></td><td><code>/anmelden</code> in Discord, Server und Schlüssel im Browser eintragen</td></tr>
+  </table>
+
+  <h3>Was es bewusst nicht gibt</h3>
+  <p>Über Dragend Town werden <b>keine ROMs getauscht</b>. Die Vorführung von Dragend meldet nie etwas.
+  Erwähnungen wie <code>@everyone</code> werden entschärft – ein Spielname kann niemanden anpingen.</p>
+</section>
+
+<!-- ============================ 2 ============================ -->
+<section class="kapitel">
+  <h2>2. Bevor du anfängst</h2>
+  <ol class="schritte">
+    <li><b class="t">Dragend auf dem neuesten Stand</b>
+      Für alles in dieser Anleitung: Dragend Build 405 oder neuer (Stufe 1 geht ab 399, die Tafel ab 400). Jeder
+      Mitspieler aktualisiert sein Dragend wie gewohnt.</li>
+    <li><b class="t">Der MiSTer hat Internet</b>
+      Per Netzwerkkabel oder WLAN. Ohne Netz startet jedes Spiel ganz normal – es wird dann nur nichts gemeldet.</li>
+    <li><b class="t">Verwaltung im Browser einschalten</b>
+      Am Fernseher: <span class="pfad">System → Wartung → Verwaltung im Browser</span>.
+      Dort steht auch die Adresse, z. B. <code>http://192.168.178.20:8090</code>. Öffne sie am PC oder Handy im selben WLAN.</li>
+    <li><b class="t">Ein Discord-Server</b>
+      Für die Einrichtung brauchst du Admin-Rechte auf dem Server. Mitspieler müssen nur Mitglied sein.</li>
+  </ol>
+  <div class="kasten info"><b class="k">Gut zu wissen</b>
+  Die Webhook-Adresse und die Schlüssel tippt niemand mit dem Pad ein. Eingerichtet wird immer im Browser
+  (Reiter <b>Town</b>), geschaltet wird danach bequem am Fernseher unter
+  <span class="pfad">System → Dragend Town (Discord)</span>.</div>
+</section>
+
+<!-- ============================ 3 ============================ -->
+<section class="kapitel">
+  <h2><span class="marke-s m1">STUFE 1</span>3. Discord-Webhook anlegen</h2>
+  <span class="wer">ADMIN · EINMAL</span>
+  <ol class="schritte">
+    <li><b class="t">Kanal anlegen</b>
+      Auf deinem Server einen Textkanal anlegen, zum Beispiel <b>#dragend-town</b>.</li>
+    <li><b class="t">Kanal-Einstellungen öffnen</b>
+      Zahnrad neben dem Kanalnamen → <span class="pfad">Integrationen</span> → <span class="pfad">Webhooks</span> →
+      <span class="pfad">Neuer Webhook</span>.</li>
+    <li><b class="t">Webhook benennen</b>
+      Name z. B. „Dragend Town“. Prüfen, dass er auf <b>#dragend-town</b> zeigt.</li>
+    <li><b class="t">Adresse kopieren</b>
+      <span class="pfad">Webhook-URL kopieren</span>. Sie beginnt mit <code>https://discord.com/api/webhooks/</code>.</li>
+    <li><b class="t">Privat weitergeben</b>
+      Jedem Mitspieler die Adresse <b>per Direktnachricht</b> schicken – nie öffentlich in einen Kanal.</li>
+  </ol>
+  <div class="kasten tipp"><b class="k">Tipp: ein Webhook pro Mitspieler</b>
+  Lege für jeden Mitspieler einen eigenen Webhook an (Schritte 2–4 wiederholen, Name = Spitzname). Gerät eine
+  Adresse in falsche Hände, löschst du nur diese eine – alle anderen laufen weiter.</div>
+  <div class="kasten tipp"><b class="k">Tipp: Kanal nur zum Lesen</b>
+  In den Kanalrechten kannst du festlegen, dass normale Mitglieder in #dragend-town nur lesen. Für Absprachen
+  zum Netplay daneben einen Kanal wie <b>#netplay-treff</b> anlegen.</div>
+  <div class="kasten warn"><b class="k">Die Adresse ist ein Geheimnis</b>
+  Wer sie kennt, kann in diesen einen Kanal schreiben (nicht lesen, nichts anderes). Wird sie bekannt:
+  Webhook in Discord löschen, neuen anlegen, neue Adresse weitergeben.</div>
+</section>
+
+<!-- ============================ 4 ============================ -->
+<section class="kapitel">
+  <h2><span class="marke-s m1">STUFE 1</span>4. Am MiSTer verbinden</h2>
+  <span class="wer alle">JEDER MITSPIELER</span>
+  <ol class="schritte">
+    <li><b class="t">Verwaltung öffnen</b>
+      Im Browser die Adresse aus <span class="pfad">System → Wartung → Verwaltung im Browser</span> öffnen
+      (z. B. <code>http://192.168.178.20:8090</code>). Hast du eine PIN gesetzt, gib sie ein.</li>
+    <li><b class="t">Reiter „Town“</b>
+      Oben auf <b>Town</b> klicken.</li>
+    <li><b class="t">Webhook-Adresse einfügen</b>
+      Die Adresse aus der Discord-Nachricht ins Feld <b>Webhook-Adresse</b> einfügen.</li>
+    <li><b class="t">Spitzname</b>
+      So, wie du im Kanal heißen willst (höchstens 32 Zeichen). Leer = „Dragend-Spieler“.</li>
+    <li><b class="t">Häkchen setzen</b>
+      <table style="margin-top:4px">
+        <tr><th>Häkchen</th><th>Was passiert</th></tr>
+        <tr><td>„Spielt gerade“ melden</td><td>Beim Spielstart: „🎮 Spitzname spielt Spiel (System)“. Dasselbe Spiel höchstens alle 15 Minuten.</td></tr>
+        <tr><td>RA-Erfolge melden</td><td>Jeder neue RetroAchievements-Erfolg mit Punkten. Braucht ein in Dragend eingerichtetes RA-Konto.</td></tr>
+        <tr><td>Netplay-Suche im Kontextmenü</td><td>Bringt im Kontextmenü jedes Spiels den Punkt <b>„Mitspieler suchen (Discord)“</b>.</td></tr>
+      </table></li>
+    <li><b class="t">Speichern, dann Testnachricht</b>
+      Im Kanal erscheint „Test aus Dragend …“. Klappt das, ist alles fertig.</li>
+  </ol>
+  <div class="kasten info"><b class="k">Danach am Fernseher</b>
+  Unter <span class="pfad">System → Dragend Town (Discord)</span> lassen sich die Schalter jederzeit umlegen.
+  Solange nichts eingerichtet ist, steht dort nur ein Hinweis, wie es geht.</div>
+</section>
+
+<!-- ============================ 5 ============================ -->
+<section class="kapitel">
+  <h2><span class="marke-s m2">STUFE 2</span>5. Den Town-Bot anlegen</h2>
+  <span class="wer">ADMIN · EINMAL</span>
+  <p>Damit der Bot in Discord schreiben und Befehle beantworten darf, legst du ihn einmal im
+  Discord-Entwicklerportal an. Das ist kostenlos.</p>
+  <ol class="schritte">
+    <li><b class="t">Entwicklerportal öffnen</b>
+      <a href="https://discord.com/developers/applications">discord.com/developers/applications</a> → mit deinem Discord-Konto anmelden →
+      <span class="pfad">New Application</span>. Name z. B. „Dragend Town“.</li>
+    <li><b class="t">Token holen</b>
+      Links <span class="pfad">Bot</span> → <span class="pfad">Reset Token</span> → Token kopieren und vorerst sicher aufheben
+      (z. B. in einer Textdatei nur auf deinem PC).</li>
+    <li><b class="t">Mitlesen erlauben</b>
+      Auf derselben Seite unter <span class="pfad">Privileged Gateway Intents</span> den Schalter
+      <b>Message Content Intent</b> einschalten und speichern. Dann steht auch im Town-Fenster am MiSTer, was direkt in
+      Discord geschrieben wird. Ohne den Schalter läuft der Bot trotzdem – nur ohne diese Funktion.</li>
+    <li><b class="t">Einladungslink erzeugen</b>
+      Links <span class="pfad">OAuth2</span> → <span class="pfad">URL Generator</span>. Bei <b>Scopes</b> anhaken:
+      <code>bot</code> und <code>applications.commands</code>.</li>
+    <li><b class="t">Rechte anhaken</b>
+      Darunter bei <b>Bot Permissions</b>:
+      <table style="margin-top:4px">
+        <tr><th>Recht</th><th>Wofür</th></tr>
+        <tr><td>View Channels</td><td>den Town-Kanal sehen</td></tr>
+        <tr><td>Send Messages</td><td>Meldungen und die Tafel schreiben</td></tr>
+        <tr><td>Embed Links</td><td>Nachrichten sauber darstellen</td></tr>
+        <tr><td>Read Message History</td><td>die eigene Tafel wiederfinden</td></tr>
+        <tr><td>Manage Messages</td><td>die Tafel anpinnen</td></tr>
+      </table></li>
+    <li><b class="t">Bot auf den Server holen</b>
+      Die erzeugte Adresse ganz unten kopieren, im Browser öffnen, deinen Server auswählen, <span class="pfad">Autorisieren</span>.
+      Der Bot steht jetzt in der Mitgliederliste – noch offline.</li>
+  </ol>
+  <div class="kasten warn"><b class="k">Der Token ist ein Passwort</b>
+  Mit dem Token kann jeder als dein Bot handeln. Niemandem geben, nirgends posten, nicht in Screenshots zeigen.
+  Ist er doch bekannt geworden: im Portal <span class="pfad">Reset Token</span> drücken – der alte gilt dann nicht mehr.</div>
+</section>
+
+<!-- ============================ 6 ============================ -->
+<section class="kapitel">
+  <h2><span class="marke-s m2">STUFE 2</span>6. Den Bot starten</h2>
+  <span class="wer">ADMIN</span>
+  <h3>Die EXE bauen lassen (nur von Hand, bei jeder neuen Bot-Version)</h3>
+  <p>Die Windows-Datei baut GitHub nur, wenn du es anstößt – sie ist nur für dich, nicht für alle.</p>
+  <ol class="schritte">
+    <li><b class="t">Actions öffnen</b>
+      Im Repo auf GitHub oben <span class="pfad">Actions</span>, links
+      <span class="pfad">Dragend Town Bot (Windows-Programm bauen, nur von Hand)</span>.</li>
+    <li><b class="t">Bauen</b>
+      Rechts <span class="pfad">Run workflow</span> → noch einmal <span class="pfad">Run workflow</span>. Nach zwei, drei
+      Minuten hat der Lauf einen grünen Haken.</li>
+    <li><b class="t">Herunterladen</b>
+      Den Lauf anklicken, unten unter <span class="pfad">Artifacts</span> auf <b>Dragend-Town-Bot</b>. Es kommt eine ZIP-Datei;
+      darin liegt <code>Dragend-Town-Bot.exe</code>.</li>
+  </ol>
+
+  <h3>Erster Start</h3>
+  <ol class="schritte">
+    <li><b class="t">Eigener Ordner</b>
+      <code>Dragend-Town-Bot.exe</code> in einen eigenen Ordner legen, z. B. <code>C:\DragendTown\</code>.
+      Dort legt der Bot später seine Dateien ab.</li>
+    <li><b class="t">Starten</b>
+      Doppelklick. Warnt Windows („unbekannter Herausgeber“): <span class="pfad">Weitere Informationen</span> →
+      <span class="pfad">Trotzdem ausführen</span>.</li>
+    <li><b class="t">Token eingeben</b>
+      Das Fenster fragt nach dem Bot-Token. Einfügen (Rechtsklick) und Enter – der Token wird dabei nicht angezeigt.</li>
+    <li><b class="t">Port und Adresse</b>
+      Zweimal <b>Enter</b> für die Vorgaben: Port 8091 und „dieser PC im Heimnetz“. Die Adresse für Mitspieler
+      von außen stellst du später in Discord mit <code>/town-adresse</code> ein (Kapitel 10).</li>
+    <li><b class="t">Firewall erlauben</b>
+      Fragt Windows nach der Firewall: <b>Private Netzwerke</b> erlauben. Sonst erreichen die MiSTer den Bot nicht.</li>
+    <li><b class="t">Town-Kanal festlegen</b>
+      In Discord im Kanal <b>#dragend-town</b> eingeben: <code>/town-einrichten</code>.
+      Die Tafel erscheint dort und wird angepinnt.</li>
+  </ol>
+  <div style="break-inside:avoid">
+  <p>Im Fenster steht jetzt zum Beispiel:</p>
+<pre>Dragend Town Bot 1.6
+Town-Server fuer Dragend: http://192.168.178.30:8091
+Diese Adresse erreichen nur MiSTer in deinem Heimnetz. Fuer Mitspieler von aussen:
+Tailscale Funnel einrichten und in Discord /town-adresse eingeben (Einrichtung, Kapitel 10).
+Angemeldete Spieler: 0
+Fenster offen lassen - Schliessen beendet den Bot.
+
+In Discord als Dragend Town#1234 - auf 1 Server(n).</pre>
+  </div>
+  <div class="kasten warn"><b class="k">Fenster offen lassen</b>
+  Schließen beendet den Bot. Die Tafel ist nur aktuell, solange er läuft. Bei jedem weiteren Start reicht ein
+  Doppelklick – der Token ist gespeichert.</div>
+  <h3>Welche Dateien der Bot anlegt</h3>
+  <table>
+    <tr><th>Datei</th><th>Inhalt</th></tr>
+    <tr><td><code>town_bot.json</code></td><td>Token, Port, Adresse. <b>Geheim</b> – nicht weitergeben.</td></tr>
+    <tr><td><code>town.db</code></td><td>Spieler, Tafel, Spielzeiten, Erfolge, Verlauf und Post. Von den Schlüsseln nur eine Prüfsumme.</td></tr>
+  </table>
+  <p class="klein">Neuer Token nötig? In <code>town_bot.json</code> den Eintrag „token“ löschen und den Bot neu starten.
+  Neue Bot-Version? Bot schließen, die neue EXE über die alte kopieren, starten – Token und Daten bleiben.</p>
+</section>
+
+<!-- ============================ 7 ============================ -->
+<section class="kapitel">
+  <h2><span class="marke-s m2">STUFE 2</span>7. Mitspieler verbinden</h2>
+  <span class="wer alle">JEDER MITSPIELER</span>
+  <div class="kasten tipp"><b class="k">Für deine Mitspieler gibt es eine eigene Anleitung</b>
+  Schick jedem den Einladungslink zu deinem Discord-Server und <b>Dragend_Town_Mitspieler.pdf</b> (im Repo unter
+  <code>docs/</code>). Darin steht alles Schritt für Schritt, mit Bildern – hier die Kurzfassung.</div>
+  <ol class="schritte">
+    <li><b class="t">In Discord anmelden</b>
+      In einem beliebigen Kanal des Servers <code>/anmelden</code> eingeben (auf Wunsch mit Spitzname).
+      Die Antwort siehst <b>nur du</b>: <b>Town-Server</b> und <b>Schlüssel</b>.</li>
+    <li><b class="t">Verwaltung öffnen, Reiter „Town“</b>
+      Wie in Kapitel 4: Adresse aus <span class="pfad">System → Wartung → Verwaltung im Browser</span>, oben <b>Town</b>.</li>
+    <li><b class="t">Bei „Town-Bot“ eintragen</b>
+      <b>Town-Server</b> (z. B. <code>https://dein-pc.tail1234.ts.net</code> oder im Heimnetz
+      <code>192.168.178.30:8091</code>) und <b>Schlüssel</b> einfügen.</li>
+    <li><b class="t">Häkchen setzen</b>
+      Wie bei Stufe 1, dazu neu: <b>„Mich auf der Tafel zeigen“</b> – dann steht man auf der Tafel.</li>
+    <li><b class="t">Speichern, dann Testnachricht</b>
+      Erwartet: „Mit dem Town-Bot verbunden als <i>Spitzname</i>.“</li>
+  </ol>
+  <h3>Was welcher Schalter bewirkt (mit Bot)</h3>
+  <table>
+    <tr><th style="width:30%">Schalter</th><th>Wirkung</th></tr>
+    <tr><td>„Spielt gerade“ melden</td><td>Meldung beim Spielstart; das Spiel steht auf der Tafel; die Spielzeit zählt für die Bestenliste (Runden ab 1 Minute).</td></tr>
+    <tr><td>RA-Erfolge melden</td><td>Meldung je Erfolg; zählt für die Erfolge-Bestenliste.</td></tr>
+    <tr><td>Netplay-Suche</td><td>„Mitspieler suchen (Discord)“ im Kontextmenü.</td></tr>
+    <tr><td>Mich auf der Tafel zeigen</td><td>Jede Minute ein Lebenszeichen („im Menü“ oder das Spiel, wenn auch „Spielt gerade“ an ist). Ausschalten nimmt dich sofort herunter. Ist „Spielt gerade“ aus, steht dort nur „am MiSTer“.</td></tr>
+  </table>
+  <div class="kasten info"><b class="k">Bot und Webhook zusammen?</b>
+  Sind Town-Server und Schlüssel eingetragen, geht alles über den Bot – der Webhook ruht, damit nichts doppelt kommt.
+  Mit <b>„Town-Bot entfernen“</b> geht es zurück zu Stufe 1.</div>
+  <div class="kasten tipp"><b class="k">Neuer Schlüssel / Austreten</b>
+  <code>/anmelden</code> noch einmal gibt einen neuen Schlüssel – der alte gilt dann nicht mehr (Statistik bleibt).
+  <code>/abmelden</code> löscht dich mit allen deinen Daten beim Bot.</div>
+</section>
+
+<!-- ============================ 8 ============================ -->
+<section class="kapitel">
+  <h2>8. Benutzen: Fernseher und Discord</h2>
+  <h3>Am Fernseher – System → Dragend Town (Discord)</h3>
+  <table>
+    <tr><th style="width:42%">Menüpunkt</th><th>Was er tut</th></tr>
+    <tr><td>Testnachricht senden / Einrichten</td><td>Prüft die Verbindung. Ohne Einrichtung: Hinweis auf den Browser.</td></tr>
+    <tr><td>„Spielt gerade“ melden: AN/AUS</td><td rowspan="3">Die Schalter aus dem Browser. Erscheinen erst, wenn Town eingerichtet ist.</td></tr>
+    <tr><td>RA-Erfolge melden: AN/AUS</td></tr>
+    <tr><td>Netplay-Suche im Kontextmenü: AN/AUS</td></tr>
+    <tr><td>Tafel: wer ist am MiSTer <span class="marke-s m2">BOT</span></td><td>Wer gerade spielt, dazu Spielzeit und RA-Erfolge der Woche. Alle 30 s neu, jede Taste: zurück.</td></tr>
+    <tr><td>Mich auf der Tafel zeigen: AN/AUS <span class="marke-s m2">BOT</span></td><td>Siehe Kapitel 7.</td></tr>
+    <tr><td>Town-Fenster: Verlauf &amp; Nachrichten <span class="marke-s m2">BOT</span></td><td>Der Kanal am Fernseher: lesen, mit Tastatur schreiben oder per Pad eine Schnellnachricht. Auch im Kontextmenü (X / F1).</td></tr>
+    <tr><td>Post: Freundesnachrichten <span class="marke-s m2">BOT</span></td><td>Nachrichten von Spieler zu Spieler, antworten, löschen, blockieren. Neue Post steht auf der Hauptseite als „Post: 1“.</td></tr>
+    <tr><td>Freundesnachrichten empfangen / auch als Discord-Direktnachricht <span class="marke-s m2">BOT</span></td><td>Die Schalter dazu.</td></tr>
+  </table>
+  <h3>Mitspieler suchen</h3>
+  <p>In der Spieleliste ein Spiel markieren → Kontextmenü öffnen (<b>X</b> am Pad bzw. <b>F1</b>) →
+  <b>„Mitspieler suchen (Discord)“</b>. Im Kanal steht dann z. B.
+  „🤝 Dragrem sucht Mitspieler fürs Netplay: Street Fighter II (Arcade)“. Verabreden könnt ihr euch im Kanal.</p>
+  <h3>In Discord <span class="marke-s m2">BOT</span></h3>
+  <table>
+    <tr><th style="width:30%">Befehl</th><th>Was er tut</th><th style="width:14%">Wer</th></tr>
+    <tr><td><code>/anmelden</code> [Name]</td><td>Server und Schlüssel für Dragend (nur für dich sichtbar)</td><td>alle</td></tr>
+    <tr><td><code>/abmelden</code></td><td>dich und deine Daten beim Bot löschen</td><td>alle</td></tr>
+    <tr><td><code>/wer</code></td><td>wer gerade am MiSTer ist</td><td>alle</td></tr>
+    <tr><td><code>/bestenliste</code></td><td>Spielzeit oder RA-Erfolge – diese Woche oder gesamt</td><td>alle</td></tr>
+    <tr><td><code>/spiel</code> Name</td><td>wer ein Spiel gespielt hat und wie lange (Teil des Namens genügt)</td><td>alle</td></tr>
+    <tr><td><code>/town-einrichten</code></td><td>dieser Kanal wird der Town-Kanal mit Tafel</td><td>Admins</td></tr>
+    <tr><td><code>/town-adresse</code> [Adresse]</td><td>welche Adresse <code>/anmelden</code> verschickt (Kapitel 10); leer = anzeigen, <code>auto</code> = Heimnetz</td><td>Admins</td></tr>
+  </table>
+  <h3>Die Tafel im Discord</h3>
+  <div class="bild" style="font-size:9.6pt">
+    <b>📺 Dragend Town – wer ist am MiSTer?</b><br><br>
+    🎮 <b>Dragrem</b> – Super Mario World (SNES), seit 12 Min<br>
+    🟢 <b>Cirdan</b> – im Menü<br><br>
+    <b>Spielzeit diese Woche</b><br>1. Dragrem – 6 Std 40 Min<br>2. Cirdan – 3 Std 5 Min<br><br>
+    <b>RA-Erfolge diese Woche</b><br>1. Cirdan – 85 Punkte (9 Erfolge)<br><br>
+    <span class="klein"><i>Stand: vor 1 Minute</i></span>
+  </div>
+  <p class="klein">Beispiel. Die Tafel wird angepinnt und vom Bot bearbeitet, sobald sich etwas ändert (mindestens jede Minute).</p>
+</section>
+
+<!-- ============================ 9 ============================ -->
+<section class="kapitel">
+  <h2>9. Wo läuft der Bot?</h2>
+  <p>Der Bot muss <b>dauerhaft laufen</b>, mit Discord verbunden bleiben und für die MiSTer unter Port 8091
+  <b>erreichbar</b> sein. Dafür braucht es einen Rechner, der an ist.</p>
+  <table>
+    <tr><th style="width:21%">Möglichkeit</th><th>Kosten</th><th>Vorteile</th><th>Nachteile</th></tr>
+    <tr><td><b>Dein Windows-PC</b><br><span class="klein">die EXE + Tailscale Funnel</span></td><td>keine</td>
+        <td>sofort startklar; mit Funnel auch von außen erreichbar (https)</td><td>Town nur da, solange der PC an ist</td></tr>
+    <tr><td><b>Raspberry Pi</b><br><span class="klein">zu Hause</span></td><td>einmalig ca. 50–80 €, wenig Strom</td>
+        <td>läuft immer, keine fremden Bedingungen</td><td>einmal einrichten (Python)</td></tr>
+    <tr><td><b>Kleiner Mietserver</b><br><span class="klein">VPS</span></td><td>wenige € im Monat</td>
+        <td>läuft immer, feste Adresse, von überall erreichbar</td><td>Einrichtung per Kommandozeile</td></tr>
+    <tr><td><b>Google Cloud</b><br><span class="klein">nicht Google Drive – das speichert nur Dateien</span></td><td>gratis (e2-micro)</td>
+        <td>dauerhaft kostenlos</td><td>nur US-Rechenzentren, 1 GB Datenverkehr/Monat gratis, Abrechnungskonto nötig, Bedingungen änderbar</td></tr>
+    <tr><td><b>Oracle Cloud</b></td><td>gratis („Always Free“)</td>
+        <td>dauerhaft kostenlos, Rechenzentrum Frankfurt wählbar; der kleinste Rechner (1 GB) reicht</td><td>echte Kreditkarte nötig; darf Rechner abschalten, die eine Woche kaum etwas tun (Ausweg: auf „Pay-As-You-Go“ umstellen, bleibt in den Grenzen gratis); Arm-Grenzen im Juni 2026 halbiert</td></tr>
+  </table>
+  <div class="kasten tipp"><b class="k">Empfehlung</b>
+  <b>Jetzt:</b> die EXE auf deinem PC plus <b>Tailscale Funnel</b> (Kapitel 10) – kostenlos, https, von überall erreichbar.
+  <b>Später</b>, wenn mehrere dauerhaft dabei sind: Oracle Cloud „Always Free“, ein Raspberry Pi oder ein kleiner
+  Mietserver, damit Town auch läuft, wenn dein PC aus ist.</div>
+  <h3>Auf einem Server (Linux, Raspberry Pi)</h3>
+  <p>Dort läuft der Bot ohne EXE mit Python. Den Ordner <code>town_bot</code> aus dem Repo hinkopieren, dann:</p>
+<pre>pip install discord.py
+python3 dragend_town_bot.py --ordner /pfad/zu/daten</pre>
+  <p>Den Token fragt der Bot beim ersten Start ab. Ohne Bildschirm kann er auch aus der Umgebungsvariable
+  <code>DRAGEND_TOWN_TOKEN</code> kommen; die Adresse, die <code>/anmelden</code> verschickt, legt
+  <code>--adresse</code> fest.</p>
+  <p class="klein">Angaben zu Google Cloud und Oracle: Stand Dezember 2026, laut
+  <a href="https://docs.cloud.google.com/free">Google Cloud Free Tier</a>,
+  <a href="https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm">Oracle Always Free</a>,
+  <a href="https://fastero.com/blog/oracle-cloud-free-tier">fastero (Dez. 2026)</a> und
+  <a href="https://infoq.com/news/2026/07/oracle-cloud-free-tier-limits/">InfoQ (Juli 2026)</a>.
+  Solche Bedingungen ändern sich – vor dem Anmelden selbst nachsehen.</p>
+</section>
+
+<!-- ============================ 10 ============================ -->
+<section class="kapitel">
+  <h2>10. Mitspieler von außerhalb: Tailscale Funnel</h2>
+  <span class="wer">ADMIN · EINMAL</span>
+  <p>Läuft der Bot auf deinem PC, erreichen ihn zunächst <b>nur MiSTer in deinem Heimnetz</b>. Mit
+  <b>Tailscale Funnel</b> bekommt er eine feste <b>https</b>-Adresse im Internet, etwa
+  <code>https://dein-pc.tail1234.ts.net</code> – kostenlos, mit Zertifikat, ohne Freigabe im Router.
+  Die MiSTer deiner Mitspieler brauchen dafür <b>nichts</b> zu installieren.</p>
+  <div class="bild">
+    <div class="fluss">
+      <div class="b"><b>MiSTer</b>irgendwo</div><div class="p">→</div>
+      <div class="b"><b>https://…ts.net</b>Tailscale</div><div class="p">→</div>
+      <div class="b"><b>Dein PC</b>Funnel → Bot<br>Port 8091</div>
+    </div>
+  </div>
+  <ol class="schritte">
+    <li><b class="t">Tailscale installieren</b>
+      Auf dem PC mit dem Bot: <a href="https://tailscale.com/download">tailscale.com/download</a> → Windows → installieren,
+      mit einem Google-, Microsoft- oder GitHub-Konto anmelden. Der kostenlose Tarif (Personal) reicht.</li>
+    <li><b class="t">Funnel einschalten</b>
+      Eingabeaufforderung öffnen (Windows-Taste, <code>cmd</code>, Enter) und eingeben:
+<pre>tailscale funnel --bg 8091</pre>
+      Beim ersten Mal erscheint ein Link, über den du Funnel (und HTTPS) für dein Konto erlaubst: öffnen, bestätigen,
+      dann den Befehl noch einmal eingeben. Kennt Windows den Befehl nicht, mit vollem Pfad:
+      <code>"C:\Program Files\Tailscale\tailscale.exe" funnel --bg 8091</code></li>
+    <li><b class="t">Adresse ablesen</b>
+      Tailscale meldet etwa:
+<pre>Available on the internet:
+https://dein-pc.tail1234.ts.net/
+|-- proxy http://127.0.0.1:8091</pre>
+      Mit <code>--bg</code> bleibt das eingeschaltet, auch nach einem Neustart des PCs.</li>
+    <li><b class="t">Prüfen</b>
+      Die Adresse im Browser öffnen (gern am Handy <i>ohne</i> WLAN). Erscheint
+      <code>{"dienst": "Dragend Town Bot", "version": "1.6"}</code>, ist der Bot von außen erreichbar.</li>
+    <li><b class="t">Dem Bot sagen</b>
+      In Discord: <code>/town-adresse https://dein-pc.tail1234.ts.net</code>. Ab jetzt verschickt
+      <code>/anmelden</code> diese Adresse. Gespeichert wird sie in <code>town_bot.json</code>.</li>
+    <li><b class="t">Wer schon verbunden ist</b>
+      trägt im Browser (Reiter Town) nur den <b>neuen Town-Server</b> ein – der Schlüssel bleibt gleich. Speichern, Testnachricht.
+      Das gilt auch für deinen eigenen MiSTer.</li>
+  </ol>
+  <table style="break-inside:avoid">
+    <tr><th style="width:42%">Befehl (Eingabeaufforderung)</th><th>Was er tut</th></tr>
+    <tr><td><code>tailscale funnel status</code></td><td>zeigt, ob und unter welcher Adresse Funnel läuft</td></tr>
+    <tr><td><code>tailscale funnel reset</code></td><td>schaltet Funnel wieder ab (Town dann nur noch im Heimnetz)</td></tr>
+    <tr><td><code>/town-adresse auto</code> (Discord)</td><td>zurück zur Heimnetz-Adresse</td></tr>
+  </table>
+  <div class="kasten info"><b class="k">Gut zu wissen</b>
+  Der PC muss laufen und Tailscale angemeldet sein, sonst ist Town für alle weg – Dragend und die Spiele laufen
+  trotzdem normal weiter. Der Name des PCs steht in der Adresse; einen schöneren (etwa <code>dragend-town</code>)
+  vergibst du in der Tailscale-Verwaltung unter <span class="pfad">Machines → … → Edit machine name</span> – danach
+  einmal <code>/town-adresse</code> mit der neuen Adresse. Funnel ist bei Tailscale noch als „Beta“ gekennzeichnet und
+  hat eine Bandbreitengrenze; für die wenigen Bytes des Bots spielt das keine Rolle.</div>
+  <div class="kasten warn"><b class="k">Nicht mehr nötig: Portfreigabe</b>
+  Eine Freigabe von Port 8091 im Router mit DynDNS ginge auch, liefe aber unverschlüsselt (<code>http</code>) durchs
+  Internet – der Schlüssel wäre mitlesbar. Mit Funnel ist alles <code>https</code>. Auf einem eigenen Server später
+  übernimmt das ein Webserver wie Caddy oder ebenfalls Tailscale.</div>
+  <p class="klein">Quelle: <a href="https://tailscale.com/kb/1223/tailscale-funnel">Tailscale Funnel</a>,
+  Stand Dezember 2026.</p>
+</section>
+
+<!-- ============================ 11 ============================ -->
+<section class="kapitel">
+  <h2>11. Sicherheit und Datenschutz</h2>
+  <h3>Was gesendet wird – und was nicht</h3>
+  <table>
+    <tr><th>Wird gesendet (nur mit Schalter)</th><th>Wird nie gesendet</th></tr>
+    <tr><td>Spitzname, Spielname und System<br>RA-Erfolg mit Punkten<br>Spielzeit einer Runde (Bot)<br>„im Menü“ / „am MiSTer“ (Bot, Tafel)</td>
+        <td>ROMs oder Dateien<br>Passwörter, RA-Zugangsdaten<br>Adressen aus deinem Netz<br>irgendetwas aus der Vorführung</td></tr>
+  </table>
+  <h3>Die Geheimnisse</h3>
+  <table>
+    <tr><th style="width:24%">Geheimnis</th><th>Wo es steht</th><th>Schutz</th></tr>
+    <tr><td>Webhook-Adresse</td><td>auf dem MiSTer: <code>/media/fat/frontend/town.json</code></td>
+        <td rowspan="2">im Browser nur gekürzt angezeigt, nicht in Sicherungen, im Fehlerbericht geschwärzt, nie im Protokoll</td></tr>
+    <tr><td>Town-Schlüssel</td><td>ebenda</td></tr>
+    <tr><td>Bot-Token</td><td>auf dem Bot-PC: <code>town_bot.json</code></td><td>wird nie angezeigt; nur dort gespeichert</td></tr>
+  </table>
+  <h3>Wie der Bot sich schützt</h3>
+  <ul>
+    <li>Ohne gültigen Schlüssel antwortet er nicht.</li>
+    <li>Nach 10 Fehlversuchen sperrt er die Adresse für eine Minute. Hinter Tailscale Funnel zählt dabei die
+      Adresse des wirklichen Absenders (seit Bot 1.6) – wer falsch klopft, sperrt nur sich selbst, nicht alle.</li>
+    <li>Jeder Schlüssel darf höchstens 60 Anfragen pro Minute stellen; zu große Anfragen werden abgewiesen.</li>
+    <li>Von den Schlüsseln speichert er nur eine Prüfsumme – wer die Datenbank sieht, kennt keinen Schlüssel.</li>
+    <li>Er erwähnt niemanden: <code>@everyone</code> in Namen oder Spielen pingt keinen an.</li>
+  </ul>
+  <h3>Wenn etwas bekannt geworden ist</h3>
+  <table>
+    <tr><th style="width:24%">Was</th><th>Was du tust</th></tr>
+    <tr><td>Webhook-Adresse</td><td>In Discord den Webhook löschen, neuen anlegen, neu verteilen.</td></tr>
+    <tr><td>Town-Schlüssel</td><td>Der Mitspieler gibt <code>/anmelden</code> ein – der alte Schlüssel gilt sofort nicht mehr.</td></tr>
+    <tr><td>Bot-Token</td><td>Im Entwicklerportal <span class="pfad">Reset Token</span>, in <code>town_bot.json</code> den Token löschen, Bot neu starten und den neuen eingeben.</td></tr>
+  </table>
+</section>
+
+<!-- ============================ 12 ============================ -->
+<section class="kapitel">
+  <h2>12. Wenn etwas nicht klappt</h2>
+  <table>
+    <tr><th style="width:34%">Problem</th><th>Lösung</th></tr>
+    <tr><td>Testnachricht (Stufe 1) kommt nicht an</td><td>Hat der MiSTer Internet? Wurde die Adresse vollständig kopiert (beginnt mit <code>https://discord.com/api/webhooks/</code>)? Gibt es den Webhook in Discord noch?</td></tr>
+    <tr><td>Browser meldet „keine Discord-Webhook-Adresse“</td><td>Es wurde etwas anderes eingefügt. Adresse in Discord erneut kopieren.</td></tr>
+    <tr><td>„Der Town-Bot antwortet nicht (0)“</td><td>Läuft das Bot-Fenster? Stimmt der Town-Server? Firewall: „Private Netzwerke“ erlaubt? Sind PC und MiSTer im selben Netz?</td></tr>
+    <tr><td>Testnachricht meldet 401</td><td>Schlüssel falsch oder veraltet: <code>/anmelden</code> erneut und den neuen Schlüssel eintragen.</td></tr>
+    <tr><td>Testnachricht meldet 429</td><td>Zu viele Fehlversuche – eine Minute warten.</td></tr>
+    <tr><td>Bot-Fenster: „Discord lehnt den Token ab“</td><td>Token im Portal neu erzeugen, in <code>town_bot.json</code> den Token löschen, Bot neu starten.</td></tr>
+    <tr><td>Bot-Fenster: „Port 8091 ist belegt“</td><td>Läuft der Bot schon ein zweites Mal? Sonst in <code>town_bot.json</code> einen anderen Port eintragen (dann auch bei den Mitspielern ändern).</td></tr>
+    <tr><td>Befehle wie <code>/anmelden</code> fehlen in Discord</td><td>Wurde der Einladungslink mit <code>applications.commands</code> erzeugt? Bot neu starten; Discord-App neu laden (Strg+R).</td></tr>
+    <tr><td>Tafel wird nicht angepinnt</td><td>Dem Bot fehlt das Recht „Nachrichten verwalten“ (Manage Messages) im Kanal.</td></tr>
+    <tr><td>Ich stehe nicht auf der Tafel</td><td>„Mich auf der Tafel zeigen“ eingeschaltet? Nach dem Einschalten kann es bis zu einer Minute dauern.</td></tr>
+    <tr><td>Auf der Tafel steht kein Spiel</td><td>„Spielt gerade“ ist aus – dann steht dort nur „am MiSTer“.</td></tr>
+    <tr><td>Bestenliste zählt meine Runde nicht</td><td>Runden unter einer Minute zählen nicht; „Spielt gerade“ muss an sein.</td></tr>
+    <tr><td>Mitspieler von außen erreichen den Bot nicht</td><td>Kapitel 10: Läuft Funnel (<code>tailscale funnel status</code>)? Zeigt die Adresse im Browser „Dragend Town Bot“? Verschickt <code>/anmelden</code> die https-Adresse (<code>/town-adresse</code> ohne Angabe zeigt sie)?</td></tr>
+    <tr><td><code>/town-adresse</code> meldet „keine gültige Adresse“</td><td>Nur Rechner und höchstens ein Port, kein Pfad dahinter: <code>https://dein-pc.tail1234.ts.net</code>.</td></tr>
+    <tr><td>„Town-Bot nicht erreichbar“ trotz https</td><td>Ist der PC an und bei Tailscale angemeldet? Läuft das Bot-Fenster? Hat der MiSTer Internet (klappen RA oder Cover-Downloads)?</td></tr>
+    <tr><td>Die Adresse hat sich geändert (PC umbenannt)</td><td><code>/town-adresse</code> mit der neuen; Mitspieler tragen nur den neuen Town-Server ein, der Schlüssel bleibt.</td></tr>
+  </table>
+  <div class="kasten info"><b class="k">Fehlerbericht</b>
+  Klemmt etwas am MiSTer: <span class="pfad">System → Wartung → Fehler melden</span>. Webhook-Adresse und Schlüssel
+  sind darin geschwärzt – der Bericht kann gefahrlos verschickt werden.</div>
+</section>
+
+</body>
+</html>

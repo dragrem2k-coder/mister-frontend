@@ -13,6 +13,16 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.2 — noch nicht veröffentlicht
 
+- **Dragend Town von überall, mit Anleitung für Mitspieler.** Der Town-Bot
+  (1.6) lässt sich über **Tailscale Funnel** kostenlos und verschlüsselt
+  (`https`) aus dem Internet erreichen, ohne Freigabe im Router. Die Adresse,
+  die `/anmelden` verschickt, stellt der Admin in Discord mit
+  **`/town-adresse`** ein. Hinter Funnel sperrt der Bot nach Fehlversuchen nur
+  den, der falsch klopft, nicht alle. Neu: **`Dragend_Town_Mitspieler.pdf`**
+  – alles für Mitspieler Schritt für Schritt mit echten Bildern – und die
+  überarbeitete **`Dragend_Town_Einrichtung.pdf`** für den Betreiber. Mit
+  `https`-Adresse nennt „nicht erreichbar“ keine Firewall mehr. Behoben: im
+  Browser trug der Knopf „Town-Bot entfernen“ den Text einer Fehlermeldung.
 - **Schnee pausiert beim Blättern, Spieleliste schneller beim Halten.**
   Solange du blätterst, fällt kein Weihnachts-Schnee; nach etwa einer
   Sekunde Ruhe setzt er an denselben Stellen wieder ein (liegender Schnee
