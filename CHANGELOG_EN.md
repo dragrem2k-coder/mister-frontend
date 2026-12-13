@@ -13,6 +13,17 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Downloads with certificate check, over IPv4 and with the real
+  reason.** The installer first downloads with certificate checking
+  (using the certificates MiSTer or Update All bring along) and over IPv4
+  only – the "first attempt failed … WITHOUT SSL certificate check"
+  message on every update is gone. If it fails, the reason is shown (DNS,
+  no connection, timeout, certificate including a wrong clock); without
+  checking only for a certificate problem. *Download game info* and the
+  box art download only ask for IPv4 (instead of "Errno 97 Address family
+  not supported"), name the real error (e.g. blocked by a DNS or ad
+  blocker), fall back to curl, and if GitHub cannot be reached they say
+  so once instead of hundreds of lines.
 - **Game info with developer, calmer start.** *Download game info* now
   also fetches **developer, publisher and series** from the libretro
   database (before only genre, year, player count). The developer shows

@@ -285,6 +285,16 @@ boxart, settings) stays untouched, only the program files are replaced.
 Requires internet access on the MiSTer (usually available automatically
 on a home network).
 
+**Since build 415** the script first downloads **with** certificate
+checking – using the root certificates that MiSTer or Update All bring
+along – and over IPv4 only (the MiSTer has no IPv6). The old message
+"first attempt failed, trying again WITHOUT SSL certificate check" came
+with every update because curl did not find those certificates on its
+own. If it fails now, the reason is shown: name not resolvable (DNS), no
+connection, timeout or certificate – for a certificate error also whether
+the MiSTer lacks certificates or its clock is wrong. Downloading without
+the check only happens when the certificate was the problem.
+
 ### Option B: Via SSH, one command
 
 If you already have an SSH session open anyway:
@@ -530,6 +540,14 @@ and the run says which systems were not saved; a database cut off that
 way is fetched again next time. For computer systems, Neo Geo, Saturn,
 PlayStation and Mega-CD libretro has no such data – only a
 `gamelist.xml` (e.g. from Skraper) helps there.
+
+**When downloading fails (since build 415):** game info and box art load
+over IPv4 only – before, "Errno 97 Address family not supported" often
+hid the actual error. Now the reason is shown (in German), e.g. that
+raw.githubusercontent.com is blocked by a DNS or ad blocker (allow it
+there) or cannot be resolved (DNS). If GitHub cannot be reached, the
+run says so once and uses only the cache for the rest. If Python cannot
+get through but curl can, it carries on via curl.
 
 The file extension is determined from the **content**, not from the
 name on the server - some servers report the wrong file type for

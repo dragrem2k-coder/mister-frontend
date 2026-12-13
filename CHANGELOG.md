@@ -13,6 +13,17 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Downloads mit Zertifikat, über IPv4 und mit echtem Grund.** Der
+  Installer lädt zuerst mit Zertifikatsprüfung (mit den Zertifikaten, die
+  MiSTer bzw. Update All mitbringen) und nur über IPv4 – die Meldung
+  „Erster Versuch fehlgeschlagen … OHNE SSL-Zertifikatsprüfung“ bei jedem
+  Update ist damit weg. Scheitert es, steht der Grund da (DNS, keine
+  Verbindung, Zeitüberschreitung, Zertifikat samt falscher Uhr); ohne
+  Prüfung nur noch bei einem Zertifikatsproblem. *Spieledaten nachladen*
+  und der Boxart-Download fragen nur IPv4 an (statt „Errno 97 Address
+  family not supported“), nennen den echten Fehler (z. B. von einem
+  DNS-/Werbeblocker gesperrt), laden notfalls über curl, und ist GitHub
+  nicht erreichbar, steht das einmal da statt hunderter Zeilen.
 - **Spieledaten mit Entwickler, ruhigerer Start.** *Spieledaten
   nachladen* holt aus der libretro-Datenbank jetzt auch **Entwickler,
   Publisher und Spielreihe** (bisher nur Gattung, Jahr, Spielerzahl). Der

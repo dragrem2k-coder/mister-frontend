@@ -308,6 +308,17 @@ Daten (Musik, Boxart, Einstellungen) bleiben dabei unangetastet, nur
 die Programmdateien werden ersetzt. Braucht Internetzugang auf dem
 MiSTer (im Heimnetz meist automatisch vorhanden).
 
+**Seit Build 415** lädt das Skript zuerst **mit** Zertifikatsprüfung –
+mit den Stammzertifikaten, die MiSTer bzw. Update All mitbringen – und
+nur über IPv4 (der MiSTer kann kein IPv6). Die frühere Meldung „Erster
+Versuch fehlgeschlagen, versuche es erneut OHNE SSL-Zertifikatsprüfung“
+kam bei jedem Update, weil curl diese Zertifikate allein nicht fand.
+Klappt es jetzt nicht, steht der Grund da: Name nicht auflösbar (DNS),
+keine Verbindung, Zeitüberschreitung oder Zertifikat – bei einem
+Zertifikatsfehler auch, ob dem MiSTer die Zertifikate fehlen oder seine
+Uhr falsch geht. Ohne Prüfung wird nur noch geladen, wenn es am
+Zertifikat lag.
+
 ### Option B: Per SSH, ein Befehl
 
 Falls du sowieso schon eine SSH-Sitzung offen hast:
@@ -586,6 +597,15 @@ abgeschnittene Datenbank wird beim nächsten Lauf neu geholt. Für
 Computer-Systeme, Neo Geo, Saturn, PlayStation und Mega-CD hat libretro
 keine solchen Daten – dort hilft nur eine `gamelist.xml` (z. B. aus
 Skraper).
+
+**Wenn der Abruf scheitert (seit Build 415):** Spieledaten und Boxarts
+laden nur über IPv4 – vorher stand dort oft „Errno 97 Address family not
+supported“, das den eigentlichen Fehler verdeckte. Jetzt steht der Grund
+da, zum Beispiel „raw.githubusercontent.com wird von einem DNS- oder
+Werbeblocker gesperrt“ (dann dort freigeben) oder „lässt sich nicht
+auflösen (DNS)“. Ist GitHub nicht erreichbar, sagt der Lauf das einmal
+und nimmt für den Rest nur den Zwischenspeicher. Kommt Python nicht
+durch, curl aber schon, lädt er über curl weiter.
 
 Die Dateiendung wird nach dem **Inhalt** bestimmt, nicht nach dem
 Namen auf dem Server - manche Server melden für Bilder einen falschen

@@ -658,7 +658,18 @@ def rgb_to_art(w, h, rgb):
 
 _ssl_ctx = None
 
+# Build 415: Abrufe ueber fe/netzabruf.py - nur IPv4 (der MiSTer kann kein
+# IPv6; "Errno 97" verdeckte sonst den echten Fehler), der Grund in Worten,
+# Rueckfall auf curl. Fehlt das Modul, bleibt es beim alten Weg.
+try:
+    import fe.netzabruf as NA
+except Exception:                                        # noqa: BLE001
+    NA = None
+
+
 def http_get(url, timeout=45):
+    if NA is not None:
+        return NA.holen(url, timeout=timeout, kopf=UA)
     global _ssl_ctx
     req = urllib.request.Request(url, headers=UA)
     try:
@@ -1020,6 +1031,8 @@ def process_system(syskey, roms, ext_sysname_map, art_base, remote_dir, box, ges
 
 def main():
     global FORCE_NEU, ORIGINAL_BEHALTEN
+    if NA is not None:
+        NA.nur_ipv4()
     args = list(sys.argv[1:])
     for schalter in ("neu", "--neu", "force"):
         if schalter in args:

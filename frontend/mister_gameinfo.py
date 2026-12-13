@@ -3,10 +3,17 @@
 """
 mister_gameinfo.py - Spiele-Metadaten-Downloader, laeuft AUF DEM MISTER
 ========================================================================
-v1.2
+v1.3
 Keine Abhaengigkeiten - nur Python-Standardbibliothek.
 
 Versionshistorie:
+  v1.3 - (Build 415) Abrufe ueber fe/netzabruf.py: nur IPv4 (der MiSTer
+         kann kein IPv6 - daher "Errno 97 Address family not supported",
+         das den echten Fehler verdeckte), der echte Grund in Worten
+         (DNS, Werbeblocker, abgewiesen, Zertifikat), Rueckfall auf curl.
+         Ist GitHub nicht erreichbar, steht das EINMAL da, und der Rest
+         kommt aus dem Zwischenspeicher. "Gibt es nicht" (HTTP 404, etwa
+         keine Entwickler-Daten fuer ein System) ist kein Fehler mehr.
   v1.2 - (Build 414) Dazu Entwickler, Publisher und Spielreihe aus
          derselben libretro-Datenbank (metadat/developer, publisher,
          franchise). Bisher kam der Entwickler nur aus einer gamelist.xml
@@ -41,8 +48,8 @@ zwischengespeichert; ohne --refresh werden sie wiederverwendet.
 Der Lauf ist schnell (reine Textverarbeitung, keine Bilder).
 """
 
-import re, difflib, json, os, re, ssl, sys, time
-import urllib.request, urllib.parse
+import re, difflib, json, os, ssl, sys, time
+import urllib.request, urllib.parse, urllib.error
 
 GAMES_BASES = (["/media/fat/games"]
                + ["/media/usb%d/games" % i for i in range(6)]
@@ -112,12 +119,22 @@ DB_FELDER = (("genre", "genre"), ("releaseyear", "year"),
 UA = {"User-Agent": "MiSTer-Frontend-Gameinfo/1.0"}
 
 # ---------------------------------------------------------------------------
-# HTTP mit SSL-Fallback
+# HTTP - seit v1.3 ueber fe/netzabruf.py (IPv4, Grund, curl)
 # ---------------------------------------------------------------------------
+try:
+    import fe.netzabruf as NA
+except Exception:                                    # noqa: BLE001
+    NA = None
 
 _ssl_ctx = None
+# v1.3: kommt GitHub gar nicht durch, steht hier der Grund - danach wird
+# nur noch der Zwischenspeicher benutzt (statt hunderter gleicher Zeilen)
+NETZ_WEG = [None]
+
 
 def http_get(url, timeout=60):
+    if NA is not None:
+        return NA.holen(url, timeout=timeout, kopf=UA)
     global _ssl_ctx
     req = urllib.request.Request(url, headers=UA)
     try:
@@ -177,10 +194,22 @@ def fetch_dat(sysname, kind, refresh):
         if dat_vollstaendig(alt):
             return alt
         print("  %s: Zwischenspeicher unvollstaendig - neu holen" % kind)
+    if NETZ_WEG[0]:
+        return ""
     url = "%s/%s/%s.dat" % (DB_RAW, kind, urllib.parse.quote(sysname))
     try:
         data = http_get(url).decode("utf-8", "replace")
     except Exception as e:
+        if getattr(e, "http", None) == 404 or (
+                isinstance(e, urllib.error.HTTPError) and e.code == 404):
+            return ""                 # gibt es fuer dieses System nicht
+        if getattr(e, "http", None) is None and not isinstance(
+                e, urllib.error.HTTPError):
+            NETZ_WEG[0] = str(e)
+            print("  GitHub nicht erreichbar: %s" % e)
+            print("  -> ab hier nur noch der Zwischenspeicher. Netz pruefen "
+                  "und spaeter noch einmal starten.")
+            return ""
         print("  %s: nicht abrufbar (%s)" % (kind, e))
         return ""
     if dat_vollstaendig(data):
@@ -352,6 +381,8 @@ def collect_roms(folders, exts):
     return sorted(name for _rank, name in best.values())
 
 def main():
+    if NA is not None:
+        NA.nur_ipv4()
     args = sys.argv[1:]
     refresh = "--refresh" in args
     only = set(a for a in args if not a.startswith("--")) or None
@@ -412,6 +443,9 @@ def main():
 
     print("\nFertig nach %.1f min: %d ROMs, %d mit Infos"
           % ((time.time() - t0) / 60, total, with_meta))
+    if NETZ_WEG[0]:
+        print("ACHTUNG: GitHub war nicht erreichbar (%s) - neue Daten "
+              "fehlen, vorhandene sind geblieben." % NETZ_WEG[0])
     if fehlgeschlagen:
         print("ACHTUNG: nicht gespeichert (SD-Karte voll?): %s - die alten "
               "Daten bleiben. Platz schaffen und noch einmal starten."

@@ -15009,3 +15009,38 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Volle Testreihe: 269 Tests, 268 gruen; rot war test_town.py (die
   Webhook-Form in test_ticker.py, s. o.) - behoben, danach gruen.
   Mutationen: mut414 10/10 rot.
+
+## Nachtrag Build 415: Downloads mit Zertifikat, IPv4 und echtem Grund
+
+- NUTZER: "Warum immer noch SSL Fehler, was hat das zu bedeuten, ist ja
+  schon ewig so" (Foto vom Installer) und "[Errno 97] Address family not
+  supported by protocol" bei *Spieledaten nachladen* - "Machen".
+- Installer: `dragend_laden()` steht wortgleich in Frontend_Install.sh und
+  Frontend_Install_Remote.sh (zwischen `# >>> dragend_laden` und
+  `# <<< dragend_laden`). curl -4 mit `--cacert` (cacert.pem,
+  ca-certificates.crt, cert.pem, ca-bundle.crt) bzw. `--capath
+  /etc/ssl/certs`; Grund je Rueckgabe (6 DNS, 7 Verbindung, 22 HTTP, 28
+  Zeit, SSL-Codes); bei SSL: fehlende Zertifikate und eine Uhr vor 2025
+  genannt, dann -k; sonst zweiter Versuch MIT Pruefung. wget wie bisher.
+  Bisher: der erste Versuch ohne --cacert scheiterte immer, -k kam durch.
+- `fe/netzabruf.py` (neu): `nur_ipv4()` (getaddrinfo bei AF_UNSPEC nur
+  AF_INET, falls vorhanden), `grund()` (HTTP, DNS, Blocker 0.0.0.0/127.x
+  ausser bei IP-Adressen, abgewiesen, Zeit, Zertifikat), `holen()`:
+  Python mit den Zertifikatsdateien; Zertifikatsfehler -> einmal gesagt,
+  danach ungeprueft; Verbindung weg -> curl -4 (gemerkt: curl zuerst bzw.
+  curl hilft nicht); 404 sofort `NetzFehler(http=404)`. Errno 97 war der
+  IPv6-Versuch (der MiSTer-Kernel hat kein IPv6) - als letzter Fehler
+  verdeckte er den echten beim IPv4-Versuch.
+- `mister_gameinfo.py` v1.3: ueber netzabruf; GitHub weg -> einmal "GitHub
+  nicht erreichbar: <Grund>", danach nur Zwischenspeicher (`NETZ_WEG`),
+  Hinweis am Ende; 404 still. Nebenbei: der alte SSL-Rueckfall fing nur
+  `ssl.SSLError`, urlopen wirft aber `URLError` - er griff nie.
+  `mister_boxart.py`: http_get ueber netzabruf, nur_ipv4() in main().
+- PRUEFUNG: `test_installer_laden.py` (curl-/wget-/date-Attrappen, lokaler
+  HTTP-Dienst).
+- Volle Testreihe: 270 Tests, 269 gruen; rot war test_funktionsliste.py
+  (Liste nicht neu erzeugt) - erzeugt, danach gruen. Mutationen: mut415
+  11/11 rot (zwei zuerst ueberlebende - "curl nicht gemerkt" wurde mit
+  einem Zaehler der Python-Versuche geschaerft, "Zertifikat jedes Mal
+  gesagt" war gleichwertig und wurde durch "ohne Pruefung nicht gemerkt"
+  ersetzt).

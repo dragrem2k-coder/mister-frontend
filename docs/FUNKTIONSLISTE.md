@@ -446,6 +446,7 @@ Quelltext selbst beschrieben ist.
 - **menu_bild** - MiSTers Hintergrundbild in Dragend-Optik (Build 362)
 - **messwerte** - Messwerte aus dem echten Betrieb (Build 343)
 - **mister_favs** - MiSTers
+- **netzabruf** - Downloads der Skripte auf dem MiSTer - robust und ehrlich (Build 415)
 - **netzstatus** - Netzwerk & Bluetooth: der Stand auf einen Blick (Build 386)
 - **obs_websocket** - Minimaler OBS-WebSocket-v5-Client (reine Python-Standardbibliothek, kein "websockets"-Paket verfuegbar auf dem MiSTer) - fuer genau
 - **osd_belegung** - Die Pad-Belegung aus MiSTers OSD ("Define joypad buttons") lesen - Build 395

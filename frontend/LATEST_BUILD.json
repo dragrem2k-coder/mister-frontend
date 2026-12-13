@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-414",
-  "summary": "Spieledaten nachladen holt jetzt auch Entwickler, Publisher und Spielreihe, übersteht eine volle SD-Karte, und nach dem Start rechnet nichts Schweres mehr neben der Bedienung.",
-  "details": "BUILD 414. mister_gameinfo.py v1.2: libretro metadat developer/publisher/franchise (DB_FELDER), Schreiben ueber .tmp + os.replace (Meldung bei voller Karte), abgeschnittene DAT im Cache wird neu geholt (dat_vollstaendig). frontend.py: Info-Zeile zeigt FILTER.entwickler_von(meta); Town-Index mit Schluessel-Merker und Luft alle 256 Spiele, wartet bei Bedienung (hoechstens 30 s). fe/town.py: Wertungen und Ticker erst ab der zweiten Herzschlag-Runde. Tests: test_gameinfo_entwickler.py, test_kaltstart_ruhe.py."
+  "build_id": "2026-11-28-415",
+  "summary": "Downloads mit Zertifikatsprüfung und nur über IPv4: keine SSL-Meldung bei jedem Update mehr, kein Errno 97 – und wenn etwas scheitert, steht der echte Grund da.",
+  "details": "BUILD 415. Installer (Frontend_Install.sh, Frontend_Install_Remote.sh): dragend_laden() - curl -4 mit --cacert/--capath (MiSTer-/Update-All-Zertifikate), Grund je curl-Rueckgabe (DNS 6, Verbindung 7, Zeit 28, SSL), Hinweis auf fehlende Zertifikate und falsche Uhr, -k nur bei SSL. Neu fe/netzabruf.py: nur_ipv4(), grund() (DNS, Werbeblocker 0.0.0.0, abgewiesen, Zeit, Zertifikat, HTTP), holen() mit curl-Rueckfall und Merker. mister_gameinfo.py v1.3 (GitHub weg: einmal gesagt, dann Zwischenspeicher; 404 still), mister_boxart.py ueber netzabruf. Test: test_installer_laden.py."
 }

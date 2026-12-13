@@ -35,6 +35,106 @@ LOCKFILE="/tmp/frontend.lock"
 echo "=== MiSTer Custom Frontend - Installation ==="
 echo ""
 
+# >>> dragend_laden (Build 415) - in Frontend_Install.sh und
+# Frontend_Install_Remote.sh WORTGLEICH (tools/test_installer_laden.py).
+#
+# NUTZER: "Warum immer noch SSL Fehler, was hat das zu bedeuten, ist ja
+# schon ewig so". Der erste Versuch scheiterte bei jedem Update: curl
+# findet auf dem MiSTer die Stammzertifikate nicht von allein, und erst
+# der zweite Versuch OHNE Pruefung (-k) kam durch. Jetzt:
+#   - zuerst MIT Pruefung, mit den Zertifikaten, die MiSTer bzw. Update
+#     All mitbringen (--cacert bzw. --capath),
+#   - nur IPv4 (-4) - der MiSTer-Kernel kann kein IPv6,
+#   - klappt es nicht, steht der GRUND da (DNS, keine Verbindung,
+#     Zeitueberschreitung, Zertifikat - samt Uhrzeit des MiSTer),
+#   - ohne Pruefung nur noch, wenn es am Zertifikat lag.
+dragend_ca() {
+    for c in /etc/ssl/certs/cacert.pem /etc/ssl/certs/ca-certificates.crt \
+             /etc/ssl/cert.pem /etc/pki/tls/certs/ca-bundle.crt; do
+        if [ -s "$c" ]; then
+            echo "--cacert $c"
+            return 0
+        fi
+    done
+    if ls /etc/ssl/certs/*.0 >/dev/null 2>&1; then
+        echo "--capath /etc/ssl/certs"
+    fi
+    return 0
+}
+
+dragend_ssl_fehler() {
+    case "$1" in
+        35|51|53|54|58|59|60|64|66|77|80|82|83|90|91) return 0 ;;
+    esac
+    return 1
+}
+
+dragend_grund() {
+    case "$1" in
+        6)  echo "github.com laesst sich nicht aufloesen (DNS) - Router/Netz pruefen" ;;
+        7)  echo "keine Verbindung zu GitHub (kein Netz, Firewall oder Sperre)" ;;
+        22) echo "GitHub lehnt die Anfrage ab (HTTP-Fehler)" ;;
+        28) echo "Zeitueberschreitung - Verbindung zu langsam oder unterbrochen" ;;
+        *)  if dragend_ssl_fehler "$1"; then
+                echo "Zertifikat konnte nicht geprueft werden (curl $1)"
+            else
+                echo "curl-Fehler $1"
+            fi ;;
+    esac
+}
+
+# dragend_laden <Adresse> <Zieldatei>  -> 0 = geladen
+dragend_laden() {
+    local url="$1" ziel="$2" rc=0 ca jahr
+    if [ "$TOOL" != "curl" ]; then
+        wget --timeout=30 --tries=2 -O "$ziel" "$url" 2>dl_err.txt \
+            && return 0
+        echo ""
+        echo "Erster Versuch (wget) fehlgeschlagen - zweiter OHNE"
+        echo "Zertifikatspruefung ..."
+        wget --no-check-certificate --timeout=30 --tries=2 \
+            -O "$ziel" "$url" 2>dl_err2.txt && return 0
+        return 1
+    fi
+    ca="$(dragend_ca)"
+    # $ca bewusst ohne Anfuehrungszeichen: "--cacert /pfad" sind zwei
+    # Woerter (die Pfade oben enthalten keine Leerzeichen)
+    curl -4 -L --fail --show-error --connect-timeout 15 --max-time 180 \
+        $ca -o "$ziel" "$url" 2>dl_err.txt || rc=$?
+    if [ "$rc" = "0" ]; then
+        return 0
+    fi
+    echo ""
+    echo "Erster Versuch fehlgeschlagen: $(dragend_grund "$rc")."
+    if dragend_ssl_fehler "$rc"; then
+        if [ -z "$ca" ]; then
+            echo "Auf diesem MiSTer liegen keine Stammzertifikate"
+            echo "(z. B. /etc/ssl/certs/cacert.pem)."
+        fi
+        jahr="$(date +%Y 2>/dev/null)"
+        if [ -n "$jahr" ] && [ "$jahr" -lt 2025 ] 2>/dev/null; then
+            echo "Die Uhr des MiSTer steht auf $(date '+%d.%m.%Y %H:%M') -"
+            echo "mit falscher Uhrzeit gilt jedes Zertifikat als ungueltig."
+        fi
+        echo "Zweiter Versuch OHNE Zertifikatspruefung ..."
+        rc=0
+        curl -4 -L --fail --show-error -k --connect-timeout 15 \
+            --max-time 180 -o "$ziel" "$url" 2>dl_err2.txt || rc=$?
+    else
+        echo "Zweiter Versuch ..."
+        sleep 3
+        rc=0
+        curl -4 -L --fail --show-error --connect-timeout 15 --max-time 180 \
+            $ca -o "$ziel" "$url" 2>dl_err2.txt || rc=$?
+    fi
+    if [ "$rc" = "0" ]; then
+        return 0
+    fi
+    echo "Auch der zweite Versuch: $(dragend_grund "$rc")."
+    return 1
+}
+# <<< dragend_laden
+
 # --- Download-Werkzeug pruefen ---
 if command -v curl >/dev/null 2>&1; then
     TOOL=curl
@@ -89,34 +189,8 @@ echo "Lade aktuellen Build herunter..."
 # bislang ein Zeitlimit, ein haengendes Netzwerk wuerde das Skript
 # unbegrenzt warten lassen)
 download_ok=0
-if [ "$TOOL" = "curl" ]; then
-    curl -L --fail --show-error --connect-timeout 15 --max-time 180 \
-        -o build.zip "$REPO_ZIP" 2>dl_err.txt \
-        && download_ok=1
-else
-    wget --timeout=30 --tries=2 -O build.zip "$REPO_ZIP" 2>dl_err.txt \
-        && download_ok=1
-fi
-
-if [ "$download_ok" != "1" ]; then
-    echo ""
-    echo "Erster Versuch fehlgeschlagen, genaue Fehlermeldung:"
-    echo "----------------------------------------"
-    cat dl_err.txt
-    echo "----------------------------------------"
-    echo ""
-    echo "Versuche es erneut OHNE SSL-Zertifikatspruefung (auf manchen"
-    echo "MiSTer-Installationen sind die mitgelieferten Zertifikate"
-    echo "veraltet - das ist ein bekanntes, haeufiges Problem)..."
-    if [ "$TOOL" = "curl" ]; then
-        curl -L --fail --show-error -k --connect-timeout 15 --max-time 180 \
-            -o build.zip "$REPO_ZIP" 2>dl_err2.txt \
-            && download_ok=1
-    else
-        wget --no-check-certificate --timeout=30 --tries=2 \
-            -O build.zip "$REPO_ZIP" 2>dl_err2.txt \
-            && download_ok=1
-    fi
+if dragend_laden "$REPO_ZIP" build.zip; then
+    download_ok=1
 fi
 
 if [ "$download_ok" != "1" ]; then
