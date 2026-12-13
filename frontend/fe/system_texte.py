@@ -78,6 +78,13 @@ GRUPPEN = [
                    "/anmelden eintragen. Beides ist geheim und wird im "
                    "Fehlerbericht geschwärzt.",
               vorgabe=None, marken=("netz",)),
+         dict(kinds=("town_quiz",), titel="Retro-Quiz des Tages",
+              text="Zehn Fragen aus den Daten deiner Spiele: Entwickler, "
+                   "Jahr, Gattung. Richtig gibt 100 Punkte, wer schnell ist, "
+                   "bis zu 50 dazu. Jeden Tag neue Fragen; es zählt der "
+                   "erste Versuch des Tages, danach ist es Übung. Mit Town geht das Ergebnis in die Tagesliste "
+                   "(Discord: /quiz). Braucht nachgeladene Spieledaten.",
+              vorgabe=None, marken=()),
          dict(kinds=("town_spielt",), titel="„Spielt gerade“ melden",
               text="Beim Start eines Spiels schreibt Dragend „<Spitzname> "
                    "spielt <Spiel> (<System>)“ in den Kanal. Dasselbe Spiel "
@@ -111,6 +118,14 @@ GRUPPEN = [
                    "„im Menü“ oder das Spiel, wenn auch „Spielt gerade“ an "
                    "ist. Ausschalten nimmt dich sofort von der Tafel.",
               vorgabe="AUS", marken=("sofort", "netz", "bedingt"),
+              bedingt="mit dem Town-Bot"),
+         dict(kinds=("town_ticker_an",), titel="Town-Ticker auf der Hauptseite",
+              text="Unten auf der Hauptseite läuft durch, was in der Town "
+                   "passiert: wer was spielt, Erfolge, Wertungen, Quiz und "
+                   "Nachrichten – alle 8 Sekunden die nächste Meldung der "
+                   "letzten 12 Stunden, die eigenen nicht. Nur ab 640 "
+                   "Punkten Breite (HDMI); geholt wird einmal je Minute.",
+              vorgabe="AUS", marken=("sofort", "netz", "hdmi", "bedingt"),
               bedingt="mit dem Town-Bot"),
          dict(kinds=("town_fenster",), titel="Town-Fenster",
               text="Der Verlauf wie im Discord-Kanal: wer was spielt, "

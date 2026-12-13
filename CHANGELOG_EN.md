@@ -13,6 +13,20 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Town ticker, retro quiz of the day and thumbnails in packets.** The
+  **town ticker** shows at the bottom of the main page what is going on in
+  the town (who plays what, achievements, ratings, quiz, messages) – the
+  next message of the last 12 hours every 8 seconds, only from 640 pixels
+  width, default OFF (*System → Dragend Town* or in the browser). The
+  **retro quiz of the day** (*System → Dragend Town*, also works without
+  the town) asks ten questions about developer, year and genre of your
+  own games – 100 points per right answer plus up to 50 speed bonus,
+  four answer boxes on HDMI, a list on a CRT. The first try of the day
+  counts; it goes to the channel, the town window and the list of the
+  day (Discord: `/quiz`, **Town bot 1.8** – have the EXE rebuilt once).
+  In the browser, finished thumbnails now go to the MiSTer **in packets**
+  (up to 48 or 4 MB per request, two at once) over a connection that is
+  kept open; the MiSTer reads the job only once per packet.
 - **Similar games, the "never played" filter and the colour scheme in
   the browser.** In a game's context menu, **Similar games** finds up to
   20 matching games of the same system without network – by kind,

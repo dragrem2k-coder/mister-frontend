@@ -69,7 +69,9 @@ SCHALTER = ("spielt", "erfolge", "netplay", "tafel",
             # Build 405: Freundesnachrichten empfangen / auch als Discord-DM
             "post", "dm",
             # Build 411: die eigenen Wertungen mit der Town teilen
-            "wertungen")
+            "wertungen",
+            # Build 413: der Town-Ticker unten auf der Hauptseite
+            "ticker")
 TEXT_LAENGE = 200               # eine Nachricht (wie beim Bot)
 NAME_MAX = 32
 TEXT_MAX = 1900                 # Discord erlaubt 2000 Zeichen
@@ -91,6 +93,12 @@ _SCHLAF = time.sleep
 WERTUNGEN_TAKT = 300.0          # so oft holt Dragend die Wertungen
 WERTUNGEN_BYTES = 4 * 1024 * 1024
 WERTUNGEN_PAKETE = 15           # hoechstens so viele Anfragen je Abgleich
+# Build 413: der Ticker - was in den letzten TICKER_STUNDEN passiert ist,
+# hoechstens TICKER_MAX Meldungen, ohne die eigenen
+TICKER_STUNDEN = 12
+TICKER_MAX = 10
+TICKER_ARTEN = ("spielt", "erfolg", "netplay", "wertung", "quiz",
+                "nachricht", "discord")
 
 _WEBHOOK = re.compile(
     r"^https://(?:(?:ptb|canary)\.)?discord(?:app)?\.com/api/webhooks/"
@@ -105,7 +113,8 @@ _SCHLUESSEL = re.compile(r"^[A-Za-z0-9_\-]{20,80}$")
 def vorgaben():
     return {"webhook": "", "name": "", "spielt": False, "erfolge": False,
             "netplay": False, "server": "", "schluessel": "", "tafel": False,
-            "post": False, "dm": False, "wertungen": False}
+            "post": False, "dm": False, "wertungen": False,
+            "ticker": False}
 
 
 def laden(pfad=None):
@@ -470,6 +479,10 @@ class Town(object):
         self.bot_zu_alt = False
         self._wertungen_hash = None
         self._wertungen_sperre = threading.Lock()
+        # Build 413: der Ticker - geschrieben nur vom Herzschlag-Faden;
+        # das Frontend liest nur diese Liste (keine Datei beim Zeichnen).
+        self.ticker = []
+        self.ticker_stand = 0
 
     def einstellungen(self):
         return laden(self.pfad)
@@ -577,6 +590,10 @@ class Town(object):
                     self.wertungen_takt()
                 except Exception as e:                   # noqa: BLE001
                     LOG("Town: Wertungen: %s" % type(e).__name__)
+                try:
+                    self.ticker_holen()
+                except Exception as e:                   # noqa: BLE001
+                    LOG("Town: Ticker: %s" % type(e).__name__)
                 _SCHLAF(HERZSCHLAG)
         self._faden = threading.Thread(target=lauf, daemon=True)
         self._faden.start()
@@ -855,3 +872,76 @@ class Town(object):
                     daten = neu
         self._wertungen_setzen(daten)
         return True
+
+    # ---------------------------------------- Build 413: der Ticker
+    def ticker_holen(self, jetzt=None, oeffnen=None):
+        """Im Herzschlag: die juengsten Ereignisse fuer den Ticker - nur
+        mit Bot und Schalter "ticker". -> die Liste (neueste zuerst)."""
+        d = self.einstellungen()
+        neu = []
+        if modus(d) == "bot" and d.get("ticker") is True:
+            ok, eintraege = self.verlauf(oeffnen=oeffnen) \
+                if oeffnen is not None else self.verlauf()
+            if not ok:
+                return self.ticker            # Netz weg: alte behalten
+            neu = ticker_auswahl(eintraege, anzeigename(d, ""),
+                                 time.time() if jetzt is None else jetzt)
+        if neu != self.ticker:
+            self.ticker = neu
+            self.ticker_stand += 1
+        return self.ticker
+
+    # ------------------------------------ Build 413: Retro-Quiz
+    def quiz_melden(self, punkte, richtig, text_fn=None):
+        """Das Ergebnis des Quiz an die Town: an den Bot (er nimmt nur das
+        erste des Tages) oder - ohne Bot - als Nachricht ueber den Webhook
+        (text_fn(name, punkte, richtig) -> Text). Ueber die
+        Warteschlange, nie blockierend."""
+        d = self.einstellungen()
+        if modus(d) == "bot":
+            return self._bot(d, "/api/quiz", {"punkte": int(punkte),
+                                              "richtig": int(richtig)})
+        if modus(d) == "webhook" and text_fn is not None:
+            return self.sender.senden(d["webhook"], text_fn(
+                entschaerfen(anzeigename(d)), int(punkte), int(richtig)))
+        return False
+
+    def quiz_liste(self, **kw):
+        """Die Tagesliste vom Bot: (True, [{"name", "punkte", "richtig"}])
+        oder (False, Status)."""
+        ok, status, a = self._bot_jetzt("/api/quiz", **kw)
+        if not ok:
+            return False, status
+        raus = []
+        for e in (a or {}).get("liste") or []:
+            if isinstance(e, dict) and _zahl(e.get("punkte")) \
+                    and _zahl(e.get("richtig")):
+                raus.append({"name": name_saeubern(e.get("name")) or "?",
+                             "punkte": max(0, e["punkte"]),
+                             "richtig": max(0, e["richtig"])})
+        return True, raus[:20]
+
+
+def ticker_auswahl(eintraege, eigen, jetzt):
+    """Build 413: aus dem Verlauf die Meldungen fuer den Ticker - die der
+    letzten TICKER_STUNDEN, ohne die eigenen, neueste zuerst, hoechstens
+    TICKER_MAX. Jede: {"art", "name", "text"} (gesaeubert)."""
+    eigen = (eigen or "").strip().lower()
+    raus = []
+    for e in reversed(list(eintraege or [])):
+        if not isinstance(e, dict) or e.get("art") not in TICKER_ARTEN:
+            continue
+        try:
+            zeit = float(e.get("zeit"))
+        except (TypeError, ValueError):
+            continue
+        if jetzt - zeit > TICKER_STUNDEN * 3600:
+            continue
+        name = name_saeubern(e.get("name"))
+        if not name or name.strip().lower() == eigen:
+            continue
+        raus.append({"art": e["art"], "name": name,
+                     "text": text_saeubern(e.get("text"))})
+        if len(raus) >= TICKER_MAX:
+            break
+    return raus

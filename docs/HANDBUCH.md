@@ -181,6 +181,7 @@ Nachlesen (`CHANGELOG.md`).
    - 8l-2. Dragend Town: Discord (Build 399)
    - 8l-3. Dragend Town mit dem Town-Bot (Build 400)
    - 8l-4. Gemeinsame Wertungen mit der Town (Build 411)
+   - 8l-5. Town-Ticker und Retro-Quiz des Tages (Build 413)
    - 8m. Durchgespielt-Status + eigene Erfolge
    - 8n. Easter-Egg-System (Geheimnisse) + Frontend-Level
    - 8o. CRT-Testbild
@@ -2591,6 +2592,50 @@ verschwindet beim Ausschalten). Ein älterer Bot (vor 1.7) kennt keine
 Wertungen – dann bleibt alles leer, und Dragend fragt nur alle fünf
 Minuten nach.
 
+## 8l-5. Town-Ticker und Retro-Quiz des Tages (Build 413)
+
+**Der Town-Ticker** zeigt unten auf der Hauptseite, was in der Town
+passiert – wer was spielt, Erfolge, Netplay-Suchen, Wertungen,
+Quiz-Ergebnisse und Nachrichten im Kanal. Alle 8 Sekunden kommt die
+nächste Meldung; gezeigt werden die der letzten 12 Stunden (höchstens
+zehn), die eigenen nicht. Er steht im unteren Rand unter der
+Statuszeile, nur ab 640 Punkten Breite (HDMI) – auf der Röhre ist dort
+kein Platz. Geholt wird einmal je Minute im Hintergrund; gewechselt wird
+nur, wenn gerade niemand eine Taste drückt.
+
+**Einschalten:** *System → Dragend Town (Discord) → Town-Ticker auf der
+Hauptseite* (`town_ticker_an`) oder im Browser (Verwaltung, Reiter
+„Town“). Vorgabe ist **AUS**. Braucht den Town-Bot.
+
+**Das Retro-Quiz des Tages:** *System → Dragend Town (Discord) →
+Retro-Quiz des Tages* (`town_quiz`) – zehn Fragen aus den Daten deiner
+eigenen Spiele:
+
+- Wer hat *Spiel* entwickelt?
+- In welchem Jahr erschien *Spiel*?
+- Was für ein Spiel ist *Spiel*?
+- Welches Spiel erschien *Jahr* von *Studio*?
+
+Vier Antworten, mit dem Steuerkreuz wählen, A antwortet. Richtig gibt
+**100 Punkte**, dazu bis zu **50 Tempo-Bonus** (sofort 50, nach 10
+Sekunden nichts mehr – der Balken zeigt, wie viel noch drin ist).
+Höchstens 1500 Punkte. B fragt, ob du aufhören willst; die Punkte bis
+dahin zählen.
+
+**Jeden Tag neue Fragen, und es zählt der erste Versuch.** Wer am selben
+Tag noch einmal spielt, bekommt dieselben Fragen als Übungsrunde – sie
+wird nicht gemeldet. Gemerkt wird das in
+`/media/fat/frontend/quiz.json`.
+
+**Mit der Town** geht das Ergebnis des ersten Versuchs in den Kanal und
+ins Town-Fenster („Anna: 1230 Punkte im Retro-Quiz (8/10)“); mit dem
+Town-Bot (ab **1.8**) steht am Ende die Tagesliste, und in Discord zeigt
+`/quiz` sie. Ohne Town spielst du nur für dich.
+
+Die Fragen brauchen Spieledaten (*System → Spieledaten nachladen* oder
+eine gamelist.xml); fehlen sie, sagt das Quiz es. Arcade-Spiele sind
+nicht dabei. Auf der Röhre steht das Quiz als schlichte Liste.
+
 ## 8m. Durchgespielt-Status + eigene Erfolge
 
 **Durchgespielt-Status:** F7 markiert das aktuelle Spiel als
@@ -4490,6 +4535,11 @@ einem PC meist in Minuten.
    Hintergrund-Arbeitern und lädt die fertigen Miniaturen hoch.
    Fortschritt, Tempo und Restzeit stehen darunter; **Anhalten** verliert
    nichts, ein neuer *Start* macht beim Rest weiter.
+   Seit Build 413 gehen die fertigen Miniaturen **in Paketen** zum
+   MiSTer (bis zu 48 Stück oder 4 MB je Anfrage, zwei Pakete gleichzeitig
+   unterwegs, über eine offen gehaltene Verbindung) – statt einer Anfrage
+   je Miniatur. Der MiSTer liest den Auftrag dann einmal je Paket statt
+   für jedes Bild; geprüft wird weiterhin jede Miniatur einzeln.
 
 Die Seite muss dabei offen bleiben. Bei PNG- und `.art`-Covern ist das
 Ergebnis bitgenau dasselbe, das der MiSTer rechnen würde; JPEG-Cover
@@ -4732,6 +4782,8 @@ RA-Programm bisher nicht.
 | Auch als Discord-Direktnachricht: AN/AUS (seit Build 405, nur mit Freundesnachrichten AN) | `town_dm_an` |
 | Wertungen mit der Town teilen: AN/AUS (seit Build 411, mit Town-Bot ab 1.7) | `town_wertungen_an` |
 | Geschmack mit Mitspieler vergleichen (seit Build 411, nur beim Teilen) | `town_vergleich` |
+| Retro-Quiz des Tages (seit Build 413, auch ohne Town) | `town_quiz` |
+| Town-Ticker auf der Hauptseite: AN/AUS (seit Build 413, mit Town-Bot) | `town_ticker_an` |
 
 Die drei Schalter erscheinen erst, wenn Town im Browser eingerichtet ist
 (siehe 8l-2), die beiden Tafel-Punkte nur mit dem Town-Bot (8l-3).

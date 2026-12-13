@@ -612,12 +612,22 @@ try:
                   "12" in seite.text_content("#mi-stand"),
                   seite.text_content("#mi-stand"))
             arten[:] = []
+            # Build 413: die Miniaturen gehen in Paketen hoch
+            posts = []
+            seite.on("request", lambda r: posts.append(
+                r.url.split("?")[0].rsplit("/", 1)[-1])
+                if r.method == "POST" else None)
             laeufe = seite.evaluate("() => miFertig")
             seite.click("#mi-start")
             seite.wait_for_function("n => miFertig > n", arg=laeufe,
                                     timeout=60000)
             alle_da = all(ART.thumb_cache_has(p, b, h_)
                           for p in COVER for b, h_ in KAESTEN)
+            check("Build 413: in Paketen hoch (keine Einzel-Anfragen, "
+                  "weniger Anfragen als Miniaturen)",
+                  "miniatur" not in posts
+                  and 1 <= posts.count("miniaturen_paket")
+                  < len(COVER) * len(KAESTEN), posts)
             check("alle 12 Miniaturen liegen da (thumb_cache_has)", alle_da,
                   seite.text_content("#mi-fortschritt"))
             abw = []

@@ -210,6 +210,7 @@ tr.waehlbar{cursor:pointer}tr.waehlbar:hover td{background:var(--fl2)}tr.gewaehl
         <label><input type="checkbox" id="town-post"> <span data-t="town_post">Freundesnachrichten empfangen (nur mit Town-Bot)</span></label>
         <label><input type="checkbox" id="town-dm"> <span data-t="town_dm">… auch als Discord-Direktnachricht</span></label>
         <label><input type="checkbox" id="town-wertungen"> <span data-t="town_wertungen">Wertungen mit der Town teilen (nur mit Town-Bot ab 1.7)</span></label>
+        <label><input type="checkbox" id="town-ticker"> <span data-t="town_ticker">Town-Ticker unten auf der Hauptseite (nur mit Town-Bot)</span></label>
       </div>
       <div class="leiste" style="margin-top:12px">
         <button class="knopf gut" id="town-speichern" data-t="town_speichern">Speichern</button>
@@ -527,7 +528,7 @@ const T = {
     town_tab:"Town",town_titel:"Dragend Town (Discord)",town_text:"Dragend schreibt in einen Kanal auf dem Discord-Server – nur, was du hier einschaltest. Die Webhook-Adresse bekommst du vom Admin des Servers; gib sie nicht weiter.",
     town_webhook:"Webhook-Adresse",town_name:"Spitzname in Discord",town_spielt:"„Spielt gerade“ melden",town_erfolge:"RA-Erfolge melden",town_netplay:"Netplay-Suche im Kontextmenü",
     town_speichern:"Speichern",town_test:"Testnachricht",town_weg:"Webhook entfernen",town_ein:"Eingerichtet: %s",town_aus:"Noch nicht eingerichtet.",
-    town_gespeichert:"Gespeichert.",town_post:"Freundesnachrichten empfangen (nur mit Town-Bot)",town_dm:"… auch als Discord-Direktnachricht",town_wertungen:"Wertungen mit der Town teilen (nur mit Town-Bot ab 1.7)",town_bot_kopf:"Oder mit dem Town-Bot (Tafel, Bestenlisten)",
+    town_gespeichert:"Gespeichert.",town_post:"Freundesnachrichten empfangen (nur mit Town-Bot)",town_dm:"… auch als Discord-Direktnachricht",town_wertungen:"Wertungen mit der Town teilen (nur mit Town-Bot ab 1.7)",town_ticker:"Town-Ticker unten auf der Hauptseite (nur mit Town-Bot)",town_bot_kopf:"Oder mit dem Town-Bot (Tafel, Bestenlisten)",
     town_bot_text:"In Discord /anmelden eingeben – der Bot schickt dir Server und Schlüssel. Ist beides eingetragen, geht alles über den Bot.",
     town_server:"Town-Server",town_schluessel:"Schlüssel",town_tafel:"Mich auf der Tafel zeigen (nur mit Town-Bot)",town_bot_weg:"Town-Bot entfernen",
     town_bot_ein:"Town-Bot: %s (Schlüssel %s)",town_bot_ok:"Mit dem Town-Bot verbunden als %s – die Testnachricht steht im Discord-Kanal.",
@@ -584,7 +585,7 @@ const T = {
     town_tab:"Town",town_titel:"Dragend Town (Discord)",town_text:"Dragend posts into a channel on the Discord server – only what you switch on here. You get the webhook address from the server admin; don't pass it on.",
     town_webhook:"Webhook address",town_name:"Nickname in Discord",town_spielt:"Post \"now playing\"",town_erfolge:"Post RA achievements",town_netplay:"Netplay search in the context menu",
     town_speichern:"Save",town_test:"Test message",town_weg:"Remove webhook",town_ein:"Set up: %s",town_aus:"Not set up yet.",
-    town_gespeichert:"Saved.",town_post:"Receive friend messages (Town bot only)",town_dm:"… also as Discord direct message",town_wertungen:"Share my ratings with the town (Town bot 1.7 or newer only)",town_bot_kopf:"Or with the Town bot (board, leaderboards)",
+    town_gespeichert:"Saved.",town_post:"Receive friend messages (Town bot only)",town_dm:"… also as Discord direct message",town_wertungen:"Share my ratings with the town (Town bot 1.7 or newer only)",town_ticker:"Town ticker at the bottom of the main page (Town bot only)",town_bot_kopf:"Or with the Town bot (board, leaderboards)",
     town_bot_text:"Type /anmelden in Discord – the bot sends you server and key. With both entered, everything goes through the bot.",
     town_server:"Town server",town_schluessel:"Key",town_tafel:"Show me on the board (Town bot only)",town_bot_weg:"Remove Town bot",
     town_bot_ein:"Town bot: %s (key %s)",town_bot_ok:"Connected to the Town bot as %s – a test message is in the Discord channel.",
@@ -961,6 +962,7 @@ async function statLaden(){
 }
 /* ---------------------------------------------- Miniaturen (Build 390) */
 const MI_TEIL = 200;
+const MI_PAKET = 48, MI_PAKET_BYTES = 4 * 1024 * 1024;   // Build 413
 let miSt = null, miLauf = null, miPoll = null, miFertig = 0;
 const WORKER_TEXT = $("mini-kern").textContent + `
 self.onmessage = async e => { const m = e.data;
@@ -1041,6 +1043,51 @@ async function miStarten(){
     if(lauf.meldungen.length){ $("mi-fehler").classList.remove("versteckt"); $("mi-fehler").textContent = lauf.meldungen.slice(0, 5).join("\n"); }
   }
   function fehler(e, text){ lauf.fehler += e.k.length; if(lauf.meldungen.length < 5) lauf.meldungen.push(e.name + ": " + text); }
+  // Build 413: die fertigen Miniaturen gehen in PAKETEN hoch (bis MI_PAKET
+  // Stueck oder MI_PAKET_BYTES), hoechstens zwei Pakete gleichzeitig - und
+  // die Spuren rechnen derweil schon das naechste Cover.
+  const korb = []; let korbBytes = 0; const unterwegs = new Set();
+  function paketBauen(teile){
+    let n = 6; for(const x of teile) n += 32 + x.bytes.length;
+    const buf = new Uint8Array(n), dv = new DataView(buf.buffer);
+    buf.set([68, 77, 80, 49], 0); dv.setUint16(4, teile.length, true);
+    let p = 6;
+    for(const x of teile){
+      dv.setUint32(p, x.i, true);
+      for(let j = 0; j < 24; j++) buf[p + 4 + j] = x.k.charCodeAt(j);
+      dv.setUint32(p + 28, x.bytes.length, true);
+      buf.set(x.bytes, p + 32); p += 32 + x.bytes.length;
+    }
+    return buf;
+  }
+  async function paketSenden(teile){
+    let j = null, st = 0;
+    try{
+      const p = await fetch("/api/miniaturen_paket", {method: "POST", headers: {"X-Dragend": "1", "X-Dragend-PIN": PIN}, body: paketBauen(teile)});
+      st = p.status; try{ j = await p.json(); }catch(y){}
+    }catch(x){ j = {fehler: x.message || String(x)}; }
+    if(st === 401){ lauf.stopp = true; pinFragen(); return; }
+    if(st !== 200 || !j || !Array.isArray(j.ergebnisse) || j.ergebnisse.length !== teile.length){
+      for(const x of teile) fehler({k: [1], name: x.name}, (j && j.fehler) || ("HTTP " + st));
+      return;
+    }
+    teile.forEach((x, n) => { const r = j.ergebnisse[n];
+      if(r && r.ergebnis){ if(r.ergebnis === "neu") lauf.neu++; else lauf.da++; lauf.mini++; }
+      else fehler({k: [1], name: x.name}, (r && r.fehler) || "?"); });
+  }
+  async function abschicken(){
+    if(!korb.length) return;
+    const teile = korb.splice(0, korb.length); korbBytes = 0;
+    const pr = paketSenden(teile); unterwegs.add(pr);
+    try{ await pr; } finally { unterwegs.delete(pr); anzeigen(); }
+  }
+  async function einlegen(x){
+    korb.push(x); korbBytes += x.bytes.length;
+    if(korb.length >= MI_PAKET || korbBytes >= MI_PAKET_BYTES){
+      while(unterwegs.size >= 2) await Promise.race(unterwegs);
+      abschicken();
+    }
+  }
   async function eintrag(e, spur){
     const r = await fetch("/api/miniatur_quelle?i=" + e.i, {headers: kopf()});
     if(r.status === 401){ lauf.stopp = true; pinFragen(); return; }
@@ -1049,13 +1096,7 @@ async function miStarten(){
     try{ erg = await spur.rechnen(await r.arrayBuffer(), e.k, st.scharf); }
     catch(x){ fehler(e, x.message || String(x)); return; }
     if(!erg.genau) lauf.ungenau++;
-    for(const x of erg.erg){
-      const p = await fetch("/api/miniatur?i=" + e.i + "&k=" + x.k, {method: "POST", headers: {"X-Dragend": "1", "X-Dragend-PIN": PIN}, body: x.bytes});
-      if(p.status === 401){ lauf.stopp = true; pinFragen(); return; }
-      let j = null; try{ j = await p.json(); }catch(y){}
-      if(p.ok && j){ if(j.ergebnis === "neu") lauf.neu++; else lauf.da++; lauf.mini++; }
-      else fehler({k: [1], name: e.name}, (j && j.fehler) || ("HTTP " + p.status));
-    }
+    for(const x of erg.erg) await einlegen({i: e.i, k: x.k, bytes: x.bytes, name: e.name});
   }
   async function spurLaufen(){
     const spur = miSpur();
@@ -1071,6 +1112,9 @@ async function miStarten(){
   }
   const n = Math.max(1, Math.min(4, navigator.hardwareConcurrency || 2));
   await Promise.all(Array.from({length: n}, spurLaufen));
+  // der Rest im Korb und was noch unterwegs ist
+  if(!lauf.stopp) await abschicken(); else { korb.length = 0; korbBytes = 0; }
+  await Promise.all(Array.from(unterwegs));
   anzeigen();
   try{ await api("/api/miniaturen_ende", {neu: lauf.neu}); }catch(e){}
   if(!lauf.stopp && !lauf.neu && !lauf.da && !lauf.fehler) $("mi-fortschritt").textContent = L.mi_nichts;
@@ -1097,6 +1141,7 @@ function townZeigen(j){
   $("town-tafel").checked = !!j.tafel;
   $("town-post").checked = !!j.post; $("town-dm").checked = !!j.dm;
   $("town-wertungen").checked = !!j.wertungen;
+  $("town-ticker").checked = !!j.ticker;
   $("town-test").disabled = !j.eingerichtet; $("town-weg").disabled = !j.webhook; $("town-bot-weg").disabled = !j.server;
 }
 async function townLaden(){
@@ -1108,7 +1153,7 @@ $("town-speichern").onclick = async () => {
       spielt:$("town-spielt").checked, erfolge:$("town-erfolge").checked, netplay:$("town-netplay").checked,
       tafel:$("town-tafel").checked, post:$("town-post").checked,
       dm:$("town-post").checked && $("town-dm").checked,
-      wertungen:$("town-wertungen").checked}));
+      wertungen:$("town-wertungen").checked, ticker:$("town-ticker").checked}));
     meldung(L.town_gespeichert); }
   catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message, true); }
 };

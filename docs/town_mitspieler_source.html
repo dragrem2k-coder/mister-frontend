@@ -243,6 +243,8 @@ a{color:var(--blau);text-decoration:none}
         Direktnachricht vom Bot – praktisch, wenn du nicht am MiSTer sitzt.</td></tr>
     <tr><td>Wertungen mit der Town teilen</td><td>Deine eigenen Wertungen (Spielspaß in Prozent) gehen an den Bot,
         und du siehst die der anderen – siehe Kapitel 6b. Braucht eingeschaltete Wertungen in Dragend.</td></tr>
+    <tr><td>Town-Ticker unten auf der Hauptseite</td><td>Unter der Statuszeile läuft durch, was in der Town passiert
+        – siehe Kapitel 6c. Nur auf HDMI (ab 640 Punkten Breite).</td></tr>
   </table>
   <div class="kasten tipp"><b class="k">Alles später am Fernseher umschaltbar</b>
   Unter <span class="pfad">System → Dragend Town (Discord)</span> steht jeder Schalter einzeln, z. B.
@@ -339,6 +341,19 @@ a{color:var(--blau);text-decoration:none}
   Ausschalten löscht deine beim Bot.</p>
 </section>
 
+<!-- ============================ 6c ============================ -->
+<section class="kapitel">
+  <h2>6c. Retro-Quiz des Tages und Town-Ticker</h2>
+  <p><span class="pfad">System → Dragend Town → Retro-Quiz des Tages</span>: zehn Fragen aus den Daten deiner
+  eigenen Spiele – wer hat es entwickelt, wann erschien es, was für ein Spiel ist es, welches Spiel kam in
+  welchem Jahr von welchem Studio. Richtig gibt 100 Punkte, wer schnell ist, bis zu 50 dazu. Jeden Tag neue
+  Fragen; es zählt der <b>erste Versuch</b> des Tages – er steht im Kanal, im Town-Fenster und in der
+  Tagesliste (<code>/quiz</code>, ab Bot 1.8). Wer noch einmal spielt, übt nur. Das Quiz geht auch ohne Town.</p>
+  <p>Der <b>Town-Ticker</b> (Häkchen im Browser oder <span class="pfad">System → Dragend Town → Town-Ticker auf der
+  Hauptseite</span>) zeigt unten auf der Hauptseite alle 8 Sekunden die nächste Meldung der letzten 12 Stunden:
+  wer was spielt, Erfolge, Wertungen, Quiz-Ergebnisse, Nachrichten. Deine eigenen nicht.</p>
+</section>
+
 <!-- ============================ 7 ============================ -->
 <section class="kapitel">
   <h2>7. In Discord: die Befehle</h2>
@@ -351,6 +366,7 @@ a{color:var(--blau);text-decoration:none}
     <tr><td><code>/spiel</code> Name</td><td>wer ein Spiel gespielt hat und wie lange (ein Teil des Namens genügt)</td></tr>
     <tr><td><code>/wertung</code> Spiel</td><td>Town-Wertung eines Spiels und wer wie bewertet hat (ab Bot 1.7)</td></tr>
     <tr><td><code>/town-hits</code></td><td>die zehn bestbewerteten Spiele der Town (ab Bot 1.7)</td></tr>
+    <tr><td><code>/quiz</code></td><td>die Tagesliste des Retro-Quiz (ab Bot 1.8)</td></tr>
     <tr><td><code>/abmelden</code></td><td>dich mit allen deinen Daten beim Bot löschen (Post, Sperren, Verlauf, Statistik)</td></tr>
   </table>
   <p>Im Town-Kanal kannst du ganz normal schreiben – mit eingeschaltetem Mitlesen beim Betreiber steht das dann
@@ -361,7 +377,7 @@ a{color:var(--blau);text-decoration:none}
   <table>
     <tr><th>Wird gesendet (nur mit Häkchen)</th><th>Wird nie gesendet</th></tr>
     <tr><td>Spitzname, Spielname und System<br>RA-Erfolg mit Punkten<br>Spielzeit einer Runde<br>
-        „im Menü“ / „am MiSTer“<br>was du schreibst<br>deine Wertungen (Spiel, System, Prozent, Kurzfazit)</td>
+        „im Menü“ / „am MiSTer“<br>was du schreibst<br>deine Wertungen (Spiel, System, Prozent, Kurzfazit)<br>dein Quiz-Ergebnis (Punkte, richtige)</td>
         <td>ROMs oder Dateien<br>Passwörter, dein RA-Zugang<br>Adressen aus deinem Heimnetz<br>
         irgendetwas aus der Vorführung</td></tr>
   </table>

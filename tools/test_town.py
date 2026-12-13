@@ -332,16 +332,19 @@ try:
 
     def town_gruppe():
         return MENU.system_items()["folders"][fm.t("sys_group_town")]
-    check("Systemmenue: Gruppe da, ohne Einrichtung nur 'Einrichten'",
-          [e[1] for e in town_gruppe()["items"]] == ["town_test"]
+    # Build 413: das Retro-Quiz steht immer da (geht auch ohne Town)
+    check("Systemmenue: Gruppe da, ohne Einrichtung nur 'Einrichten' "
+          "und das Quiz",
+          [e[1] for e in town_gruppe()["items"]] == ["town_test",
+                                                       "town_quiz"]
           and town_gruppe()["items"][0][0] == fm.t("sys_town_einrichten"))
     TOWN.speichern({"webhook": HOOK, "name": "Dragrem"})
     g = town_gruppe()["items"]
     check("eingerichtet: Test + drei Schalter (alle AUS)",
-          [e[1] for e in g] == ["town_test", "town_spielt", "town_erfolge",
-                                "town_netplay_an"]
+          [e[1] for e in g] == ["town_test", "town_quiz", "town_spielt",
+                                "town_erfolge", "town_netplay_an"]
           and g[0][0] == fm.t("sys_town_test", "Dragrem")
-          and g[1][0] == fm.t("sys_town_spielt_aus"), [e[0] for e in g])
+          and g[2][0] == fm.t("sys_town_spielt_aus"), [e[0] for e in g])
     check("die Gruppe steht direkt nach RetroAchievements", list(
         MENU.system_items()["folders"]).index(fm.t("sys_group_town"))
         == list(MENU.system_items()["folders"]).index(
@@ -591,8 +594,10 @@ try:
         f.town = TOWN.Town(sender=snd)
         g = town_gruppe()["items"]
         check("Systemmenue mit Bot: Tafel und Schalter dazu",
-              [e[1] for e in g][4:6] == ["town_tafel", "town_tafel_an"]
-              and g[5][0] == fm.t("sys_town_tafel_an"), [e[1] for e in g])
+              [e[1] for e in g][5:8] == ["town_tafel", "town_tafel_an",
+                                         "town_ticker_an"]
+              and g[6][0] == fm.t("sys_town_tafel_an")
+              and g[7][0] == fm.t("sys_town_ticker_aus"), [e[1] for e in g])
         check("Testnachricht am Fernseher: verbunden als",
               f._town_test() == fm.t("town_bot_ok", "Dragrem"))
         # Build 404: die Testnachricht steht auch im Kanal

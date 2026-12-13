@@ -625,6 +625,8 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         (t("sys_town_test", TOWN.anzeigename(_town))
          if TOWN.eingerichtet(_town) else t("sys_town_einrichten"),
          "town_test", None),
+        # Build 413: das Retro-Quiz des Tages - geht auch ganz ohne Town
+        (t("sys_town_quiz"), "town_quiz", None),
     ]
     # Die Schalter erst, wenn es eine Adresse gibt - vorher taeten sie
     # nichts.
@@ -640,6 +642,8 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         town_items += [
             (t("sys_town_tafel"), "town_tafel", None),
             (_town_schalter("tafel"), "town_tafel_an", None),
+            # Build 413: der Ticker unten auf der Hauptseite
+            (_town_schalter("ticker"), "town_ticker_an", None),
             # Build 405: Town-Fenster und Freundesnachrichten
             (t("sys_town_fenster"), "town_fenster", None),
             (t("sys_town_post_kurz"), "town_post", None),

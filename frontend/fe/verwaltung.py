@@ -133,6 +133,13 @@ MINI_TEIL_MAX = 500             # so viele Cover je Abfrage
 MINI_QUELLE_MAX = 40 * 1024 * 1024
 MINI_MAX = 24 * 1024 * 1024     # eine fertige Miniatur (gepackt)
 MINI_PIX_MAX = 4096 * 4096 * 4  # ... und entpackt
+# Build 413: viele Miniaturen in EINER Anfrage ("Paket"). Je Anfrage
+# kostet der MiSTer einen Faden-Wechsel, das Lesen des Auftrags und - je
+# Miniatur - das Lesen der Bildmasse des Originals; im Paket faellt das
+# einmal je Paket bzw. einmal je Cover an.
+MINI_PAKET_MAGIC = b"DMP1"
+MINI_PAKET_ANZAHL = 256         # Miniaturen je Paket hoechstens
+MINI_PAKET_MAX = 32 * 1024 * 1024
 
 
 # ------------------------------------------------------------- Schalter
@@ -1192,6 +1199,37 @@ def miniatur_mass(nw, nh, max_w, max_h):
     return zielmass(nw, nh, max_w, max_h)
 
 
+def paket_zerlegen(roh):
+    """Build 413: ein Paket aus dem Browser -> [(i, k, daten)].
+    Aufbau (little endian): b"DMP1", Anzahl (u16), je Miniatur: i (u32),
+    k (24 Zeichen), Laenge (u32), Bytes. Alles, was nicht genau passt -
+    auch ein Rest am Ende -, ist ein Fehler (ValueError)."""
+    roh = bytes(roh or b"")
+    if len(roh) < 6 or roh[:4] != MINI_PAKET_MAGIC:
+        raise ValueError("kein Miniaturen-Paket")
+    anzahl = struct.unpack("<H", roh[4:6])[0]
+    if not 0 < anzahl <= MINI_PAKET_ANZAHL:
+        raise ValueError("Anzahl ungueltig")
+    pos, teile = 6, []
+    for _n in range(anzahl):
+        if pos + 32 > len(roh):
+            raise ValueError("Paket zu kurz")
+        i, = struct.unpack("<I", roh[pos:pos + 4])
+        try:
+            k = roh[pos + 4:pos + 28].decode("ascii")
+        except UnicodeDecodeError:
+            raise ValueError("Schluessel ungueltig")
+        laenge, = struct.unpack("<I", roh[pos + 28:pos + 32])
+        pos += 32
+        if laenge < 8 or laenge > MINI_MAX or pos + laenge > len(roh):
+            raise ValueError("Laenge ungueltig")
+        teile.append((i, k, roh[pos:pos + laenge]))
+        pos += laenge
+    if pos != len(roh):
+        raise ValueError("Rest am Ende des Pakets")
+    return teile
+
+
 class MiniaturAuftrag(object):
     """Der Miniaturen-Auftrag des Frontends fuer den Browser: lesen,
     in Teilen ausgeben, Quellbilder liefern, fertige Miniaturen pruefen
@@ -1315,12 +1353,41 @@ class MiniaturAuftrag(object):
         """Eine fertige Miniatur pruefen und ablegen. Liefert "neu" oder
         "da" (lag schon); ValueError, wenn etwas nicht stimmt."""
         d, e = self._eintrag(i)
+        return self._ablegen(d, e, k, daten, bild_masse(e["p"]))
+
+    def ablegen_paket(self, teile):
+        """Build 413: viele Miniaturen auf einmal - teile: [(i, k,
+        daten)]. Jede wird geprueft wie mit ablegen(); eine falsche
+        verwirft nur sich selbst. -> ["neu" | "da" | ValueError, ...]"""
+        d = self.laden()
+        masse = {}
+        raus = []
+        for i, k, daten in teile:
+            try:
+                if not d:
+                    raise ValueError("kein Auftrag")
+                if not isinstance(i, int) or not 0 <= i < len(d["cover"]):
+                    raise ValueError("Eintrag unbekannt")
+                e = d["cover"][i]
+                if not isinstance(e, dict) or not isinstance(e.get("p"),
+                                                             str):
+                    raise ValueError("Eintrag ungueltig")
+                if i not in masse:
+                    masse[i] = bild_masse(e["p"])
+                raus.append(self._ablegen(d, e, k, daten, masse[i]))
+            except ValueError as fehler:
+                raus.append(fehler)
+            except OSError as fehler:
+                raus.append(ValueError("Dateifehler: %s"
+                                       % type(fehler).__name__))
+        return raus
+
+    def _ablegen(self, d, e, k, daten, masse):
         kasten = [x for x in (e.get("k") or [])
                   if self._kasten_gut(x) and x["k"] == k]
         if not kasten:
             raise ValueError("Schluessel gehoert nicht zu diesem Eintrag")
         kasten = kasten[0]
-        masse = bild_masse(e["p"])
         if not masse:
             raise ValueError("Masse des Originals unbekannt")
         soll = miniatur_mass(masse[0], masse[1], kasten["b"], kasten["h"])
@@ -1689,6 +1756,20 @@ class Verwaltung(object):
             daten = lesen(groesse)
             erg = self.mini.ablegen(i, (q.get("k") or [""])[0], daten)
             return 200, "application/json", _j({"ergebnis": erg})
+        if pfad == "/api/miniaturen_paket":
+            # Build 413: viele Miniaturen in einer Anfrage
+            try:
+                groesse = int(kopf.get("Content-Length", "-1"))
+            except ValueError:
+                raise ValueError("Angaben ungueltig")
+            if groesse < 6 or groesse > MINI_PAKET_MAX:
+                raise ValueError("Paket zu gross oder leer")
+            teile = paket_zerlegen(lesen(groesse))
+            erg = self.mini.ablegen_paket(teile)
+            neu = sum(1 for x in erg if x == "neu")
+            return 200, "application/json", _j({"ergebnisse": [
+                {"fehler": str(x)} if isinstance(x, Exception)
+                else {"ergebnis": x} for x in erg], "neu": neu})
         k = koerper if isinstance(koerper, dict) else {}
         if pfad == "/api/miniaturen_teil":
             return 200, "application/json", _j(
@@ -1809,7 +1890,7 @@ class Verwaltung(object):
                 u = urllib.parse.urlparse(self.path)
                 koerper = None
                 roh = u.path in ("/api/hochladen", "/api/cover",
-                                 "/api/miniatur")
+                                 "/api/miniatur", "/api/miniaturen_paket")
                 if not roh:
                     try:
                         n = int(self.headers.get("Content-Length", 0))
@@ -1822,8 +1903,9 @@ class Verwaltung(object):
                 erg = srv.anfrage("POST", self.path, self.headers,
                                   self.client_address[0], koerper,
                                   self.rfile.read)
-                schliessen = roh and (u.path != "/api/miniatur"
-                                      or erg[0] != 200)
+                schliessen = roh and (u.path not in (
+                    "/api/miniatur", "/api/miniaturen_paket")
+                    or erg[0] != 200)
                 self._antwort(*erg, schliessen=schliessen)
                 if schliessen:
                     # Bei einem Fehler vor dem Lesen liegt der Inhalt noch

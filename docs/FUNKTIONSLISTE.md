@@ -58,9 +58,10 @@ Frontend liest diese Datei, legt sie aber nie an und
 aendert darin hoechstens die eine Zeile, um die es
 gerade geht.
 
-### Dragend Town (Discord) (1 Eintraege)
+### Dragend Town (Discord) (2 Eintraege)
 
 - `Nicht eingerichtet - im Browser einrichten (Reiter Town)`
+- `Retro-Quiz des Tages`
 
 ### Statistiken & Erfolge (10 Eintraege)
 
@@ -452,6 +453,7 @@ Quelltext selbst beschrieben ist.
 - **playtime** - Spielzeit-Tracking, Tagebuch, Jahresrueckblick, Meilensteine
 - **prewarm** - Cover-Miniaturen im Leerlauf vorberechnen
 - **problemloeser** - Erste Hilfe: der Problemloeser (Build 377)
+- **quiz** - Das Retro-Quiz des Tages (Build 413)
 - **ra_settings** - RetroAchievements-Einstellungen der MiSTer-Hauptanwendung lesen und schreiben (Build 95)
 - **ra_umgehung** - NES und
 - **reiseeffekt** - Der Reise-Effekt der Zeitmaschine (Build 352)

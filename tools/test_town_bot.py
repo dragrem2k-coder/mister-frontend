@@ -616,6 +616,7 @@ try:
             bot = B.TownBot(d, api, "http://192.168.1.5:8091")
             namen = sorted(c.name for c in bot.tree.get_commands())
             check("Befehle", namen == ["abmelden", "anmelden", "bestenliste",
+                                       "quiz",          # Build 413 (1.8)
                                        "spiel", "town-adresse",
                                        "town-einrichten",
                                        # Build 411 (Bot 1.7)

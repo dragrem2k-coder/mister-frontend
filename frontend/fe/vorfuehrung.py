@@ -197,7 +197,9 @@ GRUPPEN = (
       # Build 405: Town-Fenster und Freundesnachrichten
       "town_fenster", "town_post", "town_post_an", "town_dm_an",
       # Build 411: gemeinsame Wertungen
-      "town_wertungen_an", "town_vergleich"),
+      "town_wertungen_an", "town_vergleich",
+      # Build 413: Retro-Quiz und Town-Ticker
+      "town_quiz", "town_ticker_an"),
      ("autostart", "update_check", "timezone")),
 )
 

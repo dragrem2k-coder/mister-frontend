@@ -422,6 +422,7 @@ import fe.skript_wache as SKW       # Build 398: MiSTer-Skripte (Update All)
 import fe.town as TOWN              # Build 399: Dragend Town (Discord)
 import fe.town_wertung as TW        # Build 411: gemeinsame Wertungen
 import fe.aehnlich as AEHN          # Build 412: aehnliche Spiele
+import fe.quiz as QZ                # Build 413: Retro-Quiz des Tages
 # Modul-qualifiziert statt "from ... import C_BG": diese Werte werden
 # zur Laufzeit gesetzt (siehe farben_anwenden()), ein importierter Name
 # waere eine eingefrorene Kopie. Siehe den Modul-Kopf von
@@ -11807,6 +11808,7 @@ class Frontend:
         links = self._town_online_zeichnen(L, y, links, message)
         links = self._town_post_zeichnen(L, y, links, message)
         self._draw_tastenlegende(L, y, links, message)
+        self._town_ticker_zeichnen(L)
 
     TOWN_ONLINE_FARBE = (70, 190, 110)
 
@@ -11872,6 +11874,104 @@ class Frontend:
             return rechts
         fb.text(x, y, text, ls, accent_for(None), C_BG)
         return x
+
+    # ------------------------------------------------------------------
+    # BUILD 413: DER TOWN-TICKER
+    #
+    # NUTZER (Town-Ideen mit Beispielbildern): "4 und 5 machen wir" -
+    # Nummer 4 war der Live-Ticker: unten auf der Hauptseite laeuft durch,
+    # was in der Town passiert (wer was spielt, Erfolge, Wertungen, Quiz,
+    # Nachrichten im Kanal) - eine Meldung nach der anderen.
+    #
+    # WO: im unteren Rand unter der Statuszeile, nur ab 640 Punkten Breite
+    # (auf der Roehre ist dort kein Platz) und nur, wenn der Rand hoch
+    # genug ist. Die Liste holt der Herzschlag-Faden einmal je Minute
+    # (fe/town.py, ticker_holen()) - beim Zeichnen wird nur gelesen.
+    # WIE: alle TICKER_SEK Sekunden die naechste Meldung, ueber ein
+    # normales draw() und nur im Leerlauf (wie "2 online"). Welche dran
+    # ist, steht in self._ticker_i - nicht in der Uhr: ein schneller
+    # Teil-Neuaufbau zeichnet dieselbe Meldung noch einmal, nie eine
+    # andere uebereinander.
+    # Schalter "ticker" (System -> Dragend Town, Verwaltung), Vorgabe AUS.
+    # ------------------------------------------------------------------
+    TICKER_SEK = 8.0
+
+    def _town_ticker_eintrag(self):
+        liste = getattr(getattr(self, "town", None), "ticker", None)
+        if not isinstance(liste, list) or not liste:
+            return None
+        e = liste[getattr(self, "_ticker_i", 0) % len(liste)]
+        return e if isinstance(e, dict) else None
+
+    def _town_ticker_band(self, L):
+        """(x, y, Breite, Schriftstufe) des Tickers - oder None, wenn er
+        nicht passt."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        if W < 640:
+            return None
+        s, ox, oy = L["s"], L["ox"], L["oy"]
+        ls = max(1, s - 1)
+        if oy < 8 * ls + 4 * s:
+            return None
+        return ox, H - oy + (oy - 8 * ls) // 2, W - 2 * ox, ls
+
+    def _town_ticker_zeichnen(self, L):
+        """Die eine Meldung, die gerade dran ist."""
+        if getattr(self, "page", 0) != 0:
+            return
+        e = self._town_ticker_eintrag()
+        if e is None:
+            return
+        band = self._town_ticker_band(L)
+        if band is None:
+            return
+        x, y, breite, ls = band
+        fb = self.fb
+        art = e.get("art")
+        zeile, farbe = self._town_ereignis(art, e.get("name"), e.get("text"))
+        symbol = art if art in self.TOWN_SYMBOLE else "post"
+        self._town_symbol(x, y, symbol, farbe or C_DIM, ls)
+        x += 8 * ls + 4 * ls
+        marke = t("town_ticker_marke")
+        fb.text(x, y, marke, ls, accent_for(None), C_BG)
+        x += (len(marke) + 1) * 8 * ls
+        maxc = (breite - (x - band[0])) // (8 * ls)
+        if maxc >= 4:
+            fb.text(x, y, self._town_kuerzen(zeile, maxc), ls, C_DIM, C_BG)
+
+    def _town_ticker_takt(self):
+        """Aus der Hauptschleife: neue Liste vom Bot oder die naechste
+        Meldung faellig? Dann neu zeichnen - nur auf der Hauptseite, im
+        Leerlauf. -> True, wenn gezeichnet wurde."""
+        tw = getattr(self, "town", None)
+        if tw is None:
+            return False
+        stand = getattr(tw, "ticker_stand", 0)
+        liste = getattr(tw, "ticker", None) or []
+        jetzt = time.monotonic()
+        neu = stand != getattr(self, "_ticker_gezeigt", 0)
+        faellig = (len(liste) > 1
+                   and jetzt >= getattr(self, "_ticker_naechst", 0.0))
+        if not (neu or faellig):
+            return False
+        if self.page != 0 or self.attract_mode:
+            if neu:
+                # der naechste Aufbau der Hauptseite zeigt sie ohnehin
+                self._ticker_gezeigt = stand
+                self._ticker_i = 0
+            return False
+        if (self._search_mode or self.confirm_quit or self.confirm_update
+                or jetzt - self._last_input_time < 1.0):
+            return False
+        if neu:
+            self._ticker_i = 0
+        else:
+            self._ticker_i = getattr(self, "_ticker_i", 0) + 1
+        self._ticker_gezeigt = stand
+        self._ticker_naechst = jetzt + self.TICKER_SEK
+        self.draw()
+        return True
 
     def _town_online_neu(self):
         """Build 403: hat sich die Zahl der anderen geaendert, zeigt die
@@ -17000,6 +17100,11 @@ class Frontend:
             if (_tw is not None and getattr(_tw, "online_stand", 0)
                     != getattr(self, "_town_online_gezeigt", 0)):
                 self._town_online_neu()
+            # Build 413: der Town-Ticker (neue Liste / naechste Meldung)
+            if _tw is not None and (getattr(_tw, "ticker", None)
+                                    or getattr(_tw, "ticker_stand", 0)
+                                    != getattr(self, "_ticker_gezeigt", 0)):
+                self._town_ticker_takt()
             # Build 411: neue gemeinsame Wertungen -> Testarchiv-Ordner
             if (_tw is not None and (getattr(_tw, "wertungen_stand", 0)
                                      != getattr(self,
@@ -29162,7 +29267,52 @@ class Frontend:
         # Build 411: eine Wertung (Stern)
         "wertung": ("...X....", "...X....", "XXXXXXX.", ".XXXXX..",
                     "..XXX...", ".XX.XX..", ".X...X..", "........"),
+        # Build 413: das Retro-Quiz (Fragezeichen)
+        "quiz": ("..XXXX..", ".XX..XX.", ".....XX.", "....XX..",
+                 "...XX...", "........", "...XX...", "........"),
     }
+    TOWN_QUIZ_FARBE = (90, 170, 240)
+
+    def _town_ereignis(self, art, name, text):
+        """Ein Ereignis aus dem Verlauf als eine Zeile mit Farbe - fuer das
+        Town-Fenster und (Build 413) den Ticker. -> (Zeile, Farbe)."""
+        name = str(name or "?")[:32]
+        text = str(text or "")[:260]
+        if art == "spielt":
+            farbe = self._town_sysfarbe(
+                text[text.rfind("(") + 1:-1]
+                if text.endswith(")") and "(" in text else "")
+            return t("town_f_spielt", name, text), farbe
+        if art == "erfolg":
+            return (t("town_f_erfolg", name, text),
+                    self.WERTUNG_FARBEN["gelb"])
+        if art == "wertung":
+            # Build 411: eine neue Wertung. Der Bot schreibt
+            # "Titel (System): 93 %" - die Zahl kommt nach vorn,
+            # damit sie beim Kuerzen nicht wegfaellt.
+            m = re.match(r"^(.+): (\d{1,3}) %$", text)
+            return ((t("town_f_wertung_pz", name, int(m.group(2)),
+                       m.group(1)) if m
+                     else t("town_f_wertung", name, text)),
+                    self.TOWN_WERTUNG_FARBE)
+        if art == "quiz":
+            return (t("town_f_quiz", name, self._town_quiz_text(text)),
+                    self.TOWN_QUIZ_FARBE)
+        if art in ("nachricht", "discord"):
+            return (t("town_f_erfolg", name + (" (Discord)" if art ==
+                                               "discord" else ""), text),
+                    C_TEXT)
+        return t("town_f_netplay", name, text), self.TOWN_NETPLAY
+
+    @staticmethod
+    def _town_quiz_text(text):
+        """Build 413: der Bot schreibt "1230 (8/10)" ohne Worte - hier
+        wird daraus ein Satz in der eigenen Sprache."""
+        m = re.match(r"^(\d{1,5}) \((\d{1,2})/(\d{1,2})\)$", text or "")
+        if not m:
+            return text or ""
+        return t("town_quiz_text", int(m.group(1)), int(m.group(2)),
+                 int(m.group(3)))
 
     def _town_gross(self):
         return self.fb.width >= 640 and self.fb.height >= 400
@@ -29550,7 +29700,7 @@ class Frontend:
         for e in eintraege:
             art = e.get("art")
             if art not in ("spielt", "erfolg", "netplay", "nachricht",
-                           "discord", "wertung"):
+                           "discord", "wertung", "quiz"):
                 continue
             try:
                 z = time.localtime(float(e.get("zeit")))
@@ -29635,26 +29785,7 @@ class Frontend:
                     ty += 10 * s
             else:
                 name, text, zeit = daten
-                if art == "spielt":
-                    farbe = self._town_sysfarbe(
-                        text[text.rfind("(") + 1:-1]
-                        if text.endswith(")") and "(" in text else "")
-                    zeile = t("town_f_spielt", name, text)
-                elif art == "erfolg":
-                    farbe = gelb
-                    zeile = t("town_f_erfolg", name, text)
-                elif art == "wertung":
-                    # Build 411: eine neue Wertung. Der Bot schreibt
-                    # "Titel (System): 93 %" - die Zahl kommt nach vorn,
-                    # damit sie beim Kuerzen nicht wegfaellt.
-                    farbe = self.TOWN_WERTUNG_FARBE
-                    m = re.match(r"^(.+): (\d{1,3}) %$", text)
-                    zeile = (t("town_f_wertung_pz", name, int(m.group(2)),
-                               m.group(1)) if m
-                             else t("town_f_wertung", name, text))
-                else:
-                    farbe = self.TOWN_NETPLAY
-                    zeile = t("town_f_netplay", name, text)
+                zeile, farbe = self._town_ereignis(art, name, text)
                 grund = fb._darken(farbe, 0.35)
                 fb.rect_rounded(bx, y, bw_voll, bh, grund, 3 * s)
                 self._town_symbol(bx + 4 * s, y + 4 * s, art, farbe, s)
@@ -30115,6 +30246,359 @@ class Frontend:
                 return
 
     # ------------------------------------------------------------------
+    # BUILD 413: DAS RETRO-QUIZ DES TAGES
+    #
+    # NUTZER (Town-Ideen mit Beispielbildern): "4 und 5 machen wir" -
+    # Nummer 5: jeden Tag zehn Fragen aus den Daten der EIGENEN Spiele
+    # (Entwickler, Jahr, Gattung - fe/quiz.py), Punkte mit Tempo-Bonus,
+    # das Ergebnis geht in eine Tagesliste der Town.
+    #
+    # System -> Dragend Town -> Retro-Quiz des Tages. Geht auch ohne
+    # Town (dann eben nur fuer sich). Fuer den Tag gleich: wer noch einmal
+    # spielt, spielt eine Uebungsrunde - es zaehlt der ERSTE Versuch, und
+    # er zaehlt ab dem Start (wer abbricht, behaelt die Punkte bis dahin;
+    # ein Neustart des MiSTer mitten im Quiz macht keinen neuen Versuch).
+    # Grosse Bilder ab 640 Punkten (vier Antwortkaesten), auf der Roehre
+    # eine schlichte Liste.
+    # ------------------------------------------------------------------
+    QUIZ_GRUEN = (70, 190, 110)
+    QUIZ_ROT = (230, 80, 70)
+    QUIZ_ZEIGEN = 1.4              # so lange steht "Richtig!"/"Falsch"
+
+    def _quiz_spiele(self, rng):
+        """Spiele mit Daten fuers Quiz: [{"titel", "system", "jahr",
+        "entw", "gattung"}] - eine feste Stichprobe des Tages (rng), nach
+        System geordnet geladen (jede Datentabelle einmal)."""
+        paare = set()
+
+        def lauf(knoten, sk, tiefe=0):
+            if isinstance(knoten, dict):
+                items = knoten.get("items") or ()
+                ordner = list((knoten.get("folders") or {}).values())
+            elif isinstance(knoten, (list, tuple)):
+                items, ordner = knoten, ()
+            else:
+                return
+            for it in items:
+                try:
+                    if it[1] != "game" or not isinstance(it[0], str):
+                        continue
+                    ssk = self._wertung_syskey(it, sk)
+                except (IndexError, TypeError):
+                    continue
+                if isinstance(ssk, str) and ssk and ssk != WT.ARCADE:
+                    paare.add((ssk, it[0]))
+            if tiefe < 12:
+                for sub in ordner:
+                    lauf(sub, sk, tiefe + 1)
+        ohne = (t("testarchiv_cat"), "System")
+        for kat in self.cats:
+            if kat[2] is None and kat[0] in ohne:
+                continue
+            lauf(kat[1], kat[2])
+        paare = sorted(paare)
+        rng.shuffle(paare)
+        spiele = []
+        for sk, label in sorted(paare[:QZ.STICHPROBE * 4]):
+            try:
+                meta = get_meta(sk, label) or {}
+            except Exception:                            # noqa: BLE001
+                continue
+            entw = str(FILTER.entwickler_von(meta) or "").strip()[:40]
+            jahr = FILTER.jahr_zahl(meta.get("year"))
+            gattung = FILTER.genre_kurz(
+                str(meta.get("genre") or "").strip())[:30]
+            if not (entw or jahr or gattung):
+                continue
+            spiele.append({"titel": display_name(label)[:60],
+                           "system": self._wertung_systemname(sk),
+                           "jahr": jahr, "entw": entw, "gattung": gattung})
+        return spiele
+
+    @staticmethod
+    def _quiz_frage_text(f):
+        """(Frage, Zusatz) einer Frage."""
+        art = f["art"]
+        if art == "spiel":
+            return t("quiz_f_spiel", f["jahr"], f["entw"]), ""
+        if art == "entwickler":
+            return (t("quiz_f_entwickler", f["titel"]),
+                    "%s, %d" % (f["system"], f["jahr"]))
+        return (t("quiz_f_%s" % art, f["titel"]), f["system"])
+
+    def _quiz_zeichnen(self, f, nr, wahl, punkte, anteil, aufgedeckt=None,
+                       gewonnen=0):
+        """Eine Frage. anteil: wie viel Tempo-Bonus noch drin ist (0..1).
+        aufgedeckt: None oder die gewaehlte Antwort (dann gruen/rot)."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        frage, zusatz = self._quiz_frage_text(f)
+        rechts = t("quiz_kopf_rechts", nr, QZ.FRAGEN, punkte)
+        gross = self._town_gross()
+        hint = t("quiz_hinweis" if gross else "quiz_hinweis_crt")
+        if aufgedeckt is not None:
+            ok = aufgedeckt == f["richtig"]
+            meldung = (t("quiz_richtig", gewonnen) if ok else
+                       t("quiz_falsch", f["antworten"][f["richtig"]]))
+            mfarbe = self.QUIZ_GRUEN if ok else self.QUIZ_ROT
+        else:
+            meldung, mfarbe = None, None
+        if not gross:
+            self._quiz_zeichnen_klein(f, wahl, frage, zusatz, rechts, hint,
+                                      aufgedeckt, meldung, mfarbe)
+            return
+        ox, oy, s, y = self._town_kopfband(t("quiz_titel"), rechts)
+        sc = s - 1 if s > 1 else 1
+        weiss = self.WERTUNG_WEISS
+        breite = W - 2 * ox
+        # --- die Frage (groesser, bis zu drei Zeilen)
+        fs = s + 1
+        maxc = max(8, breite // (8 * fs))
+        zeilen = self._wrap_text(frage, maxc) or [""]
+        if len(zeilen) > 3:
+            fs = s
+            maxc = max(8, breite // (8 * fs))
+            zeilen = self._wrap_text(frage, maxc)[:3]
+        y += 4 * s
+        for z in zeilen:
+            fb.text(ox, y, z, fs, C_TEXT, C_BG)
+            y += 10 * fs
+        if zusatz:
+            fb.text(ox, y, self._town_kuerzen(zusatz, breite // (8 * s)), s,
+                    C_DIM, C_BG)
+            y += 10 * s
+        y += 6 * s
+        # --- Tempo-Bonus als Balken
+        marke = t("quiz_tempo")
+        fb.text(ox, y, marke, sc, C_DIM, C_BG)
+        bx = ox + (len(marke) + 1) * 8 * sc
+        bw = max(10, breite - (bx - ox))
+        bh = max(3, 4 * s)
+        by = y + (8 * sc - bh) // 2
+        fb.rect(bx, by, bw, bh, C_PANEL)
+        voll = int(bw * max(0.0, min(1.0, anteil)))
+        if voll > 0:
+            fb.rect(bx, by, voll, bh, accent_for(None))
+        y += 8 * sc + 10 * s
+        # --- vier Antwortkaesten, 2 x 2
+        unten = H - oy - self._hinweis_hoehe(hint, sc) - 4 * s
+        if meldung:
+            unten -= 12 * s
+        lu = 8 * s
+        kw = (breite - lu) // 2
+        kh = max(24 * s, min(48 * s, (unten - y - lu) // 2))
+        rand = max(2, s)
+        for i, antwort in enumerate(f["antworten"][:4]):
+            kx = ox + (i % 2) * (kw + lu)
+            ky = y + (i // 2) * (kh + lu)
+            if aufgedeckt is not None and i == f["richtig"]:
+                grund = self.QUIZ_GRUEN
+            elif aufgedeckt is not None and i == aufgedeckt:
+                grund = self.QUIZ_ROT
+            else:
+                grund = C_PANEL
+            sel = i == wahl and aufgedeckt is None
+            if sel:
+                fb.rect_rounded(kx - rand, ky - rand, kw + 2 * rand,
+                                kh + 2 * rand, accent_for(None), 5 * s)
+            fb.rect_rounded(kx, ky, kw, kh, grund, 4 * s)
+            nummer = "%d" % (i + 1)
+            fb.text(kx + 6 * s, ky + (kh - 8 * s) // 2, nummer, s,
+                    accent_for(None) if grund == C_PANEL else weiss, grund)
+            tx = kx + 6 * s + 2 * 8 * s
+            tmax = max(4, (kx + kw - 6 * s - tx) // (8 * s))
+            az = (self._wrap_text(str(antwort), tmax) or [""])[:2]
+            if len(self._wrap_text(str(antwort), tmax)) > 2:
+                az[1] = self._town_kuerzen(az[1] + " ~", tmax)
+            ty = ky + (kh - len(az) * 10 * s + 2 * s) // 2
+            for z in az:
+                fb.text(tx, ty, z[:tmax], s,
+                        weiss if (sel or grund != C_PANEL) else C_TEXT, grund)
+                ty += 10 * s
+        if meldung:
+            my = y + 2 * kh + lu + 6 * s
+            fb.text(ox, my, self._town_kuerzen(meldung, breite // (8 * s)),
+                    s, mfarbe, C_BG)
+        self._hinweis_unten(hint, sc)
+        fb.flip()
+
+    def _quiz_zeichnen_klein(self, f, wahl, frage, zusatz, rechts, hint,
+                             aufgedeckt, meldung, mfarbe):
+        """Die Roehre: Titelzeile, Frage, vier Zeilen."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        s = _skala(W, H)
+        ox = W * OVERSCAN_X // 100
+        oy = H * OVERSCAN_Y // 100
+        sc = s - 1 if s > 1 else 1
+        maxc = max(8, (W - 2 * ox) // (8 * s))
+        fb.clear(C_BG)
+        fb.text(ox, oy, self._town_kuerzen(rechts, maxc), s, C_TITLE, C_BG)
+        y = oy + 12 * s
+        for z in (self._wrap_text(frage, maxc) or [""])[:4]:
+            fb.text(ox, y, z, s, C_TEXT, C_BG)
+            y += 10 * s
+        if zusatz:
+            fb.text(ox, y, self._town_kuerzen(zusatz, maxc), s, C_DIM, C_BG)
+            y += 10 * s
+        y += 6 * s
+        for i, antwort in enumerate(f["antworten"][:4]):
+            if aufgedeckt is not None and i == f["richtig"]:
+                farbe = self.QUIZ_GRUEN
+            elif aufgedeckt is not None and i == aufgedeckt:
+                farbe = self.QUIZ_ROT
+            elif i == wahl and aufgedeckt is None:
+                farbe = accent_for(None)
+            else:
+                farbe = C_TEXT
+            pre = "> " if (i == wahl and aufgedeckt is None) else "  "
+            fb.text(ox, y, self._town_kuerzen(pre + str(antwort), maxc), s,
+                    farbe, C_BG)
+            y += 12 * s
+        if meldung:
+            for z in (self._wrap_text(meldung, maxc) or [""])[:2]:
+                fb.text(ox, y + 2 * s, z, s, mfarbe, C_BG)
+                y += 10 * s
+        self._hinweis_unten(hint, sc)
+        fb.flip()
+
+    def _quiz_bewegen(self, wahl, act):
+        """Steuerkreuz: 2 x 2 auf grossem Bild, sonst eine Liste."""
+        if self._town_gross():
+            if act in ("up", "down"):
+                return wahl ^ 2
+            return wahl ^ 1
+        if act in ("up", "left"):
+            return (wahl - 1) % 4
+        return (wahl + 1) % 4
+
+    def _quiz_eine_frage(self, f, nr, punkte):
+        """-> (gewaehlte Antwort, Sekunden) oder (None, 0) bei Abbruch."""
+        wahl = 0
+        t0 = time.monotonic()
+        while True:
+            sek = time.monotonic() - t0
+            anteil = max(0.0, 1.0 - sek / QZ.BONUS_SEK)
+            self._quiz_zeichnen(f, nr, wahl, punkte, anteil)
+            act = self.inp.read_action(
+                timeout=0.5 if anteil > 0 else None)
+            if act is None:
+                continue
+            if act in ("up", "down", "left", "right"):
+                wahl = self._quiz_bewegen(wahl, act)
+            elif act == "ok":
+                return wahl, time.monotonic() - t0
+            elif act in ("back", "exit"):
+                # Die Zeit laeuft weiter - eine Pause zum Nachdenken
+                # gibt es so nicht.
+                if self._wizard_choice(
+                        t("quiz_aufhoeren"),
+                        [t("quiz_weiter"), t("quiz_beenden")],
+                        initial=0, hint_key="choice_hint_plain") == 1:
+                    return None, 0
+
+    def _quiz_melden(self, punkte, richtig):
+        """An die Town (Bot oder Webhook) - ueber die Warteschlange."""
+        try:
+            return bool(self.town.quiz_melden(
+                punkte, richtig,
+                lambda name, p, r: t("town_quiz", name, p, r, QZ.FRAGEN)))
+        except Exception:                                # noqa: BLE001
+            LOG("Quiz melden:\n" + traceback.format_exc())
+            return False
+
+    def quiz_bildschirm(self):
+        """System -> Dragend Town -> Retro-Quiz des Tages."""
+        titel = t("quiz_titel")
+        datum = time.strftime("%Y-%m-%d")
+        stand = QZ.stand_lesen()
+        if stand.get("datum") == datum and not stand.get("gesendet"):
+            # Der erste Versuch wurde nicht fertig gemeldet (Neustart
+            # mitten im Quiz, Netz weg): jetzt nachholen.
+            if self._quiz_melden(self._town_zahl(stand.get("punkte")),
+                                 self._town_zahl(stand.get("richtig"))):
+                stand["gesendet"] = True
+                QZ.stand_schreiben(stand)
+        erst = stand.get("datum") != datum
+        self._textseite(titel, [(t("quiz_baut"), C_DIM)], hint="")
+        rng = QZ.zufall(datum)
+        fragen = QZ.fragen_bauen(self._quiz_spiele(rng), rng)
+        if len(fragen) < QZ.FRAGEN:
+            self._textseite(titel, [(t("quiz_zu_wenig"), C_TEXT)],
+                            hint=t("tw_hinweis"))
+            self.inp.read_action(timeout=None)
+            return
+        punkte = richtig = 0
+        if erst:
+            stand = {"datum": datum, "punkte": 0, "richtig": 0,
+                     "gesendet": False}
+            QZ.stand_schreiben(stand)
+        LOG("Quiz %s: %s" % (datum, "erster Versuch" if erst
+                             else "Uebungsrunde"))
+        for nr, f in enumerate(fragen, 1):
+            wahl, sek = self._quiz_eine_frage(f, nr, punkte)
+            if wahl is None:
+                break
+            gewonnen = QZ.punkte(wahl == f["richtig"], sek)
+            punkte += gewonnen
+            richtig += 1 if wahl == f["richtig"] else 0
+            if erst:
+                stand.update(punkte=punkte, richtig=richtig)
+                QZ.stand_schreiben(stand)
+            self._quiz_zeichnen(f, nr, wahl, punkte, 0.0, aufgedeckt=wahl,
+                                gewonnen=gewonnen)
+            self.inp.read_action(timeout=self.QUIZ_ZEIGEN)
+        gemeldet = False
+        if erst:
+            gemeldet = self._quiz_melden(punkte, richtig)
+            stand.update(punkte=punkte, richtig=richtig, gesendet=gemeldet)
+            QZ.stand_schreiben(stand)
+        LOG("Quiz %s: %d Punkte, %d/%d richtig%s"
+            % (datum, punkte, richtig, QZ.FRAGEN,
+               " (gemeldet)" if gemeldet else ""))
+        zeilen = [(t("quiz_ergebnis", punkte, richtig, QZ.FRAGEN), C_TITLE),
+                  ("", None)]
+        if erst:
+            if gemeldet:
+                zeilen.append((t("quiz_gemeldet"), C_TEXT))
+        else:
+            zeilen.append((t("quiz_uebung",
+                             self._town_zahl(stand.get("punkte"))), C_TEXT))
+        zeilen.append((t("quiz_morgen"), C_DIM))
+        if self._town_bot():
+            self._textseite(titel, zeilen + [("", None),
+                                             (t("town_tafel_holt"), C_DIM)],
+                            hint="")
+            zeilen += [("", None)] + self._quiz_town_zeilen(
+                punkte if (erst and gemeldet) else None, richtig)
+        self._textseite(titel, zeilen, hint=t("tw_hinweis"))
+        self.inp.read_action(timeout=None)
+
+    def _quiz_town_zeilen(self, eigene_punkte, eigene_richtig):
+        """Die Tagesliste der Town. Das eigene, gerade gemeldete Ergebnis
+        steht schon drin, auch wenn der Bot es noch nicht bekommen hat
+        (es geht ueber die Warteschlange)."""
+        ok, liste = self.town.quiz_liste()
+        if not ok:
+            return [(t("quiz_town_fehler"), C_DIM)]
+        liste = list(liste)
+        if eigene_punkte is not None:
+            eigen = TOWN.anzeigename(self.town.einstellungen()).lower()
+            if not any(e["name"].lower() == eigen for e in liste):
+                liste.append({"name": TOWN.anzeigename(
+                    self.town.einstellungen()), "punkte": eigene_punkte,
+                    "richtig": eigene_richtig})
+                liste.sort(key=lambda e: -e["punkte"])
+        if not liste:
+            return [(t("quiz_town_kopf"), C_TITLE),
+                    (t("quiz_town_leer"), C_DIM)]
+        z = [(t("quiz_town_kopf"), C_TITLE)]
+        for i, e in enumerate(liste[:10], 1):
+            z.append((t("quiz_town_zeile", i, e["name"][:24], e["punkte"],
+                        e["richtig"], QZ.FRAGEN), C_TEXT))
+        return z
+
+    # ------------------------------------------------------------------
     # BUILD 405: TOWN-FENSTER UND FREUNDESNACHRICHTEN
     #
     # NUTZER: "kann man sich wohl auch nachrichten vom mister selbst per
@@ -30159,12 +30643,15 @@ class Frontend:
                     "netplay": "town_v_netplay",
                     "nachricht": "town_v_nachricht",
                     "discord": "town_v_discord",
-                    "wertung": "town_v_wertung"}.get(art)
+                    "wertung": "town_v_wertung",
+                    "quiz": "town_v_quiz"}.get(art)
             if schl is None:
                 continue
+            text = str(e.get("text") or "")[:260]
+            if art == "quiz":
+                text = self._town_quiz_text(text)
             zeilen.append((t(schl, self._town_zeit(e.get("zeit")),
-                             str(e.get("name") or "?")[:32],
-                             str(e.get("text") or "")[:260]),
+                             str(e.get("name") or "?")[:32], text),
                            C_TEXT if art in ("nachricht", "discord")
                            else C_DIM))
         return zeilen
@@ -35434,6 +35921,22 @@ class Frontend:
                                 kwargs={"sofort": True},
                                 daemon=True).start()
                             self._refresh_system_category()
+                        elif kind == "town_ticker_an":
+                            # Build 413: der Town-Ticker. Die Liste holt
+                            # (bzw. leert) ein Faden - nichts wartet.
+                            TOWN.umschalten("ticker")
+                            threading.Thread(target=self.town.ticker_holen,
+                                             daemon=True).start()
+                            self._refresh_system_category()
+                        elif kind == "town_quiz":
+                            # Build 413: das Retro-Quiz des Tages
+                            try:
+                                self.quiz_bildschirm()
+                            except Exception:            # noqa: BLE001
+                                LOG("town_quiz CRASH:\n"
+                                    + traceback.format_exc())
+                            self._force_full_redraw = True
+                            self.draw()
                         elif kind == "town_vergleich":
                             # Build 411: Geschmack vergleichen
                             try:

@@ -35,7 +35,7 @@ import threading
 import time
 from collections import deque
 
-VERSION = "1.7"
+VERSION = "1.8"
 ONLINE_SEK = 180               # so lange gilt man nach einem Lebenszeichen
 MAX_KOERPER = 8192
 MAX_TEXT = 120
@@ -70,6 +70,9 @@ WERTUNG_FELDER = ("grafik", "sound", "musik", "effekte", "steuerung",
                   "credit")
 WERTUNG_MELDUNGEN_JE_MINUTE = 4
 TOWN_MIN = 2                   # ab so vielen Wertungen eine Town-Wertung
+# Build 413 (Bot 1.8): das Retro-Quiz des Tages
+QUIZ_FRAGEN = 10
+QUIZ_PUNKTE_MAX = 1500         # 10 Fragen zu hoechstens 150 Punkten
 _WERTUNG_K = re.compile(r"^[A-Za-z0-9_\-]{1,24}\|[^|]{1,100}(\|hack)?$")
 _FAZIT = re.compile(r"^[a-z_]{1,20}$")
 
@@ -140,6 +143,9 @@ TEXTE = {
         "wertung_spiel": "**%s** (%s) – Town-Wertung %d %% (%d Wertungen)",
         "wertung_spiel_eine": "**%s** (%s) – %d %% (1 Wertung)",
         "wertung_einzel": "  · %s: %d %%",
+        "quiz": "🧠 **%s** im Retro-Quiz: %d Punkte (%d von %d richtig)",
+        "quiz_titel": "🧠 **Retro-Quiz heute**",
+        "quiz_zeile": "%d. %s – %d Punkte (%d/%d)",
     },
     "en": {
         "spielt": "🎮 **%s** is playing %s (%s)",
@@ -178,6 +184,9 @@ TEXTE = {
         "wertung_spiel": "**%s** (%s) – Town rating %d %% (%d ratings)",
         "wertung_spiel_eine": "**%s** (%s) – %d %% (1 rating)",
         "wertung_einzel": "  · %s: %d %%",
+        "quiz": "🧠 **%s** in the retro quiz: %d points (%d of %d right)",
+        "quiz_titel": "🧠 **Retro quiz today**",
+        "quiz_zeile": "%d. %s – %d points (%d/%d)",
     },
 }
 
@@ -264,6 +273,10 @@ class Daten(object):
                     spass INTEGER, werte TEXT, fazit TEXT, zeit REAL,
                     PRIMARY KEY(spieler_id, k));
                 CREATE INDEX IF NOT EXISTS wertung_k ON wertung(k);
+                CREATE TABLE IF NOT EXISTS quiz(
+                    spieler_id INTEGER, tag TEXT, punkte INTEGER,
+                    richtig INTEGER, zeit REAL,
+                    PRIMARY KEY(spieler_id, tag));
             """)
             # Build 405: zwei Schalter je Spieler - eine town.db von Bot
             # 1.0 bis 1.4 bekommt die Spalten dazu (Vorgabe AUS).
@@ -321,6 +334,7 @@ class Daten(object):
                         ("DELETE FROM post WHERE von=? OR an=?", z + z),
                         ("DELETE FROM block WHERE wer=? OR wen=?", z + z),
                         ("DELETE FROM wertung WHERE spieler_id=?", z),
+                        ("DELETE FROM quiz WHERE spieler_id=?", z),
                         ("DELETE FROM spieler WHERE id=?", z))
         return True
 
@@ -622,6 +636,28 @@ class Daten(object):
         andere = self._alle(sql % "!=", (sid, max(0, n - len(eigene))))
         return eigene + andere
 
+    # ------------------------------ Build 413: Retro-Quiz des Tages
+    @staticmethod
+    def quiz_tag(jetzt):
+        return time.strftime("%Y-%m-%d", time.localtime(jetzt))
+
+    def quiz_eintragen(self, sid, punkte, richtig, jetzt):
+        """Nur das ERSTE Ergebnis eines Tages zaehlt. -> True, wenn neu."""
+        tag = self.quiz_tag(jetzt)
+        if self._eins("SELECT 1 FROM quiz WHERE spieler_id=? AND tag=?",
+                      (sid, tag)):
+            return False
+        self._schreiben(("INSERT INTO quiz VALUES(?,?,?,?,?)",
+                         (sid, tag, punkte, richtig, jetzt)))
+        return True
+
+    def quiz_liste(self, jetzt, n=20):
+        """Die Ergebnisse von heute: [(name, punkte, richtig)]."""
+        return [(a, int(b), int(c)) for a, b, c in self._alle(
+            "SELECT p.name, q.punkte, q.richtig FROM quiz q JOIN spieler p "
+            "ON p.id=q.spieler_id WHERE q.tag=? ORDER BY q.punkte DESC, "
+            "q.zeit LIMIT ?", (self.quiz_tag(jetzt), n))]
+
     # Einstellungen (Kanal, Tafel-Nachricht)
     def einstellung(self, k, standard=None):
         z = self._eins("SELECT wert FROM einstellungen WHERE schluessel=?",
@@ -736,6 +772,18 @@ def town_hits_text(daten, sprache="de"):
     return "\n".join(z)[:2000]
 
 
+def quiz_text(daten, jetzt, sprache="de"):
+    """Build 413: /quiz - die Rangliste des Retro-Quiz von heute."""
+    z = [t(sprache, "quiz_titel")]
+    liste = daten.quiz_liste(jetzt, 10)
+    if not liste:
+        z.append(t(sprache, "nichts"))
+    for i, (name, punkte, richtig) in enumerate(liste):
+        z.append(t(sprache, "quiz_zeile", i + 1, entschaerfen(name), punkte,
+                   richtig, QUIZ_FRAGEN))
+    return "\n".join(z)[:2000]
+
+
 def wertung_text(daten, suche, sprache="de"):
     """Build 411: /wertung <Spiel> - Town-Wertung und wer wie bewertet
     hat."""
@@ -806,7 +854,10 @@ class Api(object):
                 # Build 411: gemeinsame Wertungen
                 ("POST", "/api/wertungen_teilen"): self._wertungen_teilen,
                 ("POST", "/api/wertung"): self._wertung,
-                ("GET", "/api/wertungen"): self._wertungen}
+                ("GET", "/api/wertungen"): self._wertungen,
+                # Build 413: Retro-Quiz des Tages
+                ("POST", "/api/quiz"): self._quiz,
+                ("GET", "/api/quiz"): self._quiz_liste}
         weg = wege.get((methode, pfad))
         if weg is None:
             return 404, {"fehler": "unbekannt"}
@@ -1149,3 +1200,31 @@ class Api(object):
                                    w if isinstance(w, dict) else {}])
         return 200, {"ich": sp[0], "namen": namen,
                      "spiele": [spiele[k] for k in reihe]}
+
+    # ------------------------------------- Build 413: Retro-Quiz
+    def _quiz(self, sp, d, jetzt):
+        """Ein Quiz-Ergebnis. Nur das erste des Tages zaehlt und wird
+        gemeldet (Kanal und Town-Fenster)."""
+        punkte, richtig = d.get("punkte"), d.get("richtig")
+        if not self._zahl(punkte, QUIZ_PUNKTE_MAX) \
+                or not self._zahl(richtig, QUIZ_FRAGEN):
+            raise ValueError("quiz")
+        neu = self.daten.quiz_eintragen(sp[0], punkte, richtig, jetzt)
+        if neu:
+            # ohne Worte ("1230 (8/10)"): Dragend setzt es in seiner
+            # Sprache zusammen
+            self.daten.verlauf_dazu("quiz", sp[1], "%d (%d/%d)"
+                                    % (punkte, richtig, QUIZ_FRAGEN),
+                                    jetzt, sp[0])
+            try:
+                self.ausgang.put_nowait(t(self.sprache, "quiz",
+                                          entschaerfen(sp[1]), punkte,
+                                          richtig, QUIZ_FRAGEN))
+            except queue.Full:
+                pass
+        return 200, {"ok": True, "neu": neu}
+
+    def _quiz_liste(self, _sp, _d, jetzt):
+        return 200, {"tag": self.daten.quiz_tag(jetzt), "liste": [
+            {"name": n, "punkte": p, "richtig": r}
+            for n, p, r in self.daten.quiz_liste(jetzt)]}

@@ -8,7 +8,8 @@ als Bot mit Discord:
   - haelt dort eine angepinnte Tafel aktuell (wer ist am MiSTer, die
     Wochen-Bestenlisten),
   - beantwortet /anmelden, /abmelden, /wer, /bestenliste, /spiel,
-    (Build 411, Bot 1.7) /wertung und /town-hits und (nur fuer Admins)
+    (Build 411, Bot 1.7) /wertung und /town-hits, (Build 413, Bot 1.8)
+    /quiz und (nur fuer Admins)
     /town-einrichten und /town-adresse.
 
 Gedacht zum Testen als Dragend-Town-Bot.exe auf dem Windows-PC (gebaut
@@ -266,6 +267,14 @@ class TownBot(discord.Client):
         async def wertung(ia: discord.Interaction, spiel: str):
             await ia.response.send_message(
                 K.wertung_text(bot.daten, spiel, bot.sprache))
+
+        # Build 413 (Bot 1.8): Retro-Quiz des Tages
+        @self.tree.command(name="quiz",
+                           description="Die Rangliste des Retro-Quiz von "
+                                       "heute.")
+        async def quiz(ia: discord.Interaction):
+            await ia.response.send_message(
+                K.quiz_text(bot.daten, time.time(), bot.sprache))
 
         @self.tree.command(name="town-hits",
                            description="Die bestbewerteten Spiele der Town.")

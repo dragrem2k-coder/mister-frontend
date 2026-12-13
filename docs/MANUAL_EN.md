@@ -177,6 +177,7 @@ history to read up on (`CHANGELOG.md`).
    - 8l-2. Dragend Town: Discord (build 399)
    - 8l-3. Dragend Town with the Town bot (build 400)
    - 8l-4. Shared ratings with the town (build 411)
+   - 8l-5. Town ticker and retro quiz of the day (build 413)
    - 8m. Completed status + your own achievements
    - 8n. Easter-egg system (secrets) + frontend levels
    - 8o. CRT test pattern
@@ -2389,6 +2390,49 @@ is removed when you switch off). An older bot (before 1.7) knows no
 ratings – then everything stays empty and Dragend asks only every five
 minutes.
 
+## 8l-5. Town ticker and retro quiz of the day (build 413)
+
+**The town ticker** shows at the bottom of the main page what is going
+on in the town – who is playing what, achievements, netplay searches,
+ratings, quiz results and messages in the channel. Every 8 seconds the
+next message appears; it shows those of the last 12 hours (at most ten),
+not your own. It sits in the bottom margin below the status line, only
+from 640 pixels width (HDMI) – on a CRT there is no room. It is fetched
+once a minute in the background and only changes while nobody is
+pressing a button.
+
+**Turn it on:** *System → Dragend Town (Discord) → Town ticker on the
+main page* (`town_ticker_an`) or in the browser (admin page, tab
+"Town"). Default is **OFF**. Needs the Town bot.
+
+**The retro quiz of the day:** *System → Dragend Town (Discord) → Retro
+quiz of the day* (`town_quiz`) – ten questions from the data of your own
+games:
+
+- Who developed *game*?
+- In which year was *game* released?
+- What kind of game is *game*?
+- Which game came out in *year* from *studio*?
+
+Four answers, pick with the d-pad, A answers. Right gives **100
+points**, plus up to **50 speed bonus** (50 right away, nothing after 10
+seconds – the bar shows how much is left). At most 1500 points. B asks
+whether you want to stop; the points so far count.
+
+**New questions every day, and the first try counts.** Playing again on
+the same day gives the same questions as a practice round – it is not
+reported. This is remembered in `/media/fat/frontend/quiz.json`.
+
+**With the town** the result of the first try goes to the channel and
+the town window ("Anna: 1230 points in the retro quiz (8/10)"); with the
+Town bot (**1.8** or newer) the end screen shows the list of the day,
+and `/quiz` shows it in Discord. Without the town you play just for
+yourself.
+
+The questions need game info (*System → Download game info* or a
+gamelist.xml); if it is missing, the quiz says so. Arcade games are not
+included. On a CRT the quiz is a plain list.
+
 ## 8m. Completed status + your own achievements
 
 **Completed status:** F7 marks the current game as completed (press again
@@ -4018,6 +4062,11 @@ minutes.
    background workers and uploads the finished thumbnails. Progress,
    speed and time left are shown below; **Stop** loses nothing, a new
    *Start* carries on with the rest.
+   Since build 413 the finished thumbnails go to the MiSTer **in
+   packets** (up to 48 or 4 MB per request, two packets on the way at
+   once, over a connection that is kept open) – instead of one request
+   per thumbnail. The MiSTer then reads the job once per packet instead
+   of for every picture; every thumbnail is still checked on its own.
 
 Keep the page open meanwhile. For PNG and `.art` covers the result is
 bit for bit what the MiSTer would compute; JPEG covers are decoded by
@@ -4248,6 +4297,8 @@ own achievement popup or start box does not exist in the RA program yet.
 | Also as Discord direct message: ON/OFF (since build 405, only with friend messages ON) | `town_dm_an` |
 | Share my ratings with the town: ON/OFF (since build 411, with Town bot 1.7 or newer) | `town_wertungen_an` |
 | Compare tastes with a player (since build 411, only when sharing) | `town_vergleich` |
+| Retro quiz of the day (since build 413, also without the town) | `town_quiz` |
+| Town ticker on the main page: ON/OFF (since build 413, with Town bot) | `town_ticker_an` |
 
 The three switches only appear once Town is set up in the browser (see
 8l-2), the two board entries only with the Town bot (8l-3).

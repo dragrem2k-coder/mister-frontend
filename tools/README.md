@@ -14935,3 +14935,42 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Volle Testreihe: 264 Tests, 263 gruen; rot war test_town.py, das die
   Reiterliste der Verwaltung mit "town" am Ende erwartete - angepasst
   ("town","farben"), danach gruen. Mutationen: mut412 18/18 rot.
+
+## Nachtrag Build 413: Town-Ticker, Retro-Quiz des Tages, Miniaturen in Paketen
+
+- NUTZER (zu den Town-Ideen mit Beispielbildern und den Ideen fuer
+  schnellere Miniaturen): "4 und 5 machen wir plus die Cover Punkte 1 und
+  2" - Live-Ticker, Retro-Quiz, mehrere Miniaturen je Anfrage, Verbindung
+  offen halten.
+- Miniaturen: `VW.paket_zerlegen()` (b"DMP1", Anzahl u16, je Eintrag i
+  u32 + k 24 ASCII + Laenge u32 + Bytes; alles Unpassende -> ValueError),
+  `MiniaturAuftrag.ablegen_paket()` (Auftrag einmal je Paket, `bild_masse`
+  einmal je Cover, Ergebnis je Eintrag), POST `/api/miniaturen_paket`
+  (Content-Length 6..32 MB, Antwort `ergebnisse` + `neu`). verwaltung.html
+  buendelt bis 48 Stueck bzw. 4 MB, hoechstens zwei Pakete unterwegs, 401
+  haelt an. Keep-alive (HTTP/1.1) gab es fuer `/api/miniatur` schon seit
+  Build 390 - es gilt jetzt auch fuer die Pakete (nur bei 200 offen).
+- Ticker: `TOWN.ticker_auswahl()` (letzte 12 h, ohne eigene, hoechstens
+  10, neueste zuerst), `Town.ticker_holen()` im Herzschlag (nur Bot +
+  Schalter `ticker`, Vorgabe AUS; Netz weg -> alte Liste). frontend.py:
+  `_town_ticker_band/_zeichnen` (aus `_draw_status_bar`, nur Seite 0, ab
+  640 Punkten, im unteren Rand), `_town_ticker_takt()` in `next_action`
+  (TICKER_SEK 8, nur im Leerlauf, Index in `_ticker_i` statt Uhr),
+  `_town_ereignis()` fuer Fenster und Ticker gemeinsam. Menue
+  `town_ticker_an`, Verwaltung-Haekchen `town-ticker`.
+- Quiz: `fe/quiz.py` (neu; Fragen entwickler/jahr/gattung/spiel, Zufall
+  aus dem Datum, falsche Antworten nie auch richtig, Punkte 100 + bis 50
+  Tempo, Merkdatei `/media/fat/frontend/quiz.json`). frontend.py
+  `quiz_bildschirm()` (Menue `town_quiz`, immer da): Spiele aus den
+  Kategorien ohne Arcade/Testarchiv, 2x2-Kaesten ab 640, Liste auf der
+  Roehre, B mit Rueckfrage, erster Versuch zaehlt ab dem Start und wird
+  nachgeholt, falls er nicht gemeldet wurde; Tagesliste vom Bot. Bot 1.8:
+  Tabelle `quiz`, POST/GET `/api/quiz` (nur das erste Ergebnis des Tages,
+  Verlauf "1230 (8/10)" ohne Worte), `/quiz`, `/abmelden` loescht.
+- PRUEFUNG: `test_quiz.py`, `test_ticker.py`, `test_miniaturen_paket.py`
+  (neu), test_miniaturen_browser.py (Pakete statt Einzel-Anfragen);
+  angepasst: test_town_bot.py (Befehl `/quiz`), test_town.py (Quiz und
+  Ticker im Systemmenue).
+- Volle Testreihe: 267 Tests, 266 gruen; rot war test_town.py, das die
+  Town-Gruppe ohne Quiz und Ticker erwartete - angepasst, danach gruen.
+  Mutationen: mut413 19/19 rot.

@@ -13,6 +13,21 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Town-Ticker, Retro-Quiz des Tages und Miniaturen in Paketen.** Der
+  **Town-Ticker** zeigt unten auf der Hauptseite, was in der Town
+  passiert (wer was spielt, Erfolge, Wertungen, Quiz, Nachrichten) – alle
+  8 Sekunden die nächste Meldung der letzten 12 Stunden, nur ab 640
+  Punkten Breite, Vorgabe AUS (*System → Dragend Town* oder im Browser).
+  Das **Retro-Quiz des Tages** (*System → Dragend Town*, geht auch ohne
+  Town) stellt zehn Fragen aus Entwickler, Jahr und Gattung der eigenen
+  Spiele – 100 Punkte je richtige Antwort plus bis zu 50 Tempo-Bonus, auf
+  HDMI mit vier Antwortkästen, auf der Röhre als Liste. Es zählt der erste
+  Versuch des Tages; er geht in den Kanal, ins Town-Fenster und in die
+  Tagesliste (Discord: `/quiz`, **Town-Bot 1.8** – die EXE einmal neu
+  bauen lassen). Im Browser gehen fertige Miniaturen jetzt **in Paketen**
+  (bis 48 Stück bzw. 4 MB je Anfrage, zwei gleichzeitig) über eine offen
+  gehaltene Verbindung zum MiSTer, der den Auftrag nur noch einmal je
+  Paket liest.
 - **Ähnliche Spiele, Filter „nie gespielt“ und das Farbschema im
   Browser.** Im Kontextmenü eines Spiels sucht **Ähnliche Spiele** ohne
   Netz bis zu 20 passende Spiele desselben Systems – nach Gattung,
