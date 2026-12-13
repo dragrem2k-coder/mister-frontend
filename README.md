@@ -270,7 +270,7 @@ Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
 | **Uhrzeit** | MiSTer hat keine Batterieuhr; das Frontend holt die Zeit per SNTP, die Zeitzone stellst du einmal in halben Stunden ein |
 | **Miniaturen vorbereiten** | Cover einmalig vorberechnen, damit nichts mehr nachlädt |
 | **Dragend PC** | Zusatzprogramm für Windows: Miniaturen am PC rechnen, Cover- und ROM-Ordner hochladen, Statistik — [Download: eigenes Release pc-v1.2](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.2) (`pc_tools/`) |
-| **Dragend Town** | Auf Wunsch in Discord melden, was du spielst, RA-Erfolge und Netplay-Suche; mit dem Town-Bot dazu eine Live-Tafel, Bestenlisten und die Tafel am Fernseher (`town_bot/`) |
+| **Dragend Town** | Auf Wunsch in Discord melden, was du spielst, RA-Erfolge und Netplay-Suche; mit dem Town-Bot dazu eine Live-Tafel, Bestenlisten, die Tafel am Fernseher, Town-Fenster, Post und gemeinsame Wertungen (Town-Wertung, Meinungskasten, Geschmacksvergleich) (`town_bot/`) |
 | **C-Modul** | `libdragend.so` rechnet die Bildskalierung 100-fach schneller. Optional; fehlt sie, rechnet Python weiter |
 | **Bildwächter** | Holt das Bild zurück, wenn MiSTer den Bildspeicher neu einrichtet und die Linux-Konsole durchscheint (Kernel 6.18) |
 | **Miniaturen als JPEG** | Große Miniaturen werden platzsparend abgelegt — Ordner öffnen sich merkbar schneller |

@@ -1029,11 +1029,14 @@ try:
         f5.town = tw3
         g = town_gruppe()["items"]
         check("Systemmenue: Fenster, Post, Schalter - DM nur mit Post AN",
-              [e[1] for e in g][-4:] == ["town_fenster", "town_post",
-                                         "town_post_an", "town_dm_an"])
+              [e[1] for e in g][-5:] == ["town_fenster", "town_post",
+                                         "town_post_an", "town_dm_an",
+                                         # Build 411
+                                         "town_wertungen_an"])
         TOWN.speichern(dict(TOWN.laden(), post=False))
         check("Post AUS: kein DM-Schalter",
-              [e[1] for e in town_gruppe()["items"]][-1] == "town_post_an")
+              [e[1] for e in town_gruppe()["items"]][-2:]
+              == ["town_post_an", "town_wertungen_an"])
         TOWN.speichern(dict(TOWN.laden(), post=True))
         for i in range(40):
             b3daten.verlauf_dazu("nachricht", "X", "zeile %d" % i, 1.0)

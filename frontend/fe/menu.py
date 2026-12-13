@@ -647,6 +647,12 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         ]
         if _town.get("post"):
             town_items.append((_town_schalter("dm"), "town_dm_an", None))
+        # Build 411: gemeinsame Wertungen - teilen und vergleichen
+        town_items.append((_town_schalter("wertungen"), "town_wertungen_an",
+                           None))
+        if _town.get("wertungen"):
+            town_items.append((t("sys_town_vergleich"), "town_vergleich",
+                               None))
 
     groups = {
         t("sys_group_ra"): folder(*ra_items),

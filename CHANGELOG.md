@@ -13,7 +13,24 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
-Noch nichts.
+- **Gemeinsame Wertungen über Dragend Town.** Wer seine Wertungen mit der
+  Town teilt (*System → Dragend Town → Wertungen mit der Town teilen* oder
+  im Browser, Vorgabe AUS), sieht auch die der anderen – und aus allen
+  entsteht eine **Town-Wertung** (der Schnitt ab 2 Wertungen, ab 3 mit
+  Stempel TOWN HIT). Sie steht im **Steckbrief**; im Kontextmenü öffnet
+  **Town-Meinungen** den **Meinungskasten** (jeder Tester mit Prozent,
+  Pegel und Kurzfazit); **Geschmack mit Mitspieler vergleichen** zeigt,
+  wie gleich ihr wertet, eure größten Streitfälle und was er mag, das du
+  noch nicht kennst; im **Testarchiv** gibt es den Ordner *Dragend Town*
+  mit Town-Hits, Streitfällen, „Nur du liebst es“ und „Von der Town
+  empfohlen“ (nur Spiele aus deiner Sammlung). Eine neue Wertung steht im
+  Kanal und im Town-Fenster, die Tafel zeigt das **Spiel der Woche**, in
+  Discord gibt es `/wertung` und `/town-hits`. Dasselbe Spiel erkennt
+  Dragend an System und Namen ohne Region und Version („Turrican II
+  (Europe)“ = „Turrican 2“), Hacks bleiben eigene Spiele. Geschickt werden
+  nur Spielname, System, Prozente und Kurzfazit; wer nicht teilt, sieht
+  keine fremden Wertungen, Ausschalten löscht die eigenen beim Bot.
+  Braucht den **Town-Bot 1.7** (die EXE einmal neu bauen lassen).
 
 ## v5.3 — Dragend Town, die Verwaltung im Browser und Dragend PC
 

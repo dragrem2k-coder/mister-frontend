@@ -180,6 +180,10 @@ class Attrappe(object):
         # Build 405: Town-Fenster nur mit Town-Bot (fertige Antwort)
         return getattr(self, "town_bot", False)
 
+    def _town_spiel_von(self, _eintrag):
+        # Build 411: Town-Meinungen - fertige Antwort (Vorgabe: keine)
+        return getattr(self, "town_spiel", None)
+
     def _town_an(self, schalter):
         # Build 399: Dragend Town - fertige Antwort (Vorgabe: aus).
         return getattr(self, "town", False) and schalter == "netplay"
@@ -213,6 +217,15 @@ check("Wertungen AN: 'Bewerten...' bei Spiel und Arcade, nicht beim Ordner",
       TR.t("ctx_bewerten") in a_w.gezeigt
       and TR.t("ctx_bewerten") in a_m.gezeigt
       and TR.t("ctx_bewerten") not in a_o.gezeigt)
+# Build 411: "Town-Meinungen" nur, wenn andere das Spiel bewertet haben
+a_tm = Attrappe(1, [SPIEL])
+a_tm.town_spiel = {"titel": "x", "system": "y", "w": []}
+a_tm.kontextmenue()
+check("Town-Meinungen nur mit fremden Wertungen, direkt nach 'Bewerten'",
+      TR.t("ctx_town_meinungen") in a_tm.gezeigt
+      and a_tm.gezeigt.index(TR.t("ctx_town_meinungen"))
+      == a_tm.gezeigt.index(TR.t("ctx_bewerten")) + 1
+      and TR.t("ctx_town_meinungen") not in a_w.gezeigt, str(a_tm.gezeigt))
 _WT_AN[0] = False
 # Build 399: "Mitspieler suchen (Discord)" nur bei einem Spiel und nur,
 # wenn Dragend Town eingerichtet und die Netplay-Suche an ist.
@@ -389,7 +402,8 @@ namen = {n for n in namen if not n.startswith("ctx_")}
 EIGENE = {"verstecken", "buchstabe", "zufall_fav", "anleitung",
           "core_spiel", "spiel_info", "bewerten", "kultboy",
           "arcade_pruefen", "version_waehlen", "erklaerung",
-          "town_netplay", "town_fenster"}
+          "town_netplay", "town_fenster", "town_meinungen"}
+# "town_meinungen" (Build 411): der Meinungskasten der Town, nur hier.
 # "town_fenster" (Build 405): das Town-Fenster, nur hier.
 # "town_netplay" (Build 399): "Mitspieler suchen (Discord)", nur hier.
 # "erklaerung" (Build 369): "Was macht das?" im Systemmenue, nur hier.

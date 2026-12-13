@@ -195,7 +195,9 @@ GRUPPEN = (
       # Build 400: der Town-Bot
       "town_tafel", "town_tafel_an",
       # Build 405: Town-Fenster und Freundesnachrichten
-      "town_fenster", "town_post", "town_post_an", "town_dm_an"),
+      "town_fenster", "town_post", "town_post_an", "town_dm_an",
+      # Build 411: gemeinsame Wertungen
+      "town_wertungen_an", "town_vergleich"),
      ("autostart", "update_check", "timezone")),
 )
 

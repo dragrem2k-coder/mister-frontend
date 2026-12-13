@@ -210,6 +210,7 @@ ein Ordner oder eine Kategorie.
 - Nicht mehr durchgespielt
 - Als durchgespielt merken
 - Bewerten...
+- Town-Meinungen
 - Heft-Tests (Kultboy)
 - Mitspieler suchen (Discord)
 - Arcade-Spiel prüfen
@@ -466,6 +467,7 @@ Quelltext selbst beschrieben ist.
 - **startweg** - Der Startweg beim Einschalten: wie lange war MiSTers OSD zu sehen? (Build 362) NUTZERWUNSCH: "gibt es irgendeine Moeglichkeit, dass wenn ich den MiSTer starte, man nicht erst das normale OSD-Menue sieht, sondern unser Frontend ...
 - **system_texte** - Die Texte fuer "Das Systemmenue erklaert" (Build 357)
 - **town** - Dragend Town - Dragend schreibt in einen Discord-Kanal (Build 399)
+- **town_wertung** - Gemeinsame Wertungen ueber Dragend Town (Build 411)
 - **versionen** - Regionen und Versionen unter
 - **versteckt** - Ausgeblendete Eintraege (Build 256)
 - **verwaltung** - Die Verwaltung im Browser (Build 387)

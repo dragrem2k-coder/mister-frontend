@@ -141,6 +141,28 @@ GRUPPEN = [
                    "nicht am MiSTer bist.",
               vorgabe="AUS", marken=("sofort", "netz", "bedingt"),
               bedingt="wenn Freundesnachrichten an sind"),
+         dict(kinds=("town_wertungen_an",),
+              titel="Wertungen mit der Town teilen",
+              text="Deine Wertungen gehen an den Town-Bot, und du siehst "
+                   "die der anderen: die Town-Wertung (Schnitt ab 2 "
+                   "Wertungen) im Steckbrief, „Town-Meinungen“ im "
+                   "Kontextmenü, den Ordner „Dragend Town“ im Testarchiv "
+                   "und das Spiel der Woche auf der Tafel. Geschickt werden "
+                   "nur Spielname, System und Prozente. Wer nicht teilt, "
+                   "sieht keine fremden Wertungen; Ausschalten löscht deine "
+                   "beim Bot.",
+              vorgabe="AUS", marken=("sofort", "netz", "bedingt"),
+              bedingt="mit dem Town-Bot (ab 1.7) und eingeschalteten "
+                      "Wertungen"),
+         dict(kinds=("town_vergleich",),
+              titel="Geschmack mit Mitspieler vergleichen",
+              text="Einen Mitspieler wählen: wie viele Spiele ihr beide "
+                   "bewertet habt, wie gleich euer Geschmack ist (100 % "
+                   "heißt: immer dieselbe Wertung), wo ihr am weitesten "
+                   "auseinanderliegt – und was er mag, das in deiner "
+                   "Sammlung steht und du noch nicht bewertet hast.",
+              vorgabe=None, marken=("bedingt",),
+              bedingt="wenn Wertungen geteilt werden"),
      ]),
     ("sys_group_stats", "Statistiken & Erfolge",
      "Was Dragend über dein Spielen mitzählt – und die eigenen Wertungen "

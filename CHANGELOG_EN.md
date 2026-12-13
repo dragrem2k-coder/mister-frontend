@@ -13,7 +13,24 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
-Nothing yet.
+- **Shared ratings through Dragend Town.** If you share your ratings with
+  the town (*System → Dragend Town → Share my ratings with the town* or in
+  the browser, default OFF), you see everyone else's too – and together
+  they make a **town rating** (the average from 2 ratings, from 3 with the
+  stamp TOWN HIT). It is on the **game info page**; in the context menu
+  **Town opinions** opens the **opinion box** (every tester with score,
+  meter and verdict); **Compare tastes with a player** shows how alike
+  you rate, your biggest disagreements and what they like that you don't
+  know yet; the **review archive** gets a folder *Dragend Town* with town
+  hits, disputed games, "Only you love it" and "Recommended by the town"
+  (only games in your collection). A new rating shows up in the channel
+  and the Town window, the board shows the **game of the week**, and
+  Discord gets `/wertung` and `/town-hits`. The same game is recognised
+  by system and name without region and version ("Turrican II (Europe)" =
+  "Turrican 2"); hacks stay games of their own. Only game name, system,
+  scores and verdict are sent; if you don't share you don't see other
+  people's ratings, and switching off deletes yours on the bot. Needs the
+  **Town bot 1.7** (have the EXE rebuilt once).
 
 ## v5.3 — Dragend Town, management in the browser and Dragend PC
 

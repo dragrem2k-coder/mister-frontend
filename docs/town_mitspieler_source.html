@@ -241,6 +241,8 @@ a{color:var(--blau);text-decoration:none}
         Häkchen gibt es keine Post.</td></tr>
     <tr><td>… auch als Discord-Direktnachricht</td><td>Jede neue Freundesnachricht kommt zusätzlich als
         Direktnachricht vom Bot – praktisch, wenn du nicht am MiSTer sitzt.</td></tr>
+    <tr><td>Wertungen mit der Town teilen</td><td>Deine eigenen Wertungen (Spielspaß in Prozent) gehen an den Bot,
+        und du siehst die der anderen – siehe Kapitel 6b. Braucht eingeschaltete Wertungen in Dragend.</td></tr>
   </table>
   <div class="kasten tipp"><b class="k">Alles später am Fernseher umschaltbar</b>
   Unter <span class="pfad">System → Dragend Town (Discord)</span> steht jeder Schalter einzeln, z. B.
@@ -304,6 +306,39 @@ a{color:var(--blau);text-decoration:none}
   Street Fighter II (Arcade)“. Verabreden könnt ihr euch im Kanal oder im Town-Fenster.</p>
 </section>
 
+<!-- ============================ 6b ============================ -->
+<section class="kapitel">
+  <h2>6b. Gemeinsame Wertungen</h2>
+  <p>Wer seine Wertungen teilt, sieht auch die der anderen – und aus allen entsteht eine <b>Town-Wertung</b>
+  (der Schnitt, ab 2 Wertungen; ab 3 Wertungen und 85 % gibt es den Stempel <b>TOWN HIT</b>). Dafür braucht es
+  Dragend ab Build 411 und beim Betreiber den Town-Bot ab 1.7.</p>
+  <ol class="schritte">
+    <li><b class="t">Wertungen einschalten</b>
+      <span class="pfad">System → Statistiken &amp; Erfolge → Wertungen</span> (falls noch nicht an).</li>
+    <li><b class="t">Teilen einschalten</b>
+      <span class="pfad">System → Dragend Town → Wertungen mit der Town teilen</span> oder das Häkchen im Browser.
+      Nach etwa einer Minute sind die Wertungen der anderen da.</li>
+  </ol>
+  <img class="foto tv" src="_anleitung_assets/town_meinungen.png" alt="" style="width:46%;margin-left:auto;margin-right:auto">
+  <p class="unterschrift">Der Meinungskasten: Kontextmenü (<span class="taste">X</span> / <span class="taste">F1</span>) →
+  <b>Town-Meinungen</b>. Links die Town-Wertung, rechts jeder Tester mit Kurzfazit.</p>
+  <table>
+    <tr><th style="width:42%">Wo</th><th>Was du siehst</th></tr>
+    <tr><td>Steckbrief eines Spiels</td><td>Town-Wertung und die anderen mit Prozent</td></tr>
+    <tr><td>Kontextmenü → Town-Meinungen</td><td>der Meinungskasten (nur, wenn jemand anderes das Spiel bewertet hat)</td></tr>
+    <tr><td><span class="pfad">System → Dragend Town → Geschmack mit Mitspieler vergleichen</span></td>
+        <td>wie gleich euer Geschmack ist, die größten Streitfälle – und was er mag, das du hast, aber noch nicht
+        bewertet hast</td></tr>
+    <tr><td>Testarchiv → Dragend Town</td><td>Town-Hits, Streitfälle, Nur du liebst es, Von der Town empfohlen –
+        nur Spiele aus deiner Sammlung, gleich startbar</td></tr>
+    <tr><td>Tafel</td><td>das <b>Spiel der Woche</b></td></tr>
+    <tr><td>Kanal und Town-Fenster</td><td>„⭐ Dragrem hat Turrican 2 (Amiga) bewertet: 91 % – Town-Wertung jetzt 87 %“</td></tr>
+  </table>
+  <p class="klein">Dasselbe Spiel erkennt Dragend an System und Namen ohne Region und Version („Turrican II (Europe)“
+  = „Turrican 2“); Hacks und Randomizer bleiben eigene Spiele. Wer nicht teilt, sieht keine fremden Wertungen;
+  Ausschalten löscht deine beim Bot.</p>
+</section>
+
 <!-- ============================ 7 ============================ -->
 <section class="kapitel">
   <h2>7. In Discord: die Befehle</h2>
@@ -314,6 +349,8 @@ a{color:var(--blau);text-decoration:none}
     <tr><td><code>/wer</code></td><td>wer gerade am MiSTer ist</td></tr>
     <tr><td><code>/bestenliste</code></td><td>Spielzeit oder RA-Erfolge – diese Woche oder gesamt</td></tr>
     <tr><td><code>/spiel</code> Name</td><td>wer ein Spiel gespielt hat und wie lange (ein Teil des Namens genügt)</td></tr>
+    <tr><td><code>/wertung</code> Spiel</td><td>Town-Wertung eines Spiels und wer wie bewertet hat (ab Bot 1.7)</td></tr>
+    <tr><td><code>/town-hits</code></td><td>die zehn bestbewerteten Spiele der Town (ab Bot 1.7)</td></tr>
     <tr><td><code>/abmelden</code></td><td>dich mit allen deinen Daten beim Bot löschen (Post, Sperren, Verlauf, Statistik)</td></tr>
   </table>
   <p>Im Town-Kanal kannst du ganz normal schreiben – mit eingeschaltetem Mitlesen beim Betreiber steht das dann
@@ -324,7 +361,7 @@ a{color:var(--blau);text-decoration:none}
   <table>
     <tr><th>Wird gesendet (nur mit Häkchen)</th><th>Wird nie gesendet</th></tr>
     <tr><td>Spitzname, Spielname und System<br>RA-Erfolg mit Punkten<br>Spielzeit einer Runde<br>
-        „im Menü“ / „am MiSTer“<br>was du schreibst</td>
+        „im Menü“ / „am MiSTer“<br>was du schreibst<br>deine Wertungen (Spiel, System, Prozent, Kurzfazit)</td>
         <td>ROMs oder Dateien<br>Passwörter, dein RA-Zugang<br>Adressen aus deinem Heimnetz<br>
         irgendetwas aus der Vorführung</td></tr>
   </table>

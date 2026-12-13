@@ -176,6 +176,7 @@ history to read up on (`CHANGELOG.md`).
    - 8l. Choosing a standard or RA core
    - 8l-2. Dragend Town: Discord (build 399)
    - 8l-3. Dragend Town with the Town bot (build 400)
+   - 8l-4. Shared ratings with the town (build 411)
    - 8m. Completed status + your own achievements
    - 8n. Easter-egg system (secrets) + frontend levels
    - 8o. CRT test pattern
@@ -2303,6 +2304,72 @@ a minute, and each key may make at most 60 requests a minute. In Dragend
 the key is secret like the webhook: shortened in the browser, excluded from
 backups, redacted in the error report.
 
+## 8l-4. Shared ratings with the town (build 411)
+
+If you share your own ratings (8j-2) with the town, you also see
+everyone else's – and together they make a **town rating**. Needs the
+Town bot **1.7** or newer and ratings switched on.
+
+**Switching on:** *System → Dragend Town (Discord) → Share my ratings
+with the town* (`town_wertungen_an`) or in the browser (management,
+"Town" tab). Default is **OFF**. Dragend then sends all your ratings to
+the bot and syncs them every five minutes; new and changed ones go out
+right away. **If you don't share, you don't see other people's ratings
+either.** Switching off deletes your ratings on the bot.
+
+**What is sent:** game name, system, fun score and the single scores
+(graphics, sound …) plus the verdict – no file names, no paths, no play
+time.
+
+**The same game for two players** is recognised by system and cleaned-up
+name: region, version and brackets are dropped, "II" counts as "2", a
+leading or trailing "The" doesn't matter. "Turrican II (Europe)" and
+"Turrican 2" are one game. Hacks, translations and randomizers stay
+games of their own.
+
+**The town rating** is the average of all ratings (yours included), but
+only **from 2 ratings** on. From 3 ratings there is the stamp **TOWN
+HIT** (85 % or more) or **TOWN DUD** (under 30 %).
+
+Where it shows up:
+
+- **Game info page:** "Town rating 87% (4 ratings)" and the others with
+  their score ("Sute 96%, Cirdan 88%, Bobo 84% +1").
+- **Opinion box:** context menu → **Town opinions** (only when someone
+  else rated the game). Left the town rating in big with the stamp,
+  right every tester with score, meter, verdict and single scores – you
+  in the accent colour. On a CRT as a text page.
+- **Compare tastes:** *System → Dragend Town → Compare tastes with a
+  player* (`town_vergleich`). Pick a player: how many games you both
+  rated, how similar your taste is (100 % = always the same score), the
+  three biggest disagreements and what they like that is in your
+  collection and you have not rated yet.
+- **Review archive:** a folder **Dragend Town** with **Town hits**
+  (85 % or more), **Disputed** (ratings 30 or more apart), **Only you
+  love it** (you 80 % or more, the others at least 25 lower) and
+  **Recommended by the town** (the others 80 % or more, you have not
+  rated it). Only games in your collection – startable like any other
+  entry.
+- **Channel and Town window:** "⭐ Dragrem rated Turrican 2 (Amiga):
+  91 % – Town rating now 87 % (4 ratings)". Only a new rating or a
+  changed fun score is posted, at most four per minute.
+- **Board:** bottom right the **game of the week** – the best-rated
+  game (2 ratings or more) that someone rated this week. In Discord it
+  is on the pinned board too.
+- **Discord commands:** `/wertung <game>` (town rating and who rated
+  how) and `/town-hits` (the ten best-rated games).
+
+<p align="center">
+  <img src="../screenshots/preview_19_town_meinungen.png" width="560" alt="The opinion box">
+</p>
+<p align="center"><sub>The opinion box – with made-up sample data.</sub></p>
+
+Without network Dragend shows the ratings from the last fetch (a copy is
+kept in `/media/fat/frontend/town_wertungen.json`, without the key; it
+is removed when you switch off). An older bot (before 1.7) knows no
+ratings – then everything stays empty and Dragend asks only every five
+minutes.
+
 ## 8m. Completed status + your own achievements
 
 **Completed status:** F7 marks the current game as completed (press again
@@ -4137,6 +4204,8 @@ own achievement popup or start box does not exist in the RA program yet.
 | Post: friend messages (since build 405, with Town bot) | `town_post` |
 | Receive friend messages: ON/OFF (since build 405) | `town_post_an` |
 | Also as Discord direct message: ON/OFF (since build 405, only with friend messages ON) | `town_dm_an` |
+| Share my ratings with the town: ON/OFF (since build 411, with Town bot 1.7 or newer) | `town_wertungen_an` |
+| Compare tastes with a player (since build 411, only when sharing) | `town_vergleich` |
 
 The three switches only appear once Town is set up in the browser (see
 8l-2), the two board entries only with the Town bot (8l-3).

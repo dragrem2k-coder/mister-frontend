@@ -14856,3 +14856,48 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Volle Testreihe: 260 von 260 gruen. Mutationen: mut410 13/13 rot (Links
   zurueck auf latest, alter pc-Tag, Release-Text ohne Tag, Bildpfade alt,
   Weihnachtsbild fehlt, Changelog-Abschnitte, Versionsstellen).
+
+## Nachtrag Build 411: gemeinsame Wertungen ueber Dragend Town
+
+- NUTZER: "wenn andere meine bewerteten Spiele sehen koennen und diese mit
+  ihren Wertungen vergleichen koennten! ... gemeinsame Bewertung" - "Wir
+  machen alles! Bitte fehlerfrei!"
+- `fe/town_wertung.py` (neu, ohne Netz und Bildschirm): Spiel-Schluessel
+  `System|titel` aus dem Dateinamen (Klammern weg, II-IX als Ziffern, nicht
+  I/V/X, "The" vorne/hinten, "&" = "and"; Hacks/Randomizer/Uebersetzungen
+  `|hack`), `lokal()` (neuere Datei gewinnt), `pakete()` (<= 25 und < 7000
+  Bytes), `unterschied()` (loescht nie, wenn lokal leer), `saeubern()`,
+  Town-Wertung ab 2, Stempel ab 3 (TOWN HIT >= 85, TOWN GURKE < 30),
+  `vergleich()`, `ordner()`/`knoten()` fuer das Testarchiv.
+- `fe/town.py`: Schalter `wertungen` (Vorgabe AUS), `wertungen_takt()` im
+  Herzschlag (teilen an/aus melden, alle 300 s holen, abgleichen, Kopie
+  `/media/fat/frontend/town_wertungen.json`, AUS: Kopie weg), alter Bot
+  (404) nur alle 300 s, `wertung_melden()`/`wertung_weg()`/`bald_holen()`,
+  `bot_anfrage(max_bytes=...)`. Der Faden schlaeft mit dem echten
+  `time.sleep` (`_SCHLAF`) - `_harness.make_frontend` ersetzt es kurz, und
+  der Faden lief dann im Kreis (429 in test_town.py).
+- `frontend.py`: Steckbrief (Town-Wertung, die anderen, "+n"), Kontextmenue
+  "Town-Meinungen" -> Meinungskasten (ab 640 Bild, sonst/bei Fehler Text;
+  die eigene Wertung kommt von der Karte), System -> Dragend Town:
+  teilen (`town_wertungen_an`) und Geschmack vergleichen (`town_vergleich`),
+  Testarchiv-Ordner "Dragend Town" (vier Unterordner, nur eigene Sammlung;
+  der Sammlungs-Index wird im Hintergrund gebaut - 20000 Spiele: 144 ms am
+  PC, auf dem MiSTer gut eine Sekunde), Tafel "Spiel der Woche" (Bild und
+  Text), Town-Fenster Art `wertung` (Stern, Prozent vorn).
+- Bot 1.7 (`town_kern.py`): Tabelle `wertung`, Spalte `spieler.wertungen`,
+  `/api/wertungen_teilen`, `/api/wertung` (Pruefung jeder Wertung, 403 ohne
+  Teilen, Meldung nur neu/anderer Spielspass, 4 je Minute), `/api/wertungen`
+  (eigene vollstaendig + andere, je Spiel gebuendelt), `spiel_woche` in der
+  Tafel, `/wertung`, `/town-hits`, `/abmelden` loescht die Wertungen.
+  Die EXE muss einmal neu gebaut werden.
+- Verwaltung: Haekchen "Wertungen mit der Town teilen". Bilder:
+  `preview_19_town_meinungen.png` (screenshots_bauen.py), Anleitungs-Bilder
+  `town_meinungen.png`, `town_verwaltung.png` neu.
+- PRUEFUNG: `test_town_wertung.py` (Erkennen, Bot, Rechnen, Dragend gegen
+  echten Bot), `test_town_wertung_bild.py` (Frontend: AUS, Steckbrief,
+  Meinungskasten 3 Aufloesungen + Roehre + Rueckfall, Vergleich, Testarchiv
+  mit Index im Hintergrund, Melden, Tafel, Fenster, Auffrischen);
+  angepasst: test_town.py, test_town_bot.py, test_kontextmenue.py.
+- Volle Testreihe: 262 von 262 gruen. Mutationen: mut411 20/20 rot (eine
+  davon zuerst nur durch Zeitgrenze - der Test wartete ohne Taste; jetzt
+  mit Taste, und sie faellt an der Pruefung selbst).

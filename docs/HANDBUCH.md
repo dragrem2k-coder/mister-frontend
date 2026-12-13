@@ -180,6 +180,7 @@ Nachlesen (`CHANGELOG.md`).
    - 8l. Standard- oder RA-Core wählen
    - 8l-2. Dragend Town: Discord (Build 399)
    - 8l-3. Dragend Town mit dem Town-Bot (Build 400)
+   - 8l-4. Gemeinsame Wertungen mit der Town (Build 411)
    - 8m. Durchgespielt-Status + eigene Erfolge
    - 8n. Easter-Egg-System (Geheimnisse) + Frontend-Level
    - 8o. CRT-Testbild
@@ -2500,6 +2501,75 @@ Anfragen in der Minute stellen. In Dragend ist der Schlüssel geheim wie der
 Webhook: im Browser nur gekürzt, nicht in Sicherungen, im Fehlerbericht
 geschwärzt.
 
+## 8l-4. Gemeinsame Wertungen mit der Town (Build 411)
+
+Wer die eigenen Wertungen (8j-2) mit der Town teilt, sieht auch die der
+anderen – und aus allen entsteht eine **Town-Wertung**. Braucht den
+Town-Bot ab **1.7** und eingeschaltete Wertungen.
+
+**Einschalten:** *System → Dragend Town (Discord) → Wertungen mit der
+Town teilen* (`town_wertungen_an`) oder im Browser (Verwaltung, Reiter
+„Town“). Vorgabe ist **AUS**. Dragend schickt dann alle eigenen
+Wertungen an den Bot und gleicht sie alle fünf Minuten ab; neue und
+geänderte gehen sofort hin. **Wer nicht teilt, sieht auch keine fremden
+Wertungen** – Geben und Nehmen. Ausschalten löscht deine Wertungen beim
+Bot.
+
+**Was geschickt wird:** Spielname, System, Spielspaß und die
+Einzelwerte (Grafik, Sound …) samt Kurzfazit – keine Dateinamen, keine
+Pfade, keine Spielzeit.
+
+**Dasselbe Spiel bei zwei Spielern** erkennt Dragend an System und
+bereinigtem Namen: Region, Version und Klammern fallen weg, „II“ zählt
+wie „2“, „The“ vorne oder hinten ist egal. „Turrican II (Europe)“ und
+„Turrican 2“ sind also ein Spiel. Hacks, Übersetzungen und Randomizer
+bleiben eigene Spiele.
+
+**Die Town-Wertung** ist der Schnitt aller Wertungen (deine zählt mit),
+aber erst **ab 2 Wertungen**. Ab 3 Wertungen gibt es den Stempel
+**TOWN HIT** (ab 85 %) bzw. **TOWN GURKE** (unter 30 %).
+
+Wo sie auftaucht:
+
+- **Steckbrief:** „Town-Wertung 87% (4 Wertungen)“ und darunter die
+  anderen mit Prozent („Sute 96%, Cirdan 88%, Bobo 84% +1“).
+- **Meinungskasten:** Kontextmenü → **Town-Meinungen** (nur, wenn
+  jemand anderes das Spiel bewertet hat). Links die Town-Wertung groß mit
+  Stempel, rechts jeder Tester mit Prozent, Pegel, Kurzfazit und
+  Einzelwerten – du selbst in der Akzentfarbe. Auf der Röhre als
+  Textseite.
+- **Geschmack vergleichen:** *System → Dragend Town → Geschmack mit
+  Mitspieler vergleichen* (`town_vergleich`). Einen Mitspieler wählen:
+  wie viele Spiele ihr beide bewertet habt, wie gleich euer Geschmack ist
+  (100 % = immer dieselbe Wertung), die drei größten Streitfälle und was
+  er mag, das in deiner Sammlung steht und du noch nicht bewertet hast.
+- **Testarchiv:** ein Ordner **Dragend Town** mit **Town-Hits** (ab 85 %),
+  **Streitfälle** (Wertungen liegen 30 und mehr auseinander), **Nur du
+  liebst es** (du ab 80 %, die anderen mindestens 25 darunter) und **Von
+  der Town empfohlen** (die anderen ab 80 %, du hast es noch nicht
+  bewertet). Nur Spiele, die in deiner Sammlung stehen – startbar wie
+  jeder andere Eintrag.
+- **Kanal und Town-Fenster:** „⭐ Dragrem hat Turrican 2 (Amiga)
+  bewertet: 91 % – Town-Wertung jetzt 87 % (4 Wertungen)“. Gemeldet wird
+  nur eine neue Wertung oder ein anderer Spielspaß, höchstens vier je
+  Minute.
+- **Tafel:** unten rechts das **Spiel der Woche** – das bestbewertete
+  Spiel (ab 2 Wertungen), das diese Woche jemand bewertet hat. In
+  Discord steht es auch auf der angepinnten Tafel.
+- **Discord-Befehle:** `/wertung <Spiel>` (Town-Wertung und wer wie
+  bewertet hat) und `/town-hits` (die zehn bestbewerteten Spiele).
+
+<p align="center">
+  <img src="../screenshots/preview_19_town_meinungen.png" width="560" alt="Der Meinungskasten">
+</p>
+<p align="center"><sub>Der Meinungskasten – mit erfundenen Beispieldaten.</sub></p>
+
+Ohne Netz zeigt Dragend die Wertungen vom letzten Abruf (eine Kopie
+liegt in `/media/fat/frontend/town_wertungen.json`, ohne Schlüssel; sie
+verschwindet beim Ausschalten). Ein älterer Bot (vor 1.7) kennt keine
+Wertungen – dann bleibt alles leer, und Dragend fragt nur alle fünf
+Minuten nach.
+
 ## 8m. Durchgespielt-Status + eigene Erfolge
 
 **Durchgespielt-Status:** F7 markiert das aktuelle Spiel als
@@ -4615,6 +4685,8 @@ RA-Programm bisher nicht.
 | Post: Freundesnachrichten (seit Build 405, mit Town-Bot) | `town_post` |
 | Freundesnachrichten empfangen: AN/AUS (seit Build 405) | `town_post_an` |
 | Auch als Discord-Direktnachricht: AN/AUS (seit Build 405, nur mit Freundesnachrichten AN) | `town_dm_an` |
+| Wertungen mit der Town teilen: AN/AUS (seit Build 411, mit Town-Bot ab 1.7) | `town_wertungen_an` |
+| Geschmack mit Mitspieler vergleichen (seit Build 411, nur beim Teilen) | `town_vergleich` |
 
 Die drei Schalter erscheinen erst, wenn Town im Browser eingerichtet ist
 (siehe 8l-2), die beiden Tafel-Punkte nur mit dem Town-Bot (8l-3).

@@ -92,7 +92,7 @@ a{color:var(--blau);text-decoration:none}
       </ol>
     </div>
   </div>
-  <div class="fuss">Gilt ab Dragend Build 405 und Town-Bot 1.6 · Stand: Dezember 2026 · Für die Mitspieler gibt es
+  <div class="fuss">Gilt ab Dragend Build 411 und Town-Bot 1.7 · Stand: Dezember 2026 · Für die Mitspieler gibt es
   eine eigene, kürzere Anleitung: <b>Dragend_Town_Mitspieler.pdf</b> · Ausführlich auch im Handbuch, Abschnitte 8l-2 und 8l-3</div>
 </section>
 
@@ -120,7 +120,7 @@ a{color:var(--blau);text-decoration:none}
         <li><b>Bestenlisten</b> (Spielzeit, RA-Erfolge)</li>
         <li>Befehle <code>/wer</code>, <code>/bestenliste</code>, <code>/spiel</code></li>
         <li>die <b>Tafel am Fernseher</b> und „2 online“</li>
-        <li><b>Town-Fenster</b> und <b>Post</b> (Freundesnachrichten)</li>
+        <li><b>Town-Fenster</b>, <b>Post</b> und (ab 1.7) <b>gemeinsame Wertungen</b></li>
       </ul>
       <p class="klein" style="margin-top:8px">Braucht ein Programm, das dauerhaft läuft (den Bot).</p>
     </div>
@@ -312,7 +312,7 @@ a{color:var(--blau);text-decoration:none}
   </ol>
   <div style="break-inside:avoid">
   <p>Im Fenster steht jetzt zum Beispiel:</p>
-<pre>Dragend Town Bot 1.6
+<pre>Dragend Town Bot 1.7
 Town-Server fuer Dragend: http://192.168.178.30:8091
 Diese Adresse erreichen nur MiSTer in deinem Heimnetz. Fuer Mitspieler von aussen:
 Tailscale Funnel einrichten und in Discord /town-adresse eingeben (Einrichtung, Kapitel 10).
@@ -399,6 +399,8 @@ In Discord als Dragend Town#1234 - auf 1 Server(n).</pre>
     <tr><td><code>/wer</code></td><td>wer gerade am MiSTer ist</td><td>alle</td></tr>
     <tr><td><code>/bestenliste</code></td><td>Spielzeit oder RA-Erfolge – diese Woche oder gesamt</td><td>alle</td></tr>
     <tr><td><code>/spiel</code> Name</td><td>wer ein Spiel gespielt hat und wie lange (Teil des Namens genügt)</td><td>alle</td></tr>
+    <tr><td><code>/wertung</code> Spiel</td><td>Town-Wertung eines Spiels und wer wie bewertet hat (gemeinsame Wertungen, ab 1.7)</td><td>alle</td></tr>
+    <tr><td><code>/town-hits</code></td><td>die zehn bestbewerteten Spiele (ab 2 Wertungen)</td><td>alle</td></tr>
     <tr><td><code>/town-einrichten</code></td><td>dieser Kanal wird der Town-Kanal mit Tafel</td><td>Admins</td></tr>
     <tr><td><code>/town-adresse</code> [Adresse]</td><td>welche Adresse <code>/anmelden</code> verschickt (Kapitel 10); leer = anzeigen, <code>auto</code> = Heimnetz</td><td>Admins</td></tr>
   </table>
@@ -484,7 +486,7 @@ https://dein-pc.tail1234.ts.net/
       Mit <code>--bg</code> bleibt das eingeschaltet, auch nach einem Neustart des PCs.</li>
     <li><b class="t">Prüfen</b>
       Die Adresse im Browser öffnen (gern am Handy <i>ohne</i> WLAN). Erscheint
-      <code>{"dienst": "Dragend Town Bot", "version": "1.6"}</code>, ist der Bot von außen erreichbar.</li>
+      <code>{"dienst": "Dragend Town Bot", "version": "1.7"}</code>, ist der Bot von außen erreichbar.</li>
     <li><b class="t">Dem Bot sagen</b>
       In Discord: <code>/town-adresse https://dein-pc.tail1234.ts.net</code>. Ab jetzt verschickt
       <code>/anmelden</code> diese Adresse. Gespeichert wird sie in <code>town_bot.json</code>.</li>

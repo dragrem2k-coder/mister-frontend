@@ -62,11 +62,14 @@ from fe.faul import Modul as _Modul
 urllib = _Modul("urllib")
 
 from fe.log import LOG
+from fe import town_wertung as TW
 
 DATEI = "/media/fat/frontend/town.json"
 SCHALTER = ("spielt", "erfolge", "netplay", "tafel",
             # Build 405: Freundesnachrichten empfangen / auch als Discord-DM
-            "post", "dm")
+            "post", "dm",
+            # Build 411: die eigenen Wertungen mit der Town teilen
+            "wertungen")
 TEXT_LAENGE = 200               # eine Nachricht (wie beim Bot)
 NAME_MAX = 32
 TEXT_MAX = 1900                 # Discord erlaubt 2000 Zeichen
@@ -80,6 +83,14 @@ BOT_KOPF = "X-Town-Schluessel"
 HERZSCHLAG = 60.0               # Sekunden zwischen zwei Lebenszeichen
 GESPIELT_AB = 60                # kuerzere Runden zaehlen nicht
 SEKUNDEN_MAX = 24 * 3600
+# Build 411: der Herzschlag-Faden schlaeft mit dem echten sleep - ein
+# Test, der time.sleep kurz ersetzt (tools/_harness.make_frontend), liess
+# ihn sonst im Kreis laufen und den Bot mit Anfragen fluten (429).
+_SCHLAF = time.sleep
+# Build 411: gemeinsame Wertungen
+WERTUNGEN_TAKT = 300.0          # so oft holt Dragend die Wertungen
+WERTUNGEN_BYTES = 4 * 1024 * 1024
+WERTUNGEN_PAKETE = 15           # hoechstens so viele Anfragen je Abgleich
 
 _WEBHOOK = re.compile(
     r"^https://(?:(?:ptb|canary)\.)?discord(?:app)?\.com/api/webhooks/"
@@ -94,7 +105,7 @@ _SCHLUESSEL = re.compile(r"^[A-Za-z0-9_\-]{20,80}$")
 def vorgaben():
     return {"webhook": "", "name": "", "spielt": False, "erfolge": False,
             "netplay": False, "server": "", "schluessel": "", "tafel": False,
-            "post": False, "dm": False}
+            "post": False, "dm": False, "wertungen": False}
 
 
 def laden(pfad=None):
@@ -293,7 +304,7 @@ def senden_jetzt(url, text, oeffnen=None, schlaf=time.sleep):
 
 
 def bot_anfrage(server, schluessel, pfad, daten=None, timeout=6.0,
-                oeffnen=None):
+                oeffnen=None, max_bytes=65536):
     """Eine Anfrage an den Town-Bot: GET (daten None) oder POST (JSON).
     -> (ok, status, antwort als dict oder None). Der Schluessel steht nur
     in der Kopfzeile, nie im Protokoll."""
@@ -309,7 +320,7 @@ def bot_anfrage(server, schluessel, pfad, daten=None, timeout=6.0,
                                  method="GET" if daten is None else "POST")
     try:
         with (oeffnen or urllib.request.urlopen)(req, timeout=timeout) as r:
-            antwort = json.loads(r.read(65536).decode("utf-8") or "{}")
+            antwort = json.loads(r.read(max_bytes).decode("utf-8") or "{}")
             return True, getattr(r, "status", 200), \
                 antwort if isinstance(antwort, dict) else {}
     except urllib.error.HTTPError as e:
@@ -443,6 +454,22 @@ class Town(object):
         # was der Bot zuletzt von unseren Schaltern post/dm erfahren hat
         self.post_neu = None
         self._abgeglichen = None
+        # Build 411: gemeinsame Wertungen (fe/town_wertung.py). wertungen:
+        # was der Bot zuletzt geschickt hat (gesaeubert) oder None;
+        # geschrieben nur von wertungen_takt(), das Frontend liest nur.
+        # wertungen_lokal setzt das Frontend: () -> die eigenen Wertungen
+        # fuer den Bot (TW.lokal) oder None, wenn sie aus sind.
+        self.wertungen = None
+        self.wertungen_stand = 0
+        self.wertungen_lokal = None
+        self._wertungen_naechste = 0.0
+        self._teilen_bot = None
+        self._teilen_naechste = 0.0
+        # ein Bot vor 1.7 kennt keine Wertungen (404) - dann nicht jede
+        # Minute fragen, und das Systemmenue kann es sagen
+        self.bot_zu_alt = False
+        self._wertungen_hash = None
+        self._wertungen_sperre = threading.Lock()
 
     def einstellungen(self):
         return laden(self.pfad)
@@ -546,7 +573,11 @@ class Town(object):
                     self.online_holen()
                 except Exception as e:                   # noqa: BLE001
                     LOG("Town: online: %s" % type(e).__name__)
-                time.sleep(HERZSCHLAG)
+                try:
+                    self.wertungen_takt()
+                except Exception as e:                   # noqa: BLE001
+                    LOG("Town: Wertungen: %s" % type(e).__name__)
+                _SCHLAF(HERZSCHLAG)
         self._faden = threading.Thread(target=lauf, daemon=True)
         self._faden.start()
         return True
@@ -689,3 +720,138 @@ class Town(object):
         if ok:
             self._abgeglichen = wunsch
         return ok
+
+    # ------------------------------ Build 411: gemeinsame Wertungen
+    def wertungen_an(self, d=None):
+        """Teilen eingeschaltet - und ein Bot da (ohne ihn geht es nicht)."""
+        d = self.einstellungen() if d is None else d
+        return modus(d) == "bot" and d.get("wertungen") is True
+
+    def wertung_melden(self, w):
+        """Eine gerade gespeicherte Wertung - sofort (ueber die
+        Warteschlange) und mit Meldung im Kanal. Geht das schief, holt
+        der naechste Abgleich es nach (ohne Meldung)."""
+        d = self.einstellungen()
+        if not self.wertungen_an(d) or not isinstance(w, dict):
+            return False
+        return self._bot(d, "/api/wertung", {"liste": [w], "melden": True})
+
+    def wertung_weg(self, k):
+        d = self.einstellungen()
+        if not self.wertungen_an(d) or not k:
+            return False
+        return self._bot(d, "/api/wertung", {"loeschen": [k]})
+
+    def bald_holen(self, sekunden=10.0):
+        """Nach einer eigenen Aenderung: beim naechsten Herzschlag holen
+        statt erst nach WERTUNGEN_TAKT."""
+        self._wertungen_naechste = min(self._wertungen_naechste,
+                                       self.uhr() + sekunden)
+
+    def _lokal(self):
+        fn = self.wertungen_lokal
+        if fn is None:
+            return None
+        try:
+            return fn()
+        except Exception as e:                           # noqa: BLE001
+            LOG("Town: eigene Wertungen: %s" % type(e).__name__)
+            return None
+
+    def _wertungen_holen(self, d, oeffnen=None):
+        ok, _st, antwort = bot_anfrage(d["server"], d["schluessel"],
+                                       "/api/wertungen", timeout=10.0,
+                                       oeffnen=oeffnen,
+                                       max_bytes=WERTUNGEN_BYTES)
+        daten = TW.saeubern(antwort) if ok else None
+        if daten is None:
+            return None
+        h = hash(json.dumps(antwort, sort_keys=True))
+        if h != self._wertungen_hash:
+            self._wertungen_hash = h
+            TW.datei_schreiben(antwort)
+        return daten
+
+    def _abgleich_senden(self, d, senden, weg, oeffnen=None):
+        """Was dem Bot fehlt, in Paketen. -> True, wenn etwas ankam."""
+        auftraege = [{"liste": p} for p in TW.pakete(senden)]
+        for i in range(0, len(weg), 50):
+            auftraege.append({"loeschen": weg[i:i + 50]})
+        etwas = False
+        for daten in auftraege[:WERTUNGEN_PAKETE]:
+            ok = bot_anfrage(d["server"], d["schluessel"], "/api/wertung",
+                             daten, oeffnen=oeffnen)[0]
+            etwas = etwas or ok
+            if not ok:
+                break
+        return etwas
+
+    def _wertungen_setzen(self, daten):
+        if daten != self.wertungen:
+            self.wertungen = daten
+            self.wertungen_stand += 1
+
+    def wertungen_takt(self, oeffnen=None, sofort=False):
+        """Im Herzschlag-Faden (und gleich nach dem Einschalten): dem Bot
+        sagen, ob man teilt; alle WERTUNGEN_TAKT Sekunden die Wertungen
+        holen und die eigenen abgleichen. AUS: die Kopie auf der Karte
+        weg, nichts mehr anzeigen. -> True, wenn die Wertungen aktuell
+        sind."""
+        if not self._wertungen_sperre.acquire(False):
+            return False                 # laeuft schon (Faden + Schalter)
+        try:
+            return self._wertungen_takt(oeffnen, sofort)
+        finally:
+            self._wertungen_sperre.release()
+
+    def _wertungen_takt(self, oeffnen, sofort):
+        d = self.einstellungen()
+        wunsch = self.wertungen_an(d)
+        if modus(d) != "bot":
+            self._teilen_bot = None
+        elif wunsch != self._teilen_bot and (
+                sofort or self.uhr() >= self._teilen_naechste):
+            ok, status, _a = bot_anfrage(d["server"], d["schluessel"],
+                                         "/api/wertungen_teilen",
+                                         {"an": wunsch}, oeffnen=oeffnen)
+            if ok:
+                self._teilen_bot = wunsch
+                self._wertungen_naechste = 0.0
+                self.bot_zu_alt = False
+            elif status == 404:
+                # Bot vor 1.7: er hat keine Wertungen - AUS ist damit
+                # erledigt, AN erst wieder in WERTUNGEN_TAKT versuchen
+                self.bot_zu_alt = True
+                if not wunsch:
+                    self._teilen_bot = False
+                self._teilen_naechste = self.uhr() + WERTUNGEN_TAKT
+        if not wunsch:
+            if self.wertungen is not None or os.path.exists(TW.DATEI):
+                TW.datei_weg()
+                self._wertungen_hash = None
+                self._wertungen_setzen(None)
+            return False
+        if self.wertungen is None:
+            # die Kopie vom letzten Mal, bis der Bot antwortet
+            alt = TW.datei_lesen()
+            if alt is not None:
+                self._wertungen_setzen(alt)
+        if self._teilen_bot is not True:
+            return False
+        jetzt = self.uhr()
+        if not sofort and jetzt < self._wertungen_naechste:
+            return True
+        self._wertungen_naechste = jetzt + WERTUNGEN_TAKT
+        daten = self._wertungen_holen(d, oeffnen)
+        if daten is None:
+            return False
+        lokal = self._lokal()
+        if lokal is not None:
+            senden, weg = TW.unterschied(lokal, daten)
+            if (senden or weg) and self._abgleich_senden(d, senden, weg,
+                                                         oeffnen):
+                neu = self._wertungen_holen(d, oeffnen)
+                if neu is not None:
+                    daten = neu
+        self._wertungen_setzen(daten)
+        return True

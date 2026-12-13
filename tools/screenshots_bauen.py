@@ -474,6 +474,7 @@ def town_bilder():
     import time
     sys.path.insert(0, os.path.join(_REPO, "town_bot"))
     import fe.town as TOWN
+    import fe.wertungen as WT
     import town_kern as BK
     import town_server as BS
     TOWN.DATEI = os.path.join(_TMP, "town.json")
@@ -510,16 +511,38 @@ def town_bilder():
             ("nachricht", "Cirdan", "Bin dabei! In 10 Minuten?"),
             ("nachricht", "Dragrem", "Passt, bis gleich!"),
             ("spielt", "Sute", "Super Mario World (SNES)"),
-            ("erfolg", "Sute", "Yoshi gefunden (+10) - Super Mario World"))):
+            ("erfolg", "Sute", "Yoshi gefunden (+10) - Super Mario World"),
+            # Build 411: eine Wertung im Town-Fenster
+            ("wertung", "Cirdan", "Secret of Mana (SNES): 93 %"))):
         d.verlauf_dazu(art, name, text, t0 + n * 6 * 60)
     for k, text in ((k_s, "Danke fürs Mitspielen gestern!"),
                     (k_c, "Hab endlich Welt 8 geschafft!")):
         api.anfrage("POST", "/api/post_senden", {BK.KOPF: k},
                     json.dumps({"an": i_ich, "text": text}).encode(),
                     "127.0.0.2")
+    # Build 411: gemeinsame Wertungen (erfundene) - fuer das Spiel der
+    # Woche auf der Tafel und den Meinungskasten
+    k_b = d.anmelden(4, "Bobo", 0)
+    i_b = d.spieler(k_b)[0]
+    for sid in (i_ich, i_s, i_c, i_b):
+        d.teilen_setzen(sid, True)
+    for sid, k, titel, spass, fazit, werte in (
+            (i_s, "SNES|super mario world", "Super Mario World", 96,
+             "pflicht", {"grafik": 90, "sound": 95, "steuerung": 98}),
+            (i_c, "SNES|super mario world", "Super Mario World", 88, "",
+             {"grafik": 85}),
+            (i_b, "SNES|super mario world", "Super Mario World", 84, "fans",
+             {}),
+            (i_s, "SNES|secret of mana", "Secret of Mana", 90, "zu_zweit",
+             {}),
+            (i_c, "SNES|secret of mana", "Secret of Mana", 93, "", {}),
+            (i_s, "SNES|f zero", "F-Zero", 80, "", {})):
+        d.wertung_setzen(sid, {"k": k, "titel": titel, "system": "SNES",
+                               "spass": spass, "werte": werte,
+                               "fazit": fazit}, jetzt - 1800)
     TOWN.speichern({"server": bot, "schluessel": k_ich, "name": "Dragrem",
                     "spielt": True, "erfolge": True, "netplay": True,
-                    "tafel": True, "post": True})
+                    "tafel": True, "post": True, "wertungen": True})
     # Echte Uhrzeiten (der Harness setzt sonst ueberall "13:37")
     alt_strftime = fm.time.strftime
     fm.time.strftime = H._echt_strftime
@@ -533,6 +556,22 @@ def town_bilder():
         speichern(f.fb, "preview_16_town_tafel.png")
         f.town_fenster_bildschirm()
         speichern(f.fb, "preview_17_town_fenster.png")
+        # Build 411: der Meinungskasten (mit eigener Wertung auf der Karte)
+        WT.an_setzen(True)
+        f = ohne_vorauslader(H.make_frontend(
+            page=1, titles=["Super Mario World (USA)", "F-Zero (USA)"]))
+        WT.speichern("SNES", "Super Mario World (USA)",
+                     {"spass": 91, "grafik": 90, "sound": 90,
+                      "fazit": "gut_gealtert"})
+        f.town = TOWN.Town(sender=TOWN.Sender())
+        f.town.wertungen_lokal = f._town_wertungen_lokal
+        f.town.wertungen_takt(sofort=True)
+        f.item_i = 0
+        f.inp.read_action = lambda *a, **k: "back"
+        f.town_meinungen_bildschirm()
+        speichern(f.fb, "preview_19_town_meinungen.png")
+        WT.loeschen("SNES", "Super Mario World (USA)")
+        WT.an_setzen(False)
     finally:
         fm.time.strftime = alt_strftime
         srv.stop()

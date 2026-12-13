@@ -109,6 +109,11 @@ for _n in ("AN_FLAG", "FRAGEN_AUS_FLAG", "FRAGEN_AB_FILE", "LISTE_AUS_FLAG",
 _WT.schalter_neu_lesen()
 _WT.vergessen()
 
+# BUILD 411: die Kopie der gemeinsamen Wertungen (fe/town_wertung.py)
+# ebenfalls dorthin - kein Test soll /media/fat/frontend beschreiben.
+import fe.town_wertung as _TW                            # noqa: E402
+_TW.DATEI = os.path.join(_WT_ORDNER, "town_wertungen.json")
+
 # BUILD 347: die gemerkten leeren Bildordner (fe/art.py) in eine eigene
 # Datei - gemerkt wird ohnehin nur unter /media/.
 import fe.art as _ART_LEER                               # noqa: E402

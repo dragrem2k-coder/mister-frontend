@@ -35,7 +35,7 @@ import threading
 import time
 from collections import deque
 
-VERSION = "1.6"
+VERSION = "1.7"
 ONLINE_SEK = 180               # so lange gilt man nach einem Lebenszeichen
 MAX_KOERPER = 8192
 MAX_TEXT = 120
@@ -60,6 +60,18 @@ AUSGANG_MAX = 100
 SEKUNDEN_MAX = 24 * 3600
 PUNKTE_MAX = 1000
 KOPF = "x-town-schluessel"
+# Build 411 (Bot 1.7): gemeinsame Wertungen
+WERTUNG_PAKET = 25             # so viele Wertungen in einer Anfrage
+WERTUNG_LOESCHEN = 50          # so viele Loeschungen in einer Anfrage
+WERTUNGEN_JE_SPIELER = 5000
+WERTUNGEN_ABRUF = 15000        # so viele bekommt Dragend auf einmal
+WERTUNG_TITEL = 80
+WERTUNG_FELDER = ("grafik", "sound", "musik", "effekte", "steuerung",
+                  "credit")
+WERTUNG_MELDUNGEN_JE_MINUTE = 4
+TOWN_MIN = 2                   # ab so vielen Wertungen eine Town-Wertung
+_WERTUNG_K = re.compile(r"^[A-Za-z0-9_\-]{1,24}\|[^|]{1,100}(\|hack)?$")
+_FAZIT = re.compile(r"^[a-z_]{1,20}$")
 
 
 # ------------------------------------------------------------------ Texte
@@ -116,6 +128,18 @@ TEXTE = {
         "gesamt": "gesamt",
         "spiel_titel": "🔎 **Wer hat „%s“ gespielt?**",
         "spiel_zeile": "%d. %s – %s (%s)",
+        "wertung": "⭐ **%s** hat %s (%s) bewertet: %d %%",
+        "wertung_town": "⭐ **%s** hat %s (%s) bewertet: %d %% – "
+                        "Town-Wertung jetzt %d %% (%d Wertungen)",
+        "tafel_spiel_woche": "⭐ **Spiel der Woche:** %s (%s) – %d %% "
+                             "(%d Wertungen)",
+        "hits_titel": "⭐ **Town-Hits** – die besten Spiele der Town "
+                      "(ab %d Wertungen)",
+        "hits_zeile": "%d. %s (%s) – %d %% (%d)",
+        "wertung_titel": "⭐ **Wertungen zu „%s“**",
+        "wertung_spiel": "**%s** (%s) – Town-Wertung %d %% (%d Wertungen)",
+        "wertung_spiel_eine": "**%s** (%s) – %d %% (1 Wertung)",
+        "wertung_einzel": "  · %s: %d %%",
     },
     "en": {
         "spielt": "🎮 **%s** is playing %s (%s)",
@@ -142,6 +166,18 @@ TEXTE = {
         "gesamt": "all time",
         "spiel_titel": "🔎 **Who played \"%s\"?**",
         "spiel_zeile": "%d. %s – %s (%s)",
+        "wertung": "⭐ **%s** rated %s (%s): %d %%",
+        "wertung_town": "⭐ **%s** rated %s (%s): %d %% – "
+                        "Town rating now %d %% (%d ratings)",
+        "tafel_spiel_woche": "⭐ **Game of the week:** %s (%s) – %d %% "
+                             "(%d ratings)",
+        "hits_titel": "⭐ **Town hits** – the town's best games "
+                      "(%d ratings or more)",
+        "hits_zeile": "%d. %s (%s) – %d %% (%d)",
+        "wertung_titel": "⭐ **Ratings for \"%s\"**",
+        "wertung_spiel": "**%s** (%s) – Town rating %d %% (%d ratings)",
+        "wertung_spiel_eine": "**%s** (%s) – %d %% (1 rating)",
+        "wertung_einzel": "  · %s: %d %%",
     },
 }
 
@@ -223,12 +259,18 @@ class Daten(object):
                 CREATE INDEX IF NOT EXISTS post_an ON post(an);
                 CREATE TABLE IF NOT EXISTS block(
                     wer INTEGER, wen INTEGER, PRIMARY KEY(wer, wen));
+                CREATE TABLE IF NOT EXISTS wertung(
+                    spieler_id INTEGER, k TEXT, titel TEXT, system TEXT,
+                    spass INTEGER, werte TEXT, fazit TEXT, zeit REAL,
+                    PRIMARY KEY(spieler_id, k));
+                CREATE INDEX IF NOT EXISTS wertung_k ON wertung(k);
             """)
             # Build 405: zwei Schalter je Spieler - eine town.db von Bot
             # 1.0 bis 1.4 bekommt die Spalten dazu (Vorgabe AUS).
             spalten = {z[1] for z in
                        self.db.execute("PRAGMA table_info(spieler)")}
-            for neu in ("post", "dm"):
+            # Build 411: "wertungen" - teilt der Spieler seine Wertungen?
+            for neu in ("post", "dm", "wertungen"):
                 if neu not in spalten:
                     self.db.execute("ALTER TABLE spieler ADD COLUMN %s "
                                     "INTEGER DEFAULT 0" % neu)
@@ -278,6 +320,7 @@ class Daten(object):
                         ("DELETE FROM verlauf WHERE spieler_id=?", z),
                         ("DELETE FROM post WHERE von=? OR an=?", z + z),
                         ("DELETE FROM block WHERE wer=? OR wen=?", z + z),
+                        ("DELETE FROM wertung WHERE spieler_id=?", z),
                         ("DELETE FROM spieler WHERE id=?", z))
         return True
 
@@ -461,6 +504,124 @@ class Daten(object):
             self._schreiben(("DELETE FROM post WHERE an=? AND id=?",
                              (sid, mid)))
 
+    # ------------------------------ Build 411: gemeinsame Wertungen
+    # Jeder Spieler entscheidet selbst, ob er teilt (Vorgabe AUS). Wer
+    # nicht teilt, hat hier keine Zeile und sieht auch keine fremden -
+    # Geben und Nehmen. Ausschalten loescht alle eigenen Wertungen.
+    def teilt(self, sid):
+        z = self._eins("SELECT wertungen FROM spieler WHERE id=?", (sid,))
+        return bool(z and z[0])
+
+    def teilen_setzen(self, sid, an):
+        befehle = [("UPDATE spieler SET wertungen=? WHERE id=?",
+                    (1 if an else 0, sid))]
+        if not an:
+            befehle.append(("DELETE FROM wertung WHERE spieler_id=?",
+                            (sid,)))
+        self._schreiben(*befehle)
+
+    def wertung_anzahl(self, sid):
+        return self._eins("SELECT COUNT(*) FROM wertung WHERE "
+                          "spieler_id=?", (sid,))[0]
+
+    def wertung_setzen(self, sid, e, jetzt):
+        """e: gepruefte Wertung (siehe Api._wertung_pruefen). ->
+        "neu", "spass" (Spielspass geaendert), "anders" oder "gleich"."""
+        alt = self._eins("SELECT spass, titel, system, werte, fazit FROM "
+                         "wertung WHERE spieler_id=? AND k=?", (sid, e["k"]))
+        werte = json.dumps(e["werte"], sort_keys=True)
+        neu = (e["spass"], e["titel"], e["system"], werte, e["fazit"])
+        if alt is not None and tuple(alt) == neu:
+            return "gleich"
+        self._schreiben(("INSERT OR REPLACE INTO wertung(spieler_id, k, "
+                         "titel, system, spass, werte, fazit, zeit) "
+                         "VALUES(?,?,?,?,?,?,?,?)",
+                         (sid, e["k"], e["titel"], e["system"], e["spass"],
+                          werte, e["fazit"], jetzt)))
+        if alt is None:
+            return "neu"
+        return "spass" if alt[0] != e["spass"] else "anders"
+
+    def wertung_loeschen(self, sid, k):
+        self._schreiben(("DELETE FROM wertung WHERE spieler_id=? AND k=?",
+                         (sid, k)))
+
+    @staticmethod
+    def _schnitt(summe, anzahl):
+        return int(float(summe) / anzahl + 0.5) if anzahl else 0
+
+    def town_schnitt(self, k):
+        """(Town-Wertung, Anzahl) eines Spiels - nur von Teilenden."""
+        z = self._eins("SELECT SUM(w.spass), COUNT(*) FROM wertung w JOIN "
+                       "spieler p ON p.id=w.spieler_id WHERE p.wertungen=1 "
+                       "AND w.k=?", (k,))
+        anzahl = int(z[1] or 0) if z else 0
+        return self._schnitt(z[0] or 0, anzahl) if anzahl else 0, anzahl
+
+    def _neuester_name(self, k):
+        z = self._eins("SELECT titel, system FROM wertung WHERE k=? "
+                       "ORDER BY zeit DESC LIMIT 1", (k,))
+        return (z[0], z[1]) if z else ("?", "?")
+
+    def town_liste(self, ab=None, n=10, mindestens=TOWN_MIN):
+        """Die bestbewerteten Spiele: [(titel, system, schnitt, anzahl)].
+        ab: nur Spiele, die seit dann jemand bewertet hat (Spiel der
+        Woche). Gleichstand: mehr Wertungen zuerst, dann der Name."""
+        zeilen = self._alle(
+            "SELECT w.k, SUM(w.spass), COUNT(*), MAX(w.zeit) FROM wertung w "
+            "JOIN spieler p ON p.id=w.spieler_id WHERE p.wertungen=1 "
+            "GROUP BY w.k HAVING COUNT(*)>=?", (mindestens,))
+        raus = []
+        for k, summe, anzahl, zuletzt in zeilen:
+            if ab is not None and (zuletzt or 0) < ab:
+                continue
+            titel, system = self._neuester_name(k)
+            raus.append((titel, system, self._schnitt(summe, anzahl),
+                         int(anzahl)))
+        raus.sort(key=lambda e: (-e[2], -e[3], e[0].lower()))
+        return raus[:n]
+
+    def spiel_der_woche(self, jetzt):
+        liste = self.town_liste(ab=jetzt - WOCHE, n=1)
+        return liste[0] if liste else None
+
+    def wertung_suche(self, text, n=5):
+        """Spiele mit dem Text im Namen: [(titel, system, schnitt,
+        anzahl, [(name, spass)])]."""
+        text = saeubern(text)
+        if not text:
+            return []
+        muster = "%" + text.replace("\\", "\\\\").replace("%", "\\%") \
+            .replace("_", "\\_") + "%"
+        zeilen = self._alle(
+            "SELECT w.k, p.name, w.spass FROM wertung w JOIN spieler p ON "
+            "p.id=w.spieler_id WHERE p.wertungen=1 AND w.titel LIKE ? "
+            "ESCAPE '\\' ORDER BY w.k, w.spass DESC, lower(p.name)",
+            (muster,))
+        spiele = {}
+        for k, name, spass in zeilen:
+            spiele.setdefault(k, []).append((name, int(spass)))
+        raus = []
+        for k, einzel in spiele.items():
+            titel, system = self._neuester_name(k)
+            raus.append((titel, system,
+                         self._schnitt(sum(p for _n, p in einzel),
+                                       len(einzel)),
+                         len(einzel), einzel))
+        raus.sort(key=lambda e: (-e[3], -e[2], e[0].lower()))
+        return raus[:n]
+
+    def wertungen_alle(self, sid, n=WERTUNGEN_ABRUF):
+        """Fuer Dragend: alle eigenen Wertungen und die neuesten der
+        anderen Teilenden - zusammen hoechstens n."""
+        sql = ("SELECT w.spieler_id, p.name, w.k, w.titel, w.system, "
+               "w.spass, w.werte, w.fazit FROM wertung w JOIN spieler p ON "
+               "p.id=w.spieler_id WHERE p.wertungen=1 AND w.spieler_id%s? "
+               "ORDER BY w.zeit DESC LIMIT ?")
+        eigene = self._alle(sql % "=", (sid, WERTUNGEN_JE_SPIELER))
+        andere = self._alle(sql % "!=", (sid, max(0, n - len(eigene))))
+        return eigene + andere
+
     # Einstellungen (Kanal, Tafel-Nachricht)
     def einstellung(self, k, standard=None):
         z = self._eins("SELECT wert FROM einstellungen WHERE schluessel=?",
@@ -524,6 +685,11 @@ def tafel_text(daten, jetzt, sprache="de"):
         z += ["", t(sprache, kopf)]
         z += liste_zeilen(daten.bestenliste(art, jetzt - WOCHE, 5), art,
                           sprache)
+    # Build 411: das Spiel der Woche (gemeinsame Wertungen)
+    sdw = daten.spiel_der_woche(jetzt)
+    if sdw:
+        z += ["", t(sprache, "tafel_spiel_woche", entschaerfen(sdw[0]),
+                    entschaerfen(sdw[1]), sdw[2], sdw[3])]
     z += ["", t(sprache, "tafel_stand", int(jetzt))]
     return "\n".join(z)[:2000]
 
@@ -558,6 +724,38 @@ def spiel_text(daten, suche, sprache="de"):
     return "\n".join(z)[:2000]
 
 
+def town_hits_text(daten, sprache="de"):
+    """Build 411: /town-hits - die zehn bestbewerteten Spiele."""
+    z = [t(sprache, "hits_titel", TOWN_MIN)]
+    liste = daten.town_liste(n=10)
+    if not liste:
+        z.append(t(sprache, "nichts"))
+    for i, (titel, system, schnitt, anzahl) in enumerate(liste):
+        z.append(t(sprache, "hits_zeile", i + 1, entschaerfen(titel),
+                   entschaerfen(system), schnitt, anzahl))
+    return "\n".join(z)[:2000]
+
+
+def wertung_text(daten, suche, sprache="de"):
+    """Build 411: /wertung <Spiel> - Town-Wertung und wer wie bewertet
+    hat."""
+    z = [t(sprache, "wertung_titel", entschaerfen(saeubern(suche)))]
+    treffer = daten.wertung_suche(suche)
+    if not treffer:
+        z.append(t(sprache, "nichts"))
+    for titel, system, schnitt, anzahl, einzel in treffer:
+        z.append("")
+        if anzahl >= TOWN_MIN:
+            z.append(t(sprache, "wertung_spiel", entschaerfen(titel),
+                       entschaerfen(system), schnitt, anzahl))
+        else:
+            z.append(t(sprache, "wertung_spiel_eine", entschaerfen(titel),
+                       entschaerfen(system), schnitt))
+        for name, spass in einzel[:8]:
+            z.append(t(sprache, "wertung_einzel", entschaerfen(name), spass))
+    return "\n".join(z)[:2000]
+
+
 # ------------------------------------------------------------------ Api
 class Api(object):
     """Was Dragend schicken und holen darf. anfrage() bekommt die
@@ -585,6 +783,8 @@ class Api(object):
         self._nachricht_abstand = Ratenbremse(1, NACHRICHT_ABSTAND)
         self._nachricht_minute = Ratenbremse(NACHRICHTEN_JE_MINUTE)
         self._post_minute = Ratenbremse(POST_JE_MINUTE)
+        # Build 411: Wertungs-Meldungen im Kanal je Spieler
+        self._wertung_minute = Ratenbremse(WERTUNG_MELDUNGEN_JE_MINUTE)
 
     def anfrage(self, methode, pfad, kopf, koerper, ip):
         jetzt = self.uhr()
@@ -602,7 +802,11 @@ class Api(object):
                 ("POST", "/api/post_senden"): self._post_senden,
                 ("POST", "/api/post_gelesen"): self._post_gelesen,
                 ("POST", "/api/post_loeschen"): self._post_loeschen,
-                ("POST", "/api/blockieren"): self._blockieren}
+                ("POST", "/api/blockieren"): self._blockieren,
+                # Build 411: gemeinsame Wertungen
+                ("POST", "/api/wertungen_teilen"): self._wertungen_teilen,
+                ("POST", "/api/wertung"): self._wertung,
+                ("GET", "/api/wertungen"): self._wertungen}
         weg = wege.get((methode, pfad))
         if weg is None:
             return 404, {"fehler": "unbekannt"}
@@ -720,7 +924,16 @@ class Api(object):
                       self.daten.bestenliste("spielzeit", jetzt - WOCHE, 5)],
             "erfolge": [{"name": n, "punkte": w, "anzahl": a} for n, w, a in
                         self.daten.bestenliste("erfolge", jetzt - WOCHE, 5)],
+            # Build 411: das Spiel der Woche (None = keins)
+            "spiel_woche": self._spiel_woche(jetzt),
         }
+
+    def _spiel_woche(self, jetzt):
+        sdw = self.daten.spiel_der_woche(jetzt)
+        if not sdw:
+            return None
+        return {"titel": sdw[0], "system": sdw[1], "schnitt": sdw[2],
+                "anzahl": sdw[3]}
 
     # ---------------------------------------- Build 405: Town-Fenster
     def _verlauf(self, _sp, _d, _jetzt):
@@ -824,3 +1037,115 @@ class Api(object):
             return 404, {"fehler": "unbekannt"}
         self.daten.blockieren(sp[0], wen, d.get("blockiert") is not False)
         return 200, {"ok": True}
+
+    # --------------------------------- Build 411: gemeinsame Wertungen
+    def _wertungen_teilen(self, sp, d, _jetzt):
+        an = d.get("an")
+        if not isinstance(an, bool):
+            raise ValueError("an")
+        self.daten.teilen_setzen(sp[0], an)
+        self.protokoll("Wertungen %s: %s" % ("geteilt" if an
+                                             else "nicht mehr geteilt",
+                                             sp[1]))
+        return 200, {"ok": True, "an": an}
+
+    @staticmethod
+    def _zahl(x, bis=100):
+        return isinstance(x, int) and not isinstance(x, bool) \
+            and 0 <= x <= bis
+
+    @classmethod
+    def _wertung_k(cls, k):
+        k = saeubern(k, 130) if isinstance(k, str) else ""
+        if not _WERTUNG_K.match(k):
+            raise ValueError("k")
+        return k
+
+    @classmethod
+    def _wertung_pruefen(cls, e):
+        """Eine Wertung aus Dragend - alles, was nicht passt, ist ein
+        Fehler (400), nichts wird halb gespeichert."""
+        if not isinstance(e, dict):
+            raise ValueError("wertung")
+        k = cls._wertung_k(e.get("k"))
+        titel = saeubern(e.get("titel"), WERTUNG_TITEL)
+        system = saeubern(e.get("system"), 40)
+        if not titel or not system or not cls._zahl(e.get("spass")):
+            raise ValueError("wertung")
+        werte = e.get("werte") or {}
+        if not isinstance(werte, dict) or any(
+                f not in WERTUNG_FELDER or not cls._zahl(w)
+                for f, w in werte.items()):
+            raise ValueError("werte")
+        fazit = e.get("fazit") or ""
+        if not isinstance(fazit, str) or (fazit and not _FAZIT.match(fazit)):
+            raise ValueError("fazit")
+        return {"k": k, "titel": titel, "system": system,
+                "spass": e["spass"], "werte": dict(werte), "fazit": fazit}
+
+    def _wertung(self, sp, d, jetzt):
+        """Wertungen speichern und loeschen - nur, wer teilt. "melden":
+        eine einzelne neue oder geaenderte Wertung steht auch im Kanal
+        und im Town-Fenster (hoechstens WERTUNG_MELDUNGEN_JE_MINUTE)."""
+        if not self.daten.teilt(sp[0]):
+            return 403, {"fehler": "Wertungen teilen ist aus"}
+        liste = d.get("liste") or []
+        weg = d.get("loeschen") or []
+        if not isinstance(liste, list) or not isinstance(weg, list) \
+                or len(liste) > WERTUNG_PAKET or len(weg) > WERTUNG_LOESCHEN:
+            raise ValueError("liste")
+        geprueft = [self._wertung_pruefen(e) for e in liste]
+        weg = [self._wertung_k(k) for k in weg]
+        if self.daten.wertung_anzahl(sp[0]) + len(geprueft) \
+                > WERTUNGEN_JE_SPIELER:
+            return 413, {"fehler": "zu viele Wertungen"}
+        for k in weg:
+            self.daten.wertung_loeschen(sp[0], k)
+        ergebnis = [self.daten.wertung_setzen(sp[0], e, jetzt)
+                    for e in geprueft]
+        if d.get("melden") is True and len(geprueft) == 1 \
+                and ergebnis[0] in ("neu", "spass") \
+                and self._wertung_minute.zaehlen(sp[0], jetzt):
+            self._wertung_melden(sp, geprueft[0], jetzt)
+        return 200, {"ok": True, "gespeichert": len(geprueft),
+                     "geloescht": len(weg)}
+
+    def _wertung_melden(self, sp, e, jetzt):
+        schnitt, anzahl = self.daten.town_schnitt(e["k"])
+        name = entschaerfen(sp[1])
+        if anzahl >= TOWN_MIN:
+            text = t(self.sprache, "wertung_town", name,
+                     entschaerfen(e["titel"]), entschaerfen(e["system"]),
+                     e["spass"], schnitt, anzahl)
+        else:
+            text = t(self.sprache, "wertung", name, entschaerfen(e["titel"]),
+                     entschaerfen(e["system"]), e["spass"])
+        self.daten.verlauf_dazu("wertung", sp[1], "%s (%s): %d %%"
+                                % (e["titel"], e["system"], e["spass"]),
+                                jetzt, sp[0])
+        try:
+            self.ausgang.put_nowait(text)
+        except queue.Full:
+            pass
+
+    def _wertungen(self, sp, _d, _jetzt):
+        """Alle Wertungen der Teilenden fuer Dragend, je Spiel gebuendelt:
+        {"ich": id, "namen": {id: name}, "spiele": [{"k", "t", "s", "w":
+        [[id, spass, fazit, {werte}], ...]}]}"""
+        if not self.daten.teilt(sp[0]):
+            return 403, {"fehler": "Wertungen teilen ist aus"}
+        namen, spiele, reihe = {}, {}, []
+        for sid, name, k, titel, system, spass, werte, fazit in \
+                self.daten.wertungen_alle(sp[0]):
+            namen[str(sid)] = name
+            try:
+                w = json.loads(werte or "{}")
+            except ValueError:
+                w = {}
+            if k not in spiele:
+                spiele[k] = {"k": k, "t": titel, "s": system, "w": []}
+                reihe.append(k)
+            spiele[k]["w"].append([sid, int(spass), fazit or "",
+                                   w if isinstance(w, dict) else {}])
+        return 200, {"ich": sp[0], "namen": namen,
+                     "spiele": [spiele[k] for k in reihe]}

@@ -128,13 +128,19 @@ cp screenshots/preview_10_liste_galerie.png   docs/_anleitung_assets/shot_galeri
 cp screenshots/preview_7_hauptseite_raster.png docs/_anleitung_assets/shot_kacheln.png
 ```
 
+`town_verwaltung.png` ist die echte Verwaltung (`frontend/verwaltung.html`) im
+Browser, Reiter „Town“, mit erfundenen Eingaben – seit Build 411 mit dem
+Häkchen „Wertungen mit der Town teilen“ (Playwright, 900 Punkte breit,
+deviceScaleFactor 2, `/api/*` mit festen Antworten).
+
 Die Town-Bilder für die Mitspieler-Anleitung sind seit Build 410 die
 verkleinerten README-Bilder (Tafel und Town-Fenster, 1220×686):
 
 ```bash
 python3 -c "
 from PIL import Image
-for a, b in [('preview_16_town_tafel', 'town_tafel'), ('preview_17_town_fenster', 'town_fenster')]:
+for a, b in [('preview_16_town_tafel', 'town_tafel'), ('preview_17_town_fenster', 'town_fenster'),
+             ('preview_19_town_meinungen', 'town_meinungen')]:      # Build 411
     Image.open('screenshots/%s.png' % a).convert('RGB').resize((1220, 686), Image.LANCZOS) \
         .save('docs/_anleitung_assets/%s.png' % b, optimize=True)"
 ```

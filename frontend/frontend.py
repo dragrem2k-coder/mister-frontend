@@ -420,6 +420,7 @@ import fe.mister_system as MSYS
 import fe.ra_settings as RASET
 import fe.skript_wache as SKW       # Build 398: MiSTer-Skripte (Update All)
 import fe.town as TOWN              # Build 399: Dragend Town (Discord)
+import fe.town_wertung as TW        # Build 411: gemeinsame Wertungen
 # Modul-qualifiziert statt "from ... import C_BG": diese Werte werden
 # zur Laufzeit gesetzt (siehe farben_anwenden()), ein importierter Name
 # waere eine eingefrorene Kopie. Siehe den Modul-Kopf von
@@ -1925,6 +1926,9 @@ class Frontend:
         # Build 399: Dragend Town - schreibt in einen Discord-Kanal, nur
         # wenn eingerichtet und eingeschaltet (fe/town.py).
         self.town = TOWN.Town()
+        # Build 411: woher der Herzschlag-Faden die eigenen Wertungen
+        # nimmt, um sie mit der Town abzugleichen
+        self.town.wertungen_lokal = self._town_wertungen_lokal
         # Build 296: was der Waechter gemeldet hat und noch nicht
         # nachgelesen ist, plus der Zeitpunkt, ab dem sich nichts mehr
         # geaendert hat. Siehe _rom_nachscan_pruefen(). Hier gesetzt
@@ -4367,6 +4371,10 @@ class Frontend:
                     kind, markiert[2] if len(markiert) > 2 else None):
                 # Build 346: nur bei EIN, und nur bei einem Spiel.
                 eintraege.append((t("ctx_bewerten"), "bewerten"))
+                # Build 411: die Meinungen der Town, wenn es welche gibt
+                if self._town_spiel_von(markiert) is not None:
+                    eintraege.append((t("ctx_town_meinungen"),
+                                      "town_meinungen"))
             if markiert is not None and KB.an() and WT.bewertbar(
                     kind, markiert[2] if len(markiert) > 2 else None):
                 # Build 350: die Heft-Tests von kultboy.com.
@@ -4541,6 +4549,8 @@ class Frontend:
                     _dh[0][1], _dh[1][1])))
             if WT.stempel_an():
                 _stempel = WT.stempel(_wert, sekunden)
+        # Build 411: was die Town sagt (gemeinsame Wertungen)
+        fakten += self._town_steckbrief(_wsk, label)
         if sekunden > 0 or starts > 0:
             fakten.append((t("info_spielzeit"),
                            _format_seconds_short(sekunden)))
@@ -5062,11 +5072,22 @@ class Frontend:
         if not WT.an():
             return None
         try:
-            return WT.testarchiv(self._wertung_systemname,
-                                 t("testarchiv_hits"))
+            knoten = WT.testarchiv(self._wertung_systemname,
+                                   t("testarchiv_hits"))
         except Exception:                                # noqa: BLE001
             LOG("Testarchiv:\n" + traceback.format_exc())
-            return None
+            knoten = None
+        # Build 411: der Ordner "Dragend Town" (gemeinsame Wertungen)
+        try:
+            town = self._town_testarchiv()
+        except Exception:                                # noqa: BLE001
+            LOG("Testarchiv (Town):\n" + traceback.format_exc())
+            town = None
+        if town is not None:
+            if knoten is None:
+                knoten = {"folders": {}, "items": []}
+            knoten["folders"][t("tw_ordner")] = town
+        return knoten
 
     def _sync_testarchiv_category(self):
         """Das Testarchiv in self.cats aktuell halten - wie
@@ -5246,6 +5267,8 @@ class Frontend:
             return
         self._anzeige_geaendert()
         self._sync_testarchiv_category()
+        # Build 411: auch die Town soll es wissen (wenn geteilt)
+        self._town_wertung_senden(syskey, label)
         if ergebnis == "geloescht":
             self.draw(message=t("wertung_geloescht"))
             return
@@ -16736,6 +16759,13 @@ class Frontend:
             if (_tw is not None and getattr(_tw, "online_stand", 0)
                     != getattr(self, "_town_online_gezeigt", 0)):
                 self._town_online_neu()
+            # Build 411: neue gemeinsame Wertungen -> Testarchiv-Ordner
+            if (_tw is not None and (getattr(_tw, "wertungen_stand", 0)
+                                     != getattr(self,
+                                                "_town_wertungen_gezeigt", 0)
+                                     or getattr(self, "_town_index_neu",
+                                                False))):
+                self._town_wertungen_neu()
             if self.attract_mode:
                 # Build 372: auch im Attract-Modus faellt Schnee (Nutzer:
                 # "wenn der Attract-Modus laeuft, faellt kein Schnee
@@ -28781,6 +28811,14 @@ class Frontend:
                 z.append((t("town_tafel_punkte", i + 1,
                             str(e.get("name") or "?")[:32],
                             int(e.get("punkte") or 0)), C_TEXT))
+        # Build 411: das Spiel der Woche (gemeinsame Wertungen)
+        sdw = tafel.get("spiel_woche")
+        if isinstance(sdw, dict) and sdw.get("titel"):
+            z += [("", None), (t("town_tafel_spiel_woche"), C_TITLE),
+                  (t("town_tafel_sdw_zeile", str(sdw["titel"])[:60],
+                     str(sdw.get("system") or "?")[:24],
+                     min(100, self._town_zahl(sdw.get("schnitt"))),
+                     self._town_zahl(sdw.get("anzahl"))), C_TEXT)]
         return z
 
     # ------------------------------------------------------------------
@@ -28818,6 +28856,9 @@ class Frontend:
                     "...XX...", "..X..X..", ".X....X.", "........"),
         "post": ("XXXXXXXX", "XX....XX", "X.X..X.X", "X..XX..X",
                  "X......X", "XXXXXXXX", "........", "........"),
+        # Build 411: eine Wertung (Stern)
+        "wertung": ("...X....", "...X....", "XXXXXXX.", ".XXXXX..",
+                    "..XXX...", ".XX.XX..", ".X...X..", "........"),
     }
 
     def _town_gross(self):
@@ -29082,8 +29123,50 @@ class Frontend:
             fb.text(tx, y, self._town_kuerzen(
                 txt, (rx + rw - innen - tx) // (8 * s)), s, gelb, C_PANEL)
             y += zeile_h
+        # Build 411: das Spiel der Woche - unten in der rechten Haelfte
+        sdw = tafel.get("spiel_woche")
+        if isinstance(sdw, dict) and sdw.get("titel"):
+            self._town_sdw_zeichnen(rx + innen, y, rw - 2 * innen,
+                                    unten - 4 * s, sdw, s)
         self._hinweis_unten(hint, sc)
         fb.flip()
+
+    def _town_sdw_zeichnen(self, x, y_frei, breite, unten, sdw, s):
+        """Build 411: "Spiel der Woche" - ein Feld mit der Town-Wertung,
+        daneben Titel und System. Nur, wenn es unter die Listen passt.
+        -> True, wenn gezeichnet."""
+        fb = self.fb
+        weiss = self.WERTUNG_WEISS
+        gs = s + 1
+        fh = max(10 * gs + 4 * s, 22 * s)
+        hoehe = 16 * s + fh
+        y = unten - hoehe
+        if y < y_frei + 4 * s or breite < 24 * 8 * s:
+            return False
+        fb.rect(x, y - 6 * s, breite, max(1, s // 2 or 1),
+                fb._darken(C_TEXT, 0.25))
+        maxc = max(1, breite // (8 * s))
+        self._town_symbol(x, y, "wertung", self.TOWN_WERTUNG_FARBE, s)
+        fb.text(x + 12 * s, y, t("town_tafel_spiel_woche").upper()
+                [:max(1, maxc - 2)], s, C_TITLE, C_PANEL)
+        y += 16 * s
+        wert = min(100, self._town_zahl(sdw.get("schnitt")))
+        zahl = "%d%%" % wert
+        fw = 4 * 8 * gs + 8 * s
+        farbe = self.WERTUNG_FARBEN[WT.farbstufe(wert)]
+        fb.rect_rounded(x, y, fw, fh, farbe, 3 * s)
+        fb.text(x + (fw - len(zahl) * 8 * gs) // 2, y + (fh - 8 * gs) // 2,
+                zahl, gs, weiss, farbe)
+        tx = x + fw + 8 * s
+        maxt = max(1, (x + breite - tx) // (8 * s))
+        fb.text(tx, y + s, self._town_kuerzen(str(sdw.get("titel")), maxt),
+                s, weiss, C_PANEL)
+        system = str(sdw.get("system") or "?")
+        unter = t("town_tafel_sdw_unter", system,
+                  self._town_zahl(sdw.get("anzahl")))
+        fb.text(tx, y + s + 12 * s, self._town_kuerzen(unter, maxt), s,
+                self._town_sysfarbe(system), C_PANEL)
+        return True
 
     def _town_fenster_zeichnen(self, eintraege, zurueck, hint):
         """Fenster A (siehe oben). Zeichnet und flippt. -> wie weit
@@ -29164,7 +29247,7 @@ class Frontend:
         for e in eintraege:
             art = e.get("art")
             if art not in ("spielt", "erfolg", "netplay", "nachricht",
-                           "discord"):
+                           "discord", "wertung"):
                 continue
             try:
                 z = time.localtime(float(e.get("zeit")))
@@ -29257,6 +29340,15 @@ class Frontend:
                 elif art == "erfolg":
                     farbe = gelb
                     zeile = t("town_f_erfolg", name, text)
+                elif art == "wertung":
+                    # Build 411: eine neue Wertung. Der Bot schreibt
+                    # "Titel (System): 93 %" - die Zahl kommt nach vorn,
+                    # damit sie beim Kuerzen nicht wegfaellt.
+                    farbe = self.TOWN_WERTUNG_FARBE
+                    m = re.match(r"^(.+): (\d{1,3}) %$", text)
+                    zeile = (t("town_f_wertung_pz", name, int(m.group(2)),
+                               m.group(1)) if m
+                             else t("town_f_wertung", name, text))
                 else:
                     farbe = self.TOWN_NETPLAY
                     zeile = t("town_f_netplay", name, text)
@@ -29282,6 +29374,410 @@ class Frontend:
         self._hinweis_unten(hint, sc)
         fb.flip()
         return hoechstens
+
+    # ------------------------------------------------------------------
+    # BUILD 411: GEMEINSAME WERTUNGEN UEBER DRAGEND TOWN
+    #
+    # NUTZER: "wenn andere meine bewerteten Spiele sehen koennen und diese
+    # mit ihren Wertungen vergleichen koennten! Quasi daraus dann eine
+    # gemeinsame Bewertung entsteht!" - "Wir machen alles!": Town-Wertung
+    # im Steckbrief, der Meinungskasten, der Vergleich mit einem
+    # Mitspieler, die Town-Ordner im Testarchiv, Meldung im Kanal, das
+    # Spiel der Woche auf der Tafel.
+    #
+    # Rechnen und Erkennen in fe/town_wertung.py, Holen und Abgleichen im
+    # Herzschlag-Faden (fe/town.py). Hier wird nur gelesen, was der Faden
+    # bereitgelegt hat - nie ein Netzzugriff und keine Datei beim
+    # Zeichnen. Alles nur, wenn die eigenen Wertungen AN sind und man
+    # selbst teilt (sonst ist town.wertungen None).
+    # ------------------------------------------------------------------
+    TOWN_WERTUNG_FARBE = (240, 150, 40)
+
+    def _town_wertungen(self):
+        if not WT.an():
+            return None
+        return getattr(getattr(self, "town", None), "wertungen", None)
+
+    def _town_wertungen_lokal(self):
+        """Im Herzschlag-Faden: die eigenen Wertungen fuer den Bot - None,
+        wenn die Wertungen AUS sind (dann wird nichts abgeglichen)."""
+        if not WT.an():
+            return None
+        return TW.lokal(list(WT.alle().values()), display_name,
+                        self._wertung_systemname)
+
+    def _town_spiel(self, syskey, label):
+        """Die Town-Daten eines Spiels - mit der eigenen Wertung so, wie
+        sie gerade auf der Karte steht (der Bot erfaehrt sie erst mit dem
+        naechsten Abgleich). None, wenn die Town nichts weiss."""
+        daten = self._town_wertungen()
+        if not daten or not label:
+            return None
+        k = TW.spiel_schluessel(syskey, label)
+        spiel = daten["spiele"].get(k) if k else None
+        eigen = WT.wertung(syskey, label)
+        spass = WT.runden((eigen or {}).get("spass"))
+        if spass is None:
+            return spiel
+        ich = daten.get("ich")
+        mein = {"id": ich, "ich": True, "spass": spass,
+                "name": daten.get("namen", {}).get(ich) or t("tw_ich"),
+                "fazit": eigen.get("fazit") or "",
+                "werte": {f: eigen[f] for f in TW.FELDER if f in eigen}}
+        if spiel is None:
+            return {"titel": display_name(label)[:TW.TITEL_MAX],
+                    "system": self._wertung_systemname(syskey),
+                    "w": [mein]}
+        return dict(spiel, w=[w for w in spiel["w"] if not w["ich"]]
+                    + [mein])
+
+    def _town_spiel_von(self, eintrag):
+        """Fuers Kontextmenue: das Spiel, wenn mindestens ein anderer es
+        bewertet hat - sonst None."""
+        if not eintrag:
+            return None
+        arg = eintrag[2] if len(eintrag) > 2 else None
+        if not WT.bewertbar(eintrag[1], arg) or not self._town_wertungen():
+            return None
+        kat = self.cats[self.cat_i][2] if self.cats else None
+        spiel = self._town_spiel(self._wertung_syskey(eintrag, kat),
+                                 eintrag[0])
+        return spiel if TW.andere(spiel) else None
+
+    def _town_steckbrief(self, syskey, label):
+        """Zeilen fuer den Steckbrief: Town-Wertung und die anderen."""
+        try:
+            spiel = self._town_spiel(syskey, label)
+        except Exception:                                # noqa: BLE001
+            LOG("Steckbrief (Town):\n" + traceback.format_exc())
+            return []
+        if not spiel or not TW.andere(spiel):
+            return []
+        zeilen = []
+        wert, n = TW.town_wertung(spiel)
+        if wert is not None:
+            zeilen.append((t("info_town_wertung"),
+                           t("info_town_wertung_wert", wert, n)))
+        andere = TW.andere(spiel)
+        txt = ", ".join("%s %d%%" % (w["name"][:12], w["spass"])
+                        for w in andere[:3])
+        if len(andere) > 3:
+            txt += " +%d" % (len(andere) - 3)
+        zeilen.append((t("info_town_andere"), txt))
+        return zeilen
+
+    def _town_wertung_senden(self, syskey, label):
+        """Nach Speichern oder Loeschen im Kasten bzw. in der Leiste: dem
+        Bot gleich Bescheid geben (mit Meldung im Kanal). Haben zwei
+        eigene Dateien denselben Schluessel (Europe und USA), gilt die
+        andere weiter."""
+        tw = getattr(self, "town", None)
+        if tw is None or not WT.an():
+            return
+        try:
+            if not tw.wertungen_an():
+                return
+            k = TW.spiel_schluessel(syskey, label)
+            if not k:
+                return
+            w = next((x for x in (self._town_wertungen_lokal() or [])
+                      if x["k"] == k), None)
+            if w is None:
+                tw.wertung_weg(k)
+            else:
+                tw.wertung_melden(w)
+            tw.bald_holen()
+        except Exception:                                # noqa: BLE001
+            LOG("Town (Wertung):\n" + traceback.format_exc())
+
+    def _town_index_kats(self):
+        """Die Kategorien fuer den Sammlungs-Index - ohne das Testarchiv
+        selbst (es wird bei jeder Wertung neu gebaut) und ohne das
+        Systemmenue - und ihr Merk-Schluessel."""
+        ohne = (t("testarchiv_cat"), "System")
+        kats = [c for c in self.cats if not (c[2] is None and c[0] in ohne)]
+        return kats, tuple(id(c[1]) for c in kats)
+
+    def _town_index_bauen(self, kats):
+        """{Schluessel: (label, kind, arg)} ueber die Kategorien - welche
+        Spiele die eigene Sammlung hat. Ein Spiel traegt sein System
+        selbst (arg[2], .mra = Arcade), also zaehlen auch gemischte
+        Listen; doppelte schaden nicht (der erste gilt)."""
+        index = {}
+
+        def lauf(knoten, kat_sk, tiefe=0):
+            if isinstance(knoten, dict):
+                items = list(knoten.get("items") or ())
+                ordner = list((knoten.get("folders") or {}).values())
+            elif isinstance(knoten, (list, tuple)):
+                items, ordner = list(knoten), ()
+            else:
+                return
+            for it in items:
+                try:
+                    kind = it[1]
+                    arg = it[2] if len(it) > 2 else None
+                except (IndexError, TypeError):
+                    continue
+                if kind == "game":
+                    if not (isinstance(arg, (list, tuple)) and len(arg) >= 3):
+                        continue
+                elif not WT.ist_automat(kind, arg):
+                    continue
+                k = TW.spiel_schluessel(self._wertung_syskey(it, kat_sk),
+                                        it[0])
+                if k and k not in index:
+                    index[k] = (it[0], kind, arg)
+            if tiefe < 12:
+                for sub in ordner:
+                    lauf(sub, kat_sk, tiefe + 1)
+        for _name, knoten, sk in kats:
+            lauf(knoten, sk)
+        return index
+
+    def _town_index(self):
+        """Der Sammlungs-Index - gemerkt, solange es dieselben Kategorien
+        sind; sonst gleich gebaut (nur wo jemand wartet: Vergleich)."""
+        kats, schl = self._town_index_kats()
+        if getattr(self, "_town_index_schl", None) != schl:
+            self._town_index_wert = self._town_index_bauen(kats)
+            self._town_index_schl = schl
+        return self._town_index_wert
+
+    def _town_index_bereit(self):
+        """Ist der Index fuer die jetzigen Kategorien da? Wenn nicht: im
+        Hintergrund bauen (bei 20000 Spielen dauert das auf dem MiSTer
+        gut eine Sekunde - nicht im Hauptfaden) und False. Ist er fertig,
+        meldet der Faden das der Hauptschleife (_town_index_neu)."""
+        kats, schl = self._town_index_kats()
+        if getattr(self, "_town_index_schl", None) == schl:
+            return True
+        if getattr(self, "_town_index_baut", None) == schl:
+            return False
+        self._town_index_baut = schl
+
+        def bauen():
+            try:
+                index = self._town_index_bauen(kats)
+            except Exception:                            # noqa: BLE001
+                LOG("Town-Index:\n" + traceback.format_exc())
+                index = {}
+            self._town_index_wert = index
+            self._town_index_schl = schl
+            self._town_index_baut = None
+            self._town_index_neu = True
+        threading.Thread(target=bauen, daemon=True).start()
+        return False
+
+    def _town_testarchiv(self):
+        """Der Ordner "Dragend Town" - erst, wenn der Sammlungs-Index fuer
+        die jetzigen Kategorien fertig ist (sonst wird er im Hintergrund
+        gebaut, und die Hauptschleife frischt danach auf)."""
+        daten = self._town_wertungen()
+        if not daten or not self._town_index_bereit():
+            return None
+        return TW.knoten(daten, self._town_index_wert, {
+            "hits": t("tw_ordner_hits"), "streit": t("tw_ordner_streit"),
+            "nur_du": t("tw_ordner_nur_du"),
+            "empfohlen": t("tw_ordner_empfohlen")})
+
+    def _town_wertungen_neu(self):
+        """Neue Daten vom Bot: die Town-Ordner im Testarchiv auffrischen -
+        nur im Leerlauf, wie _town_online_neu()."""
+        if (self.attract_mode or self._search_mode or self.confirm_quit
+                or self.confirm_update
+                or time.monotonic() - self._last_input_time < 1.0):
+            return False
+        self._town_wertungen_gezeigt = self.town.wertungen_stand
+        self._town_index_neu = False
+        if not WT.an():
+            return False
+        self._sync_testarchiv_category()
+        self._force_full_redraw = True
+        self.draw()
+        return True
+
+    def _town_fazit(self, fazit):
+        return self._wertung_fazit_name(fazit) if fazit in WT.FAZITE else ""
+
+    def _town_meinungen_zeilen(self, spiel):
+        """Der Meinungskasten als Text (Roehre und Rueckfall)."""
+        wert, n = TW.town_wertung(spiel)
+        z = [("%s (%s)" % (spiel["titel"], spiel["system"]), C_TITLE),
+             ("", None)]
+        if wert is not None:
+            st = TW.town_stempel(wert, n)
+            z.append((t("tw_town_wertung_zeile", wert, n)
+                      + ("  " + t("tw_stempel_" + st) if st else ""),
+                      self.WERTUNG_FARBEN[WT.farbstufe(wert)]))
+        else:
+            z.append((t("tw_noch_zu_wenige", TW.TOWN_MIN), C_DIM))
+        z.append(("", None))
+        for w in sorted(spiel["w"], key=lambda w: (-w["spass"],
+                                                   w["name"].lower())):
+            fazit = self._town_fazit(w["fazit"])
+            z.append(("%s: %d%%%s" % (w["name"], w["spass"],
+                                      "  - " + fazit if fazit else ""),
+                      C_ACCENT if w["ich"] else C_TEXT))
+        return z
+
+    def _town_meinungen_zeichnen(self, spiel, hint):
+        """Der Meinungskasten ab 640 Breite: links die Town-Wertung gross
+        mit Stempel, rechts jeder Tester mit Pegel und Kurzfazit."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        weiss = self.WERTUNG_WEISS
+        ox, oy, s, top = self._town_kopfband(
+            self._town_kuerzen(spiel["titel"], 60),
+            self._town_kuerzen(spiel["system"], 20))
+        sc = s - 1 if s > 1 else 1
+        unten = H - oy - self._hinweis_hoehe(hint, sc) - 4 * s
+        luecke = 8 * s
+        lw = (W - 2 * ox - luecke) * 34 // 100
+        lx, rx = ox, ox + lw + luecke
+        rw = W - ox - rx
+        fb.rect(lx, top, lw, unten - top, C_PANEL)
+        fb.rect(rx, top, rw, unten - top, C_PANEL)
+        innen = 6 * s
+        # --- links: die Town-Wertung ---------------------------------
+        wert, n = TW.town_wertung(spiel)
+        maxl = max(1, (lw - 2 * innen) // (8 * s))
+        y = top + 5 * s
+        fb.text(lx + innen, y, t("tw_town_wertung").upper()[:maxl], s,
+                C_TITLE, C_PANEL)
+        y += 16 * s
+        gs = 4 * s
+        fw = lw - 2 * innen
+        fh = 10 * gs
+        farbe = (self.WERTUNG_FARBEN[WT.farbstufe(wert)]
+                 if wert is not None else fb._darken(C_TEXT, 0.3))
+        fb.rect_rounded(lx + innen, y, fw, fh, farbe, 4 * s)
+        zahl = ("%d%%" % wert) if wert is not None else "--"
+        while gs > s and len(zahl) * 8 * gs > fw - 8 * s:
+            gs -= 1
+        fb.text(lx + innen + (fw - len(zahl) * 8 * gs) // 2,
+                y + (fh - 8 * gs) // 2, zahl, gs, weiss, farbe)
+        y += fh + 6 * s
+        unter = (t("tw_aus_wertungen", n) if wert is not None
+                 else t("tw_noch_zu_wenige", TW.TOWN_MIN))
+        for zz in self._wrap_text(unter, maxl)[:3]:
+            fb.text(lx + innen, y, zz, s, C_DIM, C_PANEL)
+            y += 10 * s
+        st = TW.town_stempel(wert, n)
+        if st:
+            zeilen = t("tw_stempel_" + st).split(" ", 1)
+            bw = max(len(z) for z in zeilen) * 8 * s + 16 * s
+            bh = len(zeilen) * 10 * s + 10 * s
+            if bw <= lw - 2 * innen and y + bh + 6 * s <= unten:
+                self._town_stempel(lx + (lw - bw) // 2,
+                                   max(y + 6 * s, unten - bh - 6 * s),
+                                   zeilen, s, C_PANEL)
+        # --- rechts: die Tester -------------------------------------
+        maxr = max(1, (rw - 2 * innen) // (8 * s))
+        y = top + 5 * s
+        fb.text(rx + innen, y, t("tw_tester").upper()[:maxr], s, C_TITLE,
+                C_PANEL)
+        y += 16 * s
+        tester = sorted(spiel["w"], key=lambda w: (-w["spass"],
+                                                   w["name"].lower()))
+        for i, w in enumerate(tester):
+            fazit = self._town_fazit(w["fazit"])
+            einzeln = "  ".join(
+                "%s %d" % (self._wertung_name(f), w["werte"][f])
+                for f in TW.FELDER if f in w["werte"])
+            extra = " - ".join(x for x in (fazit, einzeln) if x)
+            rh = 8 * s + 4 * s + 6 * s + (4 * s + 8 * sc if extra else 0)
+            rest = len(tester) - i
+            if y + rh > unten - (12 * s if rest > 1 else 0):
+                fb.text(rx + innen, y, t("tw_weitere", rest)[:maxr], s,
+                        C_DIM, C_PANEL)
+                break
+            pz = "%d%%" % w["spass"]
+            fb.text(rx + rw - innen - len(pz) * 8 * s, y, pz, s,
+                    self.WERTUNG_FARBEN[WT.farbstufe(w["spass"])], C_PANEL)
+            fb.text(rx + innen, y, self._town_kuerzen(
+                w["name"], maxr - len(pz) - 2), s,
+                C_ACCENT if w["ich"] else weiss, C_PANEL)
+            y += 8 * s + 4 * s
+            self._wertung_segmente(rx + innen, y, rw - 2 * innen, 6 * s,
+                                   w["spass"], s)
+            y += 6 * s
+            if extra:
+                y += 4 * s
+                fb.text(rx + innen, y, self._town_kuerzen(
+                    extra, (rw - 2 * innen) // (8 * sc)), sc, C_DIM,
+                    C_PANEL)
+                y += 8 * sc
+            y += 8 * s
+        self._hinweis_unten(hint, sc)
+        fb.flip()
+
+    def town_meinungen_bildschirm(self):
+        """Kontextmenue -> Town-Meinungen: der Meinungskasten des
+        markierten Spiels. Jede Taste fuehrt zurueck."""
+        items = self._display_items()
+        eintrag = items[self.item_i] if items else None
+        spiel = self._town_spiel_von(eintrag)
+        if spiel is None:
+            return
+        hint = t("tw_hinweis")
+        if self._town_gross():
+            try:
+                self._town_meinungen_zeichnen(spiel, hint)
+                self.inp.read_action(timeout=None)
+                return
+            except Exception:                            # noqa: BLE001
+                LOG("Meinungskasten: Zeichnen fehlgeschlagen:\n"
+                    + traceback.format_exc())
+        self._textseite(t("tw_meinungen_titel"),
+                        self._town_meinungen_zeilen(spiel), hint=hint)
+        self.inp.read_action(timeout=None)
+
+    def _town_vergleich_zeilen(self, daten, sid, name):
+        vg = TW.vergleich(daten, sid, lambda k: k in self._town_index())
+        z = [(t("tw_du_und", name), C_TITLE), ("", None)]
+        if vg["gemeinsam"]:
+            z.append((t("tw_gemeinsam", vg["gemeinsam"]), C_TEXT))
+            z.append((t("tw_geschmack", vg["gleich"]),
+                      self.WERTUNG_FARBEN[WT.farbstufe(vg["gleich"])]))
+            z.append((t("tw_einig", vg["einig"]), C_DIM))
+        else:
+            z.append((t("tw_nichts_gemeinsam", name), C_DIM))
+        if vg["streit"]:
+            z += [("", None), (t("tw_streit"), C_TITLE)]
+            for ti, sy, ich, er in vg["streit"]:
+                z.append((t("tw_streit_zeile", ti, sy, ich, name, er),
+                          C_TEXT))
+        z += [("", None), (t("tw_empfehlung", name), C_TITLE)]
+        for ti, sy, er, _k in vg["empfehlung"]:
+            z.append((t("tw_empfehlung_zeile", ti, sy, er), C_TEXT))
+        if not vg["empfehlung"]:
+            z.append((t("tw_empfehlung_keine"), C_DIM))
+        return z
+
+    def town_vergleich_bildschirm(self):
+        """System -> Dragend Town -> Geschmack vergleichen: einen
+        Mitspieler waehlen, dann Gemeinsames, Streit und Empfehlungen."""
+        titel = t("tw_vergleich_titel")
+        daten = self._town_wertungen()
+        leute = TW.spieler(daten) if daten else []
+        if not leute:
+            self._textseite(titel, [(t("tw_keine_daten") if not daten
+                                     else t("tw_keine_anderen"), C_TEXT)],
+                            hint=t("tw_hinweis"))
+            self.inp.read_action(timeout=None)
+            return
+        wahl = 0
+        while True:
+            wahl = self._wizard_choice(
+                titel, [t("tw_spieler_zeile", n, z) for _i, n, z in leute],
+                initial=wahl, hint_key="choice_hint_plain")
+            if wahl is None:
+                return
+            sid, name, _z = leute[wahl]
+            self._textseite(titel, self._town_vergleich_zeilen(
+                daten, sid, name), hint=t("tw_hinweis"))
+            self.inp.read_action(timeout=None)
 
     def town_tafel_bildschirm(self):
         """System -> Dragend Town -> Tafel (Build 400): wer ist gerade am
@@ -29359,7 +29855,8 @@ class Frontend:
             schl = {"spielt": "town_v_spielt", "erfolg": "town_v_erfolg",
                     "netplay": "town_v_netplay",
                     "nachricht": "town_v_nachricht",
-                    "discord": "town_v_discord"}.get(art)
+                    "discord": "town_v_discord",
+                    "wertung": "town_v_wertung"}.get(art)
             if schl is None:
                 continue
             zeilen.append((t(schl, self._town_zeit(e.get("zeit")),
@@ -33712,6 +34209,16 @@ class Frontend:
                         self._force_full_redraw = True
                         self.draw()
                         continue
+                    if gewaehlt == "town_meinungen":
+                        # Build 411: der Meinungskasten
+                        try:
+                            self.town_meinungen_bildschirm()
+                        except Exception:                # noqa: BLE001
+                            LOG("town_meinungen CRASH:\n"
+                                + traceback.format_exc())
+                        self._force_full_redraw = True
+                        self.draw()
+                        continue
                     if gewaehlt == "bewerten":
                         try:
                             self._wertung_bearbeiten()
@@ -34600,6 +35107,25 @@ class Frontend:
                                     self.town_post_bildschirm()
                             except Exception:            # noqa: BLE001
                                 LOG("%s CRASH:\n" % kind
+                                    + traceback.format_exc())
+                            self._force_full_redraw = True
+                            self.draw()
+                        elif kind == "town_wertungen_an":
+                            # Build 411: Wertungen teilen. Der Abgleich
+                            # (alles hochladen bzw. beim Bot loeschen)
+                            # laeuft im Hintergrund - nichts wartet.
+                            TOWN.umschalten("wertungen")
+                            threading.Thread(
+                                target=self.town.wertungen_takt,
+                                kwargs={"sofort": True},
+                                daemon=True).start()
+                            self._refresh_system_category()
+                        elif kind == "town_vergleich":
+                            # Build 411: Geschmack vergleichen
+                            try:
+                                self.town_vergleich_bildschirm()
+                            except Exception:            # noqa: BLE001
+                                LOG("town_vergleich CRASH:\n"
                                     + traceback.format_exc())
                             self._force_full_redraw = True
                             self.draw()

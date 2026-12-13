@@ -617,7 +617,9 @@ try:
             namen = sorted(c.name for c in bot.tree.get_commands())
             check("Befehle", namen == ["abmelden", "anmelden", "bestenliste",
                                        "spiel", "town-adresse",
-                                       "town-einrichten", "wer"],
+                                       "town-einrichten",
+                                       # Build 411 (Bot 1.7)
+                                       "town-hits", "wer", "wertung"],
                   namen)
             ein = bot.tree.get_command("town-einrichten")
             check("/town-einrichten nur fuer Admins",

@@ -7,8 +7,9 @@ als Bot mit Discord:
   - schreibt die Meldungen von Dragend in den Town-Kanal,
   - haelt dort eine angepinnte Tafel aktuell (wer ist am MiSTer, die
     Wochen-Bestenlisten),
-  - beantwortet /anmelden, /abmelden, /wer, /bestenliste, /spiel und
-    (nur fuer Admins) /town-einrichten.
+  - beantwortet /anmelden, /abmelden, /wer, /bestenliste, /spiel,
+    (Build 411, Bot 1.7) /wertung und /town-hits und (nur fuer Admins)
+    /town-einrichten und /town-adresse.
 
 Gedacht zum Testen als Dragend-Town-Bot.exe auf dem Windows-PC (gebaut
 von .github/workflows/town_bot.yml), spaeter genauso auf einem Server:
@@ -256,6 +257,21 @@ class TownBot(discord.Client):
         async def spiel(ia: discord.Interaction, name: str):
             await ia.response.send_message(
                 K.spiel_text(bot.daten, name, bot.sprache))
+
+        # Build 411 (Bot 1.7): gemeinsame Wertungen
+        @self.tree.command(name="wertung",
+                           description="Wie hat die Town ein Spiel "
+                                       "bewertet?")
+        @app_commands.describe(spiel="Teil des Spielnamens")
+        async def wertung(ia: discord.Interaction, spiel: str):
+            await ia.response.send_message(
+                K.wertung_text(bot.daten, spiel, bot.sprache))
+
+        @self.tree.command(name="town-hits",
+                           description="Die bestbewerteten Spiele der Town.")
+        async def town_hits(ia: discord.Interaction):
+            await ia.response.send_message(
+                K.town_hits_text(bot.daten, bot.sprache))
 
     # ------------------------------------------------------------- Ablauf
     async def setup_hook(self):
