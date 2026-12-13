@@ -180,6 +180,11 @@ class Attrappe(object):
         # Build 405: Town-Fenster nur mit Town-Bot (fertige Antwort)
         return getattr(self, "town_bot", False)
 
+    def _aehnlich_moeglich(self, eintrag):
+        # Build 412: aehnliche Spiele - fertige Antwort (Vorgabe: nein)
+        return bool(getattr(self, "aehnlich", False)) and bool(eintrag) \
+            and eintrag[1] == "game"
+
     def _town_spiel_von(self, _eintrag):
         # Build 411: Town-Meinungen - fertige Antwort (Vorgabe: keine)
         return getattr(self, "town_spiel", None)
@@ -217,6 +222,17 @@ check("Wertungen AN: 'Bewerten...' bei Spiel und Arcade, nicht beim Ordner",
       TR.t("ctx_bewerten") in a_w.gezeigt
       and TR.t("ctx_bewerten") in a_m.gezeigt
       and TR.t("ctx_bewerten") not in a_o.gezeigt)
+# Build 412: "Aehnliche Spiele" nur bei einem Spiel mit Spieledaten
+a_ae = Attrappe(1, [SPIEL])
+a_ae.aehnlich = True
+a_ae.kontextmenue()
+a_aeo = Attrappe(1, [ORDNER])
+a_aeo.aehnlich = True
+a_aeo.kontextmenue()
+check("Aehnliche Spiele nur bei Spiel mit Daten",
+      TR.t("ctx_aehnlich") in a_ae.gezeigt
+      and TR.t("ctx_aehnlich") not in a_aeo.gezeigt
+      and TR.t("ctx_aehnlich") not in a.gezeigt, str(a_ae.gezeigt))
 # Build 411: "Town-Meinungen" nur, wenn andere das Spiel bewertet haben
 a_tm = Attrappe(1, [SPIEL])
 a_tm.town_spiel = {"titel": "x", "system": "y", "w": []}
@@ -402,7 +418,8 @@ namen = {n for n in namen if not n.startswith("ctx_")}
 EIGENE = {"verstecken", "buchstabe", "zufall_fav", "anleitung",
           "core_spiel", "spiel_info", "bewerten", "kultboy",
           "arcade_pruefen", "version_waehlen", "erklaerung",
-          "town_netplay", "town_fenster", "town_meinungen"}
+          "town_netplay", "town_fenster", "town_meinungen", "aehnlich"}
+# "aehnlich" (Build 412): aehnliche Spiele, nur hier.
 # "town_meinungen" (Build 411): der Meinungskasten der Town, nur hier.
 # "town_fenster" (Build 405): das Town-Fenster, nur hier.
 # "town_netplay" (Build 399): "Mitspieler suchen (Discord)", nur hier.

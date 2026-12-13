@@ -445,7 +445,8 @@ try:
     check("Seite: Reiter Town, Formular, deutsch und englisch",
           'id="tab-town"' in html and 'id="ansicht-town"' in html
           and 'type="password" id="town-webhook"' in html
-          and '"/api/town_test"' in html and '"town"]' in html
+          # Build 412: hinter "town" steht jetzt der Reiter "farben"
+          and '"/api/town_test"' in html and '"town","farben"]' in html
           and html.count("town_frage_weg:") == 2)
 
     # -----------------------------------------------------------------

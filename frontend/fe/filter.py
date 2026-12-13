@@ -51,7 +51,13 @@ KATEGORIEN_MAX = 20        # mehr waere kein Hauptmenue mehr
 # Die vier Felder in Anzeigereihenfolge. Die Namen sind zugleich die
 # Schluessel im Filter-Dict und (mit Vorsatz "filter_") die
 # Uebersetzungsschluessel.
-FELDER = ("genre", "jahr", "spieler", "entwickler")
+FELDER = ("genre", "jahr", "spieler", "entwickler", "gespielt")
+
+# Build 412: "gespielt" kommt nicht aus den Spieledaten, sondern aus der
+# eigenen Spielzeit (fe/playtime.py) - der Aufrufer reicht dafuer eine
+# Funktion gespielt_fn(label) -> bool herein. Ohne sie gibt es das Feld
+# einfach nicht zur Wahl. Gespielt heisst: mindestens einmal gestartet.
+GESPIELT_WERTE = ("gespielt", "ungespielt")
 
 # Ab so vielen verschiedenen Werten ist Durchblaettern keine Bedienung
 # mehr, sondern eine Geduldsprobe - dann uebernimmt die Buchstabenwahl.
@@ -172,7 +178,7 @@ def jahr_kette(jahre):
     return sorted(jahre, reverse=True) + sorted(spannen, reverse=True)
 
 
-def werte_sammeln(eintraege, meta_fn):
+def werte_sammeln(eintraege, meta_fn, gespielt_fn=None):
     """Welche Werte kommen in DIESER Liste ueberhaupt vor?
 
     Liefert {feld: [wert, ...]} - sortiert, ohne Leereintraege. Nur was
@@ -182,9 +188,13 @@ def werte_sammeln(eintraege, meta_fn):
     eintraege sind die (label, kind, arg)-Tupel des Frontends;
     meta_fn(label) liefert das Metadaten-Dict dazu."""
     genres, jahre, spieler, entwickler = set(), set(), set(), set()
+    gespielt = set()
     for eintrag in eintraege:
         if not eintrag or len(eintrag) < 2 or eintrag[1] != "game":
             continue
+        if gespielt_fn is not None and len(gespielt) < 2:
+            gespielt.add(GESPIELT_WERTE[0] if gespielt_fn(eintrag[0])
+                         else GESPIELT_WERTE[1])
         meta = meta_fn(eintrag[0]) or {}
         g = genre_kurz(meta.get("genre"))
         if g:
@@ -205,15 +215,20 @@ def werte_sammeln(eintraege, meta_fn):
         "jahr": sorted(jahre, reverse=True),
         "spieler": sorted(spieler),
         "entwickler": sorted(entwickler, key=str.lower),
+        # nur, was vorkommt - wie bei den anderen Feldern
+        "gespielt": [w for w in GESPIELT_WERTE if w in gespielt],
     }
 
 
-def passt(meta, filter_, ):
+def passt(meta, filter_, gespielt=None):
     """Erfuellt EIN Eintrag den Filter?
 
     Ein Feld, das im Filter nicht gesetzt ist, schraenkt nicht ein.
     Ein Eintrag OHNE die gefragte Angabe faellt heraus - wer nach
-    "1992" filtert, will keine Spiele ohne Jahresangabe sehen."""
+    "1992" filtert, will keine Spiele ohne Jahresangabe sehen.
+
+    gespielt (Build 412): ob das Spiel schon gestartet wurde - None
+    zaehlt wie "nie gestartet"."""
     if not filter_:
         return True
     meta = meta or {}
@@ -235,10 +250,13 @@ def passt(meta, filter_, ):
     wunsch = filter_.get("entwickler")
     if wunsch and entwickler_von(meta) != wunsch:
         return False
+    wunsch = filter_.get("gespielt")
+    if wunsch and (wunsch == GESPIELT_WERTE[0]) != bool(gespielt):
+        return False
     return True
 
 
-def anwenden(eintraege, meta_fn, filter_):
+def anwenden(eintraege, meta_fn, filter_, gespielt_fn=None):
     """Die Liste filtern.
 
     ORDNER BLEIBEN IMMER DRIN. Ein Filter, der die Navigation
@@ -253,7 +271,8 @@ def anwenden(eintraege, meta_fn, filter_):
         if eintrag[1] != "game":
             raus.append(eintrag)
             continue
-        if passt(meta_fn(eintrag[0]), filter_):
+        if passt(meta_fn(eintrag[0]), filter_,
+                 gespielt_fn(eintrag[0]) if gespielt_fn else None):
             raus.append(eintrag)
     return raus
 
@@ -274,6 +293,8 @@ def wert_text(feld, wert, t):
         return "%d-%d" % wert
     if feld == "spieler":
         return t("filter_spieler_min", wert)
+    if feld == "gespielt" and wert in GESPIELT_WERTE:
+        return t("filter_gespielt_" + wert)
     return str(wert)
 
 

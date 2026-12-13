@@ -13,6 +13,17 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Ähnliche Spiele, Filter „nie gespielt“ und das Farbschema im
+  Browser.** Im Kontextmenü eines Spiels sucht **Ähnliche Spiele** ohne
+  Netz bis zu 20 passende Spiele desselben Systems – nach Gattung,
+  Entwickler, Jahr und Spielerzahl – und öffnet sie als eigene Liste
+  „Ähnlich wie …“; B führt genau zum Ausgangsspiel zurück. Der Filter hat
+  eine fünfte Zeile **Gespielt** (*gespielt* / *nie gespielt*, aus der
+  eigenen Spielzeit); als Kategorie gemerkt baut er sich nach jedem Spiel
+  neu. In der Verwaltung im Browser gibt es den Reiter **Farben**: das
+  eigene Farbschema mit Farbwählern, Vorschau, Kontrast-Warnung,
+  „Speichern und einschalten“ sowie Export und Import als Datei. Der
+  Filterdialog passt mit fünf Zeilen auch auf die Röhre.
 - **Gemeinsame Wertungen über Dragend Town.** Wer seine Wertungen mit der
   Town teilt (*System → Dragend Town → Wertungen mit der Town teilen* oder
   im Browser, Vorgabe AUS), sieht auch die der anderen – und aus allen

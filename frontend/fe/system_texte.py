@@ -288,7 +288,9 @@ GRUPPEN = [
          dict(kinds=("theme_eigen_bearbeiten",), titel="Eigenes Farbschema bearbeiten",
               text="Der Farb-Editor: jede Farbe im laufenden Betrieb ändern und "
                    "an einer Vorschauzeile sofort sehen. Gespeichert wird mit "
-                   "„Speichern und aktivieren“.",
+                   "„Speichern und aktivieren“. Bequemer mit Farbwählern, "
+                   "Kontrast-Warnung, Export und Import: im Browser "
+                   "(Verwaltung, Reiter „Farben“).",
               vorgabe=None, marken=("sofort",)),
          dict(kinds=("sfx",), titel="Navigations-Soundeffekte",
               text="Kurze Klicktöne beim Bewegen, Bestätigen und Zurückgehen – "

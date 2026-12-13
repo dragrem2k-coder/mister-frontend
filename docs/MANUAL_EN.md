@@ -1095,6 +1095,14 @@ the letter picker from the search — the same one that works on a CRT and
 on HDMI. The automatic name is pre-filled, so renaming means correcting
 rather than typing from scratch.
 
+**Played / never played (build 412).** The filter has a fifth line:
+**Played** with *played* or *never played*. It means: started at least
+once – Dragend knows that from its own play time. Only what occurs in the
+list is offered. Remembered as a category ("SNES / never played") it is
+**rebuilt after every game**: the game you just played drops out, a
+category that became empty disappears and comes back once there is
+something in it again. Arcade games (.mra) are not filtered, as before.
+
 ---
 
 ## 8h-5. Core updates: what's new (Build 250)
@@ -1390,6 +1398,17 @@ combinations bit for bit, `diag_lightpath.py` another 34.
 ---
 
 ## 8g-2. Your own colour scheme: save and edit
+
+**In the browser (build 412):** management (see 13j), **Colours** tab:
+a colour picker and a `#rrggbb` field for each of the six colours, plus
+*Monochrome*. *Start from* takes a scheme as the base (Dark, Light, Retro
+Green, unlocked secret ones, your own). The **preview** follows every
+change, and with too little contrast (under 3:1, e.g. text on
+background) a warning shows below. *Save and switch on* shows it on the
+TV right away, *Save only* stores it as "Custom". **Export** downloads
+the scheme as `dragend_farbschema.json`, **Import** loads such a file
+back into the form – to swap with friends. It is stored in the same file
+as on the TV, `/media/fat/frontend/theme_eigen.json`.
 
 Under *Display & Sound*, directly below the colour-scheme line, there are
 two more entries:
@@ -2606,11 +2625,31 @@ right here:
 - Search, filter, jump to letter
 - Switch view
 - Random game, random favourite
+- **Similar games** (since build 412, only for a game with genre or
+  developer – see below)
 - **What does this do?** (in the system menu, since build 369 – at the
   top): shows the explanation of the marked item from
   `docs/Dragend_System_erklaert.pdf`, with its default and notes; on a
   group folder (e.g. *Maintenance*) the group's introduction. The texts
   are in German only.
+
+**Similar games (build 412).** Without network, from the same game data
+as the filter: Dragend looks for up to **20** games in the same system
+that resemble the marked one and opens them as a list of its own
+**"Similar to <game>"** – with covers, info page and start as in any
+list. **B goes back** exactly to the game you came from; the list
+disappears again (a new search replaces it). The scoring:
+
+| In common | Points |
+|---|---|
+| the same kind (e.g. *Platform*) | 3, the same full genre +1 |
+| the same developer | 2 |
+| at most 2 years apart | 2 (at most 5 years: 1) |
+| both for several players | 0.5 |
+
+Shown from 3 points, the most similar first; on a tie what you rated
+well yourself comes first. Other versions of the game do not count as
+"similar", and a hit in several regions is listed once.
 
 **Choose version (build 360).** If a game is on the card in several
 versions – "Soul Blade (USA)" and "Soul Blade (Europe)", a "(Rev 1)", a
@@ -3999,6 +4038,9 @@ now counts at once.
 played and systems; one bar per day for the last 30 days; longest played
 and most launched (ten each); play time per system and the year in
 review. The numbers are the same as on the TV – the page only reads them.
+
+**Since build 412 – *Colours* tab:** your own colour scheme with colour
+pickers, preview, contrast warning, export and import (see 8g-2).
 
 **Security:**
 

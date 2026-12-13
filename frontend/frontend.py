@@ -421,6 +421,7 @@ import fe.ra_settings as RASET
 import fe.skript_wache as SKW       # Build 398: MiSTer-Skripte (Update All)
 import fe.town as TOWN              # Build 399: Dragend Town (Discord)
 import fe.town_wertung as TW        # Build 411: gemeinsame Wertungen
+import fe.aehnlich as AEHN          # Build 412: aehnliche Spiele
 # Modul-qualifiziert statt "from ... import C_BG": diese Werte werden
 # zur Laufzeit gesetzt (siehe farben_anwenden()), ein importierter Name
 # waere eine eingefrorene Kopie. Siehe den Modul-Kopf von
@@ -3613,6 +3614,147 @@ class Frontend:
             if self.item_i >= n:
                 self.item_i = max(0, n - 1)
 
+    # ------------------------------------------------------------------
+    # BUILD 412: AEHNLICHE SPIELE (fe/aehnlich.py)
+    #
+    # Kontextmenue -> "Aehnliche Spiele": eine eigene, flache Liste
+    # "Aehnlich wie <Spiel>" mit bis zu 20 Spielen desselben Systems -
+    # ganz normal mit Cover, Steckbrief und Start (derselbe Weg wie jede
+    # Liste, kein eigener Startweg). B fuehrt zurueck zum Spiel, von dem
+    # man kam, und die Liste verschwindet wieder. Gibt es schon eine,
+    # ersetzt die neue sie.
+    # ------------------------------------------------------------------
+    def _aehnlich_meta(self, eintrag):
+        kat = self.cats[self.cat_i][2] if self.cats else None
+        sk = self._item_syskey(eintrag, kat)
+        if not sk or sk == WT.ARCADE:
+            return sk, {}
+        try:
+            return sk, get_meta(sk, eintrag[0]) or {}
+        except Exception:                                # noqa: BLE001
+            return sk, {}
+
+    def _aehnlich_moeglich(self, eintrag):
+        """Nur bei einem Spiel mit Gattung oder Entwickler."""
+        if not eintrag or len(eintrag) < 2 or eintrag[1] != "game":
+            return False
+        _sk, meta = self._aehnlich_meta(eintrag)
+        return AEHN.brauchbar(AEHN.merkmale(meta))
+
+    def _aehnlich_kat_index(self):
+        """Wo steht die Liste "Aehnlich wie ..." gerade? -> Index/None."""
+        name = getattr(self, "_aehnlich_name", None)
+        if not name:
+            return None
+        for i, c in enumerate(self.cats):
+            if c[0] == name and c[2] is None:
+                return i
+        return None
+
+    def _aehnlich_entfernen(self):
+        i = self._aehnlich_kat_index()
+        if i is not None:
+            del self.cats[i]
+            if self.cat_i > i:
+                self.cat_i -= 1
+            self.cat_i = max(0, min(self.cat_i, len(self.cats) - 1))
+        self._aehnlich_name = None
+
+    def aehnliche_zeigen(self):
+        """Kontextmenue -> Aehnliche Spiele. -> Meldung fuer draw()."""
+        items = self._display_items()
+        e = items[self.item_i] if items and \
+            0 <= self.item_i < len(items) else None
+        if not self._aehnlich_moeglich(e):
+            return t("aehnlich_keine")
+        sk, meta = self._aehnlich_meta(e)
+        quelle = None
+        for c in self.cats:
+            if c[2] == sk and isinstance(c[1], dict):
+                quelle = c[1]                 # die System-Kategorie
+                break
+        alle = []
+
+        def sammeln(knoten, tiefe=0):
+            alle.extend(knoten.get("items") or ())
+            if tiefe < 12:
+                for unter in (knoten.get("folders") or {}).values():
+                    sammeln(unter, tiefe + 1)
+        if quelle is not None:
+            sammeln(quelle)
+
+        def meta_fn(label):
+            try:
+                return get_meta(sk, label) or {}
+            except Exception:                            # noqa: BLE001
+                return {}
+
+        def wertung_fn(label):
+            try:
+                return WT.spielspass(sk, label) if WT.an() else None
+            except Exception:                            # noqa: BLE001
+                return None
+        treffer = AEHN.aehnliche(e[0], meta, alle, meta_fn, wertung_fn)
+        if not treffer:
+            return t("aehnlich_keine")
+        herkunft = getattr(self, "_aehnlich_herkunft", None) \
+            if self._aehnlich_kat_index() == self.cat_i else None
+        if herkunft is None:
+            herkunft = ((self.cats[self.cat_i][0], self.cats[self.cat_i][2]),
+                        list(self.nav_path), self.item_i,
+                        getattr(self, "scroll", 0),
+                        list(getattr(self, "_nav_position_stack", [])))
+        self._aehnlich_entfernen()
+        name = t("aehnlich_cat", display_name(e[0])[:32])
+        pos = min(self.cat_i + 1, len(self.cats))
+        self.cats.insert(pos, (name, _wrap_flat(list(treffer)), None))
+        self._aehnlich_name = name
+        self._aehnlich_herkunft = herkunft
+        self.cat_i = pos
+        self.page = 1
+        self.nav_path = []
+        self._nav_position_stack = []
+        self.item_i = 0
+        self.scroll = 0
+        self._filter = {}
+        self._filter_cache = None
+        self.marquee_reset()
+        LOG("Aehnliche Spiele zu '%s': %d" % (e[0], len(treffer)))
+        return t("aehnlich_gefunden", len(treffer))
+
+    def _aehnlich_zurueck(self):
+        """B auf der obersten Ebene von "Aehnlich wie ...": zurueck zum
+        Ausgangsspiel. -> True, wenn es so war."""
+        i = self._aehnlich_kat_index()
+        if i is None or i != self.cat_i:
+            return False
+        herkunft = getattr(self, "_aehnlich_herkunft", None)
+        self._aehnlich_entfernen()
+        self._aehnlich_herkunft = None
+        if herkunft:
+            ref, nav, item_i, scroll, stapel = herkunft
+            for j, c in enumerate(self.cats):
+                if (c[0], c[2]) == ref:
+                    self.cat_i = j
+                    self.nav_path = list(nav)
+                    self._nav_position_stack = list(stapel)
+                    try:
+                        n = len(self._display_items())
+                    except Exception:                    # noqa: BLE001
+                        n = 0
+                    if n:
+                        self.item_i = max(0, min(item_i, n - 1))
+                        self.scroll = max(0, min(scroll, self.item_i))
+                        self.marquee_reset()
+                        return True
+                    break
+        self.nav_path = []
+        self._nav_position_stack = []
+        self.page = 0
+        self.item_i = 0
+        self.scroll = 0
+        return True
+
     def _go_back_or_confirm_quit(self):
         """ESC/B (und der 3x-Select-Kurzbefehl): auf Seite 1 zuerst
         eine Ordnerebene hoch (falls man in einem Unterordner ist),
@@ -3637,6 +3779,10 @@ class Frontend:
                     self.item_i = 0
                     self.scroll = 0
                 self.marquee_reset()
+            elif self._aehnlich_zurueck():
+                # Build 412: aus "Aehnlich wie ..." zurueck dorthin, wo
+                # man herkam - die Liste verschwindet dabei wieder.
+                pass
             else:
                 # NEU (Build 89): beim Verlassen der Kategorie die
                 # Position auf der obersten Ebene merken - siehe
@@ -4202,12 +4348,17 @@ class Frontend:
         # auseinanderbekommt.
         if not FILTER.aktiv(self._filter):
             return cached
+        # Build 412: "gespielt" haengt an der Spielzeit - nach einem Spiel
+        # ist sie ein neues Objekt, der Merker gilt dann nicht mehr.
         schluessel = (id(cached), len(cached),
-                      tuple(sorted(self._filter.items(), key=lambda p: p[0])))
+                      tuple(sorted(self._filter.items(), key=lambda p: p[0])),
+                      id(getattr(self, "_playtime_cache", None))
+                      if self._filter.get("gespielt") else None)
         merker = self._filter_cache
         if merker is not None and merker[0] == schluessel:
             return merker[1]
-        gefiltert = FILTER.anwenden(cached, self._filter_meta, self._filter)
+        gefiltert = FILTER.anwenden(cached, self._filter_meta, self._filter,
+                                    self._gespielt_fn())
         self._filter_cache = (schluessel, gefiltert)
         return gefiltert
 
@@ -4379,6 +4530,9 @@ class Frontend:
                     kind, markiert[2] if len(markiert) > 2 else None):
                 # Build 350: die Heft-Tests von kultboy.com.
                 eintraege.append((t("ctx_kultboy"), "kultboy"))
+            if kind == "game" and self._aehnlich_moeglich(markiert):
+                # Build 412: aehnliche Spiele (ohne Netz)
+                eintraege.append((t("ctx_aehnlich"), "aehnlich"))
             if kind == "game" and self._town_an("netplay"):
                 # Build 399: Dragend Town - nur eingerichtet und an.
                 eintraege.append((t("ctx_town_netplay"), "town_netplay"))
@@ -6554,6 +6708,24 @@ class Frontend:
         node["_ordner_zahlen_cache"] = zahlen
         return zahlen
 
+    def _gespielt_fn(self):
+        """Build 412: fuer den Filter "gespielt / nie gespielt" - wurde
+        ein Spiel schon einmal gestartet? Aus der Spielzeit, die das
+        Frontend ohnehin haelt (nach jedem Spiel neu geladen)."""
+        pt = getattr(self, "_playtime_cache", None)
+        if pt is None:
+            try:
+                pt = load_playtime() or {}
+            except Exception:                            # noqa: BLE001
+                pt = {}
+            self._playtime_cache = pt
+
+        def gespielt(label):
+            z = pt.get(label)
+            return isinstance(z, dict) and bool(z.get("seconds")
+                                                or z.get("launches"))
+        return gespielt
+
     def _filter_meta(self, label):
         """Die Spieledaten zu einem Eintrag - fuer den Filter.
 
@@ -6669,6 +6841,74 @@ class Frontend:
                 "weiter, die gemerkten Kategorien koennen fehlen")
         self._meta_warm_thread = None
 
+    def _sync_gemerkte_gespielt(self):
+        """Build 412: nach einem Spiel die gemerkten Filter mit
+        "gespielt"/"nie gespielt" neu bauen - sonst stuende das gerade
+        gespielte Spiel weiter unter "nie gespielt", bis zum naechsten
+        Neuaufbau. Nur diese Kategorien, nicht alle (die anderen haengen
+        nicht an der Spielzeit). Eine leere faellt weg, eine neue kommt
+        dazu (die Reihenfolge der Hauptseite gilt danach wieder).
+        -> wie viele neu gebaut wurden."""
+        try:
+            gemerkte = [e for e in FILTER.gemerkte_laden()
+                        if e["filter"].get("gespielt")]
+        except Exception:                                # noqa: BLE001
+            return 0
+        if not gemerkte or not self.cats:
+            return 0
+        current_ref = (self.cats[self.cat_i][0], self.cats[self.cat_i][2])
+        aktuell_name = current_ref[0].rsplit(" (", 1)[0]
+        neu = 0
+        for e in gemerkte:
+            sk = self._syskey_fuer_kat(e["kat"])
+            try:
+                knoten = self._gemerkte_kategorie(e)
+            except Exception:                            # noqa: BLE001
+                LOG("Gemerkter Filter '%s' nach dem Spiel:\n"
+                    % e.get("name") + traceback.format_exc())
+                continue
+            anz = _count_tree_items(knoten) if knoten is not None else 0
+            alt = [i for i, c in enumerate(self.cats)
+                   if c[2] == sk and c[0].rsplit(" (", 1)[0] == e["name"]]
+            if alt:
+                i = alt[0]
+                if anz:
+                    self.cats[i] = ("%s (%d)" % (e["name"], anz), knoten, sk)
+                else:
+                    del self.cats[i]
+            elif anz:
+                pos = len(self.cats)
+                for j, c in enumerate(self.cats):
+                    if c[2] is None and c[0] in (t("zufallszock_title"),
+                                                  "System"):
+                        pos = j
+                        break
+                self.cats.insert(pos, ("%s (%d)" % (e["name"], anz),
+                                       knoten, sk))
+            else:
+                continue
+            neu += 1
+        if not neu:
+            return 0
+        self._hauptseite_anwenden()
+        for i, c in enumerate(self.cats):
+            if (c[0].rsplit(" (", 1)[0], c[2]) == (aktuell_name,
+                                                   current_ref[1]):
+                self.cat_i = i
+                break
+        else:
+            self.cat_i = min(self.cat_i, len(self.cats) - 1)
+            if self.page == 1:
+                self.page = 0
+                self.nav_path = []
+                self._nav_position_stack = []
+        if self.page == 1:
+            n = len(self._display_items())
+            self.item_i = max(0, min(self.item_i, n - 1))
+            self.scroll = max(0, min(getattr(self, "scroll", 0),
+                                     self.item_i))
+        return neu
+
     def _gemerkte_kategorie(self, eintrag):
         """Aus einem gemerkten Filter einen Kategorieknoten bauen.
 
@@ -6711,10 +6951,11 @@ class Frontend:
         if syskey and alle:
             get_meta(syskey, alle[0][0])
         _t2 = time.monotonic()
+        _gespielt = self._gespielt_fn()
         treffer = [e for e in alle
                    if len(e) > 1 and e[1] == "game"
                    and FILTER.passt(get_meta(syskey, e[0]) if syskey else {},
-                                    filt)]
+                                    filt, _gespielt(e[0]))]
         _t3 = time.monotonic()
         LOG("Gemerkter Filter '%s': %d Eintraege | einsammeln %.0f ms | "
             "erster Metadaten-Zugriff %.0f ms | filtern %.0f ms | "
@@ -18994,7 +19235,9 @@ class Frontend:
             # Build 390: Miniaturen im Browser - derselbe Auftrag wie
             # fuer das PC-Werkzeug.
             auftrag_fn=self._mini_auftrag_setzen,
-            auftrag_datei=self.AUFTRAG_DATEI)
+            auftrag_datei=self.AUFTRAG_DATEI,
+            # Build 412: das eigene Farbschema im Browser
+            theme_fn=self._theme_stand_web, theme_datei=THEME_EIGEN_FILE)
         if not self.verwaltung.start():
             self.verwaltung = None
             return False
@@ -19014,6 +19257,42 @@ class Frontend:
             if e["verbunden"] and e["ip"]:
                 return "http://%s:%d" % (e["ip"], VW.PORT)
         return None
+
+    def _theme_stand_web(self):
+        """Build 412, aus dem Faden des Webservers: was die Seite
+        "Farben" zum Start braucht - die Schemata, die man am Fernseher
+        durchschalten kann (also auch freigeschaltete geheime), das
+        eigene und das aktive. Nur lesen."""
+        namen = THEME_NAMES_DE if current_lang() == "de" else THEME_NAMES_EN
+        vorlagen = []
+        for n in _available_theme_order():
+            if n != THEME_EIGEN_NAME and n in THEMES:
+                vorlagen.append((n, dict(THEMES[n])))
+        eigen = THEMES.get(THEME_EIGEN_NAME)
+        return {"vorlagen": vorlagen, "namen": dict(namen),
+                "eigen": dict(eigen) if eigen else None,
+                "aktiv": current_theme_name()}
+
+    def _theme_aus_browser(self, verwenden):
+        """Build 412: das im Browser gespeicherte Schema uebernehmen -
+        in der Hauptschleife, wie beim Speichern im Editor am Fernseher.
+        Eingeschaltet wird es nur, wenn es gewuenscht war oder schon
+        lief."""
+        da = eigenes_theme_laden()
+        aktiv = current_theme_name()
+        if da and verwenden:
+            _theme_datei_schreiben(THEME_EIGEN_NAME)
+            aktiv = THEME_EIGEN_NAME
+        apply_theme(aktiv)
+        for _n in ("_rowcache", "_rectcache"):
+            _c = getattr(self.fb, _n, None)
+            if _c is not None:
+                _c.clear()
+        try:
+            self._refresh_system_category()
+        except Exception:                                # noqa: BLE001
+            pass
+        return da
 
     def _verwaltung_geaendert(self, art):
         """Build 388, aus dem Faden des Webservers: Cover, Namen oder
@@ -19058,6 +19337,13 @@ class Frontend:
             _FA._thumb_cache_anzahl = None
         if arten & {"namen", "favoriten"}:
             self._anzeige_geaendert()
+        if arten & {"theme", "theme_an"}:
+            # Build 412: das eigene Farbschema aus dem Browser
+            try:
+                self._theme_aus_browser("theme_an" in arten)
+            except Exception:                            # noqa: BLE001
+                LOG("Farbschema aus dem Browser:\n"
+                    + traceback.format_exc())
         if "town" in arten:
             # Build 399: Dragend Town im Browser eingerichtet - die
             # Beschriftungen im Systemmenue nennen jetzt den Namen.
@@ -21892,6 +22178,12 @@ class Frontend:
         # BUILD 344: VOR die Pause gezogen - reine Daten, kein Ton, kein
         # Bildschirm. Siehe RUECKKEHR_PAUSE.
         self._sync_recent_category()
+        # Build 412: gemerkte Filter "gespielt / nie gespielt"
+        try:
+            self._sync_gemerkte_gespielt()
+        except Exception:                                # noqa: BLE001
+            LOG("Gemerkte Filter nach dem Spiel:\n"
+                + traceback.format_exc())
         # BUILD 344: DIE PAUSE ZAEHLT AB DEM ERKANNTEN MENUE. Bench 25,
         # Abschnitt S: "feste Pause 1000 ms" stand HINTER 194 ms
         # Nacharbeit - zusammen also 1,2 s ab dem Menue, bevor auch nur
@@ -26772,7 +27064,8 @@ class Frontend:
         ox = W * OVERSCAN_X // 100
         oy = H * OVERSCAN_Y // 100
         roh = self._display_items_ungefiltert()
-        werte = FILTER.werte_sammeln(roh, self._filter_meta)
+        _gespielt = self._gespielt_fn()
+        werte = FILTER.werte_sammeln(roh, self._filter_meta, _gespielt)
         werte["jahr"] = FILTER.jahr_kette(werte["jahr"])
         if not any(werte[f] for f in FILTER.FELDER):
             # Ohne Spieledaten gibt es nichts zu filtern. Das ehrlich
@@ -26789,7 +27082,8 @@ class Frontend:
         while True:
             treffer = len([e for e in roh
                            if len(e) > 1 and e[1] == "game"
-                           and FILTER.passt(self._filter_meta(e[0]), stand)])
+                           and FILTER.passt(self._filter_meta(e[0]), stand,
+                                            _gespielt(e[0]))])
             gesamt = len([e for e in roh if len(e) > 1 and e[1] == "game"])
             fb.clear(C_BG)
             fb.text(ox, oy, t("filter_titel"), 2 * s, C_TITLE)
@@ -26799,11 +27093,22 @@ class Frontend:
             breite = W - 2 * ox
             kat_name = self.cats[self.cat_i][0]
             gemerkt = FILTER.ist_gemerkt(kat_name.rsplit(" (", 1)[0])
+            # Build 412: fuenf Felder statt vier - auf der Roehre (240
+            # Zeilen) reichen dafuer keine 20 Punkte je Zeile mehr. Der
+            # Abstand richtet sich nach dem Platz bis zum Hinweis unten.
+            _maxc = max(10, (W - 2 * ox) // (8 * s))
+            _hinweis = self._wrap(t("filter_hinweis"), _maxc, max_lines=3)
+            _hint_oben = H - oy - 13 * s - (len(_hinweis) - 1) * 11 * s
+            _n_zeilen = len(FILTER.FELDER) + 2
+            abstand = min(20 * s, max(10 * s, (
+                _hint_oben - 4 * s - y - 8 * s - 8 * (s + 1)) // _n_zeilen))
+            hl = min(16 * s, abstand)
+            hl_y = (hl - 8 * s) // 2
             for i, feld in enumerate(FILTER.FELDER):
                 markiert = (i == zeile)
                 if markiert:
-                    fb.rect_rounded(ox - 2 * s, y - 3 * s, breite + 4 * s,
-                                    16 * s, C_PANEL)
+                    fb.rect_rounded(ox - 2 * s, y - hl_y, breite + 4 * s,
+                                    hl, C_PANEL)
                 farbe = C_TITLE if markiert else C_TEXT
                 fb.text(ox + 2 * s, y, t("filter_" + feld), s, farbe)
                 wert = FILTER.wert_text(feld, stand.get(feld), t)
@@ -26818,7 +27123,7 @@ class Frontend:
                     # und man greift ins Leere.
                     fb.text(ox + 2 * s + len(t("filter_" + feld)) * 8 * s
                             + 8 * s, y, t("filter_leer"), s, C_DIM)
-                y += 20 * s
+                y += abstand
             # Fuenfte Zeile: merken bzw. wieder entfernen (Build 143).
             # Als ZEILE und nicht als eigene Taste, weil sie selten
             # gebraucht wird - eine Taste dafuer muesste man sich
@@ -26830,12 +27135,12 @@ class Frontend:
                 aktions_text = t("filter_merken")
                 aktion_moeglich = FILTER.aktiv(stand)
             if zeile == len(FILTER.FELDER):
-                fb.rect_rounded(ox - 2 * s, y - 3 * s, breite + 4 * s,
-                                16 * s, C_PANEL)
+                fb.rect_rounded(ox - 2 * s, y - hl_y, breite + 4 * s,
+                                hl, C_PANEL)
             fb.text(ox + 2 * s, y, aktions_text, s,
                     C_TITLE if zeile == len(FILTER.FELDER)
                     else (C_TEXT if aktion_moeglich else C_DIM))
-            y += 20 * s
+            y += abstand
             # SECHSTE ZEILE: EIGENER NAME (Build 250).
             #
             # Zwei Zeilen und nicht eine mit Zusatztaste: die obere
@@ -26853,12 +27158,12 @@ class Frontend:
                 else t("filter_merken_name")
             _name_moeglich = gemerkt or FILTER.aktiv(stand)
             if zeile == len(FILTER.FELDER) + 1:
-                fb.rect_rounded(ox - 2 * s, y - 3 * s, breite + 4 * s,
-                                16 * s, C_PANEL)
+                fb.rect_rounded(ox - 2 * s, y - hl_y, breite + 4 * s,
+                                hl, C_PANEL)
             fb.text(ox + 2 * s, y, _name_text, s,
                     C_TITLE if zeile == len(FILTER.FELDER) + 1
                     else (C_TEXT if _name_moeglich else C_DIM))
-            y += 28 * s
+            y += abstand + 8 * s
             zahl = t("filter_treffer", treffer, gesamt)
             fb.text(ox, y, zahl, s + 1,
                     C_DIM if treffer else accent_for(None))
@@ -26866,10 +27171,8 @@ class Frontend:
             # Bildpunkte zur Verfuegung, auf HDMI 1920. Kleiner setzen
             # reicht dort nicht (s ist schon 1), also umbrechen: zwei
             # kurze Zeilen sind lesbarer als eine abgeschnittene.
-            _maxc = max(10, (W - 2 * ox) // (8 * s))
-            _zeilen = self._wrap(t("filter_hinweis"), _maxc, max_lines=3)
-            _hy = H - oy - 13 * s - (len(_zeilen) - 1) * 11 * s
-            for _z in _zeilen:
+            _hy = _hint_oben
+            for _z in _hinweis:
                 fb.text(ox, _hy, _z, s, C_DIM)
                 _hy += 11 * s
             fb.flip()
@@ -34208,6 +34511,17 @@ class Frontend:
                                 + traceback.format_exc())
                         self._force_full_redraw = True
                         self.draw()
+                        continue
+                    if gewaehlt == "aehnlich":
+                        # Build 412: aehnliche Spiele als eigene Liste
+                        try:
+                            meldung = self.aehnliche_zeigen()
+                        except Exception:                # noqa: BLE001
+                            LOG("aehnliche_zeigen CRASH:\n"
+                                + traceback.format_exc())
+                            meldung = t("aehnlich_keine")
+                        self._force_full_redraw = True
+                        self.draw(message=meldung)
                         continue
                     if gewaehlt == "town_meinungen":
                         # Build 411: der Meinungskasten

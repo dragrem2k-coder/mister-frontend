@@ -40,6 +40,16 @@ td.taten{text-align:right;white-space:nowrap}
 #pinbox div{background:var(--fl);border:1px solid var(--rand);border-radius:12px;padding:20px;width:min(320px,90vw)}
 #pinbox input{width:100%;font-size:24px;letter-spacing:8px;text-align:center;margin:10px 0}
 .versteckt{display:none}
+/* Build 412: das eigene Farbschema */
+.fa-zeilen{display:grid;grid-template-columns:minmax(120px,1fr) auto minmax(90px,120px);gap:8px 10px;align-items:center;max-width:520px}
+.fa-zeilen input[type=color]{width:46px;height:34px;padding:0;border:1px solid var(--rand);border-radius:8px;background:none;cursor:pointer}
+.fa-zeilen input[type=text]{width:100%;font-family:ui-monospace,monospace}
+#fa-warnung{color:var(--rot);margin-top:8px}
+#fa-vorschau{border-radius:10px;padding:14px;max-width:560px;font:14px/1.3 ui-monospace,monospace}
+#fa-vorschau .k{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:6px;margin-bottom:10px;font-weight:700}
+#fa-vorschau .p{border-radius:8px;padding:8px}
+#fa-vorschau .z{padding:5px 8px;border-radius:5px;display:flex;justify-content:space-between}
+#fa-vorschau .h{margin-top:10px;font-size:12px}
 .stern{background:none;border:0;font-size:20px;line-height:1;cursor:pointer;color:var(--mu);padding:0 4px}
 .stern.an{color:var(--ak)}
 .namelink{background:none;border:0;color:var(--tx);font:inherit;text-align:left;cursor:pointer;padding:0}
@@ -90,6 +100,7 @@ tr.waehlbar{cursor:pointer}tr.waehlbar:hover td{background:var(--fl2)}tr.gewaehl
     <button id="tab-mini" data-t="miniaturen">Miniaturen</button>
     <button id="tab-pk" data-t="papierkorb">Papierkorb</button>
     <button id="tab-town" data-t="town_tab">Town</button>
+    <button id="tab-farben" data-t="fa_tab">Farben</button>
   </nav>
 </header>
 <main>
@@ -206,6 +217,41 @@ tr.waehlbar{cursor:pointer}tr.waehlbar:hover td{background:var(--fl2)}tr.gewaehl
         <button class="knopf rot" id="town-weg" data-t="town_weg">Webhook entfernen</button>
         <button class="knopf rot" id="town-bot-weg" data-t="town_bot_weg">Town-Bot entfernen</button>
       </div>
+    </div>
+  </section>
+  <section id="ansicht-farben" class="versteckt">
+    <div class="karte">
+      <h2 data-t="fa_titel">Eigenes Farbschema</h2>
+      <p class="klein" data-t="fa_text">Sechs Farben für Dragend: hier einstellen, unten in der Vorschau ansehen, speichern. Am Fernseher heißt es dann „Eigenes“ (System → Anzeige &amp; Sound → Farbschema).</p>
+      <div class="leiste">
+        <label class="klein" for="fa-vorlage" data-t="fa_vorlage">Ausgehen von</label>
+        <select id="fa-vorlage"></select>
+        <button class="knopf" id="fa-nehmen" data-t="fa_nehmen">Übernehmen</button>
+      </div>
+      <div class="fa-zeilen" id="fa-zeilen"></div>
+      <label style="display:block;margin-top:10px"><input type="checkbox" id="fa-mono"> <span data-t="fa_mono">Einfarbig: Systemfarben werden zum Akzent hin abgedunkelt (wie Retro-Grün)</span></label>
+      <div id="fa-warnung" class="klein"></div>
+      <div class="leiste" style="margin-top:12px">
+        <button class="knopf gut" id="fa-an" data-t="fa_an">Speichern und einschalten</button>
+        <button class="knopf" id="fa-speichern" data-t="fa_speichern">Nur speichern</button>
+        <button class="knopf" id="fa-export" data-t="fa_export">Exportieren</button>
+        <button class="knopf" id="fa-import" data-t="fa_import">Importieren …</button>
+        <input type="file" id="fa-datei" accept=".json,application/json" class="versteckt">
+      </div>
+    </div>
+    <div class="karte">
+      <h2 data-t="fa_vorschau">Vorschau</h2>
+      <div id="fa-vorschau">
+        <div class="k" id="fa-v-kopf"><span>Dragend</span><span id="fa-v-sys">SNES (1803)</span></div>
+        <div class="p" id="fa-v-panel">
+          <div class="z" id="fa-v-wahl"><span>Super Mario World</span><span>91%</span></div>
+          <div class="z fa-v-zeile"><span>Secret of Mana</span><span></span></div>
+          <div class="z fa-v-zeile"><span>F-Zero</span><span></span></div>
+          <div class="z fa-v-zeile"><span>Tetris Attack</span><span></span></div>
+        </div>
+        <div class="h" id="fa-v-hint" data-t="fa_v_hint">A: Starten · B: Zurück · X: Menü</div>
+      </div>
+      <p class="klein" data-t="fa_v_text">Ungefähr so – genau sieht man es am Fernseher. Auf der Röhre wirken Farben kräftiger.</p>
     </div>
   </section>
   <section id="ansicht-pk" class="versteckt">
@@ -469,7 +515,16 @@ const MK = (() => {
 <script>
 "use strict";
 const T = {
-  de: {town_tab:"Town",town_titel:"Dragend Town (Discord)",town_text:"Dragend schreibt in einen Kanal auf dem Discord-Server – nur, was du hier einschaltest. Die Webhook-Adresse bekommst du vom Admin des Servers; gib sie nicht weiter.",
+  de: {fa_tab:"Farben",fa_titel:"Eigenes Farbschema",fa_text:"Sechs Farben für Dragend: hier einstellen, unten in der Vorschau ansehen, speichern. Am Fernseher heißt es dann „Eigenes“ (System → Anzeige & Sound → Farbschema).",
+    fa_vorlage:"Ausgehen von",fa_nehmen:"Übernehmen",fa_mono:"Einfarbig: Systemfarben werden zum Akzent hin abgedunkelt (wie Retro-Grün)",
+    fa_an:"Speichern und einschalten",fa_speichern:"Nur speichern",fa_export:"Exportieren",fa_import:"Importieren …",fa_vorschau:"Vorschau",
+    fa_v_hint:"A: Starten · B: Zurück · X: Menü",fa_v_text:"Ungefähr so – genau sieht man es am Fernseher. Auf der Röhre wirken Farben kräftiger.",
+    fa_eigen:"Eigenes (gespeichert)",fa_aktiv:" – gerade aktiv",fa_gespeichert:"Gespeichert. Am Fernseher unter Farbschema „Eigenes“.",
+    fa_eingeschaltet:"Gespeichert und eingeschaltet – der Fernseher zeigt es gleich.",fa_import_fehler:"Diese Datei ist kein Dragend-Farbschema.",
+    fa_import_ok:"Geladen – noch nicht gespeichert.",fa_kontrast:"Wenig Kontrast: %s – Kontrast %s:1 (lesbar ab etwa 3:1).",
+    fa_k_text:"Text auf Hintergrund",fa_k_panel:"Text auf Fläche",fa_k_titel:"Titel auf Hintergrund",fa_k_dim:"Gedimmtes auf Hintergrund",
+    fa_C_BG:"Hintergrund",fa_C_PANEL:"Fläche (Kästen, Leisten)",fa_C_TEXT:"Text",fa_C_DIM:"Gedimmt (Hinweise)",fa_C_TITLE:"Titel",fa_C_ACCENT:"Akzent (Auswahl)",
+    town_tab:"Town",town_titel:"Dragend Town (Discord)",town_text:"Dragend schreibt in einen Kanal auf dem Discord-Server – nur, was du hier einschaltest. Die Webhook-Adresse bekommst du vom Admin des Servers; gib sie nicht weiter.",
     town_webhook:"Webhook-Adresse",town_name:"Spitzname in Discord",town_spielt:"„Spielt gerade“ melden",town_erfolge:"RA-Erfolge melden",town_netplay:"Netplay-Suche im Kontextmenü",
     town_speichern:"Speichern",town_test:"Testnachricht",town_weg:"Webhook entfernen",town_ein:"Eingerichtet: %s",town_aus:"Noch nicht eingerichtet.",
     town_gespeichert:"Gespeichert.",town_post:"Freundesnachrichten empfangen (nur mit Town-Bot)",town_dm:"… auch als Discord-Direktnachricht",town_wertungen:"Wertungen mit der Town teilen (nur mit Town-Bot ab 1.7)",town_bot_kopf:"Oder mit dem Town-Bot (Tafel, Bestenlisten)",
@@ -517,7 +572,16 @@ const T = {
     mi_lauf:"%s von %s Covern · %s neu · %s lagen schon · %s Fehler · %s/s",mi_rest:" · noch etwa %s",
     mi_fertig:"Fertig: %s Miniaturen neu abgelegt.",mi_angehalten:"Angehalten: %s Miniaturen neu abgelegt.",
     mi_nichts:"Im Auftrag fehlt nichts mehr – alles liegt schon auf dem MiSTer.",mi_ungenau:" (%s Cover vom Browser dekodiert, meist JPEG)"},
-  en: {town_tab:"Town",town_titel:"Dragend Town (Discord)",town_text:"Dragend posts into a channel on the Discord server – only what you switch on here. You get the webhook address from the server admin; don't pass it on.",
+  en: {fa_tab:"Colours",fa_titel:"Custom colour scheme",fa_text:"Six colours for Dragend: set them here, check the preview below, save. On the TV it is called \u201cCustom\u201d (System → Display & Sound → Colour scheme).",
+    fa_vorlage:"Start from",fa_nehmen:"Use",fa_mono:"Monochrome: system colours are dimmed towards the accent (like Retro Green)",
+    fa_an:"Save and switch on",fa_speichern:"Save only",fa_export:"Export",fa_import:"Import …",fa_vorschau:"Preview",
+    fa_v_hint:"A: Start · B: Back · X: Menu",fa_v_text:"Roughly like this – the TV shows it exactly. On a CRT colours look stronger.",
+    fa_eigen:"Custom (saved)",fa_aktiv:" – active now",fa_gespeichert:"Saved. On the TV under colour scheme \u201cCustom\u201d.",
+    fa_eingeschaltet:"Saved and switched on – the TV shows it in a moment.",fa_import_fehler:"This file is not a Dragend colour scheme.",
+    fa_import_ok:"Loaded – not saved yet.",fa_kontrast:"Low contrast: %s – contrast %s:1 (readable from about 3:1).",
+    fa_k_text:"text on background",fa_k_panel:"text on panel",fa_k_titel:"title on background",fa_k_dim:"dimmed on background",
+    fa_C_BG:"Background",fa_C_PANEL:"Panel (boxes, bars)",fa_C_TEXT:"Text",fa_C_DIM:"Dimmed (hints)",fa_C_TITLE:"Title",fa_C_ACCENT:"Accent (selection)",
+    town_tab:"Town",town_titel:"Dragend Town (Discord)",town_text:"Dragend posts into a channel on the Discord server – only what you switch on here. You get the webhook address from the server admin; don't pass it on.",
     town_webhook:"Webhook address",town_name:"Nickname in Discord",town_spielt:"Post \"now playing\"",town_erfolge:"Post RA achievements",town_netplay:"Netplay search in the context menu",
     town_speichern:"Save",town_test:"Test message",town_weg:"Remove webhook",town_ein:"Set up: %s",town_aus:"Not set up yet.",
     town_gespeichert:"Saved.",town_post:"Receive friend messages (Town bot only)",town_dm:"… also as Discord direct message",town_wertungen:"Share my ratings with the town (Town bot 1.7 or newer only)",town_bot_kopf:"Or with the Town bot (board, leaderboards)",
@@ -1062,12 +1126,114 @@ $("town-weg").onclick = async () => {
   try{ townZeigen(await api("/api/town", {entfernen:true})); meldung(L.town_gespeichert); }
   catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message, true); }
 };
-function tab(welche){
-  for(const n of ["spiele","cover","stat","mini","pk","town"]){
-    $("tab-"+n).classList.toggle("an", welche===n); $("ansicht-"+n).classList.toggle("versteckt", welche!==n); }
-  if(welche==="pk") pkLaden(); else if(welche==="cover") cvLaden(); else if(welche==="stat") statLaden(); else if(welche==="mini") miStand(); else if(welche==="town") townLaden(); else systemLaden().catch(()=>{});
+// ------------------------------------------------- Build 412: Farben
+const FA_FELDER = ["C_BG","C_PANEL","C_TEXT","C_DIM","C_TITLE","C_ACCENT"];
+let faStand = null;
+const faHex = /^#[0-9a-fA-F]{6}$/;
+function faZeilenBauen(){
+  const z = $("fa-zeilen"); if(z.childElementCount) return;
+  for(const k of FA_FELDER){
+    const l = document.createElement("label"); l.className="klein"; l.htmlFor="fa-"+k; l.textContent=L["fa_"+k];
+    const c = document.createElement("input"); c.type="color"; c.id="fa-"+k;
+    const h = document.createElement("input"); h.type="text"; h.id="fa-"+k+"-hex"; h.maxLength=7; h.spellcheck=false;
+    c.oninput = () => { h.value=c.value; faVorschau(); };
+    h.oninput = () => { if(faHex.test(h.value.trim())){ c.value=h.value.trim().toLowerCase(); faVorschau(); } };
+    z.append(l, c, h);
+  }
+  $("fa-mono").onchange = faVorschau;
 }
-$("tab-spiele").onclick=()=>tab("spiele"); $("tab-cover").onclick=()=>tab("cover"); $("tab-stat").onclick=()=>tab("stat"); $("tab-mini").onclick=()=>tab("mini"); $("tab-pk").onclick=()=>tab("pk"); $("tab-town").onclick=()=>tab("town");
+function faWerte(){
+  const farben = {};
+  for(const k of FA_FELDER){ const v=$("fa-"+k+"-hex").value.trim(); farben[k] = faHex.test(v) ? v.toLowerCase() : $("fa-"+k).value; }
+  return {farben, monochrome: $("fa-mono").checked};
+}
+function faSetzen(th){
+  if(!th || !th.farben) return false;
+  for(const k of FA_FELDER){ if(!faHex.test(th.farben[k]||"")) return false; }
+  for(const k of FA_FELDER){ const v=th.farben[k].toLowerCase(); $("fa-"+k).value=v; $("fa-"+k+"-hex").value=v; }
+  $("fa-mono").checked = !!th.monochrome; faVorschau(); return true;
+}
+function faLum(hex){
+  const k = [1,3,5].map(i => parseInt(hex.substr(i,2),16)/255).map(c => c<=0.03928 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4));
+  return 0.2126*k[0] + 0.7152*k[1] + 0.0722*k[2];
+}
+function faKontrast(a, b){ const x=faLum(a), y=faLum(b); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); }
+function faVorschau(){
+  const w = faWerte().farben, v = $("fa-vorschau");
+  v.style.background = w.C_BG; v.style.color = w.C_TEXT;
+  $("fa-v-kopf").style.background = w.C_ACCENT; $("fa-v-kopf").style.color = w.C_TITLE;
+  $("fa-v-sys").style.color = w.C_TITLE;
+  $("fa-v-panel").style.background = w.C_PANEL;
+  $("fa-v-wahl").style.background = w.C_ACCENT; $("fa-v-wahl").style.color = w.C_TITLE;
+  for(const z of document.querySelectorAll(".fa-v-zeile")) z.style.color = w.C_TEXT;
+  $("fa-v-hint").style.color = w.C_DIM;
+  const schlecht = [];
+  for(const [a, b, t] of [[w.C_TEXT, w.C_BG, "fa_k_text"], [w.C_TEXT, w.C_PANEL, "fa_k_panel"],
+                          [w.C_TITLE, w.C_BG, "fa_k_titel"], [w.C_DIM, w.C_BG, "fa_k_dim"]]){
+    const k = faKontrast(a, b);
+    if(k < 3) schlecht.push(f(L.fa_kontrast, L[t], k.toFixed(1).replace(".", L===T.de ? "," : ".")));
+  }
+  $("fa-warnung").textContent = schlecht.join(" ");
+}
+function faAuswahl(){
+  const sel = $("fa-vorlage"); sel.innerHTML = "";
+  const add = (wert, text) => { const o=document.createElement("option"); o.value=wert; o.textContent=text; sel.append(o); };
+  if(faStand.eigen) add("eigen", L.fa_eigen + (faStand.aktiv==="eigen" ? L.fa_aktiv : ""));
+  faStand.vorlagen.forEach((v, i) => add(String(i), v.titel + (faStand.aktiv===v.name ? L.fa_aktiv : "")));
+}
+async function faLaden(){
+  faZeilenBauen();
+  try{
+    faStand = await api("/api/theme");
+    faAuswahl();
+    const sel = $("fa-vorlage");
+    const aktiv = faStand.vorlagen.find(v => v.name===faStand.aktiv);
+    faSetzen(faStand.eigen || aktiv || faStand.vorlagen[0]);
+    if(faStand.eigen) sel.value = "eigen";
+    else if(aktiv) sel.value = String(faStand.vorlagen.indexOf(aktiv));
+  }catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message, true); }
+}
+$("fa-nehmen").onclick = () => {
+  if(!faStand) return;
+  const w = $("fa-vorlage").value;
+  faSetzen(w==="eigen" ? faStand.eigen : faStand.vorlagen[+w]);
+};
+async function faSpeichern(verwenden){
+  try{
+    const j = await api("/api/theme", Object.assign(faWerte(), {verwenden}));
+    // Nicht neu laden: das Frontend uebernimmt erst in seiner naechsten
+    // Runde, eine frische Abfrage saehe noch den alten Stand.
+    if(faStand){ faStand.eigen = j.eigen; if(verwenden) faStand.aktiv = "eigen"; faAuswahl(); $("fa-vorlage").value = "eigen"; }
+    meldung(verwenden ? L.fa_eingeschaltet : L.fa_gespeichert);
+  }catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message, true); }
+}
+$("fa-an").onclick = () => faSpeichern(true);
+$("fa-speichern").onclick = () => faSpeichern(false);
+$("fa-export").onclick = () => {
+  const daten = Object.assign({dragend_farbschema: 1}, faWerte());
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(daten, null, 1)], {type:"application/json"}));
+  a.download = "dragend_farbschema.json"; document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+};
+$("fa-import").onclick = () => $("fa-datei").click();
+$("fa-datei").onchange = () => {
+  const d = $("fa-datei").files[0]; $("fa-datei").value = "";
+  if(!d) return;
+  const r = new FileReader();
+  r.onload = () => {
+    let j = null; try{ j = JSON.parse(r.result); }catch(e){}
+    if(j && j.dragend_farbschema === 1 && faSetzen(j)) meldung(L.fa_import_ok);
+    else meldung(L.fa_import_fehler, true);
+  };
+  r.readAsText(d);
+};
+function tab(welche){
+  for(const n of ["spiele","cover","stat","mini","pk","town","farben"]){
+    $("tab-"+n).classList.toggle("an", welche===n); $("ansicht-"+n).classList.toggle("versteckt", welche!==n); }
+  if(welche==="pk") pkLaden(); else if(welche==="cover") cvLaden(); else if(welche==="stat") statLaden(); else if(welche==="mini") miStand(); else if(welche==="town") townLaden(); else if(welche==="farben") faLaden(); else systemLaden().catch(()=>{});
+}
+$("tab-spiele").onclick=()=>tab("spiele"); $("tab-cover").onclick=()=>tab("cover"); $("tab-stat").onclick=()=>tab("stat"); $("tab-mini").onclick=()=>tab("mini"); $("tab-pk").onclick=()=>tab("pk"); $("tab-town").onclick=()=>tab("town"); $("tab-farben").onclick=()=>tab("farben");
 (async()=>{
   PIN = speicher("pin") || "";
   try{ const info=await (await fetch("/api/info")).json(); if(info.sprache==="en"){ L=T.en; document.documentElement.lang="en"; }

@@ -14901,3 +14901,37 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Volle Testreihe: 262 von 262 gruen. Mutationen: mut411 20/20 rot (eine
   davon zuerst nur durch Zeitgrenze - der Test wartete ohne Taste; jetzt
   mit Taste, und sie faellt an der Pruefung selbst).
+
+## Nachtrag Build 412: aehnliche Spiele, Filter "nie gespielt", Farben im Browser
+
+- NUTZER (zu den Ideen aus FrontierMr/Degauss 1.3.0/Pat's GUI): "1,2 und 5
+  machen wir" - Filter Gespielt/Ungespielt, aehnliche Spiele ohne Netz,
+  Theme-Editor im Browser.
+- `fe/aehnlich.py` (neu): Merkmale aus den Spieldaten (Gattung = Genre
+  hinter dem letzten "/", volles Genre, Jahr, Entwickler, Spieler), Punkte
+  3/+1, 2, 2 bzw. 1, 0,5; ab 3 Punkten; Gleichstand: eigene Wertung, Name;
+  Fassungen des Ausgangsspiels weg, je Treffer-Titel eine Fassung
+  (`town_wertung.titel_norm`), hoechstens 20.
+- frontend.py: Kontextmenue "Aehnliche Spiele" (nur Spiel mit Gattung oder
+  Entwickler) -> flache Kategorie "Aehnlich wie <Spiel>" direkt hinter der
+  aktuellen, geoeffnet; B auf ihrer obersten Ebene (`_aehnlich_zurueck`)
+  stellt Kategorie, Ordnerpfad, Zeile und Stapel wieder her und nimmt sie
+  heraus; eine neue ersetzt sie; nach einem Neuaufbau ist sie einfach weg.
+- `fe/filter.py`: Feld `gespielt` (`GESPIELT_WERTE`), `werte_sammeln`/
+  `passt`/`anwenden` mit `gespielt_fn`; frontend `_gespielt_fn()` aus
+  `_playtime_cache`; der Listenfilter-Merker traegt die Spielzeit (id) im
+  Schluessel; `_sync_gemerkte_gespielt()` nach jedem Spiel (neben
+  `_sync_recent_category`). Filterdialog: Zeilenabstand nach Platz (5
+  Felder + 2 Aktionen passen auf 320x240).
+- Verwaltung: `THEME_FELDER`, `farbe_hex`/`farbe_rgb`, GET/POST
+  `/api/theme` (schreibt das Format von `eigenes_theme_speichern`, meldet
+  `theme`/`theme_an`), Reiter "Farben" in verwaltung.html (Farbwaehler +
+  Hex, Einfarbig, Vorlagen, Vorschau, Kontrast < 3:1, Export/Import
+  `dragend_farbschema.json`; nach dem Speichern KEIN Neuladen - das
+  Frontend uebernimmt erst in seiner naechsten Runde). Frontend:
+  `_theme_stand_web()` (nur durchschaltbare Schemata), `_theme_aus_browser()`.
+- PRUEFUNG: `test_aehnlich.py`, `test_theme_browser.py` (mit Playwright);
+  angepasst: test_kontextmenue.py.
+- Volle Testreihe: 264 Tests, 263 gruen; rot war test_town.py, das die
+  Reiterliste der Verwaltung mit "town" am Ende erwartete - angepasst
+  ("town","farben"), danach gruen. Mutationen: mut412 18/18 rot.

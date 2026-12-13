@@ -13,6 +13,17 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Similar games, the "never played" filter and the colour scheme in
+  the browser.** In a game's context menu, **Similar games** finds up to
+  20 matching games of the same system without network – by kind,
+  developer, year and player count – and opens them as a list of their
+  own, "Similar to …"; B goes straight back to the game you came from.
+  The filter has a fifth line **Played** (*played* / *never played*, from
+  your own play time); remembered as a category it rebuilds itself after
+  every game. Browser management gets a **Colours** tab: your own colour
+  scheme with colour pickers, preview, contrast warning, "Save and switch
+  on" and export and import as a file. The filter dialog with five lines
+  still fits on a CRT.
 - **Shared ratings through Dragend Town.** If you share your ratings with
   the town (*System → Dragend Town → Share my ratings with the town* or in
   the browser, default OFF), you see everyone else's too – and together

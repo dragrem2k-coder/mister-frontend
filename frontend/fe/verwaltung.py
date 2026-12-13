@@ -76,6 +76,32 @@ urllib = _Modul("urllib")
 _http_server = _Modul("http.server")
 
 PORT = 8090
+# Build 412: das eigene Farbschema im Browser. Dieselben sechs Farben wie
+# THEME_FARBFELDER in frontend.py (tools/test_theme_browser.py prueft,
+# dass beide Listen gleich sind) und dieselbe Datei.
+THEME_FELDER = ("C_BG", "C_PANEL", "C_TEXT", "C_DIM", "C_TITLE", "C_ACCENT")
+THEME_DATEI = "/media/fat/frontend/theme_eigen.json"
+_HEX = re.compile(r"^#([0-9a-fA-F]{6})$")
+
+
+def farbe_hex(rgb):
+    """(16, 18, 24) -> "#101218"; Unsinn -> None."""
+    try:
+        r, g, b = (int(x) for x in rgb)
+    except (TypeError, ValueError):
+        return None
+    if not all(0 <= x <= 255 for x in (r, g, b)):
+        return None
+    return "#%02x%02x%02x" % (r, g, b)
+
+
+def farbe_rgb(text):
+    """"#101218" -> [16, 18, 24]; Unsinn -> None."""
+    m = _HEX.match(text) if isinstance(text, str) else None
+    if not m:
+        return None
+    h = m.group(1)
+    return [int(h[i:i + 2], 16) for i in (0, 2, 4)]
 AN_DATEI = "/media/fat/frontend/verwaltung_an"
 PIN_DATEI = "/media/fat/frontend/verwaltung_pin"
 PAPIERKORB = "dragend_papierkorb"
@@ -1343,8 +1369,14 @@ class Verwaltung(object):
                  host="0.0.0.0", pin_fn=None, log=lambda *_: None,
                  geaendert_fn=None, profil_fn=None, boxart=None,
                  auftrag_fn=None, auftrag_datei=None, town_datei=None,
-                 town_senden=None, town_bot=None):
+                 town_senden=None, town_bot=None, theme_fn=None,
+                 theme_datei=None):
         self.bestand = bestand
+        # Build 412: das eigene Farbschema. theme_fn() liefert, was das
+        # Frontend kennt (Vorlagen, eigenes, aktives); geschrieben wird
+        # nur die Datei - uebernommen wird in der Hauptschleife.
+        self.theme_fn = theme_fn
+        self.theme_datei = theme_datei or THEME_DATEI
         # Build 399: Dragend Town - die Einstellungen (fe/town.py) und, fuer
         # Tests, wie die Testnachricht verschickt wird.
         self.town_datei = town_datei
@@ -1500,9 +1532,77 @@ class Verwaltung(object):
             self.log("Verwaltung: %s %s: %s" % (methode, u.path, e))
             return 500, "application/json", _j({"fehler": "Dateifehler"})
 
+    # --------------------------------------- Build 412: Farbschema
+    def _theme_stand(self):
+        """Fuer die Seite: Vorlagen und eigenes Schema als #rrggbb."""
+        roh = {}
+        if self.theme_fn is not None:
+            try:
+                roh = self.theme_fn() or {}
+            except Exception as e:                       # noqa: BLE001
+                self.log("Verwaltung: Farbschema lesen: %s" % e)
+                roh = {}
+
+        def wandeln(th):
+            if not isinstance(th, dict):
+                return None
+            f = {k: farbe_hex(th.get(k)) for k in THEME_FELDER}
+            if not all(f.values()):
+                return None
+            return {"farben": f, "monochrome": bool(th.get("monochrome"))}
+        vorlagen = []
+        for name, th in (roh.get("vorlagen") or []):
+            w = wandeln(th)
+            if w:
+                w["name"] = str(name)
+                w["titel"] = str((roh.get("namen") or {}).get(name) or name)
+                vorlagen.append(w)
+        return {"vorlagen": vorlagen, "eigen": wandeln(roh.get("eigen")),
+                "aktiv": str(roh.get("aktiv") or "")}
+
+    def _theme_setzen(self, k):
+        """Das eigene Schema schreiben - im Format von frontend.py
+        (eigenes_theme_speichern): sechs Farben als [r, g, b] und
+        "monochrome". Eine falsche Farbe: 400, nichts geschrieben."""
+        farben = k.get("farben")
+        if not isinstance(farben, dict):
+            raise ValueError("keine Farben")
+        daten = {}
+        for feld in THEME_FELDER:
+            rgb = farbe_rgb(farben.get(feld))
+            if rgb is None:
+                raise ValueError("Farbe %s ungueltig" % feld)
+            daten[feld] = rgb
+        daten["monochrome"] = k.get("monochrome") is True
+        verwenden = k.get("verwenden") is True
+        ziel = self.theme_datei
+        tmp = ziel + ".tmp"
+        ordner = os.path.dirname(ziel)
+        if ordner:
+            os.makedirs(ordner, exist_ok=True)
+        try:
+            with open(tmp, "w", encoding="utf-8") as fh:
+                json.dump(daten, fh, indent=1, sort_keys=True)
+            os.replace(tmp, ziel)
+        except OSError:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+            raise
+        self.log("Verwaltung: eigenes Farbschema gespeichert%s"
+                 % (" und eingeschaltet" if verwenden else ""))
+        self.geaendert_fn("theme_an" if verwenden else "theme")
+        return {"ok": True, "verwenden": verwenden,
+                "eigen": {"farben": {f: farbe_hex(daten[f])
+                                     for f in THEME_FELDER},
+                          "monochrome": daten["monochrome"]}}
+
     def _api(self, methode, pfad, q, kopf, koerper, lesen):
         b = self.bestand
         if methode == "GET":
+            if pfad == "/api/theme":
+                return 200, "application/json", _j(self._theme_stand())
             if pfad == "/api/town":
                 return 200, "application/json", _j(self._town_stand())
             if pfad == "/api/info":
@@ -1620,6 +1720,8 @@ class Verwaltung(object):
             return 200, "application/json", _j({"ok": True})
         if pfad == "/api/town":
             return 200, "application/json", _j(self._town_setzen(k))
+        if pfad == "/api/theme":
+            return 200, "application/json", _j(self._theme_setzen(k))
         if pfad == "/api/town_test":
             from fe import town as TOWN
             d = TOWN.laden(self.town_datei)

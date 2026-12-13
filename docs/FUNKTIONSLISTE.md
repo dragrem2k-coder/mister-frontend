@@ -212,6 +212,7 @@ ein Ordner oder eine Kategorie.
 - Bewerten...
 - Town-Meinungen
 - Heft-Tests (Kultboy)
+- Ähnliche Spiele
 - Mitspieler suchen (Discord)
 - Arcade-Spiel prüfen
 - Diesen Eintrag ausblenden
@@ -424,6 +425,7 @@ steht hier - jeweils in den Worten, mit denen die Funktion im
 Quelltext selbst beschrieben ist.
 
 - **achievements** - Eigenes Erfolgssystem ("Easter Egg System"): versteckte, ereignis- basierte Erfolge (Nachteule, Marathon, Wochenend-Krieger, Comeback, Vielseitig), Profil-Statistiken, Frontend-Level, geheime Codes (Konami-artige Tastenfolgen ...
+- **aehnlich** - Aehnliche Spiele - ohne Netz (Build 412)
 - **anleitung** - Die Spielanleitung zum markierten Eintrag (Build 263)
 - **arcade** - Die Arcade-Pruefung (Build 359): startet dieses Arcade-Spiel, und wenn nicht - warum nicht? NUTZERWUNSCH, nach dem Blick auf andere Oberflaechen fuer den MiSTer: ein Arcade-Spiel, das nicht startet, sagt auf dem MiSTer nichts dazu
 - **audio** - Audio: Lautstaerke-Verwaltung, Navigations-Soundeffekte (selbst erzeugte WAVs), MusicPlayer (MP3 + Rainwave-Internetradio)

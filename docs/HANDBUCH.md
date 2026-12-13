@@ -1329,6 +1329,15 @@ Abbruch, keine Kategorie ohne Beschriftung.
 Quellkategorie bleiben, die Kategorie zeigt also weiterhin dieselben
 Spiele und bleibt weiterhin aktuell.
 
+**Gespielt / nie gespielt (Build 412).** Der Filter hat eine fünfte
+Zeile: **Gespielt** mit *gespielt* oder *nie gespielt*. Gemeint ist: schon
+einmal gestartet – das weiß Dragend aus der eigenen Spielzeit. Zur Wahl
+steht nur, was in der Liste vorkommt. Gemerkt als Kategorie („SNES / nie
+gespielt“) wird sie **nach jedem Spiel neu gebaut**: das gerade gespielte
+Spiel fällt heraus, eine leer gewordene Kategorie verschwindet und kommt
+wieder, sobald es dort wieder etwas gibt. Arcade-Spiele (.mra) filtert der
+Filter wie bisher nicht.
+
 ## 8h-5. Core-Updates: was ist neu (Build 250)
 
 `update_all` kann man seit Build 213 aus dem System-Menü starten.
@@ -1665,6 +1674,18 @@ Neustart. Zusätzlich lässt sich dort einstellen, ob die Systemfarben
 **zum Akzent hin abgemischt** werden (ein ruhigeres Gesamtbild) oder ob
 jedes System seine eigene Farbe behält. Gespeichert wird mit *Speichern
 und aktivieren*.
+
+**Im Browser (Build 412):** Verwaltung (siehe 13j), Reiter **Farben**.
+Dort gibt es für jede der sechs Farben einen Farbwähler und das Feld für
+`#rrggbb`, dazu *Einfarbig*. Mit *Ausgehen von* übernimmst du ein Schema
+als Grundlage (Dunkel, Hell, Retro-Grün, freigeschaltete geheime, das
+eigene). Die **Vorschau** folgt jeder Änderung, und bei zu wenig Kontrast
+(unter 3:1, etwa Text auf Hintergrund) steht eine Warnung darunter.
+*Speichern und einschalten* zeigt es gleich am Fernseher, *Nur speichern*
+legt es als „Eigenes“ ab. **Exportieren** lädt das Schema als
+`dragend_farbschema.json` herunter, **Importieren** lädt so eine Datei
+wieder ins Formular – zum Tauschen mit Freunden. Gespeichert wird in
+dieselbe Datei wie am Fernseher, `/media/fat/frontend/theme_eigen.json`.
 
 ---
 
@@ -2955,10 +2976,31 @@ dieser Stelle gerade geht:
 - Suchen, Filter, zu Buchstabe springen
 - Ansicht wechseln
 - Zufälliges Spiel, zufälliger Favorit
+- **Ähnliche Spiele** (seit Build 412, nur bei einem Spiel mit Genre
+  oder Entwickler – siehe unten)
 - **Was macht das?** (im Systemmenü, seit Build 369 – ganz oben): zeigt
   zum markierten Punkt die Erklärung aus `docs/Dragend_System_erklaert.pdf`
   mit Vorgabe und Hinweisen; auf einem Gruppenordner (etwa *Wartung*)
   die Einleitung der Gruppe. Die Texte gibt es nur auf Deutsch.
+
+**Ähnliche Spiele (Build 412).** Ohne Netz, aus denselben Spieldaten wie
+der Filter: Dragend sucht im selben System bis zu **20** Spiele, die dem
+markierten ähneln, und öffnet sie als eigene Liste **„Ähnlich wie
+<Spiel>“** – mit Cover, Steckbrief und Start wie in jeder Liste.
+**B führt zurück** genau zu dem Spiel, von dem du kamst; die Liste
+verschwindet dabei wieder (eine neue Suche ersetzt sie). Gezählt wird so:
+
+| Gemeinsam | Punkte |
+|---|---|
+| dieselbe Gattung (z. B. *Platform*) | 3, dasselbe volle Genre +1 |
+| derselbe Entwickler | 2 |
+| höchstens 2 Jahre auseinander | 2 (höchstens 5 Jahre: 1) |
+| beide für mehrere Spieler | 0,5 |
+
+Gezeigt wird ab 3 Punkten, das ähnlichste zuerst; bei Gleichstand zuerst,
+was du selbst gut bewertet hast. Andere Fassungen des Spiels zählen nicht
+als „ähnlich“, und von einem Treffer in mehreren Regionen steht nur eine
+Fassung da.
 
 **Version wählen (Build 360).** Liegt ein Spiel in mehreren Fassungen
 auf der Karte – „Soul Blade (USA)" und „Soul Blade (Europe)", eine
@@ -4469,6 +4511,9 @@ gespielte Spiele und Systeme; ein Balken je Tag der letzten 30 Tage; am
 längsten gespielt und am häufigsten gestartet (je zehn); Spielzeit je
 System und das Jahr im Rückblick. Die Zahlen sind dieselben wie am
 Fernseher – die Seite liest sie nur.
+
+**Seit Build 412 – Reiter *Farben*:** das eigene Farbschema mit
+Farbwählern, Vorschau, Kontrast-Warnung, Export und Import (siehe 8g-2).
 
 **Sicherheit:**
 
