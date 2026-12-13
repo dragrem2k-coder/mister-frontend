@@ -13,6 +13,17 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Spieledaten mit Entwickler, ruhigerer Start.** *Spieledaten
+  nachladen* holt aus der libretro-Datenbank jetzt auch **Entwickler,
+  Publisher und Spielreihe** (bisher nur Gattung, Jahr, Spielerzahl). Der
+  Entwickler steht in der Info-Zeile und füllt Filter, „Ähnliche Spiele“
+  und das Retro-Quiz. Ein zweiter Lauf lädt nur die neuen Datenbanken.
+  Bei voller SD-Karte bleibt die alte Datei ganz (Meldung statt halber
+  Datei), eine abgeschnittene Datenbank im Zwischenspeicher wird neu
+  geholt. Nach dem Start rechnet der Sammlungs-Index der gemeinsamen
+  Wertungen nicht mehr neben der Bedienung (er wartet, solange du
+  drückst, und merkt sich die Schlüssel), und Wertungen und Ticker holt
+  der Town-Herzschlag erst eine Minute nach dem Start.
 - **Town-Ticker, Retro-Quiz des Tages und Miniaturen in Paketen.** Der
   **Town-Ticker** zeigt unten auf der Hauptseite, was in der Town
   passiert (wer was spielt, Erfolge, Wertungen, Quiz, Nachrichten) – alle

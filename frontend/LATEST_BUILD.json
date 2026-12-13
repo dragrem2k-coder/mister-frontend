@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-413",
-  "summary": "Town-Ticker unten auf der Hauptseite, das Retro-Quiz des Tages mit Tagesliste der Town (Bot 1.8) und Miniaturen aus dem Browser in Paketen über eine offene Verbindung.",
-  "details": "BUILD 413 (enthaelt Build 412). Ticker: fe/town.py ticker_auswahl/ticker_holen (Schalter 'ticker', Vorgabe AUS, Herzschlag), frontend.py _town_ticker_zeichnen/_town_ticker_takt (Band im unteren Rand ab 640, alle 8 s, nur im Leerlauf), Menue town_ticker_an, Verwaltung-Haekchen. Quiz: fe/quiz.py (Fragen aus Entwickler/Jahr/Gattung, Datum als Zufall, 100+50 Punkte, quiz.json), frontend.py quiz_bildschirm (2x2 ab 640, Liste auf CRT, erster Versuch zaehlt, Nachholen), town_quiz; Bot 1.8 /api/quiz, /quiz. Miniaturen: POST /api/miniaturen_paket (DMP1), Browser buendelt 48 Stueck/4 MB, 2 parallel. Tests: test_quiz.py, test_ticker.py, test_miniaturen_paket.py."
+  "build_id": "2026-11-28-414",
+  "summary": "Spieledaten nachladen holt jetzt auch Entwickler, Publisher und Spielreihe, übersteht eine volle SD-Karte, und nach dem Start rechnet nichts Schweres mehr neben der Bedienung.",
+  "details": "BUILD 414. mister_gameinfo.py v1.2: libretro metadat developer/publisher/franchise (DB_FELDER), Schreiben ueber .tmp + os.replace (Meldung bei voller Karte), abgeschnittene DAT im Cache wird neu geholt (dat_vollstaendig). frontend.py: Info-Zeile zeigt FILTER.entwickler_von(meta); Town-Index mit Schluessel-Merker und Luft alle 256 Spiele, wartet bei Bedienung (hoechstens 30 s). fe/town.py: Wertungen und Ticker erst ab der zweiten Herzschlag-Runde. Tests: test_gameinfo_entwickler.py, test_kaltstart_ruhe.py."
 }

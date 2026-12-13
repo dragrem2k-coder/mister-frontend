@@ -503,7 +503,7 @@ Scripts category in the frontend itself):
 ```bash
 python3 /media/fat/frontend/mister_boxart.py            # covers, CRT size
 python3 /media/fat/frontend/mister_boxart.py hd          # additionally sharp covers for HDMI
-python3 /media/fat/frontend/mister_gameinfo.py           # year/genre/player count
+python3 /media/fat/frontend/mister_gameinfo.py           # year/genre/players/developer
 ```
 
 **Where the covers come from - two stages, first hit wins (since Build 336):**
@@ -518,6 +518,18 @@ python3 /media/fat/frontend/mister_gameinfo.py           # year/genre/player cou
    still missing.
 
 The former mirror source was removed in Build 336.
+
+**Where the game info comes from:** the libretro database (GitHub) –
+genre, year, player count and since build 414 also **developer,
+publisher and series**. The developer then shows in the info line (when
+no gamelist.xml names a manufacturer) and helps the filter, "Similar
+games" and the retro quiz. If you have downloaded before, just run
+*Download game info* again: the old databases are cached, only the three
+new ones are fetched. If the SD card is full, the old file stays intact
+and the run says which systems were not saved; a database cut off that
+way is fetched again next time. For computer systems, Neo Geo, Saturn,
+PlayStation and Mega-CD libretro has no such data – only a
+`gamelist.xml` (e.g. from Skraper) helps there.
 
 The file extension is determined from the **content**, not from the
 name on the server - some servers report the wrong file type for

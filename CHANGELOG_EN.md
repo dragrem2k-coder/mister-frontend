@@ -13,6 +13,17 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Game info with developer, calmer start.** *Download game info* now
+  also fetches **developer, publisher and series** from the libretro
+  database (before only genre, year, player count). The developer shows
+  in the info line and feeds the filter, "Similar games" and the retro
+  quiz. A second run only downloads the new databases. With a full SD
+  card the old file stays intact (a message instead of half a file), and
+  a cut-off database in the cache is fetched again. After start-up the
+  collection index of the shared ratings no longer computes alongside
+  the controls (it waits while you press buttons and remembers the
+  keys), and the town heartbeat fetches ratings and the ticker only one
+  minute after start.
 - **Town ticker, retro quiz of the day and thumbnails in packets.** The
   **town ticker** shows at the bottom of the main page what is going on in
   the town (who plays what, achievements, ratings, quiz, messages) – the

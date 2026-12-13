@@ -556,7 +556,7 @@ Scripts-Ordner im System-Menü):
 python3 /media/fat/frontend/mister_boxart.py            # Cover, CRT-Groesse
 python3 /media/fat/frontend/mister_boxart.py hd          # zusätzlich scharfe Cover für HDMI
 python3 /media/fat/frontend/mister_boxart.py hd neu      # vorhandene Cover ERSETZEN
-python3 /media/fat/frontend/mister_gameinfo.py           # Jahr/Genre/Spieleranzahl
+python3 /media/fat/frontend/mister_gameinfo.py           # Jahr/Genre/Spieler/Entwickler
 ```
 
 **Woher die Cover kommen - zwei Stufen, erster Treffer gewinnt (seit Build 336):**
@@ -572,6 +572,20 @@ python3 /media/fat/frontend/mister_gameinfo.py           # Jahr/Genre/Spieleranz
 
 Die frühere Spiegel-Quelle ist seit Build 336
 entfernt.
+
+**Woher die Spielinfos kommen:** aus der libretro-Datenbank (GitHub) –
+Gattung, Jahr, Spielerzahl und seit Build 414 auch **Entwickler,
+Publisher und Spielreihe**. Der Entwickler steht dann in der Info-Zeile
+(wenn keine gamelist.xml einen Hersteller nennt) und hilft dem Filter,
+„Ähnliche Spiele“ und dem Retro-Quiz. Wer schon einmal geladen hat,
+startet *Spieledaten nachladen* einfach noch einmal: die alten
+Datenbanken liegen im Zwischenspeicher, nur die drei neuen werden
+geholt. Ist die SD-Karte voll, bleibt die alte Datei ganz und der
+Lauf sagt, welche Systeme nicht gespeichert wurden; eine dabei
+abgeschnittene Datenbank wird beim nächsten Lauf neu geholt. Für
+Computer-Systeme, Neo Geo, Saturn, PlayStation und Mega-CD hat libretro
+keine solchen Daten – dort hilft nur eine `gamelist.xml` (z. B. aus
+Skraper).
 
 Die Dateiendung wird nach dem **Inhalt** bestimmt, nicht nach dem
 Namen auf dem Server - manche Server melden für Bilder einen falschen

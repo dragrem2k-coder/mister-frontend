@@ -3,10 +3,18 @@
 """
 mister_gameinfo.py - Spiele-Metadaten-Downloader, laeuft AUF DEM MISTER
 ========================================================================
-v1.1
+v1.2
 Keine Abhaengigkeiten - nur Python-Standardbibliothek.
 
 Versionshistorie:
+  v1.2 - (Build 414) Dazu Entwickler, Publisher und Spielreihe aus
+         derselben libretro-Datenbank (metadat/developer, publisher,
+         franchise). Bisher kam der Entwickler nur aus einer gamelist.xml
+         oder der fremden gameinfo.tsv - Filter, "Aehnliche Spiele" und
+         das Retro-Quiz hatten deshalb oft keinen. Ausserdem: alles wird
+         ueber eine .tmp-Datei geschrieben (eine volle SD-Karte hinterliess
+         sonst halbe Dateien), und eine abgeschnittene Datenbank im
+         Zwischenspeicher wird neu geholt statt fuer immer benutzt.
   v1.1 - collect_roms() ohne Tiefenbegrenzung (vorher max. 2 Ordner-
          ebenen "wie im Frontend") - beliebig tief sortierte ROM-
          Ordner werden jetzt vollstaendig durchsucht. Neu:
@@ -17,7 +25,8 @@ Versionshistorie:
          libretro-Datenbank gematcht wuerden.
   v1.0 - Erste Version.
 
-Holt Genre, Erscheinungsjahr und Spieleranzahl aus der libretro-Datenbank
+Holt Genre, Erscheinungsjahr, Spieleranzahl, Entwickler, Publisher und
+Spielreihe aus der libretro-Datenbank
 (github.com/libretro/libretro-database), gleicht sie mit deinen ROMs ab
 und schreibt die meta/<System>.json-Dateien, die das Frontend im
 Info-Panel anzeigt.
@@ -92,7 +101,14 @@ except Exception as _e:                              # noqa: BLE001
 
 DB_RAW = ("https://raw.githubusercontent.com/libretro/"
           "libretro-database/master/metadat")
-DB_KINDS = ["genre", "releaseyear", "maxusers"]
+DB_KINDS = ["genre", "releaseyear", "maxusers",
+            # v1.2 (Build 414)
+            "developer", "publisher", "franchise"]
+# Welche Datenbank in welches Feld von meta/<System>.json geht.
+# "developer" liest das Frontend ueber fe/filter.entwickler_von().
+DB_FELDER = (("genre", "genre"), ("releaseyear", "year"),
+             ("maxusers", "players"), ("developer", "developer"),
+             ("publisher", "publisher"), ("franchise", "franchise"))
 UA = {"User-Agent": "MiSTer-Frontend-Gameinfo/1.0"}
 
 # ---------------------------------------------------------------------------
@@ -119,26 +135,67 @@ def http_get(url, timeout=60):
 # DAT-Dateien holen und parsen
 # ---------------------------------------------------------------------------
 
+def dat_vollstaendig(text):
+    """Sieht eine DAT-Datei ganz aus? Kopf da, letzter Block zu. Eine
+    abgeschnittene (volle SD-Karte, abgebrochener Download) faellt
+    durch - sie wuerde sonst ohne --refresh fuer immer benutzt."""
+    t = (text or "").rstrip()
+    return "clrmamepro" in t[:400] and t.endswith(")")
+
+
+def schreiben(pfad, text):
+    """Ueber eine .tmp-Datei: entweder die ganze neue Datei oder die alte
+    bleibt. -> True/False (False z. B. bei voller Karte)."""
+    tmp = pfad + ".tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(text)
+        os.replace(tmp, pfad)
+        return True
+    except OSError as e:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        print("  NICHT GESCHRIEBEN: %s (%s) - ist die SD-Karte voll?"
+              % (pfad, e.strerror or e))
+        return False
+
+
 def fetch_dat(sysname, kind, refresh):
-    os.makedirs(CACHE_BASE, exist_ok=True)
+    try:
+        os.makedirs(CACHE_BASE, exist_ok=True)
+    except OSError:
+        pass
     cache = os.path.join(CACHE_BASE, "%s_%s.dat"
                          % (re.sub(r"\W+", "_", sysname), kind))
     if os.path.exists(cache) and not refresh:
-        return open(cache, "r", errors="replace").read()
+        try:
+            alt = open(cache, "r", errors="replace").read()
+        except OSError:
+            alt = ""
+        if dat_vollstaendig(alt):
+            return alt
+        print("  %s: Zwischenspeicher unvollstaendig - neu holen" % kind)
     url = "%s/%s/%s.dat" % (DB_RAW, kind, urllib.parse.quote(sysname))
     try:
         data = http_get(url).decode("utf-8", "replace")
     except Exception as e:
         print("  %s: nicht abrufbar (%s)" % (kind, e))
         return ""
-    with open(cache, "w") as f:
-        f.write(data)
+    if dat_vollstaendig(data):
+        schreiben(cache, data)
     return data
 
 _FIELD_RE = {
     "genre":       re.compile(r'genre\s+"([^"]*)"'),
     "releaseyear": re.compile(r'releaseyear\s+"([^"]*)"'),
     "maxusers":    re.compile(r'users\s+(\d+)'),
+    # v1.2: am Zeilenanfang, damit "developer" nicht in einem anderen
+    # Wort gefunden wird
+    "developer":   re.compile(r'(?m)^\s*developer\s+"([^"]*)"'),
+    "publisher":   re.compile(r'(?m)^\s*publisher\s+"([^"]*)"'),
+    "franchise":   re.compile(r'(?m)^\s*franchise\s+"([^"]*)"'),
 }
 _COMMENT_RE = re.compile(r'comment\s+"([^"]*)"')
 
@@ -149,8 +206,8 @@ def parse_dat(text, kind):
     for block in text.split("game ("):
         cm = _COMMENT_RE.search(block)
         fm = field_re.search(block)
-        if cm and fm:
-            out.setdefault(cm.group(1), fm.group(1))
+        if cm and fm and fm.group(1).strip():
+            out.setdefault(cm.group(1), fm.group(1).strip())
     return out
 
 # ---------------------------------------------------------------------------
@@ -301,6 +358,7 @@ def main():
 
     os.makedirs(META_BASE, exist_ok=True)
     total = with_meta = 0
+    fehlgeschlagen = []
     t0 = time.time()
     for syskey, (folders, ext_db_map) in SYSTEMS.items():
         if only and syskey not in only:
@@ -310,16 +368,14 @@ def main():
             continue
         print("== %s: %d ROMs" % (syskey, len(roms)), flush=True)
 
-        db = {}                      # Spielname -> {genre, year, players}
+        db = {}       # Spielname -> {genre, year, players, developer, ...}
         # Ein Core kann Spiele MEHRERER Systeme abspielen, und die
         # liegen bei libretro in getrennten Datenbanken - beim
         # Master-System-Core zum Beispiel zusaetzlich Game Gear (.gg).
         # Deshalb alle Datenbanken dieses Systems einlesen und
         # zusammenfuehren, statt nur einer.
         for datenbank in sorted(set(ext_db_map.values())):
-            for kind, out_key in (("genre", "genre"),
-                                  ("releaseyear", "year"),
-                                  ("maxusers", "players")):
+            for kind, out_key in DB_FELDER:
                 text = fetch_dat(datenbank, kind, refresh)
                 parsed = parse_dat(text, kind)
                 for name, val in parsed.items():
@@ -347,12 +403,19 @@ def main():
                 meta[rom] = m
                 with_meta += 1
         out = os.path.join(META_BASE, syskey + ".json")
-        with open(out, "w") as f:
-            json.dump(meta, f)
-        print("  %d/%d mit Infos -> %s" % (len(meta), len(roms), out))
+        if schreiben(out, json.dumps(meta)):
+            mit_entw = sum(1 for m in meta.values() if m.get("developer"))
+            print("  %d/%d mit Infos (%d mit Entwickler) -> %s"
+                  % (len(meta), len(roms), mit_entw, out))
+        else:
+            fehlgeschlagen.append(syskey)
 
     print("\nFertig nach %.1f min: %d ROMs, %d mit Infos"
           % ((time.time() - t0) / 60, total, with_meta))
+    if fehlgeschlagen:
+        print("ACHTUNG: nicht gespeichert (SD-Karte voll?): %s - die alten "
+              "Daten bleiben. Platz schaffen und noch einmal starten."
+              % ", ".join(fehlgeschlagen))
     print("Hinweis: Frontend neu starten bzw. Kategorie wechseln,")
     print("damit die neuen Infos geladen werden.")
 

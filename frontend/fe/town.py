@@ -83,6 +83,7 @@ USER_AGENT = ("DragendFrontend/1.0 "
 ABSENDER = "Dragend Town"
 BOT_KOPF = "X-Town-Schluessel"
 HERZSCHLAG = 60.0               # Sekunden zwischen zwei Lebenszeichen
+START_RUHE_RUNDEN = 1           # Build 414: so viele Runden ohne Schweres
 GESPIELT_AB = 60                # kuerzere Runden zaehlen nicht
 SEKUNDEN_MAX = 24 * 3600
 # Build 411: der Herzschlag-Faden schlaeft mit dem echten sleep - ein
@@ -576,7 +577,9 @@ class Town(object):
             return False
 
         def lauf():
+            runde = 0
             while True:
+                runde += 1
                 try:
                     self.herzschlag_einmal()
                 except Exception as e:                   # noqa: BLE001
@@ -586,14 +589,20 @@ class Town(object):
                     self.online_holen()
                 except Exception as e:                   # noqa: BLE001
                     LOG("Town: online: %s" % type(e).__name__)
-                try:
-                    self.wertungen_takt()
-                except Exception as e:                   # noqa: BLE001
-                    LOG("Town: Wertungen: %s" % type(e).__name__)
-                try:
-                    self.ticker_holen()
-                except Exception as e:                   # noqa: BLE001
-                    LOG("Town: Ticker: %s" % type(e).__name__)
+                # Build 414: das Schwere (Wertungen holen und abgleichen,
+                # Ticker) erst ab der zweiten Runde - eine Minute nach dem
+                # Start, nicht mitten in den ersten Aufbau und die
+                # Vorarbeit hinein (Nutzer: "es ruckelt nach Kaltstart").
+                # Bis dahin gilt die Kopie vom letzten Mal.
+                if runde > START_RUHE_RUNDEN:
+                    try:
+                        self.wertungen_takt()
+                    except Exception as e:               # noqa: BLE001
+                        LOG("Town: Wertungen: %s" % type(e).__name__)
+                    try:
+                        self.ticker_holen()
+                    except Exception as e:               # noqa: BLE001
+                        LOG("Town: Ticker: %s" % type(e).__name__)
                 _SCHLAF(HERZSCHLAG)
         self._faden = threading.Thread(target=lauf, daemon=True)
         self._faden.start()

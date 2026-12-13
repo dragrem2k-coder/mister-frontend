@@ -423,6 +423,9 @@ import fe.town as TOWN              # Build 399: Dragend Town (Discord)
 import fe.town_wertung as TW        # Build 411: gemeinsame Wertungen
 import fe.aehnlich as AEHN          # Build 412: aehnliche Spiele
 import fe.quiz as QZ                # Build 413: Retro-Quiz des Tages
+# Build 414: Hintergrundfaeden schlafen mit dem echten sleep (ein Test
+# ersetzt time.sleep beim Bauen kurz - siehe fe/town.py, _SCHLAF).
+_ECHT_SCHLAF = time.sleep
 # Modul-qualifiziert statt "from ... import C_BG": diese Werte werden
 # zur Laufzeit gesetzt (siehe farben_anwenden()), ein importierter Name
 # waere eine eingefrorene Kopie. Siehe den Modul-Kopf von
@@ -20329,8 +20332,11 @@ class Frontend:
             info_src.append(t("year", meta["year"]))
         if meta.get("genre"):
             info_src.append(str(meta["genre"]))
-        if meta.get("manufacturer"):
-            info_src.append(str(meta["manufacturer"]))
+        # Build 414: ohne Hersteller (gamelist.xml, .mra) der Entwickler
+        # aus "Spieledaten nachladen" bzw. der fremden gameinfo.tsv
+        _hersteller = FILTER.entwickler_von(meta)
+        if _hersteller:
+            info_src.append(str(_hersteller))
         played_entry = self._playtime_cache.get(name) \
             if hasattr(self, "_playtime_cache") else None
         played = format_playtime(played_entry.get("seconds")
@@ -29932,12 +29938,45 @@ class Frontend:
         kats = [c for c in self.cats if not (c[2] is None and c[0] in ohne)]
         return kats, tuple(id(c[1]) for c in kats)
 
-    def _town_index_bauen(self, kats):
+    # Build 414: der Index im Hintergrund darf das Scrollen nicht bremsen.
+    # Nutzer: "es ruckelt nach Kaltstart" - auf dem MiSTer rechnet der
+    # Index bei 20000 Spielen 2-3 Sekunden, und in der Zeit teilt sich der
+    # Faden den Interpreter mit der Bedienung. Jetzt: alle
+    # TW_INDEX_HAPPEN Spiele kurz Luft lassen, und solange jemand eine
+    # Taste drueckt, wartet er (hoechstens TW_INDEX_WARTEN Sekunden am
+    # Stueck). Die Schluessel werden gemerkt - ein Neuaufbau nach einer
+    # Aenderung der Kategorien rechnet nur noch die neuen.
+    TW_INDEX_HAPPEN = 256
+    TW_INDEX_WARTEN = 30.0
+    TW_SCHLUESSEL_MAX = 100000
+
+    def _town_index_luft(self):
+        """Im Faden zwischen zwei Happen: kurz abgeben, und warten, solange
+        bedient wird."""
+        _ECHT_SCHLAF(0.002)
+        for _n in range(int(self.TW_INDEX_WARTEN / 0.1)):
+            if (time.monotonic() - getattr(self, "_last_input_time", 0.0)
+                    >= 1.0):
+                break
+            _ECHT_SCHLAF(0.1)
+
+    def _town_schluessel(self, sk, label):
+        merk = getattr(self, "_tw_schluessel_merk", None)
+        if merk is None or len(merk) > self.TW_SCHLUESSEL_MAX:
+            merk = self._tw_schluessel_merk = {}
+        k = merk.get((sk, label), False)
+        if k is False:
+            k = merk[(sk, label)] = TW.spiel_schluessel(sk, label)
+        return k
+
+    def _town_index_bauen(self, kats, luft=None):
         """{Schluessel: (label, kind, arg)} ueber die Kategorien - welche
         Spiele die eigene Sammlung hat. Ein Spiel traegt sein System
         selbst (arg[2], .mra = Arcade), also zaehlen auch gemischte
-        Listen; doppelte schaden nicht (der erste gilt)."""
+        Listen; doppelte schaden nicht (der erste gilt).
+        luft: im Hintergrund alle TW_INDEX_HAPPEN Spiele aufgerufen."""
         index = {}
+        zaehler = [0]
 
         def lauf(knoten, kat_sk, tiefe=0):
             if isinstance(knoten, dict):
@@ -29948,6 +29987,10 @@ class Frontend:
             else:
                 return
             for it in items:
+                if luft is not None:
+                    zaehler[0] += 1
+                    if zaehler[0] % self.TW_INDEX_HAPPEN == 0:
+                        luft()
                 try:
                     kind = it[1]
                     arg = it[2] if len(it) > 2 else None
@@ -29958,8 +30001,8 @@ class Frontend:
                         continue
                 elif not WT.ist_automat(kind, arg):
                     continue
-                k = TW.spiel_schluessel(self._wertung_syskey(it, kat_sk),
-                                        it[0])
+                k = self._town_schluessel(self._wertung_syskey(it, kat_sk),
+                                          it[0])
                 if k and k not in index:
                     index[k] = (it[0], kind, arg)
             if tiefe < 12:
@@ -29992,7 +30035,8 @@ class Frontend:
 
         def bauen():
             try:
-                index = self._town_index_bauen(kats)
+                index = self._town_index_bauen(
+                    kats, luft=self._town_index_luft)
             except Exception:                            # noqa: BLE001
                 LOG("Town-Index:\n" + traceback.format_exc())
                 index = {}

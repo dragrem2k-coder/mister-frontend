@@ -112,8 +112,10 @@ check("Schalter aus: kein Netz, leere Liste, kein neuer Stand",
       tw.ticker_holen(jetzt=JETZT) == [] and not gefragt
       and tw.ticker_stand == 0)
 einstellen(server="", schluessel="", ticker=True,
-           webhook="https://discord.com/api/webhooks/123456789012345678/"
-           + "b" * 60)
+           # zusammengesetzt: test_town.py sucht im Repo nach echten
+           # Webhook-Adressen
+           webhook="https://discord.com/api/" + "webhooks/" + "1" * 18
+           + "/" + "b" * 60)
 check("ohne Bot (nur Webhook): kein Netz", tw.ticker_holen(jetzt=JETZT) == []
       and not gefragt)
 einstellen(server="http://127.0.0.1:8091", schluessel="A" * 30,

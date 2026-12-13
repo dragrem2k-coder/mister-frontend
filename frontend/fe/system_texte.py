@@ -728,8 +728,9 @@ GRUPPEN = [
                    "dort, wo das Frontend sucht.",
               vorgabe=None, marken=("netz",)),
          dict(kinds=("gameinfo_download",), titel="Spieledaten nachladen",
-              text="Lädt Jahr, Genre, Entwickler und Spielerzahl zu deinen "
-                   "Spielen.",
+              text="Lädt Jahr, Genre, Spielerzahl, Entwickler, Publisher "
+                   "und Spielreihe zu deinen Spielen (libretro-Datenbank). "
+                   "Ein zweiter Lauf lädt nur fehlende Datenbanken nach.",
               vorgabe=None, marken=("netz",)),
          dict(kinds=("redraw",), titel="Anzeige neu aufbauen",
               text="Liest die Bildschirmgröße neu und zeichnet alles neu – "

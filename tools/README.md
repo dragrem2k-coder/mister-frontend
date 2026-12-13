@@ -14974,3 +14974,38 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Volle Testreihe: 267 Tests, 266 gruen; rot war test_town.py, das die
   Town-Gruppe ohne Quiz und Ticker erwartete - angepasst, danach gruen.
   Mutationen: mut413 19/19 rot.
+
+## Nachtrag Build 414: Spieledaten mit Entwickler, ruhigerer Kaltstart
+
+- NUTZER: "SD Karte war voll und Spieledaten nicht geladen, haben wir noch
+  andere Quellen fuer die Metadaten? ... es ruckelt nach Kaltstart, haben
+  wir irgendwo nen Fehler drin? Letzten 3-4 Builds?" - "Nur 1 und pruefen".
+- `mister_gameinfo.py` v1.2: libretro `metadat/developer`, `publisher`,
+  `franchise` dazu (`DB_FELDER`; "developer" liest
+  `filter.entwickler_von`); Regex am Zeilenanfang, leere Werte weg.
+  `schreiben()` ueber .tmp + os.replace (volle Karte: alte Datei bleibt,
+  Meldung, Liste am Ende); `dat_vollstaendig()` - eine abgeschnittene DAT
+  im Zwischenspeicher wird neu geholt statt ohne --refresh fuer immer
+  benutzt. Vorher schrieb der Lauf meta/<System>.json und den Cache direkt:
+  bei voller Karte blieben halbe Dateien.
+- frontend.py: die Info-Zeile zeigt `FILTER.entwickler_von(meta)` (vorher
+  nur "manufacturer").
+- Kaltstart, gefunden in Build 411: der Sammlungs-Index fuer die
+  gemeinsamen Wertungen (am PC 118 ms fuer 20000 Spiele, auf dem MiSTer
+  grob 2-3 s) lief im Hintergrund mitten in den ersten Aufbau, und die
+  erste Herzschlag-Runde holte gleich die Wertungen. Jetzt:
+  `_town_schluessel()` merkt die Schluessel (zweiter Aufbau rechnet keinen
+  neu), `_town_index_luft()` alle 256 Spiele (2 ms abgeben; solange
+  bedient wird, warten, hoechstens 30 s), `START_RUHE_RUNDEN` in
+  fe/town.py: Wertungen und Ticker erst ab der zweiten Runde. Die Builds
+  412/413 tun beim Start nichts Schweres. Hauptverdacht fuer das Ruckeln
+  bleibt die volle Karte (Miniaturen-Zwischenspeicher konnte nicht
+  geschrieben werden, nach jedem Kaltstart wurde jedes Cover neu
+  verkleinert).
+- Nebenbei: tools/test_ticker.py (Build 413) enthielt eine Adresse in
+  Webhook-Form - test_town.py ("kein echter Webhook im Repo") wurde
+  dadurch rot, sobald die Datei im Repo lag. Jetzt zusammengesetzt.
+- PRUEFUNG: `test_gameinfo_entwickler.py`, `test_kaltstart_ruhe.py`.
+- Volle Testreihe: 269 Tests, 268 gruen; rot war test_town.py (die
+  Webhook-Form in test_ticker.py, s. o.) - behoben, danach gruen.
+  Mutationen: mut414 10/10 rot.
