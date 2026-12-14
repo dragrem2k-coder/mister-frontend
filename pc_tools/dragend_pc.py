@@ -50,7 +50,7 @@ if HIER not in sys.path:
 import dragend_pc_netz as NETZ                           # noqa: E402
 import dragend_pc_arbeit as ARB                          # noqa: E402
 
-VERSION = "1.3"
+VERSION = "1.4"
 # Ab diesem Frontend-Build kann der MiSTer alles, was das Programm fragt
 # (er meldet seinen Build seit 394 in /api/info). Aelter: Hinweis.
 MINDEST_BUILD = 394
@@ -101,9 +101,10 @@ TEXTE = {
         "ko_text": "Holt die fehlenden Cover selbst (dieselbe Quelle wie "
         "„Boxarts nachladen“ am MiSTer), legt sie als JPEG ab, lässt den "
         "Auftrag erstellen und rechnet gleich die Miniaturen – der MiSTer "
-        "rechnet nichts. Braucht Dragend ab Build 416.",
+        "rechnet nichts. Braucht Dragend ab Build 417.",
         "ko_start": "Cover laden und Miniaturen rechnen",
-        "ko_suchen": "Suche Spiele ohne Cover … %s von %s Systemen",
+        "ko_suchen": "Suche Spiele ohne Cover … %s von %s Systemen (%s "
+        "Spiele geprüft)",
         "ko_laden": "Cover %s von %s · %s geladen · %s nicht gefunden · "
         "%s Fehler",
         "ko_auftrag": "Das Frontend stellt den Miniaturen-Auftrag zusammen "
@@ -217,9 +218,10 @@ TEXTE = {
         "ko_text": "Fetches the missing covers itself (same source as "
         "\u201cDownload box art\u201d on the MiSTer), stores them as JPEG, has "
         "the job created and computes the thumbnails right away – the "
-        "MiSTer computes nothing. Needs Dragend build 416 or newer.",
+        "MiSTer computes nothing. Needs Dragend build 417 or newer.",
         "ko_start": "Fetch covers and compute thumbnails",
-        "ko_suchen": "Looking for games without a cover … %s of %s systems",
+        "ko_suchen": "Looking for games without a cover … %s of %s systems "
+        "(%s games checked)",
         "ko_laden": "Cover %s of %s · %s fetched · %s not found · %s errors",
         "ko_auftrag": "The frontend is collecting the thumbnail job … "
         "(visible on the TV)",
@@ -387,7 +389,8 @@ def fortschritt_text(art, st, t):
                                      st.get("fehler", 0)),
                     st.get("fertig", 0), st.get("gesamt", 0))
         return (t["ko_suchen"] % (st.get("sys_fertig", 0),
-                                  st.get("sys_gesamt", 0)),
+                                  st.get("sys_gesamt", 0),
+                                  st.get("geprueft", 0)),
                 st.get("sys_fertig", 0), st.get("sys_gesamt", 0))
     if art == "mini":
         erledigt = st.get("cover", 0) + st.get("weg", 0)

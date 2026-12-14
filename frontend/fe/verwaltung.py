@@ -720,16 +720,73 @@ class Bestand(object):
         if not self.bekannt(sk):
             raise ValueError("unbekanntes System")
         spiele = self.spiele(sk)
-        # Build 416: die libretro-Datenbank je Spiel (nach der Endung, wie
-        # mister_boxart.py) - damit Dragend PC die Cover selbst holen kann
-        dbs = self._cover_datenbanken(sk)
-        fehlend = [{"name": x["name"], "anzeige": x["anzeige"],
-                    "pfad": x["pfad"], "ordner": x["ordner"],
-                    "db": dbs.get(os.path.splitext(x["pfad"])[1].lower())}
-                   for x in spiele if not self._cover_da(sk, x["name"])]
+        fehlend = self._fehlend(sk, spiele)
         return {"key": sk, "name": self.systemname(sk),
                 "spiele": len(spiele), "mit": len(spiele) - len(fehlend),
                 "fehlend": fehlend, "boxart": self.boxart_moeglich(sk)}
+
+    # Build 417: NUTZER (Foto von Dragend PC: "Fehler: ... nicht
+    # erreichbar: timed out" - "der MiSTer friert quasi bis zu diesem
+    # Fehler ein"). Der Komplettlauf fragte je System cover_stand() ab;
+    # bei einem grossen System rechnete der Server-Faden laenger als die
+    # 30 Sekunden des Programms - und so lange bekam das Frontend kaum
+    # noch Rechenzeit: ein rechnender Faden haelt die GIL, und der
+    # Hauptfaden wartet nach jedem kurzen Systemaufruf erneut auf sie.
+    # Deshalb jetzt: alle COVER_HAPPEN Spiele kurz abgeben, und fuer den
+    # Komplettlauf cover_fehlend() - in Teilen, die je nur ein, zwei
+    # Sekunden dauern.
+    COVER_HAPPEN = 20
+    COVER_PAUSE = 0.004
+    FEHLEND_TEIL_MAX = 2000
+    SPIELE_MERKEN = 120.0
+
+    def _fehlend(self, sk, spiele):
+        """Die Spiele ohne Cover - mit der libretro-Datenbank je Spiel
+        (Build 416, nach der Endung wie mister_boxart.py)."""
+        dbs = self._cover_datenbanken(sk)
+        raus = []
+        for n, x in enumerate(spiele, 1):
+            if n % self.COVER_HAPPEN == 0:
+                time.sleep(self.COVER_PAUSE)
+            if not self._cover_da(sk, x["name"]):
+                raus.append({"name": x["name"], "anzeige": x["anzeige"],
+                             "pfad": x["pfad"], "ordner": x["ordner"],
+                             "db": dbs.get(os.path.splitext(
+                                 x["pfad"])[1].lower())})
+        return raus
+
+    def _spiele_gemerkt(self, sk):
+        """spiele(sk), fuer SPIELE_MERKEN Sekunden gemerkt - die Teile
+        von cover_fehlend() lesen die Ordner nicht jedes Mal neu."""
+        merk = getattr(self, "_spiele_merk", None)
+        if merk is None:
+            merk = self._spiele_merk = {}
+        jetzt = time.monotonic()
+        alt = merk.get(sk)
+        if alt is not None and jetzt - alt[0] < self.SPIELE_MERKEN:
+            return alt[1]
+        liste = self.spiele(sk)
+        merk[sk] = (jetzt, liste)
+        return liste
+
+    def cover_fehlend(self, sk, von, anzahl):
+        """Build 417: die Spiele ohne Cover in Teilen - {key, boxart,
+        spiele, von, bis, fehlend}. Ohne Boxart-Download wird gar nicht
+        erst gesucht."""
+        if not self.bekannt(sk):
+            raise ValueError("unbekanntes System")
+        if isinstance(von, bool) or isinstance(anzahl, bool) \
+                or not isinstance(von, int) or not isinstance(anzahl, int) \
+                or von < 0 or not 0 < anzahl <= self.FEHLEND_TEIL_MAX:
+            raise ValueError("Bereich ungueltig")
+        if not self.boxart_moeglich(sk):
+            return {"key": sk, "boxart": False, "spiele": 0, "von": von,
+                    "bis": von, "fehlend": []}
+        spiele = self._spiele_gemerkt(sk)
+        bis = min(len(spiele), von + anzahl)
+        return {"key": sk, "boxart": True, "spiele": len(spiele),
+                "von": von, "bis": max(von, bis),
+                "fehlend": self._fehlend(sk, spiele[von:bis])}
 
     def _cover_datenbanken(self, sk):
         """{Endung: libretro-Datenbank} - dieselbe Zuordnung wie
@@ -1722,6 +1779,14 @@ class Verwaltung(object):
             if pfad == "/api/cover_stand":
                 return 200, "application/json", _j(
                     b.cover_stand((q.get("sys") or [""])[0]))
+            if pfad == "/api/cover_fehlend":
+                try:
+                    von = int((q.get("von") or [""])[0])
+                    anzahl = int((q.get("anzahl") or [""])[0])
+                except ValueError:
+                    raise ValueError("Bereich ungueltig")
+                return 200, "application/json", _j(b.cover_fehlend(
+                    (q.get("sys") or [""])[0], von, anzahl))
             if pfad == "/api/statistik":
                 return 200, "application/json", _j(b.statistik())
             if pfad == "/api/bewertungen":

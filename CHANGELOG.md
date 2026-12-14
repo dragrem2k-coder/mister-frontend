@@ -13,6 +13,15 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Komplettlauf ohne Hänger (Dragend PC 1.4).** Der Komplettlauf fragte
+  je System alle Spiele ohne Cover auf einmal ab; bei einem großen System
+  dauerte das länger als 30 Sekunden („nicht erreichbar: timed out“), und
+  so lange stand das Frontend am Fernseher fast still. Jetzt wird in
+  kurzen Teilen gesucht (`/api/cover_fehlend`, 400 Spiele je Anfrage, mit
+  Pause dazwischen), Systeme ohne Boxart-Download werden gar nicht erst
+  durchsucht, und der MiSTer gibt beim Suchen alle 20 Spiele kurz Rechenzeit
+  ab – auch auf der Cover-Seite und im Browser. Braucht Build 417 und
+  Dragend PC 1.4 (Release pc-v1.4).
 - **Dragend PC 1.3: Cover laden und Miniaturen in einem Durchgang.** Auf
   der Seite *Miniaturen* holt **Cover laden und Miniaturen rechnen** die
   fehlenden Cover am PC selbst (dieselbe Quelle und Zuordnung wie

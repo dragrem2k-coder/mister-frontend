@@ -4139,7 +4139,7 @@ pickers, preview, contrast warning, export and import (see 8g-2).
 What the browser management can do, as a program of its own – plus a
 few things a program does better.
 
-**Download:** [Dragend-PC.exe in its own release pc-v1.3](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.3) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
+**Download:** [Dragend-PC.exe in its own release pc-v1.4](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.4) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
 installation. Windows may warn on the first start ("unknown publisher"):
 *More info → Run anyway*. Without the EXE (also Linux and Mac): in the
 `pc_tools` folder run `python3 dragend_pc.py` (plus `pip install pillow
@@ -4180,8 +4180,9 @@ fetched, how many libretro does not have, how much space JPEG saved and
 how many thumbnails are new. A second run only fetches what is missing
 by then. **On the MiSTer itself everything stays as before:** *Download
 box art* and *Prepare thumbnails* remain, also for everyone without a
-PC. Needs Dragend build 416 or newer on the MiSTer – the program says so
-right away for an older one.
+PC. Needs Dragend build 417 or newer on the MiSTer – the program says so
+right away for an older one. The search runs in short parts (since build
+417 and Dragend PC 1.4) so the frontend on the TV stays usable meanwhile.
 
 **Look (since build 393):** dark, in the colours of the Dragend logo; on
 the left the bar with the logo and the sections *Thumbnails, Covers,

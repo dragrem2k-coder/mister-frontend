@@ -15081,3 +15081,26 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   danach gruen (dazu test_dragend_pc, test_verwaltung,
   test_miniaturen_paket noch einmal gruen). Mutationen: mut416 13/13 rot
   (zwei zuerst ueberlebende bei als_jpeg - Testbilder geschaerft).
+
+## Nachtrag Build 417: Komplettlauf ohne Haenger (Dragend PC 1.4)
+
+- NUTZER (Foto: "Fehler: 192.168.178.160 nicht erreichbar: timed out"):
+  "Wenn ich das starte kommt der Fehler und der MiSTer friert quasi bis
+  zu diesem Fehler ein".
+- Ursache: der Komplettlauf (Build 416) fragte je System cover_stand() ab.
+  Bei einem grossen System rechnete der Server-Faden laenger als die 30 s
+  des Programms, und so lange bekam der Hauptfaden des Frontends die GIL
+  kaum (nach jedem Systemaufruf wieder anstellen). Gemessen im Container
+  (6000 Spiele, Hauptfaden mit Systemaufrufen): ohne Pause 792 Runden,
+  laengste 36,7 ms; mit time.sleep(0.004) alle 20 Spiele 35411 Runden,
+  laengste 15,1 ms.
+- Verwaltung: `_fehlend()` (Atempause alle COVER_HAPPEN=20 Spiele, auch in
+  cover_stand), `cover_fehlend(sk, von, anzahl)` + GET /api/cover_fehlend
+  (hoechstens 2000 je Teil, Spieleliste 120 s gemerkt, ohne Boxart gar
+  nicht gesucht).
+- Dragend PC 1.4: `KomplettLauf._fehlend()` in Teilen zu SUCH_TEIL=400 mit
+  SUCH_PAUSE=0,15 s, "geprueft" im Fortschritt; ohne den Endpunkt "ab
+  Build 417". Download-Links auf pc-v1.4.
+- PRUEFUNG: `test_cover_fehlend.py`; angepasst: test_dragend_pc_cover.py
+  (Version 1.4).
+- Volle Testreihe: 272 Tests, alle gruen. Mutationen: mut417 8/8 rot.

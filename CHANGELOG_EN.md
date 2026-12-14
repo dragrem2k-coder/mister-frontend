@@ -13,6 +13,15 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Full run without stalls (Dragend PC 1.4).** The full run asked for all
+  games without a cover of a system at once; for a large system that took
+  longer than 30 seconds ("not reachable: timed out"), and meanwhile the
+  frontend on the TV almost stood still. Now the search runs in short
+  parts (`/api/cover_fehlend`, 400 games per request, with a pause in
+  between), systems without a box art download are not searched at all,
+  and while searching the MiSTer gives away processing time every 20
+  games – also on the cover page and in the browser. Needs build 417 and
+  Dragend PC 1.4 (release pc-v1.4).
 - **Dragend PC 1.3: fetch covers and thumbnails in one run.** On the
   *Thumbnails* page **Fetch covers and compute thumbnails** fetches the
   missing covers on the PC itself (same source and matching as *Download

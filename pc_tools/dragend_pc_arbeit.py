@@ -27,7 +27,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 
 import dragend_kern as KERN                              # noqa: E402
 import dragend_pc_cover as COVER                         # noqa: E402
-from dragend_pc_netz import Fehler, PinNoetig            # noqa: E402
+from dragend_pc_netz import Fehler, PinNoetig, Veraltet  # noqa: E402
 
 TEIL = 200                   # so viele Cover je Abfrage beim MiSTer
 COVER_MAX = 10 * 1024 * 1024
@@ -439,7 +439,16 @@ class KomplettLauf(_Lauf):
       miniaturen  der MiniaturLauf - mit den eben geladenen Bildern aus
                   dem Speicher statt sie noch einmal zu holen
 
-    Braucht Dragend ab Build 416 auf dem MiSTer (/api/info "profil")."""
+    Braucht Dragend ab Build 417 auf dem MiSTer (/api/info "profil",
+    /api/cover_fehlend).
+
+    Build 417: gesucht wird in kurzen Teilen (SUCH_TEIL Spiele je Anfrage,
+    dazwischen SUCH_PAUSE) - vorher fragte Build 416 je System alles auf
+    einmal, und bei einem grossen System lief das in die Zeitgrenze, waehrend
+    das Frontend am Fernseher fast stand."""
+
+    SUCH_TEIL = 400
+    SUCH_PAUSE = 0.15
 
     AUFTRAG_WARTEN = 900.0            # Sekunden
     LOKAL_MAX = 400 * 1024 * 1024     # so viel Bildspeicher am PC
@@ -456,6 +465,7 @@ class KomplettLauf(_Lauf):
         self.lokal = {}
         self._lokal_bytes = 0
         self._setzen(abschnitt="suchen", sys_gesamt=0, sys_fertig=0,
+                     geprueft=0,
                      gesamt=0, fertig=0, geladen=0, nicht_gefunden=0,
                      fehler=0, gespart=0, ohne_db=0)
 
@@ -471,9 +481,7 @@ class KomplettLauf(_Lauf):
         k = self.klient
         profil = (k.info() or {}).get("profil")
         if profil not in ("hd", "sd"):
-            raise Fehler("Dragend auf dem MiSTer ist zu alt fuer den "
-                         "Komplettlauf - bitte zuerst aktualisieren "
-                         "(ab Build 416).")
+            raise Fehler(self.ZU_ALT)
         # ---- suchen
         systeme = [s["key"] for s in k.systeme()
                    if isinstance(s, dict) and isinstance(s.get("key"), str)]
@@ -482,12 +490,11 @@ class KomplettLauf(_Lauf):
         for sk in systeme:
             if self._stopp.is_set():
                 return
-            st = k.cover_stand(sk)
-            if st.get("boxart"):
-                fehlend = st.get("fehlend") or []
-                self._plus("ohne_db", sum(1 for e in fehlend
-                                          if not e.get("db")))
-                arbeit += [(sk, e) for e in COVER.auswahl(fehlend)]
+            fehlend = self._fehlend(sk)
+            if fehlend is None:
+                return                                  # angehalten
+            self._plus("ohne_db", sum(1 for e in fehlend if not e.get("db")))
+            arbeit += [(sk, e) for e in COVER.auswahl(fehlend)]
             self._plus("sys_fertig")
         self._setzen(gesamt=len(arbeit), abschnitt="laden")
         # ---- laden
@@ -518,6 +525,30 @@ class KomplettLauf(_Lauf):
         self.mini._lauf()
         self.mini._setzen(phase="angehalten" if self._stopp.is_set()
                           else "fertig")
+
+    ZU_ALT = ("Dragend auf dem MiSTer ist zu alt fuer den Komplettlauf - "
+              "bitte zuerst aktualisieren (ab Build 417).")
+
+    def _fehlend(self, sk):
+        """Alle Spiele ohne Cover eines Systems - in Teilen. None, wenn
+        angehalten wurde."""
+        von, raus = 0, []
+        while True:
+            if self._stopp.is_set():
+                return None
+            try:
+                t = self.klient.cover_fehlend(sk, von, self.SUCH_TEIL)
+            except Veraltet:
+                raise Fehler(self.ZU_ALT)
+            if not t.get("boxart"):
+                return []
+            raus += t.get("fehlend") or []
+            bis = t.get("bis", von)
+            self._plus("geprueft", max(0, bis - von))
+            if bis <= von or bis >= t.get("spiele", 0):
+                return raus
+            von = bis
+            self.schlaf(self.SUCH_PAUSE)
 
     def _laden(self, arbeit, profil):
         from concurrent.futures import ThreadPoolExecutor

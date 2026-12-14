@@ -158,8 +158,8 @@ Ohne Internet am MiSTer, per SSH, oder von Hand: siehe
 
 ### Zusatzprogramm für Windows: Dragend PC
 
-**[Dragend-PC.exe herunterladen](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.3)** – Dragend PC hat ein **eigenes
-Release** (*Dragend PC pc-v1.3*), getrennt von Dragend selbst: unter
+**[Dragend-PC.exe herunterladen](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.4)** – Dragend PC hat ein **eigenes
+Release** (*Dragend PC pc-v1.4*), getrennt von Dragend selbst: unter
 *Releases* das mit „pc-v“ im Namen. Eine einzelne Datei, ohne Installation.
 
 Miniaturen auf dem PC rechnen (aus Stunden werden Minuten), einen ganzen
@@ -269,7 +269,7 @@ Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
 | **Bildschirmspiegel** | Auf CRT unterwegs? `:8080/mirror` zeigt den Frontend-Bildschirm im Browser — Handy, zweiter Monitor, Stream. Das laufende Spiel kommt vom FPGA und ist darin nicht zu sehen |
 | **Uhrzeit** | MiSTer hat keine Batterieuhr; das Frontend holt die Zeit per SNTP, die Zeitzone stellst du einmal in halben Stunden ein |
 | **Miniaturen vorbereiten** | Cover einmalig vorberechnen, damit nichts mehr nachlädt |
-| **Dragend PC** | Zusatzprogramm für Windows: Miniaturen am PC rechnen, Cover- und ROM-Ordner hochladen, Statistik — [Download: eigenes Release pc-v1.3](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.3) (`pc_tools/`) |
+| **Dragend PC** | Zusatzprogramm für Windows: Miniaturen am PC rechnen, Cover- und ROM-Ordner hochladen, Statistik — [Download: eigenes Release pc-v1.4](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.4) (`pc_tools/`) |
 | **Dragend Town** | Auf Wunsch in Discord melden, was du spielst, RA-Erfolge und Netplay-Suche; mit dem Town-Bot dazu eine Live-Tafel, Bestenlisten, die Tafel am Fernseher, Town-Fenster, Post und gemeinsame Wertungen (Town-Wertung, Meinungskasten, Geschmacksvergleich) (`town_bot/`) |
 | **C-Modul** | `libdragend.so` rechnet die Bildskalierung 100-fach schneller. Optional; fehlt sie, rechnet Python weiter |
 | **Bildwächter** | Holt das Bild zurück, wenn MiSTer den Bildspeicher neu einrichtet und die Linux-Konsole durchscheint (Kernel 6.18) |

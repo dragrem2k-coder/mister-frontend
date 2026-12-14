@@ -29,7 +29,7 @@ GEPRUEFT WIRD:
      Lauf: nichts mehr zu laden. Ein altes Frontend (ohne Profil): klare
      Meldung, nichts geladen. Anhalten.
   4. Oberflaeche: Fortschrittstext je Abschnitt, Texte de/en, Knopf,
-     Bau (Workflow, bauen_pc.bat), Version 1.3.
+     Bau (Workflow, bauen_pc.bat), Version 1.4.
   5. Am MiSTer selbst bleibt alles wie es war (Boxarts nachladen,
      Miniaturen vorbereiten) - nur ergaenzt, nichts ersetzt.
 """
@@ -422,7 +422,7 @@ check("Knopf und Start auf der Miniaturen-Seite",
       "self.mi_k_komplett = self._knopf(k2, t[\"ko_start\"]" in quelle
       and 'ARB.KomplettLauf(self.klient)' in quelle
       and '"komplett": (self.mi_balken' in quelle)
-check("Version 1.3", PC.VERSION == "1.3")
+check("Version 1.4 (Build 417: Suche in Teilen)", PC.VERSION == "1.4")
 wf = open(os.path.join(_WURZEL, ".github", "workflows", "dragend_pc.yml"),
           encoding="utf-8").read()
 bat = open(os.path.join(_WURZEL, "pc_tools", "bauen_pc.bat"),

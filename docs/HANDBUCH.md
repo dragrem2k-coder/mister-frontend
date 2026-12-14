@@ -4617,7 +4617,7 @@ Farbwählern, Vorschau, Kontrast-Warnung, Export und Import (siehe 8g-2).
 Was die Verwaltung im Browser kann, als eigenes Programm – und dazu ein
 paar Dinge, die ein Programm besser kann.
 
-**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v1.3](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.3) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
+**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v1.4](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.4) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
 einzelne Datei, keine Installation. Windows warnt beim ersten Start
 womöglich („unbekannter Herausgeber“): *Weitere Informationen →
 Trotzdem ausführen*. Ohne EXE (auch Linux und Mac): im Ordner
@@ -4660,8 +4660,10 @@ wurden, wie viele es bei libretro nicht gibt, wie viel Platz das JPEG
 gespart hat und wie viele Miniaturen neu sind. Ein zweiter Lauf lädt nur
 noch, was inzwischen fehlt. **Am MiSTer selbst bleibt alles wie
 bisher:** *Boxarts nachladen* und *Miniaturen vorbereiten* gibt es
-weiter, auch für alle ohne PC. Braucht Dragend ab Build 416 auf dem
-MiSTer – ein älteres sagt das Programm gleich.
+weiter, auch für alle ohne PC. Braucht Dragend ab Build 417 auf dem
+MiSTer – ein älteres sagt das Programm gleich. Gesucht wird in kurzen
+Teilen (seit Build 417 und Dragend PC 1.4), damit das Frontend am Fernseher dabei
+bedienbar bleibt.
 
 **Aussehen (seit Build 393):** dunkel, in den Farben des Dragend-Logos;
 links die Leiste mit Logo und den Bereichen *Miniaturen, Cover, ROMs,

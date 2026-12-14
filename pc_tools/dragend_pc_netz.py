@@ -192,6 +192,11 @@ class Klient(object):
     def cover_stand(self, sk):
         return self.json("GET", "/api/cover_stand?sys=" + quote(sk))
 
+    def cover_fehlend(self, sk, von, anzahl):
+        """Build 417: die Spiele ohne Cover in Teilen (kurze Anfragen)."""
+        return self.json("GET", "/api/cover_fehlend?sys=%s&von=%d&anzahl=%d"
+                         % (quote(sk), int(von), int(anzahl)))
+
     def cover_zuordnen(self, sk, namen):
         return self.json("POST", "/api/cover_zuordnen",
                          {"sys": sk, "dateien": list(namen)})
