@@ -23712,6 +23712,8 @@ class Frontend:
         finally:
             griff.stoppen()
 
+    ZOCK_ZEILE_ZEICHEN = 44      # Build 418: dafuer reicht die Schrift
+
     def draw_zufallszock_screen(self):
         """'Zufalls-Zock': bietet drei zufaellige Spiele GLEICHZEITIG zur Wahl
         an (je Zeile voller Name + System; die drei Cover nebeneinander unten).
@@ -23759,12 +23761,60 @@ class Frontend:
                 self._wizard_info(t("zufallszock_title"),
                                   [t("zz_keine_spiele")], skippable=False)
                 return
-        playable = []
-        for label, syskey, arg in pool:
-            if (syskey, zufallszock_normalize_title(label)) in played_set:
-                continue
-            playable.append((syskey, label, "", "", arg[0], 1.0))
-        if not playable:
+        # BUILD 418: GEPRUEFT WIRD NUR, WAS GEZOGEN WIRD. Nutzer: "auch
+        # wenn ich beim Zufalls-Zock Spiel ziehen klicke, dauert das
+        # laenger, bis es startet". Bis hier wurde vor dem ersten Bild
+        # JEDER Titel des Bestands normalisiert und gegen die gespielt-
+        # Liste gehalten - bei 34 000 Spielen auf dem MiSTer zwei, drei
+        # Sekunden, bei jedem Oeffnen. Jetzt nur die gezogenen (und ohne
+        # gespielt-Liste gar keiner). Dieselben Regeln: keine
+        # Wiederholung, bis alle spielbaren einmal dran waren; nichts mehr
+        # uebrig -> Zuruecksetzen anbieten.
+        def _roulette(e):
+            label, syskey, arg = e
+            return (syskey, label, "", "", arg[0], 1.0)
+
+        def _spielbar(e):
+            return not played_set or (
+                e[1], zufallszock_normalize_title(e[0])) not in played_set
+
+        # Rotations-Queue: gemischter Bestand, daraus jeweils drei
+        # spielbare; ist sie (fast) leer, neu mischen -> keine
+        # Wiederholung, bis alle spielbaren Spiele einmal dran waren.
+        queue = []
+
+        def _next_three():
+            if len(queue) < 3:
+                del queue[:]
+                fresh = list(pool)
+                random.shuffle(fresh)
+                queue.extend(fresh)
+                frisch = True
+            else:
+                frisch = False
+            picks_, ids = [], set()
+            while len(picks_) < 3:
+                if not queue:
+                    if frisch:
+                        break           # eine ganze Runde: nicht mehr da
+                    fresh = [e for e in pool if id(e) not in ids]
+                    random.shuffle(fresh)
+                    queue.extend(fresh)
+                    frisch = True
+                    continue
+                e = queue.pop()
+                if _spielbar(e):
+                    picks_.append(_roulette(e))
+                    ids.add(id(e))
+            return picks_
+
+        if not pool:
+            self._wizard_info(t("zufallszock_title"),
+                              [t("zufallszock_pool_keine_spiele")],
+                              skippable=False)
+            return
+        picks = _next_three()
+        if not picks:
             # GEAENDERT (Build 144): bis Build 143 lief hier alles in EINE
             # Meldung ("alles durchgespielt"), egal ob der Bestand leer war
             # oder nur die gespielt-Liste voll. Wer noch gar nicht gescannt
@@ -23772,11 +23822,6 @@ class Frontend:
             # alles einmal gezogen hatte, sass in einer Sackgasse, weil die
             # gespielt-Liste nirgends im Frontend zurueckzusetzen war - man
             # musste zufallszock_played.json von Hand loeschen.
-            if not pool:
-                self._wizard_info(t("zufallszock_title"),
-                                  [t("zufallszock_pool_keine_spiele")],
-                                  skippable=False)
-                return
             wahl = self._wizard_choice(
                 t("zufallszock_title"),
                 [t("zufallszock_reset_option"), t("zufallszock_option_back")],
@@ -23785,28 +23830,19 @@ class Frontend:
             if wahl != 0:
                 return
             zufallszock_save_played([])
+            played_set = set()
             LOG("Zufalls-Zock: gespielt-Liste zurueckgesetzt (%d Spiele wieder ziehbar)"
                 % len(pool))
-            playable = [(syskey, label, "", "", arg[0], 1.0)
-                        for label, syskey, arg in pool]
             self._wizard_info(t("zufallszock_title"),
                               [t("zufallszock_reset_done") % len(pool)],
                               skippable=False)
-
-        # Rotations-Queue: gemischte spielbare Liste, jeweils drei entnehmen;
-        # ist sie fast leer, neu mischen -> keine Wiederholung, bis alle
-        # spielbaren Spiele einmal dran waren.
-        queue = []
-        def _next_three():
-            if len(queue) < 3:
-                del queue[:]
-                fresh = list(playable)
-                random.shuffle(fresh)
-                queue.extend(fresh)
-            return [queue.pop() for _ in range(min(3, len(queue)))]
+            picks = _next_three()
+        # Fuer das Rad in der Spannungsphase genuegen ein paar hundert
+        # Titel (sie nimmt ohnehin hoechstens 400).
+        wirbel = [_roulette(e) for e in random.sample(
+            pool, min(400, len(pool)))]
 
         cover_cache = {}          # (system, rom_base) -> Cover | None (ueber Neu ziehen hinweg)
-        picks = _next_three()
 
         while True:
             n_games = len(picks)
@@ -23826,11 +23862,18 @@ class Frontend:
                 if p[3]:
                     meta += "  RA-ID: %s" % p[3]
                 glines.append((clean, meta))
-            rows_scale = s + 1
-            for clean, meta in glines:
-                rows_scale = min(rows_scale,
-                                 self._fit_scale("%s   %s" % (clean, meta), text_w, s + 1))
-            maxchars = max(8, text_w // (8 * rows_scale))
+            # BUILD 418: EINE FESTE GROESSE je Bildschirm. Nutzer: "warum
+            # veraendert sich beim Zufalls-Zock beim Ziehen die
+            # Schriftgroesse? Mal gross, mal klein". Sie richtete sich nach
+            # der laengsten der drei Zeilen - jede Ziehung sah anders aus.
+            # Jetzt: so gross, dass ZOCK_ZEILE_ZEICHEN Zeichen passen
+            # (auf HDMI s+1, auf der Roehre s); was laenger ist, wird
+            # gekuerzt (der Titel, das System bleibt stehen).
+            rows_scale = self._fit_scale("X" * self.ZOCK_ZEILE_ZEICHEN,
+                                         text_w, s + 1)
+            # minus 2: davor steht noch "> " bzw. "  " (bisher ragte eine
+            # volle Zeile um genau diese zwei Zeichen ueber den Rand)
+            maxchars = max(8, text_w // (8 * rows_scale) - 2)
             row_strs = []
             for clean, meta in glines:
                 ln = "%s   %s" % (clean, meta)
@@ -23912,7 +23955,7 @@ class Frontend:
             # nicht warten, und die Einstellung findet er trotzdem.
             self._zufallszock_ziehung_zeigen(fb, ox, oy, text_w, s, games_top,
                                      row_h, rows_scale, maxchars,
-                                     playable, picks, cover_cache,
+                                     wirbel, picks, cover_cache,
                                      cell_w, covers_h)
 
             sel = 0
@@ -35828,15 +35871,22 @@ class Frontend:
                         elif kind == "quit":
                             self._confirm_quit_dialog()
                             continue
-                        elif kind == "music":
-                            self.music.toggle()
-                            self.build_categories()   # refresh menu label
-                        elif kind == "music_source":
-                            self.music.cycle_source()
-                            self.build_categories()   # refresh menu label
-                        elif kind == "volume":
-                            self.music.cycle_volume()
-                            self.build_categories()   # refresh menu label
+                        elif kind in ("music", "music_source", "volume"):
+                            # BUILD 418: nur die Beschriftung im
+                            # Systemmenue auffrischen. Nutzer: "warum
+                            # dauert das Umschalten bei den Musik-Quellen
+                            # laenger? Und wenn ich die Lautstaerke
+                            # veraendere, dauert das auch ewig" - hier
+                            # stand build_categories(): der GANZE Aufbau
+                            # aller Kategorien (Spieleliste aus dem Cache,
+                            # Sammlungen, ...) fuer ein Wort im Menue, bei
+                            # 34 000 Spielen auf dem MiSTer Sekunden. Die
+                            # Musik selbst wechselt ohnehin im Hintergrund
+                            # (fe/audio.py).
+                            {"music": self.music.toggle,
+                             "music_source": self.music.cycle_source,
+                             "volume": self.music.cycle_volume}[kind]()
+                            self._refresh_system_category()
                         elif kind == "language":
                             set_language("de" if current_lang() == "en" else "en")
                             self.build_categories()

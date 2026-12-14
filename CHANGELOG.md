@@ -13,6 +13,14 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Zufalls-Zock und Musik-Schalter schneller.** Musik an/aus,
+  Musik-Quelle und Lautstärke bauten bei jedem Druck alle Kategorien neu
+  auf (bei großen Sammlungen Sekunden) – jetzt wird nur die Beschriftung
+  im Systemmenü aufgefrischt. Der Zufalls-Zock prüft vor dem ersten Bild
+  nicht mehr jeden Titel gegen die gespielt-Liste, nur noch die gezogenen,
+  und die drei Spielzeilen haben bei jeder Ziehung dieselbe Schriftgröße
+  (lange Titel werden gekürzt, das System bleibt stehen; nichts ragt mehr
+  über den Rand).
 - **Komplettlauf ohne Hänger (Dragend PC 1.4).** Der Komplettlauf fragte
   je System alle Spiele ohne Cover auf einmal ab; bei einem großen System
   dauerte das länger als 30 Sekunden („nicht erreichbar: timed out“), und

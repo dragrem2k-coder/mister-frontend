@@ -1263,6 +1263,15 @@ nur, was über die Ladezeit hinausgeht, und nicht beides hintereinander.
 **Jede Taste überspringt** die Ziehung und wird dabei verbraucht — ein
 gehaltener OK-Knopf startet also nicht gleich ein Spiel.
 
+**Seit Build 418** haben die drei Spielzeilen bei jeder Ziehung dieselbe
+Schriftgröße (so groß, dass 44 Zeichen passen – auf HDMI eine Stufe
+größer als der übrige Text, auf der Röhre normal). Ein längerer Titel
+wird mit „~“ gekürzt, das System bleibt stehen. Vorher richtete sich die
+Größe nach der längsten der drei Zeilen und sprang von Ziehung zu
+Ziehung. Außerdem öffnet der Bildschirm schneller: gegen die
+gespielt-Liste geprüft werden nur noch die gezogenen Spiele, nicht mehr
+vor dem ersten Bild der ganze Bestand.
+
 **Eigener Klang:** gespielt wird `/media/fat/frontend/sfx/zufall_ziehung.mp3`.
 Die Datei liegt bei; wer einen anderen Klang will, legt einfach seine
 eigene MP3 unter diesem Namen dorthin. Fehlt die Datei, erzeugt das

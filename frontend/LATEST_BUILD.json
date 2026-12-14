@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-417",
-  "summary": "Komplettlauf ohne Hänger: Dragend PC 1.4 sucht die Spiele ohne Cover in kurzen Teilen, und das Frontend bleibt dabei bedienbar.",
-  "details": "BUILD 417. Verwaltung: cover_fehlend(sk, von, anzahl) und GET /api/cover_fehlend (Spieleliste 120 s gemerkt, ohne Boxart gar nicht gesucht), _fehlend() mit time.sleep(0.004) alle 20 Spiele (auch cover_stand). Dragend PC 1.4: KomplettLauf._fehlend in Teilen zu 400 mit 0,15 s Pause, 'geprueft' im Fortschritt, ohne Endpunkt 'ab Build 417'. Test: test_cover_fehlend.py."
+  "build_id": "2026-11-28-418",
+  "summary": "Musik-Quelle und Lautstärke schalten sofort um, der Zufalls-Zock öffnet schneller und zeigt die Spiele bei jeder Ziehung in derselben Schriftgröße.",
+  "details": "BUILD 418 (enthaelt Build 417). frontend.py: music/music_source/volume rufen _refresh_system_category() statt build_categories(); draw_zufallszock_screen: gespielt-Pruefung nur fuer gezogene (_spielbar/_next_three ueber den Pool), Rad mit 400er-Stichprobe, rows_scale fest (ZOCK_ZEILE_ZEICHEN=44), maxchars minus Praefix. Test: test_zock_und_musik.py."
 }

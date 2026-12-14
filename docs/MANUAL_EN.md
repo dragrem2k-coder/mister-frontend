@@ -1054,6 +1054,14 @@ While it draws, the titles run past like a wheel and a sound plays with
 them; the covers of the candidates are shown. Any key cancels, and
 cancelling **before** the draw has finished does not pick anything.
 
+**Since build 418** the three game lines have the same font size in every
+draw (large enough for 44 characters – one step larger than the other
+text on HDMI, normal on a CRT); a longer title is shortened with "~", the
+system stays. Before, the size followed the longest of the three lines
+and jumped from draw to draw. The screen also opens faster: only the
+drawn games are checked against the played list, no longer the whole
+collection before the first picture.
+
 Set to *off*, nothing happens and no sound plays. If you hear nothing,
 this probe says in plain words where the chain breaks (folder, file,
 player, settings, sound card in use) and plays once at the end:

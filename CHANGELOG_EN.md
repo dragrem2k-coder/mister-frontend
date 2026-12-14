@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Random pick and music switches faster.** Music on/off, music source
+  and volume rebuilt all categories on every press (seconds with large
+  collections) – now only the label in the system menu is refreshed. The
+  random pick no longer checks every title against the played list before
+  the first picture, only the drawn ones, and the three game lines have the
+  same font size in every draw (long titles are shortened, the system
+  stays; nothing runs past the edge any more).
 - **Full run without stalls (Dragend PC 1.4).** The full run asked for all
   games without a cover of a system at once; for a large system that took
   longer than 30 seconds ("not reachable: timed out"), and meanwhile the

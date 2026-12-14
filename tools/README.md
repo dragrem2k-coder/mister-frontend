@@ -15104,3 +15104,27 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - PRUEFUNG: `test_cover_fehlend.py`; angepasst: test_dragend_pc_cover.py
   (Version 1.4).
 - Volle Testreihe: 272 Tests, alle gruen. Mutationen: mut417 8/8 rot.
+
+## Nachtrag Build 418: Zufalls-Zock und Musik-Schalter schneller
+
+- NUTZER: "Warum veraendert sich beim Zufalls-Zock beim Ziehen die
+  Schriftgroesse? ... dauert das Umschalten bei den Musikquellen laenger?
+  Und wenn ich die Lautstaerke veraendere dauert das auch ewig ... auch
+  wenn ich beim Zufalls-Zock Spiel ziehen klicke dauert das laenger".
+- Schrift: die Zeilengroesse richtete sich nach dem laengsten gezogenen
+  Titel. Jetzt fest je Aufloesung: `_fit_scale("X" * ZOCK_ZEILE_ZEICHEN)`
+  mit ZOCK_ZEILE_ZEICHEN=44; laengere Titel werden gekuerzt (maxchars
+  zieht das Praefix "> " ab).
+- Musik/Quelle/Lautstaerke: statt build_categories() (alle Kategorien
+  neu, auf dem MiSTer Sekunden) nur `_refresh_system_category()`.
+- Zufalls-Zock oeffnen: nicht mehr alle Titel vorab normalisieren und
+  gegen die Gespielt-Liste pruefen. `_next_three()` geht den gemischten
+  Bestand faul durch (normalisiert nur, wenn es eine Gespielt-Liste
+  gibt), endet nach einer ganzen frischen Runde, keine Doppelten; der
+  Wirbel nimmt hoechstens 400 zufaellige Titel. Die Spannungsphase
+  (Standard 2 s) bleibt, einstellbar unter "Ziehung Spannung".
+- PRUEFUNG: `test_zock_und_musik.py` (eine Groesse ueber 12 Ziehungen bei
+  1920/1280/320, nichts ueber den Rand, ohne Gespielt-Liste 0
+  Normalisierungen, mit Liste nur ein Teil, Gespieltes nie gezogen, 2
+  spielbare -> 2 ohne Doppel, Musikzweig im Quelltext).
+- Volle Testreihe: 273 Tests, alle gruen. Mutationen: mut418 6/6 rot.
