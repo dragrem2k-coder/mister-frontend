@@ -1249,6 +1249,15 @@ TRANSLATIONS = {
                         "de": "Attract-Modus (Bildschirmschoner): AUS -> einschalten"},
     "sys_attract_delay": {"en": "Attract mode delay: %s -> next",
                           "de": "Attract-Modus Verzögerung: %s -> nächste"},
+    # Build 419: Attract-Modus mit Gameplay.
+    "sys_attract_art": {"en": "Attract mode shows: %s -> next",
+                        "de": "Attract-Modus zeigt: %s -> weiter"},
+    "attract_art_cover": {"en": "covers only", "de": "nur Cover"},
+    "attract_art_wechsel": {"en": "covers + gameplay",
+                            "de": "Cover + Gameplay"},
+    "attract_art_gameplay": {"en": "gameplay only", "de": "nur Gameplay"},
+    "sys_attract_spielzeit": {"en": "Attract gameplay per game: %s -> next",
+                              "de": "Attract-Gameplay je Spiel: %s -> weiter"},
     # NEU (Build 246): Dauer der Ziehung in Zufalls-Zock. Steht bei
     # "Verhalten & Optionen" neben der Attract-Verzögerung - beides
     # sind Zeiten, die bestimmen, wie sich das Frontend anfühlt.

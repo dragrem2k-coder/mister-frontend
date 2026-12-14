@@ -3183,13 +3183,22 @@ class InputManager:
             except Exception as e:                       # noqa: BLE001
                 LOG("Ausstieg am Pad: %s" % e)
 
+    # Build 419: wie oft der Attract-Modus nach "jeder Taste" fragt.
+    JEDE_TASTE_TAKT = 0.05
+
     @_mit_lesesperre
-    def wait_game_exit(self, bis=None):
+    def wait_game_exit(self, bis=None, jede_taste=False):
         """Waehrend ein Core laeuft: warten, bis MiSTer zurueck im
         Menue ist, Start+Select lange genug gehalten werden, ODER auf
         der Tastatur F1 gedrueckt (sofort) bzw. Esc laenger gehalten
         wird - beide erkannt ueber die rohe HID-Ebene. Rueckgabe:
         "menu", "combo" oder "hid_combo".
+
+        Build 419: jede_taste=True (Attract-Modus mit Gameplay) - dann
+        beendet JEDE neue Taste oder Richtung an einem Geraet das Spiel,
+        Rueckgabe "taste" (fe/attract_spiel.TastenWache, ueber den
+        Tastenzustand und die Achsen, das geht auch bei gesperrten
+        Geraeten).
 
         GEAENDERT (Build 77): F10 ist ersatzlos entfallen. Es wurde ueber
         die evdev-Ebene abgefragt, die MiSTer waehrend eines laufenden
@@ -3331,12 +3340,29 @@ class InputManager:
         # waere es ein Dauerfeuer. Wird erst zurueckgesetzt, wenn die
         # Taste nachweislich losgelassen wurde.
         reset_gefeuert = False
+        wache = None
+        wache_naechste = 0.0
+        if jede_taste:
+            from fe.attract_spiel import TastenWache
+            wache = TastenWache(
+                self._richtung_aus_wert,
+                lambda dev: [ax for ax in (ABS_X, ABS_Y, ABS_HAT0X,
+                                           ABS_HAT0Y)
+                             if ax in getattr(dev, "axis", {})])
+            wache.gedrueckt(self.devices)       # Ausgangsstand merken
         try:
             while True:
                 now = time.monotonic()
                 if now - self.last_scan > self._rescan_takt():
                     self.rescan()
                     down = {k for k in down if k[0] in self.devices}
+                if wache is not None and now >= wache_naechste:
+                    wache_naechste = now + self.JEDE_TASTE_TAKT
+                    _wer = wache.gedrueckt(self.devices)
+                    if _wer:
+                        LOG("wait_game_exit: Taste an %s - Attract-Spiel "
+                            "endet" % _wer)
+                        return "taste"
                 # Build 367: die Vorfuehrung spielt nur kurz - zum
                 # Zeitpunkt "bis" (monotonic) geht es von selbst zurueck,
                 # wie mit der Pad-Kombination. Ausserhalb der

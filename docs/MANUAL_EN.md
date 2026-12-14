@@ -924,6 +924,44 @@ game shown (with the same core question as the random start),
 **Left/Right** switches the system (systems without a single cover are
 skipped). Any other button just wakes it up as before.
 
+**Since build 419 with gameplay too.** Under *System → Options →
+"Attract mode shows"* you choose:
+
+| Setting | What happens |
+|---|---|
+| **covers only** (default) | as before: a different cover every 6 seconds |
+| **covers + gameplay** | 30 seconds of covers, then the game shown runs (or another one if this one can't), then covers again … |
+| **gameplay only** | one game after the other, with the cover briefly in between |
+
+How long a game runs is set right below: *"Attract gameplay per game"*,
+30 seconds to 3 minutes (default: 1 minute; the item only appears when
+gameplay is chosen). Good to know:
+
+- **Gameplay mostly means the game's own demo.** Without input a game
+  first shows its title screen and often its own demo after 20–60
+  seconds. Arcade does this quickly, console games vary a lot. Below 45
+  seconds you often only see title screens.
+- **Only what starts without questions is played:** arcade (an `.mra`
+  whose core and ZIP files are present) and cartridge consoles – NES, SNES
+  (SMW hacks too), Mega Drive, Master System, Game Gear, SG-1000, 32X,
+  PC Engine, Game Boy, Game Boy Color, GBA, Atari 2600/7800, WonderSwan.
+  CD systems, computers and systems that need a BIOS stay with the covers.
+- **Any button ends** the attract mode – also while a game runs (through
+  the button state, which works while MiSTer has the pads). The button
+  briefly reaches the game too; afterwards you are back in the frontend
+  where you were.
+- **Every switch costs a few seconds of black screen** while the core
+  loads; some TVs briefly show "no signal". Sound comes from the game
+  meanwhile.
+- **Nothing is recorded:** no play time, no diary, no achievements, no
+  Town, no "How was it?", nothing under "Recently played".
+- **Save games stay as they were.** Before the start Dragend notes the
+  folder `/media/fat/saves` and backs up the game's save (in memory).
+  Afterwards whatever is new is removed again and a changed save is
+  written back.
+- If a game fails to start three times in a row, the attract mode stays
+  with the covers for this round.
+
 **Controller test (since build 335).** Under *System → Input & language
 → "Controller test"* the frontend shows, per device, the buttons pressed
 right now — several at once too, e.g. Start+Select+L+R — with what the
@@ -4454,6 +4492,7 @@ The three switches only appear once Town is set up in the browser (see
 | Run update_all (cores and firmware) | `update_all` |
 | Re-read only what changed — only after a storage change | `nachscan` |
 | Attract mode (screensaver): ON/OFF, delay | `attract`, `attract_delay` |
+| Attract mode shows: covers only / covers + gameplay / gameplay only; gameplay per game — only with gameplay | `attract_art`, `attract_spielzeit` |
 | Draw suspense (Random Pick with sound) | `ziehung_spannung` |
 | Zufalls-Zock: systems | `zufall_systeme` |
 | Time zone | `timezone` |

@@ -15128,3 +15128,40 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   Normalisierungen, mit Liste nur ein Teil, Gespieltes nie gezogen, 2
   spielbare -> 2 ohne Doppel, Musikzweig im Quelltext).
 - Volle Testreihe: 273 Tests, alle gruen. Mutationen: mut418 6/6 rot.
+
+## Nachtrag Build 419: Attract-Modus mit Gameplay
+
+- NUTZER: "dass man aussuchen kann, ob nur Covers angezeigt werden oder
+  dass der Attract-Modus auch zwischen Spielen hin und her wechseln kann,
+  sodass man Gameplay sieht? Mit einstellbarer Zeit" - "Attract Modus
+  machen".
+- Neu `fe/attract_spiel.py`: Art cover/wechsel/gameplay
+  (/media/fat/frontend/attract_art, Vorgabe cover), Zeit je Spiel 30, 45,
+  60, 90, 120, 180 s (attract_spielzeit, Vorgabe 60), beide ueber .tmp +
+  os.replace. ERLAUBT: Arcade (.mra, vorher fe/arcade.Pruefung: kein
+  FEHLER) und Modul-Konsolen ohne BIOS-Pflicht; keine .mgl.
+  SpielstandSchutz: /media/fat/saves vorher vermerkt (Groesse, mtime_ns),
+  die Dateien mit dem Namen des Spiels gesichert (je hoechstens 2 MB,
+  zusammen 8 MB); nachher Neues entfernt, Gesichertes zurueck (Inhalt und
+  Zeit), neue leere Ordner weg, Fremdes nur gemeldet. TastenWache: neue
+  Taste (EVIOCGKEY) oder Richtung (ABS_X/Y, HAT0X/Y ueber
+  _richtung_aus_wert) gegen den Ausgangsstand.
+- input.wait_game_exit(bis, jede_taste=False): mit jede_taste alle 0,05 s
+  die Wache -> "taste". run_core(attract=True): reicht jede_taste weiter,
+  "taste" geht den Weg der Kombinationen (Menue-Core), danach
+  attract_mode aus; self._attract_ausstieg sagt, wie es endete.
+- Frontend: _attract_spiel_planen() (wechsel 30 s Cover, gameplay 4 s
+  Pause bzw. 2 s beim ersten), next_action() liefert "attract_spiel",
+  die Hauptschleife ruft _attract_gameplay() (gezeigtes Spiel bevorzugt,
+  Standard-Core, Schutz in try/finally, drei Fehlstarts -> nur Cover).
+  Menue: "Attract-Modus zeigt" und - nur mit Gameplay - "Attract-Gameplay
+  je Spiel"; Texte, Systemmenue-Erklaerung (PDF neu), Vorfuehrungs-Gruppe,
+  Funktionsliste neu.
+- PRUEFUNG: `test_attract_gameplay.py` (Einstellungen, Pool, Wahl,
+  Spielstaende, Wache und wait_game_exit mit nachgebautem Geraet,
+  run_core, _attract_gameplay in allen Arten, Menue, Texte). Angepasst:
+  test_vorfuehrung_spiel.py (neue Signatur von wait_game_exit).
+- Volle Testreihe: 274 Tests, alle gruen (zwei zuerst rote -
+  test_pad_ausstieg/test_reset_sofort pruefen das woertliche
+  `res in ("combo", "hid_combo", "pad_combo")`; "taste" steht jetzt davor).
+  Mutationen: mut419 15/15 rot.

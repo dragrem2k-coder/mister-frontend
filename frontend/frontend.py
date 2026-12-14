@@ -410,6 +410,7 @@ import fe.cores as CORES
 import fe.gimmick as GIMMICK
 import fe.computer as COMPUTER
 import fe.arcade as ARCADE
+import fe.attract_spiel as ATTRACT_SPIEL
 import fe.versionen as VERSIONEN
 import fe.mister_favs as MFAV
 import fe.mister_system as MSYS
@@ -2734,6 +2735,7 @@ class Frontend:
         # ein Gegenimport waere ein Zirkelbezug).
         ART.auslagern = PREWARMER.dringend
         self._attract_game = None
+        self._attract_spiel_next = None   # Build 419: Cover + Gameplay
         self._attract_change_next = 0.0
         self._attract_pool = None   # zwischengespeicherte flache Spieleliste
         # Boot-Ueberwachung (Diagnose fuer das Soft-Reboot-Problem: manchmal
@@ -16689,7 +16691,131 @@ class Frontend:
         self.attract_mode = True
         self._attract_game = spiel
         self._attract_change_next = time.monotonic() + ATTRACT_CHANGE_SECONDS
+        # Build 419: Cover und Gameplay - wann das erste Spiel laeuft.
+        self._attract_fehlstarts = 0
+        self._attract_spiel_planen(erstes=True)
         self.draw()
+
+    def _attract_spiel_planen(self, erstes=False):
+        """Build 419: den Zeitpunkt des naechsten Attract-Spiels setzen -
+        None bei der Art "cover" (wie bisher nur Cover)."""
+        art = ATTRACT_SPIEL.art_laden()
+        if art == "cover":
+            self._attract_spiel_next = None
+            return
+        warten = (ATTRACT_SPIEL.WECHSEL_COVER_SEKUNDEN if art == "wechsel"
+                  else ATTRACT_SPIEL.GAMEPLAY_PAUSE_SEKUNDEN)
+        if erstes and art == "gameplay":
+            warten = min(warten, 2.0)
+        self._attract_spiel_next = time.monotonic() + warten
+
+    def _attract_spielpool(self):
+        """Build 419: was im Attract-Modus spielen darf (gemerkt je
+        Stand von self.cats)."""
+        merk = getattr(self, "_attract_spielpool_merk", None)
+        if merk is not None and merk[0] is self.cats:
+            return merk[1]
+        kats = self.cats
+        pool = ATTRACT_SPIEL.spielpool(self._attract_games_pool(), kats)
+        self._attract_spielpool_merk = (kats, pool)
+        return pool
+
+    def _attract_spiel_pruefen(self, spiel):
+        """Build 419: startet dieses Spiel ohne Fragen? Eine .mra nur mit
+        Core und ZIPs, ein Konsolenspiel nur, wenn die Datei da ist."""
+        _name, syskey, arg = spiel
+        if syskey == "ARCADE":
+            pr = getattr(self, "_attract_arcade_pruefung", None)
+            if pr is None:
+                pr = self._attract_arcade_pruefung = ARCADE.Pruefung()
+            return pr.pruefen(arg).get("stand") != ARCADE.FEHLER
+        return os.path.isfile(arg[0])
+
+    def _attract_gameplay(self):
+        """Build 419: ein Spiel im Attract-Modus laufen lassen - so lange,
+        wie unter "Attract-Modus Gameplay je Spiel" steht, dann zurueck
+        zu den Covern (oder gleich zum naechsten). Jede Taste beendet den
+        Attract-Modus. Spielstaende bleiben, wie sie waren (siehe
+        fe/attract_spiel.py)."""
+        self._attract_spiel_next = None
+        if not self.attract_mode:
+            return
+        art = ATTRACT_SPIEL.art_laden()
+        if art == "cover":
+            return
+        spiel = ATTRACT_SPIEL.waehlen(
+            self._attract_spielpool(),
+            bevorzugt=self._attract_game if art == "wechsel" else None,
+            ausser=getattr(self, "_attract_zuletzt_gespielt", None),
+            pruefen=self._attract_spiel_pruefen)
+        if spiel is None:
+            LOG("Attract-Modus: kein Spiel, das ohne Fragen startet - "
+                "bleibe bei den Covern")
+            return
+        name, syskey, arg = spiel
+        sekunden = ATTRACT_SPIEL.zeit_laden()
+        staemme_extra = ()
+        if syskey == "ARCADE":
+            pfad = arg
+            try:
+                mra = ARCADE.mra_lesen(arg)
+                staemme_extra = [mra.get("name")] + [
+                    z for r in mra.get("roms", ()) for z in r.get("zips", ())]
+            except Exception:                            # noqa: BLE001
+                staemme_extra = ()
+        else:
+            rom, _ext, _sk, rbf, (dl, ft, ix) = arg
+            rbf = CORES.aufloesen_spiel(rom, syskey, rbf)
+            pfad = write_mgl(rbf, rom, dl, ft, ix)
+        # Das Cover des Spiels, das gleich laeuft - wenn es eins hat.
+        if spiel != self._attract_game and self._hat_cover(syskey, name):
+            self._attract_game = spiel
+            self.draw()
+        schutz = ATTRACT_SPIEL.SpielstandSchutz(log=LOG)
+        try:
+            schutz.vorher(ATTRACT_SPIEL.stamm_namen(spiel, staemme_extra))
+        except Exception:                                # noqa: BLE001
+            # Ohne Vermerk kein Spiel - versprochen ist, dass die
+            # Spielstaende bleiben, wie sie waren.
+            LOG("Attract-Modus: Spielstaende nicht vermerkt - kein "
+                "Spiel:\n" + traceback.format_exc())
+            return
+        LOG("Attract-Modus: spiele %s (%s) fuer %d s" % (name, syskey,
+                                                          sekunden))
+        self._attract_zuletzt_gespielt = spiel
+        try:
+            self.run_core(pfad, label=name, syskey=syskey,
+                          vorfuehrung=sekunden, attract=True)
+        finally:
+            try:
+                erg = schutz.nachher()
+                if erg["geloescht"] or erg["zurueck"]:
+                    LOG("Attract-Modus: Spielstaende wie vorher - entfernt: "
+                        "%s, zurueckgeschrieben: %s"
+                        % (erg["geloescht"], erg["zurueck"]))
+            except Exception:                            # noqa: BLE001
+                LOG("Attract-Modus: Spielstaende:\n"
+                    + traceback.format_exc())
+        aus = getattr(self, "_attract_ausstieg", None)
+        if aus == "vorfuehrung":
+            self._attract_fehlstarts = 0
+        elif aus == "nicht_gestartet":
+            self._attract_fehlstarts = getattr(
+                self, "_attract_fehlstarts", 0) + 1
+        else:
+            # Eine Taste, eine Kombination oder das OSD: wach.
+            self.attract_mode = False
+            self._last_input_time = time.monotonic()
+        if not self.attract_mode:
+            self._force_full_redraw = True
+            self.draw()
+            return
+        if self._attract_fehlstarts >= ATTRACT_SPIEL.FEHLSTARTS_MAX:
+            LOG("Attract-Modus: %d Fehlstarts hintereinander - bleibe "
+                "bei den Covern" % self._attract_fehlstarts)
+            return
+        self._attract_change_next = time.monotonic() + ATTRACT_CHANGE_SECONDS
+        self._attract_spiel_planen()
 
     def _advance_attract(self):
         """Naechstes zufaelliges Spiel im Attract-Modus - vermeidet,
@@ -17121,6 +17247,11 @@ class Frontend:
                 # mehr - geht das dort nicht?"). Das naechste Spiel
                 # zeichnet draw(): der Schnee wird dabei nur im Puffer
                 # geraeumt und vor dem Flip wieder eingesetzt.
+                # Build 419: Cover und Gameplay - das naechste Spiel.
+                _asn = getattr(self, "_attract_spiel_next", None)
+                if _asn is not None and time.monotonic() >= _asn:
+                    self._attract_spiel_next = None
+                    return "attract_spiel"
                 if time.monotonic() >= self._attract_change_next:
                     self._advance_attract()
                 try:
@@ -22064,7 +22195,7 @@ class Frontend:
         return ergebnis
 
     def run_core(self, path, label=None, syskey=None, ra=False,
-                 vorfuehrung=None):
+                 vorfuehrung=None, attract=False):
         """label (optional): Anzeigename fuer die Spielzeit-Aufzeichnung
         (siehe record_playtime()) - nur die Zeit vom bestaetigten Core-
         Start bis zur Rueckkehr ins Menue zaehlt, Ladezeiten und
@@ -22076,7 +22207,14 @@ class Frontend:
         Pad-Kombination, die auch dann jederzeit geht). Dabei wird NICHTS
         gemerkt: keine Spielzeit, kein Tagebuch, keine Erfolge, keine
         Rueckkehr-Messung, kein "Wie war's?" - die Vorfuehrung verspricht,
-        nichts zu schreiben."""
+        nichts zu schreiben.
+
+        attract (Build 419, nur zusammen mit vorfuehrung): der Attract-
+        Modus mit Gameplay - dann beendet JEDE Taste das Spiel (siehe
+        wait_game_exit(jede_taste=True)). Wie es endete, steht danach in
+        self._attract_ausstieg ("vorfuehrung" = Zeit um, "taste", eine
+        der Kombinationen, "menu" oder "nicht_gestartet")."""
+        self._attract_ausstieg = None
         self._rueckkehr_wache_stoppen()     # Build 363
         SPST.abbrechen()                    # Build 369: Spiel schreibt gleich
         self.music.pause_for_core()
@@ -22135,6 +22273,7 @@ class Frontend:
             # sonst kehrt das Frontend bei langsamen Ladevorgaengen
             # oder Fehlstarts sofort ins Menue zurueck.
             LOG("run_core: Core nicht gestartet: %s" % path)
+            self._attract_ausstieg = "nicht_gestartet"
             self.music.resume_after_core()
             self.back_to_frontend()
             return
@@ -22214,8 +22353,13 @@ class Frontend:
         _vf_bis = (time.monotonic() + float(vorfuehrung)
                    if vorfuehrung else None)
         while current_core() != "MENU":
-            res = (self.inp.wait_game_exit(bis=_vf_bis) if _vf_bis
-                   else self.inp.wait_game_exit())
+            if _vf_bis and attract:
+                # Build 419: im Attract-Modus beendet jede Taste.
+                res = self.inp.wait_game_exit(bis=_vf_bis, jede_taste=True)
+            elif _vf_bis:
+                res = self.inp.wait_game_exit(bis=_vf_bis)
+            else:
+                res = self.inp.wait_game_exit()
             _rk_weg = res or "menu"
             if res == "vorfuehrung":
                 LOG("Vorfuehrung: %.0f s gespielt - zurueck ins Menue"
@@ -22232,8 +22376,11 @@ class Frontend:
             # Build 326: dazu "pad_combo" - Start+Select+L+R am Pad,
             # ueber dieselbe rohe HID-Ebene (siehe PAD_AUSSTIEG in
             # fe/hidraw.py).
-            if res in ("combo", "hid_combo", "pad_combo"):
-                LOG({"combo": "Start+Select erkannt - zurueck ins Menue",
+            # Build 419: "taste" (Attract-Modus) geht denselben Weg.
+            if res == "taste" or res in ("combo", "hid_combo", "pad_combo"):
+                LOG({"taste": "Attract-Modus: Taste gedrueckt - zurueck "
+                              "ins Menue",
+                     "combo": "Start+Select erkannt - zurueck ins Menue",
                      "hid_combo": "F1/Esc (HID-Notausstieg) erkannt - "
                                   "zurueck ins Menue",
                      "pad_combo": "Start+Select+L+R am Pad erkannt - "
@@ -22252,6 +22399,12 @@ class Frontend:
         # der beiden Ausstiegspfade einzeln, da beide hier zusammen-
         # laufen. Komplett wirkungslos, falls nicht konfiguriert.
         _rk_menue = time.monotonic()
+        self._attract_ausstieg = _rk_weg
+        if attract and _rk_weg != "vorfuehrung":
+            # Build 419: wer eine Taste drueckt, ist wach - das erste Bild
+            # nach der Rueckkehr ist schon das normale Frontend.
+            self.attract_mode = False
+            self._last_input_time = time.monotonic()
         if self.stream:
             self.stream.obs_switch_to_frontend()
         if ra_watch_stop:
@@ -34205,6 +34358,18 @@ class Frontend:
                 _perf_merk = self._perf_merken()
                 act = self.next_action()
                 self._perf_zurueckholen(_perf_merk)
+                # Build 419: der Attract-Modus laesst ein Spiel laufen.
+                if act == "attract_spiel":
+                    try:
+                        self._attract_gameplay()
+                    except Exception:                    # noqa: BLE001
+                        LOG("Attract-Spiel CRASH:\n"
+                            + traceback.format_exc())
+                        self.attract_mode = False
+                        self._last_input_time = time.monotonic()
+                        self._force_full_redraw = True
+                        self.draw()
+                    continue
                 # NEU (Build 73): sobald wieder bedient wird, laesst der
                 # Vorauslader seine Liste augenblicklich fallen. Auf der
                 # schwachen MiSTer-CPU rechnet wegen Pythons GIL immer
@@ -35936,6 +36101,13 @@ class Frontend:
                         elif kind == "attract_delay":
                             cycle_attract_delay()
                             self._attract_delay_check_next = 0.0   # sofort neu einlesen
+                            self._refresh_system_category()
+                        elif kind == "attract_art":
+                            # Build 419: Cover / Cover + Gameplay / Gameplay
+                            ATTRACT_SPIEL.art_weiter()
+                            self._refresh_system_category()
+                        elif kind == "attract_spielzeit":
+                            ATTRACT_SPIEL.zeit_weiter()
                             self._refresh_system_category()
                         elif kind == "weihnachten":
                             # Build 342: auto -> an -> aus. Die Seite

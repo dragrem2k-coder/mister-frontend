@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-418",
-  "summary": "Musik-Quelle und Lautstärke schalten sofort um, der Zufalls-Zock öffnet schneller und zeigt die Spiele bei jeder Ziehung in derselben Schriftgröße.",
-  "details": "BUILD 418 (enthaelt Build 417). frontend.py: music/music_source/volume rufen _refresh_system_category() statt build_categories(); draw_zufallszock_screen: gespielt-Pruefung nur fuer gezogene (_spielbar/_next_three ueber den Pool), Rad mit 400er-Stichprobe, rows_scale fest (ZOCK_ZEILE_ZEICHEN=44), maxchars minus Praefix. Test: test_zock_und_musik.py."
+  "build_id": "2026-11-28-419",
+  "summary": "Der Attract-Modus kann jetzt auch Gameplay zeigen: nur Cover, Cover und Spiel im Wechsel oder nur Spiele, mit einstellbarer Zeit je Spiel. Jede Taste beendet, Spielstände bleiben unberührt.",
+  "details": "BUILD 419 (enthaelt 417 und 418). Neu fe/attract_spiel.py: Art cover/wechsel/gameplay (attract_art), Zeit je Spiel 30-180 s (attract_spielzeit), ERLAUBT (Arcade + Modul-Konsolen), Spielpool, SpielstandSchutz (saves vorher/nachher), TastenWache (EVIOCGKEY/EVIOCGABS). input.wait_game_exit(jede_taste) -> 'taste'; run_core(attract=True); Frontend._attract_gameplay(), next_action liefert 'attract_spiel'. Menue, Texte, Systemmenue-Erklaerung. Test: test_attract_gameplay.py."
 }

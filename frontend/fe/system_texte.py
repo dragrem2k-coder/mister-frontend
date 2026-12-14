@@ -556,6 +556,22 @@ GRUPPEN = [
               text="Wie lange ohne Eingabe, bis der Bildschirmschoner "
                    "startet – von 30 Sekunden bis 15 Minuten.",
               vorgabe="1,5 Minuten", marken=("sofort",)),
+         dict(kinds=("attract_art",), titel="Attract-Modus zeigt",
+              text="Nur Cover (wie bisher), Cover und Gameplay im Wechsel "
+                   "(30 Sekunden Cover, dann läuft ein Spiel) oder nur "
+                   "Gameplay. Gespielt wird nur auf Arcade und Modul-"
+                   "Konsolen, die ohne BIOS und ohne Eingabe anlaufen. "
+                   "Jede Taste beendet; Spielzeit, Erfolge und Spielstände "
+                   "bleiben unberührt.",
+              vorgabe="nur Cover", marken=("sofort",)),
+         dict(kinds=("attract_spielzeit",),
+              titel="Attract-Gameplay je Spiel",
+              text="Wie lange ein Spiel im Attract-Modus läuft: 30 Sekunden "
+                   "bis 3 Minuten. Viele Spiele zeigen ihre eigene Demo erst "
+                   "nach 20 bis 60 Sekunden – darunter sieht man oft nur den "
+                   "Titelbildschirm.",
+              vorgabe="1 Minute", marken=("sofort", "bedingt"),
+              bedingt="wenn der Attract-Modus Gameplay zeigt"),
          dict(kinds=("ziehung_spannung",), titel="Ziehung Spannung",
               text="Wie lange beim Zufalls-Zock die Titel mit Ton wie auf "
                    "einem Rad laufen: aus, 1, 2, 3 oder 5 Sekunden. Jede Taste "

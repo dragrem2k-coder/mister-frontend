@@ -203,6 +203,13 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
     attract_label = t("sys_attract_on") if attract_enabled() \
         else t("sys_attract_off")
     attract_delay_label = t("sys_attract_delay", format_attract_delay(load_attract_delay()))
+    # Build 419: Cover, Cover + Gameplay oder nur Gameplay - und wie lange
+    # ein Spiel laeuft (dieser Punkt nur, wenn ueberhaupt gespielt wird).
+    import fe.attract_spiel as _ATS
+    _attract_art = _ATS.art_laden()
+    attract_art_label = t("sys_attract_art", t("attract_art_" + _attract_art))
+    attract_zeit_label = t("sys_attract_spielzeit",
+                           _ATS.zeit_text(_ATS.zeit_laden()))
     # NEU (Build 246): Dauer der Ziehung in Zufalls-Zock. Die
     # Beschriftung nennt den Wert, damit man ihn nicht durchprobieren
     # muss - genau wie bei der Attract-Verzoegerung darueber. 0 wird
@@ -732,6 +739,9 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
             # und ein Punkt, der "nichts da" sagt, ist einer zu viel.
             (attract_label, "attract", None),
             (attract_delay_label, "attract_delay", None),
+            (attract_art_label, "attract_art", None),
+            *([(attract_zeit_label, "attract_spielzeit", None)]
+              if _attract_art != "cover" else []),
             (ziehung_label, "ziehung_spannung", None),
             # Build 354: aus welchen Systemen der Zufalls-Zock zieht.
             (t("sys_zz_systeme",

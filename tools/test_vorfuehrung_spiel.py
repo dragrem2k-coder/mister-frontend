@@ -218,7 +218,7 @@ q = open(os.path.join(os.path.dirname(fm.__file__), "fe", "input.py"),
          encoding="utf-8").read()
 k = H.koerper(q, "wait_game_exit", "InputManager")
 check("wait_game_exit(bis=...) liefert 'vorfuehrung', sonst unveraendert",
-      "def wait_game_exit(self, bis=None):" in q
+      "def wait_game_exit(self, bis=None, jede_taste=False):" in q
       and 'if bis is not None and now >= bis:\n                    return '
           '"vorfuehrung"' in k)
 

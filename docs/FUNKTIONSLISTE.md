@@ -116,7 +116,7 @@ gerade geht.
 - `Musik-Quelle: MP3`
 - `Lautstärke: 100%`
 
-### Optionen (20 Eintraege)
+### Optionen (21 Eintraege)
 
 - `CRT-Testbild`
 - `Miniaturen vorbereiten (einmalig, dauert einige Minuten)`
@@ -133,6 +133,7 @@ gerade geht.
 - `update_all ist nicht installiert - beim MiSTer-Projekt holen und nach Scripts/ legen`
 - `Attract-Modus (Bildschirmschoner): AN -> ausschalten`
 - `Attract-Modus Verzögerung: 1.5min -> nächste`
+- `Attract-Modus zeigt: nur Cover -> weiter`
 - `Ziehung Spannung: 2.0s -> nächste`
 - `Zufalls-Zock: Systeme: alle`
 - `Zeitzone: UTC -> nächste`
@@ -429,6 +430,7 @@ Quelltext selbst beschrieben ist.
 - **aehnlich** - Aehnliche Spiele - ohne Netz (Build 412)
 - **anleitung** - Die Spielanleitung zum markierten Eintrag (Build 263)
 - **arcade** - Die Arcade-Pruefung (Build 359): startet dieses Arcade-Spiel, und wenn nicht - warum nicht? NUTZERWUNSCH, nach dem Blick auf andere Oberflaechen fuer den MiSTer: ein Arcade-Spiel, das nicht startet, sagt auf dem MiSTer nichts dazu
+- **attract_spiel** - Attract-Modus mit Gameplay (Build 419)
 - **audio** - Audio: Lautstaerke-Verwaltung, Navigations-Soundeffekte (selbst erzeugte WAVs), MusicPlayer (MP3 + Rainwave-Internetradio)
 - **computer** - Die Computer-Systeme mit Spielen (Build 330): Commodore 64, Amiga, Amstrad CPC und DOS (ao486)
 - **cores** - Core-Verwaltung: welcher Core startet ein System? (Build 174)

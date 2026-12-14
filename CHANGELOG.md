@@ -13,6 +13,15 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Attract-Modus mit Gameplay.** Unter *System → Optionen →
+  „Attract-Modus zeigt“*: nur Cover (wie bisher, Vorgabe), Cover + Gameplay
+  (30 Sekunden Cover, dann läuft das gezeigte Spiel) oder nur Gameplay;
+  darunter *„Attract-Gameplay je Spiel“* von 30 Sekunden bis 3 Minuten.
+  Gespielt wird nur auf Arcade und Modul-Konsolen, die ohne BIOS und ohne
+  Eingabe anlaufen. Jede Taste beendet, auch mitten im Spiel. Nichts wird
+  gemerkt (Spielzeit, Erfolge, Zuletzt gespielt), und Spielstände bleiben,
+  wie sie waren: Neues wird danach entfernt, ein veränderter Stand
+  zurückgeschrieben.
 - **Zufalls-Zock und Musik-Schalter schneller.** Musik an/aus,
   Musik-Quelle und Lautstärke bauten bei jedem Druck alle Kategorien neu
   auf (bei großen Sammlungen Sekunden) – jetzt wird nur die Beschriftung

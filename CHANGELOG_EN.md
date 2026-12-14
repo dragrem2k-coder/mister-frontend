@@ -13,6 +13,14 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Attract mode with gameplay.** Under *System → Options → "Attract mode
+  shows"*: covers only (as before, default), covers + gameplay (30 seconds
+  of covers, then the game shown runs) or gameplay only; below it
+  *"Attract gameplay per game"* from 30 seconds to 3 minutes. Only arcade
+  and cartridge consoles that start without a BIOS and without input are
+  played. Any button ends it, even mid-game. Nothing is recorded (play
+  time, achievements, recently played), and save games stay as they were:
+  anything new is removed afterwards, a changed save is written back.
 - **Random pick and music switches faster.** Music on/off, music source
   and volume rebuilt all categories on every press (seconds with large
   collections) – now only the label in the system menu is refreshed. The

@@ -1113,6 +1113,45 @@ Spiel (mit derselben Core-Frage wie der Zufallsstart), **Links/Rechts**
 wechselt das System (Systeme ohne ein einziges Cover werden
 übersprungen). Jede andere Taste weckt wie bisher nur auf.
 
+**Seit Build 419 auch mit Gameplay.** Unter *System → Optionen →
+„Attract-Modus zeigt“* wählst du:
+
+| Einstellung | Was passiert |
+|---|---|
+| **nur Cover** (Vorgabe) | wie bisher: alle 6 Sekunden ein anderes Cover |
+| **Cover + Gameplay** | 30 Sekunden Cover, dann läuft das gerade gezeigte Spiel (oder ein anderes, wenn dieses nicht geht), danach wieder Cover … |
+| **nur Gameplay** | ein Spiel nach dem anderen, dazwischen kurz das Cover |
+
+Wie lange ein Spiel läuft, stellst du direkt darunter ein:
+*„Attract-Gameplay je Spiel“*, 30 Sekunden bis 3 Minuten (Vorgabe:
+1 Minute; der Punkt erscheint nur, wenn Gameplay gewählt ist). Gut zu
+wissen:
+
+- **Gameplay heißt meist die Demo des Spiels selbst.** Ohne Eingabe zeigt
+  ein Spiel erst den Titelbildschirm und oft nach 20–60 Sekunden seine
+  eigene Spieldemo. Arcade macht das schnell, Konsolenspiele sehr
+  unterschiedlich. Unter 45 Sekunden siehst du oft nur Titelbildschirme.
+- **Gespielt wird nur, was ohne Fragen anläuft:** Arcade (eine `.mra`,
+  deren Core und ZIP-Dateien da sind) und Modul-Konsolen – NES, SNES (auch
+  SMW-Hacks), Mega Drive, Master System, Game Gear, SG-1000, 32X,
+  PC Engine, Game Boy, Game Boy Color, GBA, Atari 2600/7800, WonderSwan.
+  CD-Systeme, Computer und Systeme mit BIOS-Pflicht bleiben bei den Covern.
+- **Jede Taste beendet** den Attract-Modus – auch während ein Spiel läuft
+  (über den Tastenzustand, das geht auch, während MiSTer die Pads hat).
+  Die Taste landet dabei auch kurz im Spiel; danach bist du im Frontend,
+  wo du vorher warst.
+- **Jeder Wechsel kostet ein paar Sekunden Schwarzbild,** weil der Core
+  geladen wird; manche Fernseher blenden kurz „kein Signal“ ein. Der Ton
+  kommt in der Zeit aus dem Spiel.
+- **Nichts wird gemerkt:** keine Spielzeit, kein Tagebuch, keine Erfolge,
+  kein Town, kein „Wie war's?“, nichts unter „Zuletzt gespielt“.
+- **Spielstände bleiben, wie sie waren.** Vor dem Start merkt sich
+  Dragend den Ordner `/media/fat/saves` und sichert den Spielstand des
+  Spiels (in den Arbeitsspeicher). Danach wird, was neu dazukam, wieder
+  entfernt, und ein veränderter Spielstand zurückgeschrieben.
+- Startet ein Spiel dreimal hintereinander nicht, bleibt der
+  Attract-Modus für diesen Durchgang bei den Covern.
+
 **Controller-Test (seit Build 335).** Unter *System → Eingabe & Sprache
 → „Controller-Test"* zeigt das Frontend je Gerät die gerade gedrückten
 Tasten — auch mehrere gleichzeitig, etwa Start+Select+L+R — mit dem, was
@@ -4945,6 +4984,7 @@ Die drei Schalter erscheinen erst, wenn Town im Browser eingerichtet ist
 | update_all ausführen (Cores und Firmware) | `update_all` |
 | Nur das Geänderte nachlesen — nur nach einer Speicher-Änderung | `nachscan` |
 | Attract-Modus (Bildschirmschoner): AN/AUS, Verzögerung | `attract`, `attract_delay` |
+| Attract-Modus zeigt: nur Cover / Cover + Gameplay / nur Gameplay; Gameplay je Spiel — nur bei Gameplay | `attract_art`, `attract_spielzeit` |
 | Ziehung Spannung (Zufalls-Zock mit Ton) | `ziehung_spannung` |
 | Zufalls-Zock: Systeme | `zufall_systeme` |
 | Zeitzone | `timezone` |
