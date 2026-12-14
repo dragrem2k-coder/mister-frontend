@@ -13,6 +13,19 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Clicking through the volume without stutter.** Every press on
+  *Display & sound → Volume* deleted all menu tones and recalculated them
+  in Python – seconds on the MiSTer, during which the frontend hung. Now
+  the tones are calculated once per start and afterwards only rescaled
+  in C (a few milliseconds), without a gap.
+- **Presentation with SNES/Mega Drive, a random game, your own review
+  and Dragend Town.** The game list stations and the measurement run
+  through SNES or Mega Drive instead of the longest list (often arcade or
+  C64). Chapter 3 starts a random SNES game – preferring one with a
+  manual, a known Kultboy review and your own rating – and then shows the
+  manual, the magazine review and, new, your own rating box (view only).
+  Chapter 6 ends with Dragend Town: Town menu, board and Town window
+  (with the Town bot; nothing is sent).
 - **Attract mode with gameplay.** Under *System → Options → "Attract mode
   shows"*: covers only (as before, default), covers + gameplay (30 seconds
   of covers, then the game shown runs) or gameplay only; below it

@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-419",
-  "summary": "Der Attract-Modus kann jetzt auch Gameplay zeigen: nur Cover, Cover und Spiel im Wechsel oder nur Spiele, mit einstellbarer Zeit je Spiel. Jede Taste beendet, Spielstände bleiben unberührt.",
-  "details": "BUILD 419 (enthaelt 417 und 418). Neu fe/attract_spiel.py: Art cover/wechsel/gameplay (attract_art), Zeit je Spiel 30-180 s (attract_spielzeit), ERLAUBT (Arcade + Modul-Konsolen), Spielpool, SpielstandSchutz (saves vorher/nachher), TastenWache (EVIOCGKEY/EVIOCGABS). input.wait_game_exit(jede_taste) -> 'taste'; run_core(attract=True); Frontend._attract_gameplay(), next_action liefert 'attract_spiel'. Menue, Texte, Systemmenue-Erklaerung. Test: test_attract_gameplay.py."
+  "build_id": "2026-11-28-420",
+  "summary": "Lautstärke schaltet ohne Hänger um. Die Vorführung zeigt SNES oder Mega Drive, startet ein zufälliges SNES-Spiel mit Anleitung, Heft-Test und eigenem Test und zeigt Dragend Town.",
+  "details": "BUILD 420 (enthaelt 417-419). fe/audio.py: _regenerate_sfx skaliert gemerkte Grundklaenge (_sfx_basis) per audioop statt alles zu loeschen und neu zu rechnen; _wav_atomar, _skalieren mit Atempausen-Ersatz. fe/vorfuehrung.py: liste_kategorie (SNES/Genesis), spiele_im_baum/spiel_waehlen (Anleitung/Kultboy/Wertung), _eigener_test_live, Town-Tafel/-Fenster. Tests: test_lautstaerke_schnell.py, test_vorfuehrung_town_test.py."
 }

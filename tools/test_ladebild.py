@@ -329,7 +329,11 @@ try:
     with wave.open(os.path.join(ziel, "lade_c64.wav"), "rb") as wf:
         z = array.array("h")
         z.frombytes(wf.readframes(wf.getnframes()))
-    erwartet = [int(v * AU.LADE_PEGEL * 0.5) for v in q]
+    # Build 420: skaliert wird ueber audioop (abgerundet wie dort) - der
+    # Unterschied zu int() ist hoechstens 1 bei negativen Werten.
+    import math as _math
+    erwartet = [max(-32768, min(32767, int(_math.floor(
+        v * AU.LADE_PEGEL * 0.5)))) for v in q]
     check("mit der Lautstaerke skaliert (50 %: Pegel x 0,5)",
           list(z) == erwartet, (max(z), max(erwartet)))
     vorher = os.path.getmtime(os.path.join(ziel, "lade_c64.wav"))

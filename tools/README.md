@@ -15165,3 +15165,36 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   test_pad_ausstieg/test_reset_sofort pruefen das woertliche
   `res in ("combo", "hid_combo", "pad_combo")`; "taste" steht jetzt davor).
   Mutationen: mut419 15/15 rot.
+
+## Nachtrag Build 420: Lautstaerke ohne Haenger, Vorfuehrung mit Town
+
+- NUTZER: "wenn ich unter System auf Anzeige und Sound gehe und dort die
+  Lautstaerke von 0 % bis 100 % durchklicke, haengt das Frontend immer
+  kurz" - und: in der Vorfuehrung SNES oder Mega Drive statt Arcade/C64,
+  Dragend Town zeigen, irgendein SNES-Spiel statt Super Mario World mit
+  Anleitung und Kultboy-Test, die eigenen Testseiten mit Bewertung.
+- Lautstaerke: `_regenerate_sfx()` loeschte alle WAVs und rechnete sie in
+  Python neu (PC 125 ms, MiSTer Sekunden mit der GIL). Jetzt
+  `_sfx_basis()` (Grundklaenge bei 100 %, einmal je Lauf, Synthese mit
+  time.sleep(0) alle SFX_HAPPEN=512 Werte), `_skalieren()` ueber audioop
+  (Ersatzschleife rundet genauso ab, mit Atempausen), `_wav_atomar()`
+  (.tmp + os.replace), kein Loeschen. Gemessen am PC: erstes Mal 65 ms,
+  danach 5-10 ms. `_lade_wav_schreiben` skaliert ebenfalls ueber
+  `_skalieren`.
+- Vorfuehrung: `liste_kategorie()` (SNES/Genesis zufaellig, Spiele +
+  Ordner >= LISTE_MIN_EINTRAEGE, sonst die laengste) fuer die Listen-
+  Stationen und die Messung (tempo_messen/kategorie_oeffnen_ms mit kat=;
+  --show misst weiter die laengste). `spiele_im_baum()`,
+  `spiel_waehlen()` (Punkte Anleitung 2, Kultboy 2, Wertung 1; geprueft
+  alle mit Kultboy-Zuordnung oder Wertung und 150 zufaellige),
+  `_spiel_wahl()` vorab in lauf() - die Ansagen nennen Liste und Spiel.
+  Neu `_eigener_test_live()` (Wertungskasten des Spiels, sonst der besten
+  Wertung; Hand nur hoch/runter, dann B) in Kapitel 3; Kapitel 6 endet
+  mit town_menue (Systemgruppe), town_tafel, town_fenster (nur mit
+  Town-Bot, Hand nur hoch/runter - nie senden).
+- PRUEFUNG: `test_lautstaerke_schnell.py`, `test_vorfuehrung_town_test.py`
+  (u. a. der echte Wertungskasten unter der Hand: Datei Byte fuer Byte
+  gleich). Angepasst: test_vorfuehrung_spiel.py (Kultboy-Zuordnung macht
+  Super Mario World zum gewaehlten Spiel; Kapitel 3 mit eigenem Test),
+  test_ladebild.py (abgerundet wie audioop).
+- Volle Testreihe: 276 Tests, alle gruen. Mutationen: mut420 15/15 rot.

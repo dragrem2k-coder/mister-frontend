@@ -258,6 +258,16 @@ node["items"] = [(t_, "game", ("/f/%d.sfc" % i, ".sfc", "SNES", None,
 node.pop("_display_items_cache", None)
 f.cats[0] = (n0, node, "SNES")
 f.page = 0
+# Build 420: gestartet wird ein zufaelliges SNES-Spiel, bevorzugt eins mit
+# bekanntem Kultboy-Test - hier hat nur Super Mario World einen.
+import json as _json                                     # noqa: E402
+import tempfile as _tempfile                             # noqa: E402
+import fe.kultboy as _KB0                                # noqa: E402
+_kb_merk = (_KB0.an, _KB0.ZUORDNUNG_FILE)
+_KB0.ZUORDNUNG_FILE = os.path.join(_tempfile.mkdtemp(), "z.json")
+with open(_KB0.ZUORDNUNG_FILE, "w", encoding="utf-8") as _f:
+    _json.dump({"SNES|Super Mario World (USA)": 1234}, _f)
+_KB0.an = lambda: True
 v = V.Vorfuehrung(f, fm, S, BENCH, log=lambda t_: None)
 t0 = time.monotonic()
 akt = v._snes_live(3.0)
@@ -294,6 +304,7 @@ check("SNES im Unterordner: hineingegangen, Zeiger auf Super Mario World",
       and vg._spiel == gi[g.item_i], (g.nav_path, g.item_i))
 check("... mit Rueckweg auf dem Stapel (wie mit dem Pad)",
       len(g._nav_position_stack) == 1)
+_KB0.an, _KB0.ZUORDNUNG_FILE = _kb_merk
 # Danach steht alles wie vorher - auch Ordnerpfad und Rueckweg.
 g.page, g.nav_path, g._nav_position_stack = 1, [], [(3, 0)]
 g.item_i = 2
@@ -434,8 +445,9 @@ f = H.make_frontend(page=0)
 v = V.Vorfuehrung(f, fm, S, BENCH)
 st = v.schritte()
 k3 = [s_.name for s_ in st if s_.kapitel == 3]
-check("Kapitel 3: SNES, Spiel, Anleitung, Heft, Zeitreise",
-      k3 == ["snes", "spiel", "anleitung", "heft", "zeitreise"], k3)
+check("Kapitel 3: SNES, Spiel, Anleitung, Heft, eigener Test, Zeitreise",
+      k3 == ["snes", "spiel", "anleitung", "heft", "eigener_test",
+             "zeitreise"], k3)
 # Build 374: "Super Mario World koennte ruhig 20-30 Sekunden laufen, und
 # bevor die Anleitung kommt 2 s laenger warten, den Testbericht auch".
 _sp = [s_ for s_ in st if s_.name == "spiel"][0]

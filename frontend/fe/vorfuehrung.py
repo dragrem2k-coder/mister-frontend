@@ -53,6 +53,7 @@ genau wie beim normalen Oeffnen, sonst nichts.
 """
 import fcntl
 import os
+import random
 import sys
 import time
 
@@ -89,6 +90,28 @@ NACH_SPIEL = 3.5
 HEFT_ERSTER = 4.0
 SPIEL_SYSTEM = "SNES"
 SPIEL_NAME = "super mario world"
+# BUILD 420, NUTZERWUNSCH: "in der Vorfuehrung nicht mehr durch die Arcade-
+# oder C64-Spiele scrollen, sondern durch SNES oder Mega Drive" - und
+# "irgendein SNES-Spiel starten anstatt Super Mario World und dann auch
+# wieder die Anleitung dazu sowie den Testbericht von Kultboy! Auch die
+# eigenen Testseiten mit Bewertung anzeigen!"
+#
+# Die Spieleliste-Stationen nehmen eine dieser Kategorien (zufaellig,
+# sofern sie lang genug ist), sonst wie bisher die laengste.
+LISTE_SYSTEME = ("SNES", "Genesis")
+# Das Spiel in Kapitel 3: ein zufaelliges SNES-Spiel - bevorzugt eins, zu
+# dem es eine Anleitung, einen bekannten Kultboy-Test und eine eigene
+# Wertung gibt (Punkte: SPIEL_PUNKTE). Geprueft werden nur die Spiele mit
+# Kultboy-Zuordnung oder eigener Wertung und eine Stichprobe von
+# SPIEL_STICHPROBE weiteren - die Anleitung jedes Spiels zu suchen,
+# dauerte auf dem MiSTer Sekunden.
+SPIEL_PUNKTE = {"anleitung": 2, "kultboy": 2, "wertung": 1}
+SPIEL_STICHPROBE = 150
+# Was die Hand in den Bildschirmen drueckt, die schreiben KOENNTEN (Build
+# 420): nur hoch und runter - speichern, loeschen, senden geht dort nur
+# mit A, links/rechts, Select oder einem Buchstaben. Am Ende kommt B.
+EIGENER_TEST_TASTEN = ("down", "down", "down", "up", "up", "up")
+TOWN_FENSTER_TASTEN = ("up", "up", "up", "down", "down", "down")
 # Das Jahr, in das die Zeitmaschine reist (das naechste mit Spielen).
 ZEITREISE_JAHR = 1991
 
@@ -314,24 +337,27 @@ class SitzungUnberuehrt(object):
         return False
 
 
-def tempo_messen(fe, S, BENCH, schritte=12, abbrechen=None):
+def tempo_messen(fe, S, BENCH, schritte=12, abbrechen=None, kat=None):
     """Ein Scrollschritt je Ansicht, alles warm - mit DERSELBEN
     Schrittfunktion wie Abschnitt J des Bench. Liefert eine Liste von
     dicts (seite, ansicht, ms, schritte_s, iv_ms, sprung, zeilen_s) und
     (kategorie, eintraege). abbrechen() wird zwischen den Ansichten
     gefragt; True beendet die Messung mit dem, was da ist. Seite,
     Position und die Ansichten der Sitzung stehen danach wie vorher,
-    auf die Karte wird nichts gemerkt (SitzungUnberuehrt)."""
+    auf die Karte wird nichts gemerkt (SitzungUnberuehrt).
+
+    kat (Build 420): (Index, Eintraege, Name) der Kategorie fuer die
+    Spieleliste - None heisst die laengste (wie bisher, so misst --show)."""
     with SitzungUnberuehrt(fe):
-        return _tempo_messen(fe, S, BENCH, schritte, abbrechen)
+        return _tempo_messen(fe, S, BENCH, schritte, abbrechen, kat)
 
 
-def _tempo_messen(fe, S, BENCH, schritte, abbrechen):
+def _tempo_messen(fe, S, BENCH, schritte, abbrechen, kat=None):
     raus = []
     merk = (getattr(fe, "page", 0), getattr(fe, "cat_i", 0),
             getattr(fe, "item_i", 0), list(getattr(fe, "nav_path", []) or []),
             getattr(fe, "scroll", 0))
-    kat_i, kat_n, kat_name = BENCH._groesste_kategorie(fe)
+    kat_i, kat_n, kat_name = kat or BENCH._groesste_kategorie(fe)
     try:
         for seite in (0, 1):
             if seite == 1:
@@ -367,11 +393,11 @@ def _tempo_messen(fe, S, BENCH, schritte, abbrechen):
     return raus, (kat_name, kat_n)
 
 
-def kategorie_oeffnen_ms(fe, BENCH):
+def kategorie_oeffnen_ms(fe, BENCH, kat=None):
     """Die groesste Kategorie oeffnen: Liste aufbereiten und erstes Bild
     (wie Abschnitt R des Bench, einmal). (ms, name, eintraege) oder
-    None."""
-    kat_i, kat_n, kat_name = BENCH._groesste_kategorie(fe)
+    None. kat (Build 420): eine andere Kategorie, siehe tempo_messen()."""
+    kat_i, kat_n, kat_name = kat or BENCH._groesste_kategorie(fe)
     if kat_i is None:
         return None
     merk = (fe.page, fe.cat_i, getattr(fe, "item_i", 0),
@@ -844,6 +870,94 @@ def spiel_pfad_finden(knoten, name=SPIEL_NAME, tiefe_max=6):
     return beginnt
 
 
+def liste_kategorie(fe, BENCH, systeme=LISTE_SYSTEME, rnd=random):
+    """(Index, Eintraege, Name) der Kategorie fuer die Spieleliste-
+    Stationen (Build 420): zufaellig eine aus `systeme`, die direkt
+    mindestens DEMO.LISTE_MIN_EINTRAEGE Eintraege (Spiele und Ordner)
+    hat - sonst die laengste (BENCH._groesste_kategorie)."""
+    passend = []
+    try:
+        for i, e in enumerate(getattr(fe, "cats", ()) or ()):
+            if len(e) < 3 or e[2] not in systeme or not isinstance(
+                    e[1], dict):
+                continue
+            n = (len(e[1].get("items") or ())
+                 + len(e[1].get("folders") or {}))
+            if n >= DEMO.LISTE_MIN_EINTRAEGE:
+                passend.append((i, n, e[0]))
+    except Exception:                                    # noqa: BLE001
+        passend = []
+    if passend:
+        return rnd.choice(passend)
+    return BENCH._groesste_kategorie(fe)
+
+
+def spiele_im_baum(knoten, tiefe_max=6):
+    """Alle startbaren Spiele eines Kategoriebaums: [(Ordnerpfad,
+    Eintrag)] - flache zuerst. Keine fertigen .mgl."""
+    raus = []
+    schlange = [([], knoten)]
+    while schlange:
+        pfad, k = schlange.pop(0)
+        if not isinstance(k, dict):
+            continue
+        for it in k.get("items") or ():
+            try:
+                if it[1] != "game" or not isinstance(it[0], str):
+                    continue
+                if it[2][4][1] == "mgl":
+                    continue
+            except (IndexError, TypeError):
+                continue
+            raus.append((pfad, it))
+        if len(pfad) < tiefe_max:
+            ordner = k.get("folders") or {}
+            for n in sorted(ordner, key=lambda x: str(x).lower()):
+                schlange.append((pfad + [n], ordner[n]))
+    return raus
+
+
+def spiel_waehlen(spiele, anleitung, kultboy, wertung,
+                  stichprobe=SPIEL_STICHPROBE, rnd=random):
+    """Das Spiel fuer Kapitel 3 (Build 420): aus [(pfad, eintrag)] eins
+    mit den meisten Punkten (SPIEL_PUNKTE), unter gleich guten zufaellig.
+    anleitung(eintrag), kultboy(eintrag), wertung(eintrag) -> bool.
+    Geprueft werden die mit Kultboy-Zuordnung oder Wertung und eine
+    Stichprobe. None ohne Spiele."""
+    if not spiele:
+        return None
+    kandidaten, gesehen = [], set()
+
+    def dazu(e):
+        if id(e[1]) not in gesehen:
+            gesehen.add(id(e[1]))
+            kandidaten.append(e)
+
+    for e in spiele:
+        try:
+            if kultboy(e[1]) or wertung(e[1]):
+                dazu(e)
+        except Exception:                                # noqa: BLE001
+            continue
+    for e in rnd.sample(spiele, min(stichprobe, len(spiele))):
+        dazu(e)
+    beste, punkte_max = [], -1
+    for e in kandidaten:
+        punkte = 0
+        for art, fn in (("anleitung", anleitung), ("kultboy", kultboy),
+                        ("wertung", wertung)):
+            try:
+                if fn(e[1]):
+                    punkte += SPIEL_PUNKTE[art]
+            except Exception:                            # noqa: BLE001
+                pass
+        if punkte > punkte_max:
+            beste, punkte_max = [e], punkte
+        elif punkte == punkte_max:
+            beste.append(e)
+    return rnd.choice(beste) if beste else None
+
+
 def scroll_ziele(ziel, frames=28, einzeln=8):
     """Die Zeigerpositionen von 0 bis ziel: erst grosse Spruenge, die
     letzten `einzeln` Schritte einzeln - so sieht man, wie weit die Liste
@@ -951,6 +1065,8 @@ class Vorfuehrung(object):
         self.auto = True
         self.ende = False
         self._kat = None
+        self._liste_kat = None       # Build 420: SNES oder Mega Drive
+        self._wahl = None            # Build 420: (Kategorie, Pfad, Spiel)
         self._eingabe_kaputt = False
 
     # --- Hilfen -------------------------------------------------------
@@ -1413,11 +1529,13 @@ class Vorfuehrung(object):
                     return True
                 return False
             self.messung, _kat = tempo_messen(self.fe, self.S, self.BENCH,
-                                              abbrechen=abbrechen)
+                                              abbrechen=abbrechen,
+                                              kat=self._liste_kat)
             if gedrueckt[0] is not None:
                 return gedrueckt[0]
         if self.oeffnen is None:
-            self.oeffnen = kategorie_oeffnen_ms(self.fe, self.BENCH)
+            self.oeffnen = kategorie_oeffnen_ms(self.fe, self.BENCH,
+                                                kat=self._liste_kat)
         return None
 
     def _warten(self, sekunden):
@@ -1477,19 +1595,82 @@ class Vorfuehrung(object):
             pass
         return None
 
-    def _snes_live(self, dauer):
-        """Die SNES-Liste oeffnen und bis Super Mario World blaettern."""
+    def _spiel_wahl(self):
+        """Build 420: (Kategorie-Index, Ordnerpfad, Eintrag) des Spiels fuer
+        Kapitel 3 - ein zufaelliges aus der SNES-Kategorie, bevorzugt mit
+        Anleitung, Kultboy-Test und eigener Wertung. None ohne SNES."""
         fe = self.fe
-        self._spiel = None
         k = None
         for i, e in enumerate(getattr(fe, "cats", ()) or ()):
             if len(e) > 2 and e[2] == SPIEL_SYSTEM:
                 k = i
                 break
         if k is None:
-            self._log("keine %s-Kategorie - Kapitel 3 ohne Spiel"
-                      % SPIEL_SYSTEM)
             return None
+        spiele = spiele_im_baum(fe.cats[k][1])
+        if not spiele:
+            return None
+
+        def sk_von(it):
+            try:
+                return fe._item_syskey(it, SPIEL_SYSTEM) or SPIEL_SYSTEM
+            except Exception:                            # noqa: BLE001
+                return SPIEL_SYSTEM
+
+        zuordnung = {}
+        try:
+            import fe.kultboy as KB
+            if KB.an():
+                import json
+                with open(KB.ZUORDNUNG_FILE, encoding="utf-8") as f:
+                    zuordnung = json.load(f)
+                if not isinstance(zuordnung, dict):
+                    zuordnung = {}
+        except Exception:                                # noqa: BLE001
+            zuordnung = {}
+        try:
+            import fe.wertungen as WT
+            eigene = WT.alle()
+        except Exception:                                # noqa: BLE001
+            eigene = {}
+            WT = None
+
+        def kultboy(it):
+            return bool(zuordnung) and bool(zuordnung.get(
+                "%s|%s" % (sk_von(it), it[0])))
+
+        def wertung(it):
+            return bool(eigene) and WT is not None and (
+                WT.schluessel(sk_von(it), it[0]) in eigene)
+
+        def anleitung(it):
+            import fe.anleitung as ANL
+            pfad = ANL.anleitung_finden(sk_von(it), it[0])
+            return bool(pfad and ANL.betrachter_fuer(pfad))
+
+        erg = spiel_waehlen(spiele, anleitung, kultboy, wertung)
+        if erg is None:
+            return None
+        self._log("Spiel fuer Kapitel 3: %s (Anleitung %s, Kultboy %s, "
+                  "Wertung %s)" % (erg[1][0], anleitung(erg[1]),
+                                   kultboy(erg[1]), wertung(erg[1])))
+        return (k, erg[0], erg[1])
+
+    def _snes_live(self, dauer):
+        """Die SNES-Liste oeffnen und bis zum gewaehlten Spiel blaettern
+        (Build 420: ein zufaelliges, siehe _spiel_wahl())."""
+        fe = self.fe
+        self._spiel = None
+        if self._wahl is None:
+            try:
+                self._wahl = self._spiel_wahl()
+            except Exception as e:                       # noqa: BLE001
+                self._log("Spielwahl: %s" % e)
+        if self._wahl is None:
+            self._log("keine %s-Kategorie mit Spielen - Kapitel 3 ohne "
+                      "Spiel" % SPIEL_SYSTEM)
+            return None
+        k, pfad, ziel_spiel = self._wahl
         fe.page = 0
         fe.cat_i = k
         fe._force_full_redraw = True
@@ -1504,15 +1685,6 @@ class Vorfuehrung(object):
         fe.scroll = 0
         fe._force_full_redraw = True
         fe.draw()
-        try:
-            pfad = spiel_pfad_finden(fe.cats[k][1])
-        except Exception:                                # noqa: BLE001
-            pfad = None
-        if pfad is None:
-            self._log("%r nicht in der %s-Kategorie (auch nicht in "
-                      "Unterordnern) - nichts gestartet"
-                      % (SPIEL_NAME, SPIEL_SYSTEM))
-            return self._warten(2.0)
         zeichnen = self.BENCH.zeichen_funktion(fe, 1)
         anteil = (dauer - 2.5) / float(len(pfad) + 1)
 
@@ -1562,10 +1734,17 @@ class Vorfuehrung(object):
             items = fe._display_items()
         except Exception:                                # noqa: BLE001
             items = []
-        ziel = spiel_finden(items)
+        ziel = None
+        for i, it in enumerate(items):
+            if it == ziel_spiel:
+                ziel = i
+                break
+        if ziel is None:
+            # Die Liste kann Fassungen buendeln - dann ueber den Namen.
+            ziel = spiel_finden(items, grundname(ziel_spiel[0]))
         if ziel is None:
             self._log("%r nicht in der Liste von %s"
-                      % (SPIEL_NAME, "/".join(pfad) or SPIEL_SYSTEM))
+                      % (ziel_spiel[0], "/".join(pfad) or SPIEL_SYSTEM))
             return self._warten(2.0)
         akt = _blaettern(ziel)
         if akt is not None:
@@ -1628,6 +1807,80 @@ class Vorfuehrung(object):
             fe._kultboy_zeigen, dauer,
             ("ok", "ok", "down", "down", "down", "down"), 1.8,
             erster=HEFT_ERSTER, name="Heft-Test")
+
+    def _eigener_test_live(self, dauer):
+        """Build 420: die eigene Testseite - der Wertungskasten des Spiels,
+        wenn es bewertet ist, sonst der der besten eigenen Wertung. Die
+        Hand blaettert nur hoch und runter und schliesst mit B: gespeichert
+        oder geloescht wird nichts (das ginge nur mit A)."""
+        fe = self.fe
+        try:
+            import fe.wertungen as WT
+            if not WT.an():
+                self._log("Wertungen aus - eigener Test uebersprungen")
+                return None
+        except Exception:                                # noqa: BLE001
+            return None
+        eintrag = None
+        sp = self._spiel_markiert()
+        if sp:
+            try:
+                kat_sk = fe.cats[fe.cat_i][2]
+                sk = fe._wertung_syskey(sp, kat_sk)
+                if WT.wertung(sk, sp[0]):
+                    eintrag = (sp[0], sp[1], sp[2] if len(sp) > 2 else None,
+                               sk)
+            except Exception as e:                       # noqa: BLE001
+                self._log("eigener Test: %s" % e)
+        if eintrag is None:
+            try:
+                beste = None
+                for e in WT.alle().values():
+                    if not isinstance(e, dict) or not e.get("label"):
+                        continue
+                    if beste is None or (WT.runden(e.get("spass")) or 0) > (
+                            WT.runden(beste.get("spass")) or 0):
+                        beste = e
+                if beste is not None:
+                    eintrag = (beste["label"], beste.get("kind") or "game",
+                               beste.get("arg"), beste.get("syskey") or None)
+            except Exception as e:                       # noqa: BLE001
+                self._log("eigener Test: %s" % e)
+        if eintrag is None:
+            self._log("noch keine eigene Wertung - uebersprungen")
+            return None
+        label, kind, arg, sk = eintrag
+        return self._ablauf_zeigen(
+            lambda: fe.wertungskasten(label, kind, arg, sk), dauer,
+            EIGENER_TEST_TASTEN, 1.6, erster=3.0, name="Eigener Test")
+
+    # --- Kapitel 6: Dragend Town (Build 420) ----------------------------
+    def _town_bot_da(self):
+        try:
+            import fe.town as TOWN
+            return (getattr(self.fe, "town", None) is not None
+                    and TOWN.modus(TOWN.laden()) == "bot")
+        except Exception:                                # noqa: BLE001
+            return False
+
+    def _town_tafel_live(self, dauer):
+        """Die Tafel des Town-Bots: wer gerade spielt, die Bestenlisten.
+        Nur ansehen - am Ende fuehrt B zurueck."""
+        if not self._town_bot_da():
+            self._log("kein Town-Bot - Tafel uebersprungen")
+            return None
+        return self._ablauf_zeigen(self.fe.town_tafel_bildschirm, dauer, (),
+                                   dauer, name="Town-Tafel")
+
+    def _town_fenster_live(self, dauer):
+        """Das Town-Fenster: der Verlauf - hoch und runter blaettern, nie
+        schreiben (das ginge nur mit A oder einem Buchstaben)."""
+        if not self._town_bot_da():
+            self._log("kein Town-Bot - Town-Fenster uebersprungen")
+            return None
+        return self._ablauf_zeigen(self.fe.town_fenster_bildschirm, dauer,
+                                   TOWN_FENSTER_TASTEN, 1.5, erster=3.0,
+                                   name="Town-Fenster")
 
     def _zeitreise_live(self, dauer):
         """Die Zeitmaschine: am Rad drehen, reisen, die Spiele des Jahres,
@@ -1733,6 +1986,14 @@ class Vorfuehrung(object):
 
         def ansage(de_titel, en_titel, de, en):
             return (_t(de_titel, en_titel), [_t(de, en)])
+        # Build 420: die Ansagen nennen Liste und Spiel.
+        liste_name = (self._liste_kat[2] if self._liste_kat
+                      else _t("Die größte Kategorie", "The largest category"))
+        if self._wahl is not None:
+            spiel_name_de = spiel_name_en = self._wahl[2][0]
+        else:
+            spiel_name_de, spiel_name_en = ("einem zufälligen Spiel",
+                                            "a random game")
         return [
             Schritt(1, S_, "willkommen", 10 * d, bauen=self.seite_willkommen),
             Schritt(2, S_, "sammlung", 11 * d, bauen=self.seite_sammlung),
@@ -1746,9 +2007,8 @@ class Vorfuehrung(object):
             Schritt(2, L, "liste_liste", 8 * d,
                     ausfuehren=self._demo_station("liste_liste"),
                     ansage=ansage("DIE SPIELELISTE", "THE GAME LIST",
-                                  "Die größte Kategorie, Eintrag für "
-                                  "Eintrag.", "The largest category, entry "
-                                  "by entry.")),
+                                  "%s, Eintrag für Eintrag." % liste_name,
+                                  "%s, entry by entry." % liste_name)),
             Schritt(2, L, "suche", 6 * d,
                     ausfuehren=self._demo_station("schirm:suche"),
                     ansage=ansage("SUCHEN", "SEARCH",
@@ -1770,9 +2030,9 @@ class Vorfuehrung(object):
                                   "choose from.")),
             Schritt(3, L, "snes", 9 * d, ausfuehren=self._snes_live,
                     ansage=ansage("DURCH DIE SNES-LISTE", "THROUGH THE SNES "
-                                  "LIST", "Bis zu Super Mario World - wie mit "
-                                  "dem Pad.", "Down to Super Mario World - "
-                                  "just like with the pad.")),
+                                  "LIST", "Bis zu %s - wie mit dem Pad."
+                                  % spiel_name_de, "Down to %s - just like "
+                                  "with the pad." % spiel_name_en)),
             Schritt(3, L, "spiel", SPIEL_SEKUNDEN,
                     ausfuehren=self._spiel_live,
                     ansage=ansage("JETZT WIRD GESPIELT", "LET'S PLAY",
@@ -1791,6 +2051,12 @@ class Vorfuehrung(object):
                                   "Wie die Zeitschriften das Spiel damals "
                                   "bewertet haben.", "How the magazines "
                                   "rated the game back then.")),
+            Schritt(3, L, "eigener_test", 12 * d,
+                    ausfuehren=self._eigener_test_live,
+                    ansage=ansage("DEIN EIGENER TEST", "YOUR OWN REVIEW",
+                                  "Deine Wertung wie ein Testkasten im "
+                                  "Heft.", "Your rating like a review box "
+                                  "in a magazine.")),
             Schritt(3, L, "zeitreise", 16 * d,
                     ausfuehren=self._zeitreise_live,
                     ansage=ansage("DIE ZEITMASCHINE", "THE TIME MACHINE",
@@ -1857,6 +2123,17 @@ class Vorfuehrung(object):
                     ausfuehren=self._demo_station("schirm:jahr")),
             Schritt(6, L, "tagebuch", 5 * d,
                     ausfuehren=self._demo_station("schirm:tagebuch")),
+            Schritt(6, L, "town_menue", 7 * d,
+                    ausfuehren=self._demo_station("einst:sys_group_town"),
+                    ansage=ansage("DRAGEND TOWN", "DRAGEND TOWN",
+                                  "Deine Freunde am MiSTer: wer spielt, "
+                                  "Bestenlisten, Quiz und Verlauf.",
+                                  "Your friends on the MiSTer: who is "
+                                  "playing, charts, quiz and feed.")),
+            Schritt(6, L, "town_tafel", 9 * d,
+                    ausfuehren=self._town_tafel_live),
+            Schritt(6, L, "town_fenster", 10 * d,
+                    ausfuehren=self._town_fenster_live),
             Schritt(7, S_, "ergebnis", 16 * d, bauen=self.seite_ergebnis),
         ]
 
@@ -1892,12 +2169,21 @@ class Vorfuehrung(object):
         if getattr(fe, "fb", None) is None:
             return False
         try:
-            kat_i, kat_n, _nm = self.BENCH._groesste_kategorie(fe)
+            self._liste_kat = liste_kategorie(fe, self.BENCH)
+            kat_i, kat_n, _nm = self._liste_kat
         except Exception:                                # noqa: BLE001
             kat_i, kat_n = None, 0
+            self._liste_kat = None
         if kat_i is not None and kat_n < DEMO.LISTE_MIN_EINTRAEGE:
             kat_i = None
+            self._liste_kat = None
         self._kat = (kat_i, DEMO._system_kategorie(fe))
+        # Build 420: das Spiel fuer Kapitel 3 vorab - die Ansage nennt es.
+        try:
+            self._wahl = self._spiel_wahl()
+        except Exception as e:                           # noqa: BLE001
+            self._log("Spielwahl: %s" % e)
+            self._wahl = None
         merk = {}
         for feld in ("page", "cat_i", "item_i", "scroll", "nav_path",
                      "cat_scroll", "_nav_position_stack"):

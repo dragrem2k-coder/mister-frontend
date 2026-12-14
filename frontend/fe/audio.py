@@ -65,13 +65,134 @@ def _mpg_scale():
 
 def _regenerate_sfx():
     """Menue-Sound-WAVs bei geaenderter Lautstaerke neu erzeugen - aplay hat
-    keinen Volume-Schalter, also steckt die Lautstaerke in der Amplitude."""
+    keinen Volume-Schalter, also steckt die Lautstaerke in der Amplitude.
+
+    BUILD 420 (Nutzer: "wenn ich unter System auf Anzeige & Sound gehe und
+    dort die Lautstaerke von 0 % bis 100 % durchklicke, haengt das
+    Frontend immer kurz"). Bis hier wurden bei JEDEM Druck alle Dateien
+    geloescht und jeder Klang Abtastwert fuer Abtastwert in Python neu
+    gerechnet - gut 20 Sinus-Klaenge und acht Ladeklaenge zu je 37.000
+    Werten. Auf dem PC 125 ms, auf dem MiSTer Sekunden, und so lange hielt
+    der Faden die GIL: das Frontend kam kaum noch dran. Jetzt werden die
+    Klaenge EINMAL je Programmlauf bei 100 % gerechnet (_sfx_basis(), mit
+    Atempausen) und je Druck nur noch skaliert (_skalieren(), in C ueber
+    audioop) und ueber .tmp/os.replace() geschrieben - kein Loeschen
+    vorher, also auch keine Luecke, in der ein Klang fehlt."""
     try:
-        for _f in glob.glob(os.path.join(SFX_DIR, "*.wav")):
-            os.remove(_f)
+        os.makedirs(SFX_DIR, exist_ok=True)
     except OSError:
-        pass
-    _ensure_sfx_files()
+        return
+    faktor = VOLUME / 100.0
+    for name, (roh, rate, kanaele) in sorted(_sfx_basis().items()):
+        _wav_atomar(os.path.join(SFX_DIR, name + ".wav"),
+                    _skalieren(roh, faktor), rate, kanaele)
+        time.sleep(0)
+
+# Build 420: audioop rechnet das Skalieren in C (Python bis 3.12; auf dem
+# MiSTer 3.9). Fehlt es, faellt _skalieren() auf eine Schleife mit
+# Atempausen zurueck.
+try:
+    import warnings as _warnings
+    with _warnings.catch_warnings():
+        _warnings.simplefilter("ignore")
+        import audioop as _AUDIOOP
+except ImportError:                                      # pragma: no cover
+    _AUDIOOP = None
+
+# Wie viele Abtastwerte eine Python-Schleife rechnet, bevor sie die GIL
+# kurz abgibt (time.sleep(0)) - Build 420, siehe _regenerate_sfx().
+SFX_HAPPEN = 512
+
+
+def _skalieren(roh, faktor):
+    """16-Bit-Abtastwerte (little endian) mit faktor skalieren, auf den
+    Wertebereich begrenzt - genau wie audioop.mul() (abgerundet)."""
+    roh = bytes(roh[:len(roh) // 2 * 2])
+    if faktor == 1.0:
+        return roh
+    if _AUDIOOP is not None and sys.byteorder == "little":
+        return _AUDIOOP.mul(roh, 2, faktor)
+    import array
+    werte = array.array("h")
+    werte.frombytes(roh)
+    if sys.byteorder != "little":
+        werte.byteswap()
+    for i in range(len(werte)):
+        v = werte[i] * faktor
+        werte[i] = (-32768 if v < -32767 else
+                    (32767 if v > 32767 else int(math.floor(v))))
+        if not i % SFX_HAPPEN:
+            time.sleep(0)
+    if sys.byteorder != "little":
+        werte.byteswap()
+    return werte.tobytes()
+
+
+def _wav_lesen(pfad, nur_mono=False):
+    """(Abtastwerte, Rate, Kanaele) einer 16-Bit-WAV - oder None."""
+    try:
+        with wave.open(pfad, "rb") as wf:
+            if wf.getsampwidth() != 2:
+                return None
+            if nur_mono and wf.getnchannels() != 1:
+                return None
+            return (wf.readframes(wf.getnframes()), wf.getframerate(),
+                    wf.getnchannels())
+    except (wave.Error, OSError, EOFError):
+        return None
+
+
+def _wav_atomar(ziel, daten, rate, kanaele=1):
+    """WAV schreiben ueber .tmp und os.replace() - aplay liest nie eine
+    halbe Datei, und eine volle Karte laesst die alte stehen."""
+    tmp = ziel + ".tmp"
+    try:
+        with wave.open(tmp, "wb") as wf:
+            wf.setnchannels(kanaele)
+            wf.setsampwidth(2)
+            wf.setframerate(rate)
+            wf.writeframes(daten)
+        os.replace(tmp, ziel)
+        return True
+    except (wave.Error, OSError):
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        return False
+
+
+_SFX_BASIS = {}
+
+
+def _sfx_basis():
+    """Alle Menue-Klaenge bei 100 % Lautstaerke, einmal je Programmlauf:
+    {name: (Abtastwerte, Rate, Kanaele)} - dieselben Klaenge wie in
+    _ensure_sfx_files(), nur ohne die Lautstaerke."""
+    if _SFX_BASIS:
+        return _SFX_BASIS
+    basis = {}
+    for name, (f0, f1, dur) in SFX_DEFS.items():
+        basis[name] = (bytes(_synth_tone_samples(f0, f1, dur, 0.35, 22050)),
+                       22050, 1)
+    for name, segments in SFX_CHIME_DEFS.items():
+        if name == "achievement":
+            quelle = _wav_lesen(ACHIEVEMENT_SFX_SOURCE)
+            if quelle is not None:
+                basis[name] = quelle
+                continue
+        roh = bytearray()
+        for f0, f1, dur in segments:
+            roh += _synth_tone_samples(f0, f1, dur, 0.35, 22050)
+        basis[name] = (bytes(roh), 22050, 1)
+    for name in LADE_KLAENGE:
+        quelle = _wav_lesen(os.path.join(LADE_QUELLE, "lade_%s.wav" % name),
+                            nur_mono=True)
+        if quelle is not None:
+            basis["lade_" + name] = (_skalieren(quelle[0], LADE_PEGEL),
+                                     quelle[1], 1)
+    _SFX_BASIS.update(basis)
+    return _SFX_BASIS
 
 _volume_apply_lock = None
 
@@ -152,6 +273,9 @@ def _synth_tone_samples(freq_start, freq_end, duration_ms, volume, sample_rate):
         val = int(math.sin(phase) * volume * env * 32767)
         val = max(-32768, min(32767, val))
         struct.pack_into("<h", samples, i * 2, val)
+        # Build 420: die GIL kurz abgeben - das Frontend zeichnet weiter.
+        if not i % SFX_HAPPEN:
+            time.sleep(0)
     return samples
 
 def _write_wav(path, data, sample_rate=22050):
@@ -263,19 +387,17 @@ def _lade_wav_schreiben(quelle, ziel, faktor):
             werte.frombytes(wf.readframes(wf.getnframes()))
     except (wave.Error, OSError, EOFError):
         return False
-    if sys.byteorder != "little":
-        werte.byteswap()
-    werte = array.array("h", [max(-32768, min(32767, int(v * faktor)))
-                              for v in werte])
-    if sys.byteorder != "little":
-        werte.byteswap()
+    # Build 420: in C (audioop) statt einer Liste je Abtastwert. Die
+    # Bytes kommen so, wie sie in der Datei stehen (little endian), und
+    # gehen so wieder hinaus.
+    daten = _skalieren(werte.tobytes(), faktor)
     tmp = ziel + ".tmp"
     try:
         with wave.open(tmp, "wb") as wf:
             wf.setnchannels(1)
             wf.setsampwidth(2)
             wf.setframerate(rate)
-            wf.writeframes(werte.tobytes())
+            wf.writeframes(daten)
         os.replace(tmp, ziel)
         return True
     except (wave.Error, OSError):

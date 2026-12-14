@@ -13,6 +13,19 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Lautstärke durchklicken ohne Hänger.** Jeder Druck auf *Anzeige &
+  Sound → Lautstärke* hat alle Menü-Töne gelöscht und in Python neu
+  gerechnet – auf dem MiSTer Sekunden, in denen das Frontend hing. Jetzt
+  werden die Töne einmal je Start gerechnet und danach nur noch in C
+  umskaliert (wenige Millisekunden), ohne Lücke.
+- **Vorführung mit SNES/Mega Drive, zufälligem Spiel, eigenem Test und
+  Dragend Town.** Die Spieleliste-Stationen und die Messung laufen durch
+  SNES oder Mega Drive statt durch die längste Liste (oft Arcade oder
+  C64). Kapitel 3 startet ein zufälliges SNES-Spiel – bevorzugt eins mit
+  Anleitung, bekanntem Kultboy-Test und eigener Wertung – und zeigt danach
+  Anleitung, Heft-Test und neu den eigenen Wertungskasten (nur ansehen).
+  Kapitel 6 endet mit Dragend Town: Town-Menü, Tafel und Town-Fenster
+  (mit Town-Bot; es wird nichts gesendet).
 - **Attract-Modus mit Gameplay.** Unter *System → Optionen →
   „Attract-Modus zeigt“*: nur Cover (wie bisher, Vorgabe), Cover + Gameplay
   (30 Sekunden Cover, dann läuft das gezeigte Spiel) oder nur Gameplay;
