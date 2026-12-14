@@ -1,8 +1,9 @@
 # Dragend PC – das Zusatzprogramm für Windows
 
-**Fertig zum Herunterladen: [Dragend-PC.exe im eigenen Release pc-v1.2](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.2)** – getrennt vom Release von Dragend selbst; unter *Releases* das mit „pc-v“ im Namen.
+**Fertig zum Herunterladen: [Dragend-PC.exe im eigenen Release pc-v1.3](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.3)** – getrennt vom Release von Dragend selbst; unter *Releases* das mit „pc-v“ im Namen.
 
-Miniaturen auf dem PC rechnen, Cover-Ordner zuordnen und hochladen, ROMs
+Miniaturen auf dem PC rechnen – seit 1.3 auch in einem Durchgang mit dem
+Laden der fehlenden Cover –, Cover-Ordner zuordnen und hochladen, ROMs
 (auch ganze Ordner mit Unterordnern) aufs MiSTer laden, Statistik. Findet
 den MiSTer im Heimnetz von selbst. Verbindet sich über die *Verwaltung im
 Browser* des Frontends (am MiSTer: System → Wartung → Verwaltung im
@@ -12,7 +13,8 @@ Browser) – kein SSH, kein Passwort. Anleitung: Handbuch Abschnitt 13k.
 |---|---|
 | `dragend_pc.py` | Das Programm (Oberfläche: CustomTkinter 5.2.2 auf tkinter, dunkel in den Logo-Farben; Ziehen und Ablegen mit tkinterdnd2) |
 | `dragend_pc_netz.py` | Verbindung zum MiSTer (Port 8090), Suche im Heimnetz |
-| `dragend_pc_arbeit.py` | Miniaturen-, Cover- und ROM-Läufe – ohne Oberfläche |
+| `dragend_pc_arbeit.py` | Miniaturen-, Cover- und ROM-Läufe, seit 1.3 der Komplettlauf (Cover holen + Miniaturen) – ohne Oberfläche |
+| `dragend_pc_cover.py` | Fehlende Cover am PC holen – Zuordnung wortgleich aus `mister_boxart.py` (seit 1.3) |
 | `dragend_kern.py` | Der Rechenkern – Kopien aus `fe/art.py`, Byte für Byte geprüft |
 | `dragend.ico`, `dragend.png` | Das Programmsymbol – das Drachen-Emblem aus dem Dragend-Logo (`tools/pc_icon_erzeugen.py`) |
 | `bauen_pc.bat` | Die EXE selbst bauen (sonst baut sie GitHub) |

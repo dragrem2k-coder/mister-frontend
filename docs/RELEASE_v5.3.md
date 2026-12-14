@@ -40,7 +40,7 @@ siehe
 
 **Dragend-PC.exe hängt nicht an diesem Release.** Das Windows-Programm
 hat ein eigenes Release:
-**[Dragend PC pc-v1.2](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.2)**
+**[Dragend PC pc-v1.3](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.3)**
 – dort die `Dragend-PC.exe` herunterladen. Eine Datei, keine
 Installation. Für Dragend selbst braucht man es nicht.
 
@@ -63,4 +63,4 @@ hardcore, a faster start. Details:
 [CHANGELOG_EN.md](https://github.com/dragrem2k-coder/mister-frontend/blob/main/CHANGELOG_EN.md).
 
 **Dragend PC is a separate download** – it is not attached to this
-release: [Dragend PC pc-v1.2](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.2).
+release: [Dragend PC pc-v1.3](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.3).

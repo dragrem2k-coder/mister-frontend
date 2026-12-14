@@ -170,9 +170,12 @@ class Klient(object):
     def auftrag_anfordern(self):
         return self.json("POST", "/api/miniaturen_auftrag", {})
 
-    def teil(self, von, anzahl):
-        return self.json("POST", "/api/miniaturen_teil",
-                         {"von": von, "anzahl": anzahl})
+    def teil(self, von, anzahl, pfade=False):
+        """pfade=True (Build 416): je Eintrag auch der Pfad ("p")."""
+        d = {"von": von, "anzahl": anzahl}
+        if pfade:
+            d["pfade"] = True
+        return self.json("POST", "/api/miniaturen_teil", d)
 
     def quelle(self, i):
         return self.anfrage("GET", "/api/miniatur_quelle?i=%d" % i)[1]
@@ -193,9 +196,13 @@ class Klient(object):
         return self.json("POST", "/api/cover_zuordnen",
                          {"sys": sk, "dateien": list(namen)})
 
-    def cover_hochladen(self, sk, pfad, daten):
+    def cover_hochladen(self, sk, pfad, daten, nur=None):
+        """nur="hd"/"sd" (Build 416): nur in den Cover-Ordner dieser
+        Betriebsart - sonst in beide."""
+        zusatz = "&nur=%s" % quote(nur) if nur else ""
         return json.loads(self.anfrage(
-            "POST", "/api/cover?sys=%s&pfad=%s" % (quote(sk), quote(pfad)),
+            "POST", "/api/cover?sys=%s&pfad=%s%s" % (quote(sk), quote(pfad),
+                                                     zusatz),
             bytes(daten))[1].decode("utf-8"))
 
     def boxart_laden(self, sk):

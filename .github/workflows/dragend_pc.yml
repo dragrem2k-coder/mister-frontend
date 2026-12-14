@@ -38,7 +38,7 @@ jobs:
         run: python tools/test_pc_kern.py
 
       - name: Programm laesst sich laden
-        run: python -c "import sys; sys.path.insert(0, 'pc_tools'); import customtkinter, tkinterdnd2, dragend_pc, dragend_pc_netz, dragend_pc_arbeit; print('ok', dragend_pc.VERSION, customtkinter.__version__)"
+        run: python -c "import sys; sys.path.insert(0, 'pc_tools'); import customtkinter, tkinterdnd2, dragend_pc, dragend_pc_netz, dragend_pc_arbeit, dragend_pc_cover; print('ok', dragend_pc.VERSION, customtkinter.__version__)"
 
       - name: EXE bauen
         working-directory: pc_tools
@@ -53,6 +53,7 @@ jobs:
           --hidden-import dragend_kern
           --hidden-import dragend_pc_netz
           --hidden-import dragend_pc_arbeit
+          --hidden-import dragend_pc_cover
           dragend_pc.py
 
       - name: EXE startet (Selbsttest)

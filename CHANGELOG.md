@@ -13,6 +13,14 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Dragend PC 1.3: Cover laden und Miniaturen in einem Durchgang.** Auf
+  der Seite *Miniaturen* holt **Cover laden und Miniaturen rechnen** die
+  fehlenden Cover am PC selbst (dieselbe Quelle und Zuordnung wie
+  *Boxarts nachladen* am MiSTer), legt sie als JPEG nur im Cover-Ordner
+  der jetzigen Betriebsart ab (der MiSTer legt PNG und JPEG ab), lässt den
+  Auftrag erstellen und rechnet gleich die Miniaturen – der MiSTer rechnet
+  nichts. Am MiSTer selbst bleibt alles wie bisher. Braucht Dragend ab
+  Build 416; Dragend PC als neues Release pc-v1.3.
 - **Downloads mit Zertifikat, über IPv4 und mit echtem Grund.** Der
   Installer lädt zuerst mit Zertifikatsprüfung (mit den Zertifikaten, die
   MiSTer bzw. Update All mitbringen) und nur über IPv4 – die Meldung

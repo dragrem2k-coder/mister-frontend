@@ -168,8 +168,10 @@ def haupt():
         info = K.info()
         bid = json.load(open(os.path.join(_WURZEL, "frontend",
                                           "LATEST_BUILD.json")))["build_id"]
-        check("info (seit Build 394 mit dem Build des Frontends)",
-              info == {"pin": False, "sprache": "de", "build": bid}, info)
+        check("info (seit Build 394 mit dem Build des Frontends, seit "
+              "Build 416 mit dem Profil)",
+              info == {"pin": False, "sprache": "de", "build": bid,
+                       "profil": "hd"}, info)
         try:
             K.json("GET", "/api/gibtsnicht")
             check("unbekannte Anfrage: Veraltet (Frontend zu alt)", False)

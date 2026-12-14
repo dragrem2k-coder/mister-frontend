@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Dragend PC - die Arbeit, ohne Oberflaeche (Build 391).
 
-Drei Laeufe, jeder in eigenen Faeden, jeder mit einem Stand, den die
+Vier Laeufe, jeder in eigenen Faeden, jeder mit einem Stand, den die
 Oberflaeche abfragt (stand() liefert eine Kopie), und jeder anhaltbar:
 
   MiniaturLauf  - den Miniaturen-Auftrag des Frontends rechnen: Cover
@@ -12,6 +12,9 @@ Oberflaeche abfragt (stand() liefert eine Kopie), und jeder anhaltbar:
   CoverLauf     - Bilder einem System zuordnen (ueber den Dateinamen, wie
                   die Webseite) und die gewaehlten als Cover hochladen.
   RomLauf       - Dateien/Ordner (mit Unterordnern) in ein System laden.
+  KomplettLauf  - (Build 416) fehlende Cover am PC holen, hochladen, den
+                  Auftrag am MiSTer anstossen und gleich die Miniaturen
+                  rechnen - ein Durchgang, der MiSTer rechnet nichts.
 
 Ohne tkinter - laeuft so auch auf der Kommandozeile und in den Tests.
 """
@@ -23,6 +26,7 @@ import time
 HIER = os.path.dirname(os.path.abspath(__file__))
 
 import dragend_kern as KERN                              # noqa: E402
+import dragend_pc_cover as COVER                         # noqa: E402
 from dragend_pc_netz import Fehler, PinNoetig            # noqa: E402
 
 TEIL = 200                   # so viele Cover je Abfrage beim MiSTer
@@ -112,10 +116,14 @@ class MiniaturLauf(_Lauf):
     """Den Miniaturen-Auftrag rechnen. prozesse=0 rechnet im eigenen
     Prozess (fuer Tests/Rechner ohne mehrere Kerne)."""
 
-    def __init__(self, klient, prozesse=None, faeden=None):
+    def __init__(self, klient, prozesse=None, faeden=None, lokal=None):
         _Lauf.__init__(self)
         kerne = os.cpu_count() or 2
         self.klient = klient
+        # Build 416: {Pfad auf dem MiSTer: Bytes} - was der Komplettlauf
+        # eben selbst hochgeladen hat, muss nicht noch einmal geholt
+        # werden (der Auftrag nennt den Pfad seit Build 416 mit)
+        self.lokal = lokal if lokal is not None else {}
         self.prozesse = max(1, min(8, kerne)) if prozesse is None \
             else prozesse
         # einer mehr als Prozesse: waehrend die einen rechnen, haengt
@@ -170,7 +178,8 @@ class MiniaturLauf(_Lauf):
         try:
             von = 0
             while von < gesamt and not self._stopp.is_set():
-                t = k.teil(von, TEIL)
+                t = k.teil(von, TEIL, pfade=True) if self.lokal \
+                    else k.teil(von, TEIL)
                 bis = min(gesamt, von + TEIL)
                 self._plus("weg", (bis - von) - len(t))
                 von = bis
@@ -196,7 +205,9 @@ class MiniaturLauf(_Lauf):
 
     def _eintrag(self, e, rechnen):
         k = self.klient
-        daten = k.quelle(e["i"])
+        daten = self.lokal.get(e.get("p")) if e.get("p") else None
+        if daten is None:
+            daten = k.quelle(e["i"])
         for schluessel, inhalt in rechnen(daten, e["k"]):
             if self._stopp.is_set():
                 return
@@ -407,3 +418,162 @@ class RomLauf(_Lauf):
             erledigt += groesse
             self._setzen(bytes_fertig=erledigt)
             self._plus("fertig")
+
+
+# ------------------------------------------------------ Komplettlauf
+class KomplettLauf(_Lauf):
+    """Build 416 - fehlende Cover am PC holen und gleich die Miniaturen.
+
+    NUTZER: "das mit dem Covern find ich immer noch etwas langsam" - "Punkt
+    2 machen, aber wer das nicht nutzt, dann soll es auch weiterhin am
+    MiSTer selbst gehen".
+
+    Vier Abschnitte (Stand "abschnitt"):
+      suchen      je System die Spiele ohne Cover (cover_stand) - nur die,
+                  fuer die auch der MiSTer laden wuerde (COVER.auswahl)
+      laden       Coverliste je libretro-Datenbank, zuordnen wie
+                  mister_boxart.py, laden, als JPEG hochladen - nur in den
+                  Cover-Ordner der Betriebsart (art_hd bzw. art)
+      auftrag     den Miniaturen-Auftrag am MiSTer anstossen und warten,
+                  bis das Frontend ihn zusammengestellt hat
+      miniaturen  der MiniaturLauf - mit den eben geladenen Bildern aus
+                  dem Speicher statt sie noch einmal zu holen
+
+    Braucht Dragend ab Build 416 auf dem MiSTer (/api/info "profil")."""
+
+    AUFTRAG_WARTEN = 900.0            # Sekunden
+    LOKAL_MAX = 400 * 1024 * 1024     # so viel Bildspeicher am PC
+
+    def __init__(self, klient, prozesse=None, faeden=8, holen=None,
+                 schlaf=time.sleep, uhr=time.time):
+        _Lauf.__init__(self)
+        self.klient = klient
+        self.prozesse = prozesse
+        self.faeden = max(1, int(faeden))
+        self.holen = holen or COVER.http_get
+        self.schlaf, self.uhr = schlaf, uhr
+        self.mini = None
+        self.lokal = {}
+        self._lokal_bytes = 0
+        self._setzen(abschnitt="suchen", sys_gesamt=0, sys_fertig=0,
+                     gesamt=0, fertig=0, geladen=0, nicht_gefunden=0,
+                     fehler=0, gespart=0, ohne_db=0)
+
+    def stand(self):
+        d = _Lauf.stand(self)
+        if self.mini is not None:
+            d["mini"] = self.mini.stand()
+            d["meldungen"] = (d["meldungen"] + d["mini"]["meldungen"])[
+                :MELDUNGEN_MAX]
+        return d
+
+    def _lauf(self):
+        k = self.klient
+        profil = (k.info() or {}).get("profil")
+        if profil not in ("hd", "sd"):
+            raise Fehler("Dragend auf dem MiSTer ist zu alt fuer den "
+                         "Komplettlauf - bitte zuerst aktualisieren "
+                         "(ab Build 416).")
+        # ---- suchen
+        systeme = [s["key"] for s in k.systeme()
+                   if isinstance(s, dict) and isinstance(s.get("key"), str)]
+        self._setzen(sys_gesamt=len(systeme))
+        arbeit = []                     # (sk, eintrag)
+        for sk in systeme:
+            if self._stopp.is_set():
+                return
+            st = k.cover_stand(sk)
+            if st.get("boxart"):
+                fehlend = st.get("fehlend") or []
+                self._plus("ohne_db", sum(1 for e in fehlend
+                                          if not e.get("db")))
+                arbeit += [(sk, e) for e in COVER.auswahl(fehlend)]
+            self._plus("sys_fertig")
+        self._setzen(gesamt=len(arbeit), abschnitt="laden")
+        # ---- laden
+        if arbeit:
+            self._laden(arbeit, profil)
+        if self._stopp.is_set():
+            return
+        # ---- auftrag
+        self._setzen(abschnitt="auftrag")
+        k.auftrag_anfordern()
+        ende = self.uhr() + self.AUFTRAG_WARTEN
+        while True:
+            if self._stopp.is_set():
+                return
+            st = k.miniaturen()
+            if not st.get("angefordert"):
+                break
+            if self.uhr() > ende:
+                raise Fehler("Das Frontend hat den Miniaturen-Auftrag nicht "
+                             "erstellt - laeuft am MiSTer gerade ein Spiel?")
+            self.schlaf(2.0)
+        # ---- miniaturen
+        self._setzen(abschnitt="miniaturen")
+        self.mini = MiniaturLauf(k, prozesse=self.prozesse,
+                                 lokal=self.lokal)
+        self.mini._stopp = self._stopp
+        self.mini._setzen(phase="laeuft", t0=time.time())
+        self.mini._lauf()
+        self.mini._setzen(phase="angehalten" if self._stopp.is_set()
+                          else "fertig")
+
+    def _laden(self, arbeit, profil):
+        from concurrent.futures import ThreadPoolExecutor
+        je_db = {}
+        for sk, e in arbeit:
+            je_db.setdefault(e["db"], []).append((sk, e))
+        for db in sorted(je_db):
+            if self._stopp.is_set():
+                return
+            teil = je_db[db]
+            namen, _quelle = COVER.list_covers(db, self.holen)
+            if not namen:
+                self._plus("nicht_gefunden", len(teil))
+                self._plus("fertig", len(teil))
+                self._melden("%s: Coverliste nicht abrufbar" % db)
+                continue
+            idx_exact, idx_strip = COVER.build_index(namen)
+            tri = COVER.build_trigram_index(idx_strip)
+
+            def eins(paar, db=db, idx_exact=idx_exact, idx_strip=idx_strip,
+                     tri=tri):
+                if self._stopp.is_set():
+                    return
+                sk, e = paar
+                try:
+                    self._ein_cover(sk, e, db, idx_exact, idx_strip, tri,
+                                    profil)
+                except PinNoetig:
+                    self._setzen(fehlertext="PIN")
+                    self._stopp.set()
+                except Exception as x:                   # noqa: BLE001
+                    self._plus("fehler")
+                    self._melden("%s: %s" % (e.get("name"), x))
+                self._plus("fertig")
+            with ThreadPoolExecutor(max_workers=self.faeden) as pool:
+                list(pool.map(eins, teil))
+        if self.stand().get("fehlertext") == "PIN":
+            raise PinNoetig("PIN noetig", 401)
+
+    def _ein_cover(self, sk, e, db, idx_exact, idx_strip, tri, profil):
+        cover, _wie = COVER.match_rom(e["name"], idx_exact, idx_strip, tri)
+        if not cover:
+            self._plus("nicht_gefunden")
+            return
+        roh = COVER.download_cover(db, cover, self.holen)
+        if not roh:
+            self._plus("nicht_gefunden")
+            return
+        daten, _art = COVER.als_jpeg(roh)
+        if len(daten) > COVER.COVER_MAX:
+            raise Fehler("Cover groesser als 10 MB")
+        erg = self.klient.cover_hochladen(sk, e["pfad"], daten, nur=profil)
+        self._plus("geladen")
+        self._plus("gespart", max(0, len(roh) - len(daten)))
+        with self._sperre:
+            if self._lokal_bytes + len(daten) <= self.LOKAL_MAX:
+                for p in (erg or {}).get("pfade") or []:
+                    self.lokal[p] = daten
+                self._lokal_bytes += len(daten)

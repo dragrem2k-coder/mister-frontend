@@ -633,13 +633,21 @@ class Bestand(object):
         png = art_als_png(roh)
         return ("image/png", png) if png else None
 
-    def cover_setzen(self, sk, pfad, daten):
+    def cover_setzen(self, sk, pfad, daten, nur=None):
         """Ein eigenes Cover (JPEG oder PNG) fuer dieses Spiel - in beide
         Cover-Ordner (art_hd und art), damit es bei jeder Aufloesung
         gewinnt. Ein bisheriges Cover gleichen Namens wird beiseitegelegt
         (<Name>.<Endung>.dragend_alt), nicht geloescht. Liefert die
-        geschriebenen Pfade."""
+        geschriebenen Pfade.
+
+        Build 416, nur="hd"/"sd": nur in den Ordner dieser Betriebsart
+        (art_hd bzw. art) - so legt auch mister_boxart.py ab. Der
+        Komplettlauf von Dragend PC laedt fehlende Cover, und ein
+        zweites Exemplar fuer die andere Betriebsart waere nur belegter
+        Platz."""
         stamm, _end = self._spiel(sk, pfad, nur_cover=True)
+        if nur not in (None, "hd", "sd"):
+            raise ValueError("Ordner ungueltig")
         if not daten or len(daten) > COVER_MAX:
             raise ValueError("Cover zu gross oder leer")
         if daten[:3] == b"\xff\xd8\xff":
@@ -649,8 +657,11 @@ class Bestand(object):
         else:
             raise ValueError("nur JPEG oder PNG")
         geschrieben = []
+        basen_hd, basen_sd = self.art_basen()
+        ziele = {None: (basen_hd, basen_sd), "hd": (basen_hd,),
+                 "sd": (basen_sd,)}[nur]
         with self._lock:
-            for base in self.art_basen():
+            for base in ziele:
                 if not base:
                     continue
                 ordner = os.path.join(base, sk)
@@ -709,12 +720,27 @@ class Bestand(object):
         if not self.bekannt(sk):
             raise ValueError("unbekanntes System")
         spiele = self.spiele(sk)
+        # Build 416: die libretro-Datenbank je Spiel (nach der Endung, wie
+        # mister_boxart.py) - damit Dragend PC die Cover selbst holen kann
+        dbs = self._cover_datenbanken(sk)
         fehlend = [{"name": x["name"], "anzeige": x["anzeige"],
-                    "pfad": x["pfad"], "ordner": x["ordner"]}
+                    "pfad": x["pfad"], "ordner": x["ordner"],
+                    "db": dbs.get(os.path.splitext(x["pfad"])[1].lower())}
                    for x in spiele if not self._cover_da(sk, x["name"])]
         return {"key": sk, "name": self.systemname(sk),
                 "spiele": len(spiele), "mit": len(spiele) - len(fehlend),
                 "fehlend": fehlend, "boxart": self.boxart_moeglich(sk)}
+
+    def _cover_datenbanken(self, sk):
+        """{Endung: libretro-Datenbank} - dieselbe Zuordnung wie
+        mister_boxart.py (Arcade: MAME). Leer = kein Download."""
+        if sk == ARCADE:
+            return {".mra": "MAME"}
+        try:
+            from fe.systems import download_systeme
+            return dict(download_systeme().get(sk, ((), {}))[1])
+        except Exception:                                # noqa: BLE001
+            return {}
 
     def cover_zuordnen(self, sk, dateinamen):
         """Bilddateien (nur die Namen) den Spielen des Systems zuordnen:
@@ -1309,10 +1335,11 @@ class MiniaturAuftrag(object):
             raise ValueError("Eintrag ungueltig")
         return d, e
 
-    def teil(self, von, anzahl):
+    def teil(self, von, anzahl, pfade=False):
         """[{i, name, k: [{b, h, k}]}] ab Eintrag von - nur die Kaesten,
         deren Miniatur noch nicht auf der Karte liegt (ein Eintrag ganz
-        ohne offene faellt weg)."""
+        ohne offene faellt weg). pfade=True (Build 416, nur auf
+        ausdruecklichen Wunsch): dazu "p", der Pfad des Quellbilds."""
         d = self.laden()
         if not d:
             raise ValueError("kein Auftrag")
@@ -1328,8 +1355,14 @@ class MiniaturAuftrag(object):
                      for k in (e.get("k") or []) if self._kasten_gut(k)
                      and not os.path.exists(self._pfad(d, k["k"]))]
             if offen:
-                raus.append({"i": i, "name": os.path.basename(e["p"]),
-                             "k": offen})
+                eintrag = {"i": i, "name": os.path.basename(e["p"]),
+                           "k": offen}
+                if pfade:
+                    # Build 416: der Komplettlauf von Dragend PC hat das
+                    # Bild eben selbst hochgeladen (die Antwort nannte den
+                    # Pfad) und muss es nicht noch einmal holen
+                    eintrag["p"] = e["p"]
+                raus.append(eintrag)
         return raus
 
     @staticmethod
@@ -1675,7 +1708,10 @@ class Verwaltung(object):
             if pfad == "/api/info":
                 return 200, "application/json", _j({
                     "pin": bool(self.pin_fn()), "sprache": self.sprache_fn(),
-                    "build": build_id()})
+                    "build": build_id(),
+                    # Build 416: CRT ("sd") oder HDMI ("hd") - wohin der
+                    # Komplettlauf von Dragend PC die Cover legt
+                    "profil": self.profil_fn()})
             if pfad == "/api/systeme":
                 return 200, "application/json", _j(b.uebersicht())
             if pfad == "/api/spiele":
@@ -1739,9 +1775,12 @@ class Verwaltung(object):
                 raise ValueError("Cover zu gross oder leer")
             sk = (q.get("sys") or [""])[0]
             sp = (q.get("pfad") or [""])[0]
-            b._spiel(sk, sp)                 # erst pruefen, dann lesen
+            nur = (q.get("nur") or [""])[0] or None
+            if nur not in (None, "hd", "sd"):
+                raise ValueError("Ordner ungueltig")
+            b._spiel(sk, sp, nur_cover=True)  # erst pruefen, dann lesen
             daten = lesen(groesse)
-            ziele = b.cover_setzen(sk, sp, daten)
+            ziele = b.cover_setzen(sk, sp, daten, nur=nur)
             self.log("Verwaltung: Cover gesetzt %s" % ", ".join(ziele))
             self.geaendert_fn("cover")
             return 200, "application/json", _j({"pfade": ziele})
@@ -1773,7 +1812,8 @@ class Verwaltung(object):
         k = koerper if isinstance(koerper, dict) else {}
         if pfad == "/api/miniaturen_teil":
             return 200, "application/json", _j(
-                self.mini.teil(k.get("von"), k.get("anzahl")))
+                self.mini.teil(k.get("von"), k.get("anzahl"),
+                               pfade=k.get("pfade") is True))
         if pfad == "/api/miniaturen_auftrag":
             if not self.auftrag_fn:
                 raise ValueError("Auftrag nicht moeglich")

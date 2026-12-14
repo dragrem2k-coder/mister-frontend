@@ -4139,7 +4139,7 @@ pickers, preview, contrast warning, export and import (see 8g-2).
 What the browser management can do, as a program of its own – plus a
 few things a program does better.
 
-**Download:** [Dragend-PC.exe in its own release pc-v1.2](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.2) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
+**Download:** [Dragend-PC.exe in its own release pc-v1.3](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.3) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
 installation. Windows may warn on the first start ("unknown publisher"):
 *More info → Run anyway*. Without the EXE (also Linux and Mac): in the
 `pc_tools` folder run `python3 dragend_pc.py` (plus `pip install pillow
@@ -4157,6 +4157,31 @@ on all cores of the PC, for PNG and `.art` covers bit for bit like the
 MiSTer (JPEG like the browser: same size). Progress shows in the window,
 in the window title and – on Windows – on the taskbar icon. **Stop**
 loses nothing.
+
+**Everything in one run (since build 416, Dragend PC 1.3):** on the
+*Thumbnails* page the button **Fetch covers and compute thumbnails**. The
+PC
+1. looks for games without a cover in all systems – the same ones
+   *Download box art* on the MiSTer would fetch (no betas, hacks or
+   Japan-only versions, the best region per game),
+2. fetches the covers itself, from the same source
+   (thumbnails.libretro.com, GitHub as fallback) with the same matching
+   as the MiSTer,
+3. stores them as **JPEG**, only in the cover folder of the current mode
+   (HDMI `art_hd`, CRT `art`) – the MiSTer's own download stores the PNG
+   **and** a JPEG working copy, here only the JPEG lands; transparent
+   PNGs stay PNG,
+4. has the frontend create the thumbnail job (visible on the TV) and
+5. computes the thumbnails right away – it still has the images it just
+   fetched in memory.
+
+The MiSTer computes nothing. At the end it shows how many covers were
+fetched, how many libretro does not have, how much space JPEG saved and
+how many thumbnails are new. A second run only fetches what is missing
+by then. **On the MiSTer itself everything stays as before:** *Download
+box art* and *Prepare thumbnails* remain, also for everyone without a
+PC. Needs Dragend build 416 or newer on the MiSTer – the program says so
+right away for an older one.
 
 **Look (since build 393):** dark, in the colours of the Dragend logo; on
 the left the bar with the logo and the sections *Thumbnails, Covers,

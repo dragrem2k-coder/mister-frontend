@@ -13,6 +13,14 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Dragend PC 1.3: fetch covers and thumbnails in one run.** On the
+  *Thumbnails* page **Fetch covers and compute thumbnails** fetches the
+  missing covers on the PC itself (same source and matching as *Download
+  box art* on the MiSTer), stores them as JPEG only in the cover folder of
+  the current mode (the MiSTer stores PNG and JPEG), has the job created
+  and computes the thumbnails right away – the MiSTer computes nothing. On
+  the MiSTer itself everything stays as before. Needs Dragend build 416;
+  Dragend PC as new release pc-v1.3.
 - **Downloads with certificate check, over IPv4 and with the real
   reason.** The installer first downloads with certificate checking
   (using the certificates MiSTer or Update All bring along) and over IPv4

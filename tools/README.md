@@ -15044,3 +15044,40 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   einem Zaehler der Python-Versuche geschaerft, "Zertifikat jedes Mal
   gesagt" war gleichwertig und wurde durch "ohne Pruefung nicht gemerkt"
   ersetzt).
+
+## Nachtrag Build 416: Dragend PC 1.3 - Cover laden und Miniaturen in einem Durchgang
+
+- NUTZER: "das mit dem Covern find ich immer noch etwas langsam" - Punkt 2
+  (Komplettlauf in Dragend PC): "machen, aber wer das nicht nutzt, dann
+  soll es auch weiterhin am MiSTer selbst gehen. Fehlerfrei".
+- `pc_tools/dragend_pc_cover.py` (neu): IGNORE_ROM_BASENAMES ... dedupe_key
+  WORTGLEICH aus mister_boxart.py (test_dragend_pc_cover.py vergleicht den
+  Quelltext je Funktion und die Konstanten); `auswahl()` wie
+  collect_roms() (ohne Boot/Junk/rein japanisch, je (Datenbank,
+  dedupe_key) die beste Region); `list_covers()`/`download_cover()`
+  libretro mit Rueckfall GitHub, nur echte Bilder; `als_jpeg()`: deckendes
+  PNG -> JPEG 90, wenn kleiner; durchsichtig bleibt PNG.
+- `dragend_pc_arbeit.KomplettLauf`: suchen (cover_stand aller Systeme mit
+  Boxart) -> laden (8 Faeden, hochladen mit nur=<Profil>, Bilder bis
+  400 MB im Speicher) -> auftrag (anstossen, auf "angefordert" warten,
+  hoechstens 15 min) -> miniaturen (MiniaturLauf mit `lokal`, holt die
+  Pfade ueber teil(pfade=True)). Stand je Abschnitt; Oberflaeche: Karte
+  "Alles in einem Durchgang" auf der Miniaturen-Seite, derselbe Balken.
+  Dragend PC 1.3; Workflow und bauen_pc.bat mit `--hidden-import
+  dragend_pc_cover`; alle Download-Links auf pc-v1.3.
+- Verwaltung: /api/info "profil"; cover_stand je fehlendem Spiel "db"
+  (`_cover_datenbanken`, Arcade MAME); `cover_setzen(..., nur="hd"|"sd")`
+  und POST /api/cover `nur=` (Unsinn 400; die Vorpruefung jetzt mit
+  nur_cover, damit auch Arcade geht - cover_setzen prueft ohnehin so);
+  `teil(..., pfade=True)` nur auf ausdruecklichen Wunsch mit "p" (ohne
+  bleibt es beim Dateinamen, test_miniaturen_browser.py).
+- Am MiSTer unveraendert: Boxarts nachladen (mister_boxart.py legt PNG +
+  JPEG-Arbeitskopie ab), Miniaturen vorbereiten, Browser-Weg.
+- PRUEFUNG: `test_dragend_pc_cover.py` (echter Server, nachgestelltes
+  libretro, echter MiniaturLauf); angepasst: test_dragend_pc.py (info mit
+  Profil).
+- Volle Testreihe: 271 Tests, 270 gruen; rot war test_miniaturen_browser.py
+  ("nur der Dateiname" im Teil) - "p" gibt es seitdem nur auf Wunsch,
+  danach gruen (dazu test_dragend_pc, test_verwaltung,
+  test_miniaturen_paket noch einmal gruen). Mutationen: mut416 13/13 rot
+  (zwei zuerst ueberlebende bei als_jpeg - Testbilder geschaerft).

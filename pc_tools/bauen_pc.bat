@@ -43,6 +43,7 @@ python -m PyInstaller --noconfirm --onefile --windowed ^
     --hidden-import dragend_kern ^
     --hidden-import dragend_pc_netz ^
     --hidden-import dragend_pc_arbeit ^
+    --hidden-import dragend_pc_cover ^
     dragend_pc.py
 if errorlevel 1 (
     echo FEHLER beim Packen.

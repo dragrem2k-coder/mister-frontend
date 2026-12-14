@@ -50,7 +50,7 @@ if HIER not in sys.path:
 import dragend_pc_netz as NETZ                           # noqa: E402
 import dragend_pc_arbeit as ARB                          # noqa: E402
 
-VERSION = "1.2"
+VERSION = "1.3"
 # Ab diesem Frontend-Build kann der MiSTer alles, was das Programm fragt
 # (er meldet seinen Build seit 394 in /api/info). Aelter: Hinweis.
 MINDEST_BUILD = 394
@@ -97,6 +97,21 @@ TEXTE = {
         "mi_fertig": "Fertig: %s Miniaturen neu abgelegt.",
         "mi_angehalten": "Angehalten: %s Miniaturen neu abgelegt.",
         "mi_nichts": "Im Auftrag fehlt nichts mehr.",
+        "ko_titel": "Alles in einem Durchgang",
+        "ko_text": "Holt die fehlenden Cover selbst (dieselbe Quelle wie "
+        "„Boxarts nachladen“ am MiSTer), legt sie als JPEG ab, lässt den "
+        "Auftrag erstellen und rechnet gleich die Miniaturen – der MiSTer "
+        "rechnet nichts. Braucht Dragend ab Build 416.",
+        "ko_start": "Cover laden und Miniaturen rechnen",
+        "ko_suchen": "Suche Spiele ohne Cover … %s von %s Systemen",
+        "ko_laden": "Cover %s von %s · %s geladen · %s nicht gefunden · "
+        "%s Fehler",
+        "ko_auftrag": "Das Frontend stellt den Miniaturen-Auftrag zusammen "
+        "… (am Fernseher zu sehen)",
+        "ko_fertig": "Fertig: %s Cover geladen (%s nicht gefunden, %s MB "
+        "gespart), %s Miniaturen neu abgelegt.",
+        "ko_angehalten": "Angehalten: %s Cover geladen, %s Miniaturen neu "
+        "abgelegt.",
         "cv_sub": "Fehlende Cover finden und ergänzen – einzeln oder ganze "
         "Ordner.", "k_spiele": "Spiele", "k_mit": "mit Cover",
         "k_fehlen": "fehlen", "boxart": "Fehlende am MiSTer laden",
@@ -198,6 +213,19 @@ TEXTE = {
         "mi_fertig": "Done: %s thumbnails stored.",
         "mi_angehalten": "Stopped: %s thumbnails stored.",
         "mi_nichts": "Nothing is missing in the job any more.",
+        "ko_titel": "Everything in one run",
+        "ko_text": "Fetches the missing covers itself (same source as "
+        "\u201cDownload box art\u201d on the MiSTer), stores them as JPEG, has "
+        "the job created and computes the thumbnails right away – the "
+        "MiSTer computes nothing. Needs Dragend build 416 or newer.",
+        "ko_start": "Fetch covers and compute thumbnails",
+        "ko_suchen": "Looking for games without a cover … %s of %s systems",
+        "ko_laden": "Cover %s of %s · %s fetched · %s not found · %s errors",
+        "ko_auftrag": "The frontend is collecting the thumbnail job … "
+        "(visible on the TV)",
+        "ko_fertig": "Done: %s covers fetched (%s not found, %s MB saved), "
+        "%s thumbnails stored.",
+        "ko_angehalten": "Stopped: %s covers fetched, %s thumbnails stored.",
         "cv_sub": "Find missing covers and add them – one by one or whole "
         "folders.", "k_spiele": "Games", "k_mit": "with cover",
         "k_fehlen": "missing", "boxart": "Fetch missing on the MiSTer",
@@ -345,6 +373,22 @@ def miniatur_bild(roh, breite=MINI_B, hoehe=MINI_H):
 
 def fortschritt_text(art, st, t):
     """Die Zeile unter dem Balken - ohne tkinter, damit pruefbar."""
+    if art == "komplett":
+        # Build 416: der Komplettlauf - je Abschnitt eine eigene Zeile
+        ab = st.get("abschnitt")
+        if ab == "miniaturen" and isinstance(st.get("mini"), dict):
+            return fortschritt_text("mini", st["mini"], t)
+        if ab == "auftrag":
+            return t["ko_auftrag"], 0, 0
+        if ab == "laden":
+            return (t["ko_laden"] % (st.get("fertig", 0), st.get("gesamt", 0),
+                                     st.get("geladen", 0),
+                                     st.get("nicht_gefunden", 0),
+                                     st.get("fehler", 0)),
+                    st.get("fertig", 0), st.get("gesamt", 0))
+        return (t["ko_suchen"] % (st.get("sys_fertig", 0),
+                                  st.get("sys_gesamt", 0)),
+                st.get("sys_fertig", 0), st.get("sys_gesamt", 0))
     if art == "mini":
         erledigt = st.get("cover", 0) + st.get("weg", 0)
         sek = max(0.001, time.time() - (st.get("t0") or time.time()))
@@ -935,6 +979,16 @@ class App(object):
         self.mi_meld = self._label(k, "", 12, farbe=F["rot"],
                                    wraplength=760, justify="left")
         self.mi_meld.pack(anchor="w", padx=16, pady=(4, 14))
+        # Build 416: der Komplettlauf - eigene Karte, derselbe Balken oben
+        k2 = self._karte(s)
+        k2.pack(fill="x", pady=(14, 0))
+        self._label(k2, t["ko_titel"], 14, True, farbe="#c8c1ee").pack(
+            anchor="w", padx=16, pady=(12, 4))
+        self._label(k2, t["ko_text"], 12, farbe=F["leise"], wraplength=760,
+                    justify="left").pack(anchor="w", padx=16)
+        self.mi_k_komplett = self._knopf(k2, t["ko_start"],
+                                         self.mi_komplett, haupt=True)
+        self.mi_k_komplett.pack(anchor="w", padx=16, pady=(10, 14))
 
     # Seite: Cover
     def _seite_cover(self, s):
@@ -1383,6 +1437,8 @@ class App(object):
                 and not st.get("angefordert")) else "disabled")
             self.mi_k_auftrag.configure(state="normal" if (
                 frei and not st.get("angefordert")) else "disabled")
+            self.mi_k_komplett.configure(state="normal" if (
+                frei and not st.get("angefordert")) else "disabled")
             if self._mini_poll:
                 self.root.after_cancel(self._mini_poll)
                 self._mini_poll = None
@@ -1400,6 +1456,12 @@ class App(object):
         if not self._bereit():
             return
         self._lauf_starten("mini", ARB.MiniaturLauf(self.klient))
+
+    def mi_komplett(self):
+        """Build 416: Cover am PC holen und gleich die Miniaturen."""
+        if not self._bereit():
+            return
+        self._lauf_starten("komplett", ARB.KomplettLauf(self.klient))
 
     # ------------------------------------------------------------ Cover
     def cv_system_neu(self):
@@ -1915,6 +1977,8 @@ class App(object):
     def _teile(self, art):
         return {"mini": (self.mi_balken, self.mi_text, self.mi_meld,
                          self.mi_k_stopp),
+                "komplett": (self.mi_balken, self.mi_text, self.mi_meld,
+                             self.mi_k_stopp),
                 "cover": (self.cv_balken, self.cv_text, self.cv_meld,
                           self.cv_k_stopp),
                 "rom": (self.rom_balken, self.rom_text, self.rom_meld,
@@ -1923,7 +1987,7 @@ class App(object):
     def _lauf_starten(self, art, lauf):
         self.lauf, self.lauf_art = lauf, art
         for k in (self.mi_k_start, self.mi_k_auftrag, self.cv_k_hoch,
-                  self.rom_k_hoch):
+                  self.rom_k_hoch, self.mi_k_komplett):
             k.configure(state="disabled")
         self._teile(art)[3].configure(state="normal")
         self._teile(art)[2].configure(text="")
@@ -1978,7 +2042,17 @@ class App(object):
             self._meldung("showerror", "%s: %s" % (t["fehler"],
                                                    st.get("fehlertext")))
         else:
-            if art == "mini":
+            if art == "komplett":
+                m = st.get("mini") or {}
+                if st.get("phase") == "angehalten":
+                    msg = t["ko_angehalten"] % (st.get("geladen", 0),
+                                                m.get("neu", 0))
+                else:
+                    msg = t["ko_fertig"] % (
+                        st.get("geladen", 0), st.get("nicht_gefunden", 0),
+                        "%.1f" % (st.get("gespart", 0) / 1048576.0),
+                        m.get("neu", 0))
+            elif art == "mini":
                 if not (st.get("neu") or st.get("da") or st.get("fehler")) \
                         and st.get("phase") == "fertig":
                     msg = t["mi_nichts"]
