@@ -742,6 +742,10 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
             (attract_art_label, "attract_art", None),
             *([(attract_zeit_label, "attract_spielzeit", None)]
               if _attract_art != "cover" else []),
+            # Build 421: welche Systeme der Attract-Modus zeigt
+            (t("sys_attract_systeme",
+               t("zz_alle_kurz") if not _ATS.AUSWAHL.laden()
+               else len(_ATS.AUSWAHL.laden())), "attract_systeme", None),
             (ziehung_label, "ziehung_spannung", None),
             # Build 354: aus welchen Systemen der Zufalls-Zock zieht.
             (t("sys_zz_systeme",

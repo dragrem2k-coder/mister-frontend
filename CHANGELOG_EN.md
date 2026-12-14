@@ -13,6 +13,10 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Attract mode: choose systems.** Under *System → Options → "Attract
+  mode: systems"* each system can be turned on and off (e.g. only SNES and
+  NES) – for covers and gameplay, arcade included. None chosen means: all,
+  including future ones.
 - **Clicking through the volume without stutter.** Every press on
   *Display & sound → Volume* deleted all menu tones and recalculated them
   in Python – seconds on the MiSTer, during which the frontend hung. Now

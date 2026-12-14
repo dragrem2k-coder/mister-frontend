@@ -1152,6 +1152,17 @@ wissen:
 - Startet ein Spiel dreimal hintereinander nicht, bleibt der
   Attract-Modus für diesen Durchgang bei den Covern.
 
+**Seit Build 421: welche Systeme.** Unter *System → Optionen →
+„Attract-Modus: Systeme“* schaltest du jedes System einzeln an oder aus –
+etwa nur SNES und NES. Das gilt für Cover und Gameplay gleichermaßen;
+Arcade steht mit in der Liste (Arcade-Spiele laufen nur im Gameplay).
+Bedienung wie beim Zufalls-Zock: hoch/runter wählt, A oder links/rechts
+schaltet, oben „Alle Systeme an/aus“, B speichert. Ist keines gewählt,
+zeigt der Attract-Modus wieder alle – auch Systeme, die später
+dazukommen. Hat keines der gewählten Systeme ein Cover (etwa nur Arcade)
+und ist Gameplay eingestellt, beginnt der Attract-Modus gleich mit einem
+Spiel.
+
 **Controller-Test (seit Build 335).** Unter *System → Eingabe & Sprache
 → „Controller-Test"* zeigt das Frontend je Gerät die gerade gedrückten
 Tasten — auch mehrere gleichzeitig, etwa Start+Select+L+R — mit dem, was
@@ -4993,6 +5004,7 @@ Die drei Schalter erscheinen erst, wenn Town im Browser eingerichtet ist
 | Nur das Geänderte nachlesen — nur nach einer Speicher-Änderung | `nachscan` |
 | Attract-Modus (Bildschirmschoner): AN/AUS, Verzögerung | `attract`, `attract_delay` |
 | Attract-Modus zeigt: nur Cover / Cover + Gameplay / nur Gameplay; Gameplay je Spiel — nur bei Gameplay | `attract_art`, `attract_spielzeit` |
+| Attract-Modus: Systeme (je System an/aus) | `attract_systeme` |
 | Ziehung Spannung (Zufalls-Zock mit Ton) | `ziehung_spannung` |
 | Zufalls-Zock: Systeme | `zufall_systeme` |
 | Zeitzone | `timezone` |

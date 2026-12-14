@@ -202,6 +202,7 @@ GRUPPEN = (
       "padtest",
       "sfx", "music", "music_source", "volume", "attract",
       "attract_delay", "attract_art", "attract_spielzeit",
+      "attract_systeme",
       "ziehung_spannung", "zufall_systeme", "help",
       "setup_wizard"),
      ("language", "music", "attract")),

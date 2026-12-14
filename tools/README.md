@@ -15198,3 +15198,28 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   Super Mario World zum gewaehlten Spiel; Kapitel 3 mit eigenem Test),
   test_ladebild.py (abgerundet wie audioop).
 - Volle Testreihe: 276 Tests, alle gruen. Mutationen: mut420 15/15 rot.
+
+## Nachtrag Build 421: Attract-Modus - Systeme waehlen
+
+- NUTZER: "dass man sich beim neuen Attract-Modus die Kategorien
+  aussuchen kann, die angezeigt werden sollen - wenn ich zum Beispiel nur
+  SNES und NES sehen will" - "an- und ausschaltbar fuer jede Kategorie".
+- `fe/zufallsauswahl.SystemAuswahl(datei)` (dasselbe Format und dieselben
+  Regeln wie die Auswahl des Zufalls-Zocks, die Modulfunktionen bleiben
+  unveraendert); `fe/attract_spiel.AUSWAHL` mit
+  /media/fat/frontend/attract_systeme.json (der Pruefstand leitet sie um).
+- Frontend: `_attract_cover_pool()` (gefiltert, gemerkt je Pool und
+  Auswahl) fuer _attract_waehlen und _attract_systeme;
+  `_attract_spielpool()` gefiltert; `_attract_nur_gameplay_moeglich()` -
+  ohne Cover in der Auswahl (nur Arcade) beginnt der Attract-Modus mit
+  Gameplay gleich mit einem Spiel. `attract_systeme_bildschirm()` ueber
+  den gemeinsamen `_systeme_waehlen()` (auch zufall_systeme_bildschirm),
+  Arcade mit seinen .mra gezaehlt. Das Cover vor einem Attract-Spiel
+  steht jetzt immer (ohne Cover: Name und System).
+- Menue "Attract-Modus: Systeme" nach Art/Zeit; Texte, Erklaerung (PDF
+  neu), Vorfuehrungs-Gruppe, Funktionsliste neu.
+- PRUEFUNG: `test_attract_systeme.py`.
+- Volle Testreihe: 277 Tests, 276 gruen; test_weihnachten.py einmal rot
+  ("zeichnet die Flocken dabei nur einmal", 55 gegen 54 - eine Flocke
+  am Zeitrand), danach dreimal einzeln gruen: ein Zeitwackler, keine
+  Folge dieses Builds. Mutationen: mut421 10/10 rot.

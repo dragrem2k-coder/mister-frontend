@@ -13,6 +13,10 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Attract-Modus: Systeme wählen.** Unter *System → Optionen →
+  „Attract-Modus: Systeme“* lässt sich jedes System einzeln an- und
+  ausschalten (etwa nur SNES und NES) – für Cover und Gameplay, Arcade
+  inklusive. Keines gewählt heißt: alle, auch künftige.
 - **Lautstärke durchklicken ohne Hänger.** Jeder Druck auf *Anzeige &
   Sound → Lautstärke* hat alle Menü-Töne gelöscht und in Python neu
   gerechnet – auf dem MiSTer Sekunden, in denen das Frontend hing. Jetzt

@@ -132,6 +132,10 @@ _ZM.MERKER_DATEI = os.path.join(_WT_ORDNER, "zeitmaschine_jahre.json")
 import fe.zufallsauswahl as _ZA                         # noqa: E402
 _ZA.DATEI = os.path.join(_WT_ORDNER, "zufallszock_systeme.json")
 _ZA.vergessen()
+# Build 421: die Systeme des Attract-Modus ebenso
+import fe.attract_spiel as _ATS                         # noqa: E402
+_ATS.AUSWAHL.datei = os.path.join(_WT_ORDNER, "attract_systeme.json")
+_ATS.AUSWAHL.vergessen()
 import fe.reiseeffekt as _RE                            # noqa: E402
 _RE.AUS_FLAG = os.path.join(_WT_ORDNER, "zeitreise_effekt_aus")
 _RE._aus[0] = None

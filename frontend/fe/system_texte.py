@@ -572,6 +572,12 @@ GRUPPEN = [
                    "Titelbildschirm.",
               vorgabe="1 Minute", marken=("sofort", "bedingt"),
               bedingt="wenn der Attract-Modus Gameplay zeigt"),
+         dict(kinds=("attract_systeme",), titel="Attract-Modus: Systeme",
+              text="Welche Systeme der Attract-Modus zeigt – Cover und "
+                   "Gameplay. Jedes System einzeln an oder aus, etwa nur "
+                   "SNES und NES. Ist keines gewählt, zeigt er alle – auch "
+                   "neu dazukommende.",
+              vorgabe="alle", marken=("sofort",)),
          dict(kinds=("ziehung_spannung",), titel="Ziehung Spannung",
               text="Wie lange beim Zufalls-Zock die Titel mit Ton wie auf "
                    "einem Rad laufen: aus, 1, 2, 3 oder 5 Sekunden. Jede Taste "

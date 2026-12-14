@@ -7197,8 +7197,11 @@ class Frontend:
         Gezogen wird zufaellig, geprueft wird nur der gezogene Kandidat
         (_hat_cover(), ueber die Indizes, ohne stat()), und das Ergebnis
         je Spiel gemerkt. syskey: nur aus diesem System (Links/Rechts im
-        Attract-Modus). ausser: nicht direkt dasselbe noch einmal."""
-        pool = self._attract_games_pool()
+        Attract-Modus). ausser: nicht direkt dasselbe noch einmal.
+
+        Build 421: nur aus den Systemen, die unter "Attract-Modus:
+        Systeme" an sind (_attract_cover_pool())."""
+        pool = self._attract_cover_pool()
         if syskey is not None:
             pool = [g for g in pool if g[1] == syskey]
         if not pool:
@@ -7221,15 +7224,30 @@ class Frontend:
                 break
         return None
 
+    def _attract_cover_pool(self):
+        """Build 421: der Attract-Pool, nur mit den gewaehlten Systemen
+        (fe/attract_spiel.AUSWAHL) - gemerkt, solange Pool und Auswahl
+        dieselben sind (er wird alle 6 Sekunden gefragt)."""
+        pool = self._attract_games_pool()
+        nur = ATTRACT_SPIEL.AUSWAHL.laden()
+        if not nur:
+            return pool
+        merk = getattr(self, "_attract_filter_merk", None)
+        if merk is not None and merk[0] is pool and merk[1] == nur:
+            return merk[2]
+        gefiltert = [g for g in pool if g[1] in nur]
+        self._attract_filter_merk = (pool, frozenset(nur), gefiltert)
+        return gefiltert
+
     def _attract_systeme(self):
         """Die Systeme, die im Attract-Pool vorkommen, in der Reihenfolge
-        der Hauptseite."""
+        der Hauptseite (Build 421: nur die gewaehlten)."""
         gesehen, raus = set(), []
         for _n, _node, sk in self.cats:
             if sk and sk not in gesehen:
                 gesehen.add(sk)
                 raus.append(sk)
-        im_pool = {g[1] for g in self._attract_games_pool()}
+        im_pool = {g[1] for g in self._attract_cover_pool()}
         return [sk for sk in raus if sk in im_pool]
 
     def _attract_system_wechseln(self, richtung):
@@ -16681,6 +16699,18 @@ class Frontend:
         # Findet sich in der Frist keins, wird die Leerlauf-Uhr
         # zurueckgesetzt - wie bisher bei einer leeren Sammlung.
         spiel = self._attract_waehlen()
+        if spiel is None and self._attract_nur_gameplay_moeglich():
+            # Build 421: in den gewaehlten Systemen kein Cover (etwa nur
+            # Arcade), aber etwas zum Spielen - dann gleich das Spiel.
+            LOG("Attract-Modus startet ohne Cover - gleich mit Gameplay")
+            self.attract_mode = True
+            self._attract_game = None
+            self._attract_change_next = (time.monotonic()
+                                         + ATTRACT_CHANGE_SECONDS)
+            self._attract_fehlstarts = 0
+            self._attract_spiel_next = time.monotonic() + 2.0
+            self.draw()
+            return
         if spiel is None:
             LOG("Attract-Modus: kein Spiel mit Cover gefunden")
             self._last_input_time = time.monotonic()
@@ -16695,6 +16725,16 @@ class Frontend:
         self._attract_fehlstarts = 0
         self._attract_spiel_planen(erstes=True)
         self.draw()
+
+    def _attract_nur_gameplay_moeglich(self):
+        """Build 421: Gameplay ist eingestellt und in den gewaehlten
+        Systemen gibt es etwas zum Spielen."""
+        try:
+            return (ATTRACT_SPIEL.art_laden() != "cover"
+                    and bool(self._attract_spielpool()))
+        except Exception:                                # noqa: BLE001
+            LOG("Attract-Modus: Spielpool:\n" + traceback.format_exc())
+            return False
 
     def _attract_spiel_planen(self, erstes=False):
         """Build 419: den Zeitpunkt des naechsten Attract-Spiels setzen -
@@ -16714,11 +16754,13 @@ class Frontend:
         Stand von self.cats)."""
         merk = getattr(self, "_attract_spielpool_merk", None)
         if merk is not None and merk[0] is self.cats:
-            return merk[1]
-        kats = self.cats
-        pool = ATTRACT_SPIEL.spielpool(self._attract_games_pool(), kats)
-        self._attract_spielpool_merk = (kats, pool)
-        return pool
+            pool = merk[1]
+        else:
+            kats = self.cats
+            pool = ATTRACT_SPIEL.spielpool(self._attract_games_pool(), kats)
+            self._attract_spielpool_merk = (kats, pool)
+        # Build 421: nur die gewaehlten Systeme
+        return ATTRACT_SPIEL.AUSWAHL.filtern(pool)
 
     def _attract_spiel_pruefen(self, spiel):
         """Build 419: startet dieses Spiel ohne Fragen? Eine .mra nur mit
@@ -16767,8 +16809,9 @@ class Frontend:
             rom, _ext, _sk, rbf, (dl, ft, ix) = arg
             rbf = CORES.aufloesen_spiel(rom, syskey, rbf)
             pfad = write_mgl(rbf, rom, dl, ft, ix)
-        # Das Cover des Spiels, das gleich laeuft - wenn es eins hat.
-        if spiel != self._attract_game and self._hat_cover(syskey, name):
+        # Das Spiel, das gleich laeuft - mit Cover, wenn es eins hat, sonst
+        # mit Name und System (Build 421: auch Arcade ohne Cover).
+        if spiel != self._attract_game:
             self._attract_game = spiel
             self.draw()
         schutz = ATTRACT_SPIEL.SpielstandSchutz(log=LOG)
@@ -25598,11 +25641,38 @@ class Frontend:
         Zahl - so sieht man beim Waehlen, wie gross der Topf wird.
         Ist am Ende keines an, zieht der Zufalls-Zock wieder aus allen:
         ein leerer Topf waere eine Sackgasse."""
+        self._systeme_waehlen(
+            ZA, ZA.systeme(self._attract_games_pool()),
+            {"titel": "zz_titel", "gespeichert": "zz_gespeichert",
+             "keins_alle": "zz_keins_alle"}, "Zufalls-Zock")
+
+    def attract_systeme_bildschirm(self):
+        """Build 421: welche Systeme der Attract-Modus zeigt - Cover und
+        Gameplay. Derselbe Bildschirm wie beim Zufalls-Zock; gezaehlt
+        werden die Spiele des Attract-Pools und die Arcade-Spiele (die
+        nur im Gameplay laufen)."""
+        zaehler = ZA.systeme(self._attract_games_pool())
+        try:
+            arcade = len(ATTRACT_SPIEL.arcade_eintraege(self.cats))
+        except Exception:                                # noqa: BLE001
+            arcade = 0
+        if arcade:
+            zaehler["ARCADE"] = zaehler.get("ARCADE", 0) + arcade
+        self._systeme_waehlen(
+            ATTRACT_SPIEL.AUSWAHL, zaehler,
+            {"titel": "as_titel", "gespeichert": "as_gespeichert",
+             "keins_alle": "as_keins_alle"}, "Attract-Modus")
+        # der gemerkte gefilterte Pool gilt nicht mehr
+        self._attract_filter_merk = None
+
+    def _systeme_waehlen(self, auswahl, zaehler, texte, logname):
+        """Die Systemauswahl (Build 354, seit Build 421 fuer Zufalls-Zock
+        und Attract-Modus): auswahl hat laden()/speichern(), zaehler ist
+        {syskey: Anzahl}, texte die Schluessel fuer Titel und Meldungen."""
         fb = self.fb
         W, H = fb.width, fb.height
         s = _skala(W, H)
         ox, oy = 12 * s, 10 * s
-        zaehler = ZA.systeme(self._attract_games_pool())
         namen = {}
         for name, _knoten, sk in self.cats:
             if sk and sk in zaehler and sk not in namen:
@@ -25612,7 +25682,7 @@ class Frontend:
             self._force_full_redraw = True
             self.draw(message=t("zufallszock_pool_keine_spiele"))
             return
-        alt = ZA.laden()
+        alt = auswahl.laden()
         an = set(systeme) if not alt else set(k for k in systeme if k in alt)
         zeilen = [("*alle", t("zz_alle_an")), ("*keine", t("zz_alle_aus"))] \
             + [(k, namen[k]) for k in systeme]
@@ -25621,7 +25691,7 @@ class Frontend:
         leer = 0
         while True:
             fb.clear(C_BG)
-            fb.text(ox, oy, t("zz_titel"), 2 * s, C_TITLE)
+            fb.text(ox, oy, t(texte["titel"]), 2 * s, C_TITLE)
             y = oy + 30 * s
             breite = W - 2 * ox
             platz = max(1, (H - oy - y - 26 * s) // (17 * s))
@@ -25683,13 +25753,14 @@ class Frontend:
         if geaendert:
             # Alle an (oder keines) heisst: alle - auch kuenftige.
             nur = None if (not an or an >= set(systeme)) else an
-            if ZA.speichern(nur):
-                meldung = t("zz_keins_alle") if not an else \
-                    t("zz_gespeichert")
-                LOG("Zufalls-Zock: Systeme %s"
-                    % ("alle" if nur is None else ", ".join(sorted(nur))))
+            if auswahl.speichern(nur):
+                meldung = t(texte["keins_alle"]) if not an else \
+                    t(texte["gespeichert"])
+                LOG("%s: Systeme %s"
+                    % (logname, "alle" if nur is None
+                       else ", ".join(sorted(nur))))
             else:
-                LOG("Zufalls-Zock: Systeme speichern fehlgeschlagen")
+                LOG("%s: Systeme speichern fehlgeschlagen" % logname)
         self._force_full_redraw = True
         self.draw(message=meldung)
 
@@ -36537,6 +36608,17 @@ class Frontend:
                                     + traceback.format_exc())
                             self._force_full_redraw = True
                             self.draw()
+                        elif kind == "attract_systeme":
+                            # Build 421: welche Systeme der Attract-Modus
+                            # zeigt
+                            try:
+                                self.attract_systeme_bildschirm()
+                            except Exception:            # noqa: BLE001
+                                LOG("attract_systeme CRASH:\n"
+                                    + traceback.format_exc())
+                                self._force_full_redraw = True
+                                self.draw()
+                            self._refresh_system_category()
                         elif kind == "zufall_systeme":
                             # Build 354: aus welchen Systemen der
                             # Zufalls-Zock zieht.

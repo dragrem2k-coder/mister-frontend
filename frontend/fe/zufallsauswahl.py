@@ -88,3 +88,63 @@ def systeme(pool):
         if syskey:
             zaehler[syskey] = zaehler.get(syskey, 0) + 1
     return zaehler
+
+
+class SystemAuswahl(object):
+    """Dieselbe Auswahl fuer eine andere Datei (Build 421: der Attract-
+    Modus, fe/attract_spiel.AUSWAHL). Dasselbe Format {"nur": [...]},
+    dieselbe Regel: keine Datei oder eine kaputte heisst "alle"."""
+
+    def __init__(self, datei):
+        self.datei = datei
+        self._merker = [False, None]
+
+    def vergessen(self):
+        self._merker[0] = False
+        self._merker[1] = None
+
+    def laden(self):
+        if self._merker[0]:
+            return self._merker[1]
+        self._merker[0] = True
+        self._merker[1] = None
+        try:
+            with open(self.datei, encoding="utf-8") as f:
+                daten = json.load(f)
+        except (OSError, ValueError):
+            return None
+        nur = daten.get("nur") if isinstance(daten, dict) else None
+        if isinstance(nur, list):
+            menge = set(str(k) for k in nur if isinstance(k, str) and k)
+            if menge:
+                self._merker[1] = menge
+        return self._merker[1]
+
+    def speichern(self, nur):
+        try:
+            if not nur:
+                if os.path.exists(self.datei):
+                    os.remove(self.datei)
+            else:
+                os.makedirs(os.path.dirname(self.datei), exist_ok=True)
+                tmp = self.datei + ".tmp"
+                with open(tmp, "w", encoding="utf-8") as f:
+                    json.dump({"nur": sorted(nur)}, f, ensure_ascii=False)
+                os.replace(tmp, self.datei)
+        except OSError:
+            self.vergessen()
+            return False
+        self._merker[0] = True
+        self._merker[1] = set(nur) if nur else None
+        return True
+
+    def filtern(self, pool, nur=None):
+        if nur is None:
+            nur = self.laden()
+        if not nur:
+            return pool
+        return [p for p in pool if p[1] in nur]
+
+    @staticmethod
+    def systeme(pool):
+        return systeme(pool)

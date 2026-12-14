@@ -1258,6 +1258,15 @@ TRANSLATIONS = {
     "attract_art_gameplay": {"en": "gameplay only", "de": "nur Gameplay"},
     "sys_attract_spielzeit": {"en": "Attract gameplay per game: %s -> next",
                               "de": "Attract-Gameplay je Spiel: %s -> weiter"},
+    # Build 421: welche Systeme der Attract-Modus zeigt
+    "sys_attract_systeme": {"en": "Attract mode: systems: %s",
+                            "de": "Attract-Modus: Systeme: %s"},
+    "as_titel": {"en": "ATTRACT MODE: SYSTEMS",
+                 "de": "ATTRACT-MODUS: SYSTEME"},
+    "as_gespeichert": {"en": "Attract mode: systems saved.",
+                       "de": "Attract-Modus: Systeme gespeichert."},
+    "as_keins_alle": {"en": "No system chosen - the attract mode shows all systems again.",
+                      "de": "Kein System gewählt - der Attract-Modus zeigt wieder alle."},
     # NEU (Build 246): Dauer der Ziehung in Zufalls-Zock. Steht bei
     # "Verhalten & Optionen" neben der Attract-Verzögerung - beides
     # sind Zeiten, die bestimmen, wie sich das Frontend anfühlt.

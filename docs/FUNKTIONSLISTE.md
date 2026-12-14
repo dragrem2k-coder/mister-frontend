@@ -116,7 +116,7 @@ gerade geht.
 - `Musik-Quelle: MP3`
 - `Lautstärke: 100%`
 
-### Optionen (21 Eintraege)
+### Optionen (22 Eintraege)
 
 - `CRT-Testbild`
 - `Miniaturen vorbereiten (einmalig, dauert einige Minuten)`
@@ -134,6 +134,7 @@ gerade geht.
 - `Attract-Modus (Bildschirmschoner): AN -> ausschalten`
 - `Attract-Modus Verzögerung: 1.5min -> nächste`
 - `Attract-Modus zeigt: nur Cover -> weiter`
+- `Attract-Modus: Systeme: alle`
 - `Ziehung Spannung: 2.0s -> nächste`
 - `Zufalls-Zock: Systeme: alle`
 - `Zeitzone: UTC -> nächste`

@@ -962,6 +962,16 @@ gameplay is chosen). Good to know:
 - If a game fails to start three times in a row, the attract mode stays
   with the covers for this round.
 
+**Since build 421: which systems.** Under *System → Options → "Attract
+mode: systems"* you turn each system on or off – for example only SNES
+and NES. This applies to covers and gameplay alike; arcade is in the list
+too (arcade games only run as gameplay). Controls as with Zufalls-Zock:
+up/down selects, A or left/right toggles, at the top "All systems
+on/off", B saves. If none is chosen, the attract mode shows all again –
+including systems added later. If none of the chosen systems has a cover
+(e.g. arcade only) and gameplay is set, the attract mode starts right
+away with a game.
+
 **Controller test (since build 335).** Under *System → Input & language
 → "Controller test"* the frontend shows, per device, the buttons pressed
 right now — several at once too, e.g. Start+Select+L+R — with what the
@@ -4501,6 +4511,7 @@ The three switches only appear once Town is set up in the browser (see
 | Re-read only what changed — only after a storage change | `nachscan` |
 | Attract mode (screensaver): ON/OFF, delay | `attract`, `attract_delay` |
 | Attract mode shows: covers only / covers + gameplay / gameplay only; gameplay per game — only with gameplay | `attract_art`, `attract_spielzeit` |
+| Attract mode: systems (each system on/off) | `attract_systeme` |
 | Draw suspense (Random Pick with sound) | `ziehung_spannung` |
 | Zufalls-Zock: systems | `zufall_systeme` |
 | Time zone | `timezone` |

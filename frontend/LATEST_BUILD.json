@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-420",
-  "summary": "Lautstärke schaltet ohne Hänger um. Die Vorführung zeigt SNES oder Mega Drive, startet ein zufälliges SNES-Spiel mit Anleitung, Heft-Test und eigenem Test und zeigt Dragend Town.",
-  "details": "BUILD 420 (enthaelt 417-419). fe/audio.py: _regenerate_sfx skaliert gemerkte Grundklaenge (_sfx_basis) per audioop statt alles zu loeschen und neu zu rechnen; _wav_atomar, _skalieren mit Atempausen-Ersatz. fe/vorfuehrung.py: liste_kategorie (SNES/Genesis), spiele_im_baum/spiel_waehlen (Anleitung/Kultboy/Wertung), _eigener_test_live, Town-Tafel/-Fenster. Tests: test_lautstaerke_schnell.py, test_vorfuehrung_town_test.py."
+  "build_id": "2026-11-28-421",
+  "summary": "Im Attract-Modus lässt sich jetzt jedes System einzeln an- und ausschalten, etwa nur SNES und NES – für Cover und Gameplay.",
+  "details": "BUILD 421 (enthaelt 420). fe/zufallsauswahl.SystemAuswahl(datei); fe/attract_spiel.AUSWAHL (/media/fat/frontend/attract_systeme.json). Frontend: _attract_cover_pool (gefiltert, gemerkt), _attract_spielpool gefiltert, _attract_nur_gameplay_moeglich, attract_systeme_bildschirm ueber _systeme_waehlen (auch Zufalls-Zock). Menue attract_systeme. Test: test_attract_systeme.py. BUILD 420: Lautstaerke ohne Haenger (fe/audio.py), Vorfuehrung SNES/Mega Drive, zufaelliges Spiel, eigener Test, Dragend Town."
 }

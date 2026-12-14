@@ -44,6 +44,8 @@ Nur die Cover-Art bleibt die Vorgabe: wer nichts einstellt, merkt nichts.
 import os
 import random
 
+import fe.zufallsauswahl as _ZA
+
 ART_DATEI = "/media/fat/frontend/attract_art"
 ZEIT_DATEI = "/media/fat/frontend/attract_spielzeit"
 ARTEN = ("cover", "wechsel", "gameplay")
@@ -71,6 +73,14 @@ ERLAUBT = frozenset((
     "ATARI2600", "ATARI7800",
     "WONDERSWAN", "WONDERSWANCOLOR",
 ))
+
+# Build 421 (Nutzer: "dass man sich beim neuen Attract-Modus die
+# Kategorien aussuchen kann, die angezeigt werden sollen - wenn ich zum
+# Beispiel nur SNES und NES sehen will", "an- und ausschaltbar fuer jede
+# Kategorie"): welche Systeme der Attract-Modus zeigt - Cover UND Gameplay.
+# Keine Datei heisst alle (auch neu dazukommende), wie beim Zufalls-Zock.
+AUSWAHL_DATEI = "/media/fat/frontend/attract_systeme.json"
+AUSWAHL = _ZA.SystemAuswahl(AUSWAHL_DATEI)
 
 SAVES = "/media/fat/saves"
 # Groesser ist kein Spielstand einer Modul-Konsole; was groesser ist, wird
