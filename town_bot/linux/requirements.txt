@@ -1,0 +1,3 @@
+# Dragend Town Bot unter Linux - dieselbe Fassung wie im Windows-Bau
+# (.github/workflows/town_bot.yml).
+discord.py==2.7.1

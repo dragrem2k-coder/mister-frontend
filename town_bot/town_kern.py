@@ -35,7 +35,7 @@ import threading
 import time
 from collections import deque
 
-VERSION = "1.8"
+VERSION = "1.9"
 ONLINE_SEK = 180               # so lange gilt man nach einem Lebenszeichen
 MAX_KOERPER = 8192
 MAX_TEXT = 120

@@ -163,7 +163,9 @@ def an(m, p, daten=None, key=k1):
     return api.anfrage(m, p, {K.KOPF: key}, roh, "1.2.3.4")
 
 
-check("Version 1.8", K.VERSION == "1.8")
+# Build 422: der Bot ist weiter (1.9, Linux) - das Quiz braucht ab 1.8.
+check("Version ab 1.8", tuple(int(x) for x in K.VERSION.split("."))
+      >= (1, 8), K.VERSION)
 r1 = an("POST", "/api/quiz", {"punkte": 1230, "richtig": 8})
 r2 = an("POST", "/api/quiz", {"punkte": 1500, "richtig": 10})
 check("erstes Ergebnis zaehlt, zweites nicht",

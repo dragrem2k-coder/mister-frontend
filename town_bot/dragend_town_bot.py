@@ -17,6 +17,13 @@ von .github/workflows/town_bot.yml), spaeter genauso auf einem Server:
     python3 dragend_town_bot.py --ordner /pfad/zu/daten
 Der Token kann dort auch aus DRAGEND_TOWN_TOKEN kommen.
 
+LINUX (Build 422, Bot 1.9 - Nutzer: "Bräuchte den Dragend Town Bot, um
+ihn auf einem Linux-Server zu testen, die EXE bringt mir da nichts" - ein
+Raspberry Pi 2B): town_bot/linux/installieren.sh legt einen Ordner mit
+eigener Python-Umgebung an, start.sh startet von Hand (erster Start: Token
+eingeben), dienst_einrichten.sh macht daraus einen systemd-Dienst. Unter
+Linux/macOS ist town_bot.json nur fuer den eigenen Benutzer lesbar (600).
+
 DER TOKEN IST EIN GEHEIMNIS. Er steht nur in town_bot.json neben dem
 Programm, wird nie ausgegeben und nie ins Repo gelegt.
 """
@@ -60,6 +67,11 @@ def config_speichern(pfad, d):
     tmp = pfad + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(d, f, ensure_ascii=False, indent=1)
+    # Build 422: der Token ist ein Geheimnis - auf Linux/macOS darf die
+    # Datei nur ihr Besitzer lesen (auf einem Server mit mehreren
+    # Benutzern sonst jeder). Windows kennt diese Rechte nicht.
+    if os.name == "posix":
+        os.chmod(tmp, 0o600)
     os.replace(tmp, pfad)
 
 
@@ -487,12 +499,19 @@ def main(argv=None):
               "Mitspieler von aussen:\nTailscale Funnel einrichten und in "
               "Discord /town-adresse eingeben (Einrichtung, Kapitel 10).")
     print("Angemeldete Spieler: %d" % daten.anzahl_spieler())
-    print("Fenster offen lassen - Schliessen beendet den Bot.")
+    if os.name == "nt":
+        print("Fenster offen lassen - Schliessen beendet den Bot.")
+        firewall = "die Windows-Firewall"
+    else:
+        # Build 422: unter Linux laeuft er spaeter meist als Dienst
+        print("Fenster offen lassen - Schliessen beendet den Bot (als "
+              "Dienst: dienst_einrichten.sh).")
+        firewall = "eine Firewall (etwa ufw)"
     # Build 404: der haeufigste Grund, warum Dragend nicht ankommt
     print("Erscheint bei der Testnachricht aus Dragend hier keine Zeile "
-          "\"Verbunden: ...\",\nblockt die Windows-Firewall Port %d "
+          "\"Verbunden: ...\",\nblockt %s Port %d "
           "(Handbuch 8l-3, \"Wenn Dragend den Bot nicht erreicht\").\n"
-          % port)
+          % (firewall, port))
     lesen = cfg.get("kanal_lesen") is not False
     bot = TownBot(daten, api, adresse, sprache, lesen=lesen,
                   adresse_speichern=adresse_speichern, adresse_auto=auto)

@@ -2277,6 +2277,18 @@ Windows (built by hand on GitHub: *Actions* → "Dragend Town Bot" → *Run work
 then under *Artifacts* at the bottom of the run) or `town_bot/dragend_town_bot.py` with
 Python and `discord.py`, e.g. later on a server.
 
+**On Linux (since build 422, bot 1.9)** – e.g. a Raspberry Pi 2B or newer,
+an old PC or a server: `python3 tools/town_bot_linux_paket.py` builds
+`Dragend_Town_Bot_Linux.tar.gz` (program, `installieren.sh`,
+`dienst_einrichten.sh`, instructions). Unpack it on the Linux machine, run
+`./installieren.sh` (as a normal user, creates `~/dragend-town` with its own
+Python environment), start `~/dragend-town/start.sh` once for the token,
+then `sudo ~/dragend-town/dienst_einrichten.sh` – from then on the bot
+starts by itself as a systemd service. Log: `journalctl -u dragend-town-bot
+-f`. `town_bot.json` and `town.db` are readable only by your user there.
+Everything else (fixed IP in the router, firewall, updating) is in
+`town_bot/linux/LIESMICH.md` (German).
+
 ### Setting up the bot (once, the admin)
 
 1. On <https://discord.com/developers/applications> **New Application**,

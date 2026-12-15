@@ -2478,6 +2478,18 @@ Windows (von Hand auf GitHub gebaut: *Actions* → „Dragend Town Bot“ → *R
 dann unten am Lauf unter *Artifacts*) oder `town_bot/dragend_town_bot.py`
 mit Python und `discord.py`, etwa später auf einem Server.
 
+**Unter Linux (seit Build 422, Bot 1.9)** – etwa auf einem Raspberry Pi ab
+2B, einem alten PC oder einem Server: `python3 tools/town_bot_linux_paket.py`
+baut `Dragend_Town_Bot_Linux.tar.gz` (Programm, `installieren.sh`,
+`dienst_einrichten.sh`, Anleitung). Auf dem Linux-Rechner auspacken,
+`./installieren.sh` (als normaler Benutzer, legt `~/dragend-town` mit eigener
+Python-Umgebung an), einmal `~/dragend-town/start.sh` für den Token, dann
+`sudo ~/dragend-town/dienst_einrichten.sh` – ab jetzt startet der Bot als
+systemd-Dienst von selbst. Protokoll: `journalctl -u dragend-town-bot -f`.
+`town_bot.json` und `town.db` sind dort nur für deinen Benutzer lesbar.
+Alles Weitere (feste IP in der Fritzbox, Firewall, Aktualisieren) steht in
+`town_bot/linux/LIESMICH.md`.
+
 ### Den Bot einrichten (einmal, der Admin)
 
 1. Auf <https://discord.com/developers/applications> **New Application**,

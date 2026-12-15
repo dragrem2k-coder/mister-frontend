@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Town-Bot für Linux (Bot 1.9).** Neben der Windows-EXE gibt es jetzt
+  ein Linux-Paket (`tools/town_bot_linux_paket.py` →
+  `Dragend_Town_Bot_Linux.tar.gz`) für einen Raspberry Pi ab 2B, einen alten
+  PC oder einen Server: `installieren.sh` legt eine eigene Python-Umgebung
+  an, `start.sh` fragt einmal nach dem Token, `dienst_einrichten.sh` macht
+  daraus einen systemd-Dienst, der von selbst startet. Token und
+  Spielerdaten sind dort nur für den eigenen Benutzer lesbar.
 - **Attract-Modus: Systeme wählen.** Unter *System → Optionen →
   „Attract-Modus: Systeme“* lässt sich jedes System einzeln an- und
   ausschalten (etwa nur SNES und NES) – für Cover und Gameplay, Arcade

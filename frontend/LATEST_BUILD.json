@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-421",
-  "summary": "Im Attract-Modus lässt sich jetzt jedes System einzeln an- und ausschalten, etwa nur SNES und NES – für Cover und Gameplay.",
-  "details": "BUILD 421 (enthaelt 420). fe/zufallsauswahl.SystemAuswahl(datei); fe/attract_spiel.AUSWAHL (/media/fat/frontend/attract_systeme.json). Frontend: _attract_cover_pool (gefiltert, gemerkt), _attract_spielpool gefiltert, _attract_nur_gameplay_moeglich, attract_systeme_bildschirm ueber _systeme_waehlen (auch Zufalls-Zock). Menue attract_systeme. Test: test_attract_systeme.py. BUILD 420: Lautstaerke ohne Haenger (fe/audio.py), Vorfuehrung SNES/Mega Drive, zufaelliges Spiel, eigener Test, Dragend Town."
+  "build_id": "2026-11-28-422",
+  "summary": "Den Town-Bot gibt es jetzt auch für Linux, etwa für einen Raspberry Pi: installieren, Token eingeben, als Dienst starten.",
+  "details": "BUILD 422 (Bot 1.9). town_bot/linux/: installieren.sh (venv, discord.py==2.7.1, start.sh mit umask 077), dienst_einrichten.sh (systemd, Benutzer des Ordners, UMask 0077, --entfernen), requirements.txt, LIESMICH.md. tools/town_bot_linux_paket.py baut Dragend_Town_Bot_Linux.tar.gz. Bot: town_bot.json 0600 auf POSIX, Linux-Hinweise statt Windows-Firewall. Test: test_town_bot_linux.py."
 }

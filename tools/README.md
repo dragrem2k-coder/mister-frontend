@@ -15223,3 +15223,35 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   ("zeichnet die Flocken dabei nur einmal", 55 gegen 54 - eine Flocke
   am Zeitrand), danach dreimal einzeln gruen: ein Zeitwackler, keine
   Folge dieses Builds. Mutationen: mut421 10/10 rot.
+
+## Nachtrag Build 422: Town-Bot fuer Linux (Bot 1.9)
+
+- NUTZER: "Braeuchte den Dragend Town Bot, um ihn auf einem Linux-Server
+  zu testen, die EXE bringt mir da nichts - kannst du mir einmal eine
+  Linux-Variante erstellen?" (Raspberry Pi 2B).
+- Neu `town_bot/linux/`: `installieren.sh` (als normaler Benutzer, nie
+  root; Zielordner ohne Leerzeichen, Vorgabe ~/dragend-town; eigene .venv
+  mit discord.py==2.7.1 wie im Windows-Bau; kopiert nur das Programm -
+  town_bot.json und town.db bleiben und werden 0600; legt start.sh mit
+  umask 077 an; prueft den Import), `dienst_einrichten.sh` (sudo; Dienst
+  dragend-town-bot als Besitzer des Ordners, UMask 0077,
+  Restart=on-failure mit StartLimitBurst 5, NoNewPrivileges; nur mit
+  Token; --entfernen), `requirements.txt`, `LIESMICH.md`.
+- `tools/town_bot_linux_paket.py` baut Dragend_Town_Bot_Linux.tar.gz
+  (Ordner dragend_town_bot_linux/, Rechte im Paket gesetzt - auch wenn
+  das Repo von Windows aus kein Ausfuehrrecht hat).
+- Bot 1.9: `config_speichern()` setzt auf POSIX 0600; die Start-Hinweise
+  nennen unter Linux eine Firewall (ufw) und dienst_einrichten.sh statt
+  der Windows-Firewall.
+- Von Hand geprueft (Container, Benutzer ohne root): echter Lauf von
+  installieren.sh mit pip (discord.py 2.7.1), start.sh ohne Token (rc 2,
+  Hinweis), Ersteinrichtung im Terminal (pty) -> town_bot.json 0600,
+  Server startet auf dem Port, Discord dort nicht erreichbar (erwartet);
+  dienst_einrichten.sh mit Ersatz-systemctl: Dienstdatei, ohne Token
+  abgelehnt, ohne sudo abgelehnt, --entfernen; zweiter Installer-Lauf
+  laesst town_bot.json byte-gleich.
+- PRUEFUNG: `test_town_bot_linux.py` (Paket, Installer echt mit
+  Ersatz-pip als 'nobody', Dienstskript, Bot). Angepasst: test_quiz.py
+  (Version ab 1.8 statt genau 1.8).
+- Volle Testreihe: 278 Tests, 277 gruen, dazu test_quiz nach der
+  Anpassung gruen. Mutationen: mut422 10/10 rot.
