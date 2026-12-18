@@ -958,7 +958,8 @@ gameplay is chosen). Good to know:
 - **Save games stay as they were.** Before the start Dragend notes the
   folder `/media/fat/saves` and backs up the game's save (in memory).
   Afterwards whatever is new is removed again and a changed save is
-  written back.
+  written back. Since build 423 the same applies to `/media/usbN/saves`
+  if "Storage: USB" is chosen in the OSD.
 - If a game fails to start three times in a row, the attract mode stays
   with the covers for this round.
 
@@ -3939,6 +3940,14 @@ card **and** USB. `saves` and `savestates` have rows of their own.
 Counting runs in the background; with a large collection or over the
 network it takes a while, the list fills up as it goes. Up/Down scrolls,
 **B** goes back and stops the counting. Nothing is written.
+
+**When the card is full (since build 423).** Dragend writes its files –
+play time, diary, favourites, recently played, achievements and all
+settings – all or nothing: first into a `.tmp` file, then it is swapped
+in. If there is no space left, the old state stays instead of an empty
+file being left behind and a setting suddenly being back on its default.
+Of course nothing new reaches the card at such a moment – making space
+helps.
 
 ## 13g. First aid (since build 377)
 

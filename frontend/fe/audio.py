@@ -19,6 +19,7 @@ liefert (hier unproblematisch, da system_items() nur bei Menue-
 Aufbau aufgerufen wird, keine heisse Stelle wie Framebuffer.text()).
 """
 import os, sys, glob, subprocess, threading, time, wave, struct, math, random, signal
+import fe.atomar as ATOMAR  # Build 423: ganz oder gar nicht
 from fe.log import LOG
 
 try:
@@ -52,7 +53,7 @@ def _load_volume():
 def _save_volume(v):
     try:
         os.makedirs(os.path.dirname(VOLUME_FILE), exist_ok=True)
-        with open(VOLUME_FILE, "w") as f:
+        with ATOMAR.datei(VOLUME_FILE) as f:
             f.write(str(int(v)))
     except OSError:
         pass
@@ -962,7 +963,7 @@ class MusicPlayer:
     def _save_enabled(self):
         try:
             os.makedirs(os.path.dirname(MUSIC_ENABLED_FILE), exist_ok=True)
-            with open(MUSIC_ENABLED_FILE, "w") as f:
+            with ATOMAR.datei(MUSIC_ENABLED_FILE) as f:
                 f.write("1" if self.enabled else "0")
         except OSError:
             pass
@@ -991,7 +992,7 @@ class MusicPlayer:
             return
         try:
             os.makedirs(os.path.dirname(MUSIC_SOURCE_FILE), exist_ok=True)
-            with open(MUSIC_SOURCE_FILE, "w") as f:
+            with ATOMAR.datei(MUSIC_SOURCE_FILE) as f:
                 f.write("%s %d" % (self.source, self.radio.sid))
         except OSError:
             pass

@@ -431,6 +431,7 @@ Quelltext selbst beschrieben ist.
 - **aehnlich** - Aehnliche Spiele - ohne Netz (Build 412)
 - **anleitung** - Die Spielanleitung zum markierten Eintrag (Build 263)
 - **arcade** - Die Arcade-Pruefung (Build 359): startet dieses Arcade-Spiel, und wenn nicht - warum nicht? NUTZERWUNSCH, nach dem Blick auf andere Oberflaechen fuer den MiSTer: ein Arcade-Spiel, das nicht startet, sagt auf dem MiSTer nichts dazu
+- **atomar** - Eine Datei ganz oder gar nicht schreiben (Build 423)
 - **attract_spiel** - Attract-Modus mit Gameplay (Build 419)
 - **audio** - Audio: Lautstaerke-Verwaltung, Navigations-Soundeffekte (selbst erzeugte WAVs), MusicPlayer (MP3 + Rainwave-Internetradio)
 - **computer** - Die Computer-Systeme mit Spielen (Build 330): Commodore 64, Amiga, Amstrad CPC und DOS (ao486)

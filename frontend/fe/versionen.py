@@ -211,7 +211,7 @@ def buendeln(items, wahl=None, favoriten=(), extra=()):
     return raus, versionen
 
 
-def titel_zaehlen(node):
+def titel_zaehlen(node, luft=None, happen=256):
     """BUILD 381: wieviele TITEL stecken in einem Kategorie-Baum?
 
     NUTZER: "auf der Hauptseite bei Arcade stehen noch 22876 Eintraege -
@@ -222,14 +222,23 @@ def titel_zaehlen(node):
     Gezaehlt wird ueber den GANZEN Baum: jeder Titel einmal, egal in
     wievielen Fassungen und Ordnern er liegt (_alternatives,
     _Organized, Buchstabenordner). Was sich nicht buendeln laesst
-    (Hacks, .rbf, Menuepunkte), zaehlt je Pfad einmal."""
+    (Hacks, .rbf, Menuepunkte), zaehlt je Pfad einmal.
+
+    luft (Build 423): wird alle `happen` Eintraege aufgerufen. Gezaehlt
+    wird in einem Faden (frontend: _kat_titelzahlen), und bei 42.000
+    Spielen hielt er sonst Sekunden lang die GIL - nach jedem Start, an
+    dem sich eine Kategorie geaendert hatte, ruckelte das Frontend."""
     schl = set()
     stapel = [node]
+    n = 0
     while stapel:
         nd = stapel.pop()
         if not isinstance(nd, dict):
             continue
         for it in nd.get("items", ()):
+            n += 1
+            if luft is not None and not n % happen:
+                luft()
             k = schluessel(it)
             if k is None:
                 try:

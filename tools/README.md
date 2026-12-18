@@ -15255,3 +15255,43 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   (Version ab 1.8 statt genau 1.8).
 - Volle Testreihe: 278 Tests, 277 gruen, dazu test_quiz nach der
   Anpassung gruen. Mutationen: mut422 10/10 rot.
+
+## Nachtrag Build 423: Durchsicht - ganz oder gar nicht schreiben
+
+- NUTZER: "Das ganze Frontend nochmal nach Fehlern oder Verbesserungen
+  abgehen."
+- Durchsicht: pyflakes ueber frontend, pc_tools, town_bot, tools (nur
+  ungenutzte Variablen, kein echter Fehler); Suche nach Schreibstellen,
+  verbotenen Zielen (/media/fat/docs, zaparoo, wpa_supplicant: keine) und
+  Faeden ohne Atempause.
+- BEFUND 1 (der wichtigste): 45 Stellen schrieben Nutzerdaten und
+  Einstellungen mit open(pfad, "w") - das leert die Datei sofort; bei
+  voller Karte blieb eine leere Datei (so stand "Ziehung Spannung" beim
+  Nutzer wieder auf 2 s). Betroffen waeren auch Spielzeit, Tagebuch,
+  Favoriten, Zuletzt gespielt, Erfolge, Geheimnisse gewesen. Neu
+  `fe/atomar.py` (datei()/text(): .tmp, flush, fsync, os.replace; bei
+  Fehler .tmp weg, alter Stand bleibt, Fehler geht weiter) - eingesetzt in
+  settings (13 Wertdateien), achievements, audio, game_state, masken,
+  playtime, retroachievements, scan, timekeeping, translations,
+  update_check, wertungen, frontend (Theme, Tastenbelegung).
+- BEFUND 2: die Sicherungen von MiSTer.ini (.dragend_backup) und
+  user-startup.sh wurden nur angelegt, wenn es noch keine gab - eine bei
+  voller Karte LEER angelegte galt danach fuer immer als vorhanden. Jetzt
+  ueber ATOMAR (die Schreibstelle von MiSTer.ini selbst bleibt die eine).
+  Arcade-Baum-Cache und RA-Bild ueber ATOMAR ohne fsync; mister_boxart
+  legt Cover ueber .tmp ab und raeumt die .tmp bei Fehlern weg (auch die
+  JPEG-Arbeitskopie).
+- BEFUND 3: versionen.titel_zaehlen() lief im Faden "titelzahl" ueber
+  42.000 Eintraege ohne Pause (nach jedem Start mit geaenderter
+  Kategorie) - jetzt luft() alle 256 Eintraege (_town_index_luft: 2 ms,
+  wartet, solange bedient wird). Verwaltung.Bestand.spiele() und
+  _arcade_spiele() (Browser, Dragend PC) geben alle LISTE_HAPPEN=64 Spiele
+  LISTE_PAUSE=0,002 s ab.
+- BEFUND 4: der Attract-Modus schuetzte nur /media/fat/saves; mit "Speicher:
+  USB" im OSD liegen die Spielstaende auf /media/usbN/saves -
+  `SpielstaendeSchuetzen` (saves_wurzeln(): Karte und jedes USB-saves).
+- PRUEFUNG: `test_robust_423.py`. Angepasst: test_titel_zaehlen.py
+  (Ersatzfunktion nimmt luft=), test_cover_fehlend.py (zaehlt nur die
+  Cover-Pausen).
+- Volle Testreihe: 279 Tests, 278 gruen, test_cover_fehlend nach der
+  Anpassung gruen. Mutationen: mut423 11/11 rot.

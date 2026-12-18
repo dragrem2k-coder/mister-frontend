@@ -34,6 +34,7 @@ diese Stelle selbst schreibt - niemand sonst schreibt die Datei.
 """
 import json
 import os
+import fe.atomar as ATOMAR  # Build 423: ganz oder gar nicht
 import time
 
 DATEI = "/media/fat/frontend/bewertungen.json"
@@ -150,7 +151,7 @@ def cycle_fragen_ab():
     neu = FRAGEN_AB_STUFEN[(i + 1) % len(FRAGEN_AB_STUFEN)]
     try:
         os.makedirs(os.path.dirname(FRAGEN_AB_FILE), exist_ok=True)
-        with open(FRAGEN_AB_FILE, "w") as f:
+        with ATOMAR.datei(FRAGEN_AB_FILE) as f:
             f.write(str(neu))
     except OSError:
         pass

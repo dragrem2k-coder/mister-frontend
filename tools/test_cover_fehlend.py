@@ -141,6 +141,10 @@ try:
     p2 = list(pausen)
 finally:
     VW.time.sleep = _sleep
+# Build 423: das Einlesen der Liste (spiele()) gibt zusaetzlich alle
+# LISTE_HAPPEN Spiele LISTE_PAUSE ab - hier zaehlen die Cover-Pausen.
+p1 = [x for x in p1 if x == B.COVER_PAUSE]
+p2 = [x for x in p2 if x == B.COVER_PAUSE]
 check("alle COVER_HAPPEN Spiele eine Pause (cover_fehlend)",
       p1 == [B.COVER_PAUSE] * (95 // B.COVER_HAPPEN), p1)
 check("auch in cover_stand (Browser, Cover-Seite)",

@@ -13,6 +13,7 @@ die immer den aktuellen Wert liefert (unproblematisch, da nur
 gelegentlich fuer die UI abgefragt, keine heisse Stelle).
 """
 import os, socket, struct, time, threading, subprocess
+import fe.atomar as ATOMAR  # Build 423: ganz oder gar nicht
 from fe.log import LOG
 
 def _has_network():
@@ -63,7 +64,7 @@ def load_timezone_offset():
 def save_timezone_offset(hours):
     try:
         os.makedirs(os.path.dirname(TIMEZONE_OFFSET_FILE), exist_ok=True)
-        with open(TIMEZONE_OFFSET_FILE, "w") as f:
+        with ATOMAR.datei(TIMEZONE_OFFSET_FILE) as f:
             f.write(str(hours))
     except OSError:
         pass

@@ -13,6 +13,16 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Review: nothing is lost on a full card any more.** Play time, diary,
+  favourites, recently played, achievements, secrets and all settings
+  (views, font, background, volume, language, time zone, draw suspense,
+  attract delay, button mapping …) are now written all or nothing – on a
+  full SD card or a power cut the old state stays instead of an empty
+  file. The same goes for the backups of MiSTer.ini and user-startup.sh
+  and the covers of *Reload box art*. Also: counting titles after a start
+  and the game lists of the browser management hand back CPU time in
+  between (fewer stutters), and the attract mode protects save games on
+  USB too (OSD "Storage: USB").
 - **Town bot for Linux (bot 1.9).** Besides the Windows EXE there is now a
   Linux package (`tools/town_bot_linux_paket.py` →
   `Dragend_Town_Bot_Linux.tar.gz`) for a Raspberry Pi 2B or newer, an old

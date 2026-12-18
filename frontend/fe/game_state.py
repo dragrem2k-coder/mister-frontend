@@ -22,6 +22,7 @@ Definition hier unproblematisch (kein Synchronisierungsrisiko wie bei
 CURRENT_LANG/C_BG/VOLUME/GAMES_BASES).
 """
 import os, glob, re, json
+import fe.atomar as ATOMAR  # Build 423: ganz oder gar nicht
 from fe.log import LOG
 
 BASE = "/media/fat"
@@ -60,7 +61,7 @@ def toggle_completed(label):
         now_completed = True
     try:
         os.makedirs(os.path.dirname(COMPLETED_FILE), exist_ok=True)
-        with open(COMPLETED_FILE, "w") as f:
+        with ATOMAR.datei(COMPLETED_FILE) as f:
             json.dump(sorted(data), f)
     except OSError:
         pass
@@ -206,7 +207,7 @@ def record_recent(label, arg):
     data = data[:RECENT_MAX]
     try:
         os.makedirs(os.path.dirname(RECENT_FILE), exist_ok=True)
-        with open(RECENT_FILE, "w") as f:
+        with ATOMAR.datei(RECENT_FILE) as f:
             json.dump(data, f)
     except OSError:
         pass
@@ -246,7 +247,7 @@ def toggle_favorite(label, arg):
         now_fav = True
     try:
         os.makedirs(os.path.dirname(FAVORITES_FILE), exist_ok=True)
-        with open(FAVORITES_FILE, "w") as f:
+        with ATOMAR.datei(FAVORITES_FILE) as f:
             json.dump(data, f)
     except OSError:
         pass
@@ -297,7 +298,7 @@ def record_core_choice(label, ra_choice):
     data[label] = list(ra_choice) if ra_choice else None
     try:
         os.makedirs(os.path.dirname(LAST_CORE_CHOICE_FILE), exist_ok=True)
-        with open(LAST_CORE_CHOICE_FILE, "w") as f:
+        with ATOMAR.datei(LAST_CORE_CHOICE_FILE) as f:
             json.dump(data, f)
     except OSError:
         pass

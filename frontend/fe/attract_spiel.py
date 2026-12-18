@@ -41,6 +41,7 @@ Erfolge, kein Town, kein "Wie war's?". Dazu hier:
 
 Nur die Cover-Art bleibt die Vorgabe: wer nichts einstellt, merkt nichts.
 """
+import glob
 import os
 import random
 
@@ -356,6 +357,37 @@ class SpielstandSchutz(object):
                      % rel)
         self.vorher_stand = None
         self.sicherung = {}
+        return erg
+
+
+def saves_wurzeln(usb_muster="/media/usb*/saves"):
+    """Build 423: wo MiSTer Spielstaende ablegt - /media/fat/saves und,
+    wenn im OSD "Speicher: USB" gewaehlt ist, /media/usbN/saves."""
+    raus = [SAVES]
+    for p in sorted(glob.glob(usb_muster)):
+        if os.path.isdir(p) and p not in raus:
+            raus.append(p)
+    return raus
+
+
+class SpielstaendeSchuetzen(object):
+    """Build 423: SpielstandSchutz fuer jede Wurzel aus saves_wurzeln()
+    (Karte und USB) - dieselben Regeln, die Ergebnisse mit vollem Pfad."""
+
+    def __init__(self, wurzeln=None, log=None):
+        self.teile = [SpielstandSchutz(wurzel=w, log=log)
+                      for w in (wurzeln if wurzeln is not None
+                                else saves_wurzeln())]
+
+    def vorher(self, staemme):
+        return sum(t.vorher(staemme) for t in self.teile)
+
+    def nachher(self):
+        erg = {"geloescht": [], "zurueck": [], "unbekannt": []}
+        for t in self.teile:
+            e = t.nachher()
+            for k in erg:
+                erg[k].extend(os.path.join(t.wurzel, r) for r in e[k])
         return erg
 
 

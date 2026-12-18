@@ -14,6 +14,7 @@ fe/retroachievements.py) - werden auch von frontend.py selbst
 gebraucht, ein Ruecksfall-Import haette einen Zirkelbezug ausgeloest.
 """
 import os, json, time, random
+import fe.atomar as ATOMAR  # Build 423: ganz oder gar nicht
 from fe.log import LOG
 from fe.playtime import load_playtime, _current_year, compute_milestone_progress, get_milestones
 from fe.retroachievements import RA_PROGRESS_SUMMARY_FILE
@@ -41,7 +42,7 @@ def _unlock_hidden(achievement_id):
     data.add(achievement_id)
     try:
         os.makedirs(os.path.dirname(HIDDEN_UNLOCKED_FILE), exist_ok=True)
-        with open(HIDDEN_UNLOCKED_FILE, "w") as f:
+        with ATOMAR.datei(HIDDEN_UNLOCKED_FILE) as f:
             json.dump(sorted(data), f)
     except OSError:
         pass
@@ -66,7 +67,7 @@ def _load_json_dict(path):
 def _save_json_dict(path, data):
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w") as f:
+        with ATOMAR.datei(path) as f:
             json.dump(data, f)
     except OSError:
         pass
@@ -215,7 +216,7 @@ def _load_achievements_seen():
 def _save_achievements_seen(seen):
     try:
         os.makedirs(os.path.dirname(ACHIEVEMENTS_SEEN_FILE), exist_ok=True)
-        with open(ACHIEVEMENTS_SEEN_FILE, "w") as f:
+        with ATOMAR.datei(ACHIEVEMENTS_SEEN_FILE) as f:
             json.dump(sorted(seen), f)
     except OSError:
         pass
@@ -518,7 +519,7 @@ def _unlock_secret(secret_id):
     data.add(secret_id)
     try:
         os.makedirs(os.path.dirname(SECRETS_FILE), exist_ok=True)
-        with open(SECRETS_FILE, "w") as f:
+        with ATOMAR.datei(SECRETS_FILE) as f:
             json.dump(sorted(data), f)
     except OSError:
         pass

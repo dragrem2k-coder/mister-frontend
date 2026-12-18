@@ -24,6 +24,7 @@ genau eine Quelle, die beiden anderen Stellen importieren von hier
 (direkt bzw. transitiv ueber fe/menu.py).
 """
 import os, json
+import fe.atomar as ATOMAR  # Build 423: ganz oder gar nicht
 # Build 408: erst beim ersten Gebrauch geladen (fe/faul.py) - die
 # Pruefung laeuft in einem Faden nach dem Start.
 from fe.faul import Modul as _Modul
@@ -115,7 +116,7 @@ def load_update_state():
 def save_update_state(state):
     try:
         os.makedirs(os.path.dirname(UPDATE_CHECK_STATE_FILE), exist_ok=True)
-        with open(UPDATE_CHECK_STATE_FILE, "w") as f:
+        with ATOMAR.datei(UPDATE_CHECK_STATE_FILE) as f:
             json.dump(state, f)
     except OSError:
         pass

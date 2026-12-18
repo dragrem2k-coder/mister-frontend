@@ -9,6 +9,7 @@ Git-Branch 'modular-refactor') - mehrere ehemals ueber die Datei
 verstreute kleine Bloecke hier sinnvoll zusammengefuehrt.
 """
 import os, glob, time, re
+import fe.atomar as ATOMAR  # Build 423: ganz oder gar nicht
 from fe.log import LOG
 from fe.zwischenspeicher import hole as _hole, vergessen as _vergessen
 
@@ -420,7 +421,9 @@ def _mister_ini_schreiben(text):
             # Lesen umkodiert wird, ist keine Sicherung.
             with open(MISTER_INI, "rb") as f:
                 alt = f.read()
-            with open(sicherung, "wb") as f:
+            # Build 423: ganz oder gar nicht - eine bei voller Karte
+            # leer angelegte Sicherung galt danach fuer immer als da.
+            with ATOMAR.datei(sicherung, "wb") as f:
                 f.write(alt)
         except OSError:
             pass          # kein Grund abzubrechen - nur eine Bequemlichkeit
@@ -724,7 +727,7 @@ def load_attract_delay():
 def save_attract_delay(seconds):
     try:
         os.makedirs(os.path.dirname(ATTRACT_DELAY_FILE), exist_ok=True)
-        with open(ATTRACT_DELAY_FILE, "w") as f:
+        with ATOMAR.datei(ATTRACT_DELAY_FILE) as f:
             f.write(str(seconds))
     except OSError:
         pass
@@ -775,7 +778,7 @@ def overscan_lesen():
 def overscan_schreiben(x, y):
     try:
         os.makedirs(os.path.dirname(OVERSCAN_FILE), exist_ok=True)
-        with open(OVERSCAN_FILE, "w") as f:
+        with ATOMAR.datei(OVERSCAN_FILE) as f:
             f.write("%d,%d" % (x, y))
     except OSError:
         pass
@@ -836,7 +839,7 @@ def load_ziehung_spannung():
 def save_ziehung_spannung(ms):
     try:
         os.makedirs(os.path.dirname(ZIEHUNG_SPANNUNG_FILE), exist_ok=True)
-        with open(ZIEHUNG_SPANNUNG_FILE, "w") as f:
+        with ATOMAR.datei(ZIEHUNG_SPANNUNG_FILE) as f:
             f.write(str(int(ms)))
     except OSError:
         pass
@@ -1478,9 +1481,11 @@ def _startup_schreiben(neue_zeilen, pruefung):
         # Einmalige Sicherheitskopie des Originals
         if os.path.exists(USER_STARTUP_FILE) \
                 and not os.path.exists(_AUTOSTART_BACKUP):
-            with open(USER_STARTUP_FILE, "rb") as q, \
-                    open(_AUTOSTART_BACKUP, "wb") as z:
-                z.write(q.read())
+            # Build 423: ganz oder gar nicht (siehe MiSTer.ini oben)
+            with open(USER_STARTUP_FILE, "rb") as q:
+                _orig = q.read()
+            with ATOMAR.datei(_AUTOSTART_BACKUP, "wb") as z:
+                z.write(_orig)
             LOG("autostart: Sicherheitskopie angelegt: %s" % _AUTOSTART_BACKUP)
         tmp = USER_STARTUP_FILE + ".dragend_tmp"
         with open(tmp, "w", encoding="utf-8", errors="surrogateescape") as f:
@@ -1887,7 +1892,7 @@ def galerie_stil_schreiben(wert):
         d = os.path.dirname(GALERIE_STIL_FILE)
         if d:
             os.makedirs(d, exist_ok=True)
-        with open(GALERIE_STIL_FILE, "w") as f:
+        with ATOMAR.datei(GALERIE_STIL_FILE) as f:
             f.write(wert)
     except OSError as e:
         LOG("galerie_stil_schreiben: %s" % e)
@@ -1925,7 +1930,7 @@ def galerie_stil_uebernehmen():
         return None
     ansicht_schreiben("coverflow")
     try:
-        with open(GALERIE_STIL_FILE, "w") as f:
+        with ATOMAR.datei(GALERIE_STIL_FILE) as f:
             f.write("klassisch")
     except OSError as e:
         LOG("galerie_stil_uebernehmen: %s" % e)
@@ -1987,7 +1992,7 @@ def haupt_stil_schreiben(wert):
         d = os.path.dirname(HAUPT_STIL_FILE)
         if d:
             os.makedirs(d, exist_ok=True)
-        with open(HAUPT_STIL_FILE, "w") as f:
+        with ATOMAR.datei(HAUPT_STIL_FILE) as f:
             f.write(wert)
     except OSError as e:
         LOG("haupt_stil_schreiben: %s" % e)
@@ -2032,7 +2037,7 @@ def ansicht_schreiben(wert):
         d = os.path.dirname(ANSICHT_FILE)
         if d:
             os.makedirs(d, exist_ok=True)
-        with open(ANSICHT_FILE, "w") as f:
+        with ATOMAR.datei(ANSICHT_FILE) as f:
             f.write(wert)
     except OSError as e:
         LOG("ansicht_schreiben: %s" % e)
@@ -2122,7 +2127,7 @@ def haupt_stil_uebernehmen():
         return None
     ansicht_haupt_schreiben(alt)
     try:
-        with open(HAUPT_STIL_FILE, "w") as f:
+        with ATOMAR.datei(HAUPT_STIL_FILE) as f:
             f.write("klassisch")
     except OSError as e:
         LOG("haupt_stil_uebernehmen: %s" % e)
@@ -2138,7 +2143,7 @@ def ansicht_haupt_schreiben(wert):
         d = os.path.dirname(ANSICHT_HAUPT_FILE)
         if d:
             os.makedirs(d, exist_ok=True)
-        with open(ANSICHT_HAUPT_FILE, "w") as f:
+        with ATOMAR.datei(ANSICHT_HAUPT_FILE) as f:
             f.write(wert)
     except OSError as e:
         LOG("ansicht_haupt_schreiben: %s" % e)
@@ -2194,7 +2199,7 @@ def schrift_schreiben(wert):
         d = os.path.dirname(SCHRIFT_FILE)
         if d:
             os.makedirs(d, exist_ok=True)
-        with open(SCHRIFT_FILE, "w") as f:
+        with ATOMAR.datei(SCHRIFT_FILE) as f:
             f.write(wert)
     except OSError as e:
         LOG("schrift_schreiben: %s" % e)
@@ -2327,7 +2332,7 @@ def hintergrund_schreiben(wert):
         d = os.path.dirname(HINTERGRUND_FILE)
         if d:
             os.makedirs(d, exist_ok=True)
-        with open(HINTERGRUND_FILE, "w") as f:
+        with ATOMAR.datei(HINTERGRUND_FILE) as f:
             f.write(wert)
     except OSError as e:
         LOG("hintergrund_schreiben: %s" % e)
@@ -2378,7 +2383,7 @@ def hintergrund_dim_schreiben(wert):
         d = os.path.dirname(HINTERGRUND_DIM_FILE)
         if d:
             os.makedirs(d, exist_ok=True)
-        with open(HINTERGRUND_DIM_FILE, "w") as f:
+        with ATOMAR.datei(HINTERGRUND_DIM_FILE) as f:
             f.write(str(wert))
     except OSError as e:
         LOG("hintergrund_dim_schreiben: %s" % e)
@@ -2407,7 +2412,7 @@ def maske_schreiben(wert):
         d = os.path.dirname(MASKE_FILE)
         if d:
             os.makedirs(d, exist_ok=True)
-        with open(MASKE_FILE, "w") as f:
+        with ATOMAR.datei(MASKE_FILE) as f:
             f.write(wert)
     except OSError as e:
         LOG("maske_schreiben: %s" % e)
@@ -2526,7 +2531,7 @@ def cycle_scroll_tempo():
         d = os.path.dirname(SCROLL_TEMPO_FILE)
         if d:
             os.makedirs(d, exist_ok=True)
-        with open(SCROLL_TEMPO_FILE, "w") as f:
+        with ATOMAR.datei(SCROLL_TEMPO_FILE) as f:
             f.write("%g" % neu)
     except OSError:
         pass
@@ -2570,7 +2575,7 @@ def cycle_weihnachten():
         d = os.path.dirname(WEIHNACHTEN_FILE)
         if d:
             os.makedirs(d, exist_ok=True)
-        with open(WEIHNACHTEN_FILE, "w") as f:
+        with ATOMAR.datei(WEIHNACHTEN_FILE) as f:
             f.write(neu)
     except OSError:
         pass

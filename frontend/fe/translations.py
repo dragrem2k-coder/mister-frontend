@@ -16,6 +16,7 @@ deshalb gibt es zusaetzlich current_lang() als Funktion, die man
 stattdessen aufruft (liest IMMER den aktuellen Wert aus diesem Modul).
 """
 import os
+import fe.atomar as ATOMAR  # Build 423: ganz oder gar nicht
 
 LANGUAGE_FILE = "/media/fat/frontend/language"
 
@@ -2890,7 +2891,7 @@ def set_language(lang):
     CURRENT_LANG = lang
     try:
         os.makedirs(os.path.dirname(LANGUAGE_FILE), exist_ok=True)
-        with open(LANGUAGE_FILE, "w") as f:
+        with ATOMAR.datei(LANGUAGE_FILE) as f:
             f.write(lang)
     except OSError:
         pass

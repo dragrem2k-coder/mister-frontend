@@ -13,6 +13,17 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Durchsicht: nichts geht mehr bei voller Karte verloren.** Spielzeit,
+  Tagebuch, Favoriten, Zuletzt gespielt, Erfolge, Geheimnisse und alle
+  Einstellungen (Ansichten, Schrift, Hintergrund, Lautstärke, Sprache,
+  Zeitzone, Ziehung Spannung, Attract-Verzögerung, Tastenbelegung …)
+  werden jetzt ganz oder gar nicht geschrieben – bei voller SD-Karte oder
+  Stromausfall bleibt der alte Stand, statt einer leeren Datei. Ebenso die
+  Sicherungen von MiSTer.ini und user-startup.sh und die Cover von
+  *Boxarts nachladen*. Dazu: das Zählen der Titel nach einem Start und die
+  Spielelisten der Verwaltung im Browser geben zwischendurch Rechenzeit ab
+  (weniger Ruckler), und der Attract-Modus schützt Spielstände auch auf
+  USB (OSD „Speicher: USB“).
 - **Town-Bot für Linux (Bot 1.9).** Neben der Windows-EXE gibt es jetzt
   ein Linux-Paket (`tools/town_bot_linux_paket.py` →
   `Dragend_Town_Bot_Linux.tar.gz`) für einen Raspberry Pi ab 2B, einen alten

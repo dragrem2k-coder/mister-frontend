@@ -17,6 +17,7 @@ Import. _wait_for_network_ready() haelt fe.paths.GAMES_BASES bei
 jeder Neuermittlung synchron.
 """
 import os, glob, re, struct, time, pickle, socket, threading, traceback
+import fe.atomar as ATOMAR  # Build 423: ganz oder gar nicht
 import threading as _threading
 from fe.log import LOG
 from fe.systems import (GAME_SYSTEMS, OPTIONAL_GAME_SYSTEMS,
@@ -383,7 +384,8 @@ def _load_arcade_tree_cache():
 def _save_arcade_tree_cache(data):
     try:
         os.makedirs(os.path.dirname(ARCADE_TREE_CACHE), exist_ok=True)
-        with open(ARCADE_TREE_CACHE, "wb") as f:
+        # Build 423: ueber .tmp, ohne fsync (nur ein Zwischenspeicher)
+        with ATOMAR.datei(ARCADE_TREE_CACHE, "wb", sync=False) as f:
             pickle.dump(data, f)
     except OSError:
         pass
@@ -1171,7 +1173,7 @@ def network_wait_is_auto():
 def save_network_wait(enabled):
     try:
         os.makedirs(os.path.dirname(NETWORK_WAIT_FILE), exist_ok=True)
-        with open(NETWORK_WAIT_FILE, "w") as f:
+        with ATOMAR.datei(NETWORK_WAIT_FILE) as f:
             f.write("yes" if enabled else "no")
     except OSError:
         pass

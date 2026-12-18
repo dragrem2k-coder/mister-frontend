@@ -47,6 +47,7 @@ ALLES, WAS HIER SCHIEFGEHEN KANN, ENDET IN None. Eine Maskendatei ist
 Zubehoer; eine kaputte darf das Frontend nicht aufhalten.
 """
 import os
+import fe.atomar as ATOMAR  # Build 423: ganz oder gar nicht
 
 import fe.dateibaum as BAUM
 from fe.log import LOG
@@ -396,7 +397,7 @@ def modus_schreiben(wert):
         d = os.path.dirname(MODUS_FILE)
         if d:
             os.makedirs(d, exist_ok=True)
-        with open(MODUS_FILE, "w") as f:
+        with ATOMAR.datei(MODUS_FILE) as f:
             f.write(wert)
     except OSError as e:
         LOG("modus_schreiben: %s" % e)

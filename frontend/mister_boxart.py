@@ -405,9 +405,17 @@ def arbeitskopie_schreiben(pfad_png, daten):
         # .jpg-Dateien - das Frontend nimmt dann wieder die PNG.
         ziel = pfad_png[:-4] + ".jpg"
         tmp = ziel + ".tmp%d" % os.getpid()
-        with open(tmp, "wb") as f:
-            f.write(jpg)
-        os.replace(tmp, ziel)
+        try:
+            with open(tmp, "wb") as f:
+                f.write(jpg)
+            os.replace(tmp, ziel)
+        except BaseException:
+            # Build 423: keine .tmp liegen lassen (volle Karte)
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+            raise
         return ziel
     except Exception:                                    # noqa: BLE001
         return None
@@ -424,8 +432,19 @@ def original_ablegen(out_dir, rom, daten):
     if endung is None:
         return None
     pfad = os.path.join(out_dir, rom + endung)
-    with open(pfad, "wb") as f:
-        f.write(daten)
+    # Build 423: ueber .tmp - eine volle Karte hinterliess sonst ein
+    # halbes Cover, das danach als vorhanden galt.
+    tmp = pfad + ".tmp%d" % os.getpid()
+    try:
+        with open(tmp, "wb") as f:
+            f.write(daten)
+        os.replace(tmp, pfad)
+    except BaseException:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
     if endung == ".png":
         arbeitskopie_schreiben(pfad, daten)
     return pfad

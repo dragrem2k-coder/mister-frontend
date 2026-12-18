@@ -229,9 +229,10 @@ try:
     _rep = V.os.replace
     ersetzt = []
 
-    def _tz_merken(node):
+    def _tz_merken(node, **kw):
+        # Build 423: mit Atempause (luft=...) aus dem Faden
         gezaehlt.append(node)
-        return _tz(node)
+        return _tz(node, **kw)
 
     def _rep_merken(a, b):
         ersetzt.append((os.path.basename(a), os.path.basename(b)))

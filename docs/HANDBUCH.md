@@ -1148,7 +1148,9 @@ wissen:
 - **Spielstände bleiben, wie sie waren.** Vor dem Start merkt sich
   Dragend den Ordner `/media/fat/saves` und sichert den Spielstand des
   Spiels (in den Arbeitsspeicher). Danach wird, was neu dazukam, wieder
-  entfernt, und ein veränderter Spielstand zurückgeschrieben.
+  entfernt, und ein veränderter Spielstand zurückgeschrieben. Seit Build
+  423 genauso `/media/usbN/saves`, falls im OSD „Speicher: USB“ gewählt
+  ist.
 - Startet ein Spiel dreimal hintereinander nicht, bleibt der
   Attract-Modus für diesen Durchgang bei den Covern.
 
@@ -4408,6 +4410,14 @@ stehen als eigene Zeilen dabei. Gezählt wird im Hintergrund; bei einer
 großen Sammlung oder auf dem Netz dauert das etwas, die Liste füllt sich
 nach und nach. Hoch/Runter blättert, **B** geht zurück und hält das
 Zählen an. Geschrieben wird dabei nichts.
+
+**Wenn die Karte voll ist (seit Build 423).** Dragend schreibt seine
+Dateien – Spielzeit, Tagebuch, Favoriten, Zuletzt gespielt, Erfolge und
+alle Einstellungen – ganz oder gar nicht: erst in eine `.tmp`-Datei,
+dann wird ausgetauscht. Ist kein Platz mehr, bleibt der alte Stand
+stehen, statt dass eine leere Datei übrig bleibt und eine Einstellung
+plötzlich wieder auf der Vorgabe steht. Neues geht in so einem Moment
+natürlich trotzdem nicht auf die Karte – Platz schaffen hilft.
 
 ## 13g. Erste Hilfe (seit Build 377)
 

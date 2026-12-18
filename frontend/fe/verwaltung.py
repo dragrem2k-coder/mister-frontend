@@ -286,6 +286,14 @@ class Bestand(object):
             return "Arcade"
         return self.systeme[sk][0]
 
+    # Build 423: spiele() und _arcade_spiele() laufen im Faden der
+    # Verwaltung (Browser, Dragend PC) und rechnen je Spiel in Python - bei
+    # 9.000 PSX- oder 17.000 Arcade-Spielen Sekunden, in denen das Frontend
+    # die GIL kaum bekam (dasselbe wie Build 417 bei den Covern). Alle
+    # LISTE_HAPPEN Spiele kurz abgeben: 9.000 Spiele kosten so ~0,3 s mehr.
+    LISTE_HAPPEN = 64
+    LISTE_PAUSE = 0.002
+
     def _arcade_spiele(self):
         """Die .mra-Dateien - nur echte Dateien (die Verknuepfungen in
         _Organized zeigen auf dieselben), je Name einmal."""
@@ -314,7 +322,9 @@ class Bestand(object):
                     except OSError:
                         continue
                     funde.append((e.path, ordner, gr))
-            for pfad, ordner, gr in sorted(funde):
+            for _n, (pfad, ordner, gr) in enumerate(sorted(funde), 1):
+                if not _n % self.LISTE_HAPPEN:
+                    time.sleep(self.LISTE_PAUSE)       # Build 423
                 name = arcade_name(pfad)
                 if name in gesehen:
                     continue
@@ -407,6 +417,10 @@ class Bestand(object):
                             continue
                         if os.path.splitext(e.name)[1].lower() in endungen:
                             stamm = os.path.splitext(e.name)[0]
+                            # Build 423: der Faden gibt die GIL ab (siehe
+                            # LISTE_HAPPEN) - das Frontend zeichnet weiter
+                            if not (len(raus) + 1) % self.LISTE_HAPPEN:
+                                time.sleep(self.LISTE_PAUSE)
                             raus.append({
                                 "name": stamm,
                                 "anzeige": display_name(stamm),

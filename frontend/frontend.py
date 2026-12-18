@@ -149,6 +149,7 @@ def _fe_import_haken(typ, wert, spur):
 sys.excepthook = _fe_import_haken
 
 from fe.log import LOGFILE, LOG
+import fe.atomar as ATOMAR  # Build 423: ganz oder gar nicht
 import gc
 from fe.zwischenspeicher import hole as _hole, vergessen as _einstellungen_vergessen
 
@@ -1276,7 +1277,7 @@ def _theme_datei_schreiben(name):
         dirname = os.path.dirname(THEME_FILE)
         if dirname:
             os.makedirs(dirname, exist_ok=True)
-        with open(THEME_FILE, "w") as f:
+        with ATOMAR.datei(THEME_FILE) as f:
             f.write(name)
     except OSError:
         pass
@@ -14904,7 +14905,9 @@ class Frontend:
             try:
                 alt = self._titel_merker
                 zahlen = [alt[k] if k in alt
-                          else (VERSIONEN.titel_zaehlen(node) if k else d)
+                          else (VERSIONEN.titel_zaehlen(
+                              node, luft=self._town_index_luft)
+                                if k else d)
                           for (_n, node, _sk), k, d in zip(kats, schl,
                                                             dateien)]
             except Exception:                            # noqa: BLE001
@@ -16814,7 +16817,8 @@ class Frontend:
         if spiel != self._attract_game:
             self._attract_game = spiel
             self.draw()
-        schutz = ATTRACT_SPIEL.SpielstandSchutz(log=LOG)
+        # Build 423: Karte UND USB (Speicher: USB im OSD)
+        schutz = ATTRACT_SPIEL.SpielstaendeSchuetzen(log=LOG)
         try:
             schutz.vorher(ATTRACT_SPIEL.stamm_namen(spiel, staemme_extra))
         except Exception:                                # noqa: BLE001
@@ -24926,7 +24930,7 @@ class Frontend:
                 dirname = os.path.dirname(THEME_FILE)
                 if dirname:
                     os.makedirs(dirname, exist_ok=True)
-                with open(THEME_FILE, "w") as f:
+                with ATOMAR.datei(THEME_FILE) as f:
                     f.write("secret_gold")
             except OSError:
                 pass
@@ -24977,7 +24981,7 @@ class Frontend:
                 dirname = os.path.dirname(THEME_FILE)
                 if dirname:
                     os.makedirs(dirname, exist_ok=True)
-                with open(THEME_FILE, "w") as f:
+                with ATOMAR.datei(THEME_FILE) as f:
                     f.write(meta["theme"])
             except OSError:
                 pass
@@ -31574,7 +31578,7 @@ class Frontend:
             try:
                 os.makedirs(os.path.dirname(KEYMAP_CUSTOM_FILE),
                             exist_ok=True)
-                with open(KEYMAP_CUSTOM_FILE, "w") as f:
+                with ATOMAR.datei(KEYMAP_CUSTOM_FILE) as f:
                     json.dump({str(k): v for k, v in new_map.items()}, f)
                 LOG("configure_buttons: gespeichert: %s" % new_map)
             except OSError as e:

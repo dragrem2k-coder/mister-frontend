@@ -8,6 +8,7 @@ Spielenamen und RAs Datenbank. Ausgelagert aus frontend.py
 (Modularisierung, Git-Branch 'modular-refactor').
 """
 import os, json, time, re, threading
+import fe.atomar as ATOMAR  # Build 423: ganz oder gar nicht
 # Build 408: erst beim ersten Gebrauch geladen (fe/faul.py) - der Abruf
 # laeuft ohnehin in einem Faden nach dem ersten Bild.
 from fe.faul import Modul as _Modul
@@ -47,7 +48,7 @@ def _load_json_dict(path):
 def _save_json_dict(path, data):
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w") as f:
+        with ATOMAR.datei(path) as f:
             json.dump(data, f)
     except OSError:
         pass
@@ -429,7 +430,7 @@ def _load_ra_achievements_cache():
 def _save_ra_achievements_cache(cache):
     try:
         os.makedirs(os.path.dirname(RA_ACHIEVEMENTS_CACHE_FILE), exist_ok=True)
-        with open(RA_ACHIEVEMENTS_CACHE_FILE, "w") as f:
+        with ATOMAR.datei(RA_ACHIEVEMENTS_CACHE_FILE) as f:
             json.dump(cache, f)
     except OSError:
         pass

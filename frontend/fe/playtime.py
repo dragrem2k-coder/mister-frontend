@@ -12,6 +12,7 @@ Stelle definiert, die ausschliesslich von diesem Bereich gebraucht
 wurde - reine Verschiebung).
 """
 import os, json, time, calendar
+import fe.atomar as ATOMAR  # Build 423: ganz oder gar nicht
 from fe.log import LOG
 from fe.translations import current_lang, t
 from fe.game_state import _load_completed_raw
@@ -65,7 +66,7 @@ def record_playtime(label, seconds, syskey=None):
     data[label] = entry
     try:
         os.makedirs(os.path.dirname(PLAYTIME_FILE), exist_ok=True)
-        with open(PLAYTIME_FILE, "w") as f:
+        with ATOMAR.datei(PLAYTIME_FILE) as f:
             json.dump(data, f)
     except OSError:
         pass
@@ -133,7 +134,7 @@ def _record_first_played(label, date_str):
     data[label] = date_str
     try:
         os.makedirs(os.path.dirname(FIRST_PLAYED_FILE), exist_ok=True)
-        with open(FIRST_PLAYED_FILE, "w") as f:
+        with ATOMAR.datei(FIRST_PLAYED_FILE) as f:
             json.dump(data, f)
     except OSError:
         pass
@@ -202,7 +203,7 @@ def record_yearly_playtime(label, seconds, syskey=None):
     data[year] = entry
     try:
         os.makedirs(os.path.dirname(PLAYTIME_YEARLY_FILE), exist_ok=True)
-        with open(PLAYTIME_YEARLY_FILE, "w") as f:
+        with ATOMAR.datei(PLAYTIME_YEARLY_FILE) as f:
             json.dump(data, f)
     except OSError:
         pass
@@ -319,7 +320,7 @@ def record_diary_entry(label, seconds, syskey=None):
     day_entries.append({"name": label, "syskey": syskey, "seconds": seconds})
     try:
         os.makedirs(os.path.dirname(DIARY_FILE), exist_ok=True)
-        with open(DIARY_FILE, "w") as f:
+        with ATOMAR.datei(DIARY_FILE) as f:
             json.dump(data, f)
     except OSError:
         pass

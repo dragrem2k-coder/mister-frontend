@@ -13,6 +13,7 @@ frontend.py importiert sie von hier zurueck, damit alle bisherigen
 Verwendungsstellen unveraendert weiterlaufen.
 """
 import os, re, struct, zlib, json, time, hashlib, threading
+import fe.atomar as ATOMAR  # Build 423: ganz oder gar nicht
 import errno
 import operator
 import itertools
@@ -458,7 +459,8 @@ class BadgeCache:
         except (urllib.error.URLError, OSError, TimeoutError):
             return None
         try:
-            with open(path, "wb") as f:
+            # Build 423: ueber .tmp - kein halbes Bild im Zwischenspeicher
+            with ATOMAR.datei(path, "wb", sync=False) as f:
                 f.write(data)
         except OSError:
             pass

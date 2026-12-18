@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-422",
-  "summary": "Den Town-Bot gibt es jetzt auch für Linux, etwa für einen Raspberry Pi: installieren, Token eingeben, als Dienst starten.",
-  "details": "BUILD 422 (Bot 1.9). town_bot/linux/: installieren.sh (venv, discord.py==2.7.1, start.sh mit umask 077), dienst_einrichten.sh (systemd, Benutzer des Ordners, UMask 0077, --entfernen), requirements.txt, LIESMICH.md. tools/town_bot_linux_paket.py baut Dragend_Town_Bot_Linux.tar.gz. Bot: town_bot.json 0600 auf POSIX, Linux-Hinweise statt Windows-Firewall. Test: test_town_bot_linux.py."
+  "build_id": "2026-11-28-423",
+  "summary": "Spielzeit, Favoriten und alle Einstellungen werden ganz oder gar nicht geschrieben – bei voller Karte bleibt der alte Stand. Dazu weniger Ruckler nach dem Start.",
+  "details": "BUILD 423 (Durchsicht). Neu fe/atomar.py (datei/text: .tmp, fsync, os.replace). Ueberall eingesetzt: settings (13 Wertdateien, MiSTer.ini- und user-startup-Sicherung), achievements, audio, game_state, masken, playtime, retroachievements, scan (Netzwarten, Arcade-Cache), timekeeping, translations, update_check, wertungen, frontend (Theme, Tastenbelegung), art (RA-Bild), mister_boxart (Cover). versionen.titel_zaehlen(luft) im Faden; verwaltung spiele/_arcade_spiele mit Atempause; attract_spiel.SpielstaendeSchuetzen (Karte+USB). Test: test_robust_423.py."
 }
