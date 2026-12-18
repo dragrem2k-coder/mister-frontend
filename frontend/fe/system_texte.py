@@ -85,6 +85,17 @@ GRUPPEN = [
                    "erste Versuch des Tages, danach ist es Übung. Mit Town geht das Ergebnis in die Tagesliste "
                    "(Discord: /quiz). Braucht nachgeladene Spieledaten.",
               vorgabe=None, marken=()),
+         dict(kinds=("netplay_raeume",), titel="Netplay-Räume",
+              text="Zeigt die offenen Räume deines Netplay-Servers "
+                   "(misternetplay ab v0.8): wer wartet, mit welchem Spiel. "
+                   "A tritt bei – Dragend startet die Raum-Datei, die das "
+                   "Netplay-Hauptprogramm des MiSTer anlegt, genau wie "
+                   "Netplay → Join im MiSTer-Menü. Der Punkt erscheint nur, "
+                   "wenn Netplay-Cores auf der Karte liegen; fehlt noch "
+                   "etwas (netplay_on, server= in netplay.ini), steht dort, "
+                   "was. Geht auch ohne Town.",
+              vorgabe=None, marken=("netz", "bedingt"),
+              bedingt="wenn Netplay-Cores auf der Karte liegen"),
          dict(kinds=("town_spielt",), titel="„Spielt gerade“ melden",
               text="Beim Start eines Spiels schreibt Dragend „<Spitzname> "
                    "spielt <Spiel> (<System>)“ in den Kanal. Dasselbe Spiel "

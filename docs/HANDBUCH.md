@@ -182,6 +182,7 @@ Nachlesen (`CHANGELOG.md`).
    - 8l-3. Dragend Town mit dem Town-Bot (Build 400)
    - 8l-4. Gemeinsame Wertungen mit der Town (Build 411)
    - 8l-5. Town-Ticker und Retro-Quiz des Tages (Build 413)
+   - 8l-6. Netplay mit misternetplay und der Town (Build 424)
    - 8m. Durchgespielt-Status + eigene Erfolge
    - 8n. Easter-Egg-System (Geheimnisse) + Frontend-Level
    - 8o. CRT-Testbild
@@ -2751,6 +2752,84 @@ Die Fragen brauchen Spieledaten (*System → Spieledaten nachladen* oder
 eine gamelist.xml); fehlen sie, sagt das Quiz es. Arcade-Spiele sind
 nicht dabei. Auf der Röhre steht das Quiz als schlichte Liste.
 
+## 8l-6. Netplay mit misternetplay und der Town (Build 424)
+
+[misternetplay](https://github.com/vivitheblackmage/misternetplay) (ab
+**v0.8**) lässt zwei MiSTer übers Internet zusammen spielen (NES, SNES,
+Game Boy 2P). Dafür braucht es einen **Netplay-Server** – den stellst du
+selbst auf, am besten auf denselben Rechner wie den Town-Bot. Dragend
+und der Town-Bot (ab **2.0**) lesen dann mit, welche Räume offen sind.
+Spiele verteilen sie nicht: Jeder spielt mit seinen eigenen Spielen.
+
+**1. Der Server (Windows).** Aus dem misternetplay-Paket den Ordner
+`Server` auf den Rechner kopieren und `netplay-server.ini` anpassen:
+
+- `key=` – ein langes, eigenes Passwort. Jeder Mitspieler braucht es;
+  behandle es wie den Schlüssel der Town.
+- `games=off` – der Server soll keine Spiele verteilen (Dragend und der
+  Bot nutzen das nicht).
+- `public_page=no` – keine öffentliche Statusseite.
+- Wer mitspielen darf, steht unter `members` (siehe die Anleitung von
+  misternetplay).
+
+Dann `netplay-server.exe` starten. **In der Fritzbox** (*Internet →
+Freigaben*) den Port **7845** für **UDP und TCP** auf diesen Rechner
+freigeben, und ihm unter *Heimnetz → Netzwerk* immer dieselbe Adresse
+geben. Mitspieler von außen brauchen deine Internet-Adresse (oder einen
+DynDNS-Namen).
+
+**2. Der Town-Bot meldet die Räume.** `Dragend-Town-Bot.exe` (ab 2.0) in
+denselben Ordner `Server` legen, neben `netplay-server.ini`, und erst
+den Netplay-Server, dann den Bot starten. Der Bot findet die Ini von
+selbst und schreibt beim Start „Netplay: …“ ins Fenster (den Schlüssel
+nie). Danach:
+
+- Öffnet jemand einen Raum, steht im Town-Kanal „**Anna** hat einen
+  Netplay-Raum geöffnet: *Spiel* (*System*)“, tritt jemand bei,
+  „**Anna** und **Bert** spielen …“. Je Spieler höchstens drei
+  Meldungen in zehn Minuten.
+- Im Town-Fenster und im Ticker erscheint „Anna sucht Mitspieler: …“.
+- Die Tafel zeigt einen Abschnitt „Netplay“ mit den offenen Räumen.
+- In Discord zeigt `/netplay` die Räume.
+
+Liegt die EXE woanders, in `town_bot.json` `"netplay_ini": "<Pfad zur
+netplay-server.ini>"` eintragen; läuft der Server auf einem anderen
+Rechner, `"netplay_adresse": "<Adresse>:7845"` und
+`"netplay_schluessel": "<key>"`. `"netplay_melden": false` schaltet alles
+ab.
+
+**3. Der MiSTer.** Den Ordner `SD card` von misternetplay auf die Karte
+kopieren (oder über update_all mit `downloader_misternetplay.ini`), dann
+*Scripts → netplay_on* (der MiSTer startet neu, das normale Programm
+bleibt als `MiSTer_offline` erhalten). In `/media/fat/netplay.ini`:
+
+```
+server=<deine Adresse>:7845
+key=<der key aus netplay-server.ini>
+name=<dein Spitzname>
+```
+
+**4. In Dragend:** *System → Dragend Town (Discord) → Netplay-Räume*
+(`netplay_raeume`). Der Punkt erscheint nur, wenn Netplay-Cores auf der
+Karte liegen, und zeigt die Zahl der offenen Räume. Die Liste kommt vom
+Netplay-Hauptprogramm des MiSTer selbst (seinem Ordner
+`_Netplay/_Join`) und wird alle zwei Sekunden neu gelesen; **A tritt
+bei**, B geht zurück. Einen Raum selbst öffnen: ein Spiel mit dem
+Netplay-Core starten (Core-Wahl: Netplay), dann im OSD *Netplay → Host*.
+Fehlt etwas, sagt der Bildschirm was: keine Netplay-Cores, Netplay aus
+(netplay_on), kein `server=` in netplay.ini, oder der MiSTer hat die
+Räume noch nicht geholt. Dragend liest aus `netplay.ini` nur die Zeile
+`server=`, nie den Schlüssel, und schreibt die Datei nie.
+
+Hinweise zum MiSTer selbst (Meldungen im OSD) kommen von misternetplay,
+nicht von Dragend (`notify=` in netplay.ini).
+
+**Linux-Server:** Der Installer von misternetplay legt die Ini nach
+`/opt/netplay-server`, lesbar nur für den Benutzer `netplay`. Der
+Town-Bot kann sie dann nicht lesen – trage in seiner `town_bot.json`
+`"netplay_schluessel": "<key>"` ein (die Datei ist nur für dich
+lesbar).
+
 ## 8m. Durchgespielt-Status + eigene Erfolge
 
 **Durchgespielt-Status:** F7 markiert das aktuelle Spiel als
@@ -4933,6 +5012,7 @@ RA-Programm bisher nicht.
 | Wertungen mit der Town teilen: AN/AUS (seit Build 411, mit Town-Bot ab 1.7) | `town_wertungen_an` |
 | Geschmack mit Mitspieler vergleichen (seit Build 411, nur beim Teilen) | `town_vergleich` |
 | Retro-Quiz des Tages (seit Build 413, auch ohne Town) | `town_quiz` |
+| Netplay-Räume: N offen (seit Build 424, nur mit Netplay-Cores, auch ohne Town) | `netplay_raeume` |
 | Town-Ticker auf der Hauptseite: AN/AUS (seit Build 413, mit Town-Bot) | `town_ticker_an` |
 
 Die drei Schalter erscheinen erst, wenn Town im Browser eingerichtet ist

@@ -47,6 +47,7 @@ jobs:
           --icon ../pc_tools/dragend.ico
           --hidden-import town_kern
           --hidden-import town_server
+          --hidden-import town_netplay
           dragend_town_bot.py
 
       - name: EXE vorhanden

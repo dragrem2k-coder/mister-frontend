@@ -86,6 +86,23 @@ Linux-Rechners im Heimnetz, z. B. `http://192.168.178.50:8091`.
   (*Internet → Freigaben*). Der Bot erzwingt dabei kein HTTPS; mit
   Tailscale Funnel bekommst du es ohne eigenes Zertifikat.
 
+## Netplay (misternetplay, ab Bot 2.0)
+
+Läuft auf demselben Rechner ein Netplay-Server von misternetplay, meldet
+der Bot dessen offene Räume (Kanal, Town-Fenster, Tafel, `/netplay`).
+Der Installer von misternetplay legt `netplay-server.ini` nach
+`/opt/netplay-server`, lesbar nur für den Benutzer `netplay` – der Bot
+kann den Schlüssel dort nicht lesen. Trage ihn deshalb in
+`town_bot.json` ein (die Datei ist nur für dich lesbar):
+
+```
+"netplay_schluessel": "<key aus netplay-server.ini>"
+```
+
+Läuft der Server auf einem anderen Rechner, zusätzlich
+`"netplay_adresse": "<Adresse>:7845"`. Abschalten:
+`"netplay_melden": false`. Mehr im Handbuch, Abschnitt 8l-6.
+
 ## Wenn etwas nicht geht
 
 - **„python3-venv fehlt“**: `sudo apt install python3-venv`, dann noch

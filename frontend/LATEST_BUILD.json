@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-423",
-  "summary": "Spielzeit, Favoriten und alle Einstellungen werden ganz oder gar nicht geschrieben – bei voller Karte bleibt der alte Stand. Dazu weniger Ruckler nach dem Start.",
-  "details": "BUILD 423 (Durchsicht). Neu fe/atomar.py (datei/text: .tmp, fsync, os.replace). Ueberall eingesetzt: settings (13 Wertdateien, MiSTer.ini- und user-startup-Sicherung), achievements, audio, game_state, masken, playtime, retroachievements, scan (Netzwarten, Arcade-Cache), timekeeping, translations, update_check, wertungen, frontend (Theme, Tastenbelegung), art (RA-Bild), mister_boxart (Cover). versionen.titel_zaehlen(luft) im Faden; verwaltung spiele/_arcade_spiele mit Atempause; attract_spiel.SpielstaendeSchuetzen (Karte+USB). Test: test_robust_423.py."
+  "build_id": "2026-11-28-424",
+  "summary": "Netplay mit misternetplay: der Town-Bot meldet offene Räume in Discord, auf der Tafel und mit /netplay, und Dragend zeigt sie unter System → Dragend Town – A tritt bei.",
+  "details": "BUILD 424 (Town-Bot 2.0). Neu town_bot/town_netplay.py (netplay-server.ini lesen, /rooms und /version des Netplay-Servers von misternetplay v0.8, Beobachter mit Ratenbremse, Anbindung mit Pause nach 403/429; Schluessel nie ausgegeben). Bot: _netplay_takt, Verlauf art netplay, Tafel-Abschnitt, /netplay; EXE-Bau und Linux-Paket mit town_netplay. Neu frontend/fe/netplay_raeume.py (Raeume aus _Netplay/_Join, nur server= aus netplay.ini) und der Bildschirm netplay_raeume (System -> Dragend Town). Handbuch 8l-6. Test: test_netplay_424.py."
 }

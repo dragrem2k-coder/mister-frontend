@@ -635,6 +635,20 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         # Build 413: das Retro-Quiz des Tages - geht auch ganz ohne Town
         (t("sys_town_quiz"), "town_quiz", None),
     ]
+    # Build 424: die Netplay-Raeume - nur, wenn Netplay-Cores da sind
+    # (misternetplay). Geht ohne Town: die Raeume kommen vom MiSTer selbst.
+    try:
+        import fe.netplay_raeume as _NPR
+        if _NPR.kerne_da():
+            _np_zust, _np_ordner = _NPR.zustand()
+            _np_n = (len(_NPR.raeume(_np_ordner))
+                     if _np_zust == _NPR.BEREIT else None)
+            town_items.append((t("sys_netplay_raeume", _np_n)
+                               if _np_n is not None
+                               else t("sys_netplay_raeume_aus"),
+                               "netplay_raeume", None))
+    except Exception:                                    # noqa: BLE001
+        pass
     # Die Schalter erst, wenn es eine Adresse gibt - vorher taeten sie
     # nichts.
     if TOWN.eingerichtet(_town):

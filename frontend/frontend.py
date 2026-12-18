@@ -412,6 +412,7 @@ import fe.gimmick as GIMMICK
 import fe.computer as COMPUTER
 import fe.arcade as ARCADE
 import fe.attract_spiel as ATTRACT_SPIEL
+import fe.netplay_raeume as NETPLAY_RAEUME   # Build 424
 import fe.versionen as VERSIONEN
 import fe.mister_favs as MFAV
 import fe.mister_system as MSYS
@@ -25669,6 +25670,103 @@ class Frontend:
         # der gemerkte gefilterte Pool gilt nicht mehr
         self._attract_filter_merk = None
 
+    # ------------------------------------------------------------------
+    # BUILD 424: NETPLAY-RAEUME (fe/netplay_raeume.py)
+    #
+    # Die wartenden Raeume des Netplay-Servers, wie sie das Netplay-
+    # Hauptprogramm des MiSTer (misternetplay ab v0.8) im RAM-Ordner
+    # _Netplay/_Join ablegt - A tritt bei (die Startdatei wird gestartet,
+    # genau wie Netplay -> Join im MiSTer-Menue). Alle zwei Sekunden neu.
+    # ------------------------------------------------------------------
+    NETPLAY_TAKT = 2.0
+
+    def _netplay_zeile(self, r):
+        if r["host"]:
+            return t("np_raum_zeile", r["host"], r["spiel"], r["system"])
+        return r["spiel"]
+
+    def netplay_raeume_bildschirm(self):
+        """System -> Dragend Town -> Netplay-Raeume (Build 424)."""
+        fb = self.fb
+        zeile = 0
+        liste, zust, ordner = [], None, None
+        naechste = 0.0
+        leer = 0
+        while True:
+            jetzt = time.monotonic()
+            if jetzt >= naechste:
+                zust, ordner = NETPLAY_RAEUME.zustand()
+                liste = (NETPLAY_RAEUME.raeume(ordner)
+                         if zust == NETPLAY_RAEUME.BEREIT else [])
+                zeile = min(zeile, max(0, len(liste) - 1))
+                naechste = jetzt + self.NETPLAY_TAKT
+            if zust != NETPLAY_RAEUME.BEREIT or not liste:
+                zeilen = [(t("np_zustand_" + (zust or "kein_netplay")),
+                           C_TEXT)]
+                if zust == NETPLAY_RAEUME.BEREIT:
+                    zeilen = [(t("np_leer"), C_TEXT), ("", None),
+                              (t("np_selbst_hosten"), C_DIM)]
+                self._textseite(t("np_titel"), zeilen,
+                                hint=t("np_hinweis_zurueck"))
+            else:
+                W, H = fb.width, fb.height
+                s = _skala(W, H)
+                ox = W * OVERSCAN_X // 100
+                oy = H * OVERSCAN_Y // 100
+                fb.clear(C_BG)
+                ts = self._fit_scale(t("np_titel"), W - 2 * ox, s + 1)
+                fb.text(ox, oy, t("np_titel"), ts, C_TITLE, C_BG)
+                y = oy + 10 * ts + 10 * s
+                sc = s - 1 if s > 1 else 1
+                hint = t("np_hinweis")
+                unten = H - oy - self._hinweis_hoehe(hint, sc)
+                maxc = max(8, (W - 2 * ox) // (8 * s) - 1)
+                platz = max(1, (unten - y) // (15 * s))
+                erste = max(0, min(zeile - platz // 2, len(liste) - platz))
+                for i in range(erste, min(erste + platz, len(liste))):
+                    markiert = i == zeile
+                    if markiert:
+                        fb.rect_rounded(ox - 2 * s, y - 3 * s,
+                                        W - 2 * ox + 4 * s, 14 * s, C_PANEL)
+                    fb.text(ox + 2 * s, y,
+                            self._netplay_zeile(liste[i])[:maxc], s,
+                            C_TITLE if markiert else C_TEXT,
+                            C_PANEL if markiert else C_BG)
+                    y += 15 * s
+                self._hinweis_unten(hint, sc)
+                fb.flip()
+            akt = self.inp.read_action(timeout=0.5)
+            if akt is None:
+                leer += 1
+                if leer > 1200:          # klemmende Eingabe (Pruefstand)
+                    break
+                continue
+            leer = 0
+            if akt in ("back", "exit", "back_fe"):
+                break
+            if not liste:
+                continue
+            if akt == "up":
+                zeile = (zeile - 1) % len(liste)
+            elif akt == "down":
+                zeile = (zeile + 1) % len(liste)
+            elif akt == "ok":
+                raum = liste[zeile]
+                if not os.path.exists(raum["pfad"]):
+                    self._textseite(t("np_titel"),
+                                    [(t("np_raum_weg"), C_TEXT)], hint="")
+                    self.inp.read_action(timeout=2.5)
+                    naechste = 0.0
+                    continue
+                LOG("Netplay: trete bei - %s (%s)"
+                    % (self._netplay_zeile(raum), raum["id"]))
+                self.run_core(raum["pfad"], label=raum["spiel"],
+                              syskey=raum["syskey"])
+                return True
+        self._force_full_redraw = True
+        self.draw()
+        return False
+
     def _systeme_waehlen(self, auswahl, zaehler, texte, logname):
         """Die Systemauswahl (Build 354, seit Build 421 fuer Zufalls-Zock
         und Attract-Modus): auswahl hat laden()/speichern(), zaehler ist
@@ -36612,6 +36710,16 @@ class Frontend:
                                     + traceback.format_exc())
                             self._force_full_redraw = True
                             self.draw()
+                        elif kind == "netplay_raeume":
+                            # Build 424: die Netplay-Raeume
+                            try:
+                                self.netplay_raeume_bildschirm()
+                            except Exception:            # noqa: BLE001
+                                LOG("netplay_raeume CRASH:\n"
+                                    + traceback.format_exc())
+                                self._force_full_redraw = True
+                                self.draw()
+                            self._refresh_system_category()
                         elif kind == "attract_systeme":
                             # Build 421: welche Systeme der Attract-Modus
                             # zeigt

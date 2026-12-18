@@ -35,7 +35,7 @@ import threading
 import time
 from collections import deque
 
-VERSION = "1.9"
+VERSION = "2.0"
 ONLINE_SEK = 180               # so lange gilt man nach einem Lebenszeichen
 MAX_KOERPER = 8192
 MAX_TEXT = 120
@@ -700,9 +700,10 @@ class Ratenbremse(object):
 
 
 # ------------------------------------------------------------ Tafel-Text
-def tafel_text(daten, jetzt, sprache="de"):
+def tafel_text(daten, jetzt, sprache="de", netplay=None):
     """Die Nachricht, die der Bot angepinnt haelt (hoechstens 2000
-    Zeichen)."""
+    Zeichen). netplay (Build 424): fertige Zeilen fuer den Abschnitt
+    Netplay (town_netplay) oder None - dann gibt es ihn nicht."""
     z = [t(sprache, "tafel_titel"), ""]
     online = daten.online(jetzt)
     if not online:
@@ -726,6 +727,8 @@ def tafel_text(daten, jetzt, sprache="de"):
     if sdw:
         z += ["", t(sprache, "tafel_spiel_woche", entschaerfen(sdw[0]),
                     entschaerfen(sdw[1]), sdw[2], sdw[3])]
+    if netplay:
+        z += [""] + list(netplay)
     z += ["", t(sprache, "tafel_stand", int(jetzt))]
     return "\n".join(z)[:2000]
 

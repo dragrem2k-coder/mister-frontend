@@ -43,6 +43,9 @@ sys.path.insert(0, BOT)
 import town_bot_linux_paket as P                         # noqa: E402
 
 fails = []
+_VERSION = re.search(r'^VERSION = "([0-9.]+)"', open(os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "town_bot",
+    "town_kern.py"), encoding="utf-8").read(), re.M).group(1)
 
 
 def check(label, cond, extra=""):
@@ -68,7 +71,7 @@ with tarfile.open(paket) as tar:
 erwartet = {"dragend_town_bot_linux"} | {
     "dragend_town_bot_linux/" + n for n in (
         "dragend_town_bot.py", "town_kern.py", "town_server.py",
-        "installieren.sh", "dienst_einrichten.sh", "requirements.txt",
+        "town_netplay.py", "installieren.sh", "dienst_einrichten.sh", "requirements.txt",
         "LIESMICH.md")}
 check("genau Programm und Beigaben in einem Ordner",
       set(eintraege) == erwartet, sorted(eintraege))
@@ -148,13 +151,13 @@ if erg is None:
     print("  --   echter Lauf uebersprungen (kein su)")
 else:
     check("echter Lauf: fertig, Pruefung bestanden",
-          erg.returncode == 0 and "Bot 1.9" in erg.stdout
+          erg.returncode == 0 and ("Bot %s" % _VERSION) in erg.stdout
           and "Fertig." in erg.stdout, (erg.returncode, erg.stdout[-400:],
                                         erg.stderr[-400:]))
     check("Programm, start.sh und dienst_einrichten.sh liegen da",
           all(os.path.exists(os.path.join(ZIEL, n)) for n in (
               "dragend_town_bot.py", "town_kern.py", "town_server.py",
-              "start.sh", "dienst_einrichten.sh", "LIESMICH.md"))
+              "town_netplay.py", "start.sh", "dienst_einrichten.sh", "LIESMICH.md"))
           and os.access(os.path.join(ZIEL, "start.sh"), os.X_OK))
     check("town_bot.json und town.db unberuehrt, jetzt nur fuer den "
           "Besitzer", open(os.path.join(ZIEL, "town_bot.json")).read()
@@ -210,7 +213,8 @@ qb = open(B.__file__, encoding="utf-8").read()
 check("Linux-Hinweise statt Windows-Firewall",
       'if os.name == "nt":' in qb and "eine Firewall (etwa ufw)" in qb
       and "dienst_einrichten.sh" in qb)
-check("Bot-Version 1.9", K.VERSION == "1.9")
+check("Bot-Version ab 1.9 (Build 424: 2.0)", K.VERSION == _VERSION
+      and tuple(int(x) for x in K.VERSION.split(".")) >= (1, 9))
 wf = open(os.path.join(REPO, ".github", "workflows", "town_bot.yml"),
           encoding="utf-8").read()
 req = open(os.path.join(LINUX, "requirements.txt"), encoding="utf-8").read()

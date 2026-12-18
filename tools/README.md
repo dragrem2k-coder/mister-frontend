@@ -15295,3 +15295,48 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   Cover-Pausen).
 - Volle Testreihe: 279 Tests, 278 gruen, test_cover_fehlend nach der
   Anpassung gruen. Mutationen: mut423 11/11 rot.
+
+## Nachtrag Build 424: Netplay mit misternetplay (Town-Bot 2.0)
+
+- NUTZER: misternetplay "mit einbauen in Dragend Town ... dass es ueber
+  unseren eigenen Server / Bot laeuft" - "ich werde wohl die
+  Windows-Variante nehmen und erstmal testen, spaeter eventuell Linux -
+  bitte bauen und fehlerfrei!"
+- Der Netplay-Server bleibt sein eigenes Programm (misternetplay v0.8,
+  netplay-server.exe); Dragend/Town fuehren ihn nicht aus und nutzen nie
+  seine Spieleverteilung (/roms, /rom, _Host) - Empfehlung games=off.
+- NEU `town_bot/town_netplay.py`: netplay-server.ini lesen (port=, key=,
+  Kommentare nach ; oder #, BOM; gesucht neben dem Bot, in Server/,
+  server/, netplay-server/, /opt/netplay-server, oder "netplay_ini");
+  einstellungen() mit Gruenden (aus, adresse_ungueltig, keine_ini,
+  ini_gesperrt, kein_schluessel); GET /rooms?key= (Tabulator-Zeilen wie
+  relay.go roomInfo.line()) und /version; Beobachter (erste Liste still,
+  "wartet"/"spielt", 3 Meldungen je Gastgeber in 10 Min.); Anbindung
+  (403/429 -> 10 Min. Pause, Netzfehler einmal, Version hoechstens alle
+  10 Min.). Der Schluessel steht nie in Ausgabe oder Protokoll.
+- Bot 2.0: `_netplay_takt` im 15-s-Takt (run_in_executor), Meldungen in
+  den Ausgang, Verlauf art "netplay" (Town-Fenster, Ticker), Tafel-
+  Abschnitt (tafel_text(netplay=)), `/netplay`, `netplay_einrichten()`.
+  EXE-Bau: --hidden-import town_netplay; Linux-Installer und -Paket mit
+  town_netplay.py.
+- NEU `frontend/fe/netplay_raeume.py`: Zustand (kein_netplay, aus,
+  kein_server, nicht_bereit, bereit) aus _Netplay/_Cores, dem
+  MiSTer-Programm (enthaelt "netplay.ini", wie netplay_on.sh prueft;
+  gemerkt je Groesse/Zeit), netplay.ini (nur server=, nie key=) und dem
+  RAM-Ordner _Netplay/_Join (eingehaengter zuerst, Karte und USB); die
+  Raum-MGL (<netplay kind="room" id=...>) mit Gastgeber, Spiel, System
+  aus dem Dateinamen; "+ Notices" und fremde MGL fallen weg.
+- Dragend: System -> Dragend Town -> "Netplay-Raeume: N offen"
+  (`netplay_raeume`, nur mit Netplay-Cores, auch ohne Town); Bildschirm
+  alle 2 s neu, A startet die Raum-MGL ueber run_core (wie Netplay ->
+  Join im MiSTer-Menue - auf echter Hardware zu pruefen), B zurueck;
+  Hinweis je Zustand. Erklaerung, Vorfuehrung, Texte de/en, Handbuch und
+  Manual 8l-6 und Menuetabellen, LIESMICH (Linux).
+- PRUEFUNG: `test_netplay_424.py` (eigener kleiner Netplay-Server ueber
+  HTTP, Bot-Takt mit Attrappe, Dragend mit Zeitordnern, Bildschirm,
+  Menue). Angepasst: test_town_bot.py (Befehl netplay),
+  test_town_bot_linux.py (Version aus town_kern, Paket mit
+  town_netplay.py).
+- Volle Testreihe: 280 Tests, 277 gruen; rot waren test_funktionsliste
+  und test_system_erklaert (Liste/PDF neu erzeugt) und test_town_bot
+  (neuer Befehl) - danach gruen. Mutationen: mut424 20/20 rot.

@@ -24,7 +24,7 @@ fehler() { echo "FEHLER: $*" >&2; exit 1; }
 case "$ZIEL" in
     *" "*) fehler "der Zielordner darf keine Leerzeichen enthalten: $ZIEL" ;;
 esac
-for f in dragend_town_bot.py town_kern.py town_server.py; do
+for f in dragend_town_bot.py town_kern.py town_netplay.py town_server.py; do
     [ -f "$PROGRAMM/$f" ] || fehler "$f fehlt in $PROGRAMM"
 done
 
@@ -40,7 +40,7 @@ ZIEL="$(cd "$ZIEL" && pwd)"
 echo "Installiere nach $ZIEL"
 
 # Programm (Daten bleiben unberuehrt)
-for f in dragend_town_bot.py town_kern.py town_server.py; do
+for f in dragend_town_bot.py town_kern.py town_netplay.py town_server.py; do
     cp "$PROGRAMM/$f" "$ZIEL/$f"
 done
 cp "$QUELLE/requirements.txt" "$ZIEL/requirements.txt"
@@ -73,7 +73,7 @@ chmod 755 "$ZIEL/start.sh"
 
 # Pruefen
 (cd "$ZIEL" && "$ZIEL/.venv/bin/python" -c \
-    'import discord, town_kern, town_server; print("Bot", town_kern.VERSION, "- discord.py", discord.__version__)') \
+    'import discord, town_kern, town_netplay, town_server; print("Bot", town_kern.VERSION, "- discord.py", discord.__version__)') \
     || fehler "Pruefung fehlgeschlagen - siehe Meldung oben."
 # Token und Spielerdaten nur fuer den Besitzer
 for f in town_bot.json town.db; do

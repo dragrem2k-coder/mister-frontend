@@ -21,7 +21,8 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 BOT = os.path.join(os.path.dirname(HIER), "town_bot")
 LINUX = os.path.join(BOT, "linux")
 ORDNER = "dragend_town_bot_linux"
-PROGRAMM = ("dragend_town_bot.py", "town_kern.py", "town_server.py")
+PROGRAMM = ("dragend_town_bot.py", "town_kern.py", "town_netplay.py",
+            "town_server.py")
 BEIGABEN = ("installieren.sh", "dienst_einrichten.sh", "requirements.txt",
             "LIESMICH.md")
 AUSFUEHRBAR = ("installieren.sh", "dienst_einrichten.sh")

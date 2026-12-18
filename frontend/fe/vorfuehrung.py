@@ -224,7 +224,9 @@ GRUPPEN = (
       # Build 411: gemeinsame Wertungen
       "town_wertungen_an", "town_vergleich",
       # Build 413: Retro-Quiz und Town-Ticker
-      "town_quiz", "town_ticker_an"),
+      "town_quiz", "town_ticker_an",
+      # Build 424: Netplay-Raeume (misternetplay)
+      "netplay_raeume"),
      ("autostart", "update_check", "timezone")),
 )
 

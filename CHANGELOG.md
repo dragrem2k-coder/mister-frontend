@@ -13,6 +13,18 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Netplay mit misternetplay (Town-Bot 2.0).** Läuft der Netplay-Server
+  von misternetplay (ab v0.8) auf demselben Rechner wie der Town-Bot – am
+  einfachsten die Bot-EXE in den Ordner „Server“ neben
+  `netplay-server.ini` legen –, meldet der Bot offene Räume und Beitritte
+  im Town-Kanal (höchstens drei je Spieler in zehn Minuten), schreibt sie
+  ins Town-Fenster und den Ticker, zeigt sie auf der Tafel und mit
+  `/netplay`. Der Schlüssel wird nie ausgegeben, Spiele verteilt der Bot
+  nicht. In Dragend neu: *System → Dragend Town → Netplay-Räume* – die
+  offenen Räume, die das Netplay-Hauptprogramm des MiSTer holt, A tritt
+  bei; erscheint nur mit Netplay-Cores und sagt, was noch fehlt
+  (netplay_on, `server=` in netplay.ini). Handbuch 8l-6; unter Linux den
+  Schlüssel als `netplay_schluessel` in `town_bot.json`.
 - **Durchsicht: nichts geht mehr bei voller Karte verloren.** Spielzeit,
   Tagebuch, Favoriten, Zuletzt gespielt, Erfolge, Geheimnisse und alle
   Einstellungen (Ansichten, Schrift, Hintergrund, Lautstärke, Sprache,

@@ -17,6 +17,12 @@ von .github/workflows/town_bot.yml), spaeter genauso auf einem Server:
     python3 dragend_town_bot.py --ordner /pfad/zu/daten
 Der Token kann dort auch aus DRAGEND_TOWN_TOKEN kommen.
 
+NETPLAY (Build 424, Bot 2.0): laeuft daneben der Netplay-Server von
+misternetplay (netplay-server.exe), meldet der Bot dessen offene Raeume im
+Town-Kanal, im Town-Fenster und auf der Tafel und kennt /netplay - siehe
+town_netplay.py. Am einfachsten: die EXE in den Ordner "Server" des
+Netplay-Pakets legen (dort liegt netplay-server.ini).
+
 LINUX (Build 422, Bot 1.9 - Nutzer: "Bräuchte den Dragend Town Bot, um
 ihn auf einem Linux-Server zu testen, die EXE bringt mir da nichts" - ein
 Raspberry Pi 2B): town_bot/linux/installieren.sh legt einen Ordner mit
@@ -33,6 +39,7 @@ import getpass
 import json
 import logging
 import os
+import queue
 import re
 import sys
 import time
@@ -41,6 +48,7 @@ import discord
 from discord import app_commands
 
 import town_kern as K
+import town_netplay as TN
 import town_server as S
 
 CONFIG = "town_bot.json"
@@ -135,7 +143,7 @@ Der Token wird nur in %s gespeichert - gib ihn niemandem.
 
 class TownBot(discord.Client):
     def __init__(self, daten, api, adresse, sprache="de", lesen=True,
-                 adresse_speichern=None, adresse_auto=None):
+                 adresse_speichern=None, adresse_auto=None, netplay=None):
         intents = discord.Intents.none()
         intents.guilds = True
         # Build 405: was im Town-Kanal geschrieben wird, auch am MiSTer
@@ -160,6 +168,9 @@ class TownBot(discord.Client):
         self.tree = app_commands.CommandTree(self)
         self._tafel_alt = None
         self._tafel_zeit = 0.0
+        # Build 424 (Bot 2.0): der Netplay-Server (town_netplay.Anbindung)
+        # oder None
+        self.netplay = netplay
         self._befehle()
 
     # ------------------------------------------------------------ Befehle
@@ -288,6 +299,20 @@ class TownBot(discord.Client):
             await ia.response.send_message(
                 K.quiz_text(bot.daten, time.time(), bot.sprache))
 
+        # Build 424 (Bot 2.0): die offenen Netplay-Raeume
+        @self.tree.command(name="netplay",
+                           description="Offene Netplay-Raeume auf dem "
+                                       "Netplay-Server.")
+        async def netplay(ia: discord.Interaction):
+            if bot.netplay is None:
+                await ia.response.send_message(
+                    TN.t(bot.sprache, "nicht_da"), ephemeral=True)
+                return
+            await ia.response.send_message("\n".join(
+                [TN.t(bot.sprache, "titel")] + TN.liste_zeilen(
+                    bot.netplay.liste, bot.sprache, K.entschaerfen, 20))
+                [:2000])
+
         @self.tree.command(name="town-hits",
                            description="Die bestbewerteten Spiele der Town.")
         async def town_hits(ia: discord.Interaction):
@@ -337,11 +362,42 @@ class TownBot(discord.Client):
         await self.wait_until_ready()
         while not self.is_closed():
             try:
+                await self._netplay_takt()
                 await self._ausgang_leeren()
                 await self._tafel_zeigen()
             except Exception as e:                       # noqa: BLE001
                 print("Fehler im Takt: %s" % type(e).__name__)
             await asyncio.sleep(TAKT)
+
+    async def _netplay_takt(self):
+        """Build 424: den Netplay-Server fragen (in einem Faden - die
+        Abfrage wartet auf das Netz) und Neues melden."""
+        if self.netplay is None:
+            return
+        ereignisse = await self.loop.run_in_executor(
+            None, self.netplay.abfragen)
+        for art, r in ereignisse:
+            text = TN.meldung(art, r, self.sprache, K.entschaerfen)
+            try:
+                self.api.ausgang.put_nowait(text)
+            except queue.Full:
+                pass
+            if art == "wartet":
+                # wie "sucht Mitspieler" aus Dragend: Town-Fenster, Ticker
+                self.daten.verlauf_dazu(
+                    "netplay", r["host"], "%s (%s)" % (
+                        TN.spiel_ohne_endung(r["spiel"]), r["system"]),
+                    time.time())
+            fenster_zeile("Netplay: %s %s - %s (%s)" % (
+                r["host"], "wartet" if art == "wartet" else "spielt",
+                TN.spiel_ohne_endung(r["spiel"]), r["system"]))
+
+    def _netplay_tafel(self):
+        """Die Zeilen fuer die Tafel - oder None ohne Netplay-Server."""
+        if self.netplay is None:
+            return None
+        return [TN.t(self.sprache, "titel")] + TN.liste_zeilen(
+            self.netplay.liste, self.sprache, K.entschaerfen, 8)
 
     async def on_message(self, nachricht):
         """Build 405: Nachrichten im Town-Kanal ins Town-Fenster - nicht
@@ -389,7 +445,8 @@ class TownBot(discord.Client):
         if kanal is None:
             return
         jetzt = time.time()
-        text = K.tafel_text(self.daten, jetzt, self.sprache)
+        text = K.tafel_text(self.daten, jetzt, self.sprache,
+                            netplay=self._netplay_tafel())
         kern = text.rsplit("\n", 1)[0]           # ohne "Stand"
         if not sofort and kern == self._tafel_alt \
                 and jetzt - self._tafel_zeit < TAFEL_SPAETESTENS:
@@ -417,6 +474,32 @@ class TownBot(discord.Client):
 def fenster_zeile(text):
     """Build 404: eine Zeile mit Uhrzeit ins Bot-Fenster."""
     print("%s  %s" % (time.strftime("%H:%M:%S"), text), flush=True)
+
+
+def netplay_einrichten(cfg, ordner):
+    """Build 424 (Bot 2.0): der Netplay-Server, wenn einer da ist -
+    town_netplay.Anbindung oder None. Sagt im Fenster, was gilt (nie den
+    Schluessel)."""
+    adresse, schluessel, quelle = TN.einstellungen(cfg, ordner)
+    if adresse is None:
+        if quelle == "adresse_ungueltig":
+            print("Netplay: \"netplay_adresse\" in town_bot.json ist "
+                  "ungueltig (Beispiel: http://192.168.178.50:7845).")
+        elif quelle == "ini_gesperrt":
+            print("Netplay: netplay-server.ini ist nicht lesbar (unter Linux "
+                  "gehoert sie dem Netplay-Dienst) - den Wert von key= als "
+                  "\"netplay_schluessel\" in town_bot.json eintragen.")
+        elif quelle == "kein_schluessel":
+            print("Netplay: netplay-server.ini gefunden, aber ohne key= - "
+                  "den Netplay-Server einmal starten, dann den Bot neu.")
+        elif quelle != "aus":
+            print("Netplay: kein Netplay-Server gefunden (netplay-server.ini"
+                  " neben dem Bot oder im Ordner \"Server\") - ohne.")
+        return None
+    np = TN.Anbindung(adresse, schluessel, protokoll=fenster_zeile)
+    print("Netplay-Server: %s (Schluessel aus %s) - offene Raeume kommen in "
+          "den Town-Kanal." % (adresse, os.path.basename(quelle) or quelle))
+    return np
 
 
 def ausgabe_sicher():
@@ -513,8 +596,10 @@ def main(argv=None):
           "(Handbuch 8l-3, \"Wenn Dragend den Bot nicht erreicht\").\n"
           % (firewall, port))
     lesen = cfg.get("kanal_lesen") is not False
+    netplay = netplay_einrichten(cfg, a.ordner)
     bot = TownBot(daten, api, adresse, sprache, lesen=lesen,
-                  adresse_speichern=adresse_speichern, adresse_auto=auto)
+                  adresse_speichern=adresse_speichern, adresse_auto=auto,
+                  netplay=netplay)
     try:
         try:
             bot.run(token, log_level=logging.WARNING)
@@ -527,7 +612,7 @@ def main(argv=None):
                   "Der Bot laeuft jetzt ohne diese Funktion weiter.\n")
             bot = TownBot(daten, api, bot.adresse, sprache, lesen=False,
                           adresse_speichern=adresse_speichern,
-                          adresse_auto=auto)
+                          adresse_auto=auto, netplay=netplay)
             bot.run(token, log_level=logging.WARNING)
     except discord.LoginFailure:
         print("Discord lehnt den Token ab. In %s den Eintrag \"token\" "

@@ -13,6 +13,18 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Netplay with misternetplay (Town bot 2.0).** When the misternetplay
+  netplay server (v0.8 or newer) runs on the same computer as the Town
+  bot – easiest: put the bot EXE into the “Server” folder next to
+  `netplay-server.ini` –, the bot reports open rooms and joins in the
+  town channel (at most three per player in ten minutes), writes them to
+  the town window and ticker, shows them on the board and with
+  `/netplay`. The key is never printed, and the bot hands out no games.
+  New in Dragend: *System → Dragend Town → Netplay rooms* – the open
+  rooms fetched by the MiSTer's netplay program, A joins; it only appears
+  with netplay cores and says what is still missing (netplay_on,
+  `server=` in netplay.ini). Manual 8l-6; on Linux put the key into
+  `town_bot.json` as `netplay_schluessel`.
 - **Review: nothing is lost on a full card any more.** Play time, diary,
   favourites, recently played, achievements, secrets and all settings
   (views, font, background, volume, language, time zone, draw suspense,

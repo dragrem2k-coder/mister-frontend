@@ -178,6 +178,7 @@ history to read up on (`CHANGELOG.md`).
    - 8l-3. Dragend Town with the Town bot (build 400)
    - 8l-4. Shared ratings with the town (build 411)
    - 8l-5. Town ticker and retro quiz of the day (build 413)
+   - 8l-6. Netplay with misternetplay and the town (build 424)
    - 8m. Completed status + your own achievements
    - 8n. Easter-egg system (secrets) + frontend levels
    - 8o. CRT test pattern
@@ -2540,6 +2541,79 @@ The questions need game info (*System → Download game info* or a
 gamelist.xml); if it is missing, the quiz says so. Arcade games are not
 included. On a CRT the quiz is a plain list.
 
+## 8l-6. Netplay with misternetplay and the town (build 424)
+
+[misternetplay](https://github.com/vivitheblackmage/misternetplay) (v0.8
+or newer) lets two MiSTers play together over the internet (NES, SNES,
+Game Boy 2P). It needs a **netplay server** – you run it yourself,
+ideally on the same computer as the Town bot. Dragend and the Town bot
+(2.0 or newer) then read which rooms are open. They do not hand out
+games: everybody plays with their own games.
+
+**1. The server (Windows).** Copy the `Server` folder of the
+misternetplay package to the computer and edit `netplay-server.ini`:
+
+- `key=` – a long password of your own. Every player needs it; treat it
+  like the town key.
+- `games=off` – the server should not hand out games (Dragend and the
+  bot do not use that).
+- `public_page=no` – no public status page.
+- Who may play is set under `members` (see the misternetplay guide).
+
+Then start `netplay-server.exe`. **On your router** forward port
+**7845** for **UDP and TCP** to this computer and give it a fixed
+address. Players from outside need your internet address (or a DynDNS
+name).
+
+**2. The Town bot reports the rooms.** Put `Dragend-Town-Bot.exe` (2.0
+or newer) into the same `Server` folder, next to `netplay-server.ini`,
+and start the netplay server first, then the bot. The bot finds the ini
+by itself and prints “Netplay: …” at start (never the key). Then:
+
+- When someone opens a room, the town channel says “**Anna** opened a
+  netplay room: *game* (*system*)”, when someone joins, “**Anna** and
+  **Bert** play …”. At most three messages per player in ten minutes.
+- The town window and the ticker show “Anna is looking for players: …”.
+- The board gets a “Netplay” section with the open rooms.
+- In Discord, `/netplay` lists the rooms.
+
+If the EXE lives elsewhere, put `"netplay_ini": "<path to
+netplay-server.ini>"` into `town_bot.json`; if the server runs on
+another computer, `"netplay_adresse": "<address>:7845"` and
+`"netplay_schluessel": "<key>"`. `"netplay_melden": false` turns it all
+off.
+
+**3. The MiSTer.** Copy the `SD card` folder of misternetplay to the
+card (or use update_all with `downloader_misternetplay.ini`), then
+*Scripts → netplay_on* (the MiSTer restarts; the normal program is kept
+as `MiSTer_offline`). In `/media/fat/netplay.ini`:
+
+```
+server=<your address>:7845
+key=<the key from netplay-server.ini>
+name=<your nickname>
+```
+
+**4. In Dragend:** *System → Dragend Town (Discord) → Netplay rooms*
+(`netplay_raeume`). The entry only appears when netplay cores are on the
+card and shows the number of open rooms. The list comes from the
+MiSTer's own netplay program (its `_Netplay/_Join` folder) and is
+re-read every two seconds; **A joins**, B goes back. To open a room
+yourself: start a game with the netplay core (core choice: Netplay),
+then *Netplay → Host* in the OSD. If something is missing, the screen
+says what: no netplay cores, netplay off (netplay_on), no `server=` in
+netplay.ini, or the MiSTer has not fetched the rooms yet. Dragend only
+reads the `server=` line of `netplay.ini`, never the key, and never
+writes the file.
+
+Notices on the MiSTer itself (in the OSD) come from misternetplay, not
+from Dragend (`notify=` in netplay.ini).
+
+**Linux server:** the misternetplay installer puts the ini into
+`/opt/netplay-server`, readable only by the `netplay` user. The Town
+bot cannot read it then – put `"netplay_schluessel": "<key>"` into its
+`town_bot.json` (that file is readable only by you).
+
 ## 8m. Completed status + your own achievements
 
 **Completed status:** F7 marks the current game as completed (press again
@@ -4439,6 +4513,7 @@ own achievement popup or start box does not exist in the RA program yet.
 | Share my ratings with the town: ON/OFF (since build 411, with Town bot 1.7 or newer) | `town_wertungen_an` |
 | Compare tastes with a player (since build 411, only when sharing) | `town_vergleich` |
 | Retro quiz of the day (since build 413, also without the town) | `town_quiz` |
+| Netplay rooms: N open (since build 424, only with netplay cores, also without the town) | `netplay_raeume` |
 | Town ticker on the main page: ON/OFF (since build 413, with Town bot) | `town_ticker_an` |
 
 The three switches only appear once Town is set up in the browser (see
