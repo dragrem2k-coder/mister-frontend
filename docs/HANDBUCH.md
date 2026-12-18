@@ -2798,7 +2798,19 @@ Rechner, `"netplay_adresse": "<Adresse>:7845"` und
 `"netplay_schluessel": "<key>"`. `"netplay_melden": false` schaltet alles
 ab.
 
-**3. Der MiSTer.** Den Ordner `SD card` von misternetplay auf die Karte
+**3. Der MiSTer – am einfachsten per Script (seit Build 425).** Mit
+einer Tastatur am MiSTer: *Scripts → Frontend Netplay Einrichten* (im
+MiSTer-Menü oder in Dragend unter *System → Scripts*). Das Script fragt
+nach Adresse, Schlüssel und Namen, prüft, ob der Server antwortet, lädt
+misternetplay v0.8 von GitHub (oder nimmt `mister-netplay-v0.8.zip`,
+wenn sie schon im Hauptverzeichnis der Karte liegt), prüft jede Datei
+gegen ihre fest hinterlegte Prüfsumme, spielt sie auf, trägt `server=`,
+`key=` und `name=` in `netplay.ini` ein (alles andere bleibt) und startet
+auf Wunsch *netplay_on*. Noch einmal gestartet, ändert es nur die
+Zugangsdaten. Den Schlüssel zeigt es nie an. Die Server-Adresse steht
+nicht im Script – sie kommt vom Betreiber.
+
+**Von Hand:** Den Ordner `SD card` von misternetplay auf die Karte
 kopieren (oder über update_all mit `downloader_misternetplay.ini`), dann
 *Scripts → netplay_on* (der MiSTer startet neu, das normale Programm
 bleibt als `MiSTer_offline` erhalten). In `/media/fat/netplay.ini`:
@@ -2819,7 +2831,8 @@ Netplay-Core starten (Core-Wahl: Netplay), dann im OSD *Netplay → Host*.
 Fehlt etwas, sagt der Bildschirm was: keine Netplay-Cores, Netplay aus
 (netplay_on), kein `server=` in netplay.ini, oder der MiSTer hat die
 Räume noch nicht geholt. Dragend liest aus `netplay.ini` nur die Zeile
-`server=`, nie den Schlüssel, und schreibt die Datei nie.
+`server=`, nie den Schlüssel, und schreibt die Datei nie (das tut nur
+das Script *Frontend Netplay Einrichten*, wenn du es startest).
 
 Hinweise zum MiSTer selbst (Meldungen im OSD) kommen von misternetplay,
 nicht von Dragend (`notify=` in netplay.ini).

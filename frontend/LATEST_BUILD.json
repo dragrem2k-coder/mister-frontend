@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-424",
-  "summary": "Netplay mit misternetplay: der Town-Bot meldet offene Räume in Discord, auf der Tafel und mit /netplay, und Dragend zeigt sie unter System → Dragend Town – A tritt bei.",
-  "details": "BUILD 424 (Town-Bot 2.0). Neu town_bot/town_netplay.py (netplay-server.ini lesen, /rooms und /version des Netplay-Servers von misternetplay v0.8, Beobachter mit Ratenbremse, Anbindung mit Pause nach 403/429; Schluessel nie ausgegeben). Bot: _netplay_takt, Verlauf art netplay, Tafel-Abschnitt, /netplay; EXE-Bau und Linux-Paket mit town_netplay. Neu frontend/fe/netplay_raeume.py (Raeume aus _Netplay/_Join, nur server= aus netplay.ini) und der Bildschirm netplay_raeume (System -> Dragend Town). Handbuch 8l-6. Test: test_netplay_424.py."
+  "build_id": "2026-11-28-425",
+  "summary": "Netplay in einem Rutsch: das Script „Frontend Netplay Einrichten“ fragt Adresse, Schlüssel und Namen, spielt misternetplay geprüft auf und schaltet Netplay ein.",
+  "details": "BUILD 425. Neu fe/netplay_einrichten.py + mister_netplay_einrichten.py + Scripts/Frontend_Netplay_Einrichten.sh: Eingaben (Adresse, Schluessel, Name), /version-Pruefung, misternetplay v0.8 von der Karte oder GitHub, jede der 20 Dateien gegen SHA-256 geprueft und atomar geschrieben, netplay.ini nur server=/key=/name=, danach netplay_on. town_netplay liest key= wie der Netplay-Server (bis ; oder #). Test: test_netplay_einrichten_425.py."
 }

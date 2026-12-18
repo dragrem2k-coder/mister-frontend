@@ -13,6 +13,14 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Set up netplay in one go.** New script *Scripts → Frontend Netplay
+  Einrichten* (also in Dragend under *System → Scripts*, needs a
+  keyboard): asks for the address, the key and your name, checks the
+  server, downloads misternetplay v0.8 (or uses the zip on the card),
+  checks every file against its checksum, installs them, puts the three
+  lines into `netplay.ini` and turns netplay on if you want. The Town bot
+  now reads `key=` like the netplay server does (from `;` or `#` on it is
+  a comment).
 - **Netplay with misternetplay (Town bot 2.0).** When the misternetplay
   netplay server (v0.8 or newer) runs on the same computer as the Town
   bot – easiest: put the bot EXE into the “Server” folder next to

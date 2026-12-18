@@ -84,10 +84,14 @@ print("Test 1: netplay-server.ini und Einstellungen")
 # ---------------------------------------------------------------------
 ini = schreiben(os.path.join(TMP, "bot", "Server", TN.INI_NAME),
                 "\ufeffport=7900   ; anderer Port\n; Kommentar\n[server]\n"
-                "key=Ge;heim#1 ; das ist der Schluessel\ngames=off\n",
+                "key=Geheim1 ; das ist der Schluessel\ngames=off\n",
                 "w")
 check("Kommentare und BOM: Port und Schluessel",
-      TN.ini_lesen(ini) == (7900, "Ge;heim#1"), TN.ini_lesen(ini))
+      TN.ini_lesen(ini) == (7900, "Geheim1"), TN.ini_lesen(ini))
+# Build 425: wie der Netplay-Server (main.go) - ab ; oder # ist Kommentar,
+# auch ohne Leerzeichen davor
+check("Kommentar ohne Leerzeichen: wie der Server", TN.ini_lesen(schreiben(
+    os.path.join(TMP, "k.ini"), "key=ab;cd\nport=7000#x\n")) == (7000, "ab"))
 check("ohne port=: 7845", TN.ini_lesen(schreiben(
     os.path.join(TMP, "x.ini"), "key=abc\n")) == (7845, "abc"))
 check("unlesbar: None", TN.ini_lesen(os.path.join(TMP, "bot")) is None
@@ -99,7 +103,7 @@ check("eigener Pfad (auch als Ordner) geht vor", TN.ini_finden(
     and TN.ini_finden(os.path.join(TMP, "bot"), "/gibt/es/nicht") is None)
 bot = os.path.join(TMP, "bot")
 check("aus der Ini: localhost mit ihrem Port",
-      TN.einstellungen({}, bot) == ("http://127.0.0.1:7900", "Ge;heim#1",
+      TN.einstellungen({}, bot) == ("http://127.0.0.1:7900", "Geheim1",
                                     ini))
 check("netplay_melden false: aus",
       TN.einstellungen({"netplay_melden": False}, bot)[2] == "aus")

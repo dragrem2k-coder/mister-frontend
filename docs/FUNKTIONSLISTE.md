@@ -450,6 +450,7 @@ Quelltext selbst beschrieben ist.
 - **menu_bild** - MiSTers Hintergrundbild in Dragend-Optik (Build 362)
 - **messwerte** - Messwerte aus dem echten Betrieb (Build 343)
 - **mister_favs** - MiSTers
+- **netplay_einrichten** - Netplay auf dem MiSTer einrichten - in einem Rutsch (Build 425)
 - **netplay_raeume** - Netplay-Raeume am Fernseher (Build 424)
 - **netzabruf** - Downloads der Skripte auf dem MiSTer - robust und ehrlich (Build 415)
 - **netzstatus** - Netzwerk & Bluetooth: der Stand auf einen Blick (Build 386)

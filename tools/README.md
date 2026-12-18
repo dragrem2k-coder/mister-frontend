@@ -15340,3 +15340,38 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Volle Testreihe: 280 Tests, 277 gruen; rot waren test_funktionsliste
   und test_system_erklaert (Liste/PDF neu erzeugt) und test_town_bot
   (neuer Befehl) - danach gruen. Mutationen: mut424 20/20 rot.
+
+## Nachtrag Build 425: Netplay in einem Rutsch einrichten
+
+- NUTZER: "eine Anleitung fuer die Benutzer vom Dragend ... so dass auch
+  Laien das hinbekommen! Koennen wir ein Script mit reinnehmen, so dass man
+  eventuell nur das Script starten muss und die Netplay-Sachen installieren
+  sich dann darueber?" - Entscheidung des Nutzers: die Server-Adresse NUR
+  in der (privat weitergegebenen) PDF, nicht im oeffentlichen Repo; der
+  Schluessel ueber die Tastatur am MiSTer.
+- NEU `frontend/fe/netplay_einrichten.py` (Starter
+  `frontend/mister_netplay_einrichten.py`, Script
+  `Scripts/Frontend_Netplay_Einrichten.sh`): fragt Adresse (Port 7845 als
+  Vorgabe), Schluessel (kein ; # = und keine Leerzeichen - misternetplay
+  liest ab ; oder # als Kommentar) und Namen (hoechstens 12 Zeichen;
+  Vorschlag aus netplay.ini); prueft /version des Servers (ohne Schluessel);
+  nimmt mister-netplay-v0.8.zip von der Karte oder laedt sie
+  (fe/netzabruf.holen) von den GitHub-Releases; schreibt NUR die 20 Dateien
+  aus "SD card", jede gegen Groesse und SHA-256 (DATEIEN) geprueft - passt
+  eine nicht, wird nichts geschrieben; je Datei ueber fe/atomar, .sh und
+  MiSTer_online ausfuehrbar, gleiche werden uebersprungen, Platz geprueft.
+  netplay.ini: nur server=, key=, name= (Latin-1, Rest Byte fuer Byte, CRLF
+  bleibt; aus netplay.ini.example, wenn keine da ist). Danach auf Wunsch
+  das Original-Script netplay_on.sh. Schon installiert: Wahl "nur
+  Zugangsdaten" oder "neu aufspielen". Der Schluessel wird nie ausgegeben.
+- town_netplay.ini_lesen: ab dem ersten ; oder # ist Kommentar, wie
+  server/main.go (vorher nur mit Leerzeichen davor - ein key=ab;cd waere
+  "ab;cd" statt "ab" gewesen).
+- Dragend: Hinweis "Keine Netplay-Cores" nennt das Script; Deinstallation
+  entfernt es; Handbuch/Manual 8l-6.
+- PRUEFUNG: `test_netplay_einrichten_425.py` (Eingaben, eigener
+  /version-Server, Paket mit Pruefsummen und boesen Eintraegen, Aufspielen,
+  Ini Byte fuer Byte, Ablauf mit Tastatur-Eingaben, keine echte
+  MyFRITZ-Adresse im Repo). Angepasst: test_netplay_424.py (Kommentar wie
+  der Server). Probelauf mit dem echten Paket: 20 Dateien, netplay.ini
+  richtig.

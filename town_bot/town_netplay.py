@@ -92,8 +92,9 @@ def ini_finden(ordner, eigener_pfad=None):
 
 
 def ini_lesen(pfad):
-    """(port, schluessel) aus netplay-server.ini. Kommentare nach ';' oder
-    '#' fallen weg. Fehlt etwas: Port 7845, Schluessel "". None, wenn die
+    """(port, schluessel) aus netplay-server.ini. Ab dem ersten ';' oder '#'
+    ist der Rest der Zeile Kommentar - genau wie der Netplay-Server selbst
+    liest (server/main.go: strings.IndexAny(line, ";#"); Build 425). Fehlt etwas: Port 7845, Schluessel "". None, wenn die
     Datei nicht lesbar ist (unter Linux gehoert sie dem Dienst "netplay"
     und ist nur fuer ihn lesbar)."""
     port, schluessel = PORT, ""
@@ -104,11 +105,11 @@ def ini_lesen(pfad):
     except OSError:
         return None
     for z in zeilen:
-        z = z.strip()
-        if not z or z[0] in ";#[" or "=" not in z:
+        z = re.split(r"[;#]", z, 1)[0].strip()
+        if not z or z[0] == "[" or "=" not in z:
             continue
         name, wert = z.split("=", 1)
-        wert = re.split(r"\s[;#]", wert, 1)[0].strip()
+        wert = wert.strip()
         name = name.strip().lower()
         if name == "port":
             try:

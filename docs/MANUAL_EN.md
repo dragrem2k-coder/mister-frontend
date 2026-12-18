@@ -2583,7 +2583,19 @@ another computer, `"netplay_adresse": "<address>:7845"` and
 `"netplay_schluessel": "<key>"`. `"netplay_melden": false` turns it all
 off.
 
-**3. The MiSTer.** Copy the `SD card` folder of misternetplay to the
+**3. The MiSTer – easiest with the script (since build 425).** With a
+keyboard on the MiSTer: *Scripts → Frontend Netplay Einrichten* (in the
+MiSTer menu or in Dragend under *System → Scripts*). The script asks for
+the address, the key and your name, checks that the server answers,
+downloads misternetplay v0.8 from GitHub (or uses
+`mister-netplay-v0.8.zip` when it is in the root of the card already),
+checks every file against its built-in checksum, installs them, puts
+`server=`, `key=` and `name=` into `netplay.ini` (everything else stays)
+and runs *netplay_on* if you want. Started again, it only changes the
+access data. It never shows the key. The server address is not in the
+script – it comes from whoever runs the server.
+
+**By hand:** copy the `SD card` folder of misternetplay to the
 card (or use update_all with `downloader_misternetplay.ini`), then
 *Scripts → netplay_on* (the MiSTer restarts; the normal program is kept
 as `MiSTer_offline`). In `/media/fat/netplay.ini`:
@@ -2604,7 +2616,8 @@ then *Netplay → Host* in the OSD. If something is missing, the screen
 says what: no netplay cores, netplay off (netplay_on), no `server=` in
 netplay.ini, or the MiSTer has not fetched the rooms yet. Dragend only
 reads the `server=` line of `netplay.ini`, never the key, and never
-writes the file.
+writes the file (only the script *Frontend Netplay Einrichten* does, when
+you start it).
 
 Notices on the MiSTer itself (in the OSD) come from misternetplay, not
 from Dragend (`notify=` in netplay.ini).
