@@ -2795,12 +2795,37 @@ nie). Danach:
 Liegt die EXE woanders, in `town_bot.json` `"netplay_ini": "<Pfad zur
 netplay-server.ini>"` eintragen; läuft der Server auf einem anderen
 Rechner, `"netplay_adresse": "<Adresse>:7845"` und
-`"netplay_schluessel": "<key>"`. `"netplay_melden": false` schaltet alles
-ab.
+`"netplay_schluessel": "<key>"`. `"netplay_melden": false` schaltet die
+Meldungen ab.
 
-**3. Der MiSTer – am einfachsten per Script (seit Build 425).** Mit
+**Zugang für Mitspieler (Bot 2.1, seit Build 426).** In Discord einmal
+`/netplay-adresse <deine Adresse>:7845` eingeben (z. B. deine
+MyFRITZ!-Adresse; nur für Admins; leer = anzeigen, `aus` = abschalten).
+Sie steht dann als `"netplay_adresse_extern"` in `town_bot.json`. Ab da
+holt Dragend bei angemeldeten Mitspielern Adresse und Schlüssel selbst
+beim Bot – niemand muss sie abtippen, und im öffentlichen Repo steht
+nichts davon. Den Schlüssel liest der Bot bei jeder Anfrage frisch aus
+`netplay-server.ini`: änderst du ihn dort, bekommt jeder beim nächsten
+Einrichten den neuen. Gegeben wird er nur über einen verschlüsselten Weg
+– aus dem Heimnetz, über Tailscale oder Tailscale Funnel (https); über
+eine reine Portfreigabe (http aus dem Internet) lehnt der Bot ab. Im
+Bot-Fenster steht, wer den Zugang geholt hat (ohne Schlüssel).
+
+**3. Der MiSTer – am einfachsten mit der Town (seit Build 426).** Ist
+Town mit dem Bot eingerichtet: *System → Dragend Town (Discord) →
+Netplay einrichten (von der Town)* (`netplay_einrichten`) – mit dem Pad,
+ohne Tastatur. Dragend holt Adresse und Schlüssel beim Bot, schlägt den
+Town-Namen als Namen vor (Umlaute umgeschrieben, höchstens 12 Zeichen;
+steht schon ein Name in netplay.ini, bleibt der), lädt misternetplay
+v0.8, prüft jede Datei und trägt alles ein. Danach mit A *netplay_on*
+(Neustart). Der Schlüssel erscheint weder auf dem Bildschirm noch im
+Protokoll.
+
+**Ohne Town – per Script (seit Build 425).** Mit
 einer Tastatur am MiSTer: *Scripts → Frontend Netplay Einrichten* (im
-MiSTer-Menü oder in Dragend unter *System → Scripts*). Das Script fragt
+MiSTer-Menü oder in Dragend unter *System → Scripts*). Ist Town mit dem
+Bot eingerichtet, fragt es zuerst, ob es Adresse und Schlüssel von der
+Town holen soll. Das Script fragt
 nach Adresse, Schlüssel und Namen, prüft, ob der Server antwortet, lädt
 misternetplay v0.8 von GitHub (oder nimmt `mister-netplay-v0.8.zip`,
 wenn sie schon im Hauptverzeichnis der Karte liegt), prüft jede Datei
@@ -5026,6 +5051,7 @@ RA-Programm bisher nicht.
 | Geschmack mit Mitspieler vergleichen (seit Build 411, nur beim Teilen) | `town_vergleich` |
 | Retro-Quiz des Tages (seit Build 413, auch ohne Town) | `town_quiz` |
 | Netplay-Räume: N offen (seit Build 424, nur mit Netplay-Cores, auch ohne Town) | `netplay_raeume` |
+| Netplay einrichten (von der Town) (seit Build 426, mit Town-Bot ab 2.1) | `netplay_einrichten` |
 | Town-Ticker auf der Hauptseite: AN/AUS (seit Build 413, mit Town-Bot) | `town_ticker_an` |
 
 Die drei Schalter erscheinen erst, wenn Town im Browser eingerichtet ist

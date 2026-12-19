@@ -413,6 +413,7 @@ import fe.computer as COMPUTER
 import fe.arcade as ARCADE
 import fe.attract_spiel as ATTRACT_SPIEL
 import fe.netplay_raeume as NETPLAY_RAEUME   # Build 424
+import fe.netplay_einrichten as NETPLAY_EINRICHTEN   # Build 426
 import fe.versionen as VERSIONEN
 import fe.mister_favs as MFAV
 import fe.mister_system as MSYS
@@ -25767,6 +25768,119 @@ class Frontend:
         self.draw()
         return False
 
+    # ------------------------------------------------------------------
+    # BUILD 426: NETPLAY EINRICHTEN - mit dem Pad, ohne Tastatur
+    #
+    # NUTZER: "koennen wir das noch einfacher zum Einrichten machen? Key
+    # schon hinterlegt? Adresse auch?" - Dragend holt Adresse und
+    # Schluessel beim eigenen Town-Bot (ab 2.1; fe/netplay_einrichten
+    # .town_zugang), schlaegt den Town-Namen vor, spielt misternetplay
+    # geprueft auf (dieselben Funktionen wie das Script) und startet auf
+    # Wunsch netplay_on. Ohne Town bleibt das Script mit Tastatur.
+    # Der Schluessel erscheint weder auf dem Bildschirm noch im Protokoll.
+    # ------------------------------------------------------------------
+    def _ne_warten(self):
+        """-> "ok" (A), "back" (B) oder None (klemmende Eingabe)."""
+        leer = 0
+        while True:
+            akt = self.inp.read_action(timeout=1.0)
+            if akt is None:
+                leer += 1
+                if leer > 600:
+                    return None
+                continue
+            leer = 0
+            if akt == "ok":
+                return "ok"
+            if akt in ("back", "exit", "back_fe"):
+                return "back"
+
+    def _ne_seite(self, zeilen, hint=""):
+        self._textseite(t("ne_titel"), [z if isinstance(z, tuple)
+                                        else (z, C_TEXT) for z in zeilen],
+                        hint=hint)
+
+    def netplay_einrichten_bildschirm(self):
+        """System -> Dragend Town -> Netplay einrichten (Build 426)."""
+        NE = NETPLAY_EINRICHTEN
+        try:
+            NE.sprache_laden()
+            wurzel = NE.WURZEL
+            self._ne_seite([(t("ne_frage_town"), C_TITLE)])
+            zugang, grund = NE.town_zugang()
+            if not zugang:
+                LOG("Netplay einrichten: Town gibt keinen Zugang (%s)" % grund)
+                self._ne_seite([t("ne_geht_nicht"),
+                                (NE.grund_text(grund), C_TITLE), ("", None),
+                                (t("ne_ohne_town"), C_DIM)],
+                               hint=t("np_hinweis_zurueck"))
+                self._ne_warten()
+                return False
+            server = zugang["server"]
+            version = NE.server_antwortet(server)
+            name = (NE.name_pruefen(NE.ini_wert(
+                os.path.join(wurzel, NE.INI), "name"))
+                or NE.town_name() or "MiSTer")
+            installiert = NE.ist_installiert(wurzel)
+            self._ne_seite([
+                t("ne_server", server),
+                (t("ne_server_ok", version) if version
+                 else t("ne_server_still"), C_DIM),
+                t("ne_name", name), ("", None),
+                (t("ne_schon_da") if installiert else t("ne_wird_geladen"),
+                 C_DIM)], hint=t("ne_hinweis_ok"))
+            if self._ne_warten() != "ok":
+                return False
+            stand = {"zeilen": [], "fertig": False, "fehler": None}
+
+            def sagen(text=""):
+                stand["zeilen"] = (stand["zeilen"] + [str(text)])[-6:]
+
+            def arbeit():
+                try:
+                    beispiel = None
+                    if not installiert:
+                        dateien = NE.paket_holen(wurzel, sagen=sagen)
+                        neu, gleich = NE.installieren(wurzel, dateien, sagen)
+                        sagen(NE.t("kopiert", neu, gleich))
+                        beispiel = dateien.get(NE.BEISPIEL)
+                    NE.ini_setzen(wurzel, {"server": server,
+                                           "key": zugang["key"],
+                                           "name": name}, beispiel)
+                except NE.PaketFehler as e:
+                    stand["fehler"] = str(e)
+                except Exception as e:                   # noqa: BLE001
+                    stand["fehler"] = NE.t("schreibfehler", e)
+                    LOG("Netplay einrichten: %s" % type(e).__name__)
+                finally:
+                    stand["fertig"] = True
+            threading.Thread(target=arbeit, name="netplay_einrichten",
+                             daemon=True).start()
+            while not stand["fertig"]:
+                self._ne_seite([(t("ne_laeuft"), C_TITLE)]
+                               + [(z, C_DIM) for z in stand["zeilen"]])
+                if self.inp.read_action(timeout=0.3) is None:
+                    time.sleep(0.02)
+            if stand["fehler"]:
+                LOG("Netplay einrichten: fehlgeschlagen")
+                self._ne_seite([t("ne_fehler"),
+                                (stand["fehler"], C_TITLE), ("", None),
+                                (t("ne_ohne_town"), C_DIM)],
+                               hint=t("np_hinweis_zurueck"))
+                self._ne_warten()
+                return False
+            LOG("Netplay eingerichtet: Server %s, Name %s" % (server, name))
+            skript = os.path.join(wurzel, NE.NETPLAY_ON)
+            self._ne_seite([(t("ne_fertig"), C_TITLE), ("", None),
+                            t("ne_einschalten")], hint=t("ne_hinweis_an"))
+            if self._ne_warten() == "ok" and os.path.isfile(skript):
+                self.run_script(skript)
+                return True
+            return False
+        finally:
+            self._force_full_redraw = True
+            self.draw()
+
     def _systeme_waehlen(self, auswahl, zaehler, texte, logname):
         """Die Systemauswahl (Build 354, seit Build 421 fuer Zufalls-Zock
         und Attract-Modus): auswahl hat laden()/speichern(), zaehler ist
@@ -36710,6 +36824,16 @@ class Frontend:
                                     + traceback.format_exc())
                             self._force_full_redraw = True
                             self.draw()
+                        elif kind == "netplay_einrichten":
+                            # Build 426: Netplay mit dem Pad einrichten
+                            try:
+                                self.netplay_einrichten_bildschirm()
+                            except Exception:            # noqa: BLE001
+                                LOG("netplay_einrichten CRASH:\n"
+                                    + traceback.format_exc())
+                                self._force_full_redraw = True
+                                self.draw()
+                            self._refresh_system_category()
                         elif kind == "netplay_raeume":
                             # Build 424: die Netplay-Raeume
                             try:

@@ -35,7 +35,7 @@ import threading
 import time
 from collections import deque
 
-VERSION = "2.0"
+VERSION = "2.1"
 ONLINE_SEK = 180               # so lange gilt man nach einem Lebenszeichen
 MAX_KOERPER = 8192
 MAX_TEXT = 120
@@ -836,8 +836,12 @@ class Api(object):
         self._post_minute = Ratenbremse(POST_JE_MINUTE)
         # Build 411: Wertungs-Meldungen im Kanal je Spieler
         self._wertung_minute = Ratenbremse(WERTUNG_MELDUNGEN_JE_MINUTE)
+        # Build 426 (Bot 2.1): () -> (adresse, schluessel) oder (None,
+        # Grund) - town_netplay.Zugang.holen; None = kein Netplay.
+        self.netplay_zugang = None
+        self._zugang_gemeldet = {}
 
-    def anfrage(self, methode, pfad, kopf, koerper, ip):
+    def anfrage(self, methode, pfad, kopf, koerper, ip, sicher=False):
         jetzt = self.uhr()
         pfad = (pfad or "").split("?", 1)[0]
         wege = {("GET", "/api/tafel"): self._tafel,
@@ -860,7 +864,9 @@ class Api(object):
                 ("GET", "/api/wertungen"): self._wertungen,
                 # Build 413: Retro-Quiz des Tages
                 ("POST", "/api/quiz"): self._quiz,
-                ("GET", "/api/quiz"): self._quiz_liste}
+                ("GET", "/api/quiz"): self._quiz_liste,
+                # Build 426: Netplay-Zugang (Adresse und Schluessel)
+                ("POST", "/api/netplay_zugang"): self._netplay_zugang}
         weg = wege.get((methode, pfad))
         if weg is None:
             return 404, {"fehler": "unbekannt"}
@@ -891,6 +897,8 @@ class Api(object):
         try:
             if weg == self._hallo:
                 return weg(sp, daten, jetzt, ip)
+            if weg == self._netplay_zugang:
+                return weg(sp, jetzt, ip, sicher)
             return weg(sp, daten, jetzt)
         except ValueError as e:
             return 400, {"fehler": str(e)}
@@ -1226,6 +1234,32 @@ class Api(object):
             except queue.Full:
                 pass
         return 200, {"ok": True, "neu": neu}
+
+    def _netplay_zugang(self, sp, jetzt, ip, sicher):
+        """Build 426 (Bot 2.1): Adresse und Schluessel des Netplay-Servers
+        fuer einen angemeldeten Mitspieler. Nur ueber einen sicheren Weg
+        (Heimnetz, Tailscale oder ein Vorschalter mit HTTPS wie Tailscale
+        Funnel) - nie im Klartext uebers Internet. Der Schluessel steht nie
+        im Fenster."""
+        if self.netplay_zugang is None:
+            return 200, {"ok": False, "grund": "kein_netplay"}
+        if not sicher:
+            self.protokoll("Netplay-Zugang fuer %s abgelehnt: Verbindung "
+                           "ohne Verschluesselung (von %s) - Tailscale Funnel "
+                           "nutzen." % (sp[1], ip))
+            return 200, {"ok": False, "grund": "unsicher"}
+        try:
+            adresse, schluessel = self.netplay_zugang()
+        except Exception:                                # noqa: BLE001
+            adresse, schluessel = None, "kein_netplay"
+        if adresse is None:
+            return 200, {"ok": False, "grund": str(schluessel or "")[:40]}
+        alt = self._zugang_gemeldet.get(sp[0])
+        if alt is None or jetzt - alt >= 60:
+            self._zugang_gemeldet[sp[0]] = jetzt
+            self.protokoll("Netplay-Zugang an %s gegeben (%s)."
+                           % (sp[1], adresse))
+        return 200, {"ok": True, "server": adresse, "key": schluessel}
 
     def _quiz_liste(self, _sp, _d, jetzt):
         return 200, {"tag": self.daten.quiz_tag(jetzt), "liste": [

@@ -617,6 +617,7 @@ try:
             namen = sorted(c.name for c in bot.tree.get_commands())
             check("Befehle", namen == ["abmelden", "anmelden", "bestenliste",
                                        "netplay",       # Build 424 (2.0)
+                                       "netplay-adresse",  # Build 426
                                        "quiz",          # Build 413 (1.8)
                                        "spiel", "town-adresse",
                                        "town-einrichten",

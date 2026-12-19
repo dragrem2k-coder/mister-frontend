@@ -2580,12 +2580,36 @@ by itself and prints “Netplay: …” at start (never the key). Then:
 If the EXE lives elsewhere, put `"netplay_ini": "<path to
 netplay-server.ini>"` into `town_bot.json`; if the server runs on
 another computer, `"netplay_adresse": "<address>:7845"` and
-`"netplay_schluessel": "<key>"`. `"netplay_melden": false` turns it all
-off.
+`"netplay_schluessel": "<key>"`. `"netplay_melden": false` turns the
+messages off.
 
-**3. The MiSTer – easiest with the script (since build 425).** With a
+**Access for players (bot 2.1, since build 426).** In Discord, enter
+`/netplay-adresse <your address>:7845` once (e.g. your MyFRITZ!
+address; admins only; empty = show, `aus` = off). It is then stored as
+`"netplay_adresse_extern"` in `town_bot.json`. From then on Dragend
+fetches address and key from the bot for signed-in players – nobody has
+to type them, and nothing of it is in the public repo. The bot reads the
+key from `netplay-server.ini` on every request: change it there and
+everybody gets the new one the next time they set up. It is only handed
+out over an encrypted way – from the home network, over Tailscale or
+Tailscale Funnel (https); over a plain port forward (http from the
+internet) the bot refuses. The bot window shows who fetched the access
+(without the key).
+
+**3. The MiSTer – easiest with the town (since build 426).** When the
+town is set up with the bot: *System → Dragend Town (Discord) → Set up
+netplay (from the town)* (`netplay_einrichten`) – with the pad, no
+keyboard. Dragend fetches address and key from the bot, suggests the
+town name as your name (umlauts written out, at most 12 characters; a
+name already in netplay.ini stays), downloads misternetplay v0.8,
+checks every file and writes it all. Then A runs *netplay_on*
+(restart). The key shows neither on screen nor in the log.
+
+**Without the town – with the script (since build 425).** With a
 keyboard on the MiSTer: *Scripts → Frontend Netplay Einrichten* (in the
-MiSTer menu or in Dragend under *System → Scripts*). The script asks for
+MiSTer menu or in Dragend under *System → Scripts*). When the town is
+set up with the bot, it first asks whether to fetch address and key
+from the town. The script asks for
 the address, the key and your name, checks that the server answers,
 downloads misternetplay v0.8 from GitHub (or uses
 `mister-netplay-v0.8.zip` when it is in the root of the card already),
@@ -4527,6 +4551,7 @@ own achievement popup or start box does not exist in the RA program yet.
 | Compare tastes with a player (since build 411, only when sharing) | `town_vergleich` |
 | Retro quiz of the day (since build 413, also without the town) | `town_quiz` |
 | Netplay rooms: N open (since build 424, only with netplay cores, also without the town) | `netplay_raeume` |
+| Set up netplay (from the town) (since build 426, with Town bot 2.1 or newer) | `netplay_einrichten` |
 | Town ticker on the main page: ON/OFF (since build 413, with Town bot) | `town_ticker_an` |
 
 The three switches only appear once Town is set up in the browser (see

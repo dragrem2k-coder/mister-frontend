@@ -143,7 +143,8 @@ Der Token wird nur in %s gespeichert - gib ihn niemandem.
 
 class TownBot(discord.Client):
     def __init__(self, daten, api, adresse, sprache="de", lesen=True,
-                 adresse_speichern=None, adresse_auto=None, netplay=None):
+                 adresse_speichern=None, adresse_auto=None, netplay=None,
+                 zugang=None, zugang_speichern=None):
         intents = discord.Intents.none()
         intents.guilds = True
         # Build 405: was im Town-Kanal geschrieben wird, auch am MiSTer
@@ -171,6 +172,10 @@ class TownBot(discord.Client):
         # Build 424 (Bot 2.0): der Netplay-Server (town_netplay.Anbindung)
         # oder None
         self.netplay = netplay
+        # Build 426 (Bot 2.1): der Netplay-Zugang fuer Mitspieler
+        # (town_netplay.Zugang) und wie /netplay-adresse speichert
+        self.zugang = zugang
+        self.zugang_speichern = zugang_speichern or (lambda neu: None)
         self._befehle()
 
     # ------------------------------------------------------------ Befehle
@@ -312,6 +317,41 @@ class TownBot(discord.Client):
                 [TN.t(bot.sprache, "titel")] + TN.liste_zeilen(
                     bot.netplay.liste, bot.sprache, K.entschaerfen, 20))
                 [:2000])
+
+        # Build 426 (Bot 2.1): die Netplay-Adresse fuer Mitspieler
+        @self.tree.command(name="netplay-adresse",
+                           description="Adresse des Netplay-Servers, die "
+                                       "Dragend beim Einrichten bekommt. Nur "
+                                       "fuer Admins.")
+        @app_commands.default_permissions(manage_guild=True)
+        @app_commands.guild_only()
+        @app_commands.describe(adresse="z. B. name.myfritz.net:7845 - leer "
+                                       "= anzeigen, aus = keine")
+        async def netplay_adresse(ia: discord.Interaction, adresse: str = ""):
+            wunsch = (adresse or "").strip()
+            if not wunsch:
+                jetzt = bot.zugang.adresse_extern() if bot.zugang else ""
+                await ia.response.send_message(
+                    "Netplay-Adresse für Mitspieler: `%s`" % (
+                        jetzt or "keine"), ephemeral=True)
+                return
+            if wunsch.lower() == "aus":
+                neu = ""
+            else:
+                neu = TN.adresse_extern_saeubern(wunsch)
+                if not neu:
+                    await ia.response.send_message(
+                        "❌ Das ist keine gültige Adresse. Beispiel: "
+                        "`name.myfritz.net:7845`", ephemeral=True)
+                    return
+            bot.zugang_speichern(neu)
+            fenster_zeile("Netplay-Adresse fuer Mitspieler: %s"
+                          % (neu or "keine"))
+            await ia.response.send_message(
+                ("✅ Dragend bekommt beim Einrichten jetzt `%s` – den "
+                 "Schlüssel liest der Bot aus netplay-server.ini." % neu)
+                if neu else "✅ Netplay-Zugang für Mitspieler ist aus.",
+                ephemeral=True)
 
         @self.tree.command(name="town-hits",
                            description="Die bestbewerteten Spiele der Town.")
@@ -597,9 +637,27 @@ def main(argv=None):
           % (firewall, port))
     lesen = cfg.get("kanal_lesen") is not False
     netplay = netplay_einrichten(cfg, a.ordner)
+
+    # Build 426 (Bot 2.1): Dragend holt Adresse und Schluessel beim Bot
+    def zugang_speichern(neu):
+        stand = config_laden(pfad)
+        if neu:
+            stand["netplay_adresse_extern"] = neu
+        else:
+            stand.pop("netplay_adresse_extern", None)
+        config_speichern(pfad, stand)
+    zugang = TN.Zugang(lambda: config_laden(pfad), a.ordner, netplay)
+    api.netplay_zugang = zugang.holen
+    if zugang.adresse_extern():
+        print("Netplay einrichten in Dragend: Mitspieler bekommen %s und den "
+              "Schluessel aus netplay-server.ini.\n" % zugang.adresse_extern())
+    elif netplay is not None:
+        print("Fuer \"Netplay einrichten\" in Dragend: in Discord "
+              "/netplay-adresse <deine Adresse>:7845 eingeben.\n")
     bot = TownBot(daten, api, adresse, sprache, lesen=lesen,
                   adresse_speichern=adresse_speichern, adresse_auto=auto,
-                  netplay=netplay)
+                  netplay=netplay, zugang=zugang,
+                  zugang_speichern=zugang_speichern)
     try:
         try:
             bot.run(token, log_level=logging.WARNING)
@@ -612,7 +670,8 @@ def main(argv=None):
                   "Der Bot laeuft jetzt ohne diese Funktion weiter.\n")
             bot = TownBot(daten, api, bot.adresse, sprache, lesen=False,
                           adresse_speichern=adresse_speichern,
-                          adresse_auto=auto, netplay=netplay)
+                          adresse_auto=auto, netplay=netplay,
+                          zugang=zugang, zugang_speichern=zugang_speichern)
             bot.run(token, log_level=logging.WARNING)
     except discord.LoginFailure:
         print("Discord lehnt den Token ab. In %s den Eintrag \"token\" "

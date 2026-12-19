@@ -40,6 +40,28 @@ def echte_ip(direkt, weitergeleitet):
         return direkt
 
 
+_TAILSCALE = ipaddress.ip_network("100.64.0.0/10")
+
+
+def sicherer_weg(direkt):
+    """Build 426 (Bot 2.1): kommt die Verbindung so, dass ein Geheimnis sie
+    nicht im Klartext durchs Internet verlaesst? Ja vom eigenen Rechner
+    (Tailscale Funnel, Caddy: HTTPS endet dort), aus dem Heimnetz und ueber
+    Tailscale (verschluesselt). Nein bei einer Portfreigabe aus dem
+    Internet (unverschluesseltes HTTP)."""
+    try:
+        a = ipaddress.ip_address(direkt)
+    except ValueError:
+        return False
+    if getattr(a, "ipv4_mapped", None) is not None:
+        a = a.ipv4_mapped
+    if a.is_loopback or a.is_link_local:
+        return True
+    if a.version == 4 and a in _TAILSCALE:
+        return True
+    return a.is_private and not a.is_unspecified
+
+
 class _Server(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
@@ -88,8 +110,9 @@ def _handler(api):
                 self.close_connection = True
                 return self._antwort(413, {"fehler": "zu gross"})
             koerper = self.rfile.read(laenge) if laenge else b""
-            status, daten = api.anfrage("POST", self.path, self._kopf(),
-                                        koerper, self._ip())
+            status, daten = api.anfrage(
+                "POST", self.path, self._kopf(), koerper, self._ip(),
+                sicher=sicherer_weg(self.client_address[0]))
             self._antwort(status, daten)
 
     return H

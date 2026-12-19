@@ -15375,3 +15375,40 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   MyFRITZ-Adresse im Repo). Angepasst: test_netplay_424.py (Kommentar wie
   der Server). Probelauf mit dem echten Paket: 20 Dateien, netplay.ini
   richtig.
+
+## Nachtrag Build 426: Netplay-Zugang von der Town (Town-Bot 2.1)
+
+- NUTZER: "koennen wir das noch einfacher zum Einrichten machen? Key schon
+  hinterlegt? Adresse auch?" - nach der Einschaetzung (nicht ins
+  oeffentliche Repo): "so machen wir das, andere Option bleibt auch, fuer
+  diejenigen die die Town nicht nutzen" und "PDF aktualisieren".
+- Bot 2.1: `town_netplay.adresse_extern_saeubern`, `town_netplay.Zugang`
+  (Adresse aus town_bot.json "netplay_adresse_extern", Schluessel bei JEDER
+  Anfrage frisch aus netplay-server.ini, Anbindung bekommt ihn mit;
+  netplay_melden false stoppt nur Meldungen). Api: POST
+  /api/netplay_zugang (nur angemeldet, Bremse je Schluessel wie ueberall,
+  nur mit sicher=True: town_server.sicherer_weg - Loopback (Funnel/Caddy
+  mit HTTPS), privat, Tailscale 100.64/10, link-local; nie bei einer
+  Portfreigabe aus dem Internet). Fenster: wer den Zugang holt (je Spieler
+  hoechstens einmal je Minute), nie der Schluessel. Discord
+  `/netplay-adresse` (nur Admins; leer = anzeigen, aus = abschalten).
+- Dragend: `fe/netplay_einrichten.town_zugang` (404 bot_zu_alt, 401, 429,
+  Netz, Gruende des Bots, Antwort geprueft wie Eingaben), `name_vorschlag`
+  (Umlaute umgeschrieben, hoechstens 12), `town_name`; Script fragt bei
+  Bot-Town zuerst "von der Town holen?". Neuer Bildschirm
+  `netplay_einrichten` (System -> Dragend Town, nur mit Bot): Zugang holen,
+  Server und Namen zeigen (Name aus netplay.ini bleibt), A spielt im Faden
+  auf (Fortschritt, Tasten waehrenddessen verworfen), B zurueck; danach A
+  = netplay_on ueber run_script. Schluessel nie gezeichnet, nie im
+  Protokoll.
+- PRUEFUNG: `test_netplay_town_426.py` (Zugang, Schnittstelle auch echt
+  ueber HTTP, sicherer Weg, Bot-Befehl, jede Bot-Antwort in Dragend,
+  Script mit und ohne Town, Bildschirm, Menue). Angepasst:
+  test_town_bot.py (Befehl netplay-adresse), test_netplay_424.py (Version
+  ab 2.0).
+- Erster Suite-Lauf: test_faul_laden rot (fe/netplay_einrichten lud
+  urllib.request beim Start - jetzt erst in server_antwortet) und test_town
+  (Menuepunkt verschob die Reihenfolge - steht jetzt mit Bot ganz unten,
+  Test angepasst). Danach volle Testreihe: 282 Tests, alle gruen.
+  Mutationen: mut426 20/20 rot (zwei erst nach Schaerfen des Tests: Name
+  aus netplay.ini bleibt, schon installiert laedt nichts).

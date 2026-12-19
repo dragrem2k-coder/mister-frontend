@@ -290,7 +290,7 @@ check("der Schluessel steht nie im Protokoll",
 print()
 print("Test 5: der Bot")
 # ---------------------------------------------------------------------
-check("Bot-Version 2.0", K.VERSION == "2.0")
+check("Bot-Version ab 2.0", tuple(map(int, K.VERSION.split("."))) >= (2, 0))
 daten = K.Daten(os.path.join(TMP, "town.db"))
 zeilen = TN.liste_zeilen(an.liste, "de")
 tafel = K.tafel_text(daten, 2000.0, "de", netplay=[TN.t("de", "titel")]

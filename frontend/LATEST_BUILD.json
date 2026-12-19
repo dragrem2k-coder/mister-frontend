@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-425",
-  "summary": "Netplay in einem Rutsch: das Script „Frontend Netplay Einrichten“ fragt Adresse, Schlüssel und Namen, spielt misternetplay geprüft auf und schaltet Netplay ein.",
-  "details": "BUILD 425. Neu fe/netplay_einrichten.py + mister_netplay_einrichten.py + Scripts/Frontend_Netplay_Einrichten.sh: Eingaben (Adresse, Schluessel, Name), /version-Pruefung, misternetplay v0.8 von der Karte oder GitHub, jede der 20 Dateien gegen SHA-256 geprueft und atomar geschrieben, netplay.ini nur server=/key=/name=, danach netplay_on. town_netplay liest key= wie der Netplay-Server (bis ; oder #). Test: test_netplay_einrichten_425.py."
+  "build_id": "2026-11-28-426",
+  "summary": "Netplay mit dem Pad einrichten: Dragend holt Adresse und Schlüssel beim eigenen Town-Bot, lädt misternetplay geprüft und schaltet es ein – ohne Tastatur. Ohne Town bleibt das Script.",
+  "details": "BUILD 426 (Town-Bot 2.1). town_netplay.Zugang + adresse_extern_saeubern; Api POST /api/netplay_zugang (angemeldet, nur sicherer Weg: town_server.sicherer_weg); Discord /netplay-adresse. Dragend: fe/netplay_einrichten.town_zugang, name_vorschlag, Script fragt zuerst die Town; neuer Bildschirm netplay_einrichten (System -> Dragend Town, mit Bot). Test: test_netplay_town_426.py."
 }

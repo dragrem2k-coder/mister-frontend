@@ -416,3 +416,79 @@ class Anbindung(object):
             self.protokoll("Netplay-Server wieder erreichbar.")
         self.liste = liste
         return self.beobachter.ereignisse(liste)
+
+
+# ----------------------------------------------------------------------
+# Build 426 (Bot 2.1): der Netplay-Zugang fuer angemeldete Mitspieler
+# ----------------------------------------------------------------------
+# NUTZER: "koennen wir das noch einfacher zum Einrichten machen? Key schon
+# hinterlegt? Adresse auch?" - nicht im oeffentlichen Repo, sondern vom
+# eigenen Town-Bot: Dragend holt Adresse und Schluessel mit seinem
+# Town-Schluessel ab (POST /api/netplay_zugang, town_kern.Api).
+#
+# Die Adresse fuer DRAUSSEN kennt der Bot nicht von selbst (den Server
+# fragt er ueber localhost) - sie steht in town_bot.json als
+# "netplay_adresse_extern" (Discord: /netplay-adresse). Den Schluessel liest
+# er bei JEDER Anfrage frisch aus netplay-server.ini: wird er dort
+# geaendert, bekommen alle beim naechsten Einrichten den neuen.
+_HOST = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+                   r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$")
+
+
+def adresse_extern_saeubern(text):
+    """'host[:port]' (auch mit http:// oder / am Ende) -> 'host:port' wie
+    in netplay.ini - oder "" wenn ungueltig."""
+    a = re.sub(r"^[a-zA-Z]+://", "", str(text or "").strip()).rstrip("/")
+    if not a or len(a) > 260:
+        return ""
+    host, _, port = a.rpartition(":") if ":" in a else (a, "", "")
+    if port:
+        if not port.isdigit() or not 0 < int(port) < 65536:
+            return ""
+        port = int(port)
+    else:
+        port = PORT
+    if not host or not _HOST.match(host):
+        return ""
+    return "%s:%d" % (host.lower(), port)
+
+
+class Zugang(object):
+    """Was der Bot einem angemeldeten Mitspieler als Netplay-Zugang gibt.
+    cfg_laden: () -> town_bot.json als dict (frisch, /netplay-adresse kann
+    sie aendern). anbindung: die Anbindung des Takts - bekommt einen
+    geaenderten Schluessel gleich mit."""
+
+    def __init__(self, cfg_laden, ordner, anbindung=None):
+        self.cfg_laden = cfg_laden
+        self.ordner = ordner
+        self.anbindung = anbindung
+
+    def adresse_extern(self):
+        try:
+            cfg = self.cfg_laden() or {}
+        except Exception:                                # noqa: BLE001
+            cfg = {}
+        return adresse_extern_saeubern(cfg.get("netplay_adresse_extern"))
+
+    def holen(self):
+        """(adresse_extern, schluessel) - oder (None, Grund): keine_adresse,
+        keine_ini, ini_gesperrt, kein_schluessel, adresse_ungueltig."""
+        try:
+            cfg = dict(self.cfg_laden() or {})
+        except Exception:                                # noqa: BLE001
+            cfg = {}
+        extern = adresse_extern_saeubern(cfg.get("netplay_adresse_extern"))
+        if not extern:
+            return None, "keine_adresse"
+        # "netplay_melden": false schaltet nur die Meldungen ab, nicht das
+        # Weitergeben an Mitspieler
+        cfg.pop("netplay_melden", None)
+        _adr, schluessel, grund = einstellungen(cfg, self.ordner)
+        if not schluessel:
+            return None, grund
+        if self.anbindung is not None \
+                and self.anbindung.schluessel != schluessel:
+            self.anbindung.schluessel = schluessel
+            self.anbindung._pause_bis = 0.0
+        return extern, schluessel

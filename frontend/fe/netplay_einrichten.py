@@ -37,8 +37,6 @@ import os
 import re
 import shutil
 import sys
-import urllib.error
-import urllib.request
 import zipfile
 
 import fe.atomar as ATOMAR
@@ -160,6 +158,24 @@ TEXTE = {
                     "neu)? (J/n): ",
         "spaeter": "Spaeter einschalten: Scripts -> netplay_on.",
         "netplay_on": "Starte netplay_on ...",
+        "town_frage": "Adresse und Schluessel von der Town holen? (J/n): ",
+        "town_holt": "  Frage den Town-Bot ...",
+        "town_ok": "  Von der Town: Server %s (der Schluessel kommt mit).",
+        "town_nicht": "  Von der Town geht es gerade nicht: %s",
+        "town_von_hand": "  Dann von Hand:",
+        "grund_kein_bot": "Town ist nicht mit dem Town-Bot eingerichtet.",
+        "grund_nicht_erreichbar": "der Town-Bot ist nicht erreichbar.",
+        "grund_bot_zu_alt": "der Town-Bot ist zu alt (ab 2.1).",
+        "grund_schluessel": "der Town-Schluessel gilt nicht mehr (Discord: /anmelden).",
+        "grund_gesperrt": "zu viele Anfragen - in ein paar Minuten noch einmal.",
+        "grund_kein_netplay": "beim Town-Bot ist kein Netplay-Server eingerichtet.",
+        "grund_unsicher": "die Verbindung zur Town ist nicht verschluesselt - der Betreiber muss Tailscale Funnel (https) nutzen.",
+        "grund_keine_adresse": "der Betreiber hat noch keine Netplay-Adresse hinterlegt (Discord: /netplay-adresse).",
+        "grund_keine_ini": "der Town-Bot findet netplay-server.ini nicht.",
+        "grund_ini_gesperrt": "der Town-Bot kann netplay-server.ini nicht lesen.",
+        "grund_kein_schluessel": "in netplay-server.ini steht kein key=.",
+        "grund_adresse_ungueltig": "die Netplay-Adresse beim Town-Bot ist ungueltig.",
+        "grund_antwort_ungueltig": "die Antwort des Town-Bots ist unbrauchbar.",
         "netplay_on_fehlt": "netplay_on.sh fehlt - erst Netplay aufspielen "
                             "(Auswahl 2).",
     },
@@ -208,6 +224,24 @@ TEXTE = {
                     "(Y/n): ",
         "spaeter": "To turn it on later: Scripts -> netplay_on.",
         "netplay_on": "Starting netplay_on ...",
+        "town_frage": "Get address and key from the town? (Y/n): ",
+        "town_holt": "  Asking the Town bot ...",
+        "town_ok": "  From the town: server %s (the key comes with it).",
+        "town_nicht": "  From the town it does not work right now: %s",
+        "town_von_hand": "  Then by hand:",
+        "grund_kein_bot": "the town is not set up with the Town bot.",
+        "grund_nicht_erreichbar": "the Town bot cannot be reached.",
+        "grund_bot_zu_alt": "the Town bot is too old (2.1 or newer).",
+        "grund_schluessel": "the town key is no longer valid (Discord: /anmelden).",
+        "grund_gesperrt": "too many requests - try again in a few minutes.",
+        "grund_kein_netplay": "the Town bot has no netplay server set up.",
+        "grund_unsicher": "the connection to the town is not encrypted - the owner has to use Tailscale Funnel (https).",
+        "grund_keine_adresse": "the owner has not set a netplay address yet (Discord: /netplay-adresse).",
+        "grund_keine_ini": "the Town bot cannot find netplay-server.ini.",
+        "grund_ini_gesperrt": "the Town bot cannot read netplay-server.ini.",
+        "grund_kein_schluessel": "netplay-server.ini has no key=.",
+        "grund_adresse_ungueltig": "the netplay address at the Town bot is invalid.",
+        "grund_antwort_ungueltig": "the Town bot's answer is unusable.",
         "netplay_on_fehlt": "netplay_on.sh is missing - install netplay "
                             "first (choice 2).",
     },
@@ -280,6 +314,8 @@ def name_pruefen(text):
 def server_antwortet(adresse, zeitlimit=6.0, oeffnen=None):
     """'netplay-server v0.8 release' - oder None. /version braucht keinen
     Schluessel (der geht nicht uebers Netz)."""
+    import urllib.error      # erst hier: Dragend startet ohne (faul laden)
+    import urllib.request
     oeffnen = oeffnen or urllib.request.urlopen
     try:
         with oeffnen("http://%s/version" % adresse, timeout=zeitlimit) as r:
@@ -494,10 +530,92 @@ def ini_setzen(wurzel, werte, beispiel=None):
 
 
 # ----------------------------------------------------------------------
+# Build 426: Adresse und Schluessel vom eigenen Town-Bot
+# ----------------------------------------------------------------------
+# NUTZER: "koennen wir das noch einfacher zum Einrichten machen? Key schon
+# hinterlegt? Adresse auch?" - nicht im oeffentlichen Repo: Dragend holt
+# beides mit seinem Town-Schluessel beim Town-Bot (ab 2.1). Der gibt es nur
+# angemeldeten Mitspielern und nur ueber einen verschluesselten Weg.
+GRUENDE = ("kein_bot", "nicht_erreichbar", "bot_zu_alt", "schluessel",
+           "gesperrt", "kein_netplay", "unsicher", "keine_adresse",
+           "keine_ini", "ini_gesperrt", "kein_schluessel",
+           "adresse_ungueltig", "antwort_ungueltig")
+
+
+def grund_text(grund):
+    g = grund if grund in GRUENDE else "antwort_ungueltig"
+    return t("grund_" + g)
+
+
+def town_da(laden=None):
+    """Ist Town mit dem Bot eingerichtet?"""
+    try:
+        import fe.town as TOWN
+        d = (laden or TOWN.laden)()
+        return TOWN.modus(d) == "bot"
+    except Exception:                                    # noqa: BLE001
+        return False
+
+
+def town_zugang(laden=None, anfrage=None, timeout=8.0):
+    """-> ({"server": "host:port", "key": ...}, None) oder (None, Grund).
+    Der Schluessel wird nicht ausgegeben (fe.town.bot_anfrage schreibt nur
+    den Status ins Protokoll)."""
+    try:
+        import fe.town as TOWN
+    except Exception:                                    # noqa: BLE001
+        return None, "kein_bot"
+    try:
+        d = (laden or TOWN.laden)()
+    except Exception:                                    # noqa: BLE001
+        return None, "kein_bot"
+    if TOWN.modus(d) != "bot":
+        return None, "kein_bot"
+    ok, status, antwort = (anfrage or TOWN.bot_anfrage)(
+        d["server"], d["schluessel"], "/api/netplay_zugang", {},
+        timeout=timeout)
+    if not ok:
+        return None, {404: "bot_zu_alt", 401: "schluessel",
+                      429: "gesperrt"}.get(status, "nicht_erreichbar")
+    antwort = antwort if isinstance(antwort, dict) else {}
+    if not antwort.get("ok"):
+        g = str(antwort.get("grund") or "")
+        return None, g if g in GRUENDE else "antwort_ungueltig"
+    server = adresse_pruefen(antwort.get("server"))
+    schluessel = schluessel_pruefen(antwort.get("key"))
+    if not server or not schluessel:
+        return None, "antwort_ungueltig"
+    return {"server": server, "key": schluessel}, None
+
+
+_UMLAUTE = {"ä": "ae", "ö": "oe", "ü": "ue", "Ä": "Ae", "Ö": "Oe",
+            "Ü": "Ue", "ß": "ss"}
+
+
+def name_vorschlag(text):
+    """Ein Name fuer netplay.ini aus dem Town-Namen: Umlaute umschreiben,
+    nur einfache Zeichen, hoechstens 12 - oder ""."""
+    s = "".join(_UMLAUTE.get(c, c) for c in str(text or ""))
+    s = re.sub(r"[^A-Za-z0-9 ._-]", "", s).strip()[:NAME_MAX].strip()
+    return name_pruefen(s) or ""
+
+
+def town_name(laden=None):
+    try:
+        import fe.town as TOWN
+        d = (laden or TOWN.laden)()
+        return name_vorschlag(d.get("name") or "")
+    except Exception:                                    # noqa: BLE001
+        return ""
+
+
+# ----------------------------------------------------------------------
 # Ablauf
 # ----------------------------------------------------------------------
 def main(eingabe=input, sagen=print, wurzel=WURZEL, holen=None,
-         netplay_on=None, server_frage=server_antwortet):
+         netplay_on=None, server_frage=server_antwortet, town=None):
+    """town (Build 426, fuer Pruefungen): () -> (zugang, grund) wie
+    town_zugang, oder None = Town fragen, wenn sie mit Bot eingerichtet ist."""
     sprache_laden()
     sagen("")
     sagen(t("titel", VERSION))
@@ -528,7 +646,25 @@ def main(eingabe=input, sagen=print, wurzel=WURZEL, holen=None,
                 return w
             sagen(falsch)
 
-    adresse = fragen(t("adresse"), adresse_pruefen, t("adresse_falsch"))
+    # Build 426: erst die Town fragen (wenn sie mit Bot eingerichtet ist)
+    zugang = None
+    if town is not None or town_da():
+        try:
+            frage = str(eingabe(t("town_frage"))).strip().lower()
+        except EOFError:
+            frage = "n"
+        if frage[:1] != "n":
+            sagen(t("town_holt"))
+            zugang, grund = (town or town_zugang)()
+            if zugang:
+                sagen(t("town_ok", zugang["server"]))
+            else:
+                sagen(t("town_nicht", grund_text(grund)))
+                sagen(t("town_von_hand"))
+    if zugang:
+        adresse = zugang["server"]
+    else:
+        adresse = fragen(t("adresse"), adresse_pruefen, t("adresse_falsch"))
     if adresse is None:
         sagen(t("abbruch"))
         return 1
@@ -545,13 +681,14 @@ def main(eingabe=input, sagen=print, wurzel=WURZEL, holen=None,
         if weiter[:1] not in ("j", "y"):
             sagen(t("abbruch"))
             return 1
-    schluessel = fragen(t("schluessel"), schluessel_pruefen,
-                        t("schluessel_falsch", SCHLUESSEL_MAX))
+    schluessel = zugang["key"] if zugang else fragen(
+        t("schluessel"), schluessel_pruefen,
+        t("schluessel_falsch", SCHLUESSEL_MAX))
     if schluessel is None:
         sagen(t("abbruch"))
         return 1
     vorschlag = name_pruefen(ini_wert(os.path.join(wurzel, INI), "name")) \
-        or ""
+        or (town_name() if zugang else "")
     name = fragen(t("name", NAME_MAX, t("name_vorschlag", vorschlag)
                     if vorschlag else ""),
                   name_pruefen, t("name_falsch", NAME_MAX), vorschlag)

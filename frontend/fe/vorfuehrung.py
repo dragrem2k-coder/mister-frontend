@@ -226,7 +226,9 @@ GRUPPEN = (
       # Build 413: Retro-Quiz und Town-Ticker
       "town_quiz", "town_ticker_an",
       # Build 424: Netplay-Raeume (misternetplay)
-      "netplay_raeume"),
+      "netplay_raeume",
+      # Build 426: Netplay mit dem Pad einrichten
+      "netplay_einrichten"),
      ("autostart", "update_check", "timezone")),
 )
 

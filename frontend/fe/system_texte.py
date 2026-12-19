@@ -85,6 +85,16 @@ GRUPPEN = [
                    "erste Versuch des Tages, danach ist es Übung. Mit Town geht das Ergebnis in die Tagesliste "
                    "(Discord: /quiz). Braucht nachgeladene Spieledaten.",
               vorgabe=None, marken=()),
+         dict(kinds=("netplay_einrichten",), titel="Netplay einrichten",
+              text="Holt Adresse und Schlüssel des Netplay-Servers beim "
+                   "Town-Bot (ab 2.1), schlägt deinen Town-Namen vor, lädt "
+                   "misternetplay v0.8, prüft jede Datei und trägt alles in "
+                   "netplay.ini ein – mit dem Pad, ohne Tastatur. Danach "
+                   "auf Wunsch netplay_on (Neustart). Der Schlüssel wird "
+                   "nie angezeigt. Ohne Town: Scripts → Frontend Netplay "
+                   "Einrichten (mit Tastatur).",
+              vorgabe=None, marken=("netz", "bedingt"),
+              bedingt="mit dem Town-Bot"),
          dict(kinds=("netplay_raeume",), titel="Netplay-Räume",
               text="Zeigt die offenen Räume deines Netplay-Servers "
                    "(misternetplay ab v0.8): wer wartet, mit welchem Spiel. "

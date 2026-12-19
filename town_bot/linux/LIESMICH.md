@@ -99,6 +99,9 @@ kann den Schlüssel dort nicht lesen. Trage ihn deshalb in
 "netplay_schluessel": "<key aus netplay-server.ini>"
 ```
 
+Damit Dragend den Zugang selbst holen kann (Bot 2.1): in Discord
+`/netplay-adresse <deine Adresse>:7845`.
+
 Läuft der Server auf einem anderen Rechner, zusätzlich
 `"netplay_adresse": "<Adresse>:7845"`. Abschalten:
 `"netplay_melden": false`. Mehr im Handbuch, Abschnitt 8l-6.

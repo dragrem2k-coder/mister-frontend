@@ -678,6 +678,10 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         if _town.get("wertungen"):
             town_items.append((t("sys_town_vergleich"), "town_vergleich",
                                None))
+        # Build 426: Netplay mit dem Pad einrichten - Adresse und Schluessel
+        # kommen vom Town-Bot (ab 2.1); ohne Bot bleibt das Script.
+        town_items.append((t("sys_netplay_einrichten"), "netplay_einrichten",
+                           None))
 
     groups = {
         t("sys_group_ra"): folder(*ra_items),

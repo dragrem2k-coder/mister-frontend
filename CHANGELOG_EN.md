@@ -13,6 +13,15 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Set up netplay from the town – with the pad (Town bot 2.1).** The
+  owner enters `/netplay-adresse <address>:7845` once in Discord; then
+  *System → Dragend Town → Set up netplay (from the town)* fetches address
+  and key from the Town bot, suggests the town name, downloads and checks
+  misternetplay and turns netplay on with A – no keyboard, no typing,
+  nothing of it in the repo. The bot only hands the access to signed-in
+  players and only encrypted (home network, Tailscale, Funnel); it always
+  reads the key fresh from `netplay-server.ini`. With the town set up,
+  the script asks there first; without the town nothing changes.
 - **Set up netplay in one go.** New script *Scripts → Frontend Netplay
   Einrichten* (also in Dragend under *System → Scripts*, needs a
   keyboard): asks for the address, the key and your name, checks the
