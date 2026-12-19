@@ -439,8 +439,8 @@ finally:
 # -----------------------------------------------------------------------
 print("Test 5: die Kapitel")
 # -----------------------------------------------------------------------
-check("sieben Kapitel, Kapitel 3 ist das Spiel",
-      len(V.KAPITEL) == 7 and "SPIEL" in V.KAPITEL[2][1][0])
+check("neun Kapitel (Build 427), Kapitel 3 ist das Spiel",
+      len(V.KAPITEL) == 9 and "SPIEL" in V.KAPITEL[2][1][0])
 f = H.make_frontend(page=0)
 v = V.Vorfuehrung(f, fm, S, BENCH)
 st = v.schritte()
@@ -463,11 +463,11 @@ check("... und dort auch benutzt",
       and "erster=HEFT_ERSTER" in _vq)
 check("die Kapitelnummern steigen und lassen keines aus",
       [s_.kapitel for s_ in st] == sorted(s_.kapitel for s_ in st)
-      and sorted(set(s_.kapitel for s_ in st)) == list(range(1, 8)))
+      and sorted(set(s_.kapitel for s_ in st)) == list(range(1, 10)))
 for name in ("designs", "einstellungen", "tempo", "dein", "ergebnis"):
     se = getattr(v, "seite_" + name)()
     soll = {"designs": 4, "einstellungen": 4, "tempo": 5, "dein": 6,
-            "ergebnis": 7}[name]
+            "ergebnis": 9}[name]
     check("Seite %s steht in Kapitel %d" % (name, soll), se.kapitel == soll)
 
 print()

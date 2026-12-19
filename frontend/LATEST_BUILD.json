@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-426",
-  "summary": "Netplay mit dem Pad einrichten: Dragend holt Adresse und Schlüssel beim eigenen Town-Bot, lädt misternetplay geprüft und schaltet es ein – ohne Tastatur. Ohne Town bleibt das Script.",
-  "details": "BUILD 426 (Town-Bot 2.1). town_netplay.Zugang + adresse_extern_saeubern; Api POST /api/netplay_zugang (angemeldet, nur sicherer Weg: town_server.sicherer_weg); Discord /netplay-adresse. Dragend: fe/netplay_einrichten.town_zugang, name_vorschlag, Script fragt zuerst die Town; neuer Bildschirm netplay_einrichten (System -> Dragend Town, mit Bot). Test: test_netplay_town_426.py."
+  "build_id": "2026-11-28-427",
+  "summary": "Die Vorführung zeigt jetzt alles: neun Kapitel mit Town und Netplay, jeder Gruppe des Systemmenüs, Erste Hilfe, Speicherplatz, Netzwerk und Geheimnissen – nur ansehen, nichts gespeichert.",
+  "details": "BUILD 427. fe/vorfuehrung.py: neun Kapitel - neu 7 (Zusammen spielen: Town und Netplay; seite_zusammen, Town-Stationen, Netplay-Raeume live) und 8 (Alles, was Dragend kann; seite_alles mit echten Werten, Rundgang durch alle Gruppen des Systemmenues, Erste Hilfe, Speicherplatz, Netzwerk, Geheimnisse, CRT-Testbild), Ergebnis = Kapitel 9 mit Town und Netplay. Hand nur hoch/runter/B. Test: test_vorfuehrung_alles_427.py."
 }

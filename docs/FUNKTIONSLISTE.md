@@ -152,7 +152,7 @@ gerade geht.
 
 ### Info (6 Eintraege)
 
-- `Vorführung: Dragend in sieben Kapiteln`
+- `Vorführung: Dragend in neun Kapiteln`
 - `Hilfe / Übersicht`
 - `Einrichtung erneut starten`
 - `Geheimnisse`
@@ -483,7 +483,7 @@ Quelltext selbst beschrieben ist.
 - **versteckt** - Ausgeblendete Eintraege (Build 256)
 - **verwaltung** - Die Verwaltung im Browser (Build 387)
 - **virtuelle_tastatur** - Eine eigene virtuelle Tastatur fuer das F9 - Build 395
-- **vorfuehrung** - Die Vorfuehrung: Dragend in sieben Kapiteln (Build 345, Kapitel 3 seit Build 367: ein Spiel - von der Liste und zurueck)
+- **vorfuehrung** - Die Vorfuehrung: Dragend in neun Kapiteln (Build 345, Kapitel 3 seit Build 367: ein Spiel - von der Liste und zurueck; Kapitel 7 und 8 seit Build 427: Town und Netplay, alles im Systemmenue)
 - **weihnacht_bilder** - Bilder der Weihnachts-Deko (Build 342) - ERZEUGT, nicht von Hand bearbeiten
 - **weihnachten** - Die Weihnachts-Deko (Build 342)
 - **wertungen** - Eigene Wertungen im Heft-Stil (Build 346)

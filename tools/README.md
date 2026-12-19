@@ -15412,3 +15412,36 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   Test angepasst). Danach volle Testreihe: 282 Tests, alle gruen.
   Mutationen: mut426 20/20 rot (zwei erst nach Schaerfen des Tests: Name
   aus netplay.ini bleibt, schon installiert laedt nichts).
+
+## Nachtrag Build 427: Die Vorfuehrung zeigt alles (neun Kapitel)
+
+- NUTZER: "ich haette gerne das Netplay und alles mit in die Vorfuehrung
+  eingebaut - es soll alles gezeigt werden, damit jeder sieht, was Dragend
+  mittlerweile alles kann: Funktionen, Menues, einfach alles - fehlerfrei!"
+- fe/vorfuehrung.py: KAPITEL 7 "Zusammen spielen: Town und Netplay" und 8
+  "Alles, was Dragend kann", das Ergebnis ist jetzt Kapitel 9. Neue Seiten
+  `seite_zusammen` (Town-Stand ueber fe.town, Netplay-Zustand und offene
+  Raeume ueber fe.netplay_raeume - nur gelesen -, wie man einrichtet) und
+  `seite_alles` (sieben Bereiche mit den echten Beschriftungen aus dem
+  Systemmenue ueber `_werte`, Verwaltungsadresse). Town-Stationen von
+  Kapitel 6 nach 7, neu die Netplay-Raeume live. Kapitel 8: Rundgang durch
+  MENUE_RUNDGANG (RA, Statistiken, Optionen, Eingabe & Sprache, Info,
+  Wartung - mit Anzeige & Sound aus Kapitel 4 und Town aus Kapitel 7 jede
+  Gruppe), Erste Hilfe, Speicherplatz, Netzwerk & Bluetooth, Geheimnisse,
+  CRT-Testbild. `_schirm_live` (echter Bildschirm, Ablauf-Hand) mit
+  NETPLAY_TASTEN/BLAETTERN_TASTEN - nur hoch/runter, am Ende B. "Netplay
+  einrichten" laeuft bewusst nicht live (holte den Schluessel beim Bot).
+  Dauer etwa 8 statt 6 Minuten (Messung nicht mitgerechnet).
+- Texte: Menuepunkt "Vorfuehrung: Dragend in neun Kapiteln", Erklaerung,
+  Willkommensseite, Handbuch/Manual, README.
+- PRUEFUNG: `test_vorfuehrung_alles_427.py` (Kapitel, Schritte, jede
+  Gruppe des Rundgangs wird wirklich geoeffnet und zusammen ist es jede
+  Gruppe des Systemmenues, alle Seiten in jedem Town-/Netplay-Zustand
+  de/en in drei Aufloesungen, Netplay-Station mit echtem Raum ohne
+  Beitritt und ohne Schreiben, die vier Bildschirme ohne Script-Start, die
+  Hand drueckt nie A). Angepasst: test_vorfuehrung.py (neue Seiten in vier
+  Aufloesungen), test_vorfuehrung_spiel.py und
+  test_vorfuehrung_town_test.py (neun Kapitel, Town in Kapitel 7).
+- Volle Testreihe: 283 Tests, alle gruen. Mutationen: mut427 16/16 rot
+  (eine erst nach Schaerfen des Tests: fehlender Bildschirm wird
+  uebersprungen und gesagt).

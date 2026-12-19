@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Die Vorfuehrung: Dragend in sieben Kapiteln (Build 345, Kapitel 3
-seit Build 367: ein Spiel - von der Liste und zurueck).
+"""Die Vorfuehrung: Dragend in neun Kapiteln (Build 345, Kapitel 3
+seit Build 367: ein Spiel - von der Liste und zurueck; Kapitel 7 und 8
+seit Build 427: Town und Netplay, alles im Systemmenue).
 
 WUNSCH DES NUTZERS: "show mit demo gerne zusammengefuehrt damit das
 frontend besser dargestellt wird, funktionen anleitungen zeigen ect -
@@ -12,7 +13,17 @@ pauschale Bewertung vergeben"), die Einstellungen in Gruppen, eine
 echte Design-Vorschau, Bedienung mit Weiter/Zurueck/Blaettern, ein
 Fortschrittsbalken und eine richtige Abschlussseite.
 
-DER AUFBAU. Sieben Kapitel (seit Build 367); jedes besteht aus
+BUILD 427, NUTZERWUNSCH: "ich haette gerne das Netplay und alles mit in
+die Vorfuehrung eingebaut - es soll alles gezeigt werden, damit jeder
+sieht, was Dragend mittlerweile alles kann: Funktionen, Menues, einfach
+alles!" - Kapitel 7 (Zusammen spielen: Town und Netplay) und Kapitel 8
+(Alles, was Dragend kann: eine Uebersicht mit den echten Werten und jede
+Gruppe des Systemmenues live, dazu Erste Hilfe, Speicherplatz, Netzwerk,
+Geheimnisse und das Testbild). Auch dort gilt: nur ansehen - die Hand
+drueckt hoch, runter und am Ende B, nie A. "Netplay einrichten" laeuft
+NICHT live (es holte den Schluessel beim Town-Bot); es steht auf der Seite.
+
+DER AUFBAU. Neun Kapitel (seit Build 427); jedes besteht aus
 Schritten:
 
   - einer PRAESENTATIONSSEITE, die dieses Modul selbst zeichnet - mit
@@ -71,7 +82,11 @@ KAPITEL = (
     (4, ("GESTALTUNG UND EINSTELLUNGEN", "DESIGN AND SETTINGS")),
     (5, ("WIE SCHNELL IST DRAGEND?", "HOW FAST IS DRAGEND?")),
     (6, ("DEIN DRAGEND", "YOUR DRAGEND")),
-    (7, ("DAS ERGEBNIS", "THE RESULT")),
+    # Build 427
+    (7, ("ZUSAMMEN SPIELEN: TOWN UND NETPLAY",
+         "PLAYING TOGETHER: TOWN AND NETPLAY")),
+    (8, ("ALLES, WAS DRAGEND KANN", "EVERYTHING DRAGEND CAN DO")),
+    (9, ("DAS ERGEBNIS", "THE RESULT")),
 )
 
 # BUILD 367, NUTZERWUNSCH: "koenntest du zum Beispiel ein wenig durch die
@@ -112,6 +127,16 @@ SPIEL_STICHPROBE = 150
 # mit A, links/rechts, Select oder einem Buchstaben. Am Ende kommt B.
 EIGENER_TEST_TASTEN = ("down", "down", "down", "up", "up", "up")
 TOWN_FENSTER_TASTEN = ("up", "up", "up", "down", "down", "down")
+# Build 427: Netplay-Raeume, Erste Hilfe, Speicherplatz, Netzwerk und
+# Geheimnisse - auch dort nur hoch und runter (A taete etwas: beitreten,
+# WLAN einrichten, Details oeffnen).
+NETPLAY_TASTEN = ("down", "down", "up", "up")
+BLAETTERN_TASTEN = ("down", "down", "down", "up", "up", "up")
+# Die Gruppen des Systemmenues, die Kapitel 8 der Reihe nach oeffnet
+# ("Anzeige & Sound" zeigt Kapitel 4, "Dragend Town" Kapitel 7).
+MENUE_RUNDGANG = ("sys_group_ra", "sys_group_stats", "sys_group_behavior",
+                  "sys_group_input", "sys_group_info",
+                  "sys_group_maintenance")
 # Das Jahr, in das die Zeitmaschine reist (das naechste mit Spielen).
 ZEITREISE_JAHR = 1991
 
@@ -1211,13 +1236,17 @@ class Vorfuehrung(object):
                   "%s games in %d categories")
                % (_zahl(self._spiele()), len(kats))),
               ("leer",),
-              ("d", _t("In sieben Kapiteln: deine Sammlung, ein Spiel von "
+              ("d", _t("In neun Kapiteln: deine Sammlung, ein Spiel von "
                        "der Liste und zurück, Gestaltung und "
                        "Einstellungen, die Geschwindigkeit - gemessen, "
-                       "nicht behauptet - und dein Dragend.",
-                       "In seven chapters: your collection, a game from "
+                       "nicht behauptet -, dein Dragend, zusammen spielen "
+                       "mit Town und Netplay und alles, was Dragend sonst "
+                       "noch kann.",
+                       "In nine chapters: your collection, a game from "
                        "the list and back, design and settings, the speed "
-                       "- measured, not claimed - and your Dragend."))]
+                       "- measured, not claimed -, your Dragend, playing "
+                       "together with Town and netplay and everything else "
+                       "Dragend can do."))]
         return Seite(1, self._kapitel_titel(1), bl)
 
     def _version(self):
@@ -1426,6 +1455,198 @@ class Vorfuehrung(object):
         bl.append(("kv", _t("Rechenkern", "Engine"), self._c_modul()))
         return Seite(6, self._kapitel_titel(6), bl)
 
+    # --- Build 427: Kapitel 7 und 8 ------------------------------------
+    def _werte(self, kinds):
+        """Die aktuellen Beschriftungen dieser Aktionen aus dem echten
+        Systemmenue - als Zeilen (was fehlt, fehlt)."""
+        gr = self._einstellungen()
+        alle = dict(kv for v in gr.values() for kv in v)
+        raus = []
+        for kind in kinds:
+            if kind in alle:
+                raus.append(("t", "  " + wert_aus_beschriftung(alle[kind])))
+        return raus
+
+    def _town_stand(self):
+        """(modus, name): modus None, "webhook" oder "bot"."""
+        try:
+            import fe.town as TOWN
+            d = TOWN.laden()
+            return TOWN.modus(d), TOWN.anzeigename(d, "")
+        except Exception:                                # noqa: BLE001
+            return None, ""
+
+    def _town_text(self):
+        modus, name = self._town_stand()
+        if modus == "bot":
+            return _t("mit Town-Bot", "with the Town bot") + (
+                _t(" (als %s)", " (as %s)") % name if name else "")
+        if modus == "webhook":
+            return _t("über Webhook", "via webhook") + (
+                _t(" (als %s)", " (as %s)") % name if name else "")
+        return _t("nicht eingerichtet", "not set up")
+
+    def _netplay_stand(self):
+        """(zustand, offene Raeume oder None) - nur gelesen."""
+        try:
+            import fe.netplay_raeume as NP
+            z, ordner = NP.zustand()
+            return z, (len(NP.raeume(ordner)) if z == NP.BEREIT else None)
+        except Exception:                                # noqa: BLE001
+            return None, None
+
+    def _netplay_text(self):
+        z, n = self._netplay_stand()
+        return {
+            "kein_netplay": _t("noch nicht installiert",
+                               "not installed yet"),
+            "aus": _t("installiert, ausgeschaltet",
+                      "installed, switched off"),
+            "kein_server": _t("an, aber kein Server eingetragen",
+                              "on, but no server set"),
+            "nicht_bereit": _t("an - die Räume kommen gleich",
+                               "on - the rooms arrive shortly"),
+            "bereit": (_t("an - %d Räume offen", "on - %d rooms open")
+                       % (n or 0)),
+        }.get(z, "?")
+
+    def seite_zusammen(self):
+        """Kapitel 7: Dragend Town und Netplay - was es kann und wie es
+        bei dir steht."""
+        modus, _name = self._town_stand()
+        bl = [("t", _t("Dragend verbindet MiSTer miteinander: deine "
+                       "Freunde sehen, was du spielst - und ihr spielt "
+                       "übers Internet zusammen.",
+                       "Dragend connects MiSTers: your friends see what you "
+                       "play - and you play together over the internet.")),
+              ("leer",),
+              ("h", "DRAGEND TOWN"),
+              ("d", _t("Ein Discord-Kanal für euch: „spielt gerade“, "
+                       "RetroAchievements-Erfolge, wer Mitspieler sucht. "
+                       "Mit dem eigenen Town-Bot dazu die Live-Tafel, "
+                       "Bestenlisten, das Town-Fenster am Fernseher, "
+                       "Freundesnachrichten, gemeinsame Wertungen, das "
+                       "Retro-Quiz des Tages und der Ticker auf der "
+                       "Hauptseite.",
+                       "A Discord channel for you all: \"is playing\", "
+                       "RetroAchievements, who is looking for players. With "
+                       "your own Town bot also the live board, charts, the "
+                       "town window on the TV, friend messages, shared "
+                       "ratings, the retro quiz of the day and the ticker "
+                       "on the main page.")),
+              ("kv", "Town", self._town_text())]
+        bl += self._werte(("town_spielt", "town_erfolge", "town_ticker_an",
+                           "town_wertungen_an"))
+        bl += [("leer",),
+               ("h", "NETPLAY"),
+               ("d", _t("Zwei MiSTer spielen NES, SNES und Game Boy "
+                        "zusammen - über euren eigenen Netplay-Server "
+                        "(misternetplay). Dragend zeigt die offenen Räume, "
+                        "A tritt bei; der Town-Bot meldet neue Räume in "
+                        "Discord, auf der Tafel und mit /netplay.",
+                        "Two MiSTers play NES, SNES and Game Boy together "
+                        "- over your own netplay server (misternetplay). "
+                        "Dragend shows the open rooms, A joins; the Town bot "
+                        "reports new rooms in Discord, on the board and "
+                        "with /netplay.")),
+               ("kv", "Netplay", self._netplay_text()),
+               ("kv", _t("Einrichten", "Set up"),
+                _t("mit dem Pad - System > Dragend Town > Netplay "
+                   "einrichten", "with the pad - System > Dragend Town > "
+                   "Set up netplay")
+                if modus == "bot" else
+                _t("per Script mit Tastatur - System > Scripts > "
+                   "Frontend Netplay Einrichten", "with the script and a "
+                   "keyboard - System > Scripts > Frontend Netplay "
+                   "Einrichten")),
+               ("d", _t("Beim Einrichten lädt Dragend misternetplay, prüft "
+                        "jede Datei und trägt Adresse, Schlüssel und Namen "
+                        "ein - mit dem Town-Bot ganz ohne Abtippen. Der "
+                        "Schlüssel wird nie angezeigt.",
+                        "When setting up, Dragend downloads misternetplay, "
+                        "checks every file and enters address, key and name "
+                        "- with the Town bot without any typing. The key is "
+                        "never shown."))]
+        return Seite(7, self._kapitel_titel(7), bl)
+
+    def seite_alles(self):
+        """Kapitel 8: alles, was Dragend sonst noch kann - mit den echten
+        Werten aus dem Systemmenue."""
+        gr = self._einstellungen()
+        gesamt = sum(len(v) for v in gr.values())
+        bl = [("t", _t("%d Punkte im Systemmenü - hier das, was noch nicht "
+                       "zu sehen war, mit deinen Werten:",
+                       "%d entries in the system menu - here what has not "
+                       "been shown yet, with your values:") % gesamt)]
+        abschnitte = (
+            (("RETROACHIEVEMENTS", "RETROACHIEVEMENTS"),
+             ("Erfolge sammeln wie auf der Konsole - Hardcore, eigene "
+              "RA-Cores, dein Profil und die Erfolgsvitrine je Spiel.",
+              "Collect achievements like on the console - hardcore, own RA "
+              "cores, your profile and the showcase per game."),
+             ("ra_status", "ra_toggle")),
+            (("BILDSCHIRMSCHONER UND ATTRACT-MODUS",
+              "SCREENSAVER AND ATTRACT MODE"),
+             ("Steht der MiSTer still, zeigt Dragend Cover - oder spielt "
+              "echte Spiele an, aus den Systemen deiner Wahl.",
+              "When the MiSTer is idle, Dragend shows covers - or plays "
+              "real games, from the systems you pick."),
+             ("attract", "attract_art", "attract_delay",
+              "attract_systeme")),
+            (("DEINE BIBLIOTHEK", "YOUR LIBRARY"),
+             ("Cover und Spieledaten nachladen, ein Eintrag je Titel mit "
+              "Versionswahl, Mehr-Disc-Spiele, der ROM-Wächter für neue "
+              "Spiele, die Arcade-Prüfung und ähnliche Spiele.",
+              "Download covers and game data, one entry per title with a "
+              "version choice, multi-disc games, the ROM watcher for new "
+              "games, the arcade check and similar games."),
+             ("fremdquellen", "multidisc", "versionen", "romwacht")),
+            (("HEFTE UND WERTUNGEN", "MAGAZINES AND RATINGS"),
+             ("Die Tests der Zeitschriften (Kultboy), deine eigenen "
+              "Wertungen als Testkasten und Monatsheft, die Zeitmaschine.",
+              "The magazine reviews (Kultboy), your own ratings as review "
+              "box and monthly issue, the time machine."),
+             ("kultboy_an", "wertungen", "zeitmaschine_an")),
+            (("STREAMEN", "STREAMING"),
+             ("Ein Overlay für OBS und das Bild des MiSTer im Browser.",
+              "An overlay for OBS and the MiSTer picture in the browser."),
+             ("stream_overlay", "screen_mirror")),
+            (("SICHER UND GEPFLEGT", "SAFE AND CARED FOR"),
+             ("Sicherung, Spielstände, Speicherplatz, Erste Hilfe, die "
+              "Vorversion zurückholen, Fehlerbericht und Updates.",
+              "Backup, save games, disk space, first aid, going back to the "
+              "previous version, error report and updates."),
+             ("sicherung", "spielstaende", "update_check", "update_all")),
+            (("GEHEIMNISSE", "SECRETS"),
+             ("Versteckte Farbschemata, Töne und ein Entwicklerraum - "
+              "gefunden mit Tastenfolgen.",
+              "Hidden colour schemes, sounds and a developer room - found "
+              "with key sequences."),
+             ("secrets",)),
+        )
+        for (hde, hen), (dde, den), kinds in abschnitte:
+            bl += [("leer",), ("h", _t(hde, hen)), ("d", _t(dde, den))]
+            bl += self._werte(kinds)
+        bl += [("leer",), ("h", _t("IM BROWSER UND AM PC", "IN THE BROWSER "
+                                   "AND ON THE PC")),
+               ("d", _t("Die Verwaltung im Browser: Einstellungen, Town, "
+                        "Spiele, Cover und Miniaturen vom Handy oder PC aus. "
+                        "Dragend PC: ROMs und Cover am Windows-PC "
+                        "vorbereiten und auf die Karte bringen.",
+                        "The management in the browser: settings, Town, "
+                        "games, covers and thumbnails from phone or PC. "
+                        "Dragend PC: prepare ROMs and covers on a Windows "
+                        "PC and bring them to the card."))]
+        adr = None
+        try:
+            if getattr(self.fe, "verwaltung", None) is not None:
+                adr = self.fe.verwaltung_adresse()
+        except Exception:                                # noqa: BLE001
+            adr = None
+        if adr:
+            bl.append(("kv", _t("Verwaltung", "Management"), adr))
+        return Seite(8, self._kapitel_titel(8), bl)
+
     def seite_ergebnis(self):
         schemata, geheim = self._schemata()
         gr = self._einstellungen()
@@ -1450,13 +1671,17 @@ class Vorfuehrung(object):
         if rk:
             bl.append(("kv", _t("Zurück aus dem Spiel", "Back from a game"),
                        "%s s" % _dez(rk[0] / 1000.0, 2)))
+        # Build 427
+        bl += [("kv", "Town", self._town_text()),
+               ("kv", "Netplay", self._netplay_text())]
         bl += [("kv", _t("Rechenkern", "Engine"), self._c_modul()),
                ("leer",),
                ("gross", _t("Das ist Dragend.", "This is Dragend.")),
                ("gross", _t("Deine Sammlung. Dein Design.",
                             "Your collection. Your design.")),
-               ("gross", _t("Deine Geschwindigkeit.", "Your speed."))]
-        return Seite(7, self._kapitel_titel(7), bl,
+               ("gross", _t("Deine Geschwindigkeit.", "Your speed.")),
+               ("gross", _t("Deine Freunde.", "Your friends."))]
+        return Seite(9, self._kapitel_titel(9), bl,
                      fuss=_t("Nichts auf der Karte geändert.",
                              "Nothing on the card was changed."))
 
@@ -1887,6 +2112,19 @@ class Vorfuehrung(object):
                                    TOWN_FENSTER_TASTEN, 1.5, erster=3.0,
                                    name="Town-Fenster")
 
+    # --- Build 427: Kapitel 7 und 8 live -------------------------------
+    def _schirm_live(self, methode, tasten, name, erster=2.5, pause=1.4):
+        """Ein echter Bildschirm des Frontends mit festem Drehbuch - nur
+        hoch/runter, am Ende B. Fehlt er hier, wird er uebersprungen."""
+        def ausfuehren(dauer):
+            fn = getattr(self.fe, methode, None)
+            if fn is None:
+                self._log("%s fehlt - %s uebersprungen" % (methode, name))
+                return None
+            return self._ablauf_zeigen(fn, dauer, tasten, pause,
+                                       erster=erster, name=name)
+        return ausfuehren
+
     def _zeitreise_live(self, dauer):
         """Die Zeitmaschine: am Rad drehen, reisen, die Spiele des Jahres,
         zurueck in die Gegenwart. Nur, wenn sie schon vorbereitet ist -
@@ -2128,18 +2366,84 @@ class Vorfuehrung(object):
                     ausfuehren=self._demo_station("schirm:jahr")),
             Schritt(6, L, "tagebuch", 5 * d,
                     ausfuehren=self._demo_station("schirm:tagebuch")),
-            Schritt(6, L, "town_menue", 7 * d,
+            # Build 427: Kapitel 7 - zusammen spielen
+            Schritt(7, S_, "zusammen", 15 * d, bauen=self.seite_zusammen),
+            Schritt(7, L, "town_menue", 7 * d,
                     ausfuehren=self._demo_station("einst:sys_group_town"),
                     ansage=ansage("DRAGEND TOWN", "DRAGEND TOWN",
                                   "Deine Freunde am MiSTer: wer spielt, "
                                   "Bestenlisten, Quiz und Verlauf.",
                                   "Your friends on the MiSTer: who is "
                                   "playing, charts, quiz and feed.")),
-            Schritt(6, L, "town_tafel", 9 * d,
+            Schritt(7, L, "town_tafel", 9 * d,
                     ausfuehren=self._town_tafel_live),
-            Schritt(6, L, "town_fenster", 10 * d,
+            Schritt(7, L, "town_fenster", 10 * d,
                     ausfuehren=self._town_fenster_live),
-            Schritt(7, S_, "ergebnis", 16 * d, bauen=self.seite_ergebnis),
+            Schritt(7, L, "netplay", 10 * d,
+                    ausfuehren=self._schirm_live(
+                        "netplay_raeume_bildschirm", NETPLAY_TASTEN,
+                        "Netplay-Raeume"),
+                    ansage=ansage("NETPLAY-RÄUME", "NETPLAY ROOMS",
+                                  "Wer gerade auf einen Mitspieler wartet - "
+                                  "A tritt bei. Fehlt noch etwas, steht hier, "
+                                  "was.", "Who is waiting for a player right "
+                                  "now - A joins. If something is missing, it "
+                                  "says what.")),
+            # Build 427: Kapitel 8 - alles, was Dragend kann
+            Schritt(8, S_, "alles", 22 * d, bauen=self.seite_alles),
+        ] + [
+            Schritt(8, L, "menue_" + gruppe[10:], 5 * d,
+                    ausfuehren=self._demo_station("einst:" + gruppe),
+                    ansage=(ansage("DAS GANZE SYSTEMMENÜ",
+                                   "THE WHOLE SYSTEM MENU",
+                                   "Gruppe für Gruppe - jeder Punkt zeigt "
+                                   "seinen Wert.", "Group by group - every "
+                                   "entry shows its value.")
+                            if k == 0 else None))
+            for k, gruppe in enumerate(MENUE_RUNDGANG)
+        ] + [
+            Schritt(8, L, "erste_hilfe", 8 * d,
+                    ausfuehren=self._schirm_live(
+                        "erste_hilfe_bildschirm", BLAETTERN_TASTEN,
+                        "Erste Hilfe", erster=3.0),
+                    ansage=ansage("ERSTE HILFE", "FIRST AID",
+                                  "Dragend sieht nach, was nicht stimmt - "
+                                  "und ändert dabei nichts.",
+                                  "Dragend checks what is wrong - and "
+                                  "changes nothing.")),
+            Schritt(8, L, "speicherplatz", 7 * d,
+                    ausfuehren=self._schirm_live(
+                        "speicherplatz_bildschirm", BLAETTERN_TASTEN,
+                        "Speicherplatz", erster=3.0),
+                    ansage=ansage("SPEICHERPLATZ", "DISK SPACE",
+                                  "Karte und USB - und wie viel jedes "
+                                  "System belegt.", "Card and USB - and how "
+                                  "much every system takes.")),
+            Schritt(8, L, "netzwerk", 6 * d,
+                    ausfuehren=self._schirm_live(
+                        "netzwerk_bildschirm", ("down", "up"),
+                        "Netzwerk", erster=2.5, pause=1.5),
+                    ansage=ansage("NETZWERK & BLUETOOTH",
+                                  "NETWORK & BLUETOOTH",
+                                  "Verbindung, Adresse der Verwaltung, WLAN "
+                                  "und Pads koppeln.", "Connection, address "
+                                  "of the management, WiFi and pairing "
+                                  "pads.")),
+            Schritt(8, L, "geheimnisse", 7 * d,
+                    ausfuehren=self._schirm_live(
+                        "draw_secrets_screen", ("down", "down", "down"),
+                        "Geheimnisse", erster=2.5, pause=1.2),
+                    ansage=ansage("GEHEIMNISSE", "SECRETS",
+                                  "Was du schon gefunden hast - der Rest "
+                                  "bleibt ein Rätsel.", "What you have found "
+                                  "so far - the rest stays a mystery.")),
+            Schritt(8, L, "testbild", 5 * d,
+                    ausfuehren=self._demo_station("schirm:crt"),
+                    ansage=ansage("DAS CRT-TESTBILD", "THE CRT TEST PATTERN",
+                                  "Zum Einstellen der Röhre: Geometrie und "
+                                  "Farben.", "For adjusting the tube: "
+                                  "geometry and colours.")),
+            Schritt(9, S_, "ergebnis", 16 * d, bauen=self.seite_ergebnis),
         ]
 
     def _taste_behandeln(self, akt, i, n):

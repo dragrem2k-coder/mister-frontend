@@ -80,7 +80,7 @@ everything else is in the [changelog](CHANGELOG_EN.md):
 - **One entry per title** with a version choice, a **ROM watcher** that
   shows new games after 2-3 seconds, and an **arcade check** that tells
   you why a game won't start.
-- **The presentation** in seven chapters now starts a game itself,
+- **The presentation** in nine chapters now starts a game itself,
   pages through the manual and travels with the time machine. Plus a
   **MiSTer background in Dragend style** and **Christmas decorations**.
 - **Explained:** every system-menu item explained - as a PDF and right

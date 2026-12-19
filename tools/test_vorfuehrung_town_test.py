@@ -343,12 +343,14 @@ v._liste_kat = (3, 99, "Mega Drive")
 v._wahl = (0, [], spiel("Donkey Kong Country (USA)"))
 st = v.schritte()
 k3 = [s_.name for s_ in st if s_.kapitel == 3]
-k6 = [s_.name for s_ in st if s_.kapitel == 6]
+k6 = [s_.name for s_ in st if s_.kapitel == 7]
 check("Kapitel 3: der eigene Test nach dem Heft-Test",
       k3 == ["snes", "spiel", "anleitung", "heft", "eigener_test",
              "zeitreise"], k3)
-check("Kapitel 6: Dragend Town (Menue, Tafel, Fenster) am Ende",
-      k6[-3:] == ["town_menue", "town_tafel", "town_fenster"], k6)
+check("Kapitel 7 (seit Build 427): Dragend Town (Menue, Tafel, Fenster), "
+      "dann Netplay",
+      k6[-4:] == ["town_menue", "town_tafel", "town_fenster", "netplay"],
+      k6)
 ansagen = {s_.name: " ".join(s_.ansage[1]) for s_ in st if s_.ansage}
 check("die Ansagen nennen Liste und Spiel",
       "Mega Drive" in ansagen.get("liste_liste", "")
@@ -357,8 +359,8 @@ v._liste_kat, v._wahl = None, None
 st = v.schritte()
 check("ohne Wahl: allgemeine Ansagen", "Super Mario World" not in " ".join(
     " ".join(s_.ansage[1]) for s_ in st if s_.ansage))
-check("sieben Kapitel, lueckenlos",
-      sorted(set(s_.kapitel for s_ in st)) == list(range(1, 8))
+check("neun Kapitel, lueckenlos",
+      sorted(set(s_.kapitel for s_ in st)) == list(range(1, 10))
       and [s_.kapitel for s_ in st] == sorted(s_.kapitel for s_ in st))
 
 shutil.rmtree(TMP, ignore_errors=True)

@@ -13,6 +13,16 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **The presentation now shows everything – in nine chapters.** New
+  chapter 7 *Playing together: Town and netplay* (what Town and netplay
+  can do and how things stand for you, then Town menu, board, Town
+  window and the netplay rooms live) and chapter 8 *Everything Dragend can
+  do* (an overview with your real values – RetroAchievements, attract
+  mode, library, magazines and ratings, streaming, backup, secrets,
+  management in the browser, Dragend PC –, then every group of the system
+  menu live, first aid, disk space, network & Bluetooth, secrets and the
+  CRT test pattern). View only: the presentation never presses A, joins
+  no room and saves nothing.
 - **Set up netplay from the town – with the pad (Town bot 2.1).** The
   owner enters `/netplay-adresse <address>:7845` once in Discord; then
   *System → Dragend Town → Set up netplay (from the town)* fetches address

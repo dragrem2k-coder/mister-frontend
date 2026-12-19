@@ -131,7 +131,7 @@ for W, Hh in ((1920, 1080), (1280, 720), (640, 480), (320, 240)):
     v = neu(fe, messung=messung_fest)
     v.oeffnen = (83.0, "Commodore 64", 2139)
     for name in ("willkommen", "sammlung", "designs", "einstellungen",
-                 "tempo", "dein", "ergebnis"):
+                 "tempo", "dein", "zusammen", "alles", "ergebnis"):
         try:
             seite = getattr(v, "seite_" + name)()
             mx = seite.zeichnen(fe, fm, 0, True)

@@ -13,6 +13,16 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Die Vorführung zeigt jetzt alles – in neun Kapiteln.** Neu Kapitel 7
+  *Zusammen spielen: Town und Netplay* (was Town und Netplay können und
+  wie es bei dir steht, dann Town-Menü, Tafel, Town-Fenster und die
+  Netplay-Räume live) und Kapitel 8 *Alles, was Dragend kann* (eine
+  Übersicht mit deinen echten Werten – RetroAchievements, Attract-Modus,
+  Bibliothek, Hefte und Wertungen, Streamen, Sicherung, Geheimnisse,
+  Verwaltung im Browser, Dragend PC –, dann jede Gruppe des Systemmenüs
+  live, Erste Hilfe, Speicherplatz, Netzwerk & Bluetooth, Geheimnisse
+  und das CRT-Testbild). Nur ansehen: die Vorführung drückt nie A, tritt
+  keinem Raum bei und speichert nichts.
 - **Netplay von der Town einrichten – mit dem Pad (Town-Bot 2.1).** Der
   Betreiber hinterlegt einmal in Discord `/netplay-adresse <Adresse>:7845`;
   danach holt Dragend unter *System → Dragend Town → Netplay einrichten

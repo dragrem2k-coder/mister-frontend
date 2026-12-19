@@ -80,7 +80,7 @@ Zeilen — alles Weitere im [Changelog](CHANGELOG.md):
 - **Ein Eintrag je Titel** mit Versionswahl, ein **ROM-Wächter**, der
   neue Spiele nach 2–3 Sekunden zeigt, und eine **Arcade-Prüfung**, die
   sagt, warum ein Spiel nicht startet.
-- **Die Vorführung** in sieben Kapiteln startet jetzt selbst ein Spiel,
+- **Die Vorführung** in neun Kapiteln startet jetzt selbst ein Spiel,
   blättert in der Anleitung und reist mit der Zeitmaschine. Dazu der
   **MiSTer-Hintergrund in Dragend-Optik** und die **Weihnachts-Deko**.
 - **Verständlich:** jeder Punkt im Systemmenü erklärt — als PDF und
