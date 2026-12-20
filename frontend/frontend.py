@@ -1340,6 +1340,8 @@ from fe.input import (
     REPEAT_ACTIONS, REPEAT_DELAY, REPEAT_INTERVAL, scan_devices,
     SWAP_OK_BACK_FILE, swap_ok_back_enabled, save_swap_ok_back,
     pad_ausstieg_weiter,
+    pad_wie_osd_weiter, pad_wie_osd_setzen, pad_wie_osd_art,
+    pad_wie_osd_aktiv,
 )
 
 from fe.art import (
@@ -31916,6 +31918,13 @@ class Frontend:
             self.draw(t("remap_cancelled"))
         else:
             KEYMAP.update(new_map)
+            # BUILD 434: aufgenommen wurde mit den Tasten, wie sie gerade
+            # liegen (read_raw_key liefert die umgelegten Codes). Steht
+            # "Pad-Tasten wie im OSD" auf automatisch, wuerde es durch die
+            # neue eigene Belegung auf "aus" kippen - und die Belegung
+            # passte nicht mehr. Deshalb den Stand festschreiben.
+            if pad_wie_osd_art() == "auto":
+                pad_wie_osd_setzen("an" if pad_wie_osd_aktiv() else "aus")
             try:
                 os.makedirs(os.path.dirname(KEYMAP_CUSTOM_FILE),
                             exist_ok=True)
@@ -36508,10 +36517,22 @@ class Frontend:
                                 os.remove(SWAP_OK_BACK_FILE)
                             except OSError:
                                 pass
+                            # Build 434: und "Pad-Tasten wie im OSD"
+                            # wieder auf automatisch
+                            pad_wie_osd_setzen("auto")
+                            self.inp.pad_ausstieg_neu()
                             self.draw(t("remap_done"))
                             time.sleep(1.0)
                         elif kind == "swap_ok_back":
                             save_swap_ok_back(not swap_ok_back_enabled())
+                            # Build 434: "automatisch" haengt daran
+                            self.inp.pad_ausstieg_neu()
+                            self._refresh_system_category()
+                        elif kind == "pad_wie_osd":
+                            # Build 434: automatisch -> an -> aus;
+                            # wirkt sofort, auf jedes Pad.
+                            pad_wie_osd_weiter()
+                            self.inp.pad_ausstieg_neu()
                             self._refresh_system_category()
                         elif kind == "pad_ausstieg":
                             # Build 396: auto -> L+R+Select+Start ->

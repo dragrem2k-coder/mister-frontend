@@ -54,6 +54,12 @@ STELLEN = {
     "select": 10, "start": 11, "l2": 32, "r2": 33,
 }
 
+# Build 434: die Richtungen (Stelle 0-3) und ihr Code im Frontend
+RICHTUNG_STELLEN = {"rechts": 0, "links": 1, "runter": 2, "hoch": 3}
+DPAD = {"hoch": 0x220, "runter": 0x221, "links": 0x222, "rechts": 0x223}
+# Pseudo-Codes der Analog-Trigger im Frontend (fe/input.py AXIS_L2/R2)
+AXIS_L2, AXIS_R2 = -2, -5
+
 # Rolle -> Code, den das Frontend fuer diese Rolle kennt (fe/input.py)
 STANDARD = {
     "a": 304, "b": 305, "x": 307, "y": 308, "l": 310, "r": 311,
@@ -69,6 +75,16 @@ def datei_name(vid, pid, ordner=None):
     return os.path.join(ordner or MAP_ORDNER,
                         "input_%04x_%04x_v4.map" % (vid & 0xFFFF,
                                                     pid & 0xFFFF))
+
+
+def _achse(wert):
+    """Ein Eintrag als (Achse, Seite) - oder None. Seite 1 = positive
+    Seite (MiSTer: KEY_EMU + (Achse << 1) + 1 fuer das Maximum, input.cpp).
+    Nur ohne Merker in den oberen 16 Bit."""
+    if not wert or wert < KEY_EMU or wert >= KEY_EMU + 0x100:
+        return None
+    rest = wert - KEY_EMU
+    return rest >> 1, rest & 1
 
 
 def _taste(wert):
@@ -92,6 +108,20 @@ def auswerten(roh):
         code = _taste(werte[stelle])
         if code is not None:
             tasten[rolle] = code
+    # Build 434: Richtungen und L2/R2 - als Taste oder als Achse
+    richtung_tasten, richtung_achsen, trigger_achsen = {}, {}, {}
+    for rolle, stelle in RICHTUNG_STELLEN.items():
+        code = _taste(werte[stelle])
+        if code is not None:
+            richtung_tasten[rolle] = code
+        else:
+            achse = _achse(werte[stelle])
+            if achse is not None:
+                richtung_achsen[rolle] = achse
+    for rolle in ("l2", "r2"):
+        achse = _achse(werte[STELLEN[rolle]])
+        if achse is not None:
+            trigger_achsen[rolle] = achse
     o1, o2 = werte[OSD_1], werte[OSD_2]
     halten = (o1 & 0xFFFF) == OSD_HALTEN_MERKER
     if halten:
@@ -101,7 +131,10 @@ def auswerten(roh):
             o2 = o1
         osd = {_taste(o1), _taste(o2)}
     osd.discard(None)
-    return {"tasten": tasten, "osd": frozenset(osd), "osd_halten": halten}
+    return {"tasten": tasten, "osd": frozenset(osd), "osd_halten": halten,
+            "richtung_tasten": richtung_tasten,
+            "richtung_achsen": richtung_achsen,
+            "trigger_achsen": trigger_achsen}
 
 
 def lesen(vid, pid, ordner=None):
@@ -124,12 +157,20 @@ def hat_select_start(tasten_faehig):
     return BTN_SELECT in tasten_faehig and BTN_START in tasten_faehig
 
 
-def umbelegung(belegung, tasten_faehig):
-    """{Code am Pad: Code fuer das Frontend} - nur fuer ein Pad OHNE die
-    ueblichen Select/Start-Codes (wie das PlayStation-Classic-Pad).
-    Pads, die sie haben (Xbox, Switch, 8BitDo ...), bleiben genau wie
-    bisher: leeres Woerterbuch."""
-    if not belegung or hat_select_start(tasten_faehig):
+def umbelegung(belegung, tasten_faehig, voll=False):
+    """{Code am Pad: Code fuer das Frontend}.
+
+    voll=False (bis Build 433 immer): nur fuer ein Pad OHNE die
+    ueblichen Select/Start-Codes (wie das PlayStation-Classic-Pad);
+    Pads, die sie haben (Xbox, Switch, 8BitDo ...), bekommen nichts.
+
+    voll=True (Build 434, "Pad-Tasten wie im OSD"): fuer JEDES Pad mit
+    OSD-Datei - jede Rolle auf die Taste, die im OSD dafuer steht. Dazu
+    Richtungen, die im OSD auf einer TASTE liegen (Arcade-Encoder, Pads
+    mit Steuerkreuz als Tasten): auf BTN_DPAD_*."""
+    if not belegung:
+        return {}
+    if not voll and hat_select_start(tasten_faehig):
         return {}
     raus = {}
     for rolle in ("a", "b", "x", "y", "l", "r", "l2", "r2",
@@ -138,8 +179,36 @@ def umbelegung(belegung, tasten_faehig):
         if code is None or code in raus:
             continue
         raus[code] = STANDARD[rolle]
+    if voll:
+        for rolle, code in belegung.get("richtung_tasten", {}).items():
+            if code not in raus:
+                raus[code] = DPAD[rolle]
     # Was gleich bleibt, braucht keinen Eintrag
     return {k: v for k, v in raus.items() if k != v}
+
+
+def achsen(belegung):
+    """Build 434: ({Achse: (waagerecht, umgekehrt)}, {Achse: (Pseudo-
+    Code, Seite)}) - die Achsen, auf denen im OSD die Richtungen und
+    L2/R2 liegen. Leer ohne Datei.
+
+    Waagerecht: rechts/links liegen darauf. Umgekehrt: "rechts" (bzw.
+    "runter") ist die NEGATIVE Seite. Seite beim Trigger: 1 = gedrueckt
+    zur positiven Seite hin (der Normalfall), 0 = zur negativen."""
+    if not belegung:
+        return {}, {}
+    richt = {}
+    for rolle, (achse, seite) in belegung.get("richtung_achsen", {}).items():
+        waagerecht = rolle in ("rechts", "links")
+        positiv = rolle in ("rechts", "runter")
+        umgekehrt = (seite == 1) != positiv
+        richt.setdefault(achse, (waagerecht, umgekehrt))
+    trig = {}
+    for rolle, (achse, seite) in belegung.get("trigger_achsen", {}).items():
+        if achse in richt or achse in trig:
+            continue
+        trig[achse] = (AXIS_L2 if rolle == "l2" else AXIS_R2, seite)
+    return richt, trig
 
 
 # BUILD 396: WELCHE KOMBINATION.

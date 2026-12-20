@@ -4679,6 +4679,28 @@ Pad. Wer lieber alle vier Tasten will, legt im OSD das OSD auf „Taste
 halten“. Ohne OSD-Belegung erkennt das Frontend ein PlayStation-Classic-
 Pad selbst (L, R, Select, Start = Tasten 7–10).
 
+**Pad-Tasten wie im OSD (seit Build 434).** Seit diesem Build folgt
+**jedes** Pad mit OSD-Belegung ihr auch im Menü, nicht nur die Pads ohne
+Select/Start. Liegt A im OSD auf der rechten Taste (Nintendo-Art, etwa bei
+einem 8BitDo), bestätigt im Frontend die rechte Taste und B (unten) geht
+zurück. X und Y, L2/R2 (auch als Analog-Trigger) und das Steuerkreuz kommen
+ebenfalls aus der Belegung, auch dann, wenn es dort auf Tasten oder einer
+ungewöhnlichen Achse liegt. Der Schalter dazu steht unter *System →
+Eingabe & Sprache*: **„Pad-Tasten wie im OSD“**:
+
+- **automatisch** (Vorgabe): an, außer du hast im Frontend schon selbst
+  eingegriffen, also „Bestätigen/Abbrechen vertauschen“ eingeschaltet oder
+  mit *Tastenbelegung anpassen* eigene Pad-Tasten gespeichert. Dann
+  bleibt es wie bisher, damit deine Einstellung nicht durcheinandergerät.
+  Die Zeile zeigt, was gerade gilt: „automatisch (an)“ oder
+  „automatisch (aus)“.
+- **AN**: immer wie im OSD.
+- **AUS**: wie bis Build 433.
+
+Die Belegungsdatei wird nur gelesen, nie geschrieben. *Auf
+Standardbelegung zurücksetzen* stellt den Schalter wieder auf
+automatisch.
+
 **Ausstieg am Pad: L+R+L2+R2 (seit Build 396).** Manche Empfänger fangen
 Select-Kombinationen selbst ab: Ein 8BitDo-Empfänger im
 PlayStation-Classic-Modus meldet sich bei L + R + Select (mit oder ohne
@@ -5200,6 +5222,7 @@ Die drei Schalter erscheinen erst, wenn Town im Browser eingerichtet ist
 | Sprache: Deutsch / Englisch | `language` |
 | Tastenbelegung anpassen | `remap` |
 | Auf Standardbelegung zurücksetzen | `remap_reset` |
+| Pad-Tasten wie im OSD: automatisch / AN / AUS (seit Build 434) | `pad_wie_osd` |
 | Bestätigen/Abbrechen vertauschen: AN/AUS | `swap_ok_back` |
 | Ausstieg am Pad: automatisch / L+R+Select+Start / L+R+L2+R2 (seit Build 396) | `pad_ausstieg` |
 | Controller-Test: zeigt jede gedrückte Taste (seit Build 335) | `padtest` |

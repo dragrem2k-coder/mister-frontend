@@ -15591,3 +15591,23 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Volle Testreihe: 289 Tests; 288 gruen, test_bench.py im Lauf einmal
   zeitabhaengig rot ("klares Urteil" der Flip-Messung), einzeln gruen.
   Mutationen: mut433 14/14 rot.
+
+## Nachtrag Build 434
+
+- WUNSCH: "Tastenbelegung genauso wie im OSD". Datei des Nutzers
+  input_2dc8_3106_v4.map: A=305 (rechts), B=304 (unten), X=308, Y=307,
+  Hat 0x320-0x323, L2/R2 = 0x305/0x30b (ABS_Z/ABS_RZ Maximum), OSD 0x13c.
+- `fe/osd_belegung.py`: `_achse()` (KEY_EMU + (Achse<<1) + Seite, ohne
+  Merker), auswerten() liefert dazu richtung_tasten/richtung_achsen/
+  trigger_achsen; `umbelegung(..., voll)`; `achsen()`.
+- `fe/input.py`: `pad_wie_osd_art/_setzen/_weiter/_aktiv`,
+  `eigene_pad_belegung()`, `_osd_achsen_oeffnen()` (absinfo + Maske);
+  `_translate`/`_richtung_aus_wert` mit richtungs_achsen (waagerecht,
+  umgekehrt) und trigger_achsen (Pseudo-Code, Seite).
+- Menue "Pad-Tasten wie im OSD" (sys_pad_wie_osd*), Systemtext, Vorfuehrung,
+  Handbuch/Manual; Assistent schreibt den Stand fest; "Auf
+  Standardbelegung zuruecksetzen" -> automatisch; "vertauschen" stellt
+  jedes Pad neu ein.
+- PRUEFUNG: `test_pad_wie_osd_434.py` (seine Datei, Arcade-Encoder mit
+  Richtungstasten, Pad mit HAT1 umgekehrt und L2 auf ABS_BRAKE).
+- Volle Testreihe: 290 Tests, alle gruen. Mutationen: mut434 18/18 rot.

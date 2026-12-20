@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-433",
-  "summary": "Die Hauptseite blättert schneller: Galerie-Seitenwechsel ohne Neuaufbau, Weihnachtsdeko aus dem Zwischenspeicher, Kategoriebilder vorgeladen.",
-  "details": "BUILD 433. Galerie der Hauptseite: cat_scroll nicht mehr im Schnellpfad-Schluessel, Seitenwechsel raeumt nur das Leistenband (Bildpunktvergleich gegen vollen Aufbau). weihnachten.kopf_deko: fertiger Streifen je Lage (vorher->nachher, samt malen()-Stand). Eigener MiniaturLader logo-lader (256 Auftraege, bricht bei Tasten nicht ab) fuer die Kategoriebilder der Ansicht: beim Start, je Ansicht im Leerlauf und nach einem Spiel. Test: test_galerie_seite_433.py."
+  "build_id": "2026-11-28-434",
+  "summary": "Jedes Pad folgt jetzt seiner Belegung aus dem MiSTer-OSD: A bestätigt, B geht zurück, dazu X/Y, L2/R2 und Steuerkreuz – abschaltbar unter Eingabe & Sprache.",
+  "details": "BUILD 434. fe/osd_belegung.py: Richtungen (Stelle 0-3) und L2/R2 als Taste oder Achse (KEY_EMU + (Achse<<1) + Seite); umbelegung(voll=True) fuer jedes Pad, Richtungstasten -> BTN_DPAD_*; achsen() -> Richtungs- und Trigger-Achsen. fe/input.py: pad_wie_osd (auto/an/aus; auto aus bei swap_ok_back oder eigener Pad-Belegung), osd_belegung_setzen setzt richtungs_achsen/trigger_achsen und oeffnet fehlende Achsen (Maske), _translate/_richtung_aus_wert danach. Menue, Systemtext, Vorfuehrung, Assistent schreibt Stand fest, Zuruecksetzen -> auto. Test: test_pad_wie_osd_434.py."
 }

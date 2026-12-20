@@ -1310,7 +1310,12 @@ def osd_belegung_setzen(dev, ordner=None):
             and not set(bel["tasten"].values()) & set(faehig):
         bel = None
     dev.osd_belegung = bel
-    dev.umbelegung = OSDB.umbelegung(bel, faehig)
+    # Build 434: "Pad-Tasten wie im OSD" - siehe pad_wie_osd_aktiv().
+    voll = bool(bel) and pad and pad_wie_osd_aktiv()
+    dev.umbelegung = OSDB.umbelegung(bel, faehig, voll)
+    dev.richtungs_achsen, dev.trigger_achsen = (
+        OSDB.achsen(bel) if voll else ({}, {}))
+    _osd_achsen_oeffnen(dev)
     # Build 396: welche Kombination (System -> Eingabe & Sprache ->
     # "Ausstieg am Pad"); "auto" ist fuer jedes Pad ausser der
     # PlayStation-Classic-Art genau die bisherige.
@@ -1348,6 +1353,8 @@ def osd_belegung_setzen(dev, ordner=None):
         if dev.umbelegung:
             teile.append("umgelegt %s" % ", ".join(
                 "%d->%d" % kv for kv in sorted(dev.umbelegung.items())))
+        if voll:
+            teile.append("wie im OSD")
         if dev.ausstieg:
             codes, lang, osd = dev.ausstieg
             teile.append("Ausstieg %s%s%s%s" % (
@@ -1373,6 +1380,77 @@ def pad_ausstieg_art():
     except OSError:
         return "auto"
     return art if art in OSDB.ARTEN else "auto"
+
+
+# BUILD 434: "Pad-Tasten wie im OSD" - siehe pad_wie_osd_aktiv().
+PAD_WIE_OSD_FILE = "/media/fat/frontend/pad_wie_osd"
+PAD_WIE_OSD_ARTEN = ("auto", "an", "aus")
+
+
+def pad_wie_osd_art():
+    """"auto" (Vorgabe), "an" oder "aus"."""
+    try:
+        with open(PAD_WIE_OSD_FILE, encoding="utf-8") as f:
+            art = f.read().strip()
+    except OSError:
+        return "auto"
+    return art if art in PAD_WIE_OSD_ARTEN else "auto"
+
+
+def pad_wie_osd_setzen(art):
+    """Speichern (ueber .tmp und os.replace); "auto" heisst: Datei weg."""
+    try:
+        if art not in ("an", "aus"):
+            if os.path.exists(PAD_WIE_OSD_FILE):
+                os.remove(PAD_WIE_OSD_FILE)
+        else:
+            d = os.path.dirname(PAD_WIE_OSD_FILE)
+            if d:
+                os.makedirs(d, exist_ok=True)
+            tmp = PAD_WIE_OSD_FILE + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(art)
+            os.replace(tmp, PAD_WIE_OSD_FILE)
+    except OSError as e:
+        LOG("Pad-Tasten wie im OSD: nicht gespeichert: %s" % e)
+    return pad_wie_osd_art()
+
+
+def pad_wie_osd_weiter():
+    arten = PAD_WIE_OSD_ARTEN
+    return pad_wie_osd_setzen(
+        arten[(arten.index(pad_wie_osd_art()) + 1) % len(arten)])
+
+
+def eigene_pad_belegung():
+    """Steht in keymap_custom.json mindestens eine Pad-Taste?"""
+    try:
+        with open(KEYMAP_CUSTOM_FILE) as f:
+            daten = json.load(f)
+        return any(int(k) >= PAD_CODE_AB for k in daten)
+    except (OSError, ValueError, TypeError, AttributeError):
+        return False
+
+
+def pad_wie_osd_aktiv():
+    """BUILD 434 - SOLLEN DIE PAD-TASTEN IM FRONTEND SO LIEGEN WIE IM OSD?
+
+    NUTZER: "ich hätte gerne das die tastenbelegung genauso ist wie im
+    osd selber". Seine Datei (8BitDo Ultimate, 2dc8:3106): A liegt auf
+    der rechten Taste (305), B auf der unteren (304) - das Frontend nahm
+    bisher fuer jedes Pad mit Select/Start die untere als Bestaetigen.
+
+    "an":   jedes Pad mit OSD-Datei folgt ihr (Tasten, Richtungen, L2/R2).
+    "aus":  wie bis Build 433 (nur Pads ohne Select/Start).
+    "auto": an - AUSSER der Nutzer hat im Frontend schon selbst
+            eingegriffen: "Bestaetigen/Abbrechen vertauschen" an, oder
+            eine eigene Belegung mit Pad-Tasten aus der Zeit davor. Die
+            sind auf die rohen Tasten gemacht; sie umzuwerfen waere genau
+            die Ueberraschung, die niemand will."""
+    art = pad_wie_osd_art()
+    if art in ("an", "aus"):
+        return art == "an"
+    return not swap_ok_back_enabled() and not eigene_pad_belegung()
 
 
 def pad_ausstieg_weiter():
@@ -1434,6 +1512,30 @@ def zeichen_fuer(code, umschalt=False, altgr=False):
     if altgr:
         return eintrag[2]
     return eintrag[1] if umschalt else eintrag[0]
+
+
+def _osd_achsen_oeffnen(dev):
+    """Build 434: Achsen aus der OSD-Datei, die das Geraet bisher nicht
+    abfragt (etwa ein zweites Steuerkreuz), dazunehmen - mit min/max und
+    in der Kernel-Maske. Achsen, die es nicht hat, fallen weg."""
+    achsen = getattr(dev, "axis", None)
+    fd = getattr(dev, "fd", None)
+    if achsen is None or fd is None:
+        return
+    neu = False
+    for tabelle in (getattr(dev, "richtungs_achsen", None) or {},
+                    getattr(dev, "trigger_achsen", None) or {}):
+        for ax in list(tabelle):
+            if ax in achsen:
+                continue
+            try:
+                achsen[ax] = _absinfo(fd, ax)
+                dev.axis_state[ax] = 0
+                neu = True
+            except (OSError, ValueError, TypeError):
+                tabelle.pop(ax, None)
+    if neu and getattr(dev, "maske_gesetzt", False):
+        dev.maske_gesetzt = _achsen_maske_setzen(fd, achsen)
 
 
 def umgelegt(dev, code):
@@ -1711,8 +1813,14 @@ class InputManager:
         Gelegenheiten, auseinanderzulaufen."""
         amin, amax = dev.axis[code]
         span = max(1, amax - amin)
-        if code in (ABS_Z, ABS_RZ):
-            return 1 if (value - amin) / span > 0.5 else 0
+        # Build 434: Trigger-Achsen aus der OSD-Datei (Seite 0 = zur
+        # negativen Seite hin gedrueckt)
+        trig = (getattr(dev, "trigger_achsen", None) or {}).get(code)
+        if trig is not None or code in (ABS_Z, ABS_RZ):
+            hoch = 1 if (value - amin) / span > 0.5 else 0
+            if trig is not None and not trig[1]:
+                return 1 - hoch
+            return hoch
         if code in (ABS_HAT0X, ABS_HAT0Y):
             return -1 if value < 0 else (1 if value > 0 else 0)
         rel = (value - amin) / span
@@ -2480,7 +2588,11 @@ class InputManager:
                     self._cancel_repeat()
                 return act
             return None
-        if etype == EV_ABS and code in (ABS_Z, ABS_RZ) and code in dev.axis:
+        _trig = getattr(dev, "trigger_achsen", None) or {}
+        if etype == EV_ABS and code in dev.axis and (
+                code in _trig or (code in (ABS_Z, ABS_RZ) and code not in
+                                  (getattr(dev, "richtungs_achsen", None)
+                                   or {}))):
             # Analoger L2/R2-Trigger: Schwellwert-Erkennung (>50% =
             # "gedrueckt"), danach ganz normal ueber KEYMAP behandelt -
             # wie ein echter Tastencode frei belegbar (Pseudo-Code
@@ -2491,7 +2603,10 @@ class InputManager:
             if pressed == dev.axis_state.get(code, 0):
                 return None
             dev.axis_state[code] = pressed
-            pseudo_code = AXIS_L2 if code == ABS_Z else AXIS_R2
+            if code in _trig:                    # Build 434
+                pseudo_code = _trig[code][0]
+            else:
+                pseudo_code = AXIS_L2 if code == ABS_Z else AXIS_R2
             key_id = (dev.path, "a2", code)
             act = KEYMAP.get(pseudo_code)
             if not pressed:
@@ -2512,7 +2627,16 @@ class InputManager:
             if direction == 0:
                 self._release(key_id)
                 return None
-            if code in (ABS_HAT0X, ABS_X):
+            # Build 434: wie im OSD - welche Achse waagerecht ist und ob
+            # sie andersherum laeuft
+            _ri = (getattr(dev, "richtungs_achsen", None) or {}).get(code)
+            if _ri is not None:
+                waagerecht = _ri[0]
+                if _ri[1]:
+                    direction = -direction
+            else:
+                waagerecht = code in (ABS_HAT0X, ABS_X)
+            if waagerecht:
                 act = "left" if direction < 0 else "right"
             else:
                 act = "up" if direction < 0 else "down"

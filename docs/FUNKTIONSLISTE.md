@@ -141,11 +141,12 @@ gerade geht.
 - `Beim Start auf NAS/Netzwerk warten: AUS -> einschalten (automatisch erkannt)`
 - `Autostart: AUS -> einschalten (Frontend startet zusammen mit dem MiSTer)`
 
-### Eingabe & Sprache (6 Eintraege)
+### Eingabe & Sprache (7 Eintraege)
 
 - `Sprache: Deutsch -> auf Englisch wechseln`
 - `Tastenbelegung anpassen`
 - `Auf Standardbelegung zurücksetzen`
+- `Pad-Tasten wie im OSD: automatisch (an) -> weiter`
 - `Bestätigen/Abbrechen vertauschen: AUS -> einschalten`
 - `Ausstieg am Pad: automatisch -> weiter`
 - `Controller-Test`

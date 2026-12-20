@@ -13,6 +13,15 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Pad buttons as in the OSD.** Every pad set up in the MiSTer OSD under
+  "Define joypad buttons" now works the same way in the frontend: on the
+  user's 8BitDo the right button (A) confirms and the bottom one (B) goes
+  back. X, Y, L2/R2 and the d-pad come from the mapping too, even when
+  they sit on buttons or an unusual axis there. New switch under *System
+  → Input & language*: automatic, ON or OFF. "Automatic" keeps everything
+  as before if you already swapped buttons or saved pad buttons of your
+  own in the frontend. The mapping file is only read.
+
 - **Main page scrolls faster.** In the gallery every page change of the
   strip cost 110–130 ms on the user's MiSTer instead of 30–50 ms, because
   the whole picture was rebuilt. Now only the strip, the large picture

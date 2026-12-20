@@ -4196,6 +4196,26 @@ set the OSD to "hold a button" in the OSD. Without an OSD mapping the
 frontend recognises a PlayStation Classic pad by itself (L, R, Select,
 Start = buttons 7–10).
 
+**Pad buttons as in the OSD (since build 434).** Since this build
+**every** pad with an OSD mapping follows it in the menus too, not only
+pads without Select/Start. If A sits on the right button in the OSD
+(Nintendo style, e.g. on an 8BitDo), the right button confirms in the
+frontend and B (bottom) goes back. X and Y, L2/R2 (also as analog
+triggers) and the d-pad come from the mapping as well, even when they sit
+on buttons or an unusual axis there. The switch is under *System → Input
+& language*: **"Pad buttons as in the OSD"**:
+
+- **automatic** (default): on, unless you already changed things in the
+  frontend yourself, i.e. turned on "Swap confirm/cancel" or saved pad
+  buttons of your own with *Configure buttons*. Then everything stays as
+  before, so your setup is not mixed up. The line shows what applies
+  right now: "automatic (on)" or "automatic (off)".
+- **ON**: always as in the OSD.
+- **OFF**: as up to build 433.
+
+The mapping file is only read, never written. *Reset to default
+mapping* sets the switch back to automatic.
+
 **Leaving a game on the pad: L+R+L2+R2 (since build 396).** Some
 receivers catch Select combinations themselves: an 8BitDo receiver in
 PlayStation Classic mode disconnects and reconnects on L + R + Select
@@ -4697,6 +4717,7 @@ The three switches only appear once Town is set up in the browser (see
 | Language: German / English | `language` |
 | Configure key mapping | `remap` |
 | Reset to default mapping | `remap_reset` |
+| Pad buttons as in the OSD: automatic / ON / OFF (since build 434) | `pad_wie_osd` |
 | Swap confirm/cancel: ON/OFF | `swap_ok_back` |
 | Back to frontend on the pad: automatic / L+R+Select+Start / L+R+L2+R2 (since build 396) | `pad_ausstieg` |
 | Controller test: shows every pressed button (since build 335) | `padtest` |

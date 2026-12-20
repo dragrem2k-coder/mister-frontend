@@ -96,6 +96,7 @@ from fe.update_check import (
 )
 from fe.scan import network_wait_enabled, network_wait_is_auto
 from fe.input import swap_ok_back_enabled, pad_ausstieg_art
+from fe.input import pad_wie_osd_art, pad_wie_osd_aktiv   # Build 434
 
 THEME_FILE = "/media/fat/frontend/theme"
 # BUGFIX (Nutzer-Rueckmeldung: "freigeschaltete Geheim-Themes sollten im
@@ -277,6 +278,11 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
     # Build 396: welche Pad-Kombination zurueck ins Frontend fuehrt.
     pad_ausstieg_label = t("sys_pad_ausstieg",
                            t("sys_pad_ausstieg_" + pad_ausstieg_art()))
+    # Build 434: Pad-Tasten wie im OSD
+    _pwo = pad_wie_osd_art()
+    if _pwo == "auto":
+        _pwo = "auto_an" if pad_wie_osd_aktiv() else "auto_aus"
+    pad_wie_osd_label = t("sys_pad_wie_osd", t("sys_pad_wie_osd_" + _pwo))
     sfx_label = t("sys_sfx_on") if sfx_enabled_flag() else t("sys_sfx_off")
     # Build 326: das Bootlogo zum Aussuchen - Dragend, Cirdan,
     # Zufall, neutral (siehe BOOT_LOGO_WAHLEN in fe/settings.py).
@@ -782,6 +788,8 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
             # save_swap_ok_back()/swap_ok_back_enabled() in fe/input.py):
             # ein einziger Umschalter statt der kompletten Remap-
             # Prozedur fuer genau diesen (haeufigsten) Einzelfall.
+            # Build 434: die Pad-Tasten so, wie sie im OSD liegen.
+            (pad_wie_osd_label, "pad_wie_osd", None),
             (swap_ok_back_label, "swap_ok_back", None),
             (pad_ausstieg_label, "pad_ausstieg", None),
             # Build 335: zeigt jede gedrueckte Taste (fe/padtest.py).

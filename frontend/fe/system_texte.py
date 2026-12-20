@@ -637,6 +637,13 @@ GRUPPEN = [
          dict(kinds=("remap_reset",), titel="Auf Standardbelegung zurücksetzen",
               text="Setzt alle Tasten auf die Werkseinstellung zurück.",
               vorgabe=None, marken=("sofort",)),
+         dict(kinds=("pad_wie_osd",), titel="Pad-Tasten wie im OSD",
+              text="Jedes Pad, das im MiSTer-OSD unter „Define joypad "
+                   "buttons“ eingerichtet ist, liegt im Frontend genauso: A "
+                   "bestätigt, B geht zurück, dazu Steuerkreuz und L2/R2 "
+                   "von dort. Automatisch an – außer du hast im Frontend "
+                   "schon selbst getauscht oder eine eigene Pad-Belegung.",
+              vorgabe="automatisch", marken=("sofort",)),
          dict(kinds=("swap_ok_back",), titel="Bestätigen/Abbrechen vertauschen",
               text="Für Pads, auf denen A und B andersherum liegen als "
                    "erwartet – ein Schalter statt der ganzen Belegung.",

@@ -13,6 +13,16 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Pad-Tasten wie im OSD.** Jedes Pad, das im MiSTer-OSD unter „Define
+  joypad buttons“ eingerichtet ist, liegt jetzt auch im Frontend so: Bei
+  deinem 8BitDo bestätigt die rechte Taste (A), die untere (B) geht
+  zurück. X, Y, L2/R2 und das Steuerkreuz kommen ebenfalls aus der
+  Belegung, auch wenn sie dort auf Tasten oder einer ungewöhnlichen Achse
+  liegen. Neuer Schalter unter *System → Eingabe & Sprache*:
+  automatisch, AN oder AUS. „Automatisch“ lässt alles beim Alten, wenn du
+  im Frontend schon selbst getauscht oder eigene Pad-Tasten gespeichert
+  hast. Die Belegungsdatei wird nur gelesen.
+
 - **Hauptseite blättert schneller.** In der Galerie kostete bei dir jeder
   Seitenwechsel der Leiste 110–130 ms statt 30–50 ms, weil dafür das ganze
   Bild neu entstand. Jetzt werden nur die Leiste, das große Bild und der
