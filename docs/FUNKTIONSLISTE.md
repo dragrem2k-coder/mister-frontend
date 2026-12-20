@@ -480,6 +480,7 @@ Quelltext selbst beschrieben ist.
 - **system_texte** - Die Texte fuer "Das Systemmenue erklaert" (Build 357)
 - **town** - Dragend Town - Dragend schreibt in einen Discord-Kanal (Build 399)
 - **town_wertung** - Gemeinsame Wertungen ueber Dragend Town (Build 411)
+- **uhrfest** - Warten, das einen Uhrsprung uebersteht (Build 431)
 - **versionen** - Regionen und Versionen unter
 - **versteckt** - Ausgeblendete Eintraege (Build 256)
 - **verwaltung** - Die Verwaltung im Browser (Build 387)

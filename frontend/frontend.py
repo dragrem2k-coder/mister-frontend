@@ -415,6 +415,7 @@ import fe.attract_spiel as ATTRACT_SPIEL
 import fe.netplay_raeume as NETPLAY_RAEUME   # Build 424
 import fe.netplay_einrichten as NETPLAY_EINRICHTEN   # Build 426
 import fe.ruckel as RUCKEL   # Build 429: Ruckel-Protokoll
+import fe.uhrfest as UHRFEST   # Build 431: Warten, das Uhrspruenge uebersteht
 import fe.versionen as VERSIONEN
 import fe.mister_favs as MFAV
 import fe.mister_system as MSYS
@@ -1614,6 +1615,7 @@ from fe.timekeeping import (
     NTP_EPOCH_OFFSET, NTP_SERVER, TIMEZONE_OFFSET_FILE, TIMEZONE_STEPS,
     _apply_ntp_result, _ntp_time, cycle_timezone_offset, format_timezone_offset,
     get_ntp_sync_ok, load_timezone_offset, save_timezone_offset, sync_system_clock_from_ntp,
+    zeitzone_text,
 )
 
 # LANGUAGE / TRANSLATIONS
@@ -21603,7 +21605,9 @@ class Frontend:
                                 self._ra_wand_daten(achievements))
                     except Exception:
                         pass   # Overlay-Push ist nie kritisch
-            stop_event.wait(self.RA_WATCH_POLL_INTERVAL)
+            # Build 431: uhrfest - nach einem Uhrsprung zurueck haette
+            # wait() auf Python 3.9 entsprechend lange geschlafen.
+            UHRFEST.ruhen(stop_event, self.RA_WATCH_POLL_INTERVAL)
 
     # ------------------------------------------------------------------
     # BUILD 327: DIE RA-SITZUNGSBILANZ.
@@ -24649,7 +24653,7 @@ class Frontend:
         # Menue - "Weiter" als eigene, zweite Option in dieser
         # Auswahl statt einer neuen Interaktionsart).
         while True:
-            tz_label = format_timezone_offset(load_timezone_offset())
+            tz_label = zeitzone_text()   # Build 431
             choice3 = self._wizard_choice(
                 t("wizard_step_title", 2, total, t("wizard_step_timezone")),
                 [t("wizard_timezone_current", tz_label),

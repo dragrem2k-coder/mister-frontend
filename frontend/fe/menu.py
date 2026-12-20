@@ -51,7 +51,7 @@ from fe.settings import (
     hintergrund_lesen, hintergrund_an,
     feinheiten_an,
 )
-from fe.timekeeping import format_timezone_offset, load_timezone_offset
+from fe.timekeeping import format_timezone_offset, load_timezone_offset, zeitzone_text
 import fe.mister_system as MSYS
 from fe.retroachievements import load_ra_config, ra_toggle_enabled
 # Build 329: das Gimmick unter Wartung.
@@ -260,7 +260,7 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
                       else "%.1fs" % (_zieh_ms / 1000.0))
     theme_names = THEME_NAMES_DE if current_lang() == "de" else THEME_NAMES_EN
     theme_label = t("sys_theme", theme_names.get(current_theme_name(), "?"))
-    tz_label = t("sys_timezone", format_timezone_offset(load_timezone_offset()))
+    tz_label = t("sys_timezone", zeitzone_text())   # Build 431
     netwait_label = t("sys_network_wait_on" if network_wait_enabled()
                       else "sys_network_wait_off")
     # NEU (siehe network_wait_is_auto() in fe/scan.py): solange der

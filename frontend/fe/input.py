@@ -25,6 +25,7 @@ from fe.hidraw import (_find_keyboard_hidraws, _hid_report_has_exit_key,
 from fe.reset_trigger import send_reset_combo
 from fe import osd_belegung as OSDB
 from fe import virtuelle_tastatur as VTAST
+from fe import uhrfest as UHRFEST   # Build 431
 
 KEYMAP_CUSTOM_FILE = "/media/fat/frontend/keymap_custom.json"
 
@@ -1666,7 +1667,20 @@ class InputManager:
 
     def _wache_schleife(self):
         takt = self._wache_takt
-        while not self._wache_ende.wait(takt):
+        # Build 431: UHRFEST.ruhen() statt _wache_ende.wait(takt). Nach
+        # einem Uhrsprung zurueck (beim Nutzer eine Stunde, kurz nach dem
+        # Start) haette wait() auf Python 3.9 so lange geschlafen - der
+        # Waechter waere genau dann taub gewesen. Siehe fe/uhrfest.py.
+        # Und weil er ohnehin alle 0,1 s wach ist: er meldet den Sprung.
+        melder = UHRFEST.SprungMelder()
+        while not UHRFEST.ruhen(self._wache_ende, takt):
+            try:
+                sprung = melder.pruefen()
+                if sprung is not None:
+                    LOG("UHR-SPRUNG: die Systemuhr ist um %s gesprungen"
+                        % UHRFEST.sprung_text(sprung))
+            except Exception:                            # noqa: BLE001
+                pass
             sperre = self._lese_lock
             # OHNE WARTEN: haelt die Hauptschleife die Sperre, liest sie
             # gerade selbst (oder ein Spiel laeuft, siehe

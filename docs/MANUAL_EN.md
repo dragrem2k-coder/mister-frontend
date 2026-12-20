@@ -1050,6 +1050,15 @@ time). After switching, the clock is re-synchronized immediately, no
 restart needed (provided a network is present at that moment). Without a
 setting: UTC.
 
+**Since build 431:** if you gave your MiSTer a time zone of its own (file
+`/media/fat/linux/timezone`), that one applies. Dragend then sets the
+clock in UTC and Linux works out local time, summer and winter time
+included. The menu then shows e.g. "Time zone: UTC+1 (MiSTer)", and
+Dragend's own offset plays no part. Before, both were added up and the
+clock jumped back an hour shortly after start. Dragend now also copes
+with such jumps itself: background tasks no longer wait on the wall
+clock, and the log notes a jump as `UHR-SPRUNG:`.
+
 ## 8f-2. ROMs on a NAS/network drive
 
 If your ROMs are on a network drive via CIFS/SMB or NFS instead of on an
@@ -3834,7 +3843,8 @@ line, from samples every 10 ms), and when something holds Python for
 more than 150 ms (one long call that stops everything else), a
 `GIL-STAU:` line names the culprit at once. Without the file it costs
 nothing; with it a few reads from `/proc` per button (in memory, not on
-the card) and a small sampler in the background. How:
+the card) and a small sampler in the background (**since build 431**
+it keeps running after a clock jump, too). How:
 create the file (e.g. over the network share or `touch
 /media/fat/frontend/ruckel_protokoll`), restart Dragend, use it normally
 for a while – where it stutters –, then *System → Maintenance → Report a

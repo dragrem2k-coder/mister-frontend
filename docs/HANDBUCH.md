@@ -1245,6 +1245,16 @@ Ortszeit einmalig manuell eingestellt werden. Im System-Menü:
 Umschalten wird die Uhr sofort neu synchronisiert, kein Neustart nötig
 (vorausgesetzt, gerade Netzwerk vorhanden). Ohne Einstellung: UTC.
 
+**Seit Build 431:** Hast du deinem MiSTer selbst eine Zeitzone gegeben
+(Datei `/media/fat/linux/timezone`), gilt diese. Dragend stellt die Uhr
+dann in UTC, und Linux rechnet die Ortszeit samt Sommer- und Winterzeit
+selbst. Im Menü steht dann z. B. „Zeitzone: UTC+1 (MiSTer)“, der eigene
+Versatz spielt keine Rolle. Vorher kamen beide zusammen, und die Uhr
+sprang kurz nach dem Start eine Stunde zurück. Solche Sprünge übersteht
+Dragend jetzt auch selbst: Die Hintergrund-Aufgaben warten nicht mehr
+auf die Uhrzeit, und das Protokoll vermerkt einen Sprung als
+`UHR-SPRUNG:`.
+
 ## 8f-2. ROMs auf einem NAS/Netzlaufwerk
 
 Liegen deine ROMs über CIFS/SMB oder NFS auf einem Netzlaufwerk statt
@@ -4285,7 +4295,8 @@ Zeile, aus Proben alle 10 ms), und hält etwas Python länger als 150 ms
 fest (ein langer Aufruf, der alles andere aufhält), steht sofort eine
 Zeile `GIL-STAU:` mit dem Verursacher im Protokoll. Ohne die Datei kostet
 das nichts; mit ihr je Taste ein paar Zugriffe auf `/proc` (im Speicher,
-nicht auf der Karte) und ein kleiner Probenehmer im Hintergrund. So
+nicht auf der Karte) und ein kleiner Probenehmer im Hintergrund
+(**seit Build 431** läuft er auch nach einem Uhrsprung weiter). So
 geht's: Datei anlegen (z. B. per Netzwerkfreigabe oder `touch
 /media/fat/frontend/ruckel_protokoll`), Dragend neu starten, eine Weile
 normal bedienen – dort, wo es stockt –, dann *System → Wartung → Fehler

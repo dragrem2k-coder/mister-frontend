@@ -13,6 +13,15 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Uhr ohne Sprung, Warten ohne Uhr.** Hat der MiSTer selbst eine
+  Zeitzone, stellt Dragend die Uhr jetzt in UTC und rechnet keinen
+  eigenen Versatz mehr dazu. Vorher sprang die Uhr kurz nach dem Start
+  eine Stunde zurück. Auf dem Python des MiSTer legte so ein Sprung
+  jedes Warten mit Frist eine Stunde lang still: den Probenehmer des
+  Ruckel-Protokolls, den Eingabe-Wächter und die RetroAchievements-Abfrage
+  im Spiel. Diese drei warten jetzt sprungfest, und das Protokoll
+  vermerkt einen Sprung als `UHR-SPRUNG:`.
+
 - **Ruckel-Protokoll: wo genau.** Zu jedem Ruckler steht jetzt auch die
   Stelle im Programm, an der Dragend gerade rechnete, und blockiert etwas
   länger als 150 ms alles andere, nennt eine eigene Zeile den

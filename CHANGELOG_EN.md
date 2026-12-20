@@ -13,6 +13,14 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Clock without a jump, waiting without the clock.** If the MiSTer has
+  a time zone of its own, Dragend now sets the clock in UTC and no longer
+  adds its own offset. Before, the clock jumped back an hour shortly
+  after start. On the MiSTer's Python such a jump froze every wait with a
+  deadline for an hour: the stutter log's sampler, the input watchdog
+  and the RetroAchievements polling during play. These three now wait
+  jump-proof, and the log notes a jump as `UHR-SPRUNG:`.
+
 - **Stutter log: where exactly.** Every stutter now also names the place
   in the program where Dragend was computing, and when something blocks
   everything else for more than 150 ms, a line of its own names the

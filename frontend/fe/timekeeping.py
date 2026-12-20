@@ -95,6 +95,28 @@ def format_timezone_offset(hours):
         return "UTC%s%d" % (sign, int(h))
     return "UTC%s%.1f" % (sign, h)
 
+def system_zeitzone():
+    """Build 431: der Versatz der Zeitzone, die Linux auf dem MiSTer
+    selbst kennt (Stunden, z.B. 1.0 im deutschen Winter) - oder None,
+    wenn Linux in reinem UTC rechnet (der Normalfall ohne
+    /media/fat/linux/timezone). Erkannt an time.timezone/time.daylight:
+    reines UTC hat beides 0; jede echte Zone hat einen Versatz oder eine
+    Sommerzeit (auch London: Versatz 0, aber Sommerzeit)."""
+    try:
+        if not time.daylight and not time.timezone:
+            return None
+        return time.localtime().tm_gmtoff / 3600.0
+    except (AttributeError, OSError, ValueError, OverflowError):
+        return None
+
+def zeitzone_text():
+    """Fuer Menue und Einrichtung: die Zone, die gerade gilt - die des
+    MiSTer (dann mit Vermerk), sonst der eigene Versatz."""
+    zone = system_zeitzone()
+    if zone is not None:
+        return "%s (MiSTer)" % format_timezone_offset(zone)
+    return format_timezone_offset(load_timezone_offset())
+
 def _ntp_time(server=NTP_SERVER, timeout=2.0):
     """Fragt die aktuelle Unix-Zeit per SNTP ab. Liefert None bei jedem
     Fehler (kein Internet, Zeitueberschreitung, unplausible Antwort) -
@@ -162,12 +184,32 @@ def _apply_ntp_result(unix_time):
         # Versatz (siehe load_timezone_offset()) selbst angewendet und
         # mit time.gmtime() formatiert - unabhaengig davon, was die
         # Systemzeitzone gerade zu sein glaubt.
-        offset_h = load_timezone_offset()
-        local_unix_time = unix_time + offset_h * 3600
-        ts = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(local_unix_time))
-        subprocess.run(["date", "-s", ts], capture_output=True, timeout=2.0)
-        NTP_SYNC_OK = True
-        LOG("NTP-Sync erfolgreich: Systemuhr auf %s gesetzt (UTC%+d)" % (ts, offset_h))
+        #
+        # BUILD 431: HAT DER MISTER SELBST EINE ZEITZONE, gilt sie - und
+        # die Uhr wird in UTC gestellt (date -u). Beim Nutzer stand im
+        # Log: Dragend stellt "13:04 (UTC+2)", wenige Sekunden spaeter
+        # stellt der MiSTer seine Uhr selbst richtig - 12:04, eine Stunde
+        # ZURUECK. Ein Sprung zurueck legt auf Python 3.9 jedes Warten
+        # mit Frist so lange still (siehe fe/uhrfest.py). Mit Zeitzone
+        # rechnet Linux die Ortszeit selbst; der eigene Versatz kaeme
+        # obendrauf. Ohne Zeitzone (Linux rechnet in UTC) bleibt alles
+        # wie bisher.
+        zone = system_zeitzone()
+        if zone is not None:
+            ts = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(unix_time))
+            subprocess.run(["date", "-u", "-s", ts], capture_output=True,
+                           timeout=2.0)
+            NTP_SYNC_OK = True
+            LOG("NTP-Sync erfolgreich: Systemuhr auf %s UTC gesetzt "
+                "(Zeitzone vom MiSTer: %s - der eigene Versatz gilt dann "
+                "nicht)" % (ts, format_timezone_offset(zone)))
+        else:
+            offset_h = load_timezone_offset()
+            local_unix_time = unix_time + offset_h * 3600
+            ts = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(local_unix_time))
+            subprocess.run(["date", "-s", ts], capture_output=True, timeout=2.0)
+            NTP_SYNC_OK = True
+            LOG("NTP-Sync erfolgreich: Systemuhr auf %s gesetzt (UTC%+d)" % (ts, offset_h))
         # NEU (Build 84): dem Miniaturen-Zwischenspeicher Bescheid sagen.
         # Er benutzt die Aenderungszeit der Dateien als "zuletzt
         # benutzt"-Marke - und genau JETZT ist die Uhr gerade um Stunden

@@ -52,6 +52,8 @@ import sys
 import threading
 import time
 
+from fe.uhrfest import ruhen   # Build 431
+
 AN_DATEI = "/media/fat/frontend/ruckel_protokoll"
 PRUEF_ABSTAND = 5.0
 PROC = "/proc"
@@ -183,7 +185,9 @@ class Probenehmer(threading.Thread):
 
     def run(self):
         zuletzt = self.uhr()
-        while not self.halt.wait(PROBE_TAKT):
+        # Build 431: ruhen() statt halt.wait() - siehe fe/uhrfest.py
+        # (nach einem Uhrsprung zurueck stand der Probenehmer sonst still).
+        while not ruhen(self.halt, PROBE_TAKT):
             jetzt = self.uhr()
             spaet = jetzt - zuletzt - PROBE_TAKT
             zuletzt = jetzt

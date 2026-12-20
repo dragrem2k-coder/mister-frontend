@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-430",
-  "summary": "Ruckel-Protokoll zeigt jetzt die genaue Stelle im Programm und meldet, wer länger als 150 ms alles blockiert – damit werden Raster, Galerie und Start gezielt schneller.",
-  "details": "BUILD 430. fe/ruckel.py: stelle(), Probenehmer (Faden ruckel-proben, 10 ms, nur mit Schalterdatei): Haupt bei ... in der RUCKEL-Zeile, GIL-STAU-Zeile bei > 150 ms Blockade. Frontend reicht LOG herein. Test: test_ruckel_430.py."
+  "build_id": "2026-11-28-431",
+  "summary": "Die Uhr springt beim Start nicht mehr zurück, und Eingabe-Wächter, RetroAchievements-Abfrage und Ruckel-Protokoll laufen auch nach einem Uhrsprung weiter.",
+  "details": "BUILD 431. Befund aus der Messung mit Build 430: Uhr sprang 1 h zurueck (Dragend UTC+2, MiSTer danach Winterzeit); Python 3.9 wartet in Event.wait(t) auf der Wanduhr -> Probenehmer stand still. Neu: fe/uhrfest.py (ruhen, SprungMelder) fuer Probenehmer, Eingabe-Waechter (dazu UHR-SPRUNG-Zeile) und RA-Abfrage; timekeeping: mit Linux-Zeitzone date -u ohne eigenen Versatz, zeitzone_text() in Menue und Einrichtung. Test: test_uhrfest_431.py."
 }

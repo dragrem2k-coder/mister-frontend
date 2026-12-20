@@ -15526,3 +15526,25 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   Funktion im Hauptfaden gefunden, echter GIL-Stau durch sum(range())
   in einem Faden, Ende ohne Schalter).
 - Volle Testreihe: 286 Tests, alle gruen. Mutationen: mut430 9/9 rot.
+
+## Nachtrag Build 431
+
+- BEFUND (Messung mit Build 430 beim Nutzer): Die Uhr sprang kurz nach
+  dem Start eine Stunde zurueck (13:04:17 -> 12:04:18): Dragend stellte
+  UTC+2, der MiSTer mit eigener Zeitzone danach die Winterzeit. Ab dieser
+  Sekunde fehlten die Proben ("Haupt bei:"), denn Python 3.9 wartet in
+  Event.wait(t), Condition.wait(t) und Queue.get(timeout=t) bis zu einem
+  Zeitpunkt der WANDUHR.
+- NEU `frontend/fe/uhrfest.py`: ruhen(ereignis, sekunden) wartet in
+  time.sleep-Schritten (zaehlt Schritte, nicht die monotone Uhr - der
+  Pruefstand friert sie ein); SprungMelder; sprung_text().
+- Umgestellt: Probenehmer (fe/ruckel.py), Eingabe-Waechter (fe/input.py,
+  dazu die Zeile `UHR-SPRUNG:`), RA-Abfrage im Spiel (frontend.py).
+  Stellen, die normalerweise durch ihr Ereignis aufwachen, bleiben.
+- fe/timekeeping.py: system_zeitzone() (time.timezone/time.daylight);
+  mit Zone `date -u -s` UTC ohne eigenen Versatz, ohne Zone wie bisher.
+  zeitzone_text() in Systemmenue und Einrichtung ("UTC+1 (MiSTer)").
+- PRUEFUNG: `test_uhrfest_431.py` (ruhen gegen ein Event.wait, das
+  "eine Stunde" haengt, und gegen eine stehende Uhr; Probenehmer und
+  Waechter laufen weiter; SprungMelder; date -u mit Zone, date -s ohne).
+- Volle Testreihe: 287 Tests, alle gruen. Mutationen: mut431 12/12 rot.
