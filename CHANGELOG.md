@@ -13,6 +13,14 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Boxarts im Hintergrund laden.** „Boxarts nachladen“ und der
+  Boxart-Schritt der Einrichtung bieten zuerst „Im Hintergrund laden“ an:
+  Das Frontend bleibt bedienbar, die Cover erscheinen nach und nach, am
+  Ende kommt eine Meldung. Während ein Spiel läuft, pausiert der
+  Download. Läuft er schon, zeigt der Menüpunkt den Stand und bietet das
+  Abbrechen an. Wer neu ist, muss bei der Einrichtung nicht mehr zusehen,
+  bis tausende Cover da sind.
+
 - **Pad-Tasten wie im OSD.** Jedes Pad, das im MiSTer-OSD unter „Define
   joypad buttons“ eingerichtet ist, liegt jetzt auch im Frontend so: Bei
   deinem 8BitDo bestätigt die rechte Taste (A), die untere (B) geht

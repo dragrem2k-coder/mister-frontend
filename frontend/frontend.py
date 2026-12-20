@@ -419,6 +419,7 @@ import fe.netplay_raeume as NETPLAY_RAEUME   # Build 424
 import fe.netplay_einrichten as NETPLAY_EINRICHTEN   # Build 426
 import fe.ruckel as RUCKEL   # Build 429: Ruckel-Protokoll
 import fe.uhrfest as UHRFEST   # Build 431: Warten, das Uhrspruenge uebersteht
+import fe.cover_laden as COVERLADEN   # Build 435: Cover im Hintergrund
 import fe.versionen as VERSIONEN
 import fe.mister_favs as MFAV
 import fe.mister_system as MSYS
@@ -1346,6 +1347,7 @@ from fe.input import (
 
 from fe.art import (
     decode_png, BadgeCache, ArtCache, _art_path_in, _art_index,
+    cover_ordner_neu,
     art_path, mra_meta, get_meta, metadaten_vorwaermen, ART, ART_BASE,
     # Build 353: der Stand der Spieldaten je System (Merker der
     # Zeitmaschine).
@@ -2427,6 +2429,9 @@ class Frontend:
         # Schritt). Dieser hier laeuft durch, bis alle da sind.
         self.logo_lader = MiniaturLader(thumb_cache_lesen, name="logo-lader",
                                         max_offen=LOGO_LADER_MAX)
+        # Build 435: der Cover-Download im Hintergrund (fe/cover_laden.py)
+        self.cover_laden = COVERLADEN.CoverLaden()
+        self._cover_laden_zuletzt = 0.0
         # Wieviele Spalten das Raster zuletzt hatte. Die Richtungstasten
         # brauchen das, um "hoch" als GANZE REIHE zu deuten. Gesetzt
         # wird es im Zeichenpfad; bis zum ersten Bild steht hier die
@@ -17506,6 +17511,10 @@ class Frontend:
                         _lt0 = time.monotonic()
                         if self._logo_vorladen_pruefen():
                             self._leerlauf_buchen("Logo-Lader", _lt0)
+                    # Build 435: der Cover-Download im Hintergrund
+                    _lt0 = time.monotonic()
+                    if self._cover_laden_tick():
+                        self._leerlauf_buchen("Cover laden", _lt0)
                 if need_mq and not any_dialog and not nav_active:
                     self.marquee_tick()
                 # Beim schnellen Scrollen uebersprungene Cover ~COVER_SETTLE
@@ -19540,19 +19549,88 @@ class Frontend:
 
     def boxart_nachladen(self):
         """System -> Wartung -> Boxarts nachladen: erst der Tipp zu Update
-        All, dann auf Wunsch das Skript. True, wenn es lief."""
+        All, dann auf Wunsch das Skript. True, wenn es im Vordergrund lief
+        (dann liest der Aufrufer die Liste neu ein).
+
+        BUILD 435: zuerst steht "Im Hintergrund laden" - Dragend bleibt
+        bedienbar, siehe fe/cover_laden.py. Laeuft schon ein Download,
+        zeigt der Punkt seinen Stand und bietet das Abbrechen an."""
+        cl = self.cover_laden
+        if cl.laeuft():
+            w = self._wizard_choice(
+                t("ua_boxart_titel"),
+                [t("cl_weiterlaufen"), t("cl_abbrechen")],
+                initial=0, hint_key="choice_hint_plain",
+                lines=[t("cl_laeuft", cl.text())])
+            if w == 1:
+                cl.abbrechen()
+                LOG("Cover laden: abgebrochen (vom Nutzer)")
+            self._force_full_redraw = True
+            self.draw()
+            return False
         w = self._wizard_choice(t("ua_boxart_titel"),
-                                [t("ua_jetzt"), t("ua_abbrechen")],
+                                [t("cl_hintergrund"), t("ua_jetzt"),
+                                 t("ua_abbrechen")],
                                 initial=0, hint_key="choice_hint_plain",
-                                lines=[t("ua_tipp")])
-        if w != 0:
+                                lines=[t("ua_tipp"), t("cl_erklaerung")])
+        profil = "sd" if crt_menu_active() else "hd"
+        if w == 0:
+            ok = cl.starten(profil)
+            schon = not ok and cl.fremd_laeuft()
+            LOG("Cover laden im Hintergrund: %s (Profil %s)"
+                % ("gestartet" if ok else "laeuft schon (frueherer Start)"
+                   if schon else "Start fehlgeschlagen", profil))
+            self._force_full_redraw = True
+            self.draw(t("cl_gestartet" if ok else "cl_laeuft_schon" if schon
+                        else "cl_start_fehler"))
+            return False
+        if w != 1:
             self._force_full_redraw = True
             self.draw()
             return False
         self.run_script(os.path.join(SCRIPTS_DIR,
                                      "Frontend_Boxart_Download.sh"),
-                        args=["sd" if crt_menu_active() else "hd"])
+                        args=[profil])
         return True
+
+    COVER_LADEN_TAKT = 1.0
+
+    def _cover_laden_tick(self, jetzt=None):
+        """Build 435: im Leerlauf den Download im Hintergrund verfolgen.
+        Fertige Systeme: ihren Cover-Index vergessen, damit die neuen
+        Cover beim naechsten Zeichnen gefunden werden. Am Ende eine
+        Meldung. Rueckgabe: True, wenn etwas zu tun war."""
+        cl = getattr(self, "cover_laden", None)
+        if cl is None or cl.proc is None:
+            return False
+        jetzt = time.monotonic() if jetzt is None else jetzt
+        if jetzt - self._cover_laden_zuletzt < self.COVER_LADEN_TAKT:
+            return False
+        self._cover_laden_zuletzt = jetzt
+        fertig, beendet = cl.pruefen()
+        for sk in fertig:
+            try:
+                cover_ordner_neu(sk)
+            except Exception:                            # noqa: BLE001
+                pass
+        if fertig:
+            ART._deferred_something = True
+            self._settled_redrawn = False
+        if beendet:
+            erg = cl.ergebnis
+            LOG("Cover laden im Hintergrund: beendet (Code %s)%s" % (
+                cl.rc, "" if not erg else
+                " - %d ROMs, %d neu, %d vorhanden, %d ohne Cover" % erg))
+            if cl.abgebrochen:
+                text = t("cl_abgebrochen")
+            elif erg:
+                text = t("cl_fertig", erg[1], erg[3])
+            else:
+                text = t("cl_fehler")
+            cl.proc = None
+            self._force_full_redraw = True
+            self.draw(text, prominent=True)
+        return bool(fertig) or beendet
 
     def _cover_stichprobe(self, je=20):
         """[(Kategorie, mit Cover, Stichprobe)] - je System-Kategorie die
@@ -22430,6 +22508,9 @@ class Frontend:
         # der Karte nach. Hier abraeumen kostet nichts (beim Ruecksprung
         # ins Menue faehrt _prewarm_anstossen() ihn von selbst wieder
         # hoch) und macht die Luecke zu null.
+        # Build 435: der Cover-Download steht, solange gespielt wird
+        # (fe/cover_laden.py) - weiter geht es in back_to_frontend().
+        self.cover_laden.anhalten()
         PREWARMER.beenden()
         self.lader.beenden()
         self.logo_lader.beenden()
@@ -24796,18 +24877,25 @@ class Frontend:
 
         # Schritt 4: Boxart-Download - optional, ueberspringbar.
         # Build 377: mit dem Tipp zu Update All.
+        # BUILD 435: zuerst "im Hintergrund" - wer neu ist, soll nicht
+        # zusehen muessen, wie tausende Cover kommen (fe/cover_laden.py).
         do_boxart = self._wizard_choice(
             t("wizard_step_title", 4, total, t("wizard_step_boxart")),
-            [t("wizard_download_now"), t("wizard_download_skip")], initial=0,
+            [t("cl_hintergrund"), t("wizard_download_now"),
+             t("wizard_download_skip")], initial=0,
             lines=[t("ua_tipp")])
         if do_boxart is None:
             return
+        # Der tatsaechlich aktive Modus steht in der MiSTer.ini und
+        # ist die verlaesslichere Quelle als die frueher hier
+        # abgefragte Auswahl (die ohnehin erst nach einem Neustart
+        # gewirkt haette) - siehe entfallener CRT/HDMI-Schritt oben.
+        profile = "sd" if crt_menu_active() else "hd"
         if do_boxart == 0:
-            # Der tatsaechlich aktive Modus steht in der MiSTer.ini und
-            # ist die verlaesslichere Quelle als die frueher hier
-            # abgefragte Auswahl (die ohnehin erst nach einem Neustart
-            # gewirkt haette) - siehe entfallener CRT/HDMI-Schritt oben.
-            profile = "sd" if crt_menu_active() else "hd"
+            _ok = self.cover_laden.starten(profile)
+            LOG("Einrichtung: Cover im Hintergrund %s (Profil %s)"
+                % ("gestartet" if _ok else "nicht gestartet", profile))
+        elif do_boxart == 1:
             self.run_script(os.path.join(SCRIPTS_DIR, "Frontend_Boxart_Download.sh"),
                             args=[profile])
 
@@ -32971,6 +33059,10 @@ class Frontend:
         Eingabegeraete und das flip() stehen weiter HINTER der vollen
         Frist. Hat sich die Bildgroesse nach der Frist geaendert, wird
         normal neu gezeichnet."""
+        # Build 435: der Cover-Download laeuft weiter (siehe run_core)
+        _cl = getattr(self, "cover_laden", None)
+        if _cl is not None:
+            _cl.weiter()
         if not vorzeichnen:
             self.enter_console_mode()
             self.set_cursor_blink(False)
@@ -37756,6 +37848,9 @@ class Frontend:
         PREWARMER.beenden()
         self.lader.beenden()
         self.logo_lader.beenden()
+        # Build 435: auch der Cover-Download - sauber (SIGINT), beim
+        # naechsten Mal geht es dort weiter, wo er war.
+        self.cover_laden.abbrechen()
         if self.stream:
             self.stream.stop()
         self.music.shutdown()

@@ -585,6 +585,16 @@ Whatever is still missing afterwards, *System → Maintenance →
 "Download box art"* fetches; anything Update All already delivered is
 recognised and not downloaded again.
 
+**In the background (since build 435).** *Download box art* and the box
+art step of the setup assistant first offer **"Load in the background"**.
+The download then runs at the lowest priority next to the frontend; you
+can keep scrolling and playing. Covers appear bit by bit, and a message
+comes at the end ("Covers loaded: … new, … without a cover"). While a game
+runs the download pauses and continues afterwards. Opening the item again
+during the download shows its progress (e.g. "SNES 120/845") and offers
+to stop it. Next time it continues where it was, because existing covers
+are skipped. "Load here now" is the previous way through the console.
+
 ### Getting covers through Update All — possible, but not required
 
 Many people already have the covers on their card without knowing it.

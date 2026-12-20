@@ -15611,3 +15611,27 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - PRUEFUNG: `test_pad_wie_osd_434.py` (seine Datei, Arcade-Encoder mit
   Richtungstasten, Pad mit HAT1 umgekehrt und L2 auf ABS_BRAKE).
 - Volle Testreihe: 290 Tests, alle gruen. Mutationen: mut434 18/18 rot.
+
+## Nachtrag Build 435
+
+- MESSUNG Nutzer: Installation `time sh Frontend_Install.sh` 45,5 s;
+  voller Scan ohne games_cache.pkl 34,7 s (41.410 Spiele), Menue nach
+  39,4 s. Was abschreckt (Nutzer): Boxarts herunterladen, Miniaturen
+  vorbereiten, ROMs in falscher Kategorie.
+- NEU `frontend/fe/cover_laden.py`: CoverLaden startet mister_boxart.py
+  (ionice -c3, nice 19, python -u, start_new_session, stdin=DEVNULL),
+  Ausgabe /tmp/dragend_cover_laden.log, PID /tmp/dragend_cover_laden.pid
+  (kein zweiter Download neben einem aus frueherer Sitzung). pruefen()
+  liest stueckweise: "== SYS:", "[n/m]", "Fertig: ...". anhalten()/
+  weiter() = SIGSTOP/SIGCONT, abbrechen() = SIGINT (Programm schreibt zu
+  Ende), nach ABBRUCH_FRIST SIGTERM.
+- `fe/art.py`: cover_ordner_neu(syskey) - Index dieses Systems und das
+  gemerkte Nein vergessen.
+- Frontend: boxart_nachladen() und Einrichtung Schritt 4 mit "Im
+  Hintergrund laden" zuerst; _cover_laden_tick() im Leerlauf (1 s);
+  run_core haelt an (vor PREWARMER.beenden), back_to_frontend laesst
+  weiterlaufen, Beenden bricht sauber ab.
+- PRUEFUNG: `test_cover_laden_435.py` (echter Prozess als Attrappe von
+  mister_boxart.py: Fortschritt, Pause Zustand T, Abbruch, Doppelstart).
+  test_erste_hilfe.py an die neue Reihenfolge angepasst.
+- Volle Testreihe: 291 Tests, alle gruen. Mutationen: mut435 16/16 rot.

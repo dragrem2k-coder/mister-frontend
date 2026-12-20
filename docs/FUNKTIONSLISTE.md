@@ -438,6 +438,7 @@ Quelltext selbst beschrieben ist.
 - **computer** - Die Computer-Systeme mit Spielen (Build 330): Commodore 64, Amiga, Amstrad CPC und DOS (ao486)
 - **cores** - Core-Verwaltung: welcher Core startet ein System? (Build 174)
 - **corestand** - Was hat update_all geaendert? (Build 250) Idee aus dem Vergleich mit Degauss: dort sieht man nach einem Update, was neu ist
+- **cover_laden** - Cover im Hintergrund laden (Build 435)
 - **faul** - Module erst laden, wenn sie gebraucht werden (Build 408)
 - **fehlerbericht** - Fehler melden (Build 356)
 - **filter** - Listenfilter nach Genre, Jahr, Spielerzahl und Entwickler (Build 142)

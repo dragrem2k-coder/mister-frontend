@@ -778,7 +778,9 @@ GRUPPEN = [
                    "All, Artpacks), dann von thumbnails.libretro.com. Am besten "
                    "geeignet sind Boxarts, Screenshots und Anleitungen aus "
                    "Update All (Settings → Extra Content) – sie liegen genau "
-                   "dort, wo das Frontend sucht.",
+                   "dort, wo das Frontend sucht. Seit Build 435 auf Wunsch "
+                   "im Hintergrund: das Frontend bleibt bedienbar, im Spiel "
+                   "pausiert der Download.",
               vorgabe=None, marken=("netz",)),
          dict(kinds=("gameinfo_download",), titel="Spieledaten nachladen",
               text="Lädt Jahr, Genre, Spielerzahl, Entwickler, Publisher "

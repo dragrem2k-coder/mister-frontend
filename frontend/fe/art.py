@@ -6560,6 +6560,17 @@ def docs_synopsis(syskey, rom_basename, sprache="en"):
     return ""
 
 
+def cover_ordner_neu(syskey):
+    """BUILD 435: in den Cover-Ordnern dieses Systems ist etwas dazu-
+    gekommen (der Download im Hintergrund hat es fertig). Den Index
+    dieses Ordners und jedes gemerkte NEIN vergessen - beim naechsten
+    Zeichnen wird frisch gesucht. Die Treffer bleiben stehen."""
+    for basis in (ART_BASE, ART_HD):
+        _art_index_cache.pop((basis, syskey), None)
+    negativ_vergessen()
+    leere_bildordner_vergessen()
+
+
 def docs_caches_leeren():
     """Nach einem erneuten Einlesen oder einem Schalterwechsel."""
     global _docs_ordner_cache, _fremd_an, _basis_an

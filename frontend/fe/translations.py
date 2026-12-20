@@ -2370,7 +2370,35 @@ TRANSLATIONS = {
         "en": "Tip: box art, screenshots and manuals are best taken from Update All (Settings > Extra Content) - they land exactly where the frontend looks.",
         "de": "Tipp: Boxarts, Screenshots und Anleitungen bekommst du am besten über Update All (Settings → Extra Content) – sie liegen genau dort, wo das Frontend sucht."},
     "ua_boxart_titel": {"en": "Load box art", "de": "Boxarts nachladen"},
-    "ua_jetzt": {"en": "Load here now", "de": "Jetzt hier laden"},
+    "ua_jetzt": {"en": "Load here now (console, you wait)",
+                 "de": "Jetzt hier laden (Konsole, du wartest)"},
+    # Build 435: Cover im Hintergrund (fe/cover_laden.py)
+    "cl_hintergrund": {"en": "Load in the background (keep playing)",
+                       "de": "Im Hintergrund laden (weiter bedienen)"},
+    "cl_erklaerung": {
+        "en": "In the background the frontend stays usable; covers appear "
+              "as they arrive. While a game runs the download pauses.",
+        "de": "Im Hintergrund bleibt das Frontend bedienbar, die Cover "
+              "erscheinen nach und nach. Während ein Spiel läuft, pausiert "
+              "der Download."},
+    "cl_gestartet": {"en": "Loading covers in the background ...",
+                     "de": "Cover werden im Hintergrund geladen ..."},
+    "cl_start_fehler": {"en": "Could not start the download.",
+                        "de": "Der Download konnte nicht starten."},
+    "cl_laeuft_schon": {"en": "A cover download from before is still running.",
+                        "de": "Ein Cover-Download von vorhin läuft noch."},
+    "cl_laeuft": {"en": "Covers are loading in the background: %s",
+                  "de": "Cover werden im Hintergrund geladen: %s"},
+    "cl_weiterlaufen": {"en": "Keep loading", "de": "Weiter laden lassen"},
+    "cl_abbrechen": {"en": "Stop the download", "de": "Download abbrechen"},
+    "cl_fertig": {"en": "Covers loaded: %d new, %d without a cover.",
+                  "de": "Cover geladen: %d neu, %d ohne Cover."},
+    "cl_abgebrochen": {"en": "Cover download stopped - next time it "
+                             "continues where it was.",
+                       "de": "Cover-Download abgebrochen - beim nächsten Mal "
+                             "geht es dort weiter."},
+    "cl_fehler": {"en": "Cover download ended without a result - see the log.",
+                  "de": "Cover-Download ohne Ergebnis beendet - siehe Protokoll."},
     "ua_abbrechen": {"en": "Cancel", "de": "Abbrechen"},
     "mp_ohne_cover": {
         "en": "Categories without covers: best fetched from Update All (Settings > Extra Content).",

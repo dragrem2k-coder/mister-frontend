@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Load box art in the background.** "Download box art" and the box art
+  step of the setup assistant first offer "Load in the background": the
+  frontend stays usable, covers appear bit by bit, and a message comes at
+  the end. While a game runs the download pauses. If it is already
+  running, the item shows its progress and offers to stop it. Newcomers
+  no longer have to watch thousands of covers arrive during setup.
+
 - **Pad buttons as in the OSD.** Every pad set up in the MiSTer OSD under
   "Define joypad buttons" now works the same way in the frontend: on the
   user's 8BitDo the right button (A) confirms and the bottom one (B) goes

@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-434",
-  "summary": "Jedes Pad folgt jetzt seiner Belegung aus dem MiSTer-OSD: A bestätigt, B geht zurück, dazu X/Y, L2/R2 und Steuerkreuz – abschaltbar unter Eingabe & Sprache.",
-  "details": "BUILD 434. fe/osd_belegung.py: Richtungen (Stelle 0-3) und L2/R2 als Taste oder Achse (KEY_EMU + (Achse<<1) + Seite); umbelegung(voll=True) fuer jedes Pad, Richtungstasten -> BTN_DPAD_*; achsen() -> Richtungs- und Trigger-Achsen. fe/input.py: pad_wie_osd (auto/an/aus; auto aus bei swap_ok_back oder eigener Pad-Belegung), osd_belegung_setzen setzt richtungs_achsen/trigger_achsen und oeffnet fehlende Achsen (Maske), _translate/_richtung_aus_wert danach. Menue, Systemtext, Vorfuehrung, Assistent schreibt Stand fest, Zuruecksetzen -> auto. Test: test_pad_wie_osd_434.py."
+  "build_id": "2026-11-28-435",
+  "summary": "Boxarts laden jetzt auf Wunsch im Hintergrund – das Frontend bleibt bedienbar, im Spiel pausiert der Download, am Ende kommt eine Meldung.",
+  "details": "BUILD 435. Messung Nutzer: Installation 45 s, voller Scan 41.410 Spiele 34,7 s. Neu fe/cover_laden.py (CoverLaden: mister_boxart.py als Prozess mit ionice -c3/nice 19, Ausgabe nach /tmp, Fortschritt aus == SYS / [n/m] / Fertig, SIGSTOP im Spiel, SIGCONT danach, Abbruch per SIGINT, PID-Datei gegen Doppelstart). fe/art.cover_ordner_neu(). Frontend: boxart_nachladen und Einrichtung mit Hintergrund zuerst, Leerlauf-Takt, Meldung am Ende. Test: test_cover_laden_435.py."
 }

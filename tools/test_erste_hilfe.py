@@ -364,20 +364,24 @@ gefragt = []
 
 def _wahl(titel, opts, initial=0, hint_key=None, lines=None):
     gefragt.append((titel, list(opts), list(lines or [])))
-    return 1          # "Abbrechen"
+    return 2          # "Abbrechen" (Build 435: 0 = Hintergrund, 1 = jetzt)
 
 
 fe._wizard_choice = _wahl
 skripte = []
 fe.run_script = lambda *a, **k: skripte.append(a)
+_im_hg = []
+fe.cover_laden.starten = lambda profil: _im_hg.append(profil) or True
 fe.boxart_nachladen()
 check("Boxarts nachladen: erst der Tipp, Abbrechen startet nichts",
-      gefragt and T("ua_tipp") in gefragt[0][2] and not skripte, gefragt)
+      gefragt and T("ua_tipp") in gefragt[0][2] and not skripte
+      and not _im_hg, gefragt)
 gefragt[:] = []
-fe._wizard_choice = lambda *a, **k: (gefragt.append(k.get("lines")), 0)[1]
+fe._wizard_choice = lambda *a, **k: (gefragt.append(k.get("lines")), 1)[1]
 fe.boxart_nachladen()
 check("... 'Jetzt laden' startet das Skript", len(skripte) == 1
-      and "Frontend_Boxart_Download.sh" in skripte[0][0], skripte)
+      and "Frontend_Boxart_Download.sh" in skripte[0][0] and not _im_hg,
+      skripte)
 wz = q.split("def run_setup_wizard")[1].split("\n    def ")[0]
 check("Einrichtung Schritt 4 zeigt den Tipp",
       'lines=[t("ua_tipp")]' in wz.split("wizard_step_boxart")[1][:400])

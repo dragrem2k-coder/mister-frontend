@@ -563,6 +563,18 @@ kostenloser Dienst - wir hören hier nur passiv zu (anonym, ohne Konto).
 
 ## 6. Boxart und Spielinfos laden
 
+**Im Hintergrund (seit Build 435).** *System → Wartung → „Boxarts
+nachladen“* und der Boxart-Schritt der Einrichtung bieten zuerst **„Im
+Hintergrund laden“** an. Der Download läuft dann mit niedrigster
+Priorität neben dem Frontend, du kannst weiter blättern und spielen. Die
+Cover erscheinen nach und nach, am Ende kommt eine Meldung („Cover
+geladen: … neu, … ohne Cover“). Während ein Spiel läuft, pausiert der
+Download und geht danach weiter. Ruft man den Punkt während des Downloads
+noch einmal auf, zeigt er den Stand (z. B. „SNES 120/845“) und bietet das
+Abbrechen an. Beim nächsten Mal geht es dort weiter, wo er war, denn
+Vorhandenes wird übersprungen. „Jetzt hier laden“ ist der bisherige Weg
+über die Konsole.
+
 Direkt auf dem MiSTer, kein PC nötig (bequemer geht es über
 *System -> Wartung -> "Boxarts nachladen"*, oder über den
 Scripts-Ordner im System-Menü):
