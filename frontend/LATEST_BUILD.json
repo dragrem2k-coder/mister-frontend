@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-438",
-  "summary": "Neuaufbau der Kategorien ohne zweites Laden der Spieleliste – die RetroAchievements-Daten nach dem Start kosten keine 770 ms mehr. Das Protokoll nennt den Anlass.",
-  "details": "BUILD 438. fe/scan.py: scan_games() merkt sich das zuletzt gelieferte Ergebnis mit Fingerabdruck und Stand der Cache-Datei (Inode, Groesse, mtime_ns); ohne force/erzwingen/Vorlauf und bei gleichem Stand kommt es aus dem Speicher, als frische Knoten ohne die '_'-Merker des Frontends (_frisch, ohne Rekursion). Gemerkt wird nur, was die Datei geliefert haette (_gilt_wie_cache an den Cache-Wegen und nach erfolgreichem Schreiben). Frontend: _rebuild_categories_preserving_selection() protokolliert Anlass und Dauer. Test: test_spieleliste_speicher_438.py."
+  "build_id": "2026-11-28-439",
+  "summary": "Kachelansichten flüssiger: alte Miniaturen werden einmal im Hintergrund auf JPG umgestellt, und beim Blättern fragt nicht mehr das Menü die Karte, sondern der Nachlade-Faden.",
+  "details": "BUILD 439. Nach dem Ruckel-Protokoll des Nutzers: Hauptfaden in _thumb_cache_get (open/read/zlib.decompress alter ART1-Dateien) und in thumb_cache_has (os.stat + exists) aus dem Vorauslesen. Neu fe/miniaturen_jpg.py: eigener Prozess (ionice -c3, nice 19), stellt ART1 >= THUMB_JPEG_AB_BYTES nach der Regel von _thumb_cache_put auf JPG1 um (halb so gross oder es bleibt), Zeiten bleiben, nur bei unveraenderter Datei, Marke .jpg_umgestellt; Frontend startet 120 s nach dem Start einmal, nicht neben Cover-Download/Miniaturen im Hintergrund, SIGSTOP im Spiel. _vorauslesen/_vorauslesen_kacheln ohne thumb_cache_has. Test: test_jpg_umstellung_439.py."
 }

@@ -15706,3 +15706,34 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - test_nachscan.py liest den Quelltext jetzt aus _scan_games_innen().
 - PRUEFUNG: `test_spieleliste_speicher_438.py`.
 - Volle Testreihe: 294 Tests, alle gruen. Mutationen: mut438 14/14 rot.
+
+## Nachtrag Build 439
+
+- BEFUND (Ruckel-Protokoll des Nutzers, volle Aufloesung, Build 438):
+  Liste 80-114 ms je Schritt (flip/vsync/rechtecke_kopieren - schon C),
+  Raster/Galerie/Coverflow 80-260 ms. Dort stand der Hauptfaden fast
+  immer in _thumb_cache_get() (art.py 2472/2473 open/read, 2509
+  zlib.decompress - also ALTE ART1-Miniaturen; decode_jpeg nur 2x) und
+  in thumb_cache_has() aus _vorauslesen_kacheln()/_vorauslesen()
+  (_quelldaten -> os.stat, os.path.exists). Folgerung: die Bildpunkt-
+  arbeit laeuft schon in C (libdragend/TurboJPEG); was bremst, sind
+  Kartenzugriffe und das alte Format. "Halbe Aufloesung" wollte der
+  Nutzer nicht messen.
+- `frontend.py`: _vorauslesen() und _vorauslesen_kacheln() fragen die
+  Karte nicht mehr; der MiniaturLader liest mit _thumb_cache_get(), das
+  ein Nein selbst merkt (_thumb_fehlt).
+- NEU `frontend/fe/miniaturen_jpg.py`: umwandeln() (j/s/k/b/f, Regel wie
+  _thumb_cache_put: JPG nur ab THUMB_JPEG_AB_BYTES und hoechstens halb so
+  gross; .tmpjpg<pid> + os.replace nur bei unveraenderter Groesse und
+  mtime_ns; atime/mtime bleiben), lauf() ueber hd/ und sd/, haupt()
+  (Schlusszeile FERTIG/KEIN_JPEG, Marke .jpg_umgestellt mit Fassung),
+  Umstellung (ionice -c3, nice 19; anhalten/weiter/abbrechen/pruefen).
+- Frontend: _jpg_umstellung_tick() im Leerlauf - fruehestens
+  JPG_UMSTELLUNG_NACH = 120 s nach dem Start, nicht neben Cover-Download
+  oder Miniaturen im Hintergrund (60 s spaeter erneut), hoechstens ein
+  Lauf je Sitzung; run_core haelt an, back_to_frontend setzt fort,
+  Beenden bricht ab. tools/_harness.py schaltet den Start ab.
+- test_vorauslesen.py: "nicht auf der Karte" geht jetzt an den Faden.
+- PRUEFUNG: `test_jpg_umstellung_439.py` (mit echtem TurboJPEG, wenn
+  vorhanden - hier: 355 KB ART1 -> 67 KB JPG, groesste Abweichung 15).
+- Volle Testreihe: 295 Tests, alle gruen. Mutationen: mut439 16/16 rot.

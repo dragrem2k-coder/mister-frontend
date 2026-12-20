@@ -452,8 +452,19 @@ try:
                                 (2, 2, b"\0" * 16))
     AUF_KARTE.discard(12)
     nr, _l, _v = _vl(10)
-    check("im Speicher (11) und nicht auf der Karte (12) fallen heraus",
-          nr == [13, 10], nr)
+    # BUILD 439: ob eine Miniatur auf der Karte liegt, fragt der Faden
+    # selbst (_thumb_cache_get merkt sich das Nein) - der Hauptfaden
+    # fragt die Karte nicht mehr. Es faellt nur heraus, was schon im
+    # Speicher liegt.
+    check("im Speicher (11) faellt heraus, (12) fragt der Faden",
+          nr == [12, 13, 10], nr)
+    _alt_has_439 = fm.thumb_cache_has
+    _gefragt_439 = []
+    fm.thumb_cache_has = lambda p, w, h: _gefragt_439.append(p) or True
+    _vl(10)
+    fm.thumb_cache_has = _alt_has_439
+    check("der Hauptfaden fragt die Karte nicht (Build 439)",
+          _gefragt_439 == [], _gefragt_439)
     AUF_KARTE.add(12)
     A.ART.scaled = {}
     A.ART.scaled_order = []
@@ -489,15 +500,15 @@ try:
     _vl(12, v={"items": f._vl_merk[0]})
     check("und eine Pause auch - danach kann sich der Kasten geaendert "
           "haben", _gefragt == [13, 14, 15, 12], _gefragt)
-    # Ein Nein von der Karte wird NICHT gemerkt: der Arbeitsprozess
-    # schreibt waehrenddessen.
+    # Ein Nein von der Karte wird hier gar nicht erst gefragt (Build
+    # 439): auch ein Cover, das eben noch fehlte, geht an den Faden.
     eigene = list(ITEMS)
     AUF_KARTE.discard(21)
     nr1, _l, _v = _vl(20, v={"items": eigene})
     AUF_KARTE.add(21)
     nr2, _l, _v = _vl(20, abstand=0.5, v={"items": eigene})
-    check("ein Cover, das eben noch fehlte, wird im selben Lauf "
-          "gefunden", nr1 == [22, 23, 20]
+    check("ein Cover, das eben noch fehlte, geht trotzdem an den Faden",
+          nr1 == [21, 22, 23, 20]
           and nr2 == [22, 23, 24, 21, 20], (nr1, nr2))
 
     # Was der Faden GERADE liest, wird nicht noch einmal angemeldet -

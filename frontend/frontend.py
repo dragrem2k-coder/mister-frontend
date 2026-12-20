@@ -421,6 +421,7 @@ import fe.ruckel as RUCKEL   # Build 429: Ruckel-Protokoll
 import fe.uhrfest as UHRFEST   # Build 431: Warten, das Uhrspruenge uebersteht
 import fe.cover_laden as COVERLADEN   # Build 435: Cover im Hintergrund
 import fe.miniaturen_hg as MINIHG   # Build 436: Miniaturen im Hintergrund
+import fe.miniaturen_jpg as MINIJPG  # Build 439: alte Miniaturen auf JPG
 import fe.rom_orte as ROMORTE   # Build 437: ROM-Ordner finden
 import fe.versionen as VERSIONEN
 import fe.mister_favs as MFAV
@@ -2439,6 +2440,10 @@ class Frontend:
         self.miniaturen_hg = MINIHG.MiniaturenHintergrund(
             cachedir_fn=lambda: _fa_hg.THUMB_CACHE_DIR)
         self._mh_bedarf_gesetzt = False
+        # Build 439: alte Miniaturen einmal auf JPG (fe/miniaturen_jpg.py)
+        self.jpg_umstellung = MINIJPG.Umstellung()
+        self._jpg_umstellung_ab = time.monotonic() + self.JPG_UMSTELLUNG_NACH
+        self._jpg_umstellung_erledigt = None
         # Wieviele Spalten das Raster zuletzt hatte. Die Richtungstasten
         # brauchen das, um "hoch" als GANZE REIHE zu deuten. Gesetzt
         # wird es im Zeichenpfad; bis zum ersten Bild steht hier die
@@ -14322,13 +14327,17 @@ class Frontend:
             pk = e[0]
             if pk is None or pk == laeuft or ART.im_ram(*pk):
                 continue
-            if e[1] is None:
-                # Ein Nein bleibt bis zur naechsten Pause gemerkt -
-                # sonst sahe jeder Schritt fuer jedes Cover ohne
-                # Miniatur erneut auf der Karte nach.
-                e[1] = bool(thumb_cache_has(*pk))
-            if not e[1]:
-                continue
+            # BUILD 439: OB DIE MINIATUR AUF DER KARTE LIEGT, FRAGT DER
+            # FADEN, nicht mehr der Hauptfaden. Das Ruckel-Protokoll des
+            # Nutzers zeigte genau diese Nachfrage in fast jedem Schritt
+            # der Kachelansichten ("exists < thumb_cache_has <
+            # _vorauslesen_kacheln", dazu "_quelldaten < _thumb_cache_key
+            # < thumb_cache_has": ein os.stat() auf das Cover) - zwei
+            # Kartenzugriffe je Kachel, mitten im Zeichenweg. Der Faden
+            # liest ohnehin mit _thumb_cache_get(); fehlt die Datei,
+            # merkt sich fe/art.py das Nein (_thumb_fehlt) bis zum
+            # naechsten Stillstand, und der Zeichenweg greift danach
+            # nicht noch einmal ins Leere.
             if pk not in auftraege:
                 auftraege.append(pk)
         if auftraege:
@@ -17538,6 +17547,10 @@ class Frontend:
                     _lt0 = time.monotonic()
                     if self._miniaturen_hg_tick():
                         self._leerlauf_buchen("Miniaturen", _lt0)
+                    # Build 439: alte Miniaturen auf JPG
+                    _lt0 = time.monotonic()
+                    if self._jpg_umstellung_tick():
+                        self._leerlauf_buchen("JPG-Umstellung", _lt0)
                 if need_mq and not any_dialog and not nav_active:
                     self.marquee_tick()
                 # Beim schnellen Scrollen uebersprungene Cover ~COVER_SETTLE
@@ -18855,14 +18868,9 @@ class Frontend:
             pk = e[0]
             if pk is None:
                 continue
-            # "Liegt auf der Karte" wird nur als JA gemerkt. Ein Nein
-            # kann sich aendern - der Arbeitsprozess schreibt genau
-            # waehrenddessen Miniaturen -, und die Nachfrage ist billig
-            # (fe/art.py merkt sich ein Nein selbst, bis zum Stillstand).
-            if not e[1]:
-                if not thumb_cache_has(*pk):
-                    continue
-                e[1] = True
+            # BUILD 439: "liegt auf der Karte" fragt der Faden selbst
+            # (siehe _vorauslesen_kacheln()) - im Hauptfaden waren das
+            # zwei Kartenzugriffe je Eintrag und Schritt.
             if ART.im_ram(*pk) or pk == laeuft:
                 continue
             auftraege.append(pk)
@@ -19810,6 +19818,50 @@ class Frontend:
                         else "thumb_prewarm_done", mh.gerechnet, dauer),
                       prominent=True)
         return True
+
+    # Build 439: so lange nach dem Start wird gewartet, bevor die alten
+    # Miniaturen umgestellt werden - der Start und die ersten Schritte
+    # gehoeren dem Nutzer, nicht der Karte.
+    JPG_UMSTELLUNG_NACH = 120.0
+
+    def _jpg_umstellung_tick(self, jetzt=None):
+        """Im Leerlauf (Build 439, fe/miniaturen_jpg.py): einmal je
+        Zwischenspeicher die alten ART1-Miniaturen auf JPG umstellen.
+        Startet fruehestens JPG_UMSTELLUNG_NACH Sekunden nach dem Start,
+        nie neben dem Cover-Download oder den Miniaturen im Hintergrund
+        (dieselbe Karte), und nur, wenn die Marke des fertigen Laufs
+        fehlt. True, wenn etwas zu tun war."""
+        ju = getattr(self, "jpg_umstellung", None)
+        if ju is None:
+            return False
+        if ju.laeuft():
+            zeile = ju.pruefen()
+            if zeile is None:
+                return False
+            LOG("JPG-Umstellung der Miniaturen: %s" % zeile)
+            self._jpg_umstellung_erledigt = True
+            return True
+        if self._jpg_umstellung_erledigt:
+            return False
+        jetzt = time.monotonic() if jetzt is None else jetzt
+        if jetzt < self._jpg_umstellung_ab:
+            return False
+        cl = getattr(self, "cover_laden", None)
+        mh = getattr(self, "miniaturen_hg", None)
+        if ((cl is not None and cl.proc is not None)
+                or (mh is not None and mh.aktiv())):
+            self._jpg_umstellung_ab = jetzt + 60.0
+            return False
+        if MINIJPG.ist_fertig(THUMB_CACHE_BASE):
+            self._jpg_umstellung_erledigt = True
+            return False
+        self._jpg_umstellung_erledigt = True     # hoechstens ein Lauf je Sitzung
+        if ju.starten(THUMB_CACHE_BASE):
+            LOG("JPG-Umstellung der Miniaturen: gestartet (%s)"
+                % THUMB_CACHE_BASE)
+            return True
+        LOG("JPG-Umstellung der Miniaturen: Start fehlgeschlagen")
+        return False
 
     def _cover_laden_tick(self, jetzt=None):
         """Build 435: im Leerlauf den Download im Hintergrund verfolgen.
@@ -22732,6 +22784,7 @@ class Frontend:
         # (fe/cover_laden.py) - weiter geht es in back_to_frontend().
         self.cover_laden.anhalten()
         self.miniaturen_hg.anhalten()       # Build 436
+        self.jpg_umstellung.anhalten()      # Build 439
         PREWARMER.beenden()
         self.lader.beenden()
         self.logo_lader.beenden()
@@ -33294,6 +33347,9 @@ class Frontend:
         _mh = getattr(self, "miniaturen_hg", None)
         if _mh is not None:
             _mh.weiter()
+        _ju = getattr(self, "jpg_umstellung", None)       # Build 439
+        if _ju is not None:
+            _ju.weiter()
         if not vorzeichnen:
             self.enter_console_mode()
             self.set_cursor_blink(False)
@@ -38089,6 +38145,7 @@ class Frontend:
         # naechsten Mal geht es dort weiter, wo er war.
         self.cover_laden.abbrechen()
         self.miniaturen_hg.abbrechen()      # Build 436: Gerechnetes bleibt
+        self.jpg_umstellung.abbrechen()     # Build 439: Umgestelltes bleibt
         if self.stream:
             self.stream.stop()
         self.music.shutdown()

@@ -3904,7 +3904,17 @@ its categories (for instance when the RetroAchievements data arrives
 shortly after startup) without reading the game list from the file
 again, as long as the folders have not changed; the log then shows
 `Spieleliste aus dem Speicher` followed by `Kategorien neu aufgebaut
-(Anlass: …, … ms)` – what triggered the rebuild and what it cost. How:
+(Anlass: …, … ms)` – what triggered the rebuild and what it cost.
+**Since build 439** Dragend no longer asks the card itself whether the
+thumbnails of the next entries exist while you scroll – the loader
+thread does that on the side. And thumbnails from before build 201
+(zlib-packed, about a megabyte for a large cover) are converted once to
+the much smaller JPG: two minutes after startup, in the background, at
+the lowest priority, paused while a game runs. The log shows
+`JPG-Umstellung der Miniaturen: FERTIG j=… s=…` (`j` converted, `s`
+already JPG, `k`/`b` stay because JPG does not pay off there).
+Afterwards the marker `.jpg_umgestellt` sits in the thumbnail folder and
+the run does not come back. How:
 create the file (e.g. over the network share or `touch
 /media/fat/frontend/ruckel_protokoll`), restart Dragend, use it normally
 for a while – where it stutters –, then *System → Maintenance → Report a

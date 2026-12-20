@@ -453,6 +453,7 @@ Quelltext selbst beschrieben ist.
 - **menu_bild** - MiSTers Hintergrundbild in Dragend-Optik (Build 362)
 - **messwerte** - Messwerte aus dem echten Betrieb (Build 343)
 - **miniaturen_hg** - Miniaturen im Hintergrund vorbereiten (Build 436)
+- **miniaturen_jpg** - Alte Miniaturen einmal auf JPG umstellen (Build 439)
 - **mister_favs** - MiSTers
 - **netplay_einrichten** - Netplay auf dem MiSTer einrichten - in einem Rutsch (Build 425)
 - **netplay_raeume** - Netplay-Raeume am Fernseher (Build 424)

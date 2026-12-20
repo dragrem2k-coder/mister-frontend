@@ -83,6 +83,13 @@ _spec = importlib.util.spec_from_file_location("frontend_mod", FRONTEND_PY)
 fm = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fm)
 
+# BUILD 439: die JPG-Umstellung der Miniaturen (fe/miniaturen_jpg.py)
+# startet im Leerlauf einen echten Prozess, der den Zwischenspeicher
+# umschreibt. In einem Test, der die Uhr weiterdreht, darf das nie von
+# selbst passieren - wer sie pruefen will, ruft _jpg_umstellung_tick()
+# mit eigener Zeit und eigenem Prozess.
+fm.Frontend.JPG_UMSTELLUNG_NACH = 1e12
+
 # BUILD 338: die Merkdatei der je benutzten HD-Ansichten NICHT auf die
 # echte Stelle schreiben. Sonst schaltet ein Test, der den Coverflow
 # einschaltet, fuer jeden spaeteren Test dessen drei Kastengroessen in

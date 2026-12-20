@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Flüssigere Kachelansichten.** Das Ruckel-Protokoll zeigte in Raster,
+  Galerie und Coverflow vor allem zwei Posten: alte Miniaturen (vor
+  Build 201, zlib, rund 1 MB je großem Cover) von der Karte lesen und
+  entpacken, und je Kachel zwei Kartenfragen beim Vorauslesen. Die
+  Kartenfragen erledigt jetzt der Nachlade-Faden. Die alten Miniaturen
+  stellt Dragend einmal im Hintergrund auf JPG um (niedrigste Priorität,
+  angehalten im Spiel, Zeiten und Namen bleiben).
 - **Kein zweites Laden der Spieleliste.** Kommen kurz nach dem Start die
   RetroAchievements-Daten an (oder wird aus einem anderen Grund neu
   aufgebaut), las Dragend die ganze Spieleliste noch einmal aus der

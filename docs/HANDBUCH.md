@@ -4360,7 +4360,17 @@ RetroAchievements-Daten ankommen), ohne die Spieleliste noch einmal aus
 der Datei zu lesen, solange sich an den Ordnern nichts geändert hat; im
 Protokoll steht dann `Spieleliste aus dem Speicher` und darunter
 `Kategorien neu aufgebaut (Anlass: …, … ms)` – wer den Neuaufbau
-ausgelöst hat und was er gekostet hat. So
+ausgelöst hat und was er gekostet hat. **Seit Build 439** fragt beim
+Blättern nicht mehr Dragend selbst die Karte, ob die Miniaturen der
+nächsten Einträge schon da sind – das erledigt der Nachlade-Faden
+nebenher. Und Miniaturen aus der Zeit vor Build 201 (zlib-gepackt, bei
+großen Covern rund ein Megabyte) stellt Dragend einmal auf das viel
+kleinere JPG um: zwei Minuten nach dem Start, im Hintergrund, mit
+niedrigster Priorität, angehalten während eines Spiels. Im Protokoll
+steht `JPG-Umstellung der Miniaturen: FERTIG j=… s=…` (`j` umgestellt,
+`s` waren schon JPG, `k`/`b` bleiben, weil sich JPG dort nicht lohnt).
+Danach liegt im Miniaturen-Ordner die Marke `.jpg_umgestellt`, und der
+Lauf kommt nicht wieder. So
 geht's: Datei anlegen (z. B. per Netzwerkfreigabe oder `touch
 /media/fat/frontend/ruckel_protokoll`), Dragend neu starten, eine Weile
 normal bedienen – dort, wo es stockt –, dann *System → Wartung → Fehler

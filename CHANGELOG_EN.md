@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Smoother tile views.** The stutter log showed two main items in
+  grid, gallery and cover flow: reading and unpacking old thumbnails
+  (before build 201, zlib, about 1 MB per large cover) from the card,
+  and two card lookups per tile while reading ahead. The loader thread
+  now does the lookups. The old thumbnails are converted to JPG once in
+  the background (lowest priority, paused during games, names and times
+  kept).
 - **No second load of the game list.** When the RetroAchievements data
   arrives shortly after startup (or the categories are rebuilt for any
   other reason), Dragend read the whole game list from its file again –
