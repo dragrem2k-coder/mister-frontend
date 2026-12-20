@@ -15568,3 +15568,26 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   wartet, solange gezeichnet wird.
 - PRUEFUNG: `test_abbruch_432.py`.
 - Volle Testreihe: 288 Tests, alle gruen. Mutationen: mut432 10/10 rot.
+
+## Nachtrag Build 433
+
+- MESSUNG (Build 432 beim Nutzer, 1080p, 29 Kategorien): Galerie in einer
+  Leiste 29-49 ms je Schritt, jeder Seitenwechsel der Leiste 110-130 ms
+  (fb.clear, Kopf mit Weihnachtsdeko, Vollbild); im Karussell beim ersten
+  Umlauf jedes Foto von der Karte (_thumb_cache_get im Hauptfaden).
+- Galerie: `fast_key` ohne cat_scroll; bei `seitenwechsel` wird das ganze
+  Leistenband per _restore_row_bg geraeumt und neu belegt.
+- `fe/weihnachten.py`: `kopf_deko` merkt je Lage den Streifen vorher und
+  nachher (bytes-Vergleich) samt dem dabei entstandenen `_STAND`;
+  `_kopf_malen` ist der alte Rumpf, `_kopf_unten` die Unterkante.
+- `fe/nachladen.py`: MiniaturLader(name=, max_offen=), Zaehler `beendet`.
+  Frontend: `self.logo_lader` ("logo-lader", LOGO_LADER_MAX=256), beim
+  Start gefuettert, im Leerlauf der Hauptseite je Stand (Ansicht,
+  Kategorien, Groesse, beendet) einmal `_logo_vorladen()`, eingesammelt
+  in `_lader_einsammeln`, beim Spielstart/Ende beendet - aber NIE bei
+  einer Taste abgebrochen.
+- PRUEFUNG: `test_galerie_seite_433.py` (Bildpunktvergleich und
+  Flip-Deckung bei 1280x720 und 1920x1080, mit und ohne Deko).
+- Volle Testreihe: 289 Tests; 288 gruen, test_bench.py im Lauf einmal
+  zeitabhaengig rot ("klares Urteil" der Flip-Messung), einzeln gruen.
+  Mutationen: mut433 14/14 rot.

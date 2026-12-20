@@ -3848,7 +3848,12 @@ it keeps running after a clock jump, too). **Since build 432** a page
 build stops loading pictures from the card as soon as a button is
 waiting – the button is handled at once, and the missing pictures come
 with the next redraw when things are quiet. Preparing the picture
-indexes in the background also pauses while a page is being drawn. How:
+indexes in the background also pauses while a page is being drawn.
+**Since build 433** the main page gallery no longer rebuilds the whole
+picture when the strip moves to its next page, the Christmas decoration
+is only painted when something beneath it changed, and a background
+loader of its own preloads the category pictures of the chosen view,
+without stopping when you scroll. How:
 create the file (e.g. over the network share or `touch
 /media/fat/frontend/ruckel_protokoll`), restart Dragend, use it normally
 for a while – where it stutters –, then *System → Maintenance → Report a

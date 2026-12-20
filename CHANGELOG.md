@@ -13,6 +13,15 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Hauptseite blättert schneller.** In der Galerie kostete bei dir jeder
+  Seitenwechsel der Leiste 110–130 ms statt 30–50 ms, weil dafür das ganze
+  Bild neu entstand. Jetzt werden nur die Leiste, das große Bild und der
+  Text neu gezeichnet. Die Weihnachtsdeko wird nur noch gemalt, wenn sich
+  darunter etwas geändert hat. Die Kategoriebilder der gewählten Ansicht
+  holt ein eigener Lader im Hintergrund, der beim Blättern nicht abbricht.
+  Im Karussell kommt damit nicht mehr jedes Foto beim ersten Umlauf von
+  der Karte.
+
 - **Kein Warten mehr auf Bilder, wenn du drückst.** Gemessen bei dir: nach
   dem Wechsel ins Raster lud das Nachzeichnen 1,9 s lang Kategoriebilder
   von der Karte, und ein Druck nach rechts wartete 3,4 s. Jetzt hört ein

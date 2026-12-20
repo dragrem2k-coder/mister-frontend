@@ -73,7 +73,7 @@ class MiniaturLader:
     # wird, ist bis zum Hinsehen laengst wieder verdraengt.
     MAX_OFFEN = 64
 
-    def __init__(self, lesen):
+    def __init__(self, lesen, name="miniatur-lader", max_offen=None):
         """lesen(pfad, breite, hoehe) -> (bw, bh, pixel) oder None.
 
         Wird von aussen hereingereicht (in der Praxis
@@ -81,6 +81,14 @@ class MiniaturLader:
         Ablage auf der Karte wissen muss - und damit ein Test eine
         Attrappe einsetzen kann."""
         self._lesen = lesen
+        self.beendet = 0             # Build 433: wie oft beenden() lief
+        # Build 433: ein zweiter Lader fuer die Kategoriebilder (siehe
+        # Frontend._logo_vorladen) - eigener Name im Ruckel-Protokoll,
+        # eigene Obergrenze (das Karussell zeigt drei Groessen je
+        # Kategorie, bei 29 Kategorien also 87 Bilder).
+        self.name = name
+        if max_offen:
+            self.MAX_OFFEN = int(max_offen)
         self._auftraege = []
         self._generation = 0
         self._wecker = threading.Condition()
@@ -107,7 +115,7 @@ class MiniaturLader:
         if self._thread is not None:
             return
         self._ende = False
-        t = threading.Thread(target=self._schleife, name="miniatur-lader",
+        t = threading.Thread(target=self._schleife, name=self.name,
                              daemon=True)
         self._thread = t
         t.start()
@@ -131,6 +139,7 @@ class MiniaturLader:
             self._generation += 1
 
     def beenden(self):
+        self.beendet += 1
         with self._wecker:
             self._ende = True
             self._auftraege = []

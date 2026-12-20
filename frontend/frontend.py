@@ -198,6 +198,9 @@ PREWARM_SETTLE = 0.10
 # weil die Tastenwiederholung (0.08 s) schneller ist als
 # PREWARM_SETTLE.
 PREWARM_MAX_WARTEN = 2.0
+# Build 433: so viele Kategoriebilder nimmt der Logo-Lader auf einmal an
+# (Karussell: drei Groessen je Kategorie).
+LOGO_LADER_MAX = 256
 
 # --- Stream-Overlay (optional, siehe stream_server.py) -----------------
 STREAM_ENABLED_FILE = "/media/fat/frontend/stream_enabled"
@@ -2412,6 +2415,16 @@ class Frontend:
         # direkt darunter braucht ihn aber der Start selbst. Er muss
         # also DA sein, bevor das erste Mal jemand danach greift.
         self.lader = MiniaturLader(thumb_cache_lesen)
+        # BUILD 433: ein eigener Lader fuer die Kategoriebilder. Der
+        # allgemeine bricht bei JEDER Taste ab (seine Auftraege sind der
+        # Vorlauf in Scrollrichtung - mit der naechsten Taste ueberholt).
+        # Fuer die Kategoriebilder einer Ansicht stimmt das nicht: wer
+        # nach dem Start sofort blaettert, hat sie nie bekommen, und im
+        # Karussell kam beim Nutzer jedes Bild beim ersten Umlauf von
+        # der Karte (Probe: _thumb_cache_get im Hauptfaden, ~80 ms je
+        # Schritt). Dieser hier laeuft durch, bis alle da sind.
+        self.logo_lader = MiniaturLader(thumb_cache_lesen, name="logo-lader",
+                                        max_offen=LOGO_LADER_MAX)
         # Wieviele Spalten das Raster zuletzt hatte. Die Richtungstasten
         # brauchen das, um "hoch" als GANZE REIHE zu deuten. Gesetzt
         # wird es im Zeichenpfad; bis zum ersten Bild steht hier die
@@ -2436,8 +2449,8 @@ class Frontend:
         except Exception:                            # noqa: BLE001
             _logo_nachladen = []   # darf den Start nie zum Absturz bringen
         if _logo_nachladen:
-            self.lader.start()
-            self.lader.uebergeben(_logo_nachladen)
+            self.logo_lader.start()
+            self.logo_lader.uebergeben(_logo_nachladen)
             LOG("NACHLADEN: %d Kategorie-Abzeichen beim Start vorgemerkt"
                 % len(_logo_nachladen))
 
@@ -14588,12 +14601,25 @@ class Frontend:
         seite = self.cat_i // proleiste
         self.cat_scroll = min(seite * proleiste, max(0, gesamt - 1))
 
-        fast_key = (gesamt, fb.width, fb.height, self.cat_scroll, proleiste)
+        # BUILD 433: die Seite der Leiste (cat_scroll) steht NICHT mehr im
+        # Schluessel. Gemessen beim Nutzer (1080p, Taste gehalten): die
+        # Schritte innerhalb einer Leiste 29-49 ms, jeder Seitenwechsel
+        # 110-130 ms - fb.clear(), Kopfzeile samt Weihnachtsdeko, alles
+        # neu und das ganze Bild hinaus. Geaendert hat sich dabei nur die
+        # Leiste (und wie bei jedem Schritt das grosse Bild und der Text).
+        # Jetzt wird bei einem Seitenwechsel nur das Band der Leiste
+        # freigeraeumt und neu belegt; tools/test_galerie_seite_433.py
+        # vergleicht das Ergebnis Bildpunkt fuer Bildpunkt mit dem vollen
+        # Aufbau.
+        fast_key = (gesamt, fb.width, fb.height, proleiste)
         schnell = (getattr(self, "_kat_galerie_fast_key", None) == fast_key
                    and getattr(self, "_kat_galerie_fast_gen", -1)
                    == fb.full_redraw_gen
                    and not self._force_full_redraw
                    and not self._overlay_active())
+        seitenwechsel = (schnell and getattr(self, "_kat_galerie_scroll", None)
+                         != self.cat_scroll)
+        self._kat_galerie_scroll = self.cat_scroll
         alt_platz = getattr(self, "_kat_galerie_markiert", None)
         if not schnell:
             fb.clear(C_BG)
@@ -14733,11 +14759,17 @@ class Frontend:
                 self._kachel_platzhalter(x, ly, kb, kh, self.cats[idx][0],
                                          s, idx == self.cat_i)
 
-        if schnell and alt_platz is not None:
+        if schnell and alt_platz is not None and not seitenwechsel:
             if alt_platz != platz_neu:
                 _leisten_kachel(alt_platz, True)
             _leisten_kachel(platz_neu, True)
         else:
+            if seitenwechsel:
+                # Build 433: das ganze Band - auf der letzten Seite stehen
+                # weniger Kacheln, und die alten dahinter muessen weg.
+                d = 3 * s
+                self._restore_row_bg(ox - d, ly - d,
+                                     fb.width - 2 * ox + 2 * d, kh + 2 * d)
             platz = 0
             while (ox + platz * (kb + geo["abstand"]) + kb
                    <= fb.width - ox) and self.cat_scroll + platz < gesamt:
@@ -17466,6 +17498,12 @@ class Frontend:
                     _lt0 = time.monotonic()
                     self._warmlauf_tick()
                     self._leerlauf_buchen("Warmlauf", _lt0)
+                    # Build 433: die Kategoriebilder der Ansicht, in der
+                    # man steht - einmal je Ansicht (und nach einem Spiel).
+                    if self.page == 0:
+                        _lt0 = time.monotonic()
+                        if self._logo_vorladen_pruefen():
+                            self._leerlauf_buchen("Logo-Lader", _lt0)
                 if need_mq and not any_dialog and not nav_active:
                     self.marquee_tick()
                 # Beim schnellen Scrollen uebersprungene Cover ~COVER_SETTLE
@@ -18642,6 +18680,40 @@ class Frontend:
     VORAUS_ZAHL = 3           # so viele Eintraege je Schritt anmelden
     VORAUS_WEITESTER = 6      # weiter als so viele greift er nie vor
 
+    def _logo_vorladen(self, ansicht=None):
+        """BUILD 433: alle Kategoriebilder einer Ansicht der Hauptseite,
+        die auf der Karte liegen, aber nicht im Speicher, beim Logo-Lader
+        anmelden - beim Start und nach jedem Ansichtswechsel. Liefert die
+        Zahl der Auftraege. Darf nie etwas kaputtmachen."""
+        lader = getattr(self, "logo_lader", None)
+        if lader is None:
+            return 0
+        try:
+            auftraege = [a for a in self.kategorie_logo_alle(ansicht)
+                         if ART.nur_im_ram_fehlt(*a)]
+            if auftraege:
+                lader.start()
+                lader.uebergeben(auftraege)
+            return len(auftraege)
+        except Exception:                                # noqa: BLE001
+            return 0
+
+    def _logo_vorladen_pruefen(self):
+        """Im Leerlauf der Hauptseite: hat sich die Ansicht (oder die
+        Bildgroesse, oder die Zahl der Kategorien) seit dem letzten
+        Vorladen geaendert, die Bilder dieser Ansicht anmelden. True,
+        wenn angemeldet wurde."""
+        # Build 433: mit dem Zaehler "wie oft beendet" - nach einem Spiel
+        # (beim Start des Cores beendet) wird wieder vorgeladen.
+        stand = (self.aktuelle_ansicht_haupt(), len(self.cats or ()),
+                 self.fb.width, self.fb.height,
+                 getattr(getattr(self, "logo_lader", None), "beendet", 0))
+        if getattr(self, "_logo_vorgeladen_fuer", None) == stand:
+            return False
+        self._logo_vorgeladen_fuer = stand
+        self._logo_vorladen()
+        return True
+
     def _lader_einsammeln(self, hoechstens=8):
         """Was der Nachlade-Faden fertig hat, in den Arbeitsspeicher.
 
@@ -18652,14 +18724,16 @@ class Frontend:
 
         hoechstens (Build 359): Raster, Galerie und Coverflow holen vor
         dem Zeichnen mehr ab - eine Rasterseite sind bis zu 28 Cover."""
-        lader = getattr(self, "lader", None)
-        if lader is None:
-            return 0
         n = 0
         try:
-            for _p, _bw, _bh, _erg in lader.abholen(hoechstens):
-                if ART.nachgeladen_eintragen(_p, _bw, _bh, _erg):
-                    n += 1
+            # Build 433: auch was der Logo-Lader fertig hat.
+            for lader in (getattr(self, "lader", None),
+                          getattr(self, "logo_lader", None)):
+                if lader is None:
+                    continue
+                for _p, _bw, _bh, _erg in lader.abholen(hoechstens):
+                    if ART.nachgeladen_eintragen(_p, _bw, _bh, _erg):
+                        n += 1
         except Exception:                            # noqa: BLE001
             # Vorratshaltung - darf den Zeichenweg nie stoeren.
             pass
@@ -22356,6 +22430,7 @@ class Frontend:
         # hoch) und macht die Luecke zu null.
         PREWARMER.beenden()
         self.lader.beenden()
+        self.logo_lader.beenden()
         launch_core(path)
         # BUILD 344: Cover-Speicher freigeben, waehrend der Core laedt -
         # siehe _speicher_fuer_spiel(). Nach launch_core(), damit der
@@ -37659,6 +37734,7 @@ class Frontend:
         # noch auf die SD-Karte schreibt.
         PREWARMER.beenden()
         self.lader.beenden()
+        self.logo_lader.beenden()
         if self.stream:
             self.stream.stop()
         self.music.shutdown()

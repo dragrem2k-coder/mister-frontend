@@ -4301,7 +4301,11 @@ hört ein Seitenaufbau auf, Bilder von der Karte zu laden, sobald eine
 Taste wartet – die Taste kommt sofort dran, die fehlenden Bilder holt
 das Nachzeichnen im nächsten ruhigen Moment. Und das Vorbereiten der
 Bildverzeichnisse im Hintergrund pausiert, solange eine Seite gezeichnet
-wird. So
+wird. **Seit Build 433** baut die Galerie der Hauptseite beim Wechsel auf
+die nächste Seite der Leiste nicht mehr das ganze Bild neu, die
+Weihnachtsdeko wird nur noch gemalt, wenn sich darunter etwas geändert
+hat, und die Kategoriebilder der gewählten Ansicht lädt ein eigener
+Hintergrund-Lader vor, der beim Blättern nicht abbricht. So
 geht's: Datei anlegen (z. B. per Netzwerkfreigabe oder `touch
 /media/fat/frontend/ruckel_protokoll`), Dragend neu starten, eine Weile
 normal bedienen – dort, wo es stockt –, dann *System → Wartung → Fehler

@@ -13,6 +13,15 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Main page scrolls faster.** In the gallery every page change of the
+  strip cost 110–130 ms on the user's MiSTer instead of 30–50 ms, because
+  the whole picture was rebuilt. Now only the strip, the large picture
+  and the text are redrawn. The Christmas decoration is only painted when
+  something beneath it changed. A loader of its own fetches the category
+  pictures of the chosen view in the background and does not stop when
+  you scroll, so the carousel no longer reads every photo from the card
+  on its first lap.
+
 - **No more waiting for pictures when you press.** Measured on the
   user's MiSTer: after switching to the grid, the redraw loaded category
   pictures from the card for 1.9 s, and a press to the right waited

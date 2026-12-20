@@ -321,6 +321,36 @@ def kette_plan(W, band, s):
 DRAHT = (40, 37, 30)
 _PLAENE = {}
 
+# BUILD 433: der fertige Kopf - je Lage (Bildgroesse, Titel, Kette)
+# "Streifen vorher -> Streifen nachher". Gemessen beim Nutzer (1080p):
+# bei jedem vollen Aufbau der Hauptseite stand der Hauptfaden in
+# malen()/kopf_deko() - Lichterkette Stueck fuer Stueck, gut dreissig
+# Birnen und die Muetze, jede einzeln ueber den Untergrund gerechnet.
+# Das Ergebnis haengt nur vom Untergrund ab: liegt derselbe Streifen
+# darunter wie beim letzten Mal, ist es dasselbe Bild. Verglichen wird
+# der ganze Streifen (ein bytes-Vergleich in C), eingesetzt in einem
+# Zug. Steht etwas anderes darunter (Uhrzeit, Hintergrundbild, eine
+# Schneeflocke), wird wie bisher gemalt und neu gemerkt.
+_KOPF = {}
+_KOPF_MAX = 3
+
+
+def _kopf_unten(plan, lage, H):
+    """Unterkante (Zeile, exklusiv) von allem, was kopf_deko malt."""
+    unten = 0
+    if plan is not None:
+        stuecke, birnen = plan
+        for (_x, y, _w, d) in stuecke:
+            unten = max(unten, y + d)
+        for name, _bx, by in birnen:
+            b = bild(name)
+            if b is not None:
+                unten = max(unten, by - b.ay + b.h)
+    if lage is not None:
+        b, _x, y = lage
+        unten = max(unten, y + b.h)
+    return max(0, min(H, unten))
+
 
 def kopf_deko(fb, ox, oy, s, kette=True):
     """Lichterkette (nur mit kette=True) und Muetze an den Titel der
@@ -329,26 +359,56 @@ def kopf_deko(fb, ox, oy, s, kette=True):
     if not aktiv():
         return
     W = fb.width
+    plan = None
     if kette:
         k = (W, oy, s)
         plan = _PLAENE.get(k)
         if plan is None and k not in _PLAENE:
             plan = _PLAENE[k] = kette_plan(W, oy, s)
-        if plan is not None:
-            stuecke, birnen = plan
-            buf, zl = fb.buf, fb.stride
-            farbe = fb.px(DRAHT)
-            for (x, y, w, d) in stuecke:
-                bytes_ = farbe * w
-                off = y * zl + x * 4
-                for _ in range(d):
-                    buf[off:off + 4 * w] = bytes_
-                    off += zl
-            for name, bx, by in birnen:
-                b = bild(name)
-                if b is not None:
-                    malen(fb, b, bx - b.ax, by - b.ay)
     lage = muetze_lage(ox, oy, s)
+    # Build 433: schon einmal genau so gemalt?
+    buf, zl = fb.buf, fb.stride
+    ende = _kopf_unten(plan, lage, fb.height) * zl
+    schl = (W, fb.height, zl, ox, oy, s, bool(kette))
+    vorher = None
+    if ende > 0:
+        vorher = bytes(buf[0:ende])
+        fertig = _KOPF.get(schl)
+        if fertig is not None and fertig[0] == vorher:
+            buf[0:ende] = fertig[1]
+            _STAND.update(fertig[2])
+            return
+    stand_vorher = dict(_STAND)
+    _kopf_malen(fb, plan, lage)
+    if vorher is not None:
+        # Was malen() sich dabei gemerkt hat, gehoert dazu: setzt man
+        # spaeter den fertigen Streifen ein, muss sein Stand derselbe
+        # sein, als haette es gemalt.
+        stand = {k_: v_ for k_, v_ in _STAND.items()
+                 if stand_vorher.get(k_) is not v_}
+        _KOPF.pop(schl, None)
+        _KOPF[schl] = (vorher, bytes(buf[0:ende]), stand)
+        while len(_KOPF) > _KOPF_MAX:
+            _KOPF.pop(next(iter(_KOPF)))
+
+
+def _kopf_malen(fb, plan, lage):
+    """Kette und Muetze wirklich malen (bis Build 432 der Rumpf von
+    kopf_deko())."""
+    if plan is not None:
+        stuecke, birnen = plan
+        buf, zl = fb.buf, fb.stride
+        farbe = fb.px(DRAHT)
+        for (x, y, w, d) in stuecke:
+            bytes_ = farbe * w
+            off = y * zl + x * 4
+            for _ in range(d):
+                buf[off:off + 4 * w] = bytes_
+                off += zl
+        for name, bx, by in birnen:
+            b = bild(name)
+            if b is not None:
+                malen(fb, b, bx - b.ax, by - b.ay)
     if lage is not None:
         malen(fb, lage[0], lage[1], lage[2])
 
