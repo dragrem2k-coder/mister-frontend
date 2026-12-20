@@ -167,7 +167,7 @@ for name, was in (("SCHNELLMARKE_ANTEIL",
     _raus = name not in _code
     check("%s ist wirklich aus dem Code raus" % was, _raus,
           "" if _raus else "%r steht noch im Code" % name)
-for datei in ("README.md", "README_EN.md"):
+for datei in ("README_DE.md", "README.md"):
     q = lies(datei).lower()
     check("%s bewirbt ihn nicht mehr" % datei,
           "anfangsbuchstabe beim schnellscroll" not in q

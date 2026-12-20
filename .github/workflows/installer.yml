@@ -1,0 +1,51 @@
+name: Dragend Installer (Download-Datei bereitstellen)
+
+# Build 428. NUTZER: "das Frontend-Install einzeln auf GitHub ziehen, so
+# dass die Leute nur das Script haben, es auf den MiSTer kopieren und das
+# Frontend sich bei Ausfuehrung alles selbst herunterlaedt und installiert".
+#
+# Legt unter "Releases" den Eintrag "installer" an (bzw. ersetzt dort die
+# Datei) mit Scripts/Frontend_Install.sh als Download. Fester Link:
+#   https://github.com/dragrem2k-coder/mister-frontend/releases/download/installer/Frontend_Install.sh
+# Der Eintrag wird nie "Latest" - das bleibt dem Dragend-PC-Release.
+#
+# Laeuft von selbst, wenn sich Frontend_Install.sh oder dieser Workflow auf
+# main aendert, und von Hand ("Run workflow").
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Scripts/Frontend_Install.sh"
+      - ".github/workflows/installer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  installer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Script pruefen
+        run: |
+          bash -n Scripts/Frontend_Install.sh
+          if grep -q $'\r' Scripts/Frontend_Install.sh; then
+            echo "Frontend_Install.sh hat Windows-Zeilenenden"; exit 1
+          fi
+
+      - name: Release "installer" anlegen oder Datei ersetzen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view installer >/dev/null 2>&1; then
+            gh release upload installer Scripts/Frontend_Install.sh --clobber
+          else
+            gh release create installer Scripts/Frontend_Install.sh \
+              --title "Dragend Installer" \
+              --latest=false \
+              --target "$GITHUB_SHA" \
+              --notes "Download Frontend_Install.sh, copy it to /media/fat/Scripts/ and run Scripts -> Frontend Install on the MiSTer. It downloads and installs the current Dragend by itself. / Frontend_Install.sh herunterladen, nach /media/fat/Scripts/ kopieren und am MiSTer Scripts -> Frontend Install ausfuehren - es laedt und installiert das aktuelle Dragend selbst."
+          fi

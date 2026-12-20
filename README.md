@@ -1,336 +1,344 @@
 # Dragend — MiSTer Custom Frontend v5.3
 
-**Von Dragrem2K**, mit Beiträgen von **TheRealSuTefan** und **Dfense**.
+**By Dragrem2K**, with contributions from **TheRealSuTefan** and **Dfense**.
 
-🇬🇧 [English](README_EN.md) · 📖 [Handbuch](docs/HANDBUCH.md) ·
-📄 [Anleitung als PDF](docs/Dragend_Anleitung.pdf) ·
-🔰 [Für Einsteiger (PDF)](docs/Dragend_Einsteiger.pdf) ·
-🧭 [Das Systemmenü erklärt (PDF)](docs/Dragend_System_erklaert.pdf) ·
-📝 [Changelog](CHANGELOG.md)
+🇩🇪 **[Deutsche Fassung](README_DE.md)** · 📖 [Manual](docs/MANUAL_EN.md) ·
+📄 [Manual as PDF](docs/Dragend_Manual_EN.pdf) ·
+🔰 [For beginners (PDF)](docs/Dragend_Beginners_EN.pdf) ·
+🧭 [The system menu explained (PDF, German)](docs/Dragend_System_erklaert.pdf) ·
+📝 [Changelog](CHANGELOG_EN.md)
 
-Ein Spiele-Browser für den MiSTer FPGA: Boxart, Spielinfos, Gamepad- und
-Tastatursteuerung, Hintergrundmusik, CRT und HDMI gleichwertig. Reines
-Standard-Python, keine einzige zusätzliche Abhängigkeit auf dem MiSTer.
+A game browser for the MiSTer FPGA: cover art, game info, gamepad and
+keyboard control, background music, CRT and HDMI treated as equals.
+Plain standard Python — not a single extra dependency on the MiSTer.
+
+**⬇ Install in three steps:** [download `Frontend_Install.sh`](https://github.com/dragrem2k-coder/mister-frontend/releases/download/installer/Frontend_Install.sh),
+copy it to `/media/fat/Scripts/`, run *Scripts → Frontend Install* on the
+MiSTer – it downloads and installs everything else by itself
+([details](#install-one-file-one-click)).
 
 <p align="center">
-  <img src="screenshots/preview_13_haupt_kachelwand.png" width="420" alt="Hauptseite als Kachelwand">
+  <img src="screenshots/preview_13_haupt_kachelwand.png" width="420" alt="Main page as a tile wall">
   &nbsp;&nbsp;
-  <img src="screenshots/preview_2_spieleliste.png" width="420" alt="Spieleliste mit Cover">
+  <img src="screenshots/preview_2_spieleliste.png" width="420" alt="Game list with covers">
 </p>
 <p align="center">
-  <img src="screenshots/preview_9_liste_raster.png" width="280" alt="Rasteransicht">
+  <img src="screenshots/preview_9_liste_raster.png" width="280" alt="Grid view">
   &nbsp;
-  <img src="screenshots/preview_12_galerie_flow.png" width="280" alt="Coverflow">
+  <img src="screenshots/preview_12_galerie_flow.png" width="280" alt="Cover flow">
   &nbsp;
-  <img src="screenshots/preview_11_spiel_info.png" width="280" alt="Spiel-Steckbrief">
+  <img src="screenshots/preview_11_spiel_info.png" width="280" alt="Game info page">
 </p>
 <p align="center">
-  <img src="screenshots/preview_16_town_tafel.png" width="280" alt="Dragend Town: die Tafel">
+  <img src="screenshots/preview_16_town_tafel.png" width="280" alt="Dragend Town: the board">
   &nbsp;
-  <img src="screenshots/preview_17_town_fenster.png" width="280" alt="Dragend Town: das Town-Fenster">
+  <img src="screenshots/preview_17_town_fenster.png" width="280" alt="Dragend Town: the Town window">
   &nbsp;
-  <img src="screenshots/preview_18_weihnachten.png" width="280" alt="Weihnachts-Deko mit Schnee">
+  <img src="screenshots/preview_18_weihnachten.png" width="280" alt="Christmas decoration with snow">
 </p>
-<p align="center"><sub>Hauptseite als Kachelwand, Spieleliste, Raster, Coverflow, Steckbrief, Dragend Town (Tafel und Town-Fenster) und die Weihnachts-Deko. Alle Bilder direkt aus dem Programmcode gerendert (<code>tools/screenshots_bauen.py</code>); Cover, Namen, Nachrichten und Spielstände sind Platzhalter.</sub></p>
+<p align="center"><sub>Main page as a tile wall, game list, grid, cover flow, info page, Dragend Town (board and Town window) and the Christmas decoration. Every image rendered straight from the program code (<code>tools/screenshots_bauen.py</code>); covers, names, messages and save data are placeholders.</sub></p>
 
 ---
 
-## Neu in v5.3
+## New in v5.3
 
-Vierzig Builds seit v5.2 (371–410). Das Wichtigste in sechs Zeilen —
-alles Weitere im [Changelog](CHANGELOG.md):
+Forty builds since v5.2 (371–410). The highlights in six points —
+everything else is in the [changelog](CHANGELOG_EN.md):
 
-- **Dragend Town:** der MiSTer im Discord — wer gerade was spielt,
-  RA-Erfolge, Netplay-Suche. Mit dem eigenen **Town-Bot** dazu eine
-  Live-**Tafel**, Bestenlisten, „2 online“ auf der Hauptseite, das
-  **Town-Fenster** zum Lesen und Schreiben am Fernseher und **Post**
-  von Spieler zu Spieler; von überall erreichbar über Tailscale Funnel.
-  Anleitungen als PDF für Betreiber und Mitspieler.
-- **Verwaltung im Browser:** Spiele umbenennen, verschieben, löschen und
-  hochladen, Cover zuordnen, Statistik, Miniaturen — vom Handy oder PC
-  aus. Dazu **Dragend PC** für Windows (eigenes Release, siehe unten).
-- **Pads und OSD:** Pads folgen der OSD-Belegung, L+R+Start+Select führt
-  mit jedem Pad zurück (wahlweise L+R+L2+R2), kein Hängen im OSD ohne
-  Tastatur, **Update All aus dem OSD** (Dragend wartet), Netzwerk &
-  Bluetooth unter System → Wartung.
-- **RetroAchievements:** Ton und Hardcore-Modus, NES und SNES über den
-  RA-Core; **Arcade** mit einer Zeile je Spiel, ein **Ladebildschirm je
-  System**, die Hauptseite zählt Spiele statt Dateien.
-- **Schneller:** die Spieleliste beim Halten der Taste, das erste eigene
-  Bild kommt beim Einschalten rund eine halbe Sekunde früher; der
-  Weihnachts-Schnee läuft in C und pausiert beim Blättern.
-- **Erste Hilfe** kennt SMW-Hacks, Zelda-Randomizer und Pads im
-  Xbox-Modus; die **Kultboy**-Tests gehen über mehrere Heftseiten.
+- **Dragend Town:** your MiSTer in Discord — who is playing what, RA
+  achievements, netplay search. With the own **Town bot** you also get a
+  live **board**, leaderboards, “2 online” on the main page, the **Town
+  window** to read and write on the TV and **mail** from player to player;
+  reachable from anywhere through Tailscale Funnel. PDF guides for the
+  host and for fellow players.
+- **Management in the browser:** rename, move, delete and upload games,
+  assign covers, statistics, thumbnails — from phone or PC. Plus
+  **Dragend PC** for Windows (separate release, see below).
+- **Pads and OSD:** pads follow the OSD mapping, L+R+Start+Select returns
+  with every pad (optionally L+R+L2+R2), no more getting stuck in the OSD
+  without a keyboard, **Update All from the OSD** (Dragend waits), Network
+  & Bluetooth under System → Maintenance.
+- **RetroAchievements:** sound and hardcore mode, NES and SNES through the
+  RA core; **arcade** with one line per game, a **loading screen per
+  system**, the main page counts games instead of files.
+- **Faster:** the game list while holding a button, and the first own
+  picture appears about half a second earlier at power-on; the Christmas
+  snow runs in C and pauses while scrolling.
+- **First aid** knows SMW hacks, Zelda randomizers and pads in Xbox mode;
+  the **Kultboy** reviews span several magazine pages.
 
-## Neu in v5.2
+## New in v5.2
 
-Zweiunddreißig Builds seit v5.1 (339–370). Das Wichtigste in sechs
-Zeilen — alles Weitere im [Changelog](CHANGELOG.md):
+Thirty-two builds since v5.1 (339-370). The essentials in six lines -
+everything else is in the [changelog](CHANGELOG_EN.md):
 
-- **Deine Daten in Sicherheit:** **Spielstände sichern** auf USB oder
-  NAS (auf Wunsch jede Woche, einzeln zurückspielen mit Rückfrage),
-  **Sicherung & Umzug** für alle Einstellungen, **Vorige Version
-  zurückholen** und **Fehler melden** — alles unter System → Wartung.
-- **Schneller ins Frontend:** das MiSTer-Menü ist beim Einschalten nur
-  noch etwa **2 Sekunden** zu sehen (vorher 3,7), der Weg zurück aus dem
-  Spiel ist kürzer, und das Hängenbleiben im OSD danach ist behoben.
-- **Die Zeitmaschine:** eine Kategorie nach Erscheinungsjahr, mit
-  Reise-Effekt. Dazu **eigene Wertungen im Heft-Stil** („Old but Gold“)
-  und die **Heft-Tests von kultboy.com** im Kontextmenü.
-- **Ein Eintrag je Titel** mit Versionswahl, ein **ROM-Wächter**, der
-  neue Spiele nach 2–3 Sekunden zeigt, und eine **Arcade-Prüfung**, die
-  sagt, warum ein Spiel nicht startet.
-- **Die Vorführung** in neun Kapiteln startet jetzt selbst ein Spiel,
-  blättert in der Anleitung und reist mit der Zeitmaschine. Dazu der
-  **MiSTer-Hintergrund in Dragend-Optik** und die **Weihnachts-Deko**.
-- **Verständlich:** jeder Punkt im Systemmenü erklärt — als PDF und
-  direkt im Menü („Was macht das?“) —, dazu die **Speicherplatz**-Übersicht.
-  Neue Lizenz: **GPL-3.0-or-later**.
+- **Your data kept safe:** **back up game saves** to USB or NAS
+  (optionally every week, restore one at a time with a question),
+  **backup & move** for all settings, **bring back the previous
+  version** and **report a bug** - all under System -> Maintenance.
+- **Faster into the frontend:** at power-on the MiSTer menu now shows
+  for only about **2 seconds** (was 3.7), the way back from a game is
+  shorter, and getting stuck in the OSD afterwards is fixed.
+- **The time machine:** a category by release year, with a travel
+  effect. Plus **your own magazine-style ratings** ("Old but Gold") and
+  the **magazine reviews from kultboy.com** in the context menu.
+- **One entry per title** with a version choice, a **ROM watcher** that
+  shows new games after 2-3 seconds, and an **arcade check** that tells
+  you why a game won't start.
+- **The presentation** in nine chapters now starts a game itself,
+  pages through the manual and travels with the time machine. Plus a
+  **MiSTer background in Dragend style** and **Christmas decorations**.
+- **Explained:** every system-menu item explained - as a PDF and right
+  in the menu ("What does this do?") - plus the **storage** overview.
+  New licence: **GPL-3.0-or-later**.
 
-## Neu in v5.1
+## New in v5.1
 
-Zwanzig Builds seit v5.0 (319–338). Das Wichtigste in sechs Zeilen —
-alles Weitere im [Changelog](CHANGELOG.md):
+Twenty builds since v5.0 (319-338). The essentials in six lines -
+everything else is in the [changelog](CHANGELOG_EN.md):
 
-- **Die Computer mit Spielen:** C64 (One-Load), Amiga (AmigaVision und
-  ADF-Disketten), Amstrad CPC und DOS (0MHz) als eigene Kategorien mit
-  Gerätefoto und Abzeichen — dazu ein **Computer-Check**, der sagt, was
-  fehlt.
-- **Per Pad zurück aus dem Spiel:** Start+Select+L+R am Nintendo-Pad,
-  auch wenn MiSTer den Controller sperrt. Dazu ein **Controller-Test**,
-  der jede gedrückte Taste zeigt.
-- **Schnell und ruhig:** Start in **1,9 Sekunden** bei 41.397 Spielen
-  (Bench 24), Seitenwechsel ohne Vollbild, kein Pad-Hänger in den ersten
-  Sekunden, und ein erster Start auf einer frischen Karte, den man sieht.
-- **Scrollgeschwindigkeit bis 4x** — auf 3x und 4x springt ein
-  gehaltener Schritt mehrere Zeilen.
-- **Attract-Modus zum Bedienen:** nur Spiele mit Cover, OK startet das
-  gezeigte Spiel, links/rechts wechselt das System. Dazu ein
-  **Bootlogo zum Aussuchen** und **RetroAchievements-Auszeichnungen**
-  direkt in der Liste.
-- **Boxart-Download ohne fremden Spiegel:** was Update All schon
-  geliefert hat, wird erkannt und nicht noch einmal geladen. Neu: eine
-  **Einsteiger-Anleitung** als PDF.
+- **Computers with games:** C64 (One-Load), Amiga (AmigaVision and ADF
+  disks), Amstrad CPC and DOS (0MHz) as categories of their own with a
+  console photo and badge - plus a **computer check** that tells you
+  what is missing.
+- **Back from a game by pad:** Start+Select+L+R on a Nintendo pad, even
+  while MiSTer locks the controller. Plus a **controller test** that
+  shows every button you press.
+- **Fast and calm:** start in **1.9 seconds** with 41,397 games (bench
+  24), page turns without a full-screen redraw, no pad stall in the
+  first seconds, and a first start on a fresh card that you can see.
+- **Scroll speed up to 4x** - at 3x and 4x a held step jumps several
+  rows.
+- **An attract mode you can use:** only games with a cover, OK starts
+  the game shown, left/right switches the system. Plus a **boot logo to
+  choose** and **RetroAchievements awards** right in the list.
+- **Box art download without a third-party mirror:** whatever Update
+  All has already delivered is detected and not downloaded again. New:
+  a **beginner's guide** as a PDF
+  ([English](docs/Dragend_Beginners_EN.pdf),
+  [German](docs/Dragend_Einsteiger.pdf)).
 
-## Neu in v5.0
+## New in v5.0
 
-Vierundvierzig Builds seit v4.9 (275–318). Das Wichtigste in sechs
-Zeilen — alles Weitere im [Changelog](CHANGELOG.md):
+Forty-four builds since v4.9 (275-318). The essentials in six lines -
+everything else is in the [changelog](CHANGELOG_EN.md):
 
-- **Die Hauptseite hat sechs Ansichten** statt drei: zu Liste, Raster
-  und Galerie kommen **Kachelwand**, **Dashboard** und **Karussell**
-  (nur HDMI). Dazu **20 freigestellte Gerätefotos** als Kategoriebild —
-  Kategorien ohne Foto behalten ihr Abzeichen.
-- **Die Spieleliste hat vier:** der **Coverflow** steht jetzt
-  gleichberechtigt neben der klassischen Galerie — das gewählte Cover
-  groß in der Mitte, die Nachbarn kleiner daneben.
-- **Der Steckbrief eines Spiels** (Kontextmenü → *Infos*): Cover,
-  Daten, Spielzeit und Beschreibung auf einer Seite.
-- **Core-Verwaltung:** eine Übersicht aller installierten Cores mit
-  Alter, eine Core-Fassung **pro Spiel**, und beim Start die Wahl
-  zwischen Standard-, RetroAchievements- und **Netplay**-Core.
-- **Gehaltene Tasten stauen sich nicht mehr:** zehn Drücker werden ein
-  Sprung. Ein Richtungswechsel brauchte vorher bis zu 424 ms, jetzt
-  81 ms — am Gerät gemessen (Bench, Abschnitt M).
-- **Der Bench drückt selbst.** Abschnitt M spielt echte Tastendrücke
-  durch den echten Eingabeweg, statt den Index zu setzen und zu
-  zeichnen — gemessen wird damit, was beim Drücken passiert.
+- **The main page has six views** instead of three: list, grid and
+  gallery are joined by **tile wall**, **dashboard** and **carousel**
+  (HDMI only). Plus **20 cut-out console photos** as the category
+  picture - categories without a photo keep their badge.
+- **The game list has four:** the **coverflow** now sits alongside the
+  classic gallery as an equal - the selected cover large in the
+  centre, its neighbours smaller beside it.
+- **A game's info page** (context menu -> *Info*): cover, data,
+  playtime and description on one screen.
+- **Core management:** an overview of every installed core with its
+  age, a core version **per game**, and a choice between the standard,
+  the RetroAchievements and the **netplay** core at launch.
+- **Held keys no longer pile up:** ten presses become one jump. A
+  change of direction used to take up to 424 ms, now 81 ms - measured
+  on the device (bench, section M).
+- **The bench presses the keys itself.** Section M feeds real key
+  presses through the real input path instead of setting the index and
+  drawing - so what it measures is what happens when you press.
 
-## Installieren: eine Datei, ein Klick
+## Install: one file, one click
 
-1. [`Frontend_Install.sh`](https://raw.githubusercontent.com/dragrem2k-coder/mister-frontend/main/Scripts/Frontend_Install.sh)
-   herunterladen (Rechtsklick → *Speichern unter*).
-2. Nach `/media/fat/Scripts/` kopieren — per WinSCP oder mit der SD-Karte
-   am PC.
-3. Auf dem MiSTer: **Scripts → „Frontend Install"** ausführen.
+1. **[Download `Frontend_Install.sh`](https://github.com/dragrem2k-coder/mister-frontend/releases/download/installer/Frontend_Install.sh)** – a single small
+   file. (Alternatively from the repository:
+   [`Scripts/Frontend_Install.sh`](https://raw.githubusercontent.com/dragrem2k-coder/mister-frontend/main/Scripts/Frontend_Install.sh), right-click → *Save
+   link as*.)
+2. Copy it to `/media/fat/Scripts/` — over WinSCP, or with the SD card in
+   your PC.
+3. On the MiSTer: run **Scripts → "Frontend Install"**.
 
-Das Skript lädt alles Weitere selbst, richtet den Autostart ein und
-startet das Frontend am Ende von allein. Kein SSH, kein Entpacken.
+The script fetches everything else itself, sets up autostart and
+launches the frontend when it is done. No SSH, no unpacking.
 
-**Update:** dasselbe Skript noch einmal ausführen. Boxart, Musik und
-Einstellungen bleiben unangetastet.
+**Updating:** run the same script again. Your cover art, music and
+settings are left untouched.
 
-**Deinstallieren:** `Frontend_Uninstall.sh` — der MiSTer ist danach exakt
-wie vorher. Es wird nichts am System verändert, kein Kernel, kein Image.
+**Uninstalling:** `Frontend_Uninstall.sh` — your MiSTer is exactly as it
+was. Nothing in the system is modified, no kernel, no image.
 
-Ohne Internet am MiSTer, per SSH, oder von Hand: siehe
-[Installation & Update (PDF)](docs/Installation_und_Update.pdf).
+No internet on the MiSTer, or prefer SSH or a manual install? See
+[Installation & Update (PDF, English)](docs/Installation_and_Update_EN.pdf).
 
-### Zusatzprogramm für Windows: Dragend PC
+### Add-on program for Windows: Dragend PC
 
-**[Dragend-PC.exe herunterladen](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.4)** – Dragend PC hat ein **eigenes
-Release** (*Dragend PC pc-v1.4*), getrennt von Dragend selbst: unter
-*Releases* das mit „pc-v“ im Namen. Eine einzelne Datei, ohne Installation.
+**[Download Dragend-PC.exe](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.4)** – Dragend PC has its **own release**
+(*Dragend PC pc-v1.4*), separate from Dragend itself: under *Releases*
+the one with “pc-v” in its name. A single file, no installation.
 
-Miniaturen auf dem PC rechnen (aus Stunden werden Minuten), einen ganzen
-Cover-Ordner draufziehen und zuordnen lassen, ROMs – auch ganze Ordner
-mit Unterordnern – aufs MiSTer laden, Statistik. Es findet den MiSTer im
-Heimnetz von selbst; am MiSTer dafür *System → Wartung → Verwaltung im
-Browser* einschalten. Kein SSH, kein Passwort. Anleitung: Handbuch 13k.
+Compute thumbnails on the PC (hours become minutes), drop a whole cover
+folder and let it be matched, upload ROMs – whole folders with
+sub-folders too – to the MiSTer, statistics. It finds the MiSTer in the
+home network by itself; switch on *System → Maintenance → Browser
+management* at the MiSTer. No SSH, no password. Guide: manual 13k.
 
-### Empfohlen: Boxarts, Screenshots und Anleitungen über Update All
+### Recommended: box art, screenshots and manuals via Update All
 
-Am besten passen zum Frontend die Bilder und Anleitungen, die **Update
-All** mitbringt. Dort unter *Settings → Extra Content* die
-**Game Artwork DBs** (Cover, Screenshots, Titelbilder) und die
-**Anleitungen** (Manuals) auswählen – die Namen der Einträge können je
-nach Fassung von Update All etwas anders lauten. Alles landet unter
-`/media/fat/docs/<System>/`, genau dort, wo Dragend es von selbst
-findet:
+The pictures and manuals that **Update All** brings along suit the
+frontend best. In Update All go to *Settings → Extra Content* and select
+the **Game Artwork DBs** (covers, screenshots, title screens) and the
+**manuals** – the entries may be labelled slightly differently depending
+on your Update All version. Everything lands under
+`/media/fat/docs/<system>/`, exactly where Dragend finds it by itself:
 
-- **Cover** erscheinen in jeder Ansicht, ohne Kopieren oder Umbenennen.
-- **Screenshots und Titelbilder** schaltet R2 beim markierten Spiel durch.
-- **Anleitungen** öffnet das Kontextmenü (X am Pad, F1) mit *Anleitung
-  anzeigen*.
-- Aus denselben Ordnern kommen **Jahr, Genre, Spieleranzahl** und die
-  **Beschreibungen**.
+- **Covers** show up in every view, without copying or renaming.
+- **Screenshots and title screens** are cycled with R2 on the marked game.
+- **Manuals** open from the context menu (X on the pad, F1) with *Show
+  manual*.
+- The same folders supply **year, genre, player count** and the
+  **descriptions**.
 
-Die Dateinamen passen zu den MiSTer-Sammlungen, und Update All hält sie
-aktuell. Was dann noch fehlt, holt *System → Wartung → Boxarts
-nachladen* aus dem Netz – Gefundenes wird nicht noch einmal geladen.
-Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
-
----
-
-## Funktionen
-
-### Sammlung
-
-| | |
-|---|---|
-| **Drei Ansichten** | Liste, Raster, Galerie — für Spieleliste *und* Hauptseite, je Kategorie umschaltbar (F10 / Select+Y) |
-| **Listen-Feinschliff** | Scrollgeschwindigkeit als Zahl (0,5x bis 2x, nie schneller als dein Gerät zeichnen kann), Ordner vor oder hinter den Spielen, Favoriten zuerst, Spielzahl am Ordner („Hacks [412]“) |
-| **Große Rasterkacheln** | Zehn Kacheln à 270×361 statt einundzwanzig à 176×235. Zurück zum kleinen Raster mit `touch /media/fat/frontend/raster_klein` |
-| **Boxart & Spielinfos** | Eigene Sammlung unter `art/`, dazu die Datenbank unter `/media/fat/docs`, falls vorhanden. Download-Skript liegt bei |
-| **Spielbeschreibungen** | Deutscher Text neben dem Cover in der Galerie |
-| **Filter** | Nach Genre, Jahr, Spielerzahl und Entwickler (Tab / Select+L2+R2), je Kategorie merkbar — mit automatischem oder **eigenem Namen** |
-| **Hauptseite einrichten** | Reihenfolge und Sichtbarkeit der Kategorien selbst bestimmen. „System“ bleibt immer, zuletzt |
-| **Suche** | Tippen filtert die Liste sofort |
-| **Kontextmenü** | **F1** oder **X** am Pad zeigt, was hier gerade geht — Favorit, durchgespielt, ausblenden, suchen, filtern, zu Buchstabe springen, Ansicht, Zufall. Alles davon gab es schon, nur über sieben verschiedene Tasten verteilt |
-| **Tastenlegende** | Unten rechts neben Uhr und Netzwerksymbol: „A:Öffnen  B:Zurück  X:Menü  Y:Musik“. Auf der Hauptseite, auf HDMI, und sie weicht jeder Meldung |
-| **Einträge ausblenden** | Einzelne Spiele, ganze Ordner oder eine Kategorie aus der Anzeige nehmen. Auf der Karte wird nichts angefasst, und eine Übersicht holt alles zurück |
-| **Listen-Bereinigung** | Boot-Dateien, Beta/Proto/Hack-Tags und doppelte Regionen fallen beim Einlesen weg — beste Region gewinnt. Dazu auf Wunsch „nur Spiele mit Datenbank-Treffer“ |
-| **`gamelist.xml`** | Hast du dein ROM-Verzeichnis mit Skraper gepflegt, wird die Datei gelesen: Jahr, Genre, Spielerzahl, Hersteller, Beschreibung, Cover. Ohne Einstellung, und deine eigenen Daten haben immer Vorrang |
-| **Favoriten & Sammlungen** | Eigene Listen quer über alle Systeme — **einschließlich der Favoriten, die du im MiSTer-OSD markiert hast** (eine Liste, zwei Quellen; in deine Favoritendatei wird nichts geschrieben) |
-| **Zuletzt gespielt** | Eigene Kategorie, sortiert nach letztem Start |
-| **ZIP-Archive** | ROMs in Archiven werden gefunden und gestartet, ohne je etwas zu entpacken |
-| **Ordner mit einem Spiel** | Werden aufgelöst — wichtig bei PSX, Mega CD und Saturn, wo jedes Spiel in einem eigenen Ordner liegt |
-| **Mehrteilige Spiele** | „Spiel (Disc 1/2/3)“ wird **ein** Eintrag; beim Starten fragt das Frontend, welche Disc. Nur bei mindestens zwei Teilen im selben Ordner mit demselben Restnamen — zwei Fassungen bleiben zwei Einträge |
-| **Anleitung zum Spiel** | Liegt unter `/media/fat/docs/<Core>/` eine Anleitung (PDF, Text, Markdown), zeigt das Kontextmenü **Anleitung anzeigen** — dargestellt mit MiSTers eigenem Betrachter. Der Punkt erscheint nur, wenn es wirklich eine gibt |
-| **ROMs auf NAS/USB** | Netzlaufwerke und USB-Nummern über 5 werden dynamisch gefunden |
-| **NFC-Tags** | Zaparoo wird erkannt und gestartet; das Frontend nennt dir den Befehl für den Tag. In Zaparoos Ordner wird nichts geschrieben |
-| **Speicher-Wächter** | Stick eingesteckt? Das Frontend sagt es — und liest auf Wunsch **nur das Geänderte** nach statt alles |
-| **ROM-Wächter** | Legst du im laufenden Betrieb per WinSCP oder MiSTer Companion ein ROM dazu oder nimmst eines weg, sagt das Frontend Bescheid — und liest auf Wunsch **nur das betroffene System** nach. Von selbst liest es nichts |
-
-### Persönliches
-
-| | |
-|---|---|
-| **Trophäenraum** | Profil-Bildschirm: meistgespieltes Spiel, Lieblingssystem, Erfolgs-Zähler |
-| **Jahresrückblick** | Statistik für das laufende Kalenderjahr |
-| **Spielzeit-Tracker** | Wie lange, wie oft, wann zuletzt — pro Spiel und pro System |
-| **Top-10-Listen** | Nach Spielzeit, Startzahl, Systemen |
-| **Zeitmaschine** | Jahr am Drehrad wählen, und Dragend zeigt die Spiele aus genau diesem Jahr – alle zusammen, je System und deine Wertungen von damals. Die Jahre werden nur einmal gelesen und gemerkt. „Zurück in die Gegenwart“ mit einem Druck. Beim Reisen Blitz, Wirbel und Zeitreise-Sound (abschaltbar, jede Taste überspringt). Kostet nichts, solange man nicht reist |
-| **Heft-Tests von kultboy.com** | Zu jedem Spiel die Tests aus den alten Magazinen: Liste mit Heft, Ausgabe und Wertung, dazu die **gescannte Heftseite** mit Zoom – online auf Knopfdruck, nichts wird gespeichert. Schalter, Vorgabe AUS |
-| **Eigene Wertungen** | Wie früher im Heft: Spielspaß in Prozent, auf Wunsch Grafik, Sound/Musik, Steuerung je nach Gerät, Stempel „Dragend-Hit“ ab 85 %. Kurze Frage nach dem Spielen (A speichert, B später), Kurzfazit, Zweitmeinung, „damals – heute“, Testarchiv je System, ein **Monatsheft** und Export als CSV. **Abschaltbar — und nach einem Update erst einmal aus** |
-| **RetroAchievements** | Fortschritt, Erfolgs-Vitrine (F6), Popup bei neuen Erfolgen |
-| **Durchgespielt & eigene Erfolge** | Auch für Spiele ohne RA-Unterstützung |
-| **Easter Eggs & Frontend-Level** | Versteckte Erfolge, Jubiläums-Hinweise, saisonale Dekorationen |
-| **Zufalls-Zock** | Zieht zufällig Spiele, die du noch nicht gespielt hast – auf Wunsch nur aus den Systemen, die du auswählst |
-| **Ziehung mit Ton** | Beim Ziehen laufen die Titel wie auf einem Rad, dazu ein Ziehungssound — Dauer 1–5 s einstellbar oder ganz aus |
-
-### Anzeige & Ton
-
-| | |
-|---|---|
-| **CRT (15 kHz) und HDMI** | Beide mit eigener Optik und eigenem Layout, nicht als Nebeneffekt |
-| **Hochkant (TATE)** | Eigene Aufteilung für gedrehte Bildschirme — die Kachelgröße wird gerechnet, nicht gesetzt |
-| **Theme-Editor** | Farben im laufenden Betrieb ändern und speichern, ohne Datei von Hand |
-| **Themes** | Farbschemata, Akzentfarbe, einstellbarer Bildrand |
-| **System-Artbox** | Im Kategorien-Menü steht rechts das Logo des markierten Systems — alle 48 liegen bei |
-| **Attract-Modus** | Bildschirmschoner mit Cover-Schau, Verzögerung 30 s bis 15 min |
-| **Boot-Animation** | Eigenes Startvideo oder die eingebaute D-Pad-Animation |
-| **Musik** | Eigene MP3s oder Rainwave-Internetradio (fünf Sender), gemeinsamer Lautstärkeregler |
-| **Navigations-Sounds** | Selbst erzeugte Klänge, abschaltbar |
-| **MiSTers eigene Schriften** | Die `.pf`-Zeichensätze aus `/media/fat/font` werden gelesen und im Frontend benutzt — dieselbe Schrift wie im OSD |
-| **Lochmasken** | MiSTers eigene `.png`-Masken als Gitter über das Bild, vier Stärken |
-| **Hintergrundbilder** | Eigene Bilder hinter der Liste, abgedunkelt und zugeschnitten; mehrere werden durchgeschaltet |
-| **Feinheiten** | Scrollbalken rechts, Akzentbalken je Zeile, Haarlinie zur Coverspalte, Akzentstrich über der Liste — in einem Schalter zusammengefasst, Kosten gemessen (+0,04 ms je Scrollschritt) |
-| **CRT-Testbild** | Zum Einstellen von Geometrie und Schärfe |
-
-### Technik & Bedienung
-
-| | |
-|---|---|
-| **Sprache** | Deutsch / Englisch, jederzeit umschaltbar |
-| **Eigene Tastenbelegung** | Tastatur und Joypad frei belegbar |
-| **Autostart** | An/aus, jederzeit im Menü |
-| **Stream-Overlay für OBS** | Zeigt Spiel, Cover und Musiktitel im Browser; jede Zeile einzeln abschaltbar, Spieltitel inbegriffen. Die **Erfolgs-Einblendung** zeigt neue RA-Erfolge sofort — mit Warteschlange, zählenden Punkten und eigener Ecke. Dazu die **Erfolgs-Wand**: alle Erfolge des laufenden Spiels als Raster, die frisch freigeschaltete Kachel blitzt auf, und auf Wunsch läuft sie in einem festen Ausschnitt durch. Daneben kann das **Cover des laufenden Spiels** stehen — oben, unten, links oder rechts |
-| **Bildschirmspiegel** | Auf CRT unterwegs? `:8080/mirror` zeigt den Frontend-Bildschirm im Browser — Handy, zweiter Monitor, Stream. Das laufende Spiel kommt vom FPGA und ist darin nicht zu sehen |
-| **Uhrzeit** | MiSTer hat keine Batterieuhr; das Frontend holt die Zeit per SNTP, die Zeitzone stellst du einmal in halben Stunden ein |
-| **Miniaturen vorbereiten** | Cover einmalig vorberechnen, damit nichts mehr nachlädt |
-| **Dragend PC** | Zusatzprogramm für Windows: Miniaturen am PC rechnen, Cover- und ROM-Ordner hochladen, Statistik — [Download: eigenes Release pc-v1.4](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.4) (`pc_tools/`) |
-| **Dragend Town** | Auf Wunsch in Discord melden, was du spielst, RA-Erfolge und Netplay-Suche; mit dem Town-Bot dazu eine Live-Tafel, Bestenlisten, die Tafel am Fernseher, Town-Fenster, Post und gemeinsame Wertungen (Town-Wertung, Meinungskasten, Geschmacksvergleich) (`town_bot/`) |
-| **C-Modul** | `libdragend.so` rechnet die Bildskalierung 100-fach schneller. Optional; fehlt sie, rechnet Python weiter |
-| **Bildwächter** | Holt das Bild zurück, wenn MiSTer den Bildspeicher neu einrichtet und die Linux-Konsole durchscheint (Kernel 6.18) |
-| **Miniaturen als JPEG** | Große Miniaturen werden platzsparend abgelegt — Ordner öffnen sich merkbar schneller |
-| **Schutz beim Einlesen** | Symlink-Schleifen und zu tiefe Verschachtelungen werden erkannt statt endlos verfolgt |
-| **`update_all` aus dem Menü** | Startet das vorhandene Skript; die Beschriftung nennt den letzten Lauf („vor 23 Tagen“) |
-| **Core-Browser** | Je System die Core-Fassung wählen, mit Warnung, wenn die gewählte Datei von `update_all` gelöscht wurde |
-| **Core-Updates: was ist neu** | Nach einem `update_all`-Lauf: welche Cores neu sind, geändert oder weg. Das Protokoll von `update_all` wird dafür **nicht** gelesen — verglichen wird der Stand der Core-Ordner vorher und nachher, und der ist richtig, egal in welcher Fassung `update_all` vorliegt |
-| **Bericht über sich selbst** | `--show` schreibt auf, was drin ist, wie es eingestellt ist und wie schnell es läuft — als Datei in `/tmp` — und zeigt danach die Vorführung |
-| **Vorführung** | System → Info → Vorführung (oder `--demo`): Dragend in sechs Kapiteln — Präsentationsseiten und die **echten Bildschirme**: Sammlung, alle Farbschemata als Mini-Oberfläche, Einstellungen in sechs Gruppen, die **am Gerät gemessene** Geschwindigkeit je Ansicht, deine Zahlen. Rechts/A weiter, links/B zurück, B halten beendet |
-| **Paket-Prüfung** | Ein halb eingespieltes Update endet in einer Anleitung, nicht in einem Absturz |
-
-Alles ausführlich: **[Handbuch](docs/HANDBUCH.md)**.
+The file names match the MiSTer collections, and Update All keeps them
+up to date. Whatever is still missing, *System → Maintenance → Download
+box art* fetches from the internet – anything already found is not
+downloaded again. Update All is not required: your own covers always
+win.
 
 ---
 
-## Bedienung, kurz
+## Features
 
-| Taste | Pad | |
+### Your collection
+
+| | |
+|---|---|
+| **Three views** | List, grid, gallery — for the game list *and* the main page, switchable per category (F10 / Select+Y) |
+| **List polish** | Scroll speed as a number (0.5x to 2x, never faster than your device can draw), folders before or after the games, favourites first, game count on folders (“Hacks [412]”) |
+| **Large grid tiles** | Ten tiles of 270×361 instead of twenty-one of 176×235. Back to the small grid with `touch /media/fat/frontend/raster_klein` |
+| **Cover art & game info** | Your own set under `art/`, plus the database under `/media/fat/docs` if you have it. A download script is included |
+| **Game descriptions** | Shown next to the cover in gallery view |
+| **Filters** | By genre, year, player count and developer (Tab / Select+L2+R2), remembered per category — under an automatic or **your own name** |
+| **Arrange the home page** | Decide the order and visibility of the categories yourself. “System” always stays, last |
+| **Search** | Type to narrow the list instantly |
+| **Context menu** | **F1**, or **X** on the pad, shows what is possible right here — favourite, completed, hide, search, filter, jump to letter, view, random. All of it existed already, just spread over seven different keys |
+| **Button legend** | Bottom right, next to the clock and network symbol: “A:Open  B:Back  X:Menu  Y:Music”. Main page, HDMI, and it yields to any message |
+| **Hide entries** | Take single games, whole folders or a category out of the display. Nothing on the card is touched, and an overview brings it all back |
+| **List cleanup** | Boot files, beta/proto/hack tags and duplicate regions drop out during the scan — the best region wins. Plus an optional “only games with a database match” |
+| **`gamelist.xml`** | If you curated your ROM folder with Skraper, the file is read: year, genre, players, publisher, description, cover. No setting needed, and your own data always wins |
+| **Favourites & collections** | Your own lists across all systems — **including the favourites you marked in the MiSTer OSD** (one list, two sources; nothing is written to your favourites file) |
+| **Recently played** | Its own category, sorted by last launch |
+| **ZIP archives** | ROMs inside archives are found and launched without ever extracting anything |
+| **Single-game folders** | Dissolved automatically — matters for PSX, Mega CD and Saturn, where each game sits in its own folder |
+| **Multi-disc games** | “Game (Disc 1/2/3)” becomes **one** entry; on launch the frontend asks which disc. Only with at least two parts in the same folder under the same remaining name — two versions stay two entries |
+| **Game manuals** | If a manual (PDF, text, Markdown) sits under `/media/fat/docs/<core>/`, the context menu offers **Show manual** — displayed with MiSTer's own viewer. The entry only appears when there really is one |
+| **ROMs on NAS/USB** | Network shares and USB numbers above 5 are discovered dynamically |
+| **NFC tags** | Zaparoo is detected and launched; the frontend tells you the command for the tag. Nothing is written into Zaparoo's folder |
+| **Storage watch** | Plugged a stick in? The frontend says so — and on request reads back **only what changed** instead of everything |
+| **ROM watch** | Add or remove a ROM while it runs — over WinSCP or MiSTer Companion — and the frontend says so, then re-reads **only the affected system** on request. It never re-reads on its own |
+
+### Personal
+
+| | |
+|---|---|
+| **Trophy room** | A profile screen: most-played game, favourite system, achievement count |
+| **Year in review** | Statistics for the current calendar year |
+| **Playtime tracker** | How long, how often, when last — per game and per system |
+| **Top 10 lists** | By playtime, launch count, systems |
+| **Time machine** | Pick a year on the wheel and Dragend shows the games from exactly that year – all together, per system and your ratings from back then. The years are read only once and remembered. "Back to the present" with one press. Flash, vortex and time travel sound on the way (can be switched off, any button skips). Costs nothing unless you travel |
+| **Magazine reviews from kultboy.com** | The reviews of each game from old German games magazines: list with magazine, issue and rating, plus the **scanned magazine page** with zoom – online on demand, nothing is stored. A switch, OFF by default |
+| **Your own ratings** | Like an old games magazine: fun in percent, plus graphics, sound/music and controls depending on the device if you like, a "Dragend hit" stamp from 85%. A short question after playing (A saves, B later), verdict, second opinion, "then and now", a test archive per system, a **monthly issue** and CSV export. **Can be switched off — and starts off after an update** |
+| **RetroAchievements** | Progress, achievement showcase (F6), popup when you earn one |
+| **Completed & custom achievements** | Also for games RA does not support |
+| **Easter eggs & frontend level** | Hidden achievements, anniversary notes, seasonal decorations |
+| **Zufalls-Zock (random pick)** | Draws random games you have not played yet – if you like, only from the systems you choose |
+| **The draw, with sound** | Titles spin like a wheel while a draw sound plays — duration 1–5 s, adjustable or off |
+
+### Display & sound
+
+| | |
+|---|---|
+| **CRT (15 kHz) and HDMI** | Each with its own look and layout, not one as a side effect of the other |
+| **Portrait (TATE)** | Its own layout for rotated screens — the tile size is computed, not hard-coded |
+| **Theme editor** | Change and save colours while running, no hand-edited file |
+| **Themes** | Colour schemes, accent colour, adjustable screen margin |
+| **System art box** | The category menu shows the highlighted system's logo on the right — all 48 are included |
+| **Attract mode** | Screensaver showing cover art, delay from 30 s to 15 min |
+| **Boot animation** | Your own video, or the built-in D-pad animation |
+| **Music** | Your MP3s or Rainwave internet radio (five stations), one shared volume control |
+| **Navigation sounds** | Generated tones, can be switched off |
+| **MiSTer's own fonts** | The `.pf` character sets in `/media/fat/font` are read and used — the same typeface as the OSD |
+| **Shadow masks** | MiSTer's own `.png` masks as a grid over the picture, four strengths |
+| **Background images** | Your own images behind the list, dimmed and cropped; several are cycled |
+| **Fine details** | Scrollbar on the right, accent bar per row, hairline to the cover column, accent rule above the list — one switch for all of it, cost measured (+0.04 ms per scroll step) |
+| **CRT test pattern** | For setting geometry and sharpness |
+
+### Technical & control
+
+| | |
+|---|---|
+| **Language** | German / English, switchable at any time |
+| **Custom key mapping** | Keyboard and gamepad freely assignable |
+| **Autostart** | On/off from the menu |
+| **Stream overlay for OBS** | Shows game, cover and music track in a browser source; every row can be switched off individually, the game title included. The **achievement popup** shows new RA achievements at once — with a queue, counting points and a corner of its own. Plus the **achievement wall**: every achievement of the running game as a grid, the tile you just unlocked flashes, and it can scroll through a fixed window. Next to it you can place the **running game's cover** — top, bottom, left or right |
+| **Screen mirror** | On CRT? `:8080/mirror` shows the frontend screen in a browser — phone, second monitor, stream. The running game comes from the FPGA and is not part of it |
+| **Clock** | MiSTer has no battery clock; the frontend fetches the time over SNTP, and you set the time zone once in half-hour steps |
+| **Prepare thumbnails** | Pre-compute covers once so nothing loads in later |
+| **Dragend PC** | Add-on program for Windows: compute thumbnails on the PC, upload cover and ROM folders, statistics — [download: own release pc-v1.4](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.4) (`pc_tools/`) |
+| **Dragend Town** | On request post to Discord what you play, RA achievements and netplay searches; with the Town bot also a live board, leaderboards, the board on the TV, Town window, mail and shared ratings (town rating, opinion box, taste comparison) (`town_bot/`) |
+| **C module** | `libdragend.so` scales images about 100× faster. Optional; without it Python does the work |
+| **Picture guard** | Brings the picture back when MiSTer re-initialises the framebuffer and the Linux console shows through (kernel 6.18) |
+| **JPEG thumbnails** | Large thumbnails are stored compactly — folders open noticeably faster |
+| **Scan protection** | Symlink loops and excessive nesting are detected instead of followed forever |
+| **`update_all` from the menu** | Launches the existing script; the label names the last run (“23 days ago”) |
+| **Core browser** | Pick the core build per system, with a warning when `update_all` has deleted the chosen file |
+| **Core updates: what’s new** | After an `update_all` run: which cores are new, changed or gone. Its log is **not** parsed — what is compared is the state of the core folders before and after, which is correct whatever version of `update_all` you have |
+| **Report on itself** | `--show` writes down what is installed, how it is configured and how fast it runs — as a file in `/tmp` — and then runs the presentation |
+| **Presentation** | System → Info → Presentation (or `--demo`): Dragend in six chapters — presentation pages and the **real screens**: collection, every colour scheme as a mini interface, settings in six groups, the speed of each view **measured on the device**, your numbers. Right/A next, left/B back, hold B to end |
+| **Package check** | A half-applied update ends in an instruction, not a crash |
+
+All of it in detail: **[Manual](docs/MANUAL_EN.md)**.
+
+---
+
+## Controls, briefly
+
+| Key | Pad | |
 |---|---|---|
-| Pfeiltasten | D-Pad | Navigieren |
-| **F1** | **X** | **Kontextmenü** — was hier gerade geht |
-| Enter | A / Start | Auswählen, Ordner betreten |
-| Esc | B / Select | Zurück |
-| F2 oder `/` | Select + A | Suche |
+| Arrow keys | D-pad | Navigate |
+| **F1** | **X** | **Context menu** — what is possible right here |
+| Enter | A / Start | Select, enter folder |
+| Esc | B / Select | Back |
+| F2 or `/` | Select + A | Search |
 | Tab | Select + L2/R2 | Filter |
-| F6 | Select + X | Erfolgs-Vitrine |
-| F7 / F8 | L2 / R2 | Durchgespielt / Favorit |
-| F10 | Select + Y | Ansicht umschalten |
-| F11 | — | Zufälliges Spiel starten |
-| F12 | Guide / Mode | MiSTer-OSD öffnen |
-| **F1** *(im Spiel)* | **X** | Zurück ins Frontend. Esc tut dasselbe, muss aber ~0,6 s gehalten werden |
+| F6 | Select + X | Achievement showcase |
+| F7 / F8 | L2 / R2 | Mark completed / favourite |
+| F10 | Select + Y | Switch view |
+| F11 | — | Launch a random game |
+| F12 | Guide / Mode | Open the MiSTer OSD |
+| **F1** *(in a game)* | **X** | Back to the frontend. Esc does the same but must be held for ~0.6 s |
 
-**F9 ist absichtlich frei.** MiSTer benutzt sie selbst für den Wechsel
-zwischen Konsole und Grafikmodus — das Frontend spielt sie sogar selbst
-ein. Der Belegungs-Assistent lehnt sie deshalb ab.
+**F9 is deliberately left free.** MiSTer uses it itself to switch
+between console and graphics mode — the frontend even injects it. The
+key-mapping wizard rejects it for that reason.
 
-Die vollständige Belegung steht in der
-[Anleitung als PDF](docs/Dragend_Anleitung.pdf).
+The full mapping is in the
+[manual PDF](docs/Dragend_Manual_EN.pdf).
 
 ---
 
-## MiSTer-Linux ab 07.09.2026 (Kernel 6.18) — läuft, ab Build 169
+## MiSTer Linux from 2026-09-07 (kernel 6.18) — works as of build 169
 
-Das MiSTer-Linux-Update vom **7. September 2026** hebt den Kernel von
-5.15.1 auf 6.18.x und hat dabei den Zugriff auf den Bildspeicher
-geändert. Im MiSTer-Forum heißt es dazu, dass *„Front Ends have to be
-patched due to framebuffer changes"* — **Degauss**, das **Zaparoo
-Frontend** und **Console Mode** mussten alle nachziehen.
+The MiSTer Linux update of **7 September 2026** moves the kernel from
+5.15.1 to 6.18.x and changed framebuffer access along the way. The
+MiSTer forum puts it plainly: *"Front Ends have to be patched due to
+framebuffer changes"* — **Degauss**, the **Zaparoo Frontend** and
+**Console Mode** all had to follow.
 
-Erkennbar an dieser Zeile in `dmesg`:
+You can recognise it by this line in `dmesg`:
 
 ```
 fb0: sys_fillrect: framebuffer is not in virtual address space.
 ```
 
-**Was auf diesem Kernel anders ist — nachgemessen, nicht vermutet:**
+**What is different on this kernel — measured, not guessed:**
 
-Beim Beenden schickt das Frontend ein F12, damit MiSTer sein OSD
-zurückholt. Auf dem neuen Kernel **kommt dieses erste F12 nicht an.**
-Aus dem Log eines Geräts mit 6.18.38:
+On quit the frontend injects F12 so MiSTer brings its OSD back. On the
+new kernel **that first F12 does not land.** From the log of a device
+running 6.18.38:
 
 ```
 Exit: injiziere F12 (1/3)
@@ -339,205 +347,198 @@ Exit: injiziere F12 (2/3)
 Exit: MiSTer bei 100% - das OSD ist da
 ```
 
-Deshalb prüft das Frontend seit Build 169 nach dem F12 an MiSTers
-CPU-Last, ob das OSD wirklich da ist, und fasst bis zu dreimal nach.
-Ohne das bleibt beim Beenden ein schwarzes Bild mit blinkendem Cursor
-stehen, kurz darauf der Login-Gruß — genau das war das Symptom.
+So since build 169 the frontend checks MiSTer's CPU load after the F12
+to see whether the OSD actually appeared, and retries up to three
+times. Without that you are left with a black screen and a blinking
+cursor, followed by the login greeting — exactly the reported symptom.
 
-Dazu kommt ein Rückfall über `/dev/mem`, falls sich `/dev/fb0` auf
-einem Gerät gar nicht mehr einblenden lässt (derselbe Weg, den Degauss
-gebaut hat). Auf Geräten, wo das normale Einblenden noch geht, wird er
-nie betreten.
+On top of that there is a `/dev/mem` fallback in case `/dev/fb0` cannot
+be mapped at all on a given device (the same route Degauss took). Where
+normal mapping still works, it is never used.
 
-**Und seit Build 184: der Start ist auf 6.18 wieder abgesichert.**
-Gemeldet wurde nach dem Update *„ich hänge im OSD und höre die Musik
-vom Frontend"*, dazu ein Login-Gruß, der nach 20–30 Sekunden Ruhe
-zurückkam und bis zum nächsten Tastendruck stehen blieb. Ursache ist
-dieselbe wie beim F12: **ein einzelnes F9 sitzt auf diesem Kernel
-nicht mehr zuverlässig.** MiSTer richtet den Bildspeicher mehrfach neu
-ein — im `dmesg` eines Geräts bei Sekunde 3, 41, 48 und 51 — und wer
-vorher einmal klopft, klopft an eine Tür, die es noch nicht gibt.
+**And since build 184 the startup is covered on 6.18 too.** After the
+update a user reported *"I'm stuck in the OSD and hear the frontend's
+music"*, plus a login greeting that came back after 20-30 seconds of
+idling and stayed until the next key press. The cause is the same as
+with the F12: **a single F9 no longer lands reliably on this kernel.**
+MiSTer re-initialises the framebuffer several times — in one device's
+`dmesg` at second 3, 41, 48 and 51 — and knocking before that is
+knocking at a door that does not exist yet.
 
-Das Frontend schaltet deshalb **auf Kernel 6 und neuer automatisch**
-die Konsolen-Mechanik aus den Builds 146–166 ein: das F9 wird
-wiederholt, eine Wache räumt fremde Ausgabe im Bild weg, und die
-Bildschirmschonung der Textkonsole bleibt aus. Auf 5.15.1 ändert sich
-**nichts** — dort gilt weiterhin das Verhalten aus Build 145, das dort
-seit Wochen läuft.
+So on **kernel 6 and newer the frontend now switches on the console
+machinery from builds 146-166 by itself**: the F9 is repeated, a watch
+wipes foreign output out of the picture, and console blanking stays
+off. On 5.15.1 **nothing changes** — the build-145 behaviour that has
+been running there for weeks stays.
 
-Erzwingen lässt sich beides, ohne auf einen Build zu warten:
+Either side can be forced without waiting for a build:
 
 ```
-touch /media/fat/frontend/konsole_mechanik_an     # immer an
-touch /media/fat/frontend/konsole_mechanik_aus    # immer aus
+touch /media/fat/frontend/konsole_mechanik_an     # always on
+touch /media/fat/frontend/konsole_mechanik_aus    # always off
 ```
 
-Welcher Weg genommen wurde, steht in `/tmp/frontend.log`:
+Which way it went is in `/tmp/frontend.log`:
 `Konsole: Mechanik AN (Kernel 6.18.38-MiSTer)`.
 
-**Etwas kaputt?** Dann bitte das Messwerkzeug laufen lassen — es
-braucht zwei Minuten, ändert nichts und sagt am Ende in Klartext,
-woran es liegt:
+**Something broken?** Run the probe — two minutes, changes nothing, and
+it states in plain words where the problem is:
 
 ```
 python3 /media/fat/frontend/kernel_probe.py
 ```
 
-**Lieber beim alten Kernel bleiben?** Geht auch:
-`update_linux = false` in `/media/fat/downloader.ini`, dann `linux.img`
-und `zImage_dtb` auf Release 20250402 (Kernel 5.15.1) zurücklegen.
-`update_all` stellt inzwischen von selbst auf eine Distribution um, die
-Linux auf einer stabilen Ausgabe hält — wer die neueste will, wählt
-*MiSTer-devel (Edge Linux)* im Einstellungsbildschirm.
+**Prefer to stay on the old kernel?** Set `update_linux = false` in
+`/media/fat/downloader.ini` and restore `linux.img` and `zImage_dtb` to
+release 20250402 (kernel 5.15.1). `update_all` now switches by itself
+to a distribution that holds Linux on a stable release — pick
+*MiSTer-devel (Edge Linux)* in the settings screen if you want the
+newest.
 
 ---
 
-## Voraussetzungen
+## Requirements
 
-- MiSTer FPGA mit aktuellem Main und Linux-Image
-- Freier Platz auf der SD-Karte: rund 20 MB für das Frontend, dazu die
-  Boxart
-- Für Downloads und Radio: Netzwerk. Alles andere läuft offline
+- A MiSTer FPGA with a current Main and Linux image
+- Free space on the SD card: around 20 MB for the frontend, plus your
+  cover art
+- Network for downloads and radio. Everything else works offline
 
-Nicht nötig: SSH, ein zusätzliches Paket, eine Systemänderung.
-
----
-
-## Warum ein eigenes Frontend?
-
-Die übliche Sorge bei einem Frontend auf dem MiSTer ist die Leistung —
-es gibt keine GPU, und die ARM-CPU ist ohnehin beschäftigt. Genau darin
-lag der Schwerpunkt: der größere Teil der Arbeit floss nicht in
-Funktionen, sondern in Messen und Nachbessern. Man soll das Menü im
-Alltag nicht spüren.
-
-Es gibt Alternativen, und sie sind gut: **Zaparoo Frontend** (größer,
-von mehreren getragen, mit NFC-Tags) und **Taki Udons Console Mode**
-(komplett per Controller, sehr zugänglich). Was hier anders ist:
-
-- **Keine Systemänderung.** Ein Python-Programm auf einem unveränderten
-  MiSTer. Eine Deinstallation lässt nichts zurück.
-- **Keine Abhängigkeiten.** Nur die Python-Standardbibliothek.
-- **CRT gleichwertig zu HDMI**, nicht als Nebeneffekt.
-- **Die Sammlung soll sich lebendig anfühlen**, nicht nur schnell
-  bedienbar sein — Trophäenraum, Jahresrückblick und Spieltagebuch sind
-  der eigentliche Kern, kein Beiwerk.
-
-Ehrlich gesagt: ein Hobbyprojekt, kein Team-Produkt. Weniger getestete
-Aufbauten als bei einem großen Community-Projekt, dafür sehr genau auf
-die eigene, täglich genutzte Hardware abgestimmt.
+Not needed: SSH, any extra package, any change to the system.
 
 ---
 
-## Gemessen auf dem MiSTer
+## Why another frontend?
 
-Eigene Zahlen statt „schnell" und „leicht": gemessen mit dem
-eingebauten Bench (unten) auf einem DE10-Nano bei 1920×1080, mit
-**41 401 Spielen in 31 Kategorien** (Bench 24, Build 341).
+The usual worry about a frontend on the MiSTer is performance — there is
+no GPU, and the ARM CPU is busy already. That is exactly where the work
+went: more of it into measuring and fixing than into features. You
+should not feel the menu in day-to-day use.
 
-| Was | Zeit |
+There are alternatives, and they are good: **Zaparoo Frontend** (bigger,
+maintained by several people, with NFC tags) and **Taki Udon's Console
+Mode** (fully controller-driven, very approachable). What is different
+here:
+
+- **No system changes.** A Python program on an untouched MiSTer.
+  Uninstalling leaves nothing behind.
+- **No dependencies.** Standard library only.
+- **CRT on equal footing with HDMI**, not as an afterthought.
+- **The collection should feel alive**, not merely browsable — the
+  trophy room, the year in review and the play diary are the point, not
+  decoration.
+
+To be straight about it: this is a hobby project, not a team product.
+Fewer setups tested than a large community project would manage, but
+tuned very closely to one machine that gets used every day.
+
+---
+
+## Measured on the MiSTer
+
+Our own numbers instead of "fast" and "lightweight": measured with the
+built-in bench (below) on a DE10-Nano at 1920×1080, with **41,401 games
+in 31 categories** (bench 24, build 341).
+
+| What | Time |
 |---|---|
-| Start bis zum **ersten Bild** | **0,73 s** — davon 0,47 s Warten auf MiSTer (Umschalten der Konsole) |
-| Start bis die **Kategorien bereitstehen** | **1,87 s** — 0,045 ms je Spiel |
-| Scrollschritt **Hauptseite** (Median) | Liste 21,7 ms · Raster 21,9 ms · Galerie 27,0 ms · Kachelwand 19,9 ms |
-| Scrollschritt **Spieleliste** mit Cover (Median) | Liste 37,9 ms · Raster 18,9 ms · Galerie 32,1 ms · Coverflow 39,1 ms |
-| **Kategorie öffnen** mit 2 139 Einträgen | 99 ms bis zum fertigen Bild ¹ |
-| **Rückkehr aus einem Spiel** | 2,0 s vom Menü bis zum ersten Bild, 2,6 s ab der Ausstiegs-Taste ¹ ² |
-| **Speicher** | 72 MB nach dem Start, 131 MB während eines Spiels ¹ ² — Linux hat auf dem MiSTer 491 MB |
+| Start to the **first picture** | **0.73 s** — 0.47 s of it is waiting for the MiSTer (console switch) |
+| Start to the **categories being ready** | **1.87 s** — 0.045 ms per game |
+| Scroll step, **main page** (median) | list 21.7 ms · grid 21.9 ms · gallery 27.0 ms · tile wall 19.9 ms |
+| Scroll step, **game list** with covers (median) | list 37.9 ms · grid 18.9 ms · gallery 32.1 ms · coverflow 39.1 ms |
+| **Opening a category** with 2,139 entries | 99 ms to the finished picture ¹ |
+| **Returning from a game** | 2.0 s from the menu to the first picture, 2.6 s from the exit button ¹ ² |
+| **Memory** | 72 MB after start-up, 131 MB while a game runs ¹ ² — Linux has 491 MB on the MiSTer |
 
-¹ Bench 25, Build 343. ² Build 344 zieht die Arbeit bei der Rückkehr
-zusammen und gibt beim Spielstart den größten Teil des Cover-Speichers
-frei — die Zahlen dazu kommen mit dem nächsten Bench. Die Rückkehr
-misst das Frontend bei jedem echten Spiel selbst; nachstellen lässt sie
-sich nicht.
+¹ Bench 25, build 343. ² Build 344 overlaps the work on returning and
+frees most of the cover memory when a game starts — its numbers come
+with the next bench. The frontend measures every real return itself;
+it cannot be simulated.
 
-Ehrlich dazu: Dragend läuft in Python, ohne eine einzige zusätzliche
-Abhängigkeit. Ein fertig übersetztes Programm startet schneller und
-braucht weniger Speicher. Dafür ändert Dragend am MiSTer nichts —
-kein eigenes Main-Programm, kein Kernel, kein Image — und kommt nach
-dem Spiel trotzdem von selbst zurück.
+To be honest about it: Dragend runs in Python, without a single extra
+dependency. A compiled program starts faster and needs less memory. In
+return Dragend changes nothing on the MiSTer — no main program of its
+own, no kernel, no image — and still comes back by itself after a game.
 
-## Selbst nachmessen: `--bench`
+## Measure it yourself: `--bench`
 
-Ab Build 177 kann das Frontend sich selbst vermessen — ein fester,
-wiederholbarer Ablauf statt Handarbeit mit Profilschalter und
-Logdatei:
+From build 177 the frontend can measure itself — one fixed,
+repeatable run instead of hand work with a profile switch and a log
+file:
 
 ```
-killall -q python3                         # laufendes Frontend beenden
+killall -q python3                         # stop a running frontend
 python3 /media/fat/frontend/frontend.py --bench
 ```
 
-Der Bericht erscheint auf der Konsole und landet zusätzlich in
-`/tmp/dragend_bench.txt`. Er dauert je nach Gerät zwei bis vier Minuten
-und besteht inzwischen aus zwanzig Abschnitten (A bis T) — jeder ist
-entstanden, weil eine Zahl fehlte, die eine Entscheidung gebraucht
-hätte. Die wichtigsten:
+The report goes to the console and to `/tmp/dragend_bench.txt`. It
+takes two to four minutes depending on the device and now has twenty
+sections (A to T) — each one exists because a number was missing that
+a decision needed. The most important ones:
 
 | | |
 |---|---|
-| **A Start** | Wie lange der Start dauert — auch **je Spiel**, damit 2 000 und 97 000 Spiele vergleichbar bleiben |
-| **B Zeichnen** | Voller Seitenaufbau und Zeit je Scrollschritt, für alle drei Ansichten auf beiden Seiten. Getrennt nach **kalt / von der Karte / warm**, mit Aufteilung des kalten Falls in Dekodieren, Verkleinern und Rest |
-| **C Bildkette** | Verkleinern in C gegen Python, Miniatur packen, schreiben, lesen, PNG dekodieren — an einem **erzeugten** Bild fester Größe und damit zwischen Geräten direkt vergleichbar |
-| **D Echte Datei** | Dasselbe an einem Cover von der Karte. Hängt an genau dieser Datei und ist ausdrücklich **nicht** vergleichbar — der Unterschied zu C ist selbst die Auskunft |
-| **E Scroll-Blitting** | Ob sich das Verschieben des Listenblocks gegenüber dem Neuzeichnen lohnt. Misst abwechselnd über drei Runden und sagt **„zu knapp"**, wenn der Unterschied in der Streuung liegt |
-| **F Bildspeicher lesen** | Was ein Blick des Bildwächters kostet — der Posten, der in Build 209 einmal 2 ms je Bild gekostet hat |
-| **G Dateisystem** | `os.stat` und `os.utime` im Zeichenweg, mit und ohne Zwischenspeicher |
-| **H Übertragungs-Matrix** | Preis je Megabyte und je Aufruf, in acht Größen — die Grundlage für jede Entscheidung über Teilkopien |
-| **I Kurze Zeilen gegen lange** | Warum der Rechteck-Flip lohnt, und ab welcher Fläche das Füllen nach C gehört |
-| **J Woraus besteht ein Scrollschritt** | Jeder Posten einzeln: Wiederherstellen, Kopieren, Flip, Text, Karten, Cover — und der **Rest**. Bleibt der groß, fehlt noch ein Posten |
-| **K Welche Füllaufrufe** | Jeder äußerste Füllaufruf mit Maß, Anzahl und Zeit, je Ansicht zweimal: mit Cover und mit übersprungenem Cover (so, wie es sich beim Schnellscrollen verhält). Der größte Posten steht neben dem, was seine Fläche nach dem Kostenmodell erklärt |
-| **R Kategorie öffnen** | Die größte Liste öffnen: aufbereiten und erstes Bild — erstes Mal, neu aufbereitet, ganz warm (Build 343) |
-| **S Rückkehr aus dem Core** | Aus den Messungen bei echten Spielen: vom erkannten Menü bis zum ersten Bild, aufgeteilt, und ab der Ausstiegs-Taste (Build 343) |
-| **T Speicher** | Was das Frontend belegt — nach dem Start, nach dem Bench, Spitze, und während ein Spiel läuft (Build 343) |
+| **A Startup** | How long starting takes — also **per game**, so 2,000 and 97,000 games stay comparable |
+| **B Drawing** | Full page build and time per scroll step, for all three views on both pages. Split into **cold / from the card / warm**, with the cold case broken down into decoding, scaling and rest |
+| **C Image chain** | Downscaling in C versus Python, packing, writing and reading a thumbnail, decoding a PNG — on a **generated** image of fixed size, and therefore directly comparable between devices |
+| **D Real file** | The same on a cover from the card. It depends on that one file and is explicitly **not** comparable — the gap to C is itself the finding |
+| **E Scroll blitting** | Whether shifting the list block beats redrawing it. Measures alternately over three rounds and says **“too close to call”** when the difference is inside the spread |
+| **F Reading the framebuffer** | What one look by the frame watchdog costs — the item that cost 2 ms per frame in Build 209 |
+| **G Filesystem** | `os.stat` and `os.utime` in the draw path, with and without the cache |
+| **H Transfer matrix** | Price per megabyte and per call, in eight sizes — the basis for every decision about partial copies |
+| **I Short rows versus long** | Why the rectangle flip pays off, and from what area filling belongs in C |
+| **J What a scroll step is made of** | Every item separately: restore, copy, flip, text, cards, cover — and the **rest**. If that stays large, an item is still missing |
+| **K Which fill calls** | Every outermost fill call with size, count and time, twice per view: with a cover and with the cover skipped (the way fast scrolling behaves). The largest item stands next to what its area explains under the cost model |
+| **R Opening a category** | Opening the largest list: preparing it and the first picture — first time, prepared anew, fully warm (build 343) |
+| **S Returning from a core** | From the measurements of real games: from the detected menu to the first picture, broken down, and from the exit button (build 343) |
+| **T Memory** | What the frontend occupies — after start-up, after the bench, peak, and while a game is running (build 343) |
 
-Die Abschnitte J und K sind der Grund, warum hier überhaupt etwas
-schneller geworden ist: sie nennen den **größten Einzelposten mit Namen
-und Zahl**, statt eine Gesamtzeit zu zeigen. Und sie haben mehr als
-einmal einen Fehler im Messwerkzeug selbst überführt — zuletzt in
-Build 245, als sich zeigte, dass Abschnitt K den Fall gar nicht
-herstellte, in dem die Verbesserung aus Build 244 überhaupt greift.
+Sections J and K are the reason anything here got faster at all: they
+name the **largest single item, with a name and a number**, instead of
+showing a total. And more than once they have convicted the measuring
+tool itself — most recently in Build 245, when it turned out that
+section K never produced the case in which Build 244's improvement
+applies at all.
 
-Der Lauf **schreibt nichts auf die SD-Karte**. Keine Miniatur, keine
-Einstellung, keine Cache-Datei; was er zum Messen schreiben muss,
-landet in einem temporären Ordner, der danach wieder verschwindet.
+The run **writes nothing to the SD card**. No thumbnail, no setting,
+no cache file; what it has to write in order to measure goes to a
+temporary folder that is removed afterwards.
 
-Wenn etwas klemmt und du eine Rückmeldung schickst: `--bench` ist das
-Nützlichste, was mitkommen kann. Es sagt in einer Datei, auf welchem
-Gerät, mit welcher Auflösung, mit oder ohne C-Modul gemessen wurde —
-genau die Angaben, die sonst jedes Mal nachgefragt werden müssen.
+If something is wrong and you are sending feedback, `--bench` is the
+most useful thing to include. It states in one file which device,
+which resolution, and with or without the C module the numbers were
+taken on — exactly what otherwise has to be asked for every time.
 
-**Ergebnisse auf dem DE10-Nano:** [docs/MESSUNG.md](docs/MESSUNG.md) — unter anderem C gegenüber Python beim Verkleinern: Faktor 121–124, über drei Läufe innerhalb von 2 %.
+**Results on the DE10-Nano:** [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md) — among them C versus Python for downscaling: factor 121–124, within 2 % across three runs.
 
 ---
 
-## Wo was liegt
+## Where things live
 
 | | |
 |---|---|
-| `frontend/` | Das Programm. `frontend.py` plus das Paket `fe/` |
-| `frontend/c/` | Das optionale C-Modul samt Bauanleitung |
-| `Scripts/` | Installer, Deinstaller, Boxart-Download |
-| `pc_tools/` | Dragend PC, das Zusatzprogramm für Windows (fertig unter *Releases*) |
-| `town_bot/` | Der Discord-Bot für Dragend Town (nur für den Server-Admin; als `Dragend-Town-Bot.exe` von Hand unter *Actions* gebaut) |
-| `tools/` | Tests und Diagnosewerkzeuge |
-| `docs/` | Handbuch, PDFs, Changelog-Archiv |
+| `frontend/` | The program. `frontend.py` plus the `fe/` package |
+| `frontend/c/` | The optional C module and how to build it |
+| `Scripts/` | Installer, uninstaller, cover art download |
+| `pc_tools/` | Dragend PC, the add-on program for Windows (ready-made under *Releases*) |
+| `town_bot/` | The Discord bot for Dragend Town (for the server admin only; built by hand as `Dragend-Town-Bot.exe` under *Actions*) |
+| `tools/` | Tests and diagnostics |
+| `docs/` | Manual, PDFs, changelog archive |
 
 ---
 
-## Hilfe
+## Help
 
-Läuft etwas nicht, steht die Fehlersuche im
-[Handbuch](docs/HANDBUCH.md#13-fehlerbehebung). Das Frontend schreibt
-mit nach `/tmp/frontend.log` — diese Datei ist bei einer Meldung das
-Nützlichste, was man mitschicken kann.
+If something does not work, troubleshooting is in the
+[manual](docs/MANUAL_EN.md). The frontend logs to `/tmp/frontend.log` —
+that file is the single most useful thing to attach to a report.
 
-Lizenz: [GPL-3.0-or-later](LICENSE) (ab Build 351) — Dragend darf jeder
-nutzen, verändern und weitergeben; wer es verändert weitergibt oder darauf
-aufbaut, muss das ebenfalls unter der GPL und mit Quelltext tun. Versionen
-bis Build 350 waren MIT-lizenziert und bleiben es
+Licence: [GPL-3.0-or-later](LICENSE) (from Build 351) — anyone may use,
+modify and share Dragend; whoever shares a modified version or builds on
+it must do so under the GPL as well, with source code. Versions up to
+Build 350 were MIT-licensed and stay that way
 ([LICENSE_MIT_bis_Build_350.txt](LICENSE_MIT_bis_Build_350.txt)).
-`Scripts/MiSTer_RA.sh` stammt von sage2050 und steht weiter unter MIT.
-Der Zeitreise-Sound `frontend/sfx/zeitreise.mp3` (AudioPapkin, pixabay.com)
-steht unter der Pixabay-Inhaltslizenz, nicht unter der GPL
+`Scripts/MiSTer_RA.sh` is by sage2050 and keeps its MIT licence.
+The time travel sound `frontend/sfx/zeitreise.mp3` (AudioPapkin,
+pixabay.com) is under the Pixabay Content License, not the GPL
 ([QUELLEN.txt](frontend/sfx/QUELLEN.txt)).

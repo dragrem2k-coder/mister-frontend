@@ -53,8 +53,8 @@ check("alte MIT-Lizenz vollstaendig aufbewahrt",
       and alt.rstrip().endswith("SOFTWARE.")
       and "TheRealSuTefan" in alt and "Dfense" in alt
       and "Build 350" in alt and "GPL-3.0-or-later" in alt)
-for name, muss in (("README.md", "Lizenz: [GPL-3.0-or-later](LICENSE)"),
-                   ("README_EN.md", "Licence: [GPL-3.0-or-later](LICENSE)"),
+for name, muss in (("README_DE.md", "Lizenz: [GPL-3.0-or-later](LICENSE)"),
+                   ("README.md", "Licence: [GPL-3.0-or-later](LICENSE)"),
                    ("VORSCHAU.md", "Lizenz: [GPL-3.0-or-later](LICENSE)"),
                    ("docs/HANDBUCH.md", "GPL-3.0-or-later, siehe `LICENSE`"),
                    ("docs/MANUAL_EN.md", "GPL-3.0-or-later, see `LICENSE`")):
@@ -65,7 +65,7 @@ for name, muss in (("README.md", "Lizenz: [GPL-3.0-or-later](LICENSE)"),
           "[MIT](LICENSE)" not in t and "unter der MIT-Lizenz (siehe" not in t
           and "under the MIT license (see" not in t)
 # Build 352: der Zeitreise-Sound steht unter der Pixabay-Lizenz.
-for name in ("README.md", "README_EN.md", "docs/HANDBUCH.md",
+for name in ("README_DE.md", "README.md", "docs/HANDBUCH.md",
              "docs/MANUAL_EN.md"):
     t = lies(name)
     check("%s nennt den Sound als Ausnahme von der GPL" % name,

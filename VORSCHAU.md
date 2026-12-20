@@ -7,7 +7,7 @@ Funktionsliste ist schlechter als keine.
 
 **Aktuell und vollständig steht alles hier:**
 
-- **[README](README.md)** — Funktionen, Installation, Bedienung,
+- **[README](README_DE.md)** — Funktionen, Installation, Bedienung,
   Screenshots, die Messwerte aus `--bench`
 - **[Handbuch](docs/HANDBUCH.md)** — jede Einstellung einzeln, mit
   Begründung und Fehlersuche
@@ -18,7 +18,7 @@ Funktionsliste ist schlechter als keine.
 Die Datei bleibt bestehen, damit ältere Verweise aus Foren und
 Beiträgen nicht ins Leere laufen.
 
-🇬🇧 English: **[README_EN](README_EN.md)**
+🇬🇧 English: **[README](README.md)**
 
 Lizenz: [GPL-3.0-or-later](LICENSE) (bis Build 350: MIT, siehe
 [LICENSE_MIT_bis_Build_350.txt](LICENSE_MIT_bis_Build_350.txt)).

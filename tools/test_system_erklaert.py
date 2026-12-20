@@ -161,7 +161,8 @@ if ok:
 print()
 print("Test 6: wer davon erfaehrt")
 # ---------------------------------------------------------------------------
-for datei in ("docs/HANDBUCH.md", "docs/MANUAL_EN.md", "README.md"):
+for datei in ("docs/HANDBUCH.md", "docs/MANUAL_EN.md", "README.md",
+              "README_DE.md"):
     q = open(os.path.join(_REPO, datei), encoding="utf-8").read()
     check("%-18s nennt Dragend_System_erklaert.pdf" % datei,
           "Dragend_System_erklaert.pdf" in q)

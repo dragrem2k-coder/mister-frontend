@@ -76,6 +76,9 @@ pause_before_exit() {
 }
 
 echo "=== MiSTer Custom Frontend - Installation ==="
+# Build 428: die Seite auf GitHub ist jetzt englisch - die wichtigsten
+# Zeilen deshalb auch auf Englisch.
+echo "    (Dragend installer - downloads and installs everything by itself)"
 echo ""
 
 # --- Download-Werkzeug pruefen ---
@@ -86,7 +89,9 @@ elif command -v wget >/dev/null 2>&1; then
 else
     echo "FEHLER: Weder curl noch wget gefunden."
     echo "Bitte die Dateien stattdessen manuell per WinSCP kopieren -"
-    echo "siehe README.md, Abschnitt 3."
+    echo "siehe README_DE.md, Abschnitt Installieren."
+    echo "ERROR: neither curl nor wget found - copy the files by hand,"
+    echo "see README.md, section Install."
     pause_before_exit
     exit 1
 fi
@@ -239,6 +244,7 @@ mkdir -p "$TMP_DIR"
 cd "$TMP_DIR" || exit 1
 echo "Lade aktuellen Build herunter..."
 echo "(kann je nach Internetverbindung eine Weile dauern - bitte warten)"
+echo "Downloading the current build - please wait ..."
 
 # BUGFIX (Nutzer-Rueckmeldung: "Skript aus dem Frontend-Menue gestartet,
 # geht in den Konsolenmodus und dann passiert nichts weiter" - der
@@ -264,7 +270,9 @@ if [ "$download_ok" != "1" ]; then
     echo "gerade Internetzugang hat (WLAN/LAN-Kabel), und versuch es"
     echo "danach nochmal. Falls es weiterhin nicht klappt: per SSH"
     echo "'ping -c 2 github.com' testen, oder die Dateien manuell per"
-    echo "WinSCP kopieren (README.md, Abschnitt 3)."
+    echo "WinSCP kopieren (README_DE.md, Abschnitt Installieren)."
+    echo "ERROR: download failed - check the MiSTer's internet connection"
+    echo "(WiFi/LAN) and try again, or copy the files by hand (README.md)."
     rm -rf "$TMP_DIR"
     pause_before_exit
     exit 1
@@ -563,10 +571,13 @@ fi
 
 echo ""
 echo "=== Installation abgeschlossen ==="
+echo "=== Installation complete ==="
 echo ""
 echo "Boxart und Musik sind noch leer - sobald das Frontend laeuft,"
 echo "im System-Menue \"Rescan\"/Boxart-Download nutzen, oder per SSH"
-echo "siehe README.md auf GitHub (dragrem2k-coder/mister-frontend)."
+echo "siehe README_DE.md auf GitHub (dragrem2k-coder/mister-frontend)."
+echo "Box art and music are still empty - once the frontend runs, use"
+echo "System -> Maintenance -> Download box art (README.md on GitHub)."
 echo ""
 
 UPDATE_SCRIPT="$SCRIPTS_DIR/Frontend_Update.sh"
@@ -590,6 +601,8 @@ if [ -x "$UPDATE_SCRIPT" ] || [ -f "$UPDATE_SCRIPT" ]; then
     echo "Frontend wird jetzt installiert, danach startet der MiSTer"
     echo "automatisch komplett neu (Hardreset), damit alle Aenderungen"
     echo "sicher greifen..."
+    echo "The frontend is being installed, then the MiSTer restarts by"
+    echo "itself so that everything takes effect ..."
     pause_before_exit "Taste druecken, um fortzufahren (MiSTer startet danach neu)..."
     exec bash "$UPDATE_SCRIPT"
 fi
@@ -602,4 +615,5 @@ fi
 echo "Hinweis: Frontend_Update.sh wurde nicht gefunden - bitte den"
 echo "MiSTer einmal manuell neu starten, damit die installierten"
 echo "Aenderungen wirksam werden."
+echo "Please restart the MiSTer once so that the installation takes effect."
 pause_before_exit

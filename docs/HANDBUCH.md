@@ -1,7 +1,7 @@
 # Dragend — Handbuch (ausführlich)
 
 Das ist die vollständige Beschreibung aller Funktionen. Die kurze
-Übersicht steht in der [README](../README.md) im Wurzelverzeichnis.
+Übersicht steht in der [README](../README_DE.md) im Wurzelverzeichnis.
 English: [`MANUAL_EN.md`](MANUAL_EN.md).
 **Von Dragrem2K**, mit Beiträgen von **TheRealSuTefan** und **Dfense**.
 
@@ -67,8 +67,10 @@ entscheidet - deshalb hier dieselben Ansichten in 320×240:
 Du brauchst **nur eine einzige Datei** auf dem MiSTer, nicht das ganze
 Paket:
 
-1. [`Scripts/Frontend_Install.sh`](https://raw.githubusercontent.com/dragrem2k-coder/mister-frontend/main/Scripts/Frontend_Install.sh)
-   herunterladen (Rechtsklick → *Speichern unter*).
+1. **[`Frontend_Install.sh` herunterladen](https://github.com/dragrem2k-coder/mister-frontend/releases/download/installer/Frontend_Install.sh)** (seit Build 428
+   ein fester Download unter *Releases → Dragend Installer*; oder aus dem
+   Repository: [`Scripts/Frontend_Install.sh`](https://raw.githubusercontent.com/dragrem2k-coder/mister-frontend/main/Scripts/Frontend_Install.sh), Rechtsklick →
+   *Speichern unter*).
 2. Die Datei nach `/media/fat/Scripts/` kopieren — per WinSCP, oder
    einfach die SD-Karte in den PC stecken.
 3. Auf dem MiSTer im OSD: **Scripts → „Frontend Install"** einmal

@@ -15445,3 +15445,33 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Volle Testreihe: 283 Tests, alle gruen. Mutationen: mut427 16/16 rot
   (eine erst nach Schaerfen des Tests: fehlender Bildschirm wird
   uebersprungen und gesagt).
+
+## Nachtrag Build 428: GitHub auf Englisch, Installer als eine Datei
+
+- NUTZER: "auf GitHub alles in English und man kann auf Deutsch wechseln -
+  viele, die kein Deutsch koennen, schreckt das ab" und "das
+  Frontend-Install einzeln auf GitHub ziehen, so dass die Leute nur das
+  Script haben ... und sich das Frontend alles selbst herunterlaedt".
+- README getauscht: `README.md` = englisch (vorher README_EN.md),
+  `README_DE.md` = deutsch (vorher README.md); oben je "Deutsche Fassung"
+  bzw. "English version". Ganz oben "Install in three steps" / "In drei
+  Schritten installiert" mit dem festen Link
+  `releases/download/installer/Frontend_Install.sh` und Sprung zum
+  Installationsabschnitt; dort zusaetzlich der Raw-Link als Ausweg.
+- NEU `.github/workflows/installer.yml`: bei Aenderung von
+  Scripts/Frontend_Install.sh (oder des Workflows) auf main und von Hand -
+  `bash -n`, keine CR, dann Release "installer" anlegen (`--latest=false`,
+  Latest bleibt Dragend PC) bzw. die Datei mit `--clobber` ersetzen.
+  Frontend_Install.sh war schon eigenstaendig (laedt main.zip selbst).
+- Installer: Titel, Download, Fehler, Abschluss und Neustart auch
+  englisch; Verweise "README.md, Abschnitt 3" -> README_DE.md
+  (Installieren) bzw. README.md (Install). Der Block dragend_laden bleibt
+  wortgleich (test_installer_laden).
+- Verweise angepasst: VORSCHAU.md, HANDBUCH (-> README_DE.md), MANUAL_EN
+  (-> README.md), MESSUNG/MEASUREMENTS, Handbuch/Manual-Download-Schritt,
+  Installations-PDFs (Quelle + neu erzeugt, je 4 Seiten).
+- Tests auf die neuen Namen: test_konsole_mechanik_kernel,
+  test_release_links, test_version_einheitlich, test_update_all_empfehlung,
+  test_doku_menue, test_lizenz, test_system_erklaert (beide READMEs).
+  NEU `test_github_englisch_428.py`.
+- Volle Testreihe: 284 Tests, alle gruen. Mutationen: mut428 8/8 rot.

@@ -1,7 +1,7 @@
 # Messergebnisse
 
 Gemessen mit dem eingebauten Bench (`python3 frontend.py --bench`, siehe
-[README](../README.md#selbst-nachmessen---bench)).
+[README](../README_DE.md#selbst-nachmessen---bench)).
 
 English: [MEASUREMENTS.md](MEASUREMENTS.md)
 

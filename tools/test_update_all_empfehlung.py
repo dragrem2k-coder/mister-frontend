@@ -51,8 +51,8 @@ DE = ("Boxarts", "Screenshots", "Anleitungen", "Update All", "Extra Content")
 EN = ("box art", "screenshots", "manuals", "Update All", "Extra Content")
 
 for datei, woerter, kern in (
-        (("README.md",), DE, "Empfohlen"),
-        (("README_EN.md",), EN, "Recommended"),
+        (("README_DE.md",), DE, "Empfohlen"),
+        (("README.md",), EN, "Recommended"),
         (("docs", "HANDBUCH.md"), DE, "Empfohlen"),
         (("docs", "MANUAL_EN.md"), EN, "Recommended"),
         (("docs", "installation_source.html"), DE, "Am besten geeignet"),

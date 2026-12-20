@@ -143,7 +143,8 @@ elif command -v wget >/dev/null 2>&1; then
 else
     echo "FEHLER: Weder curl noch wget gefunden."
     echo "Bitte die Dateien stattdessen manuell per WinSCP kopieren -"
-    echo "siehe README.md, Abschnitt 3 (Installation Schritt fuer Schritt)."
+    echo "siehe README_DE.md, Abschnitt Installieren."
+    echo "ERROR: neither curl nor wget found - see README.md, section Install."
     exit 1
 fi
 
@@ -206,7 +207,8 @@ if [ "$download_ok" != "1" ]; then
     echo "  1. Internetzugang testen:   ping -c 2 github.com"
     echo "  2. Direkter Testaufruf:     $TOOL -v \"$REPO_ZIP\""
     echo "  3. Falls beides fehlschlaegt: Dateien stattdessen manuell"
-    echo "     per WinSCP kopieren, siehe README.md Abschnitt 3."
+    echo "     per WinSCP kopieren, siehe README_DE.md (Installieren)."
+    echo "  (English: copy the files by hand, see README.md, Install.)"
     rm -rf "$TMP_DIR"
     exit 1
 fi
@@ -492,6 +494,6 @@ echo "Das Frontend startet automatisch beim naechsten MiSTer-Neustart."
 echo "Jetzt sofort testen, ohne neu zu starten:"
 echo "  python3 $FRONTEND_DIR/frontend.py"
 echo ""
-echo "Boxart und Musik sind noch leer - siehe README.md auf"
+echo "Boxart und Musik sind noch leer - siehe README_DE.md auf"
 echo "https://github.com/dragrem2k-coder/mister-frontend fuer die"
 echo "naechsten Schritte (Boxart laden, Musik hinzufuegen usw.)."

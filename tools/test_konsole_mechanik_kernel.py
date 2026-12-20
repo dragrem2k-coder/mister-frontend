@@ -197,7 +197,7 @@ check("und der Grund fuer die Umstellung steht dabei",
       "6.18" in quelle and "haenge im OSD" in quelle,
       "wer das in einem Jahr liest, soll nicht suchen muessen")
 
-for name in ("README.md", "README_EN.md"):
+for name in ("README_DE.md", "README.md"):
     p = os.path.join(_REPO, name)
     if os.path.exists(p):
         inhalt = io.open(p, encoding="utf-8", errors="replace").read()

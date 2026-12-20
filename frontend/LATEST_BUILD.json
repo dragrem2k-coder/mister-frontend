@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-427",
-  "summary": "Die Vorführung zeigt jetzt alles: neun Kapitel mit Town und Netplay, jeder Gruppe des Systemmenüs, Erste Hilfe, Speicherplatz, Netzwerk und Geheimnissen – nur ansehen, nichts gespeichert.",
-  "details": "BUILD 427. fe/vorfuehrung.py: neun Kapitel - neu 7 (Zusammen spielen: Town und Netplay; seite_zusammen, Town-Stationen, Netplay-Raeume live) und 8 (Alles, was Dragend kann; seite_alles mit echten Werten, Rundgang durch alle Gruppen des Systemmenues, Erste Hilfe, Speicherplatz, Netzwerk, Geheimnisse, CRT-Testbild), Ergebnis = Kapitel 9 mit Town und Netplay. Hand nur hoch/runter/B. Test: test_vorfuehrung_alles_427.py."
+  "build_id": "2026-11-28-428",
+  "summary": "GitHub jetzt auf Englisch mit deutscher Fassung zum Umschalten, und der Installer als eine Datei zum Herunterladen: kopieren, starten – er lädt und installiert alles selbst.",
+  "details": "BUILD 428. README.md englisch, README_DE.md deutsch, gegenseitig verlinkt; oben Schnellinstallation mit festem Download releases/download/installer/Frontend_Install.sh. Neu .github/workflows/installer.yml (Release installer, --latest=false). Installer-Meldungen zweisprachig. Test: test_github_englisch_428.py."
 }

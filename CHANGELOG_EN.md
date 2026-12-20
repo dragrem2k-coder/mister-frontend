@@ -13,6 +13,14 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **GitHub in English, the installer as one file.** The GitHub front page
+  (`README.md`) is now English, the German version is `README_DE.md` –
+  each links to the other at the top. Right at the top: “Install in three
+  steps” with a fixed download: *Releases → Dragend Installer*
+  (`Frontend_Install.sh`), kept current by its own workflow. Copy the file
+  to `/media/fat/Scripts/`, run *Scripts → Frontend Install* on the MiSTer
+  – it downloads and installs everything by itself. The installer's main
+  messages are now in English too.
 - **The presentation now shows everything – in nine chapters.** New
   chapter 7 *Playing together: Town and netplay* (what Town and netplay
   can do and how things stand for you, then Town menu, board, Town

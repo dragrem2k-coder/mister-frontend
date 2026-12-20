@@ -13,6 +13,15 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **GitHub auf Englisch, Installer als eine Datei.** Die Startseite auf
+  GitHub (`README.md`) ist jetzt englisch, die deutsche Fassung liegt in
+  `README_DE.md` – oben in beiden der Wechsel zur anderen Sprache. Ganz
+  oben steht „In drei Schritten installiert“ mit einem festen Download:
+  *Releases → Dragend Installer* (`Frontend_Install.sh`), den ein eigener
+  Workflow aktuell hält. Die Datei nach `/media/fat/Scripts/` kopieren,
+  am MiSTer *Scripts → Frontend Install* – sie lädt und installiert alles
+  selbst. Die wichtigsten Meldungen des Installers jetzt auch auf
+  Englisch.
 - **Die Vorführung zeigt jetzt alles – in neun Kapiteln.** Neu Kapitel 7
   *Zusammen spielen: Town und Netplay* (was Town und Netplay können und
   wie es bei dir steht, dann Town-Menü, Tafel, Town-Fenster und die

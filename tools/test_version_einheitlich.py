@@ -120,7 +120,7 @@ if m_kopf:
     check("und zwar dieselbe", m_kopf.group(1) == VERSION,
           "Kopf=%s" % m_kopf.group(1))
 
-for name in ("README.md", "README_EN.md"):
+for name in ("README_DE.md", "README.md"):
     q = lies(name)
     m_r = re.search(r"MiSTer Custom Frontend v(\d+\.\d+)", q[:300])
     check("%s nennt eine Version in der Kopfzeile" % name, m_r is not None)
