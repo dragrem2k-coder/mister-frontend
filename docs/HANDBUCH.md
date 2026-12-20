@@ -4272,6 +4272,20 @@ SD-Karte oder übers Netzwerk ab; es bleiben die letzten fünf Berichte
 liegen. Kein SSH nötig. Tipp: direkt nach dem Fehler erstellen – das
 Protokoll in `/tmp` ist nach einem Neustart weg.
 
+**Ruckel-Protokoll (seit Build 429).** Stockt Dragend ab und zu, misst es
+das selbst: dauert das Verarbeiten einer Taste länger als 80 ms, steht
+im Protokoll eine Zeile `RUCKLER:` (wohin die Zeit beim Zeichnen ging).
+Legst du die leere Datei `/media/fat/frontend/ruckel_protokoll` an,
+steht darunter zusätzlich eine Zeile `RUCKEL:` – **wer** in diesem
+Moment gerechnet hat: Dragend je Hintergrund-Aufgabe (z. B. `titelzahl
+80`), das ganze System mit beiden Kernen, das Warten auf Karte oder USB
+und andere Programme. Ohne die Datei kostet das nichts; mit ihr je Taste
+ein paar Zugriffe auf `/proc` (im Speicher, nicht auf der Karte). So
+geht's: Datei anlegen (z. B. per Netzwerkfreigabe oder `touch
+/media/fat/frontend/ruckel_protokoll`), Dragend neu starten, eine Weile
+normal bedienen – dort, wo es stockt –, dann *System → Wartung → Fehler
+melden* und den Bericht schicken. Danach die Datei wieder löschen.
+
 - **Tastenbelegungs-Assistent friert beim Konfigurieren von "OSD
   öffnen" ein / Bildschirm wird schwarz mit Login-Prompt**: F9 ist
   bei MiSTer für den Wechsel zwischen Konsole und Grafikmodus

@@ -13,6 +13,11 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Stutter log.** With the file `/media/fat/frontend/ruckel_protokoll`
+  Dragend writes, for every stutter, who was computing at that moment:
+  each Dragend background task separately, the system on both cores,
+  waiting for card or USB, and other programs. Without the file it costs
+  nothing. The basis for fixing the occasional stutter on purpose.
 - **GitHub in English, the installer as one file.** The GitHub front page
   (`README.md`) is now English, the German version is `README_DE.md` –
   each links to the other at the top. Right at the top: “Install in three

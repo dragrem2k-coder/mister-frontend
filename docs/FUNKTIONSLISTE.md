@@ -467,6 +467,7 @@ Quelltext selbst beschrieben ist.
 - **reset_trigger** - Reset im laufenden Core ueber F5 - Nutzerwunsch, gilt fuer
 - **retroachievements** - RetroAchievements-Integration (optional - komplett unsichtbar, solange nicht eingerichtet): Konfiguration, Fortschritts-/Erfolgs-Abruf per RA-Web-API, Erfolgs-Cache, Name/System-Zuordnung zwischen unseren Spielenamen und RAs ...
 - **romwacht** - Der ROM-Waechter (Build 258)
+- **ruckel** - Das Ruckel-Protokoll: WER hat waehrend eines Rucklers gerechnet? (Build 429) NUTZER: "einige Sachen, die im Hintergrund laufen oder nachgerechnet werden, fallen immer wieder ab und zu durch ein wenig Lag oder Stocken auf" - ...
 - **rueckfall** - Update mit Rueckfall: die vorige Programmfassung zurueckholen (Build 357)
 - **rueckkehr_wache** - Die Wache nach der Rueckkehr ins Frontend (Build 363)
 - **schriften** - MiSTers eigene OSD-Schriften, in Ordnern durchblaettert (Build 228)

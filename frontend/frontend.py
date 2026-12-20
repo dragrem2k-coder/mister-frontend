@@ -414,6 +414,7 @@ import fe.arcade as ARCADE
 import fe.attract_spiel as ATTRACT_SPIEL
 import fe.netplay_raeume as NETPLAY_RAEUME   # Build 424
 import fe.netplay_einrichten as NETPLAY_EINRICHTEN   # Build 426
+import fe.ruckel as RUCKEL   # Build 429: Ruckel-Protokoll
 import fe.versionen as VERSIONEN
 import fe.mister_favs as MFAV
 import fe.mister_system as MSYS
@@ -1935,6 +1936,9 @@ class Frontend:
         # Build 399: Dragend Town - schreibt in einen Discord-Kanal, nur
         # wenn eingerichtet und eingeschaltet (fe/town.py).
         self.town = TOWN.Town()
+        # Build 429: das Ruckel-Protokoll (fe/ruckel.py) - tut nur etwas,
+        # wenn /media/fat/frontend/ruckel_protokoll existiert.
+        self.ruckel = RUCKEL.Protokoll()
         # Build 411: woher der Herzschlag-Faden die eigenen Wertungen
         # nimmt, um sie mit der Town abzugleichen
         self.town.wertungen_lokal = self._town_wertungen_lokal
@@ -34634,6 +34638,11 @@ class Frontend:
                                     max(0.0, _rt0 - _rt_prev))
                 self._publish_stream()
                 _rt1 = time.monotonic()
+                # Build 429: Ruckel-Protokoll - Ende der Arbeit an der
+                # vorigen Eingabe, VOR dem Warten auf die naechste.
+                _ruckel = getattr(self, "ruckel", None)
+                if _ruckel is not None:
+                    _ruckel.schluss()
                 # BUILD 326: DIE POSTEN DER VORIGEN AKTION FESTHALTEN.
                 # next_action() zeichnet im Leerlauf selbst (Nachzeichnen,
                 # Laufschrift, Puls) - und das lief bisher in dieselben
@@ -34819,6 +34828,12 @@ class Frontend:
                                        # Build 325: herausgerechnet,
                                        # siehe _gewartet oben.
                                        _gewartet * 1000]))
+                        # Build 429: wer in dieser Zeit gerechnet hat
+                        # (nur mit /media/fat/frontend/ruckel_protokoll)
+                        if _ruckel is not None:
+                            _rz = _ruckel.zeile(_busy)
+                            if _rz:
+                                LOG(_rz)
                     # NEU (Build 93): dieselbe Messung, die oben nur im
                     # Ausnahmefall ins Log geht, treibt jetzt auch die
                     # Wiederholrate der gehaltenen Richtungstaste an -
@@ -34855,6 +34870,8 @@ class Frontend:
                                         begonnen=_rt_prev,
                                         gewartet=_gewartet)
                 _rt_prev = time.monotonic()
+                if _ruckel is not None:
+                    _ruckel.merken()
                 # Build 325: der Stand der Wartezeit zu Beginn der
                 # Verarbeitung - siehe _gewartet oben.
                 _wz_prev = self._wartezeit_stand()

@@ -3822,6 +3822,19 @@ OBS password and anything that looks like `password=…`, `token: …` or
 the last five reports are kept. No SSH needed. Tip: create it right
 after the problem – the log in `/tmp` is gone after a restart.
 
+**Stutter log (since build 429).** If Dragend stutters now and then, it
+measures that itself: when handling a button takes longer than 80 ms,
+the log gets a `RUCKLER:` line (where the drawing time went). Create the
+empty file `/media/fat/frontend/ruckel_protokoll` and a `RUCKEL:` line
+follows – **who** was computing at that moment: Dragend per background
+task (e.g. `titelzahl 80`), the whole system on both cores, waiting for
+card or USB, and other programs. Without the file it costs nothing; with
+it a few reads from `/proc` per button (in memory, not on the card). How:
+create the file (e.g. over the network share or `touch
+/media/fat/frontend/ruckel_protokoll`), restart Dragend, use it normally
+for a while – where it stutters –, then *System → Maintenance → Report a
+bug* and send the report. Delete the file again afterwards.
+
 - **The key-mapping assistant freezes while configuring "Open OSD" / the
   screen goes black with a login prompt**: F9 is reserved on MiSTer for
   switching between console and graphics mode - if your pad sends a real

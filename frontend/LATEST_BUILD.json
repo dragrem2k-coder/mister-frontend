@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-428",
-  "summary": "GitHub jetzt auf Englisch mit deutscher Fassung zum Umschalten, und der Installer als eine Datei zum Herunterladen: kopieren, starten – er lädt und installiert alles selbst.",
-  "details": "BUILD 428. README.md englisch, README_DE.md deutsch, gegenseitig verlinkt; oben Schnellinstallation mit festem Download releases/download/installer/Frontend_Install.sh. Neu .github/workflows/installer.yml (Release installer, --latest=false). Installer-Meldungen zweisprachig. Test: test_github_englisch_428.py."
+  "build_id": "2026-11-28-429",
+  "summary": "Ruckel-Protokoll: mit einer Schalterdatei schreibt Dragend zu jedem Ruckler, welche Hintergrund-Aufgabe oder welches Programm gerade gerechnet hat – Grundlage, um das Stocken gezielt zu beheben.",
+  "details": "BUILD 429. Neu fe/ruckel.py (Faden-CPU aus /proc/self/task, System-CPU aus /proc/stat, Namen der Python-Faeden), eingehaengt in run(): merken/schluss je Eingabe, RUCKEL-Zeile nach jeder RUCKLER-Zeile - nur mit /media/fat/frontend/ruckel_protokoll. Test: test_ruckel_429.py."
 }

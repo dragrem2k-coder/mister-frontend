@@ -13,6 +13,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Ruckel-Protokoll.** Mit der Datei `/media/fat/frontend/ruckel_protokoll`
+  schreibt Dragend zu jedem Ruckler, wer in diesem Moment gerechnet hat:
+  jede Hintergrund-Aufgabe von Dragend einzeln, das System mit beiden
+  Kernen, das Warten auf Karte oder USB und andere Programme. Ohne die
+  Datei kostet es nichts. Grundlage, um das gelegentliche Stocken gezielt
+  zu beheben.
 - **GitHub auf Englisch, Installer als eine Datei.** Die Startseite auf
   GitHub (`README.md`) ist jetzt englisch, die deutsche Fassung liegt in
   `README_DE.md` – oben in beiden der Wechsel zur anderen Sprache. Ganz

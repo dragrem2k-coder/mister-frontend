@@ -15475,3 +15475,29 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   test_doku_menue, test_lizenz, test_system_erklaert (beide READMEs).
   NEU `test_github_englisch_428.py`.
 - Volle Testreihe: 284 Tests, alle gruen. Mutationen: mut428 8/8 rot.
+
+## Nachtrag Build 429: Ruckel-Protokoll
+
+- NUTZER: "einige Sachen, die im Hintergrund laufen oder nachgerechnet
+  werden, fallen ab und zu durch ein wenig Lag oder Stocken auf" - erst
+  messen, dann gezielt beheben (Schritt 2 des Plans).
+- NEU `frontend/fe/ruckel.py`: `faden_cpu()` (/proc/self/task/*/stat,
+  utime+stime, Name bis zur letzten ")"), `system_cpu()` (/proc/stat:
+  belegt, iowait, gesamt, Kerne), `faden_namen()` (native_id -> gesetzter
+  Name oder Funktion des Fadens, Haupt), `Protokoll` mit Schalterdatei
+  /media/fat/frontend/ruckel_protokoll (alle 5 s geprueft): merken() bei
+  Beginn der Verarbeitung, schluss() vor dem Warten auf die naechste Taste
+  (der Leerlauf zaehlt nicht), zeile(busy) -> "RUCKEL: ... | System 2
+  Kerne ... (Warten auf Karte/USB ...) | Dragend ... je Faden (gleiche
+  Namen zusammengefasst) | andere Programme ~... | Faeden: ... | gemessen
+  ... ms".
+- frontend.py: self.ruckel; in run() schluss() nach _rt1, merken() nach
+  _rt_prev, die Zeile direkt nach der RUCKLER-Zeile (nur ueber der
+  Schwelle 80 ms, wie bisher).
+- Handbuch/Manual 13: so sammelt man die Daten (Datei anlegen, bedienen,
+  Fehler melden - der Bericht enthaelt /tmp/frontend.log). PRUEFUNG:
+  `test_ruckel_429.py` (nachgebautes /proc, echter rechnender Faden
+  "titelzahl", Einhaengen in die Schleife).
+- Volle Testreihe: 285 Tests, alle gruen. Mutationen: mut429 10/10 rot
+  (drei erst nach Schaerfen des Tests: Name mit Klammern und stime,
+  "andere" nie negativ, die Zeile wird wirklich geschrieben).
