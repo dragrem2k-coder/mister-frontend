@@ -26,6 +26,21 @@ RUCKLER-Zeile, steht darunter eine RUCKEL-Zeile mit dem Unterschied:
 Die Namen der Faeden kommen aus Python (threading): gesetzte Namen wie
 "titelzahl", sonst der Name der Funktion, die der Faden ausfuehrt.
 
+BUILD 430 - WO GENAU. Die erste Messung beim Nutzer (1080p, 41.410 Spiele)
+hat gezeigt: fast immer rechnet der HAUPTFADEN selbst (Raster ~250 ms je
+Schritt, Liste ~90 ms), und beim Start lag eine Taste bis 1,8 s beim
+Kernel, ohne dass ein Ruckler gemessen wurde. Deshalb jetzt zusaetzlich
+ein Probenehmer (eigener Faden, alle 10 ms):
+
+  - waehrend der Hauptfaden an einer Eingabe arbeitet, merkt er sich, in
+    welcher Funktion er gerade steckt (die innersten drei Aufrufe). Die
+    RUCKEL-Zeile nennt die drei haeufigsten: "Haupt bei: _scale@art.py:812
+    < _kachel_zeichnen@frontend.py:13410 (14 x 10 ms), ...";
+  - wacht er selbst mehr als STAU_SCHWELLE zu spaet auf, hat jemand die
+    GIL so lange festgehalten (ein langer C-Aufruf - json, sort, re ...).
+    Dann schreibt er sofort eine GIL-STAU-Zeile mit den Stellen, an denen
+    die anderen Faeden gerade stehen.
+
 NUR MIT SCHALTER - die Datei /media/fat/frontend/ruckel_protokoll.
 Ohne sie kostet das hier nichts (ein os.path.exists alle 5 s). Mit ihr
 je Eingabe ein paar Dateien aus /proc (im Speicher, nicht auf der
@@ -33,12 +48,22 @@ Karte). Die Uhr von /proc zaehlt in Hundertstelsekunden - genau genug
 fuer Ruckler ab 80 ms.
 """
 import os
+import sys
 import threading
 import time
 
 AN_DATEI = "/media/fat/frontend/ruckel_protokoll"
 PRUEF_ABSTAND = 5.0
 PROC = "/proc"
+# Build 430: der Probenehmer
+PROBE_TAKT = 0.01
+STAU_SCHWELLE = 0.15
+PROBE_TIEFE = 3
+PROBEN_NAME = "ruckel-proben"
+# Wo ein Faden nur wartet (dann steht er nicht in der GIL-STAU-Zeile)
+WARTEND = frozenset(("wait", "sleep", "select", "poll", "read_action",
+                     "_wait_for_tstate_lock", "get", "accept", "recv",
+                     "readinto", "read", "_schleife_warten", "epoll"))
 
 
 def _tick():
@@ -125,6 +150,73 @@ def faden_namen():
     return raus
 
 
+def stelle(frame, tiefe=PROBE_TIEFE):
+    """"innen@datei:zeile < aufrufer@datei:zeile < ..." - die innersten
+    `tiefe` Aufrufe eines Rahmens."""
+    teile = []
+    while frame is not None and len(teile) < tiefe:
+        co = frame.f_code
+        teile.append("%s@%s:%d" % (co.co_name,
+                                   os.path.basename(co.co_filename),
+                                   frame.f_lineno))
+        frame = frame.f_back
+    return " < ".join(teile)
+
+
+def wartet(frame):
+    return frame is not None and frame.f_code.co_name in WARTEND
+
+
+class Probenehmer(threading.Thread):
+    """Alle PROBE_TAKT Sekunden: wo steht der Hauptfaden (nur, solange
+    das Protokoll ein Arbeitsfenster offen hat) - und kam ich zu spaet
+    dran (GIL-STAU)?"""
+
+    def __init__(self, protokoll, log=None, uhr=time.monotonic):
+        threading.Thread.__init__(self, name=PROBEN_NAME, daemon=True)
+        self.protokoll = protokoll
+        self.log = log or (lambda text: None)
+        self.uhr = uhr
+        self.halt = threading.Event()
+        self.haupt = threading.main_thread().ident
+        self.staus = 0
+
+    def run(self):
+        zuletzt = self.uhr()
+        while not self.halt.wait(PROBE_TAKT):
+            jetzt = self.uhr()
+            spaet = jetzt - zuletzt - PROBE_TAKT
+            zuletzt = jetzt
+            try:
+                rahmen = sys._current_frames()
+            except Exception:                            # noqa: BLE001
+                continue
+            if spaet >= STAU_SCHWELLE:
+                self.staus += 1
+                self.log(self.stau_zeile(spaet, rahmen))
+            if self.protokoll.fenster_offen:
+                f = rahmen.get(self.haupt)
+                if f is not None:
+                    self.protokoll.probe(stelle(f))
+            del rahmen
+
+    def stau_zeile(self, spaet, rahmen):
+        namen = {}
+        for th in threading.enumerate():
+            n = th.name or ""
+            if n.startswith("Thread-") or not n:
+                ziel = getattr(th, "_target", None)
+                n = getattr(ziel, "__name__", None) or n or "?"
+            namen[th.ident] = "Haupt" if th.ident == self.haupt else n
+        teile = []
+        for ident, f in rahmen.items():
+            if ident == threading.get_ident() or wartet(f):
+                continue
+            teile.append("%s bei %s" % (namen.get(ident, "?"), stelle(f)))
+        return ("GIL-STAU: %.0f ms blockiert | rechnend: %s"
+                % (spaet * 1000.0, "; ".join(teile) or "-"))
+
+
 class Protokoll(object):
     """Siehe Modulkommentar. merken() wenn die Verarbeitung einer Eingabe
     beginnt, schluss() wenn ihr Bild fertig ist (VOR dem Warten auf die
@@ -139,6 +231,12 @@ class Protokoll(object):
         self._geprueft = -1e9
         self._start = None
         self._ende = None
+        # Build 430
+        self.fenster_offen = False
+        self._proben = {}
+        self._probenehmer = None
+        self.log = None              # wird vom Frontend gesetzt (LOG)
+        self.probenehmer_erlaubt = True
 
     def an(self):
         jetzt = self.uhr()
@@ -147,7 +245,21 @@ class Protokoll(object):
             self._an = os.path.exists(self.an_datei)
             if not self._an:
                 self._start = self._ende = None
+                self.fenster_offen = False
+                self._probenehmer_aus()
+            elif self.probenehmer_erlaubt and self._probenehmer is None:
+                self._probenehmer = Probenehmer(self, self.log)
+                self._probenehmer.start()
         return self._an
+
+    def _probenehmer_aus(self):
+        p, self._probenehmer = self._probenehmer, None
+        if p is not None:
+            p.halt.set()
+
+    def probe(self, wo):
+        """Vom Probenehmer: der Hauptfaden steht gerade bei `wo`."""
+        self._proben[wo] = self._proben.get(wo, 0) + 1
 
     def _abzug(self):
         sysw, kerne = system_cpu(self.proc)
@@ -157,8 +269,11 @@ class Protokoll(object):
         if self.an():
             self._start = self._abzug()
             self._ende = None
+            self._proben = {}
+            self.fenster_offen = True
 
     def schluss(self):
+        self.fenster_offen = False
         if self._an and self._start is not None:
             self._ende = self._abzug()
 
@@ -196,7 +311,13 @@ class Protokoll(object):
                                        100.0 * warten * k / gesamt))
             teile.append("andere Programme ~%.0f ms"
                          % (max(0, belegt - summe) * ms))
-        aktiv = sorted(set(n for n in namen.values() if n != "Haupt"))
+        if self._proben:
+            oben = sorted(self._proben.items(), key=lambda x: (-x[1], x[0]))
+            teile.append("Haupt bei: %s" % ", ".join(
+                "%s (%d x %.0f ms)" % (wo, n, PROBE_TAKT * 1000.0)
+                for wo, n in oben[:3]))
+        aktiv = sorted(set(n for n in namen.values()
+                           if n not in ("Haupt", PROBEN_NAME)))
         teile.append("Faeden: %s" % (", ".join(aktiv) or "-"))
         teile.append("gemessen %.0f ms" % (dauer * 1000.0))
         return " | ".join(teile)

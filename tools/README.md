@@ -15501,3 +15501,28 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Volle Testreihe: 285 Tests, alle gruen. Mutationen: mut429 10/10 rot
   (drei erst nach Schaerfen des Tests: Name mit Klammern und stime,
   "andere" nie negativ, die Zeile wird wirklich geschrieben).
+
+## Nachtrag Build 430: Ruckel-Protokoll - wo genau
+
+- AUSWERTUNG der Nutzer-Messung (Build 429, 1080p, 41.410 Spiele, zwei
+  Berichte, je ~470 Ruckler): Liste 80-120 ms je Schritt, Raster und
+  Galerie 240-280 ms (zeichnen= fast alles, Unterposten dort nicht
+  aufgeschluesselt), Coverflow bis 180 ms, Rueckkehr zur Hauptseite
+  170-190 ms (rows=); fast immer rechnet der Hauptfaden selbst. Der
+  Miniaturen-Lader rechnet mit, gibt aber beim Auspacken die GIL frei
+  (zweiter Kern, "System" bis 155 %) - kein Verursacher. In der
+  Startphase EINGABE-STAU bis 1,8 s ohne RUCKLER-Zeile (Warten, nicht
+  Arbeit) - Ursache aus den Daten nicht ablesbar. Zeitmaschine 9,5 s =
+  Effekt, kein Fehler.
+- DESHALB fe/ruckel.py: `stelle()` (innerste drei Aufrufe),
+  `Probenehmer` (eigener Faden "ruckel-proben", alle 10 ms; nur mit
+  Schalterdatei, endet ohne sie): im offenen Arbeitsfenster (merken() ..
+  schluss()) zaehlt er, wo der Hauptfaden steht -> RUCKEL-Zeile
+  "Haupt bei: ... (n x 10 ms)" (drei haeufigste); wacht er > 150 ms zu
+  spaet auf, LOG "GIL-STAU: ... ms blockiert | rechnend: <Faden> bei
+  <Stelle>" (wartende Faeden ausgelassen). Frontend: self.ruckel.log =
+  LOG.
+- PRUEFUNG: `test_ruckel_430.py` (stelle, nur mit Schalter, heisse
+  Funktion im Hauptfaden gefunden, echter GIL-Stau durch sum(range())
+  in einem Faden, Ende ohne Schalter).
+- Volle Testreihe: 286 Tests, alle gruen. Mutationen: mut430 9/9 rot.

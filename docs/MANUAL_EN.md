@@ -3828,8 +3828,13 @@ the log gets a `RUCKLER:` line (where the drawing time went). Create the
 empty file `/media/fat/frontend/ruckel_protokoll` and a `RUCKEL:` line
 follows – **who** was computing at that moment: Dragend per background
 task (e.g. `titelzahl 80`), the whole system on both cores, waiting for
-card or USB, and other programs. Without the file it costs nothing; with
-it a few reads from `/proc` per button (in memory, not on the card). How:
+card or USB, and other programs. **Since build 430** it also says
+**where** Dragend was computing (`Haupt bei: …` – function, file and
+line, from samples every 10 ms), and when something holds Python for
+more than 150 ms (one long call that stops everything else), a
+`GIL-STAU:` line names the culprit at once. Without the file it costs
+nothing; with it a few reads from `/proc` per button (in memory, not on
+the card) and a small sampler in the background. How:
 create the file (e.g. over the network share or `touch
 /media/fat/frontend/ruckel_protokoll`), restart Dragend, use it normally
 for a while – where it stutters –, then *System → Maintenance → Report a

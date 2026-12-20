@@ -13,6 +13,11 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Ruckel-Protokoll: wo genau.** Zu jedem Ruckler steht jetzt auch die
+  Stelle im Programm, an der Dragend gerade rechnete, und blockiert etwas
+  länger als 150 ms alles andere, nennt eine eigene Zeile den
+  Verursacher. Damit lassen sich Raster, Galerie und die Startphase
+  gezielt beschleunigen.
 - **Ruckel-Protokoll.** Mit der Datei `/media/fat/frontend/ruckel_protokoll`
   schreibt Dragend zu jedem Ruckler, wer in diesem Moment gerechnet hat:
   jede Hintergrund-Aufgabe von Dragend einzeln, das System mit beiden

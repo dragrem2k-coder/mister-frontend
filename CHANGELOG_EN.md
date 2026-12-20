@@ -13,6 +13,11 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Stutter log: where exactly.** Every stutter now also names the place
+  in the program where Dragend was computing, and when something blocks
+  everything else for more than 150 ms, a line of its own names the
+  culprit. The basis for speeding up grid, gallery and start-up on
+  purpose.
 - **Stutter log.** With the file `/media/fat/frontend/ruckel_protokoll`
   Dragend writes, for every stutter, who was computing at that moment:
   each Dragend background task separately, the system on both cores,

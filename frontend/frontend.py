@@ -1939,6 +1939,7 @@ class Frontend:
         # Build 429: das Ruckel-Protokoll (fe/ruckel.py) - tut nur etwas,
         # wenn /media/fat/frontend/ruckel_protokoll existiert.
         self.ruckel = RUCKEL.Protokoll()
+        self.ruckel.log = LOG    # Build 430: GIL-STAU-Zeilen
         # Build 411: woher der Herzschlag-Faden die eigenen Wertungen
         # nimmt, um sie mit der Town abzugleichen
         self.town.wertungen_lokal = self._town_wertungen_lokal

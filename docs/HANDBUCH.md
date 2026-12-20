@@ -4279,8 +4279,13 @@ Legst du die leere Datei `/media/fat/frontend/ruckel_protokoll` an,
 steht darunter zusätzlich eine Zeile `RUCKEL:` – **wer** in diesem
 Moment gerechnet hat: Dragend je Hintergrund-Aufgabe (z. B. `titelzahl
 80`), das ganze System mit beiden Kernen, das Warten auf Karte oder USB
-und andere Programme. Ohne die Datei kostet das nichts; mit ihr je Taste
-ein paar Zugriffe auf `/proc` (im Speicher, nicht auf der Karte). So
+und andere Programme. **Seit Build 430** steht dort außerdem, **wo**
+Dragend gerade rechnete (`Haupt bei: …` – die Funktion samt Datei und
+Zeile, aus Proben alle 10 ms), und hält etwas Python länger als 150 ms
+fest (ein langer Aufruf, der alles andere aufhält), steht sofort eine
+Zeile `GIL-STAU:` mit dem Verursacher im Protokoll. Ohne die Datei kostet
+das nichts; mit ihr je Taste ein paar Zugriffe auf `/proc` (im Speicher,
+nicht auf der Karte) und ein kleiner Probenehmer im Hintergrund. So
 geht's: Datei anlegen (z. B. per Netzwerkfreigabe oder `touch
 /media/fat/frontend/ruckel_protokoll`), Dragend neu starten, eine Weile
 normal bedienen – dort, wo es stockt –, dann *System → Wartung → Fehler
