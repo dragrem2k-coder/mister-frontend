@@ -8924,8 +8924,11 @@ class Frontend:
         _seit = time.monotonic()
         while time.monotonic() - _seit < PREWARM_MAX_WARTEN:
             _inp = getattr(self, "inp", None)
+            # Build 432: und nicht, solange der Hauptfaden eine Seite
+            # aufbaut - siehe _zeichnen_beginnen().
             if (time.monotonic() - self._last_input_time >= PREWARM_SETTLE
-                    and getattr(_inp, "held", None) is None):
+                    and getattr(_inp, "held", None) is None
+                    and not getattr(self, "_haupt_zeichnet", 0)):
                 return
             time.sleep(0.05)
 
@@ -9372,6 +9375,42 @@ class Frontend:
                 self._perf_log_stumm += 1
         return r
 
+    def _zeichnen_beginnen(self):
+        """BUILD 432: ein Seitenaufbau beginnt (draw_page_cats/
+        draw_page_items, auch verschachtelt). Zwei Dinge, beide aus der
+        Messung beim Nutzer:
+
+          - get_scaled() hoert auf zu laden, sobald eine Taste wartet
+            (ART.abbruch_setzen) - ein Nachzeichnen von 1,9 s liess einen
+            Druck 3,4 s warten;
+          - die Vorarbeit (Namensverzeichnisse im Faden "vorarbeit")
+            haelt an, solange gezeichnet wird (_vorarbeit_innehalten):
+            im selben Moment rechnete sie 730 ms mit, und jeder Zugriff
+            des Hauptfadens auf Karte oder libdragend wartete danach auf
+            die GIL."""
+        tiefe = getattr(self, "_haupt_zeichnet", 0)
+        self._haupt_zeichnet = tiefe + 1
+        if tiefe == 0:
+            ART.abbruch_setzen(self._eingabe_wartet)
+        return tiefe
+
+    def _zeichnen_enden(self, tiefe):
+        self._haupt_zeichnet = tiefe
+        if tiefe == 0:
+            ART.abbruch_setzen(None)
+
+    def _eingabe_wartet(self):
+        """Fuer ART.abbruch_setzen: wartet beim Kernel eine Eingabe, die
+        eine Aktion ergibt? Nur auf dem Hauptfaden (abholen() fasst den
+        Puffer von read_action() an)."""
+        if threading.current_thread() is not threading.main_thread():
+            return False
+        frage = getattr(getattr(self, "inp", None), "eingabe_anstehend",
+                        None)
+        if frage is None:
+            return False
+        return bool(frage())
+
     def draw_page_cats(self, message=None, flip=True):
         self._schnee_im_draw = True      # Build 372, siehe _schnee_vor_flip()
         # BUILD 194: auch der VOLLE Aufbau der Hauptseite zaehlt mit.
@@ -9381,11 +9420,13 @@ class Frontend:
         # wird nichts einzeln gemessen, also waere eine feinere
         # Aufteilung nur eine Behauptung.
         _t = time.monotonic()
+        _tiefe = self._zeichnen_beginnen()   # Build 432
         try:
             return self._perf_profiled_call(
                 "draw_page_cats", self._draw_page_cats_impl,
                 (message, flip))
         finally:
+            self._zeichnen_enden(_tiefe)
             self._perf_rows = (getattr(self, "_perf_rows", 0)
                                + (time.monotonic() - _t))
 
@@ -12201,9 +12242,13 @@ class Frontend:
         # draw_page_cats()/_draw_navigate_cats()/_draw_navigate_items()
         # genutzt (siehe dortiger Kommentar) - hier unveraendert derselbe
         # Schwellenwert (40ms) wie zuvor.
-        return self._perf_profiled_call(
-            "draw_page_items", self._draw_page_items_impl,
-            (message, flip), threshold=0.040)
+        _tiefe = self._zeichnen_beginnen()   # Build 432
+        try:
+            return self._perf_profiled_call(
+                "draw_page_items", self._draw_page_items_impl,
+                (message, flip), threshold=0.040)
+        finally:
+            self._zeichnen_enden(_tiefe)
 
     def _draw_page_items_impl(self, message=None, flip=True):
         # Cover-Schutz auf den aktuellen Stand bringen - siehe

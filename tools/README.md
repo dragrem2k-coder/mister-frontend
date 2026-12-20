@@ -15548,3 +15548,23 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   "eine Stunde" haengt, und gegen eine stehende Uhr; Probenehmer und
   Waechter laufen weiter; SprungMelder; date -u mit Zone, date -s ohne).
 - Volle Testreihe: 287 Tests, alle gruen. Mutationen: mut431 12/12 rot.
+
+## Nachtrag Build 432
+
+- MESSUNG (Build 431 beim Nutzer, 1080p): Wechsel ins Raster 971 ms,
+  danach Nachzeichnen im Leerlauf `PERF draw_page_cats: 1911 ms`
+  (Kategoriebilder in neuer Groesse von der Karte: decode_jpeg <
+  _thumb_cache_get), `EINGABE-STAU: right lag 3433 ms`; parallel
+  rechnete der Faden vorarbeit 730 ms (Namensverzeichnis PSX 8,9 s).
+  Im Normalbetrieb je Schritt 70-130 ms reines Zeichnen im Hauptfaden
+  (restore_row_bg, karte_mit_schatten, rect_rounded, vsync 2-17 ms).
+- NEU: `ArtCache.abbruch_setzen(frage)`: solange gesetzt, fragt
+  get_scaled() vor jedem Laden ausserhalb des Speichers; einmal ja -
+  None fuer den Rest des Aufbaus, _deferred_something (Nachzeichnen).
+- Frontend: `_zeichnen_beginnen/_zeichnen_enden` in draw_page_cats und
+  draw_page_items (auch verschachtelt, auch bei Ausnahme) setzen die
+  Frage `_eingabe_wartet` (InputManager.eingabe_anstehend, nur auf dem
+  Hauptfaden) und zaehlen `_haupt_zeichnet`; `_vorarbeit_innehalten`
+  wartet, solange gezeichnet wird.
+- PRUEFUNG: `test_abbruch_432.py`.
+- Volle Testreihe: 288 Tests, alle gruen. Mutationen: mut432 10/10 rot.

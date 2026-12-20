@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **No more waiting for pictures when you press.** Measured on the
+  user's MiSTer: after switching to the grid, the redraw loaded category
+  pictures from the card for 1.9 s, and a press to the right waited
+  3.4 s. A page build now stops loading as soon as a button is waiting;
+  the pictures follow in the next quiet moment. Preparing the picture
+  indexes in the background also pauses while drawing.
+
 - **Clock without a jump, waiting without the clock.** If the MiSTer has
   a time zone of its own, Dragend now sets the clock in UTC and no longer
   adds its own offset. Before, the clock jumped back an hour shortly

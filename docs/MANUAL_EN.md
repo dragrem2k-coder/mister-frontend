@@ -3844,7 +3844,11 @@ more than 150 ms (one long call that stops everything else), a
 `GIL-STAU:` line names the culprit at once. Without the file it costs
 nothing; with it a few reads from `/proc` per button (in memory, not on
 the card) and a small sampler in the background (**since build 431**
-it keeps running after a clock jump, too). How:
+it keeps running after a clock jump, too). **Since build 432** a page
+build stops loading pictures from the card as soon as a button is
+waiting – the button is handled at once, and the missing pictures come
+with the next redraw when things are quiet. Preparing the picture
+indexes in the background also pauses while a page is being drawn. How:
 create the file (e.g. over the network share or `touch
 /media/fat/frontend/ruckel_protokoll`), restart Dragend, use it normally
 for a while – where it stutters –, then *System → Maintenance → Report a

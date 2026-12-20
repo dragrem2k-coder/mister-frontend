@@ -4296,7 +4296,12 @@ fest (ein langer Aufruf, der alles andere aufhält), steht sofort eine
 Zeile `GIL-STAU:` mit dem Verursacher im Protokoll. Ohne die Datei kostet
 das nichts; mit ihr je Taste ein paar Zugriffe auf `/proc` (im Speicher,
 nicht auf der Karte) und ein kleiner Probenehmer im Hintergrund
-(**seit Build 431** läuft er auch nach einem Uhrsprung weiter). So
+(**seit Build 431** läuft er auch nach einem Uhrsprung weiter). **Seit Build 432**
+hört ein Seitenaufbau auf, Bilder von der Karte zu laden, sobald eine
+Taste wartet – die Taste kommt sofort dran, die fehlenden Bilder holt
+das Nachzeichnen im nächsten ruhigen Moment. Und das Vorbereiten der
+Bildverzeichnisse im Hintergrund pausiert, solange eine Seite gezeichnet
+wird. So
 geht's: Datei anlegen (z. B. per Netzwerkfreigabe oder `touch
 /media/fat/frontend/ruckel_protokoll`), Dragend neu starten, eine Weile
 normal bedienen – dort, wo es stockt –, dann *System → Wartung → Fehler

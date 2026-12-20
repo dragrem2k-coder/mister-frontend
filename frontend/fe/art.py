@@ -3425,6 +3425,10 @@ class ArtCache:
         # GERADE DIESER Aufruf uebersprungen wurde. Ein Zaehler schon -
         # der Aufrufer merkt sich den Stand davor und vergleicht.
         self._defer_count = 0
+        # BUILD 432: siehe abbruch_setzen().
+        self.abbruch_frage = None
+        self._abgebrochen = False
+        self.abbrueche = 0
         self._defer_uncached = False # beim schnellen Scrollen: noch nicht
                                      # dekodierte Cover ueberspringen (siehe
                                      # get_scaled()/COVER_SETTLE)
@@ -3779,6 +3783,32 @@ class ArtCache:
     SCALED_BUDGET = 96 * 1024 * 1024
     SCALED_MIN = 20                    # niemals weniger als bisher
 
+    def abbruch_setzen(self, frage):
+        """BUILD 432 - EIN SEITENAUFBAU, DER AUF EINE TASTE WARTEN LAESST,
+        HOERT MIT DEM LADEN AUF.
+
+        GEMESSEN beim Nutzer (Ruckel-Protokoll, 1080p): nach dem Wechsel
+        ins Raster lud das Nachzeichnen im Leerlauf alle Kategoriebilder
+        in der neuen Groesse von der Karte - "PERF draw_page_cats: 1911
+        ms" -, und ein Druck nach rechts lag in dieser Zeit 3433 ms beim
+        Kernel. Die Probe zeigte den Hauptfaden in _thumb_cache_get()
+        (Lesen, JPEG/zlib auspacken).
+
+        frage ist eine Funktion "wartet eine Taste?" (vom Frontend:
+        InputManager.eingabe_anstehend) oder None. Solange sie gesetzt
+        ist, fragt get_scaled() VOR jedem Laden, das nicht aus dem
+        Arbeitsspeicher kommt. Sagt sie einmal ja, liefert get_scaled()
+        fuer den Rest dieses Aufbaus None fuer alles, was nicht schon im
+        Speicher liegt - genau wie beim Blaettern (_defer_uncached), mit
+        demselben Vermerk _deferred_something: das Nachzeichnen holt es
+        nach, sobald wieder Ruhe ist. Das halbe Bild steht damit nie da,
+        nur Platzhalter, und die Taste kommt sofort dran.
+
+        Gefragt wird nur bei einem Fehltreffer im Speicher - ein Treffer
+        kostet keine Frage."""
+        self.abbruch_frage = frage
+        self._abgebrochen = False
+
     def _ist_logo_pfad(self, pfad):
         """Nur damit Tests die Regel einzeln pruefen koennen."""
         return _ist_kategorie_logo(pfad)
@@ -3994,6 +4024,21 @@ class ArtCache:
         box_key = (path, "box", max_w, max_h)
         if box_key in self.scaled:
             return self.scaled[box_key]
+        # BUILD 432: wartet eine Taste, wird nicht mehr geladen - siehe
+        # abbruch_setzen().
+        _frage = self.abbruch_frage
+        if _frage is not None:
+            if not self._abgebrochen:
+                try:
+                    self._abgebrochen = bool(_frage())
+                except Exception:                        # noqa: BLE001
+                    self._abgebrochen = False
+                if self._abgebrochen:
+                    self.abbrueche += 1
+            if self._abgebrochen:
+                self._deferred_something = True
+                self._defer_count += 1
+                return None
         # BUILD 320: EINE GROSSE MINIATUR WIRD WAEHREND DER NAVIGATION
         # NICHT IM ZEICHENWEG GELESEN.
         #

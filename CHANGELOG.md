@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Kein Warten mehr auf Bilder, wenn du drückst.** Gemessen bei dir: nach
+  dem Wechsel ins Raster lud das Nachzeichnen 1,9 s lang Kategoriebilder
+  von der Karte, und ein Druck nach rechts wartete 3,4 s. Jetzt hört ein
+  Seitenaufbau mit dem Laden auf, sobald eine Taste wartet. Die Bilder
+  kommen im nächsten ruhigen Moment. Außerdem pausiert das Vorbereiten
+  der Bildverzeichnisse im Hintergrund, solange gezeichnet wird.
+
 - **Uhr ohne Sprung, Warten ohne Uhr.** Hat der MiSTer selbst eine
   Zeitzone, stellt Dragend die Uhr jetzt in UTC und rechnet keinen
   eigenen Versatz mehr dazu. Vorher sprang die Uhr kurz nach dem Start
