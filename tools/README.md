@@ -15635,3 +15635,22 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   mister_boxart.py: Fortschritt, Pause Zustand T, Abbruch, Doppelstart).
   test_erste_hilfe.py an die neue Reihenfolge angepasst.
 - Volle Testreihe: 291 Tests, alle gruen. Mutationen: mut435 16/16 rot.
+
+## Nachtrag Build 436
+
+- `frontend/fe/miniaturen_hg.py`: MiniaturenHintergrund. Sammeln in
+  Happen (SAMMELN_JE_TAKT=400 Eintraege bzw. 20 ms je Leerlauf-Aufruf),
+  Kategoriebilder vorn, Kaesten je Cover gebuendelt; Rechnen ueber
+  fe/prewarm_worker.py (Zeile "M <ordner> <bxh,...> <pfad>"), mit
+  ionice -c3/nice 19, bis IM_ROHR=3 Auftraege in der Leitung, Antworten
+  per select ohne Warten; SIGSTOP/SIGCONT; gestorbener Arbeitsprozess
+  wird ersetzt (seine offenen Auftraege zaehlen als uebersprungen).
+- Frontend: miniaturen_vorbereiten_wahl() vor run_thumb_prewarm_all(),
+  miniaturen_hg_starten() (vorbereitungs_kaesten/cover_pfad_und_kasten
+  wie der Vordergrund-Lauf), _miniaturen_hg_tick() im Leerlauf
+  (thumb_cache_bedarf_setzen einmal), Start nach erfolgreichem
+  Cover-Download (cl_fertig_mh), anhalten/weiter/abbrechen wie 435.
+- PRUEFUNG: `test_miniaturen_hg_436.py` mit dem echten Arbeitsprozess und
+  echten .art-Bildern (Zwischenspeicher-Schluessel wie im Zeichenweg).
+  test_cover_laden_435.py um die Kette ergaenzt.
+- Volle Testreihe: 292 Tests, alle gruen. Mutationen: mut436 14/14 rot.

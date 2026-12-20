@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Miniaturen im Hintergrund vorbereiten.** „Miniaturen vorbereiten“
+  bietet zuerst „Im Hintergrund“ an: Das Frontend bleibt bedienbar, die
+  Miniaturen entstehen mit niedrigster Priorität, im Spiel pausiert es.
+  „Jetzt hier“ ist der bisherige, schnellere Weg. Nach dem Cover-Download
+  im Hintergrund kommen die Miniaturen von selbst dazu: eine Einrichtung,
+  ein Klick.
+
 - **Boxarts im Hintergrund laden.** „Boxarts nachladen“ und der
   Boxart-Schritt der Einrichtung bieten zuerst „Im Hintergrund laden“ an:
   Das Frontend bleibt bedienbar, die Cover erscheinen nach und nach, am

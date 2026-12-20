@@ -639,6 +639,15 @@ list"* or restart.
 
 Found under *System → Maintenance → "Prepare thumbnails"*.
 
+**In the background (since build 436).** The item first offers **"In
+the background"**: the frontend stays usable, thumbnails are made at the
+lowest priority on the second core, and while a game runs it pauses. At
+the end the same message as before appears. Opening the item during the
+run shows its progress and offers to stop; whatever is done stays.
+**"Now, here"** is the previous way with a progress bar on both cores:
+faster, but you wait. Loading covers in the background (section 6) is
+followed by the thumbnails automatically.
+
 **The problem it solves.** Covers are stored at original size, often
 900×1200 pixels. On screen they appear in three much smaller boxes —
 on HDMI 733×909 for the list, 342×456 for the gallery and 176×235 for

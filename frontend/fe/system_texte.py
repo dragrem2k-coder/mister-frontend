@@ -500,8 +500,10 @@ GRUPPEN = [
               vorgabe=None, marken=()),
          dict(kinds=("thumb_prewarm",), titel="Miniaturen vorbereiten",
               text="Rechnet einmal alle Cover-Miniaturen vor, damit das "
-                   "Blättern danach überall flüssig ist. Dauert einige "
-                   "Minuten.",
+                   "Blättern danach überall flüssig ist. Seit Build 436 "
+                   "zuerst im Hintergrund: das Frontend bleibt bedienbar, "
+                   "im Spiel pausiert es. „Jetzt hier“ ist schneller, dafür "
+                   "wartet man.",
               vorgabe=None, marken=()),
          dict(kinds=("thumb_pruefen",), titel="Miniaturen prüfen",
               text="Zeigt je Kategorie, wie viele Cover es gibt und ob ihre "

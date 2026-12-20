@@ -702,6 +702,16 @@ die Änderungszeit des Ordners nicht — dann hilft *System → Wartung →
 
 Zu finden unter *System → Wartung → „Miniaturen vorbereiten"*.
 
+**Im Hintergrund (seit Build 436).** Der Punkt bietet zuerst **„Im
+Hintergrund“** an: Das Frontend bleibt bedienbar, die Miniaturen
+entstehen mit niedrigster Priorität auf dem zweiten Kern, und während
+ein Spiel läuft, pausiert es. Am Ende kommt dieselbe Meldung wie beim
+bisherigen Weg. Ruft man den Punkt während des Laufs auf, zeigt er den
+Stand und bietet das Abbrechen an; was fertig ist, bleibt. **„Jetzt
+hier“** ist der bisherige Weg mit Fortschrittsbalken auf beiden Kernen:
+schneller, dafür wartet man. Wer die Cover im Hintergrund lädt (Abschnitt
+6), bekommt die Miniaturen danach von selbst dazu.
+
 **Das Problem, das es löst.** Die Cover liegen im Original auf der
 Karte, oft 900×1200 Bildpunkte. Auf den Bildschirm kommen sie aber in
 drei viel kleineren Kästen — auf HDMI 733×909 für die Liste, 342×456

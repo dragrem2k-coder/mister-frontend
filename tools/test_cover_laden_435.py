@@ -246,7 +246,11 @@ try:
               fe._cover_laden_tick(jetzt=101.2)
               and vergessen == ["NES", "SNES"]
               and gezeigt and gezeigt[-1][1].get("prominent")
-              and gezeigt[-1][0][0] == fm.t("cl_fertig", 9, 2), gezeigt[-1:])
+              and gezeigt[-1][0][0] == fm.t("cl_fertig_mh", 9, 2),
+              gezeigt[-1:])
+        check("Build 436: danach laufen die Miniaturen im Hintergrund",
+              fe.miniaturen_hg.aktiv())
+        fe.miniaturen_hg.abbrechen()
         check("danach kein Prozess mehr", att.proc is None
               and fe._cover_laden_tick(jetzt=200.0) is False)
         # Menuepunkt: laeuft -> Stand, Abbrechen
@@ -288,7 +292,7 @@ try:
     check("Rueckkehr: weiter", "_cl.weiter()" in bf)
     check("Beenden: sauber abbrechen",
           "self.logo_lader.beenden()\n        # Build 435" in Q
-          and "self.cover_laden.abbrechen()\n        if self.stream:" in Q)
+          and "self.cover_laden.abbrechen()\n" in Q)
     wz = Q[Q.index("    def run_setup_wizard("):Q.index("    def _active_vt(")]
     check("Einrichtung: Hintergrund zuerst, startet den CoverLaden",
           '[t("cl_hintergrund"), t("wizard_download_now"),' in wz

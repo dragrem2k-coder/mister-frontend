@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Prepare thumbnails in the background.** "Prepare thumbnails" first
+  offers "In the background": the frontend stays usable, thumbnails are
+  made at the lowest priority, and it pauses during games. "Now, here" is
+  the previous, faster way. After the background cover download the
+  thumbnails follow by themselves: one setup, one click.
+
 - **Load box art in the background.** "Download box art" and the box art
   step of the setup assistant first offer "Load in the background": the
   frontend stays usable, covers appear bit by bit, and a message comes at

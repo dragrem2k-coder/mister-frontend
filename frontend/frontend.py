@@ -420,6 +420,7 @@ import fe.netplay_einrichten as NETPLAY_EINRICHTEN   # Build 426
 import fe.ruckel as RUCKEL   # Build 429: Ruckel-Protokoll
 import fe.uhrfest as UHRFEST   # Build 431: Warten, das Uhrspruenge uebersteht
 import fe.cover_laden as COVERLADEN   # Build 435: Cover im Hintergrund
+import fe.miniaturen_hg as MINIHG   # Build 436: Miniaturen im Hintergrund
 import fe.versionen as VERSIONEN
 import fe.mister_favs as MFAV
 import fe.mister_system as MSYS
@@ -2432,6 +2433,11 @@ class Frontend:
         # Build 435: der Cover-Download im Hintergrund (fe/cover_laden.py)
         self.cover_laden = COVERLADEN.CoverLaden()
         self._cover_laden_zuletzt = 0.0
+        # Build 436: "Miniaturen vorbereiten" im Hintergrund
+        import fe.art as _fa_hg
+        self.miniaturen_hg = MINIHG.MiniaturenHintergrund(
+            cachedir_fn=lambda: _fa_hg.THUMB_CACHE_DIR)
+        self._mh_bedarf_gesetzt = False
         # Wieviele Spalten das Raster zuletzt hatte. Die Richtungstasten
         # brauchen das, um "hoch" als GANZE REIHE zu deuten. Gesetzt
         # wird es im Zeichenpfad; bis zum ersten Bild steht hier die
@@ -17515,6 +17521,10 @@ class Frontend:
                     _lt0 = time.monotonic()
                     if self._cover_laden_tick():
                         self._leerlauf_buchen("Cover laden", _lt0)
+                    # Build 436: Miniaturen im Hintergrund (kleine Happen)
+                    _lt0 = time.monotonic()
+                    if self._miniaturen_hg_tick():
+                        self._leerlauf_buchen("Miniaturen", _lt0)
                 if need_mq and not any_dialog and not nav_active:
                     self.marquee_tick()
                 # Beim schnellen Scrollen uebersprungene Cover ~COVER_SETTLE
@@ -19595,6 +19605,104 @@ class Frontend:
 
     COVER_LADEN_TAKT = 1.0
 
+    def miniaturen_vorbereiten_wahl(self):
+        """BUILD 436 - System -> Wartung -> "Miniaturen vorbereiten".
+
+        Zuerst "im Hintergrund" (fe/miniaturen_hg.py): das Frontend
+        bleibt bedienbar, gerechnet wird mit niedrigster Prioritaet,
+        im Spiel steht es. "Jetzt hier" ist der bisherige Weg mit
+        Fortschrittsbalken auf beiden Kernen - schneller, aber man
+        wartet. Laeuft es schon im Hintergrund, zeigt der Punkt den
+        Stand und bietet das Abbrechen an.
+
+        True: der Aufrufer soll den Vordergrund-Lauf starten."""
+        mh = self.miniaturen_hg
+        if mh.aktiv():
+            w = self._wizard_choice(
+                t("thumb_prewarm"),
+                [t("mh_weiterlaufen"), t("mh_abbrechen")],
+                initial=0, hint_key="choice_hint_plain",
+                lines=[t("mh_laeuft", mh.text())])
+            if w == 1:
+                mh.abbrechen()
+                LOG("Miniaturen im Hintergrund: abgebrochen (vom Nutzer)")
+            self._force_full_redraw = True
+            self.draw()
+            return False
+        w = self._wizard_choice(
+            t("thumb_prewarm"),
+            [t("mh_hintergrund"), t("mh_jetzt"), t("ua_abbrechen")],
+            initial=0, hint_key="choice_hint_plain",
+            lines=[t("mh_erklaerung")])
+        if w == 0:
+            ok = self.miniaturen_hg_starten()
+            self._force_full_redraw = True
+            self.draw(t("mh_gestartet" if ok else "thumb_prewarm_nothing"))
+            return False
+        if w == 1:
+            return True
+        self._force_full_redraw = True
+        self.draw()
+        return False
+
+    def miniaturen_hg_starten(self):
+        """Den Hintergrund-Lauf anstossen: dieselben Kaesten wie der
+        Vordergrund-Lauf (vorbereitungs_kaesten, cover_pfad_und_kasten,
+        Kategoriebilder zuerst). False, wenn es nichts zu tun gibt oder
+        er schon laeuft."""
+        mh = self.miniaturen_hg
+        if mh.aktiv():
+            return False
+        geo = self._vorbereitung_geo()
+        if geo is None:
+            return False
+        geos = self.vorbereitungs_kaesten(geo)
+
+        def ziele(eintrag):
+            item, cat_syskey = eintrag
+            raus = []
+            for _g in geos:
+                z = self.cover_pfad_und_kasten(item, cat_syskey, _g)
+                if z:
+                    raus.append(z)
+            return raus
+        try:
+            logos = list(self.kategorie_logo_auftraege())
+        except Exception:                                # noqa: BLE001
+            logos = []
+        ok = mh.starten(self._alle_spiel_eintraege(), ziele, vorne=logos)
+        self._mh_bedarf_gesetzt = False
+        LOG("Miniaturen im Hintergrund: %s" % ("gestartet" if ok
+                                                else "laeuft schon"))
+        return ok
+
+    def _miniaturen_hg_tick(self):
+        """Im Leerlauf (Build 436). True, wenn gearbeitet wurde."""
+        mh = getattr(self, "miniaturen_hg", None)
+        if mh is None or not mh.aktiv():
+            return False
+        ergebnis = mh.tick()
+        if mh.phase == "rechnen" and not self._mh_bedarf_gesetzt:
+            self._mh_bedarf_gesetzt = True
+            try:
+                _grenze = thumb_cache_bedarf_setzen(mh.kaesten_gesamt)
+                LOG("Miniaturen im Hintergrund: %d Cover, %d Kaesten "
+                    "(Grenze des Zwischenspeichers %d)"
+                    % (len(mh.cover), mh.kaesten_gesamt, _grenze))
+            except Exception:                            # noqa: BLE001
+                pass
+        if ergebnis == "fertig":
+            dauer = int(time.monotonic() - (mh.t_start or time.monotonic()))
+            LOG("Miniaturen im Hintergrund: %s - %d gerechnet, %d lagen "
+                "schon da, %d uebersprungen"
+                % ("abgebrochen" if mh.abgebrochen else "fertig",
+                   mh.gerechnet, mh.lagen_da, mh.uebersprungen))
+            self._force_full_redraw = True
+            self.draw(t("thumb_prewarm_aborted" if mh.abgebrochen
+                        else "thumb_prewarm_done", mh.gerechnet, dauer),
+                      prominent=True)
+        return True
+
     def _cover_laden_tick(self, jetzt=None):
         """Build 435: im Leerlauf den Download im Hintergrund verfolgen.
         Fertige Systeme: ihren Cover-Index vergessen, damit die neuen
@@ -19625,6 +19733,10 @@ class Frontend:
                 text = t("cl_abgebrochen")
             elif erg:
                 text = t("cl_fertig", erg[1], erg[3])
+                # Build 436: und gleich die Miniaturen dazu - im
+                # Hintergrund, wie die Cover. Eine Einrichtung, ein Klick.
+                if erg[1] and self.miniaturen_hg_starten():
+                    text = t("cl_fertig_mh", erg[1], erg[3])
             else:
                 text = t("cl_fehler")
             cl.proc = None
@@ -22511,6 +22623,7 @@ class Frontend:
         # Build 435: der Cover-Download steht, solange gespielt wird
         # (fe/cover_laden.py) - weiter geht es in back_to_frontend().
         self.cover_laden.anhalten()
+        self.miniaturen_hg.anhalten()       # Build 436
         PREWARMER.beenden()
         self.lader.beenden()
         self.logo_lader.beenden()
@@ -33063,6 +33176,9 @@ class Frontend:
         _cl = getattr(self, "cover_laden", None)
         if _cl is not None:
             _cl.weiter()
+        _mh = getattr(self, "miniaturen_hg", None)
+        if _mh is not None:
+            _mh.weiter()
         if not vorzeichnen:
             self.enter_console_mode()
             self.set_cursor_blink(False)
@@ -36487,7 +36603,9 @@ class Frontend:
                             self.page = 0
                             continue
                         elif kind == "thumb_prewarm":
-                            self.run_thumb_prewarm_all()
+                            # Build 436: zuerst "im Hintergrund"
+                            if self.miniaturen_vorbereiten_wahl():
+                                self.run_thumb_prewarm_all()
                         elif kind == "thumb_pruefen":
                             self.miniaturen_pruefen_bildschirm()
                             continue
@@ -37851,6 +37969,7 @@ class Frontend:
         # Build 435: auch der Cover-Download - sauber (SIGINT), beim
         # naechsten Mal geht es dort weiter, wo er war.
         self.cover_laden.abbrechen()
+        self.miniaturen_hg.abbrechen()      # Build 436: Gerechnetes bleibt
         if self.stream:
             self.stream.stop()
         self.music.shutdown()

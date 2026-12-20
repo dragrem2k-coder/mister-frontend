@@ -2385,6 +2385,28 @@ TRANSLATIONS = {
                      "de": "Cover werden im Hintergrund geladen ..."},
     "cl_start_fehler": {"en": "Could not start the download.",
                         "de": "Der Download konnte nicht starten."},
+    "cl_fertig_mh": {"en": "Covers loaded: %d new, %d without a cover. "
+                           "Thumbnails are now prepared in the background.",
+                     "de": "Cover geladen: %d neu, %d ohne Cover. Die "
+                           "Miniaturen werden jetzt im Hintergrund vorbereitet."},
+    # Build 436: Miniaturen im Hintergrund (fe/miniaturen_hg.py)
+    "mh_hintergrund": {"en": "In the background (keep playing)",
+                       "de": "Im Hintergrund (weiter bedienen)"},
+    "mh_jetzt": {"en": "Now, here (faster, you wait)",
+                 "de": "Jetzt hier (schneller, du wartest)"},
+    "mh_erklaerung": {
+        "en": "In the background the frontend stays usable and the "
+              "thumbnails are prepared at the lowest priority; while a "
+              "game runs it pauses.",
+        "de": "Im Hintergrund bleibt das Frontend bedienbar, die "
+              "Miniaturen entstehen mit niedrigster Priorität; während "
+              "ein Spiel läuft, pausiert es."},
+    "mh_gestartet": {"en": "Thumbnails are prepared in the background ...",
+                     "de": "Miniaturen werden im Hintergrund vorbereitet ..."},
+    "mh_laeuft": {"en": "Thumbnails are prepared in the background: %s",
+                  "de": "Miniaturen werden im Hintergrund vorbereitet: %s"},
+    "mh_weiterlaufen": {"en": "Keep preparing", "de": "Weiter vorbereiten lassen"},
+    "mh_abbrechen": {"en": "Stop", "de": "Abbrechen (Fertiges bleibt)"},
     "cl_laeuft_schon": {"en": "A cover download from before is still running.",
                         "de": "Ein Cover-Download von vorhin läuft noch."},
     "cl_laeuft": {"en": "Covers are loading in the background: %s",

@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-435",
-  "summary": "Boxarts laden jetzt auf Wunsch im Hintergrund – das Frontend bleibt bedienbar, im Spiel pausiert der Download, am Ende kommt eine Meldung.",
-  "details": "BUILD 435. Messung Nutzer: Installation 45 s, voller Scan 41.410 Spiele 34,7 s. Neu fe/cover_laden.py (CoverLaden: mister_boxart.py als Prozess mit ionice -c3/nice 19, Ausgabe nach /tmp, Fortschritt aus == SYS / [n/m] / Fertig, SIGSTOP im Spiel, SIGCONT danach, Abbruch per SIGINT, PID-Datei gegen Doppelstart). fe/art.cover_ordner_neu(). Frontend: boxart_nachladen und Einrichtung mit Hintergrund zuerst, Leerlauf-Takt, Meldung am Ende. Test: test_cover_laden_435.py."
+  "build_id": "2026-11-28-436",
+  "summary": "Miniaturen entstehen jetzt auf Wunsch im Hintergrund – nach dem Cover-Download sogar von selbst; das Frontend bleibt bedienbar, im Spiel pausiert es.",
+  "details": "BUILD 436. fe/miniaturen_hg.py: MiniaturenHintergrund - Sammeln in Happen im Leerlauf (400 Eintraege bzw. 20 ms), Kategoriebilder vorn, Rechnen im prewarm_worker (Mehrfach-Protokoll, ionice/nice 19, bis 3 Auftraege in der Leitung, Antworten per select), SIGSTOP im Spiel, gestorbener Arbeitsprozess wird ersetzt. Frontend: miniaturen_vorbereiten_wahl (Hintergrund zuerst), miniaturen_hg_starten, Leerlauf-Takt, Kette nach Cover-Download. Test: test_miniaturen_hg_436.py."
 }
