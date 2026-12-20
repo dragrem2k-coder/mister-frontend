@@ -1400,8 +1400,8 @@ def system_zu_pfad(pfad, wurzeln):
     return best
 
 
-def scan_games(force=False, progress_cb=None, warte_cb=None,
-               erzwingen=None):
+def _scan_games_innen(force=False, progress_cb=None, warte_cb=None,
+                      erzwingen=None):
     """ROM-Listen laden - aus dem Cache, wenn er noch passt.
     progress_cb(i, total, name): wird NUR beim tatsaechlichen Scannen
     von der Platte aufgerufen (nicht beim schnellen Cache-Treffer) -
@@ -1448,6 +1448,7 @@ def scan_games(force=False, progress_cb=None, warte_cb=None,
             "%.0f ms, davon musste der Start noch %.0f ms abwarten"
             % (len(_vcats), _dauer * 1000.0, _warten * 1000.0))
         ordner_merken(_vsig)
+        _gilt_wie_cache(_vsig)
         return _vcats
     sig, per_syskey = _games_signature()
     cached_sig = None
@@ -1460,6 +1461,7 @@ def scan_games(force=False, progress_cb=None, warte_cb=None,
                 cats = _cache_systeme_lesen(data)
                 LOG("Spieleliste aus Cache (%d Systeme)" % len(cats))
                 ordner_merken(sig)
+                _gilt_wie_cache(sig)
                 return cats
         except (OSError, ValueError, KeyError, IndexError, TypeError,
                 pickle.UnpicklingError, EOFError, AttributeError):
@@ -1495,6 +1497,7 @@ def scan_games(force=False, progress_cb=None, warte_cb=None,
             cats = _cache_systeme_lesen(data)
             LOG("Spieleliste aus Cache nach NAS-Mount (%d Systeme)"
                 % len(cats))
+            _gilt_wie_cache(sig)
             return cats
 
     if (not force and cached_sig is not None
@@ -1533,6 +1536,7 @@ def scan_games(force=False, progress_cb=None, warte_cb=None,
             LOG("Spieleliste aus Cache nach USB-Mount (%d Systeme)"
                 % len(cats))
             ordner_merken(sig)
+            _gilt_wie_cache(sig)
             return cats
 
     if not waited_already:
@@ -1697,6 +1701,7 @@ def scan_games(force=False, progress_cb=None, warte_cb=None,
     ordner_merken(sig)
     try:
         _cache_schreiben(sig, per_syskey, cats)
+        _gilt_wie_cache(sig)
         # Einmalige Aufraeumung: eine alte JSON-Cache-Datei aus der Zeit
         # vor dem Pickle-Wechsel wuerde sonst nutzlos auf der SD-Karte
         # liegen bleiben (wird nie wieder gelesen, seit GAMES_CACHE auf
@@ -1709,6 +1714,139 @@ def scan_games(force=False, progress_cb=None, warte_cb=None,
     except OSError:
         pass
     return cats
+
+# ----------------------------------------------------------------------
+# DIE SPIELELISTE IM SPEICHER (Build 438)
+# ----------------------------------------------------------------------
+#
+# GEMESSEN AUF DEM GERAET (Nutzer-Protokoll nach dem Komplettlauf):
+# fuenf Sekunden nachdem das Menue stand, kam die Spieleliste ein
+# ZWEITES Mal aus der Cache-Datei - "START davon scan_games() 770 ms".
+# Ausgeloest hat es ein ganz normaler Neuaufbau der Kategorien: die
+# RetroAchievements-Daten kommen im Hintergrund und bringen die
+# Kategorie "Erfolgsjaeger" mit (_maybe_rebuild_ra_categories()).
+# Dasselbe passiert bei jedem anderen Neuaufbau ohne Neu-Einlesen
+# (Einstellung umgeschaltet, Kategorie versteckt, Assistent fertig):
+# 41.000 Spiele wurden jedes Mal aus der Datei entpackt, obwohl sich
+# an den Ordnern nichts geaendert hatte.
+#
+# JETZT: was zuletzt geliefert wurde, bleibt hier liegen - zusammen mit
+# dem Fingerabdruck, fuer den es gilt, und dem Stand der Cache-Datei.
+# Ein Aufruf ohne force und ohne erzwingen bekommt es zurueck, wenn
+# BEIDES noch passt. Damit liefert dieser Weg genau das, was die Datei
+# geliefert haette - nur ohne sie zu lesen:
+#
+#   - Fingerabdruck anders (ROM-Ordner geaendert, Platte dazu)  ->
+#     der normale Weg, wie bisher.
+#   - Cache-Datei weg oder ersetzt (geloescht, anderes Programm) ->
+#     der normale Weg, wie bisher.
+#   - force (Spieleliste neu einlesen) oder erzwingen (ROM-Waechter)
+#     -> der normale Weg, und das Ergebnis ersetzt den Speicher.
+#   - ein Ergebnis, das die Datei NICHT geliefert haette (USB nicht
+#     sicher bereit, Schreiben fehlgeschlagen) -> wird gar nicht erst
+#     gemerkt; der naechste Aufruf geht den normalen Weg.
+#
+# JEDER AUFRUF BEKOMMT FRISCHE KNOTEN, so wie aus der Datei. Das ist
+# keine Vorsicht, sondern eine Zusage, auf die sich das Frontend
+# verlaesst: _display_items() und _ordner_zahlen() merken sich ihr
+# Ergebnis AM KNOTEN ("_display_items_cache", "_ordner_zahlen_cache",
+# ...), und zwar mit der Begruendung, ein Neuaufbau liefere immer
+# einen NEUEN Baum ohne diese Merker - nach dem Umschalten der
+# Versionen-Buendelung oder der Favoriten muss die Liste neu entstehen.
+# Geteilte Knoten haetten die alten Merker mitgebracht. Kopiert werden
+# deshalb die Knoten (ohne die "_"-Merker) und die Listen darin; die
+# Eintraege selbst sind Tupel und werden geteilt. Das sind Zeiger,
+# keine 41.000 entpackten Spiele - siehe _frisch().
+# tools/test_spieleliste_speicher_438.py prueft beides.
+_SPEICHER = {"sig": None, "datei": None, "cats": None}
+_KANDIDAT = {"sig": None}
+
+
+def _gilt_wie_cache(sig):
+    """Die innere Funktion meldet: dieses Ergebnis entspricht der
+    Cache-Datei fuer `sig` (gelesen oder eben geschrieben)."""
+    _KANDIDAT["sig"] = sig
+
+
+def _datei_stand():
+    try:
+        st = os.stat(GAMES_CACHE)
+    except OSError:
+        return None
+    return (st.st_ino, st.st_size, st.st_mtime_ns)
+
+
+def _frisch(cats):
+    """Eine neue Liste mit neuen Knoten: jeder Knoten ein neues dict
+    ohne die "_"-Merker des Frontends, "folders" ein neues dict, jede
+    "items"-Liste eine neue Liste. Ohne Rekursion - ein tiefer Baum
+    soll hier nicht an Pythons Grenze stossen."""
+    def leer_kopie(alt):
+        return dict((k, v) for k, v in alt.items()
+                    if not (isinstance(k, str) and k.startswith("_")))
+
+    raus = []
+    for eintrag in cats:
+        disp, node, sk = eintrag[0], eintrag[1], eintrag[2]
+        if not isinstance(node, dict):
+            raus.append(eintrag)
+            continue
+        wurzel = leer_kopie(node)
+        offen = [wurzel]
+        while offen:
+            neu = offen.pop()
+            if isinstance(neu.get("items"), list):
+                neu["items"] = list(neu["items"])
+            ordner = neu.get("folders")
+            if isinstance(ordner, dict):
+                kopie = {}
+                for name, sub in ordner.items():
+                    if isinstance(sub, dict):
+                        sub = leer_kopie(sub)
+                        offen.append(sub)
+                    kopie[name] = sub
+                neu["folders"] = kopie
+        raus.append((disp, wurzel, sk) + tuple(eintrag[3:]))
+    return raus
+
+
+def spieleliste_vergessen():
+    """Den Speicher leeren - der naechste Aufruf liest wieder."""
+    _SPEICHER["sig"] = _SPEICHER["datei"] = _SPEICHER["cats"] = None
+
+
+def scan_games(force=False, progress_cb=None, warte_cb=None,
+               erzwingen=None):
+    """ROM-Listen laden - siehe _scan_games_innen(); davor der Blick in
+    den Speicher (Build 438, siehe oben)."""
+    if (not force and not erzwingen and _SPEICHER["cats"] is not None
+            and _VORLADEN["faden"] is None):
+        try:
+            sig, _per = _games_signature()
+        except Exception:                                # noqa: BLE001
+            sig = None
+        if (sig is not None and sig == _SPEICHER["sig"]
+                and _datei_stand() == _SPEICHER["datei"]):
+            LOG("Spieleliste aus dem Speicher (%d Systeme) - Ordner und "
+                "Cache-Datei unveraendert" % len(_SPEICHER["cats"]))
+            ordner_merken(sig)
+            return _frisch(_SPEICHER["cats"])
+    spieleliste_vergessen()
+    _KANDIDAT["sig"] = None
+    cats = _scan_games_innen(force=force, progress_cb=progress_cb,
+                             warte_cb=warte_cb, erzwingen=erzwingen)
+    sig = _KANDIDAT["sig"]
+    _KANDIDAT["sig"] = None
+    if sig is not None and cats is not None:
+        stand = _datei_stand()
+        if stand is not None:
+            _SPEICHER["sig"] = sig
+            _SPEICHER["datei"] = stand
+            # Eine eigene Kopie, BEVOR der Aufrufer Merker an seine
+            # Knoten haengt oder seine Liste umbaut.
+            _SPEICHER["cats"] = _frisch(cats)
+    return cats
+
 
 def _wrap_flat(items_list):
     """Eine bestehende flache Liste (Scripts/System/Cores/Zuletzt

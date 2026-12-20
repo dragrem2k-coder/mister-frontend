@@ -4354,7 +4354,13 @@ wird. **Seit Build 433** baut die Galerie der Hauptseite beim Wechsel auf
 die nächste Seite der Leiste nicht mehr das ganze Bild neu, die
 Weihnachtsdeko wird nur noch gemalt, wenn sich darunter etwas geändert
 hat, und die Kategoriebilder der gewählten Ansicht lädt ein eigener
-Hintergrund-Lader vor, der beim Blättern nicht abbricht. So
+Hintergrund-Lader vor, der beim Blättern nicht abbricht. **Seit Build
+438** baut Dragend die Kategorien neu (etwa wenn kurz nach dem Start die
+RetroAchievements-Daten ankommen), ohne die Spieleliste noch einmal aus
+der Datei zu lesen, solange sich an den Ordnern nichts geändert hat; im
+Protokoll steht dann `Spieleliste aus dem Speicher` und darunter
+`Kategorien neu aufgebaut (Anlass: …, … ms)` – wer den Neuaufbau
+ausgelöst hat und was er gekostet hat. So
 geht's: Datei anlegen (z. B. per Netzwerkfreigabe oder `touch
 /media/fat/frontend/ruckel_protokoll`), Dragend neu starten, eine Weile
 normal bedienen – dort, wo es stockt –, dann *System → Wartung → Fehler

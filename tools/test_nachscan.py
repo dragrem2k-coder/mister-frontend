@@ -202,7 +202,9 @@ _sq = io.open(os.path.join(_REPO, "frontend", "fe", "scan.py"),
 # nimmt Kommentare UND Docstrings heraus. Ein Textschnitt auf einen
 # Namen ist ein Vergleich, der auf den naechsten gleich anfangenden
 # Namen wartet.
-_sg = nur_code(koerper(_sq, "scan_games"))
+# Build 438: scan_games() ist jetzt der Blick in den Speicher davor;
+# der eigentliche Weg steht in _scan_games_innen().
+_sg = nur_code(koerper(_sq, "_scan_games_innen"))
 check("scan_games() vergleicht je System",
       "changed_syskeys" in _sg,
       "die Mechanik aus Build 248 - sie war nur ungenutzt")

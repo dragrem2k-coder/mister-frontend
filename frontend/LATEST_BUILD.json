@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-437",
-  "summary": "Dragend findet ROM-Ordner mit anderem Namen oder an anderer Stelle selbst – jeder Fund wird bestätigt, die Spiele landen in der richtigen Kategorie.",
-  "details": "BUILD 437. fe/rom_orte.py: suchen() ueber Spiele-Wurzeln und /media/fat, bis 3 Ebenen, ALIASE je Standardordner (norm: klein, alnum) oder eindeutige Endungen (>= 3, Mehrheit, ohne unsichere), bereits gescannte und Ausschluesse fallen weg; laden/speichern (rom_orte.json, .tmp), anwenden() haengt absolute Pfade an die Ordnerlisten (beim Import von fe/systems.py), wirklicher_pfad() fuer wechselnde usbN, vergessen(). Frontend: rom_ordner_suchen() mit Einzelbestaetigung, Menuepunkt rom_suche, Ende der Einrichtung. Test: test_rom_orte_437.py."
+  "build_id": "2026-11-28-438",
+  "summary": "Neuaufbau der Kategorien ohne zweites Laden der Spieleliste – die RetroAchievements-Daten nach dem Start kosten keine 770 ms mehr. Das Protokoll nennt den Anlass.",
+  "details": "BUILD 438. fe/scan.py: scan_games() merkt sich das zuletzt gelieferte Ergebnis mit Fingerabdruck und Stand der Cache-Datei (Inode, Groesse, mtime_ns); ohne force/erzwingen/Vorlauf und bei gleichem Stand kommt es aus dem Speicher, als frische Knoten ohne die '_'-Merker des Frontends (_frisch, ohne Rekursion). Gemerkt wird nur, was die Datei geliefert haette (_gilt_wie_cache an den Cache-Wegen und nach erfolgreichem Schreiben). Frontend: _rebuild_categories_preserving_selection() protokolliert Anlass und Dauer. Test: test_spieleliste_speicher_438.py."
 }

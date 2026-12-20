@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **No second load of the game list.** When the RetroAchievements data
+  arrives shortly after startup (or the categories are rebuilt for any
+  other reason), Dragend read the whole game list from its file again –
+  770 ms measured with 41,000 games. It now stays in memory as long as
+  neither the folders nor the cache file have changed. The log names the
+  trigger and the duration of every rebuild.
 - **Finding ROM folders by itself.** New item *System → Maintenance →
   "Find ROM folders"*, which also runs at the end of the setup assistant.
   It finds folders with other names ("Super Nintendo", "SFC", "Sega

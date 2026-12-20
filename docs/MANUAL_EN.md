@@ -3899,7 +3899,12 @@ indexes in the background also pauses while a page is being drawn.
 picture when the strip moves to its next page, the Christmas decoration
 is only painted when something beneath it changed, and a background
 loader of its own preloads the category pictures of the chosen view,
-without stopping when you scroll. How:
+without stopping when you scroll. **Since build 438** Dragend rebuilds
+its categories (for instance when the RetroAchievements data arrives
+shortly after startup) without reading the game list from the file
+again, as long as the folders have not changed; the log then shows
+`Spieleliste aus dem Speicher` followed by `Kategorien neu aufgebaut
+(Anlass: …, … ms)` – what triggered the rebuild and what it cost. How:
 create the file (e.g. over the network share or `touch
 /media/fat/frontend/ruckel_protokoll`), restart Dragend, use it normally
 for a while – where it stutters –, then *System → Maintenance → Report a

@@ -13,6 +13,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Kein zweites Laden der Spieleliste.** Kommen kurz nach dem Start die
+  RetroAchievements-Daten an (oder wird aus einem anderen Grund neu
+  aufgebaut), las Dragend die ganze Spieleliste noch einmal aus der
+  Datei – gemessen 770 ms bei 41.000 Spielen. Jetzt bleibt sie im
+  Speicher, solange sich weder Ordner noch Cache-Datei geändert haben.
+  Das Protokoll nennt bei jedem Neuaufbau den Anlass und die Dauer.
 - **ROM-Ordner selbst finden.** Neuer Punkt *System → Wartung → „ROM-Ordner
   suchen“*, der auch am Ende der Einrichtung läuft. Er findet Ordner, die
   anders heißen („Super Nintendo“, „SFC“, „Sega Genesis“) oder woanders

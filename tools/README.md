@@ -15680,3 +15680,29 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   (liest der Scan bisher nicht - Game Boy Color liegt sonst in GAMEBOY).
 - PRUEFUNG: `test_rom_orte_437.py` (echter Verzeichnisbaum).
 - Volle Testreihe: 293 Tests, alle gruen. Mutationen: mut437 18/18 rot.
+
+## Nachtrag Build 438
+
+- BEFUND (Protokoll des Nutzers nach dem Komplettlauf): "START davon
+  scan_games() 770 ms (gesamt 44.54 s)" etwa 5 s nachdem das Menue
+  stand - ein zweiter build_categories() im selben Prozess, die
+  Spieleliste noch einmal aus games_cache.pkl. Wahrscheinlichster
+  Ausloeser: _maybe_rebuild_ra_categories() (RA-Daten aus dem
+  Hintergrund); dieselben Kosten hatte jeder Neuaufbau ohne Neu-Einlesen.
+- `frontend/fe/scan.py`: scan_games() ist jetzt ein Speicher vor
+  _scan_games_innen(). Treffer nur ohne force, ohne erzwingen, ohne
+  laufenden Vorlauf, bei gleichem Fingerabdruck UND gleichem Stand der
+  Cache-Datei (st_ino, st_size, st_mtime_ns). Gemerkt wird nur, was die
+  Datei geliefert haette: _gilt_wie_cache(sig) an Vorlauf-, Cache- und
+  NAS/USB-Cache-Weg und nach erfolgreichem _cache_schreiben(); USB
+  nicht sicher bereit oder Schreibfehler -> Speicher leer.
+- Frische Knoten je Aufruf (_frisch, iterativ): neue dicts ohne
+  "_"-Schluessel, neue folders-dicts und items-Listen, Eintraege
+  (Tupel) geteilt. Grund: _display_items_cache/_ordner_zahlen_cache
+  haengen am Knoten und verlassen sich auf "Neuaufbau = neuer Baum".
+  Gemessen hier: 42.000 Eintraege 1,7 ms gegen 16 ms Entpacken.
+- Frontend: _rebuild_categories_preserving_selection() protokolliert
+  "Kategorien neu aufgebaut (Anlass: <Aufrufer>, ... ms)".
+- test_nachscan.py liest den Quelltext jetzt aus _scan_games_innen().
+- PRUEFUNG: `test_spieleliste_speicher_438.py`.
+- Volle Testreihe: 294 Tests, alle gruen. Mutationen: mut438 14/14 rot.

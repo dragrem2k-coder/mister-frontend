@@ -10268,8 +10268,20 @@ class Frontend:
         old_key = None
         if 0 <= self.cat_i < len(self.cats):
             old_key = self._category_match_key(self.cats[self.cat_i])
+        # BUILD 438: WER hat neu aufbauen lassen, und was hat es gekostet?
+        # Das Protokoll des Komplettlaufs zeigte einen zweiten Aufbau
+        # fuenf Sekunden nach dem Start - nur an den START-Marken
+        # erkennbar, ohne Anlass. Jetzt steht er dabei.
+        try:
+            anlass = sys._getframe(1).f_code.co_name
+        except Exception:                                # noqa: BLE001
+            anlass = "?"
+        t0 = time.monotonic()
         self.build_categories(force_rescan=force_rescan, nachlesen=nachlesen,
                               still=still)
+        LOG("Kategorien neu aufgebaut (Anlass: %s%s, %.0f ms)"
+            % (anlass, ", neu eingelesen" if force_rescan else "",
+               (time.monotonic() - t0) * 1000.0))
         if old_key is not None:
             for i, entry in enumerate(self.cats):
                 if self._category_match_key(entry) == old_key:
