@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-436",
-  "summary": "Miniaturen entstehen jetzt auf Wunsch im Hintergrund – nach dem Cover-Download sogar von selbst; das Frontend bleibt bedienbar, im Spiel pausiert es.",
-  "details": "BUILD 436. fe/miniaturen_hg.py: MiniaturenHintergrund - Sammeln in Happen im Leerlauf (400 Eintraege bzw. 20 ms), Kategoriebilder vorn, Rechnen im prewarm_worker (Mehrfach-Protokoll, ionice/nice 19, bis 3 Auftraege in der Leitung, Antworten per select), SIGSTOP im Spiel, gestorbener Arbeitsprozess wird ersetzt. Frontend: miniaturen_vorbereiten_wahl (Hintergrund zuerst), miniaturen_hg_starten, Leerlauf-Takt, Kette nach Cover-Download. Test: test_miniaturen_hg_436.py."
+  "build_id": "2026-11-28-437",
+  "summary": "Dragend findet ROM-Ordner mit anderem Namen oder an anderer Stelle selbst – jeder Fund wird bestätigt, die Spiele landen in der richtigen Kategorie.",
+  "details": "BUILD 437. fe/rom_orte.py: suchen() ueber Spiele-Wurzeln und /media/fat, bis 3 Ebenen, ALIASE je Standardordner (norm: klein, alnum) oder eindeutige Endungen (>= 3, Mehrheit, ohne unsichere), bereits gescannte und Ausschluesse fallen weg; laden/speichern (rom_orte.json, .tmp), anwenden() haengt absolute Pfade an die Ordnerlisten (beim Import von fe/systems.py), wirklicher_pfad() fuer wechselnde usbN, vergessen(). Frontend: rom_ordner_suchen() mit Einzelbestaetigung, Menuepunkt rom_suche, Ende der Einrichtung. Test: test_rom_orte_437.py."
 }

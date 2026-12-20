@@ -1078,6 +1078,33 @@ clock jumped back an hour shortly after start. Dragend now also copes
 with such jumps itself: background tasks no longer wait on the wall
 clock, and the log notes a jump as `UHR-SPRUNG:`.
 
+## 8f-1. ROM folders with another name or in another place (since build 437)
+
+The frontend looks for ROMs in the usual folders per system –
+`games/SNES`, `games/MegaDrive`, `games/PSX` and so on – on the card,
+the USB drives and the network drive. If a folder has another name
+("Super Nintendo", "SFC", "Sega Genesis") or sits elsewhere (e.g.
+`/media/usb0/ROMs/snes` or `/media/fat/Retro/Nintendo/SNES`),
+**System → Maintenance → "Find ROM folders"** finds it:
+
+- recognised **by its name** (case, spaces and dashes do not matter) or
+  **by the files** in it (at least three with an extension only one
+  system has, such as `.sfc` or `.gba`);
+- up to three levels deep, on all drives and on the card;
+- **each find is confirmed one by one** ("Use it", "Use this and all
+  others", "Skip", "Stop asking");
+- folders you accept are remembered in
+  `/media/fat/frontend/rom_orte.json`, then the list is read again. The
+  games appear in the right category and start like all others.
+  **Nothing is moved or renamed.**
+- If a USB drive gets another number after a restart (`usb0` → `usb1`),
+  the same folder is found there.
+- Opening the item again lets you search again or forget all saved
+  folders.
+
+The search also runs at the end of the setup assistant (it only asks if
+it finds something).
+
 ## 8f-2. ROMs on a NAS/network drive
 
 If your ROMs are on a network drive via CIFS/SMB or NFS instead of on an
@@ -4760,6 +4787,7 @@ The three switches only appear once Town is set up in the browser (see
 | Rescan game list | `rescan` |
 | Clear the thumbnail cache (CRT / HDMI) | `thumb_clear` |
 | JPEG working copies: ON/OFF | `arbeitskopien` |
+| Find ROM folders (other names or places, since build 437) | `rom_suche` |
 | Download box art (needs network) | `boxart_download` |
 | Download game data (needs network) | `gameinfo_download` |
 | Redraw the display | `redraw` |

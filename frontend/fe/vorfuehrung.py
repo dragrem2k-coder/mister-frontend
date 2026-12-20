@@ -195,7 +195,7 @@ GRUPPEN = (
       "What is in the lists, where covers come from, cores, achievements."),
      ("curated", "rom_filter", "einzelordner", "fremdquellen",
       "cover_basis", "multidisc", "versionen", "romwacht", "romwacht_auto", "rescan",
-      "nachscan", "boxart_download", "gameinfo_download", "cores",
+      "nachscan", "rom_suche", "boxart_download", "gameinfo_download", "cores",
       "core_neu", "core_uebersicht", "ra_umgehung", "zaparoo", "computer_check",
       # Build 359
       "arcade_check",

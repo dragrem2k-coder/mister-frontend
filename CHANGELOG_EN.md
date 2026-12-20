@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Finding ROM folders by itself.** New item *System → Maintenance →
+  "Find ROM folders"*, which also runs at the end of the setup assistant.
+  It finds folders with other names ("Super Nintendo", "SFC", "Sega
+  Genesis") or in other places (e.g. `/media/usb0/ROMs/snes`), by name or
+  by the files in them. Each find is confirmed one by one, then the games
+  show up in the right category. Nothing is moved.
+
 - **Prepare thumbnails in the background.** "Prepare thumbnails" first
   offers "In the background": the frontend stays usable, thumbnails are
   made at the lowest priority, and it pauses during games. "Now, here" is

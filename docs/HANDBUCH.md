@@ -1277,6 +1277,33 @@ Dragend jetzt auch selbst: Die Hintergrund-Aufgaben warten nicht mehr
 auf die Uhrzeit, und das Protokoll vermerkt einen Sprung als
 `UHR-SPRUNG:`.
 
+## 8f-1. ROM-Ordner mit anderem Namen oder an anderer Stelle (seit Build 437)
+
+Das Frontend sucht ROMs in den üblichen Ordnern je System, also
+`games/SNES`, `games/MegaDrive`, `games/PSX` usw. auf der Karte, den
+USB-Laufwerken und dem Netzlaufwerk. Heißt ein Ordner anders („Super
+Nintendo“, „SFC“, „Sega Genesis“) oder liegt er woanders (z. B.
+`/media/usb0/ROMs/snes` oder `/media/fat/Retro/Nintendo/SNES`), findet
+**System → Wartung → „ROM-Ordner suchen“** ihn:
+
+- erkannt **am Namen** (Groß-/Kleinschreibung, Leerzeichen und
+  Bindestriche egal) oder **an den Dateien** darin (mindestens drei mit
+  einer Endung, die nur ein System hat, etwa `.sfc` oder `.gba`);
+- bis zu drei Ebenen tief, auf allen Laufwerken und auf der Karte;
+- **jeder Fund wird einzeln bestätigt** („Übernehmen“, „Diesen und alle
+  weiteren übernehmen“, „Überspringen“, „Nicht weiter fragen“);
+- übernommene Ordner merkt sich das Frontend in
+  `/media/fat/frontend/rom_orte.json` und liest danach neu ein. Die
+  Spiele erscheinen in der richtigen Kategorie und starten wie alle
+  anderen. **Verschoben oder umbenannt wird nichts.**
+- Wechselt ein USB-Laufwerk nach einem Neustart die Nummer (`usb0` →
+  `usb1`), wird derselbe Ordner dort gefunden.
+- Ruft man den Punkt erneut auf, kann man neu suchen oder alle
+  gespeicherten Ordner wieder vergessen.
+
+Die Suche läuft auch am Ende der Einrichtung (nur wenn etwas gefunden
+wird, fragt sie nach).
+
 ## 8f-2. ROMs auf einem NAS/Netzlaufwerk
 
 Liegen deine ROMs über CIFS/SMB oder NFS auf einem Netzlaufwerk statt
@@ -5268,6 +5295,7 @@ Die drei Schalter erscheinen erst, wenn Town im Browser eingerichtet ist
 | Spieleliste neu einlesen | `rescan` |
 | Miniaturen-Zwischenspeicher leeren (CRT / HDMI) | `thumb_clear` |
 | JPEG-Arbeitskopien: AN/AUS | `arbeitskopien` |
+| ROM-Ordner suchen (andere Namen oder Orte, seit Build 437) | `rom_suche` |
 | Boxarts nachladen (braucht Netz) | `boxart_download` |
 | Spieledaten nachladen (braucht Netz) | `gameinfo_download` |
 | Anzeige neu aufbauen | `redraw` |

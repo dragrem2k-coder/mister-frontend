@@ -15654,3 +15654,29 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   echten .art-Bildern (Zwischenspeicher-Schluessel wie im Zeichenweg).
   test_cover_laden_435.py um die Kette ergaenzt.
 - Volle Testreihe: 292 Tests, alle gruen. Mutationen: mut436 14/14 rot.
+
+## Nachtrag Build 437
+
+- WUNSCH: ROMs, deren Ordner anders heissen oder woanders liegen, selbst
+  finden und richtig zuordnen. Daten Nutzer: Standardordner auf
+  /media/fat/games und /media/usb0/games.
+- NEU `frontend/fe/rom_orte.py`: suchen(wurzeln, systeme, bekannt,
+  extra=("/media/fat",)) - bis TIEFE=3, hoechstens ORDNER_HOECHSTENS=600
+  Ordner und 3000 Eintraege je Ordner; erkannt am Namen (ALIASE je
+  Standardordner, norm = klein + alnum; Hersteller wie "Nintendo" bewusst
+  nicht; Sammelordner mit anderen Systemen darin -> tiefer) oder an den
+  Dateien (>= 3 mit eindeutiger Endung und Mehrheit, ohne
+  ENDUNGEN_UNSICHER). Was der Scan schon liest (wurzel/STANDARDNAME,
+  bei FAT auch andere Schreibweise per samefile), Ausschluesse, "_..."
+  und "MiSTer..." fallen weg. laden/speichern (rom_orte.json, .tmp),
+  anwenden() haengt absolute Pfade an die Ordnerlisten (auch an Systeme
+  mit demselben Standardordner), wirklicher_pfad() fuer wechselnde usbN,
+  vergessen().
+- fe/systems.py: _rom_orte_anwenden() beim Import.
+- Frontend: rom_ordner_suchen() (Einzelbestaetigung, gespeicherte
+  vergessen, neu einlesen), Menuepunkt `rom_suche` (Wartung), Ende der
+  Einrichtung; Vorfuehrung, Systemtext, Handbuch 8f-1.
+- Probelauf mit den Ordnernamen des Nutzers: ein Fund, `usb0/games/GBC`
+  (liest der Scan bisher nicht - Game Boy Color liegt sonst in GAMEBOY).
+- PRUEFUNG: `test_rom_orte_437.py` (echter Verzeichnisbaum).
+- Volle Testreihe: 293 Tests, alle gruen. Mutationen: mut437 18/18 rot.

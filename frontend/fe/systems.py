@@ -475,3 +475,19 @@ def system_display_name(syskey):
         if sk == syskey:
             return disp
     return syskey or "?"
+
+
+# BUILD 437: ROM-Ordner, die anders heissen oder woanders liegen und die
+# der Nutzer bestaetigt hat (fe/rom_orte.py), haengen sich hier an die
+# Ordnerlisten - beim Import, damit JEDER, der diese Listen liest (auch
+# der Scan im Vorlauf und der Boxart-Download), sie sieht.
+def _rom_orte_anwenden():
+    try:
+        from fe import rom_orte as _ro
+        return _ro.anwenden(list(GAME_SYSTEMS) + list(OPTIONAL_GAME_SYSTEMS),
+                            _ro.laden())
+    except Exception:                                    # noqa: BLE001
+        return 0
+
+
+_rom_orte_anwenden()

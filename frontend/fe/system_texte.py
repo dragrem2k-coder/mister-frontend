@@ -775,6 +775,13 @@ GRUPPEN = [
                    "eine JPEG-Kopie – damit geht das Vorbereiten etwa fünfmal "
                    "schneller.",
               vorgabe="AUS", marken=()),
+         dict(kinds=("rom_suche",), titel="ROM-Ordner suchen",
+              text="Findet ROM-Ordner, die anders heißen („Super Nintendo“, "
+                   "„SFC“) oder woanders liegen (z. B. /media/usb0/ROMs/snes) "
+                   "– am Namen oder an den Dateien. Jeder Fund wird einzeln "
+                   "bestätigt und gemerkt; verschoben wird nichts. Läuft "
+                   "auch am Ende der Einrichtung.",
+              vorgabe=None, marken=()),
          dict(kinds=("boxart_download",), titel="Boxarts nachladen",
               text="Lädt fehlende Cover: zuerst was MiSTer schon hat (Update "
                    "All, Artpacks), dann von thumbnails.libretro.com. Am besten "

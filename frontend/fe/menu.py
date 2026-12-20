@@ -854,6 +854,8 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
             # Miniatur-Zwischenspeicher, weil es genau dort wirkt -
             # geschrieben wird waehrend "Miniaturen vorbereiten".
             (arbeitskopien_label, "arbeitskopien", None),
+            # Build 437: ROM-Ordner, die anders heissen/woanders liegen
+            (t("sys_rom_suche"), "rom_suche", None),
             (t("sys_boxart_download"), "boxart_download", None),
             (t("sys_gameinfo_download"), "gameinfo_download", None),
             (t("sys_redraw"), "redraw", None),

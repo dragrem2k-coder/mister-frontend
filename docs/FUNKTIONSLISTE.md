@@ -160,7 +160,7 @@ gerade geht.
 - `Mitwirkende`
 - `Auf Updates prüfen: AN -> ausschalten`
 
-### Wartung (24 Eintraege)
+### Wartung (25 Eintraege)
 
 - `MiSTer-OSD öffnen (Settings/Buttons)`
 - `Erste Hilfe: liegt alles am richtigen Platz?`
@@ -174,6 +174,7 @@ gerade geht.
 - `Spieleliste neu einlesen`
 - `Miniaturen-Zwischenspeicher leeren (CRT / HDMI)`
 - `JPEG-Arbeitskopien: AUS -> einschalten (legt beim Miniaturen-Vorbereiten je PNG-Cover eine .jpg daneben)`
+- `ROM-Ordner suchen (andere Namen oder Orte)`
 - `Boxarts nachladen (braucht Netz, dauert etwas)`
 - `Spieledaten nachladen (braucht Netz, dauert etwas)`
 - `Anzeige neu aufbauen`
@@ -469,6 +470,7 @@ Quelltext selbst beschrieben ist.
 - **reiseeffekt** - Der Reise-Effekt der Zeitmaschine (Build 352)
 - **reset_trigger** - Reset im laufenden Core ueber F5 - Nutzerwunsch, gilt fuer
 - **retroachievements** - RetroAchievements-Integration (optional - komplett unsichtbar, solange nicht eingerichtet): Konfiguration, Fortschritts-/Erfolgs-Abruf per RA-Web-API, Erfolgs-Cache, Name/System-Zuordnung zwischen unseren Spielenamen und RAs ...
+- **rom_orte** - ROM-Ordner finden, die anders heissen oder woanders liegen (Build 437)
 - **romwacht** - Der ROM-Waechter (Build 258)
 - **ruckel** - Das Ruckel-Protokoll: WER hat waehrend eines Rucklers gerechnet? (Build 429) NUTZER: "einige Sachen, die im Hintergrund laufen oder nachgerechnet werden, fallen immer wieder ab und zu durch ein wenig Lag oder Stocken auf" - ...
 - **rueckfall** - Update mit Rueckfall: die vorige Programmfassung zurueckholen (Build 357)

@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **ROM-Ordner selbst finden.** Neuer Punkt *System → Wartung → „ROM-Ordner
+  suchen“*, der auch am Ende der Einrichtung läuft. Er findet Ordner, die
+  anders heißen („Super Nintendo“, „SFC“, „Sega Genesis“) oder woanders
+  liegen (z. B. `/media/usb0/ROMs/snes`), am Namen oder an den Dateien.
+  Jeder Fund wird einzeln bestätigt, danach stehen die Spiele in der
+  richtigen Kategorie. Verschoben wird nichts.
+
 - **Miniaturen im Hintergrund vorbereiten.** „Miniaturen vorbereiten“
   bietet zuerst „Im Hintergrund“ an: Das Frontend bleibt bedienbar, die
   Miniaturen entstehen mit niedrigster Priorität, im Spiel pausiert es.

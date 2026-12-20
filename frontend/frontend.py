@@ -421,6 +421,7 @@ import fe.ruckel as RUCKEL   # Build 429: Ruckel-Protokoll
 import fe.uhrfest as UHRFEST   # Build 431: Warten, das Uhrspruenge uebersteht
 import fe.cover_laden as COVERLADEN   # Build 435: Cover im Hintergrund
 import fe.miniaturen_hg as MINIHG   # Build 436: Miniaturen im Hintergrund
+import fe.rom_orte as ROMORTE   # Build 437: ROM-Ordner finden
 import fe.versionen as VERSIONEN
 import fe.mister_favs as MFAV
 import fe.mister_system as MSYS
@@ -19605,6 +19606,101 @@ class Frontend:
 
     COVER_LADEN_TAKT = 1.0
 
+    @staticmethod
+    def _rom_systeme():
+        return list(GAME_SYSTEMS) + list(OPTIONAL_GAME_SYSTEMS)
+
+    @staticmethod
+    def _ordner_anzeigename(ordner):
+        """"SNES" -> "SNES", "GAMEBOY" -> "Game Boy / Game Boy Color"."""
+        namen = [e[0] for e in list(GAME_SYSTEMS) + list(OPTIONAL_GAME_SYSTEMS)
+                 if ordner in e[2]]
+        return " / ".join(namen) if namen else ordner
+
+    def _rom_neu_einlesen(self):
+        self.draw(t("sys_rescan"))
+        leere_bildordner_vergessen()
+        docs_caches_leeren()
+        self.build_categories(force_rescan=True)
+        self.cat_i = self.item_i = 0
+        self.scroll = self.cat_scroll = 0
+        self.page = 0
+
+    def rom_ordner_suchen(self, aus_einrichtung=False):
+        """BUILD 437 - System -> Wartung -> "ROM-Ordner suchen" und der
+        Schluss der Einrichtung: Ordner finden, die anders heissen oder
+        woanders liegen (fe/rom_orte.py), jeden einzeln bestaetigen
+        lassen, speichern, einlesen. Verschoben wird NICHTS.
+
+        Rueckgabe: die Zahl der uebernommenen Ordner."""
+        systeme = self._rom_systeme()
+        gespeichert = ROMORTE.laden()
+        if gespeichert and not aus_einrichtung:
+            w = self._wizard_choice(
+                t("rs_titel"),
+                [t("rs_neu_suchen"), t("rs_vergessen"), t("ua_abbrechen")],
+                initial=0, hint_key="choice_hint_plain",
+                lines=[t("rs_gespeichert", len(gespeichert))]
+                + ["%s -> %s" % (p, self._ordner_anzeigename(o))
+                   for p, o in gespeichert[:4]])
+            if w == 1:
+                n = ROMORTE.vergessen(systeme)
+                LOG("ROM-Ordner: %d gespeicherte vergessen" % n)
+                self._rom_neu_einlesen()
+                self._force_full_redraw = True
+                self.draw(t("rs_vergessen_fertig"))
+                return 0
+            if w != 0:
+                self._force_full_redraw = True
+                self.draw()
+                return 0
+        self.draw(t("rs_sucht"))
+        try:
+            funde = ROMORTE.suchen(fe.paths.GAMES_BASES, systeme,
+                                   bekannt=[p for p, _o in gespeichert])
+        except Exception:                                # noqa: BLE001
+            LOG("ROM-Ordner: Suche fehlgeschlagen:\n"
+                + traceback.format_exc())
+            funde = []
+        LOG("ROM-Ordner: %d gefunden%s" % (len(funde), "".join(
+            "\n  %s -> %s (%s)" % f for f in funde[:30])))
+        if not funde:
+            if not aus_einrichtung:
+                self._force_full_redraw = True
+                self.draw(t("rs_nichts"))
+            return 0
+        neu = []
+        alle = False
+        for i, (pfad, ordner, grund) in enumerate(funde):
+            if not alle:
+                w = self._wizard_choice(
+                    t("rs_fund_titel", i + 1, len(funde)),
+                    [t("rs_uebernehmen"), t("rs_alle"),
+                     t("rs_ueberspringen"), t("rs_aufhoeren")],
+                    initial=0, hint_key="choice_hint_plain",
+                    lines=[pfad,
+                           t("rs_als", self._ordner_anzeigename(ordner)),
+                           t("rs_grund_" + grund)])
+                if w is None or w == 3:
+                    break
+                if w == 2:
+                    continue
+                if w == 1:
+                    alle = True
+            neu.append((pfad, ordner))
+        if not neu:
+            self._force_full_redraw = True
+            self.draw()
+            return 0
+        if not ROMORTE.speichern(gespeichert + neu):
+            LOG("ROM-Ordner: rom_orte.json nicht schreibbar")
+        ROMORTE.anwenden(systeme, neu)
+        LOG("ROM-Ordner: %d uebernommen" % len(neu))
+        self._rom_neu_einlesen()
+        self._force_full_redraw = True
+        self.draw(t("rs_fertig", len(neu)))
+        return len(neu)
+
     def miniaturen_vorbereiten_wahl(self):
         """BUILD 436 - System -> Wartung -> "Miniaturen vorbereiten".
 
@@ -25036,6 +25132,13 @@ class Frontend:
         # Schritt 7: Spiele suchen (erzwungener Neu-Scan mit Fortschritt).
         self._wizard_scanning_step(
             t("wizard_step_title", 7, total, t("wizard_step_scan")))
+        # Build 437: ROMs in Ordnern mit anderem Namen oder an anderer
+        # Stelle - finden, fragen, zuordnen (fe/rom_orte.py).
+        try:
+            self.rom_ordner_suchen(aus_einrichtung=True)
+        except Exception:                                # noqa: BLE001
+            LOG("Einrichtung: ROM-Suche fehlgeschlagen:\n"
+                + traceback.format_exc())
 
         # Schritt 8: Esc-Ausstieg-Hinweis (reiner Hinweis, ESC hier
         # bedeutet "verstanden, weiter" statt "abbrechen" - skippable=
@@ -36645,6 +36748,10 @@ class Frontend:
                             self.cat_i = self.item_i = 0
                             self.scroll = self.cat_scroll = 0
                             self.page = 0
+                        elif kind == "rom_suche":
+                            # Build 437 (fe/rom_orte.py)
+                            self.rom_ordner_suchen()
+                            continue
                         elif kind == "rescan":
                             self.draw("Rescanning game list ...")
                             # Build 347: "neu einlesen" heisst auch, die
