@@ -122,8 +122,16 @@ print("Test 4: nur Logos - die Schleife laeuft nicht endlos")
 c = frischer_cache()
 for i in range(30):
     ablegen(c, A.SYSART_BASE + "/Logo%02d.art" % i, gross)
-check("alle Logos gehalten, kein Haenger", len(c.scaled) == 30,
-      "%d" % len(c.scaled))
+# BUILD 440: seit Build 433 KANN es vorkommen - der Logo-Lader laedt
+# alle Bilder einer Ansicht, bei 1080p bis 67 MB. Geschuetzte Bilder
+# belegen deshalb hoechstens LOGO_SCHUTZ_MAX; darueber gehen die
+# aeltesten von ihnen, bis das Budget wieder passt oder der
+# Mindestbestand (SCALED_MIN) erreicht ist. Und die Schleife endet.
+check("kein Haenger, und es bleibt der Mindestbestand",
+      len(c.scaled) == c.SCALED_MIN, "%d" % len(c.scaled))
+check("geflogen sind die aeltesten Logos",
+      (A.SYSART_BASE + "/Logo00.art", "box", 100, 100) not in c.scaled
+      and (A.SYSART_BASE + "/Logo29.art", "box", 100, 100) in c.scaled)
 
 print()
 print("Test 5: die Buchfuehrung bleibt heil")

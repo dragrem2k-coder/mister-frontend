@@ -3783,6 +3783,36 @@ class ArtCache:
     SCALED_BUDGET = 96 * 1024 * 1024
     SCALED_MIN = 20                    # niemals weniger als bisher
 
+    # BUILD 440: WELCHE KATEGORIEBILDER GESCHUETZT SIND. Seit Build 141
+    # fliegen Kategoriebilder nie aus dem Speicher - gedacht fuer "zwei
+    # Dutzend Bilder". Seit Build 433 laedt der Logo-Lader nach JEDEM
+    # Ansichtswechsel alle Bilder der neuen Ansicht vor, in deren
+    # Groessen; die der alten blieben geschuetzt liegen. Bei 1080p und
+    # rund 30 Kategorien sind das je Ansicht 4 bis 67 MB - nach ein paar
+    # Wechseln war kaum noch Platz fuer Spiele-Cover, und jede
+    # Verdraengung musste an allen vorbei ("_ist_kategorie_logo <
+    # _scaled_cache_put" im Ruckel-Protokoll des Nutzers).
+    #
+    # logo_schutz: die Kastengroessen (breite, hoehe) der Ansicht, in
+    # der die Hauptseite gerade steht - vom Frontend gesetzt. Nur
+    # Kategoriebilder in diesen Groessen sind geschuetzt; die anderen
+    # werden verdraengt wie jedes Cover. None: alle (wie bis Build 439).
+    # LOGO_SCHUTZ_MAX: auch geschuetzte Bilder belegen hoechstens so
+    # viel; darueber fliegt das aelteste von ihnen zuerst.
+    logo_schutz = None
+    LOGO_SCHUTZ_MAX = SCALED_BUDGET // 2
+
+    def _logo_geschuetzt(self, key):
+        if not _ist_kategorie_logo(key[0]):
+            return False
+        schutz = self.logo_schutz
+        if schutz is None:
+            return True
+        try:
+            return (key[2], key[3]) in schutz
+        except (IndexError, TypeError):
+            return True
+
     def abbruch_setzen(self, frage):
         """BUILD 432 - EIN SEITENAUFBAU, DER AUF EINE TASTE WARTEN LAESST,
         HOERT MIT DEM LADEN AUF.
@@ -3903,6 +3933,7 @@ class ArtCache:
         self.scaled[key] = result
         self.scaled_order.append(key)
         self.scaled_bytes = getattr(self, "scaled_bytes", 0) + len(result[2])
+        geschuetzt_bytes = None                  # Build 440: erst bei Bedarf
         while (len(self.scaled_order) > self.SCALED_MIN
                and self.scaled_bytes > self.SCALED_BUDGET):
             # GEAENDERT (Build 141, Nutzer-Rueckmeldung: "wenn man
@@ -3928,11 +3959,26 @@ class ArtCache:
             # (_geschuetzte_cache_dateien) - fuer den Arbeitsspeicher
             # fehlte er. Es sind zwei Dutzend Bilder, und ausgerechnet
             # die, zu denen man immer zurueckkommt.
+            # Build 440: geschuetzt ist nur, was _logo_geschuetzt() sagt,
+            # und auch das nur bis LOGO_SCHUTZ_MAX - darueber geht das
+            # aelteste geschuetzte Bild zuerst.
+            if geschuetzt_bytes is None:
+                geschuetzt_bytes = 0
+                for _k in self.scaled_order:
+                    if self._logo_geschuetzt(_k):
+                        _e = self.scaled.get(_k)
+                        if _e is not None:
+                            geschuetzt_bytes += len(_e[2])
+            logos_zuerst = geschuetzt_bytes > self.LOGO_SCHUTZ_MAX
             old = None
             for _i, _k in enumerate(self.scaled_order):
-                if not _ist_kategorie_logo(_k[0]):
+                if self._logo_geschuetzt(_k) == logos_zuerst:
                     old = self.scaled_order.pop(_i)
                     break
+            if old is not None and logos_zuerst:
+                _e = self.scaled.get(old)
+                if _e is not None:
+                    geschuetzt_bytes -= len(_e[2])
             if old is None:
                 # Nur noch Logos drin - dann lieber das Budget
                 # ueberschreiten als das wegwerfen, was gleich wieder

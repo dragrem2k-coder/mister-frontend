@@ -15737,3 +15737,31 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - PRUEFUNG: `test_jpg_umstellung_439.py` (mit echtem TurboJPEG, wenn
   vorhanden - hier: 355 KB ART1 -> 67 KB JPG, groesste Abweichung 15).
 - Volle Testreihe: 295 Tests, alle gruen. Mutationen: mut439 16/16 rot.
+
+## Nachtrag Build 440
+
+- NUTZER: "wenn ich die ansicht per tastenkombination wechsel sehe ich
+  eins die anderen ploppen erst auf wenn ich das scrollen anfange" - "das
+  war vorher nicht". Durchsicht der Builds 429-439: Build 432 setzte den
+  Abbruch (ART.abbruch_setzen) bei JEDEM Seitenaufbau; das Loslassen der
+  Kombination ist eine wartende Eingabe. Danach blieb das Nachzeichnen als
+  erledigt stehen (_settled_redrawn) - die Bilder kamen erst mit der
+  naechsten Taste. Dazu Build 433: der Logo-Lader laedt nach jedem
+  Ansichtswechsel alle Kategoriebilder der neuen Ansicht, und alle
+  Kategoriebilder waren seit Build 141 vor dem Verdraengen geschuetzt -
+  sie sammelten sich an ("_ist_kategorie_logo < _scaled_cache_put" im
+  Ruckel-Protokoll).
+- `frontend.py`: _zeichnen_beginnen() fragt nur noch bei
+  _im_nachzeichnen (und solange _nachzeichnen_abgebrochen <
+  NACHZEICHNEN_ABBRUECHE_MAX = 3). Neu _nachzeichnen_lauf() (der Aufbau
+  des Nachzeichnens im Leerlauf, aus next_action() gerufen): nach einem
+  Abbruch ART._deferred_something = True und _settled_redrawn = False.
+  Neu _logo_schutz_setzen() (beim Start und in _logo_vorladen_pruefen).
+- `fe/art.py`: ArtCache.logo_schutz (frozenset der Kastengroessen, None =
+  wie bisher alle) und LOGO_SCHUTZ_MAX = SCALED_BUDGET // 2;
+  _logo_geschuetzt(); _scaled_cache_put verdraengt geschuetzte Bilder
+  zuerst, solange sie mehr als den Deckel belegen.
+- Angepasst: test_abbruch_432.py (normaler Aufbau fragt nicht mehr),
+  test_logo_schutz.py Test 4 (nur Logos: bis zum Mindestbestand).
+- PRUEFUNG: `test_ansicht_wechsel_440.py`.
+- Volle Testreihe: 296 Tests, alle gruen. Mutationen: mut440 11/11 rot.

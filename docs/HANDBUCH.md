@@ -4370,7 +4370,14 @@ niedrigster Priorität, angehalten während eines Spiels. Im Protokoll
 steht `JPG-Umstellung der Miniaturen: FERTIG j=… s=…` (`j` umgestellt,
 `s` waren schon JPG, `k`/`b` bleiben, weil sich JPG dort nicht lohnt).
 Danach liegt im Miniaturen-Ordner die Marke `.jpg_umgestellt`, und der
-Lauf kommt nicht wieder. So
+Lauf kommt nicht wieder. **Seit Build 440** bricht nur noch das
+Nachzeichnen im Leerlauf ab, wenn eine Taste wartet – ein Aufbau, den
+du selbst auslöst (Ansichtswechsel, Blättern), lädt wieder alle Bilder,
+wie bis Build 431. Ein abgebrochenes Nachzeichnen kommt in der nächsten
+Ruhe wieder. Und im Speicher geschützt sind nur noch die Kategoriebilder
+der Ansicht, in der die Hauptseite gerade steht (höchstens die Hälfte
+des Bildspeichers, wenn Cover Platz brauchen); die einer früheren
+Ansicht machen wieder Platz für Spiele-Cover. So
 geht's: Datei anlegen (z. B. per Netzwerkfreigabe oder `touch
 /media/fat/frontend/ruckel_protokoll`), Dragend neu starten, eine Weile
 normal bedienen – dort, wo es stockt –, dann *System → Wartung → Fehler

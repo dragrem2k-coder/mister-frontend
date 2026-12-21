@@ -2462,6 +2462,7 @@ class Frontend:
         # damit das Hauptmenue fertig ist, wenn es zum ersten Mal
         # erscheint. Genau das war die Beschwerde ("die Icons muessen
         # schon da sein und nicht jedesmal neu aufploppen").
+        self._logo_schutz_setzen()       # Build 440
         try:
             _logo_nachladen = [a for a in self.kategorie_logo_alle()
                                if ART.nur_im_ram_fehlt(*a)]
@@ -9407,6 +9408,42 @@ class Frontend:
                 self._perf_log_stumm += 1
         return r
 
+    def _nachzeichnen_lauf(self):
+        """BUILD 440: das Nachzeichnen im Leerlauf selbst (der Aufbau
+        nach _nachzeichnen_vorbereiten()).
+
+        NUR HIER darf eine wartende Taste den Aufbau abbrechen (siehe
+        _zeichnen_beginnen()). Und WURDE ER ABGEBROCHEN, kommt er
+        wieder: bis Build 439 blieb ein abgebrochenes Nachzeichnen als
+        "erledigt" stehen (_settled_redrawn), und die fehlenden Bilder
+        kamen erst mit dem naechsten Tastendruck - genau das hat der
+        Nutzer gesehen. Jetzt bleibt es offen und laeuft in der naechsten
+        Ruhe erneut; nach NACHZEICHNEN_ABBRUECHE_MAX Abbruechen in Folge
+        einmal ohne Abbruch, damit es sicher endet. Rueckgabe: True, wenn
+        abgebrochen wurde."""
+        abbr0 = getattr(ART, "abbrueche", 0)
+        self._im_nachzeichnen = True
+        try:
+            if self.page == 1:
+                self.draw_page_items()
+            else:
+                self.draw_page_cats()
+        finally:
+            self._im_nachzeichnen = False
+        if getattr(ART, "abbrueche", 0) != abbr0:
+            self._nachzeichnen_abgebrochen = (
+                getattr(self, "_nachzeichnen_abgebrochen", 0) + 1)
+            ART._deferred_something = True
+            self._settled_redrawn = False
+            return True
+        self._nachzeichnen_abgebrochen = 0
+        self._settled_redrawn = True
+        return False
+
+    # Build 440: so oft hintereinander darf ein Nachzeichnen abbrechen,
+    # danach laeuft es einmal ganz durch.
+    NACHZEICHNEN_ABBRUECHE_MAX = 3
+
     def _zeichnen_beginnen(self):
         """BUILD 432: ein Seitenaufbau beginnt (draw_page_cats/
         draw_page_items, auch verschachtelt). Zwei Dinge, beide aus der
@@ -9422,7 +9459,19 @@ class Frontend:
             die GIL."""
         tiefe = getattr(self, "_haupt_zeichnet", 0)
         self._haupt_zeichnet = tiefe + 1
-        if tiefe == 0:
+        # BUILD 440: ABGEBROCHEN WIRD NUR NOCH BEIM NACHZEICHNEN. Build
+        # 432 hat das bei JEDEM Seitenaufbau getan, und der Nutzer hat
+        # den Preis gesehen: "wenn ich die ansicht per tastenkombination
+        # wechsel sehe ich eins, die anderen ploppen erst auf wenn ich
+        # das scrollen anfange" - das Loslassen der Kombination ist eine
+        # wartende Eingabe, der Aufbau brach nach dem ersten Bild ab,
+        # und das Nachzeichnen lief danach nicht mehr. Gemessen war der
+        # Fall, fuer den es gedacht war, nur im Leerlauf (Nachzeichnen
+        # 1,9 s, ein Druck wartete 3,4 s). Ein Aufbau, den eine Taste
+        # ausloest, laedt wieder alles, wie bis Build 431.
+        if (tiefe == 0 and getattr(self, "_im_nachzeichnen", False)
+                and getattr(self, "_nachzeichnen_abgebrochen", 0)
+                < self.NACHZEICHNEN_ABBRUECHE_MAX):
             ART.abbruch_setzen(self._eingabe_wartet)
         return tiefe
 
@@ -17659,11 +17708,7 @@ class Frontend:
                     self._schnee_im_draw = True      # Build 371
                     self._schnee_weg(sanft=True)
                     self._nachzeichnen_vorbereiten()
-                    if self.page == 1:
-                        self.draw_page_items()
-                    else:
-                        self.draw_page_cats()
-                    self._settled_redrawn = True
+                    self._nachzeichnen_lauf()        # Build 440
                     self._leerlauf_buchen("Nachzeichnen", _lt0)
                 # ENTFERNT (Build 104): hier stand das Vorladen der
                 # Nachbar-Cover (_prefetch_neighbor_covers()) und, im
@@ -18758,8 +18803,25 @@ class Frontend:
         if getattr(self, "_logo_vorgeladen_fuer", None) == stand:
             return False
         self._logo_vorgeladen_fuer = stand
+        self._logo_schutz_setzen()       # Build 440
         self._logo_vorladen()
         return True
+
+    def _logo_schutz_setzen(self, ansicht=None):
+        """BUILD 440: im Speicher geschuetzt sind nur die Kategoriebilder
+        in den Kastengroessen der Ansicht, in der die Hauptseite gerade
+        steht (ART.logo_schutz, siehe fe/art.py). Die einer frueheren
+        Ansicht werden wieder verdraengt wie jedes Cover - seit Build 433
+        sammelten sie sich nach jedem Ansichtswechsel an. Darf nie etwas
+        kaputtmachen: im Fehlerfall bleibt der alte Stand."""
+        try:
+            ART.logo_schutz = frozenset(
+                (b, h) for b, h, _foto in self._kat_logo_kaesten(
+                    ansicht or self.aktuelle_ansicht_haupt())
+                if b > 0 and h > 0)
+        except Exception:                                # noqa: BLE001
+            pass
+        return ART.logo_schutz
 
     def _lader_einsammeln(self, hoechstens=8):
         """Was der Nachlade-Faden fertig hat, in den Arbeitsspeicher.

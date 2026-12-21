@@ -13,6 +13,14 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Ansichtswechsel ohne Aufploppen.** Seit Build 432 brach jeder
+  Seitenaufbau ab, sobald eine Taste wartete – beim Wechsel per
+  Tastenkombination schon durch das Loslassen: ein Bild stand, die
+  anderen kamen erst beim Scrollen. Jetzt darf nur noch das Nachzeichnen
+  im Leerlauf abbrechen, und es kommt danach wieder. Außerdem sammeln
+  sich die Kategoriebilder früherer Ansichten nicht mehr im Speicher an
+  (seit Build 433): geschützt sind nur die der aktuellen Ansicht, und
+  höchstens die Hälfte des Bildspeichers.
 - **Flüssigere Kachelansichten.** Das Ruckel-Protokoll zeigte in Raster,
   Galerie und Coverflow vor allem zwei Posten: alte Miniaturen (vor
   Build 201, zlib, rund 1 MB je großem Cover) von der Karte lesen und

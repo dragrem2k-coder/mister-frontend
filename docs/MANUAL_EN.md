@@ -3914,7 +3914,14 @@ the lowest priority, paused while a game runs. The log shows
 `JPG-Umstellung der Miniaturen: FERTIG j=… s=…` (`j` converted, `s`
 already JPG, `k`/`b` stay because JPG does not pay off there).
 Afterwards the marker `.jpg_umgestellt` sits in the thumbnail folder and
-the run does not come back. How:
+the run does not come back. **Since build 440** only the redraw in idle
+time stops when a button is waiting – a build you trigger yourself
+(switching views, scrolling) loads all pictures again, as up to build
+431. A redraw that was stopped comes back in the next quiet moment. And
+only the category pictures of the view the main page is in stay
+protected in memory (at most half of the picture memory when covers
+need room); those of an earlier view make room for game covers again.
+How:
 create the file (e.g. over the network share or `touch
 /media/fat/frontend/ruckel_protokoll`), restart Dragend, use it normally
 for a while – where it stutters –, then *System → Maintenance → Report a

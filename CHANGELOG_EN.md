@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Switching views without pop-in.** Since build 432 every page build
+  stopped as soon as a button was waiting – when switching views with a
+  key combination, releasing the keys was enough: one picture showed,
+  the others only came when scrolling. Now only the idle redraw may stop,
+  and it comes back afterwards. The category pictures of earlier views no
+  longer pile up in memory either (since build 433): only those of the
+  current view are protected, and at most half of the picture memory.
 - **Smoother tile views.** The stutter log showed two main items in
   grid, gallery and cover flow: reading and unpacking old thumbnails
   (before build 201, zlib, about 1 MB per large cover) from the card,

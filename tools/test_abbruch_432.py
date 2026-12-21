@@ -156,8 +156,18 @@ try:
         return echt_cats(*a, **kw)
 
     fe._draw_page_cats_impl = cats_mit
+    # BUILD 440: ein Aufbau, den eine Taste ausloest, bricht NICHT mehr
+    # ab - nur das Nachzeichnen im Leerlauf (_im_nachzeichnen).
     fe.draw_page_items()
-    check("waehrend des Aufbaus gesetzt, Tiefe 1",
+    check("normaler Aufbau: KEINE Frage (Build 440), Tiefe 1 und 2",
+          gesehen[:2] == [(False, 1), (False, 2)], gesehen)
+    gesehen[:] = []
+    fe._im_nachzeichnen = True
+    try:
+        fe.draw_page_items()
+    finally:
+        fe._im_nachzeichnen = False
+    check("beim Nachzeichnen gesetzt, Tiefe 1",
           gesehen and gesehen[0] == (True, 1), gesehen)
     check("verschachtelt: Tiefe 2, Frage weiter gesetzt",
           len(gesehen) > 1 and gesehen[1] == (True, 2), gesehen)
@@ -235,7 +245,17 @@ try:
         geladen[:] = []
         A.ART.abbruch_setzen(None)
         fe.draw_page_items()
-        check("Taste wartet: im Aufbau nichts geladen", not geladen,
+        check("Taste wartet, normaler Aufbau: es wird geladen (Build 440)",
+              len(geladen) >= 1 and fe.inp.n == 0, (len(geladen), fe.inp.n))
+        ram_leer()
+        geladen[:] = []
+        A.ART.abbruch_setzen(None)
+        fe._im_nachzeichnen = True
+        try:
+            fe.draw_page_items()
+        finally:
+            fe._im_nachzeichnen = False
+        check("Taste wartet beim Nachzeichnen: nichts geladen", not geladen,
               geladen[:3])
         check("Frage gestellt", fe.inp.n >= 1, fe.inp.n)
         fe.inp = Inp(False)

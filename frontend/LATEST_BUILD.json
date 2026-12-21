@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-439",
-  "summary": "Kachelansichten flüssiger: alte Miniaturen werden einmal im Hintergrund auf JPG umgestellt, und beim Blättern fragt nicht mehr das Menü die Karte, sondern der Nachlade-Faden.",
-  "details": "BUILD 439. Nach dem Ruckel-Protokoll des Nutzers: Hauptfaden in _thumb_cache_get (open/read/zlib.decompress alter ART1-Dateien) und in thumb_cache_has (os.stat + exists) aus dem Vorauslesen. Neu fe/miniaturen_jpg.py: eigener Prozess (ionice -c3, nice 19), stellt ART1 >= THUMB_JPEG_AB_BYTES nach der Regel von _thumb_cache_put auf JPG1 um (halb so gross oder es bleibt), Zeiten bleiben, nur bei unveraenderter Datei, Marke .jpg_umgestellt; Frontend startet 120 s nach dem Start einmal, nicht neben Cover-Download/Miniaturen im Hintergrund, SIGSTOP im Spiel. _vorauslesen/_vorauslesen_kacheln ohne thumb_cache_has. Test: test_jpg_umstellung_439.py."
+  "build_id": "2026-11-28-440",
+  "summary": "Ansichtswechsel wieder ohne Aufploppen: nur noch das Nachzeichnen bricht beim Tastendruck ab, und Kategoriebilder früherer Ansichten machen wieder Platz für Cover.",
+  "details": "BUILD 440. Nutzer: nach dem Ansichtswechsel per Tastenkombination nur ein Bild, die anderen erst beim Scrollen - seit Build 432. _zeichnen_beginnen() setzt ART.abbruch_setzen nur noch bei _im_nachzeichnen; _nachzeichnen_lauf() fuehrt das Nachzeichnen aus, laesst es nach einem Abbruch offen (_settled_redrawn False, _deferred_something) und laeuft nach NACHZEICHNEN_ABBRUECHE_MAX=3 Abbruechen einmal ganz durch. fe/art.py: ArtCache.logo_schutz (Kastengroessen der aktuellen Hauptseiten-Ansicht, vom Frontend per _logo_schutz_setzen()) und LOGO_SCHUTZ_MAX = SCALED_BUDGET/2. Test: test_ansicht_wechsel_440.py."
 }
