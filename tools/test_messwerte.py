@@ -38,6 +38,7 @@ import json
 import os
 import shutil
 import sys
+import threading
 import tempfile
 import time
 
@@ -51,6 +52,19 @@ import fe.bench as B                                     # noqa: E402
 
 fm = H.fm
 fails = []
+
+
+_echt_schlaf = fm.time.sleep
+
+
+def schlaf_uhr(d):
+    """Schlafen stellt die gestellte Uhr vor - aber nur im Hauptfaden.
+    time ist EIN Modul: schliefe der Nachlade-Faden mit (seit Build 441
+    laeuft er auch hier), zaehlten seine Pausen als Zeit der Rueckkehr."""
+    if threading.current_thread() is threading.main_thread():
+        H.NOW[0] += d
+    else:
+        _echt_schlaf(d)
 
 
 def check(label, cond, extra=""):
@@ -182,7 +196,7 @@ try:
     try:
         fm.current_core = cc
         fm.launch_core = lambda p: None
-        fm.time.sleep = lambda d: H.NOW.__setitem__(0, H.NOW[0] + d)
+        fm.time.sleep = schlaf_uhr
         fm.LOG = lambda s: meldungen.append(s)
         fm.record_playtime = nacharbeit
         for n in ("record_yearly_playtime", "record_diary_entry",
@@ -269,7 +283,7 @@ try:
     meldungen[:] = []
     try:
         fm.LOG = lambda s: meldungen.append(s)
-        fm.time.sleep = lambda d: H.NOW.__setitem__(0, H.NOW[0] + d)
+        fm.time.sleep = schlaf_uhr
         fe.draw = zickig
         fe.back_to_frontend(vorzeichnen=True)
     finally:

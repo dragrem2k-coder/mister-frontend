@@ -321,14 +321,23 @@ try:
     f.draw_page_cats(flip=False)
     check("nach einem vollen Aufbau wird sie neu gezeichnet",
           len(_karten) == 1, "(%d)" % len(_karten))
-    # Und der leichte Navigationspfad raeumt die Flaeche frei, also auch
-    # dort.
+    # BUILD 441: der leichte Navigationspfad raeumt die Spalte nicht mehr
+    # jedes Mal frei - steht dieselbe Karte noch da, bleibt sie stehen.
+    # Dass das Bild dabei stimmt, prueft test_schirm_441.py.
     _karten[:] = []
     alt_i = f.cat_i
     f.cat_i = (f.cat_i + 1) % len(f.cats)
     if f._draw_navigate_cats(alt_i):
-        check("auch der leichte Pfad zeichnet sie neu", len(_karten) == 1,
-              "(%d)" % len(_karten))
+        check("auch der leichte Pfad laesst dieselbe Karte stehen",
+              not _karten, "(%d)" % len(_karten))
+    # Weiss er nicht, was dort steht, zeichnet er sie neu.
+    _karten[:] = []
+    f._artbox_gen = -1
+    alt_i = f.cat_i
+    f.cat_i = (f.cat_i + 1) % len(f.cats)
+    if f._draw_navigate_cats(alt_i):
+        check("ohne gueltigen Vermerk zeichnet er sie neu",
+              len(_karten) == 1, "(%d)" % len(_karten))
 finally:
     FB.Framebuffer.karte_mit_schatten = _echte_karte
 

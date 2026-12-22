@@ -1406,54 +1406,8 @@ class Framebuffer:
         self.buf[:] = bg
         self.mark_full_redraw()
 
-    def blend_rect(self, x, y, w, h, rgb, alpha):
-        """Rechteck mit einer Farbe UEBERBLENDEN statt zu ueberschreiben -
-        fuer Glow-/Schatten-Effekte. alpha=0..1 (0=keine Wirkung, 1=wie
-        rect()). Kann NICHT gecacht werden (haengt vom vorhandenen
-        Bildinhalt ab) - deshalb bewusst nur fuer kleine Bereiche
-        (Glow-Ringe, Schatten), nicht fuer grosse Flaechen. Wie bei
-        allen anderen Zeichenmethoden: schreibt nie mehr/weniger Bytes
-        als der Zielbereich hat, um den Puffer nicht zu verschieben."""
-        x = max(0, x); y = max(0, y)
-        w = min(w, self.width - x); h = min(h, self.height - y)
-        if w <= 0 or h <= 0 or alpha <= 0:
-            return
-        alpha = min(1.0, alpha)
-        nb, ng, nr = rgb[2], rgb[1], rgb[0]  # BGRA-Reihenfolge im Puffer
-        buflen = len(self.buf)
-        need = w * 4
-        for yy in range(y, y + h):
-            off = yy * self.stride + x * 4
-            end = off + need
-            if end > buflen:
-                continue
-            row = bytearray(self.buf[off:end])
-            for i in range(0, need, 4):
-                row[i]   = int(row[i]   + (nb - row[i])   * alpha)
-                row[i+1] = int(row[i+1] + (ng - row[i+1]) * alpha)
-                row[i+2] = int(row[i+2] + (nr - row[i+2]) * alpha)
-            if len(row) == need:
-                self.buf[off:end] = row
-
-    def blend_border(self, x, y, w, h, rgb, alpha, thickness=2):
-        """Nur den RAND eines Rechtecks ueberblenden (vier duenne
-        Streifen) statt der ganzen Flaeche - fuer Glow-Ringe deutlich
-        billiger als blend_rect() auf die volle Flaeche, da nur der
-        Umfang statt die Flaeche skaliert. Fuer KLEINE, bildschirm-
-        unabhaengige Bereiche gedacht (z.B. Boxart-Rahmen/Schatten).
-        Fuer breite, bildschirmfuellende Streifen gab es frueher die
-        billigere Variante glow_border_fast() - sie ist mit dem
-        Entfernen des Leuchtrands um die Listenmarkierung weggefallen
-        (Nutzerwunsch: "glow Effekt komplett raus"). Die Technik dahinter
-        lebt in blend_rect_fast() weiter, siehe dort."""
-        t = max(1, thickness)
-        self.blend_rect(x, y, w, t, rgb, alpha)                    # oben
-        self.blend_rect(x, y + h - t, w, t, rgb, alpha)             # unten
-        self.blend_rect(x, y, t, h, rgb, alpha)                     # links
-        self.blend_rect(x + w - t, y, t, h, rgb, alpha)             # rechts
-
     def blend_rect_fast(self, x, y, w, h, base_bg, color, alpha):
-        """Wie blend_rect(), aber mit vorgemischter FESTER Farbe statt
+        """Eine Flaeche ueberblenden - mit vorgemischter FESTER Farbe statt
         echter Pixel-fuer-Pixel-Mischung - fuer FLAECHEN (z.B. den
         Boxart-Schatten). Der Trick: die
         Zielfarbe wird EINMAL berechnet statt pro Pixel, dann ueber

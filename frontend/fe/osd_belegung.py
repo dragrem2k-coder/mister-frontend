@@ -67,10 +67,6 @@ STANDARD = {
 }
 BTN_SELECT, BTN_START = STANDARD["select"], STANDARD["start"]
 
-# Die Kombination fuer den Ausstieg im Spiel, in dieser Reihenfolge
-AUSSTIEG_ROLLEN = ("l", "r", "select", "start")
-
-
 def datei_name(vid, pid, ordner=None):
     return os.path.join(ordner or MAP_ORDNER,
                         "input_%04x_%04x_v4.map" % (vid & 0xFFFF,

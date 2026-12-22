@@ -187,11 +187,6 @@ DOCS_BILDART_NAME = {
     "titel":  "Titelbild",
 }
 
-# Rueckwaertskompatibel: einzelner Unterordner, wie ihn Build 115
-# kannte. Bleibt erhalten, weil Tests und aeltere Fassungen ihn
-# benutzen.
-DOCS_UNTER  = "Artwork"
-
 # Obergrenze fuer fremde Bilder: ein Cover ist ein Cover, kein
 # Buchseiten-Scan. Siehe ArtCache.get().
 FREMD_MAX_KANTE = 1200
@@ -2522,15 +2517,6 @@ def _thumb_cache_get(path, w, h, nachziehen_erlaubt=False, nein_gilt=True):
     return (tw, th, pix)
 
 
-def _nein_fuer(path, w, h):
-    """Das gemerkte "fehlt" fuer genau diese Cache-Datei zuruecknehmen -
-    zu rufen, sobald sie geschrieben wurde (Build 222)."""
-    try:
-        _thumb_fehlt.discard(_thumb_cache_path(_thumb_cache_key(path, w, h)))
-    except Exception:                                    # noqa: BLE001
-        _thumb_fehlt.clear()
-
-
 def _thumb_cache_put_marke(path, w, h):
     """Die Marke "das Original passt, wie es ist" ablegen - acht Byte
     statt einer Kopie. Siehe den Kommentarblock bei ORIGINAL_PASST.
@@ -3839,10 +3825,6 @@ class ArtCache:
         self.abbruch_frage = frage
         self._abgebrochen = False
 
-    def _ist_logo_pfad(self, pfad):
-        """Nur damit Tests die Regel einzeln pruefen koennen."""
-        return _ist_kategorie_logo(pfad)
-
     def ram_leeren(self):
         """Beide Speicher-Caches leeren, ohne die Karte anzufassen.
 
@@ -4497,6 +4479,18 @@ def thumb_cache_leeren(hd):
         % ("hd" if hd else "sd", entfernt,
            ", %d nicht loeschbar" % fehler if fehler else ""))
     return entfernt
+
+
+def thumb_cache_neu_zaehlen():
+    """Nach dem Aufraeumen (Build 442): die gemerkte Zahl der Miniaturen
+    stimmt nicht mehr - beim naechsten Schreiben wird nachgezaehlt."""
+    global _thumb_cache_anzahl
+    _thumb_cache_anzahl = None
+
+
+def geschuetzte_miniaturen():
+    """Die vollen Pfade, die nie verdraengt werden (Kategorielogos)."""
+    return set(_geschuetzte_cache_dateien)
 
 
 def thumb_cache_groesse(path, w, h):
@@ -5460,6 +5454,18 @@ def cover_basis_namen(syskey):
     return namen
 
 
+def cover_basis_alle(syskey):
+    """Alle Namen, deren Cover ein Basis-Cover sein KANN - unabhaengig
+    vom Schalter (Build 442: sie werden nie weggeraeumt)."""
+    return (tuple(_cover_basis_eigene().get(syskey) or ())
+            + tuple(COVER_BASIS.get(syskey) or ()))
+
+
+def thumb_cache_ordner():
+    """Der Miniaturen-Ordner des aktuellen Modus."""
+    return THUMB_CACHE_DIR
+
+
 # (base_dir, syskey) -> Pfad des Basis-Covers, oder _NICHTS.
 #
 # OHNE DIESEN ZWISCHENSPEICHER WAERE DIE SACHE EIN RUECKSCHRITT: die
@@ -5722,19 +5728,6 @@ def _docs_ordner():
                     gefunden.setdefault(_schlank(name), []).append(voll)
         _docs_ordner_cache = gefunden
     return _docs_ordner_cache
-
-
-def _docs_ordner_fuer(syskey):
-    """Der ERSTE passende Fremdordner zu einem Systemschluessel, sonst
-    None. Fuer alle siehe _docs_ordner_alle().
-
-    Gesucht wird in dieser Reihenfolge: der Systemschluessel selbst
-    (GBC findet so seinen eigenen Ordner, obwohl seine ROMs bei uns
-    unter GAMEBOY liegen), danach die ROM-Ordnernamen aus unserer
-    Systemliste (Mega Drive heisst dort MegaDrive ODER Genesis - beide
-    kommen vor, und beide gibt es auch in der Datenbank)."""
-    alle = _docs_ordner_alle(syskey)
-    return alle[0] if alle else None
 
 
 def _docs_ordner_alle(syskey):

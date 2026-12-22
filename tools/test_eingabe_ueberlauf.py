@@ -402,8 +402,17 @@ try:
           [R(pad, ABS_X, v) for v in (0, 76, 77, 128, 178, 179, 255)]
           == [-1, -1, 0, 0, 0, 1, 1],
           [R(pad, ABS_X, v) for v in (0, 76, 77, 128, 178, 179, 255)])
-    check("Trigger: ueber der Haelfte gedrueckt",
-          [R(pad, FI.ABS_Z, v) for v in (0, 127, 128, 255)] == [0, 0, 1, 1])
+    # Build 441: mit Abstand zur Mitte - bei Pads mit dem rechten Stick
+    # auf dieser Achse steht sie in Ruhe bei 0,50 und zittert.
+    check("Trigger: ab 60 % gedrueckt, die Ruhelage eines Sticks nicht",
+          [R(pad, FI.ABS_Z, v) for v in (0, 120, 128, 136, 153, 154, 255)]
+          == [0, 0, 0, 0, 0, 1, 1])
+    pad.trigger_achsen = {FI.ABS_Z: (-2, 0)}
+    check("Trigger zur negativen Seite: unter 40 %, in Ruhe nicht",
+          [R(pad, FI.ABS_Z, v) for v in (0, 101, 102, 128, 255)]
+          == [1, 1, 0, 0, 0],
+          [R(pad, FI.ABS_Z, v) for v in (0, 101, 102, 128, 255)])
+    pad.trigger_achsen = {}
 finally:
     pad.zu()
 _q = open(os.path.join(_REPO, "frontend", "fe", "input.py"),
@@ -415,9 +424,10 @@ check("Device stellt die Uhr um", "EVIOCSCLOCKID" in _q.split(
 # Tastenbelegung) noch einmal. Jetzt nur noch in _richtung_aus_wert().
 check("die Achsen-Schwellen stehen nur noch an EINER Stelle",
       _q.count("rel < 0.30") == 1 and _q.count("rel > 0.5") == 0
-      and _q.count("/ span > 0.5") == 1,
+      and _q.count("anteil > 0.60") == 1
+      and _q.count("anteil < 0.40") == 1 and "/ span > 0.5" not in _q,
       "%d / %d / %d" % (_q.count("rel < 0.30"), _q.count("rel > 0.5"),
-                        _q.count("/ span > 0.5")))
+                        _q.count("anteil > 0.60")))
 
 print()
 if fails:

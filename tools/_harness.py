@@ -127,6 +127,12 @@ import fe.art as _ART_LEER                               # noqa: E402
 _ART_LEER.LEER_MERKER_FILE = os.path.join(_WT_ORDNER, "art_leer.json")
 _ART_LEER._leer[0] = None
 
+# BUILD 442: der Stand des Aufraeumens und der Papierkorb - kein Test
+# soll Spiele der echten Karte zaehlen oder Cover verschieben.
+import fe.aufraeumen as _AUFR                            # noqa: E402
+_AUFR.STAND_DATEI = os.path.join(_WT_ORDNER, "aufraeumen.json")
+_AUFR.PAPIERKORB = os.path.join(_WT_ORDNER, "papierkorb")
+
 # BUILD 350: die Kultboy-Schalter und -Zuordnung in denselben Ordner.
 import fe.kultboy as _KB                                 # noqa: E402
 _KB.AN_FLAG = os.path.join(_WT_ORDNER, "kultboy_an")

@@ -380,9 +380,19 @@ try:
     H.NOW[0] = 1000.0
     _sofort[0] = False
     nr, lader, _v = _vl(10)
-    check("ohne 'Cover sofort' wird nichts angemeldet",
+    # BUILD 441: ohne "Cover sofort" haengt es daran, ob gerade eine Taste
+    # GEHALTEN wird (dann bleibt die Spalte aus, vorlesen waere umsonst).
+    # Beim Antippen wird die Spalte bei jedem Schritt gezeichnet.
+    check("ohne 'Cover sofort', angetippt: es wird angemeldet",
+          nr == [11, 12, 13, 10], nr)
+    f._scroll_serie_aktiv = lambda: True
+    nr, lader, _v = _vl(10)
+    check("ohne 'Cover sofort', gehalten: nichts",
           nr == [] and lader.listen == [] and lader.gestartet == 0, nr)
     _sofort[0] = True
+    nr, lader, _v = _vl(10)
+    check("mit 'Cover sofort', gehalten: doch", nr == [11, 12, 13, 10], nr)
+    del f._scroll_serie_aktiv
 
     nr, lader, _v = _vl(10)
     check("langsames Tippen: die naechsten drei - und der Eintrag "

@@ -113,6 +113,8 @@ DRAUSSEN = frozenset((
     # andere, waere er dort falsch (geschuetzt waere sie trotzdem: es
     # zaehlt die Pruefsumme).
     "menu_bild.json",
+    # Build 442: welche Laufwerke und wie viele Spiele DIESE Karte hatte
+    "aufraeumen.json",
     # gehoert zum Programm, nicht zum Nutzer
     "LATEST_BUILD.json", "VERSION", "package.json", "package-lock.json",
     "zufallszock_aliases_sample.json",

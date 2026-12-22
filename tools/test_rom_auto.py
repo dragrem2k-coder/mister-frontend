@@ -143,7 +143,7 @@ print()
 # ---------------------------------------------------------------- 3
 print("Test 3: zwei Fassungen der Meldung")
 
-for k in ("rom_geaendert", "rom_geaendert_auto", "rom_nachgelesen",
+for k in ("rom_geaendert", "rom_nachgelesen",
           "sys_romwacht_auto_an", "sys_romwacht_auto_aus"):
     check("Text '%s' steht zweisprachig im Katalog" % k,
           ('"%s"' % k) in tr_src

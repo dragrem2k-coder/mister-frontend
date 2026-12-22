@@ -27,7 +27,7 @@ from fe.translations import t, current_lang
 from fe.audio import get_volume, sfx_enabled_flag
 from fe.settings import (
     attract_enabled, crt_menu_active, curated_only_active,
-    dragend_logo_enabled, format_attract_delay, load_attract_delay,
+    format_attract_delay, load_attract_delay,
     boot_logo_wahl, boot_logo_anzeigename,
     load_ziehung_spannung,
     load_scroll_tempo, ordner_zuerst, favoriten_zuerst, load_weihnachten,
@@ -876,6 +876,10 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
             # die Speicherplatz-Uebersicht (fe/speicherplatz.py).
             (t("sys_spielstaende"), "spielstaende", None),
             (t("sys_speicherplatz"), "speicherplatz", None),
+            # Build 442: Cover und Miniaturen ohne Spiel
+            # (fe/aufraeumen.py) - neben der Uebersicht, die zeigt, dass
+            # der Platz knapp wird.
+            (t("sys_aufraeumen"), "aufraeumen", None),
             # Build 357: Update mit Rueckfall (fe/rueckfall.py).
             (t("sys_rueckfall"), "rueckfall", None),
             (t("sys_fehlerbericht"), "fehlerbericht", None),
@@ -900,7 +904,7 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
 
 
 
-from fe.search import _normalize_for_search, jump_to_letter, jump_to_substring
+from fe.search import _normalize_for_search, jump_to_letter
 
 # ----------------------------------------------------------------------------
 # FRONTEND

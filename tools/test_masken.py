@@ -298,7 +298,8 @@ check("der Bildschirm baut die Liste je EBENE",
       "MASKEN.ebene(ordner, {" in quelle_f,
       "und zwar in fe/masken.py, nicht in der Zeichenschleife")
 check("Zurueck geht erst an der Wurzel aus der Seite heraus",
-      "if ordner:" in quelle_f.split("elif akt in (\"back\", \"exit\")")[1]
+      "if ordner:" in quelle_f.split("def masken_bildschirm")[1].split(
+          "elif akt in (\"back\", \"exit\")")[1]
       [:400], "sonst waere man aus Versehen draussen")
 check("und der Cursor landet auf dem Ordner, aus dem man kommt",
       quelle_f.count('if e[0] in ("ordner", "presets")') == 2,

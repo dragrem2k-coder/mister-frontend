@@ -15765,3 +15765,94 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   test_logo_schutz.py Test 4 (nur Logos: bis zum Mindestbestand).
 - PRUEFUNG: `test_ansicht_wechsel_440.py`.
 - Volle Testreihe: 296 Tests, alle gruen. Mutationen: mut440 11/11 rot.
+
+## Nachtrag Build 441
+
+- NUTZER: "alles nochmal kontrollieren und fehler beheben falls du welche
+  findest" - "latenzfreier und schneller es laeuft umso besser".
+  Durchsicht mit einem Zufallslauf ueber die ganze Oberflaeche (nach jeder
+  Aktion: Schirm gegen Puffer gegen vollen Neuaufbau, sechs Groessen,
+  beide Sprachen) und einem Zaehler fuer Zeit und Kartenzugriffe je
+  Schritt durch das echte run().
+- TEMPO `fe/audio.py`: ohne Musik startet jeder Schritt ein aplay;
+  Popen() war auf Python 3.9 ein fork() des ganzen Frontends. Voller Pfad
+  (_programm()) und close_fds=False = posix_spawn(). _sfx_mp3_da() fragt
+  nach der eigenen .mp3 hoechstens alle 5 s.
+- `fe/zwischenspeicher.py`: nach GUELTIG_MS ein stat() auf den Ordner
+  statt eines Zugriffs je Datei; SPAETESTENS = 3 s als Hoechstfrist.
+- `frontend.py`: _vorauslesen() ohne "Cover sofort" nur noch beim Halten
+  aus; Seitenwechsel der Spielegalerie im schnellen Weg (nur das Band der
+  Leiste); _hintergrund_halten()/_hintergrund_abwarten() halten die drei
+  Hintergrund-Prozesse beim Blaettern an (HINTERGRUND_RUHE = 2 s,
+  _hg_spiel verhindert das Wecken im Spiel); die Artbox-Spalte der
+  Hauptseite wird nicht mehr bei jedem Schritt freigeraeumt.
+- ANZEIGE: _textspur_unten() (Galerie, Coverflow: Text unterhalb des
+  Freigeraeumten kam nicht auf den Schirm), _artbox_raeumen() mit
+  _artbox_flaeche/_artbox_gen (Rand und Schatten der alten Karte),
+  Karussell-Unterlaengen bei 720p, Dashboard im Hochformat,
+  _meldung_passend() und select_hint_kurz fuer die Roehre.
+- `mister_boxart.py`: SIGINT wieder auf den Python-Handler - ueber
+  "frontend_boot.sh &" war es ignoriert geerbt, Abbrechen und Beenden
+  liefen ins Leere. `fe/input.py`: L2/R2 als Achse ab 60 % (negativ unter
+  40 %) statt genau in der Mitte. `fe/miniaturen_jpg.py`: Reste toter
+  Laeufe weg, Pause auch beim Ueberspringen.
+- Angepasst: test_abbruch_432.py und test_messwerte.py (nur der
+  Hauptfaden zaehlt), test_kacheln_vorlesen.py,
+  test_artbox_auslassen.py, test_hauptseite_spuren.py,
+  test_eingabe_ueberlauf.py, test_vorauslesen.py.
+- PRUEFUNG: `test_schirm_441.py`, `test_tempo_441.py`.
+- Volle Testreihe: 298 Tests, alle gruen. Mutationen: mut441 32/32 rot.
+
+## Nachtrag Build 442
+
+- NUTZER: "wenn man spiele loescht brauchen alte covers ja nicht im cache
+  oder auf der sd karte bleiben sonst muellt die sich irgendwann zu".
+- NEU `frontend/fe/aufraeumen.py` (zeichnet nichts): cover_suchen() fragt
+  je System erst die Spieleliste, dann die ROM-Ordner selbst (auch
+  Gefiltertes, Unterordner, Zips) und vergleicht wie _art_index();
+  nicht lesbar = gesperrt. merken()/fehlende()/sperren(): Systemordner,
+  die je auf USB/NAS lagen (aufraeumen.json); fehlt einer, bleibt das
+  System liegen. in_den_papierkorb()/korb_zurueck()/korb_leeren():
+  os.replace nach frontend/papierkorb/<art|art_hd>/<System>/.
+  miniaturen_suchen(): nicht im Bedarf UND (Cover ohne Spiel ODER 30 Tage
+  nicht benutzt). spiele_vergleichen(): Grundlage des Hinweises.
+- Frontend: aufraeumen_bildschirm(), aufraeumen_suchen(), _aufr_liste(),
+  _aufr_behalten() (dieselben Kaesten wie "Miniaturen vorbereiten"),
+  _aufraeum_tick() (Leerlauf, einmal je Einlesen, ohne Laufwerke zu
+  fragen, ohne Arcade). Nicht neben dem Cover-Download.
+- `fe/scan.py`: ordner_jetzt(), ordner_zuletzt(). `fe/art.py`:
+  cover_basis_alle(), thumb_cache_ordner(), thumb_cache_neu_zaehlen(),
+  geschuetzte_miniaturen(). aufraeumen.json kommt nicht in die Sicherung.
+- tools/_harness.py: Stand und Papierkorb in einen eigenen Ordner.
+- PRUEFUNG: `test_aufraeumen_442.py` (mit Gegenprobe gegen
+  _art_path_in() an Zufallsnamen und dem echten Bildschirm in 1080p und
+  320x240).
+- Volle Testreihe: 299 Tests, alle gruen. Mutationen: mut442 28/28 rot.
+
+## Nachtrag Build 443
+
+- NUTZER: "sollten wir mal schauen ob es noch alte code reste gibt die
+  ueber sind und nicht mehr genutzt werden".
+- GEFUNDEN ueber die Erreichbarkeit: verfolgt wird von dem, was beim Laden
+  laeuft, von Aufruf zu Aufruf. Blosses Zaehlen haette zweierlei
+  uebersehen: Gruppen, die sich nur gegenseitig rufen (der Katalog des
+  Zufalls-Zock), und umgekehrt "import x as y" fuer tot gehalten
+  (OBS-Szenenwechsel, schrift_laden, zeiger_leeren).
+- ENTFERNT: mister_zufallszock.py ohne Katalog, CSV, Alias-Tabelle und
+  Ziehung (configure() nimmt nur noch LOG; der Katalog-Cache auf der Karte
+  wird beim Start geloescht); die Schalter galerie_stil/haupt_stil
+  (die *_uebernehmen() bleiben); show.auf_schirm();
+  vorfuehrung.spiel_pfad_finden(); die Namenslisten von AmigaVision; der
+  Hinweis zu Pads im Xbox-Modus; blend_rect()/blend_border();
+  jump_to_substring(); kleinere Helfer und Konstanten; 34 Texte; 49
+  Importe. Tests dazu angepasst oder entfallen.
+- BLEIBT mit Grund: NUR_TESTS in test_keine_reste_443.py (Haltepunkte,
+  Massstaebe).
+- DATEIEN: pc_tools/build (jetzt in .gitignore), sechs Notizen, die schon
+  in docs/notizen lagen, RELEASE_REVIEW_v1.26.md dorthin verschoben,
+  zufallszock_aliases_sample.json. pc_tools/dist/Dragend-Miniaturen.exe
+  bleibt.
+- Aufraeumen (Build 442) wartet jetzt auch auf einen Cover-Download aus
+  einer frueheren Sitzung (fremd_laeuft()).
+- PRUEFUNG: `test_keine_reste_443.py`.
+- Volle Testreihe: 300 Tests, alle gruen. Mutationen: mut443 8/8 rot.

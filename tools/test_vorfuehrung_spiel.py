@@ -77,24 +77,6 @@ check("sonst einer, der so beginnt",
 check("gar keiner: None (kein anderes Spiel)",
       V.spiel_finden([_sp("Zelda"), ("Super Mario World", "folder", "x")])
       is None)
-# Build 368: beim Nutzer lag es in einem Unterordner.
-baum = {"items": [_sp("Super Mario World 2 - Yoshi's Island")],
-        "folders": {
-            "Hacks": {"items": [_sp("Super Mario World - Kaizo")],
-                      "folders": {}},
-            "S": {"items": [_sp("Star Fox")], "folders": {
-                "Super": {"items": [_sp("Super Mario World (USA)")],
-                          "folders": {}}}}}}
-check("Unterordner: genau der Name, auch tiefer, gewinnt gegen einen, der "
-      "so beginnt", V.spiel_pfad_finden(baum) == ["S", "Super"],
-      V.spiel_pfad_finden(baum))
-check("oberste Ebene: leerer Pfad",
-      V.spiel_pfad_finden({"items": [_sp("Super Mario World (USA)")]}) == [])
-check("nur einer, der so beginnt: dessen Ordner",
-      V.spiel_pfad_finden({"items": [], "folders": {"Hacks": {
-          "items": [_sp("Super Mario World - Kaizo")]}}}) == ["Hacks"])
-check("nirgends: None", V.spiel_pfad_finden(
-    {"items": [_sp("Zelda")], "folders": {"X": {"items": []}}}) is None)
 z = V.scroll_ziele(2800)
 check("Blaetterweg: steigend, endet am Spiel, die letzten 8 einzeln, "
       "hoechstens 28 Bilder",

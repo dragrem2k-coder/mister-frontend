@@ -160,7 +160,7 @@ gerade geht.
 - `Mitwirkende`
 - `Auf Updates prüfen: AN -> ausschalten`
 
-### Wartung (25 Eintraege)
+### Wartung (26 Eintraege)
 
 - `MiSTer-OSD öffnen (Settings/Buttons)`
 - `Erste Hilfe: liegt alles am richtigen Platz?`
@@ -183,6 +183,7 @@ gerade geht.
 - `Sicherung & Umzug`
 - `Spielstände sichern`
 - `Speicherplatz`
+- `Aufräumen (Cover ohne Spiel)`
 - `Vorige Version zurückholen`
 - `Fehler melden (Bericht erstellen)`
 - `MiSTer neu starten`
@@ -436,6 +437,7 @@ Quelltext selbst beschrieben ist.
 - **atomar** - Eine Datei ganz oder gar nicht schreiben (Build 423)
 - **attract_spiel** - Attract-Modus mit Gameplay (Build 419)
 - **audio** - Audio: Lautstaerke-Verwaltung, Navigations-Soundeffekte (selbst erzeugte WAVs), MusicPlayer (MP3 + Rainwave-Internetradio)
+- **aufraeumen** - Aufraeumen: Cover und Miniaturen ohne Spiel (Build 442)
 - **computer** - Die Computer-Systeme mit Spielen (Build 330): Commodore 64, Amiga, Amstrad CPC und DOS (ao486)
 - **cores** - Core-Verwaltung: welcher Core startet ein System? (Build 174)
 - **corestand** - Was hat update_all geaendert? (Build 250) Idee aus dem Vergleich mit Degauss: dort sieht man nach einem Update, was neu ist
@@ -550,7 +552,7 @@ Menue sucht.
 - `prewarm_worker` - Arbeitsprozess fuer den Cover-Vorauslader (Build 102)
 - `ra_core` - RA-Core-Erkennung (sage2050s "MiSTer_RetroAchievements"-Werkzeug - legt RA-faehige Core-Varianten in einen separaten Ordner an)
 - `scan` - Kern des ROM-Scans: Cores durchsuchen, Ordnerbaeume aufbauen, Cache-Verwaltung (Pickle), USB-/Netzwerk-Bereitschaft abwarten
-- `search` - Direktsprung/Volltextsuche in Listen: einzelner Anfangsbuchstabe (jump_to_letter, klassischer Dateibrowser-Stil) und echte Volltext- suche irgendwo im Namen (jump_to_substring, Nutzerwunsch: "bei vielen ROMs ist das besser")
+- `search` - Direktsprung/Volltextsuche in Listen: einzelner Anfangsbuchstabe (jump_to_letter, klassischer Dateibrowser-Stil) und echte Volltext- suche irgendwo im Namen (Nutzerwunsch: "bei vielen ROMs ist das besser")
 - `settings` - Verstreute kleine Ein/Aus-Einstellungen: eigenes Boot-Logo, Setup- Assistent-Erledigt-Markierung, CRT-Menue-Modus (MiSTer.ini), kuratierte Filterung (nur Spiele mit Metadaten anzeigen), Attract-Modus (Verzoegerung/Ein-Aus)
 - `show` - --show: was drin ist, wie es eingestellt ist, wie schnell es laeuft
 - `single_instance` - Single-Instance-Lock: verhindert, dass zwei Instanzen gleichzeitig /dev/fb0 mappen und die Eingabegeraete grabben

@@ -146,20 +146,6 @@ def _region_rank(name):
             return i
     return len(REGION_PRIORITY)
 
-def _canonical_key(name):
-    """Name ohne Klammer-Zusaetze, kleingeschrieben - fuer die Erkennung
-    von Mehrfach-Regionen desselben Spiels ("Spiel (USA)" und
-    "Spiel (Europe)" landen auf demselben Schluessel).
-
-    Ausnahme: ein Disc-/CD-/Side-Marker bleibt Teil des Schluessels,
-    damit mehrteilige Spiele (Disc 1/2/3) NICHT zusammengefasst und
-    dadurch unerreichbar werden."""
-    key = _TAGS.sub("", name).strip().lower()
-    m = _DISC.search(name)
-    if m:
-        key += " " + re.sub(r"\s+", "", m.group(0).lower())
-    return key
-
 # Tags, die ein ROM als Beta/Prototyp/Demo/defekten Dump o.ae.
 # kennzeichnen - werden beim Scannen ausgefiltert.
 JUNK_TAGS = ("(beta", "(proto", "(demo", "(sample", "[b]",

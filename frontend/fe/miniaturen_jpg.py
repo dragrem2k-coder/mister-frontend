@@ -54,6 +54,7 @@ KOPF_ART = b"ART1"
 KOPF_JPG = b"JPG1"
 FERTIG_MARKE = ".jpg_umgestellt"
 PAUSE = 0.05             # nach jeder umgeschriebenen Datei
+EINTRAEGE_JE_PAUSE = 25  # und nach so vielen uebersprungenen (Build 441)
 FASSUNG = "1"
 
 ERGEBNISSE = ("j", "s", "k", "b", "f")
@@ -133,6 +134,22 @@ def dateien(wurzel):
             for n in namen:
                 if n.endswith(".art"):
                     yield os.path.join(ordner, n)
+                elif ".art.tmpjpg" in n and _leiche(n):
+                    try:
+                        os.remove(os.path.join(ordner, n))
+                    except OSError:
+                        pass
+
+
+def _leiche(name):
+    """Build 441: eine .tmpjpg<pid> aus einem Lauf, den es nicht mehr
+    gibt (beim Schreiben beendet oder ausgeschaltet)? Lebt der Prozess
+    noch, ist es seine Datei."""
+    try:
+        pid = int(name.rsplit(".tmpjpg", 1)[1])
+    except (IndexError, ValueError):
+        return False
+    return not os.path.exists("/proc/%d" % pid)
 
 
 def lauf(wurzel, ab_bytes, guete, packen=None, pause=PAUSE,
@@ -140,6 +157,7 @@ def lauf(wurzel, ab_bytes, guete, packen=None, pause=PAUSE,
     """Einmal durch. Rueckgabe: {"j": n, ..., "gespart": Byte}."""
     zahl = dict((e, 0) for e in ERGEBNISSE)
     zahl["gespart"] = 0
+    ohne_pause = 0
     for datei in dateien(wurzel):
         try:
             vorher = os.path.getsize(datei)
@@ -152,8 +170,13 @@ def lauf(wurzel, ab_bytes, guete, packen=None, pause=PAUSE,
                 zahl["gespart"] += max(0, vorher - os.path.getsize(datei))
             except OSError:
                 pass
-            if pause:
-                schlafen(pause)
+        # Build 441: auch nach einem vergeblichen Packen ("b") und alle
+        # EINTRAEGE_JE_PAUSE uebersprungenen Dateien Luft lassen - sonst
+        # liest ein zweiter Lauf zehntausende Dateien ohne Pause an.
+        ohne_pause = 0 if erg in ("j", "b") else ohne_pause + 1
+        if pause and (erg in ("j", "b") or ohne_pause >= EINTRAEGE_JE_PAUSE):
+            ohne_pause = 0
+            schlafen(pause)
         if melden is not None:
             melden(zahl)
     return zahl

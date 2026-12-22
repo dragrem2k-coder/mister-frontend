@@ -300,7 +300,8 @@ check("der Menuepunkt fuer die Hauptseite ist genau einer",
 # Uebernahme braucht sie. Was zaehlt, ist, dass sie NICHTS mehr
 # steuern.
 check("die alten Funktionen leben nur noch fuer die Uebernahme",
-      hasattr(S, "haupt_stil_lesen") and hasattr(S, "haupt_stil_uebernehmen"))
+      hasattr(S, "haupt_stil_uebernehmen")
+      and not hasattr(S, "haupt_stil_weiter"))
 
 # ---------------------------------------------------------------------------
 print()

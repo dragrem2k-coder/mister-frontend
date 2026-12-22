@@ -25,7 +25,7 @@ Start auf dem MiSTer (per SSH oder als Startscript):
   python3 /media/fat/frontend/frontend.py
 """
 
-import os, sys, mmap, struct, fcntl, time, re, glob, subprocess, traceback, zlib, json, random, math, signal, socket, threading, termios, csv, difflib, unicodedata, wave, pickle
+import os, sys, mmap, struct, fcntl, time, re, glob, subprocess, traceback, zlib, json, random, math, signal, socket, threading, termios, csv, unicodedata, wave, pickle
 
 # Build 362: wann dieses Programm zu laufen begann - Sekunden seit dem
 # Einschalten (dieselbe Uhr wie /proc/uptime). Der Abstand zum Start von
@@ -151,7 +151,7 @@ sys.excepthook = _fe_import_haken
 from fe.log import LOGFILE, LOG
 import fe.atomar as ATOMAR  # Build 423: ganz oder gar nicht
 import gc
-from fe.zwischenspeicher import hole as _hole, vergessen as _einstellungen_vergessen
+from fe.zwischenspeicher import hole as _hole
 
 from fe.single_instance import LOCKFILE, _pid_alive, acquire_single_instance, release_single_instance
 
@@ -228,19 +228,19 @@ LAST_CORE_CHOICE_FILE = "/media/fat/frontend/last_core_choice.json"
 PLAYTIME_FILE = "/media/fat/frontend/playtime.json"
 from fe.game_state import (
     COMPLETED_FILE, FAVORITES_FILE, LAST_CORE_CHOICE_FILE, RECENT_FILE,
-    RECENT_MARKER, RECENT_MAX, _bare_game_name, _folder_items,
+    _folder_items,
     _load_completed_raw, _load_favorites_raw, find_continue_game, find_marked_recent_dir,
-    is_favorite, load_favorites, load_last_core_choice, load_recent,
+    load_favorites, load_last_core_choice, load_recent,
     record_core_choice, record_recent, toggle_completed, toggle_favorite,
 )
 
 # ----------------------------------------------------------------------------
 from fe.retroachievements import (
-    RA_ACHIEVEMENTS_CACHE_FILE, RA_ACHIEVEMENTS_CACHE_TTL, RA_API_URL,
-    RA_CONFIG_FILE, RA_CONSOLE_MAP, RA_GAME_API_URL,
-    RA_PROGRESS_SUMMARY_FILE, _load_ra_achievements_cache, _lookup_ra_candidate,
+    RA_ACHIEVEMENTS_CACHE_FILE,
+    RA_CONFIG_FILE, RA_CONSOLE_MAP,
+    RA_PROGRESS_SUMMARY_FILE, _load_ra_achievements_cache,
     _ra_console_matches, _ra_normalize_name, _refresh_ra_achievements_background,
-    _save_ra_achievements_cache, build_ra_lookup, fetch_ra_game_achievements,
+    build_ra_lookup, fetch_ra_game_achievements,
     fetch_ra_game_achievements_bounded, fetch_ra_game_achievements_cached, fetch_ra_progress,
     fetch_ra_progress_bounded, load_ra_config, lookup_ra_game_id,
     lookup_ra_progress, ra_enabled, ra_spiel_nummer_finden,
@@ -250,12 +250,12 @@ from fe.retroachievements import (
     ra_lookup_fortschritt_setzen, fetch_ra_profil_bounded, ra_sitzung_neu,
 )
 from fe.playtime import (
-    DIARY_FILE, DIARY_RETENTION_DAYS, FIRST_PLAYED_FILE, MILESTONE_DEFS,
-    MONTH_NAMES_DE, MONTH_NAMES_EN, PLAYTIME_YEARLY_FILE, _current_date_str,
+    DIARY_FILE, DIARY_RETENTION_DAYS, FIRST_PLAYED_FILE,
+    PLAYTIME_YEARLY_FILE,
     _current_year, _format_diary_date, _format_seconds_short, _load_first_played,
-    _prune_diary, _record_first_played, compute_milestone_progress, compute_year_review_stats,
+    compute_year_review_stats,
     find_on_this_day_hint, get_milestones, load_diary, load_playtime,
-    load_playtime_yearly, record_diary_entry, record_playtime, record_yearly_playtime,
+    record_diary_entry, record_playtime, record_yearly_playtime,
 )
 
 # ----------------------------------------------------------------------------
@@ -272,14 +272,13 @@ from fe.playtime import (
 # Meilensteine einfach aus dem aktuellen Datenstand abgeleitet, jedes
 # Mal neu - keine eigene Speicherung noetig.
 from fe.achievements import (
-    ACHIEVEMENTS_SEEN_FILE, DAILY_SYSTEMS_FILE, DEV_ROOM_BONUS_CODE,
+    ACHIEVEMENTS_SEEN_FILE, DEV_ROOM_BONUS_CODE,
     DEV_ROOM_BONUS_ID, FRONTEND_LEVEL_MAX, HIDDEN_UNLOCKED_FILE,
-    LAST_PLAYED_FILE, RAINBOW_CURSOR_SECONDS, SECRETS_FILE,
-    SECRET_CODES, SECRET_CODE_MAXLEN, WEEKEND_TRACKER_FILE,
-    _check_comeback, _check_versatile, _check_weekend_warrior,
-    _ensure_achievements_seen_initialized, _load_achievements_seen, _load_hidden_unlocked,
-    _load_secrets_unlocked, _ra_100pct_achieved, _save_achievements_seen,
-    _unlock_hidden, _unlock_secret, check_hidden_session_achievements,
+    RAINBOW_CURSOR_SECONDS, SECRETS_FILE,
+    SECRET_CODES, SECRET_CODE_MAXLEN,
+    _ensure_achievements_seen_initialized,
+    _load_secrets_unlocked,
+    _unlock_secret, check_hidden_session_achievements,
     check_new_achievements, check_secret_code, compute_frontend_level,
     compute_profile_stats, format_playtime, get_hidden_achievements,
     top_played_games,
@@ -294,11 +293,11 @@ MENU_RBF    = "/media/fat/menu.rbf"
 from fe.hidraw import _find_keyboard_hidraws, _hid_report_has_exit_key
 
 from fe.audio import (
-    MUSIC_DIR, MUSIC_ENABLED_FILE, MUSIC_SOURCE_FILE, VOLUME_FILE,
-    _load_volume, _save_volume, _mpg_scale, _regenerate_sfx,
-    _apply_volume_async, MPG123_BIN, ACHIEVEMENT_SFX_SOURCE, SFX_DIR,
-    SFX_ENABLED_FLAG_FILE, SFX_MIN_GAP, SFX_DEFS, SFX_CHIME_DEFS,
-    play_sfx, sfx_enabled_flag, toggle_sfx, MusicPlayer, get_volume,
+    MUSIC_ENABLED_FILE, MUSIC_SOURCE_FILE, VOLUME_FILE,
+    _mpg_scale, _regenerate_sfx,
+    MPG123_BIN, ACHIEVEMENT_SFX_SOURCE, SFX_DIR,
+    SFX_DEFS, SFX_CHIME_DEFS,
+    play_sfx, sfx_enabled_flag, toggle_sfx, MusicPlayer,
     _ensure_sfx_files, SoundGriff,
 )
 
@@ -325,16 +324,16 @@ BOOTANIM_PLAYED_MARKER = "/tmp/frontend_bootanim_played"
 # an der Sache).
 from fe.settings import (
     ATTRACT_CHANGE_SECONDS, ATTRACT_DELAY_FILE, ATTRACT_DELAY_STEPS,
-    ATTRACT_DISABLED_FLAG, ATTRACT_IDLE_SECONDS, COVER_SETTLE,
-    CRT_MENU_BLOCK, CURATED_FLAG, DRAGEND_LOGO_DISABLED_FLAG,
-    DRAGEND_LOGO_FILE, MISTER_INI, SETUP_WIZARD_DONE_FILE,
-    _filter_node_curated, _node_has_any_meta, attract_enabled,
+    ATTRACT_IDLE_SECONDS, COVER_SETTLE,
+    CRT_MENU_BLOCK, DRAGEND_LOGO_DISABLED_FLAG,
+    DRAGEND_LOGO_FILE, MISTER_INI,
+    attract_enabled,
     crt_menu_active, curated_only_active, cycle_attract_delay,
     cycle_ziehung_spannung, load_ziehung_spannung,
-    dragend_logo_enabled, filter_curated, format_attract_delay,
+    filter_curated,
     # Build 326: das Bootlogo zum Aussuchen.
     boot_logo_wahl, boot_logo_datei,
-    load_attract_delay, mark_setup_wizard_done, save_attract_delay,
+    load_attract_delay, mark_setup_wizard_done,
     setup_wizard_done, toggle_attract_mode, toggle_crt_menu,
     toggle_curated_only, toggle_dragend_logo, screen_mirror_enabled,
     toggle_screen_mirror, toggle_stream_overlay,
@@ -403,9 +402,9 @@ CORENAME    = "/tmp/CORENAME"
 SKIP_DIRS = {"_Scripts"}
 
 from fe.naming import (
-    IGNORE_ROM_BASENAMES, JUNK_TAGS, NICE_NAMES, REGION_PRIORITY,
-    _DISC, _JAPAN_ONLY, _TAGS, _is_japan_only,
-    _is_junk, _region_rank, display_name, nice_name,
+    IGNORE_ROM_BASENAMES, JUNK_TAGS, REGION_PRIORITY,
+    _DISC, _JAPAN_ONLY, _is_japan_only,
+    _is_junk, display_name,
 )
 
 from fe.systems import GAME_SYSTEMS, OPTIONAL_GAME_SYSTEMS, system_display_name
@@ -447,7 +446,7 @@ import fe.framebuffer
 
 import fe.paths
 import mister_zufallszock
-mister_zufallszock.configure(GAME_SYSTEMS, lambda: fe.paths.GAMES_BASES, LOG)
+mister_zufallszock.configure(LOG)
 from mister_zufallszock import (
     zufallszock_mark_played, zufallszock_normalize_title, zufallszock_load_played, zufallszock_save_played,
 )
@@ -1316,7 +1315,7 @@ import fe.fehlerbericht as FEHLERBERICHT  # Build 356: Fehler melden
 import fe.rueckfall as RUECKFALL          # Build 357: Update mit Rueckfall
 import fe.schriften as SCHRIFTEN
 import fe.hintergrund as HG
-from fe.framebuffer import (FBDEV, Framebuffer,
+from fe.framebuffer import (Framebuffer,
                             schrift_laden as fb_schrift_laden)
 
 # ----------------------------------------------------------------------------
@@ -1333,15 +1332,15 @@ urllib = _FAUL.Modul("urllib")
 
 from fe.input import (
     ABS_HAT0X, ABS_HAT0Y, ABS_RZ, ABS_X, ABS_Y, ABS_Z,
-    AXIS_L2, AXIS_R2, BTN_A, BTN_B, BTN_DPAD_DOWN, BTN_DPAD_LEFT,
-    BTN_DPAD_RIGHT, BTN_DPAD_UP, BTN_MODE, BTN_SELECT, BTN_START, BTN_TL,
-    BTN_TL2, BTN_TR, BTN_TR2, BTN_X, BTN_Y, DEFAULT_KEYMAP,
+    AXIS_L2, AXIS_R2, BTN_A, BTN_B, BTN_DPAD_LEFT,
+    BTN_DPAD_RIGHT, BTN_SELECT, BTN_START, BTN_TL,
+    BTN_TL2, BTN_TR, BTN_TR2, BTN_X, DEFAULT_KEYMAP,
     Device, EV_ABS, EV_KEY, EV_SYN, InputManager, KEYMAP,
     KEYMAP_CUSTOM_FILE, KEY_BACKSPACE, KEY_DOWN, KEY_ENTER, KEY_ESC, KEY_F10,
-    KEY_F11, KEY_F12, KEY_F6, KEY_F7, KEY_F8, KEY_F9,
-    KEY_LEFT, KEY_PAGEDOWN, KEY_PAGEUP, KEY_RIGHT, KEY_SLASH, KEY_TAB,
-    KEY_UP, KEY_Y, LETTER_KEYS,
-    REPEAT_ACTIONS, REPEAT_DELAY, REPEAT_INTERVAL, scan_devices,
+    KEY_F12, KEY_F8, KEY_F9,
+    KEY_PAGEDOWN, KEY_PAGEUP, KEY_TAB,
+    KEY_UP,
+    REPEAT_DELAY, REPEAT_INTERVAL, scan_devices,
     SWAP_OK_BACK_FILE, swap_ok_back_enabled, save_swap_ok_back,
     pad_ausstieg_weiter,
     pad_wie_osd_weiter, pad_wie_osd_setzen, pad_wie_osd_art,
@@ -1349,7 +1348,7 @@ from fe.input import (
 )
 
 from fe.art import (
-    decode_png, BadgeCache, ArtCache, _art_path_in, _art_index,
+    decode_png, ArtCache, _art_path_in, _art_index,
     cover_ordner_neu,
     art_path, mra_meta, get_meta, metadaten_vorwaermen, ART, ART_BASE,
     # Build 353: der Stand der Spieldaten je System (Merker der
@@ -1368,15 +1367,18 @@ from fe.art import (
     # in fe/art.py), nicht das Modul. "ART.docs_bildart(...)" sieht
     # richtig aus und waere auf dem Geraet ein AttributeError gewesen.
     docs_bildart, docs_bildarten, DOCS_BILDARTEN, DOCS_BILDART_NAME,
-    ART_HD, SYSART_BASE, SYSART_FOTO_BASE, META_BASE, BADGE_DIR,
+    ART_HD, SYSART_BASE, SYSART_FOTO_BASE, META_BASE,
     RA_BADGE_URL, BADGES, _category_art_key,
     prewarm_thumb, prewarm_thumb_mehrfach, thumb_cache_has,
     _thumb_cache_key, THUMB_CACHE_BASE, THUMB_ALGO_VERSION,
     thumb_cache_stand,
-    thumb_cache_stand_modus, thumb_cache_leeren, thumb_cache_bilanz,
+    thumb_cache_stand_modus, thumb_cache_leeren,
     thumb_cache_schuetzen, thumb_cache_modus_setzen, thumb_cache_lesen,
     alten_flachen_cache_aufraeumen,
     thumb_cache_namen, thumb_cache_bedarf_setzen,
+    # Build 442: Aufraeumen
+    thumb_cache_neu_zaehlen, geschuetzte_miniaturen, thumb_cache_ordner,
+    cover_basis_alle, vergleichsname, _ohne_fuehrende_nummer,
     rechtecke_kopieren as _c_rechtecke_kopieren,
     # Build 352: der Wirbel der Zeitmaschine (C, ab Fassung 9).
     wirbel_da as _c_wirbel_da, wirbel_zeichnen as _c_wirbel_zeichnen,
@@ -1564,6 +1566,10 @@ import fe.menu_bild as MENUBILD
 import fe.rueckkehr_wache as RKWACHE
 import fe.spielstaende as SPST
 import fe.speicherplatz as SPLATZ
+import fe.aufraeumen as AUFR   # Build 442: Cover ohne Spiel
+import fe.scan as SCAN
+from fe.settings import (rom_filter_enabled, einzelordner_aufloesen,
+                         multidisc_buendeln)
 import fe.problemloeser as PL
 import fe.ra_umgehung as RAU
 import fe.ladebild as LB                               # Build 383
@@ -1572,7 +1578,7 @@ import fe.verwaltung as VW                             # Build 387
 import fe.system_texte as SYSTEXTE
 import fe.corestand as CSTAND
 import fe.zaparoo as ZAP
-from fe.prewarm import (PREWARMER, auftraege_bauen, Doppelkern,
+from fe.prewarm import (PREWARMER, Doppelkern,
                         auftraege_und_nachladen)
 from fe.nachladen import MiniaturLader
 
@@ -1586,7 +1592,7 @@ from fe.scan import (
     GAMES_CACHE, GAMES_CACHE_OLD_JSON, NETWORK_WAIT_FILE, SCAN_LOGIC_VERSION,
     _count_tree_items, _dedupe_items, _empty_node, _games_signature,
     rom_wurzeln, system_zu_pfad,
-    _has_network_mount, _merge_node, _node_count, _scan_folder_tree,
+    _has_network_mount, _scan_folder_tree,
     _scan_games_disk, _sig_expects_usb, _wait_for_network_ready, _wait_for_usb_stable,
     letzter_scan_hatte_nas, ordner_sind_dazugekommen,
     _wrap_flat, network_wait_enabled, save_network_wait, scan_cores,
@@ -1617,14 +1623,14 @@ def _has_network():
         return False
 
 from fe.update_check import (
-    UPDATE_CHECK_DISABLED_FLAG_FILE, UPDATE_CHECK_STATE_FILE, UPDATE_CHECK_URL, _parse_version,
+    UPDATE_CHECK_STATE_FILE, UPDATE_CHECK_URL,
     _version_newer, check_for_update, load_update_state, save_update_state,
     toggle_update_check, update_check_enabled, check_for_build_update,
 )
 from fe.timekeeping import (
-    NTP_EPOCH_OFFSET, NTP_SERVER, TIMEZONE_OFFSET_FILE, TIMEZONE_STEPS,
-    _apply_ntp_result, _ntp_time, cycle_timezone_offset, format_timezone_offset,
-    get_ntp_sync_ok, load_timezone_offset, save_timezone_offset, sync_system_clock_from_ntp,
+    TIMEZONE_OFFSET_FILE,
+    _apply_ntp_result, cycle_timezone_offset, format_timezone_offset,
+    get_ntp_sync_ok, load_timezone_offset, sync_system_clock_from_ntp,
     zeitzone_text,
 )
 
@@ -2440,6 +2446,10 @@ class Frontend:
         self.miniaturen_hg = MINIHG.MiniaturenHintergrund(
             cachedir_fn=lambda: _fa_hg.THUMB_CACHE_DIR)
         self._mh_bedarf_gesetzt = False
+        # Build 441: Hintergrund-Prozesse stehen, solange geblaettert wird
+        self._hg_sperre = threading.Lock()
+        self._hg_gehalten = False
+        self._hg_spiel = False
         # Build 439: alte Miniaturen einmal auf JPG (fe/miniaturen_jpg.py)
         self.jpg_umstellung = MINIJPG.Umstellung()
         self._jpg_umstellung_ab = time.monotonic() + self.JPG_UMSTELLUNG_NACH
@@ -2752,6 +2762,11 @@ class Frontend:
         # Rechteck der zuletzt gezeichneten Karte unter dem
         # Kategorie-Abzeichen, oder None (Build 110).
         self._artbox_karte = None
+        # Build 441: das ganze Rechteck, das die Artbox zuletzt bemalt hat
+        # (Karte samt Schatten, oder der Platzhalter), und fuer welchen
+        # Stand des Puffers das gilt - siehe _artbox_raeumen().
+        self._artbox_flaeche = None
+        self._artbox_gen = -1
         # Die gespeicherten Randwerte gelten ab sofort - VOR dem ersten
         # layout_cats()/layout_items(), sonst rechnete der erste
         # Bildaufbau noch mit der Vorgabe.
@@ -3334,6 +3349,7 @@ class Frontend:
         # weiss man nicht, welchen man gerade misst.
         if hasattr(self, "_t_letzte_marke"):
             self._startmarke("davon scan_games()")
+        self._aufr_faellig = True        # Build 442: _aufraeum_tick()
         self._rom_melder_starten()
         if hasattr(self, "_t_letzte_marke"):
             self._startmarke("davon ROM-Waechter angemeldet")
@@ -8703,6 +8719,7 @@ class Frontend:
             self._prominent_message_until = time.monotonic() + prominent_duration
             message = None
         elif message:
+            message = self._meldung_passend(message)     # Build 441
             # Schutzfenster setzen (siehe Kommentar bei
             # self._popup_message_until in __init__) - 2 Sekunden sind
             # grosszuegig genug, um eine kurze Meldung sicher lesen zu
@@ -9586,7 +9603,8 @@ class Frontend:
                      and getattr(self, "_pgc_fast_key", None) == _fast_key
                      and getattr(self, "_pgc_fast_gen", -1)
                      == fb.full_redraw_gen
-                     and not self._force_full_redraw)
+                     and not self._force_full_redraw
+                     and not self._artbox_in_statuszeile())
         self._pgc_fast_taken = _pgc_fast
         self._force_full_redraw = False
         if not _pgc_fast:
@@ -11077,6 +11095,9 @@ class Frontend:
             return False
         if time.monotonic() < getattr(self, "_rainbow_cursor_until", 0):
             return False
+        # Build 441: siehe _artbox_in_statuszeile()
+        if self._artbox_in_statuszeile() and not self._artbox_auslassen():
+            return False
 
         # BUILD 320: DEN COVER-SCHUTZ AUCH HIER AUFFRISCHEN.
         #
@@ -11218,17 +11239,52 @@ class Frontend:
             #    Tabelle bei _pgc_fast) - statt 11 ms je Schritt.
             self._pgc_fast_key = None
         else:
+            # BUILD 441: DIE SPALTE WIRD NICHT MEHR JEDES MAL FREIGERAEUMT.
+            # Hier lief bei jedem Schritt _bg_fill() ueber die ganze
+            # Spalte (beim Nutzer "bg=11"), danach wurde dieselbe Karte an
+            # derselben Stelle neu gezeichnet und die ganze Spalte auf den
+            # Schirm kopiert. Steht die Karte noch da - _artbox_flaeche
+            # gilt fuer genau diesen Stand des Puffers -, wird nur das
+            # Abzeichen daraufgelegt; passt sie nicht (Platzhalter,
+            # anderes Mass), raeumt _artbox_raeumen() genau das Alte weg.
             _tbg = time.monotonic()
-            self._bg_fill(art_x0, art_y0, art_w, art_h)
+            _alt_fl = self._artbox_flaeche
+            _bekannt = (_alt_fl is not None
+                        and self._artbox_gen == fb.full_redraw_gen)
+            if not _bekannt:
+                self._bg_fill(art_x0, art_y0, art_w, art_h)
+                self._artbox_karte = None
+                _alt_fl = (art_x0, art_y0, art_w, art_h)
             self._perf_bg = (getattr(self, "_perf_bg", 0)
                              + (time.monotonic() - _tbg))
-            # Die Flaeche ist gerade freigeraeumt worden - was auch
-            # immer dort stand, steht nicht mehr da.
-            self._artbox_karte = None
             _tart = time.monotonic()
-            self._draw_cat_artbox(L)
+            self._draw_cat_artbox(L, karte_erhalten=_bekannt)
             self._perf_art = (getattr(self, "_perf_art", 0)
                               + (time.monotonic() - _tart))
+            _neu_fl = self._artbox_flaeche
+            if self._artbox_in_statuszeile():
+                # Wie im vollen Aufbau: die Statuszeile zuletzt.
+                self._draw_status_bar(L)
+            # Was weggeraeumt wurde, hat _bg_fill() selbst eingetragen -
+            # hier kommt das neu Gezeichnete dazu - nach oben und unten
+            # bis an die Textzeilen heran: _rechtecke_statt_band()
+            # verlangt, dass die Rechtecke jede Zeile des Bandes
+            # abdecken, und schon vier offene Bildzeilen zwischen Zeile
+            # und Karte hiessen "ganzes Band kopieren".
+            if self._flip_spuren is not None:
+                _oben, _tief = _neu_fl[1], _neu_fl[1] + _neu_fl[3]
+                if self._flip_spuren:
+                    _oben = min(_oben, min(y + h for (_x, y, _w, h)
+                                           in self._flip_spuren))
+                    _tief = max(_tief, max(y for (_x, y, _w, _h)
+                                           in self._flip_spuren))
+                _r = self._spalten_rechteck(_neu_fl[0], _neu_fl[2],
+                                            _oben, _tief)
+                if _r:
+                    self._flip_spuren.append(_r)
+            art_y0 = max(0, min(_alt_fl[1], _neu_fl[1]))
+            art_h = min(H, max(_alt_fl[1] + _alt_fl[3],
+                               _neu_fl[1] + _neu_fl[3])) - art_y0
             # Nur wenn wirklich dort gezeichnet wurde, muss der kopierte
             # Streifen bis zur Spalte reichen. Das ist der eigentliche
             # Gewinn: ohne diese zwei Zeilen bleibt das Band bei den
@@ -12207,6 +12263,37 @@ class Frontend:
             return
         fb.text(x, y, text, ls, C_DIM, C_BG)
 
+    def _artbox_in_statuszeile(self):
+        """Reicht die zuletzt gezeichnete Karte (ein bildhohes Abzeichen
+        samt Schatten) in die Statuszeile? Dann laesst sie sich nicht
+        einzeln wegraeumen, ohne dort Schrift mitzunehmen - es wird voll
+        aufgebaut. Kommt bei den mitgelieferten Abzeichen nicht vor."""
+        fl = self._artbox_flaeche
+        if fl is None:
+            return False
+        s = _skala(self.fb.width, self.fb.height)
+        oy = self.fb.height * OVERSCAN_Y // 100
+        return fl[1] + fl[3] > self.fb.height - oy - 13 * s
+
+    def _artbox_raeumen(self, neu):
+        """BUILD 441: wegraeumen, was die Artbox zuletzt bemalt hat, wenn
+        das neue Bild es nicht genau ueberdeckt.
+
+        Gefunden mit einem Zufallslauf ueber die ganze Oberflaeche: hat
+        eine Kategorie kein Abzeichen, steht dort ein Platzhalter, der
+        schmaler und hoeher ist als die Karte. Der schnelle Seitenaufbau
+        raeumte gar nichts frei (Rand und Schatten der alten Karte blieben
+        stehen), der leichte Navigationspfad nur die Spalte ohne den
+        Schatten rechts daneben."""
+        alt = self._artbox_flaeche
+        if alt is None or alt == neu:
+            return
+        x, y, w, h = alt
+        x1, y1 = min(x + w, self.fb.width), min(y + h, self.fb.height)
+        x, y = max(0, x), max(0, y)
+        if x1 > x and y1 > y:
+            self._bg_fill(x, y, x1 - x, y1 - y)
+
     def _draw_cat_artbox(self, L, karte_erhalten=False):
         """Zeigt rechts neben der Kategorienliste ein Logo/Cover fuer
         das gerade markierte System (aus SYSART_BASE/<Systemkey>.art).
@@ -12291,7 +12378,11 @@ class Frontend:
             # Weg - der leichte Navigationspfad raeumt die ganze
             # Artbox-Flaeche vorher frei (_bg_fill()), dort MUSS sie neu
             # gezeichnet werden.
+            flaeche = (karte[0], karte[1], karte[2] + 4 * s,
+                       karte[3] + 4 * s)
             if not (karte_erhalten and self._artbox_karte == karte):
+                if karte_erhalten:
+                    self._artbox_raeumen(flaeche)
                 fb.karte_mit_schatten(ax - kpad, ay - kpad,
                                       aw + 2 * kpad, ah + 2 * kpad,
                                       3 * s, C_PANEL, fb._darken(C_BG, 0.55),
@@ -12300,14 +12391,19 @@ class Frontend:
             self.blit(ax, ay, aw, ah, pix)
         else:
             # Kein Abzeichen: der Platzhalter kommt an dieselbe Stelle.
-            # Lag dort eben noch eine Karte, koennte ihr Rand seitlich
-            # ueberstehen - deshalb vermerken, dass keine mehr steht.
+            # Lag dort eben noch eine Karte, steht ihr Rand seitlich
+            # ueber - Build 441 raeumt sie weg.
+            flaeche = (x0 + pad, y0, art_w - 2 * pad, box_h)
+            if karte_erhalten:
+                self._artbox_raeumen(flaeche)
             self._artbox_karte = None
             fb.rect(x0 + pad, y0, art_w - 2 * pad, box_h, C_ACCENT2)
             fb.text(x0 + pad + 4 * s, y0 + box_h // 2 - 4 * s,
                     t("no_artwork_1"), s, C_DIM, C_ACCENT2)
             fb.text(x0 + pad + 4 * s, y0 + box_h // 2 + 5 * s,
                     t("no_artwork_2"), s, C_DIM, C_ACCENT2)
+        self._artbox_flaeche = flaeche
+        self._artbox_gen = fb.full_redraw_gen
 
     # ------------------------------------------------------------------
     # Seite 1: Liste + (falls vorhanden) grosse Boxart-Spalte
@@ -13764,6 +13860,7 @@ class Frontend:
             _unten = min(geo["unten"], _unten + s)
             self._restore_row_bg(tx, ty - 2 * s, tb,
                                  max(0, _unten - (ty - 2 * s)))
+            _geraeumt_bis = _unten
 
         # Die Mitte zuletzt - siehe oben.
         for versatz, x, y, bb, hh in sorted(
@@ -13854,6 +13951,9 @@ class Frontend:
             _b_unten = self._beschreibung_zeichnen(
                 _bx, iy + 4 * s, geo["unten"], _bb, item, item_syskey, s)
         self._flow_text_unten = max(iy, _b_unten or 0)
+        if schnell:
+            self._textspur_unten(tx, tb, _geraeumt_bis,
+                                 self._flow_text_unten)
 
         self._fusszeile_zeichnen(ox, L["footer_y"], s, message)
         self._draw_search_overlay()
@@ -13864,6 +13964,22 @@ class Frontend:
             if not (not self._search_mode
                     and self._rechtecke_flippen(_spuren)):
                 fb.flip(skip_vsync=self._vsync_ueberspringen(None))
+
+    def _textspur_unten(self, x, breite, geraeumt_bis, unten):
+        """BUILD 441: ein Text, der TIEFER reicht als der vorige, muss
+        auch auf den Schirm.
+
+        In Galerie und Coverflow der Spieleliste wird nur so tief
+        freigeraeumt, wie der VORIGE Text reichte (Build 217), und auf
+        den Schirm geht nur, was freigeraeumt wurde (Build 215). War der
+        neue Text laenger - mehr Datenzeilen, oder eine Beschreibung nach
+        einem Spiel ohne -, stand er im Puffer richtig, die unteren
+        Zeilen kamen aber nie auf den Schirm. Auf der Hauptseite wurde
+        genau das in Build 237 behoben, hier nicht. Gemeldet wird nur der
+        Streifen unterhalb des Geraeumten."""
+        if self._flip_spuren is not None and unten > geraeumt_bis:
+            self._flip_spuren.append((x, geraeumt_bis, breite,
+                                      unten - geraeumt_bis))
 
     def _draw_items_galerie(self, items, syskey, L, message, flip):
         """Ansicht D: ein grosses Cover links, die Spieldaten rechts,
@@ -13916,13 +14032,21 @@ class Frontend:
         seite = self.item_i // proleiste
         self.scroll = min(seite * proleiste, max(0, total - 1))
 
+        # BUILD 441: die Seite der Leiste (self.scroll) steht nicht mehr im
+        # Schluessel - dasselbe wie auf der Hauptseite seit Build 433
+        # (siehe _draw_cats_galerie()). Bei einem Seitenwechsel aendert
+        # sich zusaetzlich nur das Band der Leiste; fb.clear(), Kopfzeile
+        # und das ganze Bild auf den Schirm waren dafuer nicht noetig.
         fast_key = (self.cat_i, tuple(self.nav_path), total, fb.width,
-                    fb.height, self.scroll, proleiste)
+                    fb.height, proleiste)
         schnell = (getattr(self, "_galerie_fast_key", None) == fast_key
                    and getattr(self, "_galerie_fast_gen", -1)
                    == fb.full_redraw_gen
                    and not self._force_full_redraw
                    and not self._overlay_active())
+        seitenwechsel = (schnell and getattr(self, "_galerie_scroll", None)
+                         != self.scroll)
+        self._galerie_scroll = self.scroll
         alt_platz = getattr(self, "_galerie_markiert", None)
 
         if not schnell:
@@ -14080,6 +14204,7 @@ class Frontend:
             _unten = min(geo["leiste_y"] - 4 * s, _unten + s)
             self._restore_row_bg(tx, ty - 2 * s, tb,
                                  max(0, _unten - (ty - 2 * s)))
+            _geraeumt_bis = _unten
         titel = item[0]
         t_scale = 2 * s
         if len(titel) > max(4, maxc // 2):
@@ -14150,6 +14275,9 @@ class Frontend:
         # Beschreibung endet die Spalte bei den Datenzeilen (iy), mit
         # Beschreibung bei deren letzter Zeile.
         self._galerie_text_unten = max(iy, _b_unten or 0)
+        if schnell:
+            self._textspur_unten(tx, tb, _geraeumt_bis,
+                                 self._galerie_text_unten)
 
         # ---- Leiste mit den Nachbarn ----
         ly = geo["leiste_y"]
@@ -14178,13 +14306,19 @@ class Frontend:
                 self._kachel_platzhalter(x, ly, kb, kh, items[idx][0], s,
                                          idx == self.item_i)
 
-        if schnell and alt_platz is not None:
+        if schnell and alt_platz is not None and not seitenwechsel:
             # Nur die beiden betroffenen Kacheln - der Rest der Leiste
             # steht unveraendert im Puffer.
             if alt_platz != platz_neu:
                 _leisten_kachel(alt_platz, True)
             _leisten_kachel(platz_neu, True)
         else:
+            if seitenwechsel:
+                # Build 441: das ganze Band - auf der letzten Seite stehen
+                # weniger Kacheln, und die alten dahinter muessen weg.
+                d = 3 * s
+                self._restore_row_bg(ox - d, ly - d,
+                                     fb.width - 2 * ox + 2 * d, kh + 2 * d)
             platz = 0
             while (ox + platz * (kb + geo["abstand"]) + kb
                    <= fb.width - ox) and self.scroll + platz < total:
@@ -15512,7 +15646,9 @@ class Frontend:
         # --- Name gross, darunter die Zahlen.
         tx, ty, tb = geo["text_x"], geo["text_y"], geo["text_b"]
         skala = self._fit_scale(name, tb, 2 * s)
-        fb.text(tx, ty, name, skala, C_TITLE, C_PANEL)
+        # Build 441: gekuerzt, wenn selbst die kleinste Schrift nicht reicht
+        fb.text(tx, ty, name[:max(1, tb // (8 * skala))], skala, C_TITLE,
+                C_PANEL)
         ty += 10 * skala + 6 * s
         # Build 317: die Eintragszahl kommt aus dem Zaehlwerk (alle
         # auf einmal, rekursiv), die Favoriten einzeln und nur hier -
@@ -15542,10 +15678,14 @@ class Frontend:
                 fb.rect(kx, ty, kb, 2 * s,
                         akzent if k == 0 else fb._darken(akzent, 0.5))
                 fb.text(kx + 5 * s, ty + 5 * s,
-                        wert[:max(1, kb // (8 * s))], s, C_TITLE,
-                        kasten_rgb)
+                        wert[:max(1, (kb - 6 * s) // (8 * s))], s,
+                        C_TITLE, kasten_rgb)
                 fb.text(kx + 5 * s, ty + 5 * s + 11 * s,
-                        was[:max(1, kb // (8 * tn))], tn, C_DIM,
+                        # Build 441: der Einzug von 5*s zaehlt mit -
+                        # sonst laeuft die Schrift aus dem Kasten (und
+                        # beim dritten aus dem Feld: der Rest blieb beim
+                        # Blaettern stehen).
+                        was[:max(1, (kb - 6 * s) // (8 * tn))], tn, C_DIM,
                         kasten_rgb)
             ty += kh + 8 * s
         # --- Balken: Anteil an der groessten Kategorie.
@@ -15797,8 +15937,12 @@ class Frontend:
                 # beim Weiterschalten die alten Namen stehen -
                 # derselbe Fehler wie in Build 125 und 128, nur an
                 # einer neuen Stelle.
+                # Build 441: bis unter die Schrift gerechnet (sie steht
+                # 3*s unter der Karte und ist 8*tn hoch). 13*tn waren bei
+                # 720p eine Bildzeile zu wenig: die Unterlaengen (g, p,
+                # Klammern) kamen nicht auf den Schirm.
                 unten_h = (hh + 2 * rand if mitte
-                           else hh + rand + 13 * tn)
+                           else hh + rand + 4 * s + 8 * tn)
                 self._restore_row_bg(x - rand, y - rand,
                                      bb + 2 * rand, unten_h)
             self._restore_row_bg(tx, ty - 2 * s, tb,
@@ -17600,6 +17744,10 @@ class Frontend:
                     _lt0 = time.monotonic()
                     if self._jpg_umstellung_tick():
                         self._leerlauf_buchen("JPG-Umstellung", _lt0)
+                    # Build 442: sind Spiele verschwunden?
+                    _lt0 = time.monotonic()
+                    if self._aufraeum_tick():
+                        self._leerlauf_buchen("Aufraeumen", _lt0)
                 if need_mq and not any_dialog and not nav_active:
                     self.marquee_tick()
                 # Beim schnellen Scrollen uebersprungene Cover ~COVER_SETTLE
@@ -18764,7 +18912,8 @@ class Frontend:
     # jedes, bei gut vier Schritten je Sekunde. Was es auf dem Geraet
     # wirklich ist, steht in Abschnitt O ("ohne Cover x von y").
     #
-    # NUR MIT "COVER SOFORT". Ohne den Schalter wird die Boxart-Spalte
+    # NICHT, SOLANGE DIE SPALTE AUSGELASSEN WIRD (bis Build 440: nur mit
+    # "COVER SOFORT"). Ohne den Schalter wird die Boxart-Spalte
     # waehrend des Scrollens gar nicht gezeichnet (Build 96) - dann
     # waere jedes vorausgelesene Bild Arbeit fuer nichts, und Build
     # 301 ("keine Hintergrundarbeit waehrend aktiver Eingabe") gilt
@@ -18852,7 +19001,15 @@ class Frontend:
         """Die Cover der naechsten Eintraege beim Nachlade-Faden
         anmelden - siehe den Block darueber. Rueckgabe: die Liste der
         angemeldeten (pfad, breite, hoehe), fuer den Test."""
-        if not cover_sofort_enabled():
+        # BUILD 441: ohne "Cover sofort" gilt das nur noch, solange die
+        # Spalte wegen einer gehaltenen Taste ausgelassen wird. Beim
+        # Antippen wird sie bei jedem Schritt gezeichnet - und bis hierher
+        # las der Hauptfaden das Cover dafuer jedes Mal selbst von der
+        # Karte (im Schrittzaehler: 24 von 30 Schritten), obwohl der
+        # zweite Kern in den Pausen dazwischen nichts tat. Angemeldet
+        # werden dieselben naechsten Eintraege wie mit dem Schalter.
+        if (not cover_sofort_enabled() and self.fb.height >= KOMPAKT_H
+                and self._scroll_serie_aktiv()):
             return []
         lader = getattr(self, "lader", None)
         if lader is None:
@@ -19624,22 +19781,6 @@ class Frontend:
                 % name)
         return pads
 
-    def _pad_hinweis_zeigen(self, pads):
-        """Der Hinweis zu Pads im Xbox-Modus - je Pad nur einmal."""
-        try:
-            offen = PL.pad_hinweis_offen(pads)
-        except Exception:                                # noqa: BLE001
-            return False
-        if not offen:
-            return False
-        self._textseite(t("pad_hinweis_titel"),
-                        [(t("pl_pad", n), C_TEXT) for n in offen])
-        self.inp.read_action(timeout=30.0)
-        PL.pad_hinweis_merken(offen)
-        self._force_full_redraw = True
-        self.draw()
-        return True
-
     def boxart_nachladen(self):
         """System -> Wartung -> Boxarts nachladen: erst der Tipp zu Update
         All, dann auf Wunsch das Skript. True, wenn es im Vordergrund lief
@@ -19880,6 +20021,52 @@ class Frontend:
                         else "thumb_prewarm_done", mh.gerechnet, dauer),
                       prominent=True)
         return True
+
+    # Build 441: so lange nach der letzten Taste laufen die Prozesse im
+    # Hintergrund weiter.
+    HINTERGRUND_RUHE = 2.0
+
+    def _hintergrund_prozesse(self):
+        return [p for p in (getattr(self, "cover_laden", None),
+                            getattr(self, "miniaturen_hg", None),
+                            getattr(self, "jpg_umstellung", None))
+                if p is not None]
+
+    def _hintergrund_halten(self):
+        """BUILD 441: bei jeder Eingabe gerufen - Cover-Download,
+        Miniaturen und JPG-Umstellung stehen, solange geblaettert wird.
+
+        Sie laufen mit niedrigster Prioritaet, aber das hilft nur beim
+        Rechnen: die SD-Karte kennt keine Prioritaet (ob ionice wirkt,
+        haengt vom Kernel ab), und jeder Schreibzugriff laesst das Lesen
+        eines Covers warten. SIGSTOP kostet nichts, und weiter geht es
+        HINTERGRUND_RUHE Sekunden nach der letzten Taste - aus einem
+        eigenen Faden, damit es auch in einem Menue oder Dialog
+        weitergeht, der seine eigene Schleife hat."""
+        if self._hg_gehalten:
+            return False
+        with self._hg_sperre:
+            gehalten = [p for p in self._hintergrund_prozesse()
+                        if p.anhalten()]
+            if not gehalten:
+                return False
+            self._hg_gehalten = True
+        threading.Thread(target=self._hintergrund_abwarten,
+                         args=(gehalten,), name="hintergrund-ruhe",
+                         daemon=True).start()
+        return True
+
+    def _hintergrund_abwarten(self, gehalten):
+        while (time.monotonic() - self._last_input_time
+               < self.HINTERGRUND_RUHE):
+            time.sleep(0.2)
+        with self._hg_sperre:
+            self._hg_gehalten = False
+            # Laeuft inzwischen ein Spiel, bleiben sie stehen -
+            # back_to_frontend() laesst sie weiterlaufen.
+            if not self._hg_spiel:
+                for p in gehalten:
+                    p.weiter()
 
     # Build 439: so lange nach dem Start wird gewartet, bevor die alten
     # Miniaturen umgestellt werden - der Start und die ersten Schritte
@@ -22844,9 +23031,13 @@ class Frontend:
         # hoch) und macht die Luecke zu null.
         # Build 435: der Cover-Download steht, solange gespielt wird
         # (fe/cover_laden.py) - weiter geht es in back_to_frontend().
-        self.cover_laden.anhalten()
-        self.miniaturen_hg.anhalten()       # Build 436
-        self.jpg_umstellung.anhalten()      # Build 439
+        # Build 441: unter der Sperre und mit Vermerk - der Faden aus
+        # _hintergrund_halten() darf sie nicht mitten im Spiel wecken.
+        with self._hg_sperre:
+            self._hg_spiel = True
+            self.cover_laden.anhalten()
+            self.miniaturen_hg.anhalten()       # Build 436
+            self.jpg_umstellung.anhalten()      # Build 439
         PREWARMER.beenden()
         self.lader.beenden()
         self.logo_lader.beenden()
@@ -27054,6 +27245,425 @@ class Frontend:
         self._force_full_redraw = True
         self.draw()
 
+    # ------------------------------------------------------------------
+    # BUILD 442: AUFRAEUMEN (fe/aufraeumen.py) - Cover und Miniaturen ohne
+    # Spiel. Was dort steht, entscheidet; hier wird gefragt und gezeigt.
+    # ------------------------------------------------------------------
+    AUFR_RUHE = 20.0        # so lange ruhig, bevor gezaehlt wird
+
+    def _aufr_lage(self, jetzt=True):
+        """(Systeme, {System: fehlender Ordner}) - jetzt nachgesehen, mit
+        jetzt=False der Stand des letzten Einlesens (ohne die Laufwerke
+        zu fragen; fuer den Leerlauf)."""
+        systeme = self._rom_systeme()
+        zuletzt = SCAN.ordner_zuletzt()
+        AUFR.merken(zuletzt)
+        fehlend = AUFR.fehlende(SCAN.ordner_jetzt() if jetzt else zuletzt)
+        orte = [(ROMORTE.wirklicher_pfad(p), o)
+                for p, o in ROMORTE.laden()]
+        return systeme, AUFR.sperren(systeme, fehlend, orte)
+
+    def _aufraeum_tick(self, jetzt=None):
+        """Im Leerlauf, einmal nach jedem Einlesen: sind Spiele
+        verschwunden, kommt EIN Hinweis auf das Aufraeumen. Geloescht
+        oder gesucht wird von selbst nichts. True, wenn gearbeitet
+        wurde."""
+        if not getattr(self, "_aufr_faellig", False):
+            return False
+        jetzt = time.monotonic() if jetzt is None else jetzt
+        if (self.page not in (0, 1)
+                or jetzt - self._last_input_time < self.AUFR_RUHE):
+            return False
+        self._aufr_faellig = False
+        try:
+            systeme, gesperrt = self._aufr_lage(jetzt=False)
+            bekannt = set(e[1] for e in systeme)
+            zahlen = {}
+            for _name, node, sk in self.cats:
+                # Ohne Arcade: Update All benennt dort staendig um.
+                if sk in bekannt and node:
+                    zahlen[sk] = zahlen.get(sk, 0) + _count_tree_items(node)
+            form = [int(bool(f())) for f in (
+                rom_filter_enabled, einzelordner_aufloesen,
+                multidisc_buendeln)]
+            weg = AUFR.spiele_vergleichen(zahlen, form, gesperrt)
+        except Exception:                                # noqa: BLE001
+            LOG("Aufraeumen: Zaehlen fehlgeschlagen:\n"
+                + traceback.format_exc())
+            return True
+        if weg:
+            LOG("Aufraeumen: %d Spiele sind verschwunden" % weg)
+            self._force_full_redraw = True
+            self.draw(t("ar_spiele_weg", weg), prominent=True)
+        return True
+
+    def _aufr_fortschritt(self, titel_key):
+        """fortschritt(nr, anzahl, ...) fuer fe/aufraeumen.py: zeichnet
+        hoechstens zehnmal je Sekunde, eine Taste bricht ab."""
+        t0 = time.monotonic()
+        zuletzt = [None]
+
+        def melden(nr=0, anzahl=1, *_rest):
+            jetzt = time.monotonic()
+            if zuletzt[0] is not None and jetzt - zuletzt[0] < 0.1:
+                return False
+            zuletzt[0] = jetzt
+            self._draw_prewarm_progress(nr, max(1, anzahl), 0, t0,
+                                        sammeln=True, titel_key=titel_key)
+            return self.inp.read_action(timeout=0) is not None
+        return melden
+
+    def _aufr_behalten(self, melden):
+        """(Schluessel, Kaesten): die Miniaturen, die ein Cover der
+        jetzigen Spieleliste braucht - gerechnet wie "Miniaturen
+        vorbereiten", nur ohne Bilder. (None, None) ohne Kasten."""
+        geo = self._vorbereitung_geo()
+        if geo is None:
+            return None, None
+        geos = self.vorbereitungs_kaesten(geo)
+        ziele = set(self.kategorie_logo_auftraege())
+        kaesten = set()
+        alle = self._alle_spiel_eintraege()
+        for nr, (item, sk) in enumerate(alle):
+            if not nr % 100 and melden(nr, len(alle)):
+                raise AUFR.Abgebrochen()
+            for g in geos:
+                try:
+                    z = self.cover_pfad_und_kasten(item, sk, g)
+                except Exception:                        # noqa: BLE001
+                    z = None
+                if z:
+                    ziele.add(z)
+                    kaesten.add(z[1:])
+        return set(_thumb_cache_key(*z) for z in ziele), kaesten
+
+    def aufraeumen_suchen(self):
+        """-> (Funde, alte Miniaturen, Miniaturen je System, Grund). Der
+        Grund ist gesetzt, wenn die Miniaturen nicht angesehen wurden.
+        Wirft AUFR.Abgebrochen."""
+        systeme, gesperrt = self._aufr_lage()
+        keys, wurzeln = [], {}
+        for e in systeme:
+            if e[1] not in keys:
+                keys.append(e[1])
+        for pfad, sk in SCAN.rom_wurzeln():
+            wurzeln.setdefault(sk, []).append(pfad)
+        # Die 0MHz-Sammlung liegt neben den Spieleordnern.
+        wurzeln.setdefault("AO486", []).extend(
+            p for p in glob.glob(COMPUTER.DOS_MGL_MUSTER)
+            if os.path.isdir(p))
+        keys.append(AUFR.ARCADE)
+        wurzeln[AUFR.ARCADE] = [
+            p for p in glob.glob(os.path.join(SCAN.BASE, "_*"))
+            if "arcade" in os.path.basename(p).lower() and os.path.isdir(p)]
+        # Namen, die immer gelten: alles, was irgendeine Liste zeigt
+        # (auch Favoriten und Zuletzt gespielt), und die Basis-Cover.
+        namen = {}
+        for item, cat_sk in self._alle_spiel_eintraege():
+            sk = self._item_syskey(item, cat_sk)
+            if sk:
+                namen.setdefault(sk, set()).add(
+                    item[2] if item[1] == "folder" else item[0])
+        for sk in keys:
+            namen.setdefault(sk, set()).update(cover_basis_alle(sk))
+        funde = AUFR.cover_suchen(
+            (ART_HD, ART_BASE), keys, wurzeln, namen, vergleichsname,
+            _ohne_fuehrende_nummer, SCAN._zip_namen, gesperrt,
+            self._aufr_fortschritt("ar_sucht"))
+        # Fehlt ein Laufwerk, fehlen auch dessen Spiele in der Liste -
+        # und ihre Miniaturen saehen aus wie uebrig.
+        grund = next((f.gesperrt for f in funde if f.gesperrt), None)
+        if grund is None and gesperrt:
+            grund = sorted(gesperrt.values())[0]
+        if grund is not None:
+            return funde, [], {}, grund
+        melden = self._aufr_fortschritt("ar_sucht_mini")
+        behalten, kaesten = self._aufr_behalten(melden)
+        if not behalten or not kaesten:
+            return funde, [], {}, None
+        sicher = {}
+        for f in funde:
+            for pfad, _g in f.dateien:
+                for bw, bh in kaesten:
+                    k = _thumb_cache_key(pfad, bw, bh)
+                    if k not in behalten:
+                        sicher[k] = f.syskey
+        alte, je_system = [], {}
+        for pfad, g, sk in AUFR.miniaturen_suchen(
+                thumb_cache_ordner(), behalten, sicher,
+                geschuetzte_miniaturen(), fortschritt=melden):
+            if sk is None:
+                alte.append((pfad, g))
+            else:
+                je_system.setdefault(sk, []).append((pfad, g))
+        return funde, alte, je_system, None
+
+    def _aufr_name(self, sk):
+        if sk == AUFR.ARCADE:
+            return "Arcade"
+        for e in self._rom_systeme():
+            if e[1] == sk:
+                return e[0]
+        return sk
+
+    def aufraeumen_bildschirm(self):
+        """System -> Wartung -> Aufraeumen (Build 442)."""
+        basen = (ART_HD, ART_BASE)
+        self.inp._cancel_repeat()
+        meldung = None
+        while True:
+            if meldung:
+                # Eine eigene Seite: auf der Roehre bliebe in der Auswahl
+                # darunter kein Platz fuer den Satz.
+                self._textseite(t("ar_titel"), [(meldung, C_TEXT)])
+                self.inp.read_action(timeout=60.0)
+                self.inp._cancel_repeat()
+            n, b = AUFR.korb_stand(basen)
+            tun = ["suchen"]
+            optionen = [t("ar_suchen")]
+            if n:
+                tun += ["leeren", "zurueck"]
+                optionen += [t("ar_korb_leeren", n, SPLATZ.menge(b)),
+                             t("ar_korb_zurueck")]
+            tun.append(None)
+            optionen.append(t("ua_abbrechen"))
+            w = self._wizard_choice(t("ar_titel"), optionen,
+                                    hint_key="choice_hint_plain",
+                                    lines=[t("ar_erklaerung")])
+            was = None if w is None else tun[w]
+            if was is None:
+                break
+            cl = getattr(self, "cover_laden", None)
+            if cl is not None and (cl.proc is not None
+                                   or cl.fremd_laeuft()):
+                meldung = t("ar_download")
+                continue
+            PREWARMER.abbrechen()
+            self.inp._cancel_repeat()
+            try:
+                if was == "suchen":
+                    meldung = self._aufr_suchen_und_fragen(basen)
+                elif was == "zurueck":
+                    m = AUFR.korb_zurueck(
+                        basen, fortschritt=self._aufr_fortschritt(
+                            "ar_raeumt"))
+                    LOG("Aufraeumen: %d Cover zurueckgeholt" % m)
+                    meldung = t("ar_zurueckgeholt", m)
+                    self._aufr_merker_weg()
+                elif self._wizard_choice(
+                        t("ar_korb_frage"), [t("ar_nein"), t("ar_ja")],
+                        hint_key="choice_hint_plain",
+                        lines=[t("ar_korb_text", n,
+                                 SPLATZ.menge(b))]) == 1:
+                    m, mb = AUFR.korb_leeren(
+                        basen, fortschritt=self._aufr_fortschritt(
+                            "ar_raeumt"))
+                    LOG("Aufraeumen: Papierkorb geleert - %d Cover, %s"
+                        % (m, SPLATZ.menge(mb)))
+                    meldung = t("ar_korb_geleert", m, SPLATZ.menge(mb))
+                else:
+                    meldung = None
+            except AUFR.Abgebrochen:
+                meldung = t("ar_abgebrochen")
+            except Exception:                            # noqa: BLE001
+                LOG("Aufraeumen CRASH:\n" + traceback.format_exc())
+                meldung = t("ar_fehler")
+        self._force_full_redraw = True
+        self.draw()
+
+    def _aufr_merker_weg(self):
+        """Cover sind gekommen oder gegangen: alles vergessen, was sich
+        jemand ueber sie gemerkt hat."""
+        docs_caches_leeren()
+        quelldaten_vergessen()
+        thumb_cache_neu_zaehlen()
+        self.logo_vorrat_vergessen()
+
+    def _aufr_suchen_und_fragen(self, basen):
+        """Suchen, Liste zeigen, nachfragen, aufraeumen. -> Meldung."""
+        funde, alte, je_system, grund = self.aufraeumen_suchen()
+        LOG("Aufraeumen: %d alte Miniaturen%s; %s" % (
+            len(alte), " (uebersprungen: %s)" % grund if grund else "",
+            "; ".join("%s: %s" % (f.syskey, f.gesperrt and "gesperrt (%s)"
+                                  % f.gesperrt or "%d von %d Covern"
+                                  % (len(f.dateien), f.gesamt))
+                      for f in funde) or "keine Cover ohne Spiel"))
+        if not funde and not alte and grund is None:
+            AUFR.erledigt()
+            return t("ar_nichts")
+        an = self._aufr_liste(funde, alte, je_system, grund)
+        if an is None:
+            return None
+        if an == "neu":
+            return self._aufr_suchen_und_fragen(basen)
+        cover, mini = [], []
+        if None in an:
+            mini += alte
+        for f in funde:
+            if f.syskey in an:
+                cover += f.dateien
+                mini += je_system.get(f.syskey, [])
+        if not cover and not mini:
+            return None
+        if self._wizard_choice(
+                t("ar_frage"), [t("ar_nein"), t("ar_ja")],
+                hint_key="choice_hint_plain",
+                lines=[t("ar_frage_text", len(cover), len(mini))]) != 1:
+            return t("ar_abgebrochen")
+        melden = self._aufr_fortschritt("ar_raeumt")
+        fertig = AUFR.in_den_papierkorb(cover, basen, fortschritt=melden)
+        n, b = AUFR.loeschen(mini, melden)
+        self._aufr_merker_weg()
+        AUFR.erledigt()
+        LOG("Aufraeumen: %d Cover in den Papierkorb, %d Miniaturen "
+            "geloescht (%s)" % (len(fertig), n, SPLATZ.menge(b)))
+        return t("ar_fertig", len(fertig), n, SPLATZ.menge(b))
+
+    def _aufr_liste(self, funde, alte, je_system, grund):
+        """Die Fundliste mit Haken. -> Menge der gewaehlten Systeme (None
+        steht fuer die alten Miniaturen), "neu" nach dem Vergessen eines
+        Ordners, oder None fuer zurueck."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        s = _skala(W, H)
+        ox = W * OVERSCAN_X // 100
+        oy = H * OVERSCAN_Y // 100
+        maxc = max(10, (W - 2 * ox) // (8 * s))
+        zeilen = [("los", None)]
+        if alte:
+            zeilen.append(("mini", None))
+        elif grund is not None:
+            zeilen.append(("mini_gesperrt", None))
+        zeilen += [("cover", f) for f in funde if not f.gesperrt]
+        zeilen += [("gesperrt", f) for f in funde if f.gesperrt]
+        # Auffaellig viele sind NICHT vorausgewaehlt (siehe AUFFAELLIG).
+        an = set(f.syskey for f in funde
+                 if not f.gesperrt and not f.auffaellig)
+        if alte:
+            an.add(None)
+        wahl = oben = leer = 0
+        while True:
+            anzahl = groesse = 0
+            for art, f in zeilen:
+                if art == "mini" and None in an:
+                    teil = alte
+                elif art == "cover" and f.syskey in an:
+                    teil = f.dateien + je_system.get(f.syskey, [])
+                else:
+                    continue
+                anzahl += len(teil)
+                groesse += sum(g for _p, g in teil)
+            fb.clear(C_BG)
+            ts = self._fit_scale(t("ar_titel"), W - 2 * ox, s + 1)
+            fb.text(ox, oy, t("ar_titel"), ts, C_TITLE, C_BG)
+            y = oy + 10 * ts + 8 * s
+            sc = s - 1 if s > 1 else 1
+            hint = t("ar_hinweis")
+            unten = H - oy - self._hinweis_hoehe(hint, sc)
+            platz = max(1, (unten - y) // (13 * s))
+            oben = self._wahl_fenster(wahl, oben, platz, len(zeilen))
+            for i in range(oben, min(len(zeilen), oben + platz)):
+                art, f = zeilen[i]
+                farbe = C_TEXT
+                ende = ""
+                if art == "los":
+                    text = t("ar_los", anzahl, SPLATZ.menge(groesse))
+                    if not anzahl:
+                        farbe = C_DIM
+                elif art == "mini":
+                    text = ("[x] " if None in an else "[ ] ") + t(
+                        "ar_mini", len(alte),
+                        SPLATZ.menge(sum(g for _p, g in alte)))
+                elif art == "mini_gesperrt":
+                    text, farbe = t("ar_mini_gesperrt"), C_DIM
+                elif art == "gesperrt":
+                    text = t("ar_gesperrt" if self._aufr_fehlt(f)
+                             else "ar_unlesbar", self._aufr_name(f.syskey))
+                    farbe = C_DIM
+                else:
+                    g = f.groesse + sum(
+                        x for _p, x in je_system.get(f.syskey, []))
+                    text = ("[x] " if f.syskey in an else "[ ] ") + t(
+                        "ar_zeile", self._aufr_name(f.syskey),
+                        len(f.dateien), SPLATZ.menge(g))
+                    if f.auffaellig:
+                        ende, farbe = t("ar_viele"), (230, 160, 60)
+                if i == wahl:
+                    farbe = accent_for(None)
+                text = ("> " if i == wahl else "  ") + text
+                if len(text) > maxc:
+                    text = text[:maxc - 1] + "~"
+                fb.text(ox, y, text, s, farbe, C_BG)
+                if ende and len(text) + len(ende) <= maxc:
+                    fb.text(ox + len(text) * 8 * s, y, ende, s,
+                            (230, 160, 60), C_BG)
+                y += 13 * s
+            self._hinweis_unten(hint, sc)
+            fb.flip()
+            akt = self.inp.read_action(timeout=1.0)
+            if akt is None:
+                leer += 1
+                if leer > 600:
+                    return None
+                continue
+            leer = 0
+            art, f = zeilen[wahl]
+            if akt == "up":
+                wahl = (wahl - 1) % len(zeilen)
+            elif akt == "down":
+                wahl = (wahl + 1) % len(zeilen)
+            elif akt == "right" and art == "cover":
+                self._aufr_namen_zeigen(f)
+            elif akt == "ok":
+                if art == "los" and anzahl:
+                    return an
+                if art == "mini":
+                    an ^= {None}
+                elif art == "cover":
+                    an ^= {f.syskey}
+                elif art == "gesperrt" and self._aufr_fehlt(f):
+                    if self._wizard_choice(
+                            t("ar_weg_titel"),
+                            [t("ar_nein"), t("ar_weg_ja")],
+                            hint_key="choice_hint_plain",
+                            lines=[t("ar_weg_text", f.gesperrt)]) == 1:
+                        AUFR.ordner_vergessen([f.gesperrt])
+                        LOG("Aufraeumen: Ordner vergessen: %s" % f.gesperrt)
+                        return "neu"
+            elif akt in ("back", "exit"):
+                return None
+
+    @staticmethod
+    def _aufr_fehlt(fund):
+        """Fehlt ein gemerkter Ordner (den man vergessen kann) - oder war
+        einer nur nicht lesbar?"""
+        return fund.gesperrt in AUFR.stand_laden()["ordner"]
+
+    def _aufr_namen_zeigen(self, fund):
+        """Welche Cover sind das? Zum Blaettern."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        s = _skala(W, H)
+        maxc = max(10, (W - 2 * (W * OVERSCAN_X // 100)) // (8 * s))
+        namen = sorted(os.path.basename(p) for p, _g in fund.dateien)
+        oben = 0
+        # Grosszuegig weniger als eine Seite - _textseite() zeigt, was
+        # passt.
+        schritt = max(3, H // (22 * s))
+        while True:
+            zeilen = [((n if len(n) <= maxc else n[:maxc - 1] + "~"),
+                       C_TEXT) for n in namen[oben:oben + 200]]
+            self._textseite("%s (%d)" % (self._aufr_name(fund.syskey),
+                                         len(namen)),
+                            zeilen, hint=t("ar_namen_hinweis"))
+            akt = self.inp.read_action(timeout=600.0)
+            if akt == "down":
+                oben = min(max(0, len(namen) - schritt), oben + schritt)
+            elif akt == "up":
+                oben = max(0, oben - schritt)
+            else:
+                return
+
     def _erklaerung_zum_eintrag(self, markiert):
         """Die Erklaerung zum markierten Punkt im Systemmenue (Build 369):
         (Titel, Zeilen) oder None. Fuer Aktionen der Eintrag aus
@@ -29981,6 +30591,17 @@ class Frontend:
                 continue
             if act is not None:
                 break
+
+    def _meldung_passend(self, text):
+        """BUILD 441: eine Meldung am unteren Rand, die selbst in der
+        kleinsten Schrift nicht passt (auf der Roehre sind es 34
+        Zeichen), am Ende kuerzen. Mittig gesetzt verlor sie sonst vorn
+        UND hinten Buchstaben."""
+        W = self.fb.width
+        platz = max(8, (W - 2 * (W * OVERSCAN_X // 100)) // 8)
+        if len(text) <= platz:
+            return text
+        return text[:platz - 1].rstrip() + "~"
 
     def _fit_scale(self, text, max_width, max_scale):
         """Groesste Skalierung (mindestens 1), mit der `text` noch in
@@ -33403,6 +34024,7 @@ class Frontend:
         Frist. Hat sich die Bildgroesse nach der Frist geaendert, wird
         normal neu gezeichnet."""
         # Build 435: der Cover-Download laeuft weiter (siehe run_core)
+        self._hg_spiel = False                            # Build 441
         _cl = getattr(self, "cover_laden", None)
         if _cl is not None:
             _cl.weiter()
@@ -34591,7 +35213,7 @@ class Frontend:
         mit demselben Flacker-Effekt wie zuvor beim generischen D-Pad-
         Symbol - nur auf ein echtes Bild angewendet statt auf simple
         Rechtecke (siehe Framebuffer._scale_brightness()). Wird NUR
-        aufgerufen, wenn dragend_logo_enabled() zutrifft (Menuepunkt
+        aufgerufen, wenn ein Logo gewaehlt ist (boot_logo_wahl(), Menuepunkt
         System -> Anzeige & Sound) UND die Logo-Datei tatsaechlich
         existiert - beide Bedingungen bereits vom Aufrufer geprueft
         (_draw_default_boot_icon() bleibt als Rueckfall bestehen, falls
@@ -35251,6 +35873,7 @@ class Frontend:
                 # sieben Stellen, die _last_input_time setzen.
                 PREWARMER.abbrechen()
                 self.lader.abbrechen()
+                self._hintergrund_halten()       # Build 441
                 # NEU (Build 180): die abgebrochenen Auftraege auch
                 # nicht mehr ERWARTEN. Sonst veralten ihre Vermerke,
                 # und im Raster zeichnete die Hauptschleife danach im
@@ -36015,7 +36638,10 @@ class Frontend:
                     # kurz, wofuer es da ist - genau die Entdeckbarkeit,
                     # die der ganze Umbau bezwecken sollte.
                     move_streak = page_streak = 0
-                    self.draw(message=t("select_hint"))
+                    # Build 441: auf der Roehre die kurze Fassung
+                    self.draw(message=t(
+                        "select_hint" if self.fb.width >= 480
+                        else "select_hint_kurz"))
                     continue
                 if act == "exit" or act == "back":
                     self._go_back_or_confirm_quit()
@@ -37398,6 +38024,16 @@ class Frontend:
                                 self.erste_hilfe_bildschirm()
                             except Exception:            # noqa: BLE001
                                 LOG("erste_hilfe_bildschirm CRASH:\n"
+                                    + traceback.format_exc())
+                                self._force_full_redraw = True
+                                self.draw()
+                            continue
+                        elif kind == "aufraeumen":
+                            # Build 442 (fe/aufraeumen.py)
+                            try:
+                                self.aufraeumen_bildschirm()
+                            except Exception:            # noqa: BLE001
+                                LOG("aufraeumen_bildschirm CRASH:\n"
                                     + traceback.format_exc())
                                 self._force_full_redraw = True
                                 self.draw()

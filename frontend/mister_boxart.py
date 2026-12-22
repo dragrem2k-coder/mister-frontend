@@ -1108,6 +1108,14 @@ def main():
     print("Gesamtzeit: %.1f Minuten" % mins)
 
 if __name__ == "__main__":
+    # BUILD 441: SIGINT WIEDER ANNEHMEN. Das Frontend startet beim
+    # Einschalten mit "frontend_boot.sh &" - und die Shell stellt SIGINT
+    # fuer alles, was sie so startet, auf "ignorieren". Das vererbt sich
+    # bis hierher, und Python laesst es dann dabei: "Abbrechen" beim
+    # Cover-Download im Hintergrund tat acht Sekunden lang nichts, und
+    # beim Beenden des Frontends lief er einfach weiter.
+    import signal as _signal
+    _signal.signal(_signal.SIGINT, _signal.default_int_handler)
     try:
         main()
     except KeyboardInterrupt:

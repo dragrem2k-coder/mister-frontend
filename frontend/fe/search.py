@@ -3,7 +3,7 @@
 """
 Direktsprung/Volltextsuche in Listen: einzelner Anfangsbuchstabe
 (jump_to_letter, klassischer Dateibrowser-Stil) und echte Volltext-
-suche irgendwo im Namen (jump_to_substring, Nutzerwunsch: "bei vielen
+suche irgendwo im Namen (Nutzerwunsch: "bei vielen
 ROMs ist das besser"). Ausgelagert aus frontend.py (Modularisierung,
 Git-Branch 'modular-refactor'). Komplett eigenstaendig, reine
 String-Verarbeitung.
@@ -64,9 +64,9 @@ def treffer_suchen(names, query):
 def treffer_ab(treffer, cur_i, einschliesslich=True):
     """Erster Treffer ab cur_i, zyklisch. -1, wenn es keinen gibt.
 
-    einschliesslich=True bildet genau jump_to_substring() nach (die
-    aktuelle Position zaehlt als Treffer, damit ein laenger werdender
-    Suchbegriff nicht unnoetig weiterspringt); False ist der Schritt
+    einschliesslich=True: die aktuelle Position zaehlt als Treffer, damit
+    ein laenger werdender Suchbegriff nicht unnoetig weiterspringt (so
+    sucht das Tippen); False ist der Schritt
     zum NAECHSTEN Treffer."""
     if not treffer:
         return -1
@@ -92,29 +92,6 @@ def treffer_rang(treffer, cur_i):
         return treffer.index(cur_i) + 1
     except ValueError:
         return 0
-
-def jump_to_substring(names, cur_i, query):
-    """Index des naechsten Eintrags (ab der AKTUELLEN Position gesucht,
-    cur_i selbst eingeschlossen - anders als jump_to_letter(), da hier
-    bei JEDEM Tastendruck neu gesucht wird, waehrend die Anfrage waechst,
-    und der aktuell markierte Treffer bei einem laengeren, weiterhin
-    passenden Suchbegriff nicht unnoetig verlassen werden soll), dessen
-    Name query IRGENDWO enthaelt (nicht nur am Anfang) - Volltextsuche
-    statt reinem Anfangsbuchstaben-Sprung (Nutzerwunsch: 'bei vielen
-    ROMs ist das besser'). Liefert cur_i unveraendert zurueck, wenn
-    nichts passt (der zuletzt gueltige Treffer bleibt so stehen, statt
-    bei einem Tippfehler ins Leere zu springen)."""
-    n = len(names)
-    if n == 0 or not query:
-        return cur_i
-    q = _normalize_for_search(query)
-    if q in _normalize_for_search(names[cur_i]):
-        return cur_i
-    for step in range(1, n):
-        idx = (cur_i + step) % n
-        if q in _normalize_for_search(names[idx]):
-            return idx
-    return cur_i
 
 def jump_to_letter(names, cur_i, ch):
     """Index des naechsten Eintrags (zyklisch, ab cur_i+1 gesucht),

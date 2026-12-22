@@ -3921,6 +3921,11 @@ time stops when a button is waiting – a build you trigger yourself
 only the category pictures of the view the main page is in stay
 protected in memory (at most half of the picture memory when covers
 need room); those of an earlier view make room for game covers again.
+**Since build 441** the key sound costs next to no time (before, without
+music, every button press started a program and held Dragend up), and
+cover download, thumbnails and the JPG conversion stand still while you
+browse: they continue two seconds after the last button. If you keep
+browsing while watching, "FERTIG" therefore takes longer.
 How:
 create the file (e.g. over the network share or `touch
 /media/fat/frontend/ruckel_protokoll`), restart Dragend, use it normally
@@ -4165,6 +4170,30 @@ in. If there is no space left, the old state stays instead of an empty
 file being left behind and a setting suddenly being back on its default.
 Of course nothing new reaches the card at such a moment – making space
 helps.
+
+**Clean up (since build 442).** When you deleted games, their covers and
+thumbnails used to stay. **System → Maintenance → Clean up** finds them
+and shows number and size per system. **OK** sets or clears the tick,
+**Right** shows the names, the top row cleans up after asking.
+
+- **Covers** go to a bin (`/media/fat/frontend/papierkorb`). In the same
+  menu you bring everything back or empty it for good – only emptying it
+  frees the space.
+- **Thumbnails** are deleted right away: those of the covers removed, and
+  old ones that match no current cover and have not been used for 30
+  days. If one is needed after all, Dragend makes it again. Only the
+  store of the mode you are in (HDMI or CRT) is looked at.
+- **If a drive is missing** (USB, NAS) that had games on it before,
+  everything belonging to it stays – and so do all thumbnails. If the
+  folder is really gone, say so with **OK** on the grey row.
+- If more than half of a system's covers have no game, the row is orange
+  and **not** ticked: it may be a whole cover pack, or a drive Dragend
+  has never seen.
+- Games, `/media/fat/docs` and pictures next to the ROMs are never
+  touched.
+
+Nothing is deleted by itself. When games have gone, Dragend says so once
+in the status line.
 
 ## 13g. First aid (since build 377)
 
@@ -4819,6 +4848,7 @@ The three switches only appear once Town is set up in the browser (see
 | Backup & move: back up and restore, automatically every week and before updates (since build 356/357, section 13c) | `sicherung` |
 | Back up game saves: `saves/` and `savestates/` to USB or NAS, optionally every week, restore one at a time (since build 369, section 13e) | `spielstaende` |
 | Storage: free space on card, USB and NAS, space per system (since build 369, section 13f) | `speicherplatz` |
+| Clean up: covers and thumbnails without a game, with a bin (since build 442, section 13f) | `aufraeumen` |
 | First aid: is everything in the right place? (since build 377, section 13g) | `erste_hilfe` |
 | Network & Bluetooth (since build 386, section 13i) | `netzwerk` |
 | Browser management: ON – address / OFF (since build 387, section 13j) | `verwaltung` |

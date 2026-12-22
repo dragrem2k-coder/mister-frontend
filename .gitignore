@@ -50,3 +50,8 @@ node_modules/
 package.json
 package-lock.json
 Dragend-PC.exe
+
+# Zwischendateien von PyInstaller (bauen.bat) - rund 30 MB, die niemand
+# braucht. Die fertigen EXE entstehen in dist/ bzw. bei GitHub.
+pc_tools/build/
+town_bot/build/

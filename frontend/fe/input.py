@@ -1817,10 +1817,16 @@ class InputManager:
         # negativen Seite hin gedrueckt)
         trig = (getattr(dev, "trigger_achsen", None) or {}).get(code)
         if trig is not None or code in (ABS_Z, ABS_RZ):
-            hoch = 1 if (value - amin) / span > 0.5 else 0
+            # BUILD 441: nicht mehr genau die Mitte. Bei manchen Pads
+            # liegt auf diesen Achsen der rechte Stick (oder im OSD ist
+            # L2/R2 auf einen Stick gelegt) - der steht in Ruhe bei 0,50
+            # und zittert, und mit 0,5 als Grenze war das ein staendiges
+            # Druecken und Loslassen von L2/R2. Zur negativen Seite hin
+            # galt er in Ruhe sogar als dauernd gedrueckt.
+            anteil = (value - amin) / span
             if trig is not None and not trig[1]:
-                return 1 - hoch
-            return hoch
+                return 1 if anteil < 0.40 else 0
+            return 1 if anteil > 0.60 else 0
         if code in (ABS_HAT0X, ABS_HAT0Y):
             return -1 if value < 0 else (1 if value > 0 else 0)
         rel = (value - amin) / span

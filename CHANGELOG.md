@@ -13,6 +13,32 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Code aufgeräumt.** Funktionen, Texte und Dateien, die niemand mehr
+  benutzt, sind weg – darunter der alte Spiele-Katalog des Zufalls-Zock
+  (samt seiner Cache-Datei auf der Karte) und 30 MB Bau-Dateien im Repo.
+  An der Bedienung ändert sich nichts. Ein Test meldet neue Reste.
+- **Aufräumen.** Neuer Punkt *System → Wartung → „Aufräumen“*: findet
+  Cover und Miniaturen von Spielen, die es nicht mehr gibt, mit Anzahl
+  und Größe je System. Cover kommen erst in einen Papierkorb und lassen
+  sich zurückholen. Fehlt ein USB-Laufwerk oder NAS, bleibt alles davon
+  liegen. Von selbst wird nichts gelöscht – sind Spiele verschwunden,
+  kommt nur ein Hinweis.
+- **Schneller blättern.** Ohne Musik startete jeder Tastendruck für den
+  Tastenton ein Programm, und das hielt Dragend jedes Mal kurz auf –
+  in den Kachelansichten rund die Hälfte der Rechenzeit je Schritt. Der
+  Start kostet jetzt fast nichts mehr. Dazu weniger Fragen an die Karte,
+  ein schneller Seitenwechsel in der Galerie, und in der Liste liest der
+  zweite Kern das nächste Cover auch beim Antippen voraus.
+- **Hintergrund macht Pause.** Cover-Download, Miniaturen und
+  JPG-Umstellung stehen, solange geblättert wird, und laufen zwei
+  Sekunden nach der letzten Taste weiter.
+- **Fehler behoben.** In Galerie und Coverflow fehlten manchmal die
+  unteren Textzeilen; auf der Hauptseite blieb der Rand der alten Karte
+  stehen; im Karussell waren bei 720p Buchstaben unten abgeschnitten;
+  Dashboard im Hochformat und lange Meldungen auf der Röhre liefen über
+  den Rand. Der Cover-Download ließ sich nach einem Start beim
+  Einschalten nicht abbrechen. Bei manchen Pads galten L2/R2 als
+  gedrückt, ohne dass sie jemand berührte.
 - **Ansichtswechsel ohne Aufploppen.** Seit Build 432 brach jeder
   Seitenaufbau ab, sobald eine Taste wartete – beim Wechsel per
   Tastenkombination schon durch das Loslassen: ein Bild stand, die

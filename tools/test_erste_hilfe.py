@@ -442,35 +442,11 @@ try:
           pads)
     check("ohne /sys/class/input: leer, kein Fehler",
           PL.pads_ohne_zugang(os.path.join(SYS, "gibtsnicht")) == [])
-    merk = os.path.join(SYS, "pad_hinweis.json")
-    check("der Hinweis ist offen", PL.pad_hinweis_offen(pads, merk) == pads)
-    PL.pad_hinweis_merken(pads, merk)
-    check("... nach dem Merken nicht mehr",
-          PL.pad_hinweis_offen(pads, merk) == [])
-    check("ein anderes Pad ist weiter offen",
-          PL.pad_hinweis_offen(pads + ["Anderes"], merk) == ["Anderes"])
     b = PL.befunde(SY.GAME_SYSTEMS, T, wurzel_liste=[], fat=SYS, pads=pads)
     check("als Befund in der Ersten Hilfe, mit dem Namen und dem Weg",
           any(x[1] == T("pl_pad_t") and "8BitDo Ultimate" in x[2]
               and "Switch" in x[2] and "D-Input" not in x[2]
           and "D-input" not in x[2] for x in b))
-    # Im Frontend: einmal zeigen, dann gemerkt
-    H.set_screen(1920, 1080)
-    fe = H.make_frontend(page=0)
-    PL_FILE = PL.PAD_HINWEIS_FILE
-    PL.PAD_HINWEIS_FILE = os.path.join(SYS, "fe_merk.json")
-    gesehen = []
-    fe._textseite = lambda titel, zeilen, hint=None: gesehen.append(
-        (titel, zeilen))
-    fe.inp = Skript(fe.inp, ["ok"])
-    try:
-        erst = fe._pad_hinweis_zeigen(pads)
-        zweit = fe._pad_hinweis_zeigen(pads)
-    finally:
-        PL.PAD_HINWEIS_FILE = PL_FILE
-    check("nach dem Spiel: einmal gezeigt, beim zweiten Mal nicht",
-          erst is True and zweit is False and len(gesehen) == 1
-          and gesehen[0][0] == T("pad_hinweis_titel"), gesehen)
     rc = q.split("def run_core")[1].split("\n    def ")[0]
     check("der Spielstart protokolliert solche Pads VOR der Warteschleife",
           rc.index("_pads_ohne_zugang_melden()")
@@ -479,7 +455,7 @@ try:
     # diesen Pads - der Hinweis nach dem Spiel kommt deshalb nicht mehr,
     # und die Erste Hilfe nennt sie nicht mehr als Tipp.
     check("seit Build 380 kein Hinweis mehr nach dem Spiel",
-          "self._pad_hinweis_zeigen(" not in rc)
+          "_pad_hinweis_zeigen(" not in q)
     check("... und kein Pad-Befund in der Ersten Hilfe",
           "pads=PL.pads_ohne_zugang()" not in q)
 finally:

@@ -4377,7 +4377,12 @@ wie bis Build 431. Ein abgebrochenes Nachzeichnen kommt in der nächsten
 Ruhe wieder. Und im Speicher geschützt sind nur noch die Kategoriebilder
 der Ansicht, in der die Hauptseite gerade steht (höchstens die Hälfte
 des Bildspeichers, wenn Cover Platz brauchen); die einer früheren
-Ansicht machen wieder Platz für Spiele-Cover. So
+Ansicht machen wieder Platz für Spiele-Cover. **Seit Build 441** kostet
+der Tastenton fast keine Zeit mehr (bis dahin startete ohne Musik jeder
+Tastendruck ein Programm und hielt Dragend dabei auf), und
+Cover-Download, Miniaturen und JPG-Umstellung stehen, solange geblättert
+wird: zwei Sekunden nach der letzten Taste laufen sie weiter. Wer beim
+Zusehen blättert, wartet also länger auf „FERTIG“. So
 geht's: Datei anlegen (z. B. per Netzwerkfreigabe oder `touch
 /media/fat/frontend/ruckel_protokoll`), Dragend neu starten, eine Weile
 normal bedienen – dort, wo es stockt –, dann *System → Wartung → Fehler
@@ -4648,6 +4653,31 @@ dann wird ausgetauscht. Ist kein Platz mehr, bleibt der alte Stand
 stehen, statt dass eine leere Datei übrig bleibt und eine Einstellung
 plötzlich wieder auf der Vorgabe steht. Neues geht in so einem Moment
 natürlich trotzdem nicht auf die Karte – Platz schaffen hilft.
+
+**Aufräumen (seit Build 442).** Löschst du Spiele, blieben ihre Cover und
+Miniaturen bisher liegen. **System → Wartung → Aufräumen** sucht sie und
+zeigt je System Anzahl und Größe. **OK** setzt oder nimmt den Haken,
+**Rechts** zeigt die Namen, die oberste Zeile räumt nach einer Rückfrage
+auf.
+
+- **Cover** kommen in einen Papierkorb
+  (`/media/fat/frontend/papierkorb`). Im selben Menü holst du alles
+  zurück oder leerst ihn endgültig – erst das Leeren macht den Platz
+  frei.
+- **Miniaturen** werden gleich gelöscht: die der weggeräumten Cover, und
+  alte, die zu keinem jetzigen Cover passen und seit 30 Tagen nicht
+  gebraucht wurden. Fehlt doch eine, rechnet Dragend sie neu. Angesehen
+  wird der Speicher des Modus, in dem du gerade bist (HDMI oder CRT).
+- **Fehlt ein Laufwerk** (USB, NAS), auf dem schon einmal Spiele lagen,
+  bleibt alles davon liegen – auch alle Miniaturen. Gibt es den Ordner
+  wirklich nicht mehr, sagst du das mit **OK** auf der grauen Zeile.
+- Ist mehr als die Hälfte der Cover eines Systems ohne Spiel, ist die
+  Zeile orange und **nicht** angehakt: das kann ein ganzes Cover-Paket
+  sein, oder ein Laufwerk, das Dragend noch nie gesehen hat.
+- Spiele, `/media/fat/docs` und Bilder neben den ROMs rührt es nie an.
+
+Von selbst wird nichts gelöscht. Sind Spiele verschwunden, sagt Dragend
+es einmal in der Statuszeile.
 
 ## 13g. Erste Hilfe (seit Build 377)
 
@@ -5328,6 +5358,7 @@ Die drei Schalter erscheinen erst, wenn Town im Browser eingerichtet ist
 | Sicherung & Umzug: sichern und zurückspielen, automatisch jede Woche und vor Updates (seit Build 356/357, Abschnitt 13c) | `sicherung` |
 | Spielstände sichern: `saves/` und `savestates/` auf USB oder NAS, wahlweise jede Woche, einzeln zurückspielen (seit Build 369, Abschnitt 13e) | `spielstaende` |
 | Speicherplatz: frei auf Karte, USB und NAS, Platz je System (seit Build 369, Abschnitt 13f) | `speicherplatz` |
+| Aufräumen: Cover und Miniaturen ohne Spiel, mit Papierkorb (seit Build 442, Abschnitt 13f) | `aufraeumen` |
 | Erste Hilfe: liegt alles am richtigen Platz? (seit Build 377, Abschnitt 13g) | `erste_hilfe` |
 | Netzwerk & Bluetooth (seit Build 386, Abschnitt 13i) | `netzwerk` |
 | Verwaltung im Browser: AN – Adresse / AUS (seit Build 387, Abschnitt 13j) | `verwaltung` |

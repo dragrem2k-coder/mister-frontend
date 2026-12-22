@@ -59,12 +59,6 @@ FELDER = ("genre", "jahr", "spieler", "entwickler", "gespielt")
 # einfach nicht zur Wahl. Gespielt heisst: mindestens einmal gestartet.
 GESPIELT_WERTE = ("gespielt", "ungespielt")
 
-# Ab so vielen verschiedenen Werten ist Durchblaettern keine Bedienung
-# mehr, sondern eine Geduldsprobe - dann uebernimmt die Buchstabenwahl.
-# Beim Nutzer trifft das genau den Entwickler (468 Werte).
-ZU_VIELE = 40
-
-
 def entwickler_von(meta):
     """Wer das Spiel gemacht hat - aus "developer" ODER "manufacturer".
 

@@ -28,8 +28,6 @@ ist eine Zumutung.
 """
 import time
 
-DEMO_VERSION = 3
-
 # BUILD 262: DIE VORFUEHRUNG ZEIGT JETZT DIE ECHTEN BILDSCHIRME.
 #
 # NUTZERWUNSCH: "kannst du eine erstellen die einmal durch das Frontend

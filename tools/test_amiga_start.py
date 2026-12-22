@@ -443,9 +443,6 @@ try:
     # ein Name mit Umlaut in Latin-1, wie Amiga-Dateinamen
     schreiben(os.path.join(av, "listings", "games.txt"),
               b"M\xfcllabfuhr\nLotus III\n")
-    namen = C.amigavision_liste(av)
-    check("Latin-1-Liste lesbar", namen == ["M\u00fcllabfuhr", "Lotus III"],
-          namen)
     C.ags_boot_schreiben(av, "M\u00fcllabfuhr")
     check("ags_boot mit genau den Bytes der Liste",
           open(os.path.join(av, "shared", "ags_boot"), "rb").read()
@@ -464,8 +461,8 @@ try:
     am = dict(C.computer_check([basis], COMP))["Amiga"]
     check("GEGENPROBE: eingetragen -> keine Warnung",
           not [z for z in am if z[1] == "check_av_hdf_fehlt"])
-    for k in ("check_av_hdf_fehlt", "check_av_laufwerk"):
-        check("Text %s uebersetzt" % k, fm.t(k) != k)
+    check("Text check_av_hdf_fehlt uebersetzt",
+          fm.t("check_av_hdf_fehlt") != "check_av_hdf_fehlt")
 
     # -----------------------------------------------------------------------
     print()
@@ -474,25 +471,14 @@ try:
     # Seit Build 334 gibt es keine AmigaVision-Liste mehr im Frontend; die
     # Namenslogik bleibt fuer Eintraege, die noch in "Zuletzt gespielt"
     # oder den Favoriten stehen.
-    check("Startname erkannt (Spiel)", C.ist_startname("1000 Miglia (OCS)[en]"))
-    check("Startname erkannt (Demo)",
-          C.ist_startname("State of the Art (Spaceballs)(OCS)"))
-    check("GEGENPROBE: Anzeigename ist keiner",
-          not C.ist_startname("1000 Miglia"))
     check("Anzeige ohne Zusatz",
           C.anzeigename("1000 Miglia (OCS)[en]") == "1000 Miglia")
     schreiben(os.path.join(av, "listings", "games.txt"),
               b"1000 Miglia\n1000cc Turbo\n1869\n")
-    check("seine Liste: nur Anzeigenamen erkannt",
-          C.amigavision_namen(av, "games.txt")[2] is False)
     shared = C.mister_laufwerk("Amiga")
     schreiben(os.path.join(shared, "games_canonical.txt"),
               b"1000 Miglia (OCS)[en]\nM\xfcllabfuhr (OCS)[de]\n"
               b"42 files - 812 blocks used\nReadme.info\n")
-    namen, herkunft, start = C.amigavision_namen(av, "games.txt")
-    check("die Amiga-Liste geht vor, nur Startnamen",
-          start is True and namen == ["1000 Miglia (OCS)[en]",
-                                      "M\u00fcllabfuhr (OCS)[de]"], namen)
     if os.path.exists(os.path.join(shared, "ags_boot")):
         os.remove(os.path.join(shared, "ags_boot"))
     C.mgl_inhalt("_Computer/Minimig",

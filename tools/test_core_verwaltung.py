@@ -24,7 +24,7 @@ WAS DIESER TEST SICHERT:
      LEEREN Fassungsliste,
   3. ra_fassung() fragt fe/ra_core.py und baut dessen Namensliste
      nicht nach,
-  4. bestand_cores() zaehlt richtig,
+  4. (entfallen mit Build 443),
   5. die Seite zeichnet auf Roehre, HDMI und hochkant,
   6. die Filtertaste schaltet wirklich um,
   7. links/rechts auf einer Zeile OHNE Wahl aendert nichts - und
@@ -150,17 +150,7 @@ check("und importiert ra_core erst in der Funktion",
 
 # ---------------------------------------------------------------------------
 print()
-print("Test 4: bestand_cores() zaehlt")
-# ---------------------------------------------------------------------------
-B = C.bestand_cores(SYSTEME)
-check("vier Systeme", B["systeme"] == 4, "%r" % (B,))
-check("zwei mit Core", B["mit_core"] == 2)
-check("eines mit mehreren Fassungen", B["mehrere"] == 1)
-check("zwei ohne Core", B["ohne"] == 2,
-      "das ist die Zahl, die seinen Wunsch beantwortet")
-check("eines mit RA-Fassung", B["ra"] == 1)
-check("ohne Systeme bleibt alles null",
-      C.bestand_cores([])["systeme"] == 0)
+print("Test 4: entfallen (Build 443: bestand_cores() rief niemand)")
 
 # ---------------------------------------------------------------------------
 print()

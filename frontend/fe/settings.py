@@ -137,12 +137,6 @@ def boot_logo_weiter():
     return neu
 
 
-def dragend_logo_enabled():
-    """Wird ueberhaupt ein Logo gezeigt? (Name aus der Zeit vor Build
-    326, als es nur das Dragend-Logo gab.)"""
-    return boot_logo_wahl() != "neutral"
-
-
 def toggle_dragend_logo():
     """Seit Build 326: zur naechsten Wahl schalten - siehe
     boot_logo_weiter()."""
@@ -1839,74 +1833,7 @@ def ansicht_benutzt_merken(wert):
 # ---------------------------------------------------------------------------
 # BUILD 313: DER STIL DER GALERIE
 # ---------------------------------------------------------------------------
-#
-# NUTZERWUNSCH vom 08.11.: nach drei Entwuerfen fuer Liste, Kachel und
-# Galerie hat er sich fuer "Entwurf 6" entschieden - eine Galerie im
-# Coverflow: das gewaehlte Cover gross in der Mitte, die Nachbarn
-# links und rechts kleiner, Titel und Daten mittig darunter.
-#
-# WARUM ES EIN SCHALTER IST UND KEINE ABLOESUNG, und das ist eine
-# Messfrage, keine Geschmacksfrage. Die heutige Galerie hat seit Build
-# 125 einen schnellen Pfad, und der steht und faellt mit einem Satz
-# aus ihrem Quelltext:
-#
-#     "Seitenweise bleibt die Leiste die meiste Zeit STEHEN - dann ist
-#      nur das grosse Cover neu, also EIN Bild statt zwoelf."
-#
-# Ein Coverflow kann das per Bauart nicht: dort rueckt bei jedem
-# Schritt JEDES Cover eine Stelle weiter und wechselt dabei die
-# Groesse. Statt einem Bild sind es fuenf. Was das auf SEINEM Geraet
-# kostet, weiss niemand - der Bench misst beide Stile, sobald einer
-# eingestellt ist, und erst danach gehoert entschieden, welcher die
-# Vorgabe wird.
-#
-# NUR AUF HDMI, und das hat er ausdruecklich so gewuenscht ("nur fuer
-# hdmi modus"). Auf einer Roehre bleibt die Galerie, wie sie ist -
-# dort waeren fuenf Cover nebeneinander ohnehin fuenf Flecken.
-GALERIE_STILE = ("klassisch", "flow")
 GALERIE_STIL_FILE = "/media/fat/frontend/galerie_stil.txt"
-
-
-def galerie_stil_lesen():
-    """Welcher Galerie-Stil ist eingestellt? Vorgabe "klassisch".
-
-    Ein unbekannter oder kaputter Inhalt faellt auf "klassisch"
-    zurueck - dieselbe Regel wie bei ansicht_lesen(), und hier mit
-    einem zweiten Grund: "klassisch" ist der gemessene Stil."""
-    def _lesen():
-        try:
-            wert = open(GALERIE_STIL_FILE).read().strip().lower()
-        except OSError:
-            return "klassisch"
-        return wert if wert in GALERIE_STILE else "klassisch"
-    # Ueber den kurzlebigen Zwischenspeicher, aus demselben Grund wie
-    # bei ansicht_lesen(): gefragt wird bei JEDEM Bild.
-    return _hole(("galerie_stil", GALERIE_STIL_FILE), _lesen)
-
-
-@_nach_aenderung
-def galerie_stil_schreiben(wert):
-    if wert not in GALERIE_STILE:
-        wert = "klassisch"
-    try:
-        d = os.path.dirname(GALERIE_STIL_FILE)
-        if d:
-            os.makedirs(d, exist_ok=True)
-        with ATOMAR.datei(GALERIE_STIL_FILE) as f:
-            f.write(wert)
-    except OSError as e:
-        LOG("galerie_stil_schreiben: %s" % e)
-    return wert
-
-
-def galerie_stil_weiter():
-    """Zum naechsten Stil - fuer den Menuepunkt."""
-    jetzt = galerie_stil_lesen()
-    try:
-        i = GALERIE_STILE.index(jetzt)
-    except ValueError:
-        i = 0
-    return galerie_stil_schreiben(GALERIE_STILE[(i + 1) % len(GALERIE_STILE)])
 
 
 def galerie_stil_uebernehmen():
@@ -1939,74 +1866,7 @@ def galerie_stil_uebernehmen():
 
 
 # ----------------------------------------------------------------------
-# BUILD 314: der Stil der HAUPTSEITE (seine Entwuerfe 7, 8 und 9)
-#
-# NUTZERWUNSCH, woertlich: "alle drei machen unter menue mit schalter
-# zum hin und herwechseln". Also kein Entweder-oder und keine
-# Abloesung, sondern vier Werte an einem Schalter.
-#
-# WARUM EIN STIL UND KEINE VIERTE ANSICHT, und das ist der Punkt, an
-# dem man sich sonst eine Dauerbaustelle einhandelt: die Hauptseite hat
-# bereits DREI Ansichten (Liste, Raster, Galerie - ANSICHT_HAUPT_FILE),
-# und die beantworten eine andere Frage, naemlich "wie dicht stehen die
-# Kategorien". Seine drei Entwuerfe beantworten "wie sieht eine
-# Kategorie aus". Beides in eine Liste zu werfen, haette sieben
-# Zustaende ergeben, von denen sechs erklaert werden muessen.
-#
-# "klassisch" IST DIE VORGABE, und zwar aus demselben Grund wie bei
-# GALERIE_STILE: es ist der gemessene Zustand. Die drei neuen Stile
-# zeichnen mehr je Schritt (die Kachelwand eine Beschriftung je Kachel,
-# das Dashboard eine ganze Tafel, das Karussell fuenf Karten statt
-# einer). Was das auf SEINEM Geraet kostet, steht in keiner Messung,
-# die es schon gibt - Abschnitt J des Bench misst, was eingestellt ist.
-#
-# NUR AUF HDMI. Dieselbe Vorgabe wie bei der Galerie ("gilt nur fuer
-# hdmi crt modus bleibt so !!"), und dieselbe Schwelle: fb.height >=
-# 720. Der Wert wird trotzdem immer geschrieben - er gilt ja fuers
-# naechste Mal am Fernseher.
-HAUPT_STILE = ("klassisch", "kachelwand", "dashboard", "karussell")
 HAUPT_STIL_FILE = "/media/fat/frontend/haupt_stil.txt"
-
-
-def haupt_stil_lesen():
-    """Welcher Hauptseiten-Stil ist eingestellt? Vorgabe "klassisch".
-
-    Unbekannter oder kaputter Inhalt faellt auf "klassisch" zurueck -
-    dieselbe Regel wie bei galerie_stil_lesen()."""
-    def _lesen():
-        try:
-            wert = open(HAUPT_STIL_FILE).read().strip().lower()
-        except OSError:
-            return "klassisch"
-        return wert if wert in HAUPT_STILE else "klassisch"
-    # Ueber den kurzlebigen Zwischenspeicher: gefragt wird bei JEDEM
-    # Bild der Hauptseite.
-    return _hole(("haupt_stil", HAUPT_STIL_FILE), _lesen)
-
-
-@_nach_aenderung
-def haupt_stil_schreiben(wert):
-    if wert not in HAUPT_STILE:
-        wert = "klassisch"
-    try:
-        d = os.path.dirname(HAUPT_STIL_FILE)
-        if d:
-            os.makedirs(d, exist_ok=True)
-        with ATOMAR.datei(HAUPT_STIL_FILE) as f:
-            f.write(wert)
-    except OSError as e:
-        LOG("haupt_stil_schreiben: %s" % e)
-    return wert
-
-
-def haupt_stil_weiter():
-    """Zum naechsten Stil - fuer den Menuepunkt."""
-    jetzt = haupt_stil_lesen()
-    try:
-        i = HAUPT_STILE.index(jetzt)
-    except ValueError:
-        i = 0
-    return haupt_stil_schreiben(HAUPT_STILE[(i + 1) % len(HAUPT_STILE)])
 
 
 def ansicht_lesen():
@@ -2456,16 +2316,6 @@ def maske_pfad():
     if os.path.isabs(wert):
         return wert
     return os.path.join("/media/fat/Shadow_Masks", wert)
-
-
-def ansicht_weiter():
-    """Eine Ansicht weiterschalten (rundum). Liefert die neue."""
-    jetzt = ansicht_lesen()
-    try:
-        idx = ANSICHTEN.index(jetzt)
-    except ValueError:
-        idx = 0
-    return ansicht_schreiben(ANSICHTEN[(idx + 1) % len(ANSICHTEN)])
 
 
 # ---------------------------------------------------------------------------

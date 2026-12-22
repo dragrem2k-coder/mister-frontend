@@ -18,7 +18,7 @@ geloest: get_volume() als Funktion, die IMMER den aktuellen Wert
 liefert (hier unproblematisch, da system_items() nur bei Menue-
 Aufbau aufgerufen wird, keine heisse Stelle wie Framebuffer.text()).
 """
-import os, sys, glob, subprocess, threading, time, wave, struct, math, random, signal
+import os, sys, glob, shutil, subprocess, threading, time, wave, struct, math, random, signal
 import fe.atomar as ATOMAR  # Build 423: ganz oder gar nicht
 from fe.log import LOG
 
@@ -612,6 +612,47 @@ _sfx_enabled_cache = True
 _sfx_enabled_check_next = 0.0
 _sfx_proc = None   # laufender aplay-Prozess (oder None) - siehe play_sfx()
 
+# BUILD 441: EIN PROZESSSTART OHNE KOPIE DES FRONTENDS.
+#
+# GEFUNDEN beim Nachzaehlen, was ein Tastendruck im Hauptfaden wirklich
+# tut: laeuft keine Musik, startet JEDER Schritt ein aplay fuer den
+# Tastenton - und das war in Raster, Galerie und Coverflow die Haelfte
+# der ganzen Rechenzeit. subprocess.Popen() ruft auf Python 3.9 fork():
+# der Kernel kopiert dafuer die Seitentabellen des ganzen Prozesses
+# (Spieleliste, Bilder), haelt solange die GIL, und danach kostet jede
+# Seite, die das Frontend beschreibt, noch einmal eine Kopie. Gemessen
+# mit Python 3.9 und einem Prozess dieser Groesse, am PC: 7,6 ms Start,
+# danach laeuft dieselbe Schleife 17 statt 10 ms. (Python 3.10 kann
+# vfork(); auf dem MiSTer ist 3.9.)
+#
+# Mit vollem Programmpfad und close_fds=False nimmt subprocess von sich
+# aus posix_spawn(): kein Kopieren, 1,0 ms. close_fds=False ist hier
+# unbedenklich - Python oeffnet jede Datei seit 3.4 "nicht vererbbar".
+_PROGRAMM = {}
+
+
+def _programm(name):
+    """Der volle Pfad eines Programms (einmal gesucht), sonst der Name."""
+    pfad = _PROGRAMM.get(name)
+    if pfad is None:
+        pfad = _PROGRAMM[name] = (shutil.which(name) or name)
+    return pfad
+
+
+# Liegt eine eigene <name>.mp3? Je Ton hoechstens alle 5 s gefragt - ein
+# "nein" war bei jedem Tastendruck ein Zugriff auf die Karte.
+_sfx_mp3 = {}
+
+
+def _sfx_mp3_da(pfad):
+    jetzt = time.monotonic()
+    gemerkt = _sfx_mp3.get(pfad)
+    if gemerkt is None or not 0.0 <= jetzt - gemerkt[0] < 5.0:
+        gemerkt = _sfx_mp3[pfad] = (
+            jetzt, os.path.exists(pfad) and os.path.exists(MPG123_BIN))
+    return gemerkt[1]
+
+
 def _sfx_enabled_cached():
     """Zwischengespeicherte sfx_enabled_flag()-Abfrage, alle 5 Sekunden
     neu geprueft - selbes Prinzip wie beim Netzwerkstatus/Attract-Modus
@@ -678,18 +719,21 @@ def play_sfx(name, music_playing=False):
         return
     _last_sfx_time = now
     mp3_path = os.path.join(SFX_DIR, name + ".mp3")
-    if os.path.exists(mp3_path) and os.path.exists(MPG123_BIN):
+    if _sfx_mp3_da(mp3_path):
         try:
             _sfx_proc = subprocess.Popen(
                 [MPG123_BIN, "-q", "-f", _mpg_scale(), mp3_path],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                close_fds=False)
         except OSError:
             pass
         return
     path = os.path.join(SFX_DIR, name + ".wav")
     try:
-        _sfx_proc = subprocess.Popen(["aplay", "-q", path],
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        _sfx_proc = subprocess.Popen(
+            [_programm("aplay"), "-q", path],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            close_fds=False)
     except OSError:
         pass
 
@@ -1123,7 +1167,7 @@ class MusicPlayer:
                 self.proc = subprocess.Popen(
                     [MPG123_BIN, "-q", "-f", _mpg_scale(), url],
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                    stdin=subprocess.DEVNULL)
+                    stdin=subprocess.DEVNULL, close_fds=False)
                 self._track_started_at = time.monotonic()
                 LOG("Radio: %s -> %s" % (rainwave.station_name(self.radio.sid), url))
             except OSError as e:
@@ -1137,7 +1181,7 @@ class MusicPlayer:
             self.proc = subprocess.Popen(
                 [MPG123_BIN, "-q", "-f", _mpg_scale(), path],
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                stdin=subprocess.DEVNULL)
+                stdin=subprocess.DEVNULL, close_fds=False)
             self._track_started_at = time.monotonic()
             LOG("Music: playing %s" % os.path.basename(path))
         except OSError as e:

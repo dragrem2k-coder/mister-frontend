@@ -20,6 +20,7 @@ Ausfuehren:
 """
 import os
 import sys
+import threading
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _harness as H                                        # noqa: E402
@@ -74,7 +75,10 @@ echt_get = A._thumb_cache_get
 
 
 def get_mit(*a, **kw):
-    geladen.append(a[0])
+    # Nur der Hauptfaden zaehlt: der Nachlade-Faden liest seit Build 441
+    # auch ohne "Cover sofort" voraus und haelt niemanden auf.
+    if threading.current_thread() is threading.main_thread():
+        geladen.append(a[0])
     return echt_get(*a, **kw)
 
 

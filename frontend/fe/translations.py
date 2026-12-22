@@ -23,17 +23,6 @@ LANGUAGE_FILE = "/media/fat/frontend/language"
 TRANSLATIONS = {
     "categories":      {"en": "%d categories",  "de": "%d Kategorien"},
     "entries":         {"en": "%d entries",      "de": "%d Einträge"},
-    "footer_cats_wide":   {"en": "Up/Down:Nav  Left/Right:Page  Enter:Open  ESC:Quit",
-                           "de": "Hoch/Runter:Nav  Links/Rechts:Seite  Enter:Öffnen  ESC:Beenden"},
-    "footer_cats_mid":    {"en": "Nav  Page  Enter:Open  ESC:Quit",
-                           "de": "Nav  Seite  Enter:Öffnen  ESC:Beenden"},
-    "footer_cats_narrow": {"en": "Enter:Open  ESC:Quit",
-                           "de": "Enter:Öffnen  ESC:Beenden"},
-    "footer_items_wide":   {"en": "Up/Down:Nav  Left/Right:Page  Enter/A:Start  ESC/B:Back",
-                            "de": "Hoch/Runter:Nav  Links/Rechts:Seite  Enter/A:Start  ESC/B:Zurück"},
-    "footer_items_mid":    {"en": "L/R:Page  Enter/A:Start  ESC/B:Back",
-                            "de": "L/R:Seite  Enter/A:Start  ESC/B:Zurück"},
-    "footer_items_narrow": {"en": "A:Start  B:Back", "de": "A:Start  B:Zurück"},
     "quit_confirm":    {"en": "Quit the frontend?", "de": "Frontend wirklich beenden?"},
     "yes":             {"en": "Yes", "de": "Ja"},
     "no":              {"en": "No",  "de": "Nein"},
@@ -585,8 +574,6 @@ TRANSLATIONS = {
     "town_post_neu_zeile": {"en": "Post: %d", "de": "Post: %d"},
     "sys_town_fenster": {"en": "Town window: history & messages",
                          "de": "Town-Fenster: Verlauf & Nachrichten"},
-    "sys_town_post": {"en": "Post: friend messages (%d new)",
-                      "de": "Post: Freundesnachrichten (%d neu)"},
     "sys_town_post_kurz": {"en": "Post: friend messages",
                            "de": "Post: Freundesnachrichten"},
     "sys_town_post_an": {"en": "Receive friend messages: ON -> turn off",
@@ -748,7 +735,6 @@ TRANSLATIONS = {
     "town_post_blockierte": {"en": "Blocked players ...", "de": "Blockierte Spieler ..."},
     "town_post_alle_loeschen": {"en": "Delete all messages", "de": "Alle Nachrichten löschen"},
     "town_post_eintrag": {"en": "%s%s, %s: %s", "de": "%s%s, %s: %s"},
-    "town_post_leer": {"en": "No messages.", "de": "Keine Nachrichten."},
     "town_post_von": {"en": "From %s, %s", "de": "Von %s, %s"},
     "town_post_antworten": {"en": "Reply", "de": "Antworten"},
     "town_post_loeschen": {"en": "Delete", "de": "Löschen"},
@@ -852,10 +838,6 @@ TRANSLATIONS = {
     "ra_set_pos_left": {"en": "left", "de": "links"},
     "ra_set_pos_center": {"en": "centre", "de": "mittig"},
     "ra_set_pos_right": {"en": "right", "de": "rechts"},
-    "ra_set_offsets": {"en": "Fine-tune popup position ...",
-                       "de": "Popup-Position feinjustieren ..."},
-    "ra_set_offsets_sys": {"en": "Fine-tune popup position for %s ...",
-                           "de": "Popup-Position für %s feinjustieren ..."},
     "ra_set_h": {"en": "Horizontal", "de": "Waagerecht"},
     "ra_set_v": {"en": "Vertical", "de": "Senkrecht"},
     "ra_set_scope_global": {"en": "applies to all cores",
@@ -891,9 +873,6 @@ TRANSLATIONS = {
     # nach Overscan nur 34 Zeichen, da passt auch die mittlere nicht.
     "ra_set_hint_minimal": {"en": "L/R: change   B: back",
                             "de": "L/R: ändern   B: zurück"},
-    "ra_set_preview": {"en": "Achievement unlocked", "de": "Erfolg freigeschaltet"},
-    "ra_set_preview_sub": {"en": "Preview - this is where the popup sits",
-                           "de": "Vorschau – hier sitzt das Popup"},
     "ra_set_takes_effect": {"en": "Takes effect the next time a core starts.",
                             "de": "Wirkt ab dem nächsten Core-Start."},
     "ra_set_write_failed": {"en": "Could not save - is the SD card write-protected?",
@@ -931,17 +910,12 @@ TRANSLATIONS = {
     "zufallszock_reset_done": {
         "en": "List reset - all %d games are back in the pool.",
         "de": "Liste zurückgesetzt - alle %d Spiele sind wieder dabei."},
-    "zufallszock_no_rom_match": {
-        "en": "Drew several games but found no matching ROM file for any of them.",
-        "de": "Mehrere Spiele gezogen, aber für keins eine passende ROM-Datei gefunden."},
     "zufallszock_option_start": {"en": "Start", "de": "Starten"},
     "zufallszock_option_redraw": {"en": "Draw again", "de": "Neu ziehen"},
     # NEU (Build 246): Hinweiszeile während der Ziehung.
     "zufallszock_drawing": {"en": "Drawing...   any button: skip",
                     "de": "Es wird gezogen...   beliebige Taste: überspringen"},
     "zufallszock_option_back": {"en": "Back", "de": "Zurück"},
-    "zufallszock_checking": {"en": "Checking games... %d/%d",
-                     "de": "Prüfe Spiele... %d/%d"},
     # NEU (Build 145): den Rechenauftrag an einen PC abgeben.
     "sys_thumb_auftrag_action": {
         "en": "Write thumbnail job for PC",
@@ -969,9 +943,7 @@ TRANSLATIONS = {
     # Installation, einmalig durch alle wichtigen Schritte fuehren).
     "wizard_step_title": {"en": "Setup %d/%d - %s", "de": "Einrichtung %d/%d - %s"},
     "wizard_step_language": {"en": "Language", "de": "Sprache"},
-    "wizard_step_video": {"en": "Display", "de": "Bildschirm"},
     "wizard_step_timezone": {"en": "Time zone", "de": "Zeitzone"},
-    "wizard_step_ra": {"en": "RetroAchievements", "de": "RetroAchievements"},
     "wizard_step_boxart": {"en": "Box art", "de": "Boxart"},
     "wizard_step_gameinfo": {"en": "Game info", "de": "Gameinfos"},
     "wizard_step_scan": {"en": "Finding your games", "de": "Spiele werden gesucht"},
@@ -981,9 +953,6 @@ TRANSLATIONS = {
     "wizard_skip_hint": {"en": "OK: continue   ESC: skip this step",
                          "de": "OK: weiter   ESC: diesen Schritt überspringen"},
     "wizard_continue_hint": {"en": "Any key: continue", "de": "Beliebige Taste: weiter"},
-    "wizard_video_reboot_note": {
-        "en": "Saved - takes effect after the next restart. Setup continues now.",
-        "de": "Gespeichert - wird erst nach dem nächsten Neustart aktiv. Die Einrichtung geht jetzt weiter."},
     "wizard_timezone_current": {"en": "Current: %s -> change", "de": "Aktuell: %s -> ändern"},
     "wizard_continue_option": {"en": "Continue", "de": "Weiter"},
     "wizard_download_now": {"en": "Download now", "de": "Jetzt herunterladen"},
@@ -1118,10 +1087,6 @@ TRANSLATIONS = {
     "check_spiele": {"en": "%d game files found",
                      "de": "%d Spieldateien gefunden"},
     "check_amigavision": {"en": "AmigaVision: %s", "de": "AmigaVision: %s"},
-    "check_av_liste": {"en": "Game list: %d entries (listings/games.txt)",
-                       "de": "Spieleliste: %d Einträge (listings/games.txt)"},
-    "check_av_shared": {"en": "Folder shared/ (for the direct start)",
-                        "de": "Ordner shared/ (für den Direktstart)"},
     "check_amigavision_fehlt": {
         "en": "AmigaVision.hdf not found (games/Amiga)",
         "de": "AmigaVision.hdf nicht gefunden (games/Amiga)"},
@@ -1152,27 +1117,6 @@ TRANSLATIONS = {
     "check_av_hdf_fehlt": {
         "en": "AmigaVision.hdf is not set as hard disk (F12 > Drives > Primary Master)",
         "de": "AmigaVision.hdf ist nicht als Festplatte eingetragen (F12 > Drives > Primary Master)"},
-    "check_av_laufwerk": {"en": "MiSTer: drive (for direct start): %s",
-                          "de": "Laufwerk MiSTer: (für den Direktstart): %s"},
-    # Build 333: Anzeigenamen statt Startnamen (AmigaVision 2026.04.26)
-    "check_av_startnamen": {"en": "Start names from: %s",
-                            "de": "Startnamen aus: %s"},
-    "check_av_anzeigenamen": {
-        "en": "games.txt only has display names - direct start opens the AmigaVision menu (see manual)",
-        "de": "games.txt hat nur Anzeigenamen - Direktstart öffnet das AmigaVision-Menü (siehe Handbuch)"},
-    "hinweis_av_titel": {"en": "AmigaVision - no direct start",
-                         "de": "AmigaVision - kein Direktstart"},
-    "hinweis_av_grund": {
-        "en": "Your AmigaVision list (version 2026.04.26) only contains display names, so AmigaVision will open its menu.",
-        "de": "Deine AmigaVision-Liste (Ausgabe 2026.04.26) enthält nur Anzeigenamen - AmigaVision öffnet deshalb sein Menü."},
-    "hinweis_av_shell": {
-        "en": "Fix once: in AmigaVision go to Workbench, open a Shell and type:",
-        "de": "Einmalig beheben: in AmigaVision zur Workbench, eine Shell öffnen und eingeben:"},
-    "hinweis_av_befehl": {"en": 'list AGS:RunQuiet/%s lformat "%%n" >MiSTer:%s_canonical.txt',
-                          "de": 'list AGS:RunQuiet/%s lformat "%%n" >MiSTer:%s_canonical.txt'},
-    "hinweis_av_avs": {
-        "en": "If the Amiga says AGS: is unknown, write AVS: instead. Then rescan the game list.",
-        "de": "Kennt der Amiga AGS: nicht, AVS: statt AGS: schreiben. Danach die Spieleliste neu einlesen."},
     # Build 334: "Amiga 500" fragt beim Betreten
     "amiga_titel": {"en": "Amiga 500", "de": "Amiga 500"},
     "amiga_av": {"en": "Start AmigaVision", "de": "AmigaVision starten"},
@@ -1357,16 +1301,8 @@ TRANSLATIONS = {
                         "de": "ROM-W\u00e4chter: AN"},
     "sys_romwacht_aus": {"en": "Watch for ROM changes: OFF",
                          "de": "ROM-W\u00e4chter: AUS"},
-    # BUILD 296: das automatische Nachlesen.
-    #
-    # ZWEI FASSUNGEN DER MELDUNG, und das ist kein Schmuck: die alte
-    # sagt "System -> nur Geaendertes nachlesen", also was der Nutzer
-    # TUN soll. Ist das Nachlesen automatisch, waere dieselbe Zeile
-    # eine Anweisung zu etwas, das von selbst passiert - und der
-    # Nutzer wuerde es zusaetzlich von Hand anstossen.
-    "rom_geaendert_auto": {
-        "en": "ROMs changed (%s) - reading what changed in a moment",
-        "de": "ROMs ge\u00e4ndert (%s) - wird gleich nachgelesen"},
+    # BUILD 296: das automatische Nachlesen (seit Build 361 ohne eigene
+    # Ankuendigung - nur diese Zeile, wenn es fertig ist).
     "rom_nachgelesen": {
         "en": "ROMs re-read (%s)",
         "de": "ROMs nachgelesen (%s)"},
@@ -1474,8 +1410,6 @@ TRANSLATIONS = {
     "versteckt_alle": {"en": "Show everything again (%d)",
                        "de": "Alles wieder einblenden (%d)"},
     "versteckt_zurueck": {"en": "Back", "de": "Zurück"},
-    "versteckt_wieder": {"en": "Shown again: %s",
-                         "de": "Wieder eingeblendet: %s"},
     "versteckt_system": {"en": "%s (whole system)",
                          "de": "%s (ganzes System)"},
     "sys_ziehung_spannung": {"en": "Draw suspense: %s -> next",
@@ -1515,10 +1449,6 @@ TRANSLATIONS = {
                    "de": "Navigations-Soundeffekte: AN -> ausschalten"},
     "sys_sfx_off": {"en": "Navigation sounds: OFF -> turn on",
                     "de": "Navigations-Soundeffekte: AUS -> einschalten"},
-    "sys_dragend_logo_on": {"en": "Boot logo: Dragend -> switch to plain",
-                            "de": "Boot-Logo: Dragend -> auf neutral wechseln"},
-    "sys_dragend_logo_off": {"en": "Boot logo: plain -> switch to Dragend",
-                             "de": "Boot-Logo: neutral -> auf Dragend wechseln"},
     # Build 326: das Bootlogo zum Aussuchen (siehe BOOT_LOGO_WAHLEN in
     # fe/settings.py). Die beiden Zeilen darueber bleiben fuer aeltere
     # Uebersetzungsdateien stehen, das Menue benutzt sie nicht mehr.
@@ -1921,7 +1851,7 @@ TRANSLATIONS = {
     # Build 250: die Hauptseite selbst einrichten.
     # Build 250: eigener Name fuer eine gemerkte Filter-Kategorie.
     "filter_merken_name": {
-        "en": "...or remember it under a name of your own",
+        "en": "...or under a name of your own",
         "de": "...oder mit eigenem Namen merken"},
     "filter_umbenennen": {
         "en": "Rename this category",
@@ -2189,7 +2119,6 @@ TRANSLATIONS = {
     "cores_automatisch": {"en": "automatic", "de": "automatisch"},
     "cores_fehlt": {"en": "chosen version is gone - automatic",
                     "de": "gewaehlte Fassung fehlt - automatisch"},
-    "cores_anzahl": {"en": "%d versions", "de": "%d Fassungen"},
     "cores_hinweis": {
         "en": "Left/Right: pick a build - Filter: switch list - ESC: "
               "back. A chosen build only applies while its file exists.",
@@ -2363,8 +2292,6 @@ TRANSLATIONS = {
     "pl_ausstieg_gewaehlt": {
         "en": "On \"%s\" %s leads back from a game (your setting under System > Input & language).",
         "de": "An „%s“ führt %s aus dem Spiel zurück (deine Einstellung unter System → Eingabe & Sprache)."},
-    "pad_hinweis_titel": {"en": "Why L+R+Start+Select did not work",
-                          "de": "Warum L+R+Start+Select nicht ging"},
     # --- Build 377: Update All im Frontend ---
     "ua_tipp": {
         "en": "Tip: box art, screenshots and manuals are best taken from Update All (Settings > Extra Content) - they land exactly where the frontend looks.",
@@ -2506,14 +2433,14 @@ TRANSLATIONS = {
     # stattdessen sagt es, wofuer es jetzt da ist.
     "select_hint": {"en": "Hold Select + A = search, + X = RA showcase",
                     "de": "Select halten + A = Suche, + X = RA-Schaukasten"},
+    "select_hint_kurz": {"en": "Select+A: search  Select+X: RA",
+                         "de": "Select+A: Suche  Select+X: RA"},
     "sys_update_on": {"en": "Check for updates: ON -> turn off",
                       "de": "Auf Updates prüfen: AN -> ausschalten"},
     "sys_update_off": {"en": "Check for updates: OFF -> turn on",
                        "de": "Auf Updates prüfen: AUS -> einschalten"},
     "sys_update_available": {"en": "Update available: v%s! -> turn check off",
                              "de": "Update verfügbar: v%s! -> Prüfung ausschalten"},
-    "update_available_popup": {"en": "Update v%s!",
-                               "de": "Update v%s!"},
     "build_available_popup": {"en": "GitHub: %s", "de": "Neu: %s"},
     "on_this_day_popup": {"en": "%d years ago today, you first started %s",
                           "de": "Vor %d Jahren hast du an diesem Tag zum ersten Mal %s gestartet"},
@@ -2853,6 +2780,80 @@ TRANSLATIONS = {
     # Build 369: Spielstaende sichern, Speicherplatz, Erklaerung im Menue.
     "sys_spielstaende": {"en": "Back up game saves",
                          "de": "Spielstände sichern"},
+    # Build 442: Aufraeumen (fe/aufraeumen.py)
+    "sys_aufraeumen": {"en": "Clean up (covers without a game)",
+                       "de": "Aufräumen (Cover ohne Spiel)"},
+    "ar_titel": {"en": "CLEAN UP", "de": "AUFRÄUMEN"},
+    "ar_erklaerung": {
+        "en": "Finds covers and thumbnails of games that are gone. "
+              "Nothing is removed before you confirm.",
+        "de": "Sucht Cover und Miniaturen von Spielen, die es nicht mehr "
+              "gibt. Ohne deine Bestätigung kommt nichts weg."},
+    "ar_suchen": {"en": "See what can go", "de": "Nachsehen, was weg kann"},
+    "ar_korb_leeren": {"en": "Empty the bin (%d, %s)",
+                       "de": "Papierkorb leeren (%d, %s)"},
+    "ar_korb_zurueck": {"en": "Bring everything back",
+                        "de": "Alles zurückholen"},
+    "ar_sucht": {"en": "Looking for covers without a game",
+                 "de": "Suche Cover ohne Spiel"},
+    "ar_sucht_mini": {"en": "Looking through thumbnails",
+                      "de": "Sehe Miniaturen durch"},
+    "ar_raeumt": {"en": "Cleaning up", "de": "Räume auf"},
+    "ar_nichts": {"en": "All tidy - nothing to remove.",
+                  "de": "Alles sauber - nichts zu tun."},
+    "ar_abgebrochen": {"en": "Cancelled - nothing was removed.",
+                       "de": "Abgebrochen - nichts entfernt."},
+    "ar_fehler": {"en": "That did not work - see the log.",
+                  "de": "Das ging nicht - siehe Protokoll."},
+    "ar_download": {"en": "Covers are being downloaded - try again later.",
+                    "de": "Cover werden gerade geladen - bitte später."},
+    "ar_los": {"en": "Clean up: %d files, %s",
+               "de": "Aufräumen: %d Dateien, %s"},
+    "ar_mini": {"en": "Thumbnails: %d, %s",
+                "de": "Miniaturen: %d, %s"},
+    "ar_zeile": {"en": "%s: %d covers, %s", "de": "%s: %d Cover, %s"},
+    "ar_viele": {"en": " - many, please check",
+                 "de": " - viele, bitte prüfen"},
+    "ar_gesperrt": {"en": "%s: drive missing",
+                    "de": "%s: Laufwerk fehlt"},
+    "ar_unlesbar": {"en": "%s: cannot be read",
+                    "de": "%s: nicht lesbar"},
+    "ar_mini_gesperrt": {
+        "en": "Thumbnails: drive missing",
+        "de": "Miniaturen: Laufwerk fehlt"},
+    "ar_hinweis": {"en": "OK: on/off   Right: names   ESC: back",
+                   "de": "OK: an/aus   Rechts: Namen   ESC: zurück"},
+    "ar_namen_hinweis": {"en": "Up/Down: scroll   ESC: back",
+                         "de": "Hoch/Runter: blättern   ESC: zurück"},
+    "ar_weg_titel": {"en": "Is this folder gone for good?",
+                     "de": "Gibt es diesen Ordner nicht mehr?"},
+    "ar_weg_text": {
+        "en": "%s was there before and is missing now. If the drive is "
+              "just not connected, answer No.",
+        "de": "%s war früher da und fehlt jetzt. Ist das Laufwerk nur "
+              "nicht angeschlossen, dann Nein."},
+    "ar_weg_ja": {"en": "Yes, forget it", "de": "Ja, vergessen"},
+    "ar_nein": {"en": "No", "de": "Nein"},
+    "ar_ja": {"en": "Yes", "de": "Ja"},
+    "ar_frage": {"en": "Clean up now?", "de": "Jetzt aufräumen?"},
+    "ar_frage_text": {
+        "en": "%d covers go to the bin, %d thumbnails are deleted.",
+        "de": "%d Cover in den Papierkorb, %d Miniaturen löschen."},
+    "ar_korb_frage": {"en": "Delete the bin for good?",
+                      "de": "Papierkorb endgültig leeren?"},
+    "ar_korb_text": {"en": "%d covers, %s. This cannot be undone.",
+                     "de": "%d Cover, %s. Das lässt sich nicht rückgängig "
+                           "machen."},
+    "ar_fertig": {
+        "en": "Done: %d covers in the bin, %d thumbnails deleted (%s).",
+        "de": "Fertig: %d Cover im Papierkorb, %d Miniaturen gelöscht "
+              "(%s)."},
+    "ar_korb_geleert": {"en": "Bin emptied: %d covers, %s.",
+                        "de": "Papierkorb geleert: %d Cover, %s."},
+    "ar_zurueckgeholt": {"en": "%d covers are back.",
+                         "de": "%d Cover sind wieder da."},
+    "ar_spiele_weg": {"en": "%d games gone - see: Clean up",
+                      "de": "%d Spiele weg - siehe Aufräumen"},
     "sys_speicherplatz": {"en": "Storage overview",
                           "de": "Speicherplatz"},
     "spst_titel": {"en": "BACK UP GAME SAVES", "de": "SPIELSTÄNDE SICHERN"},

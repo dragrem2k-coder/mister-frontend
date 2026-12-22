@@ -228,14 +228,18 @@ try:
     echt_get = A._thumb_cache_get
 
     def get_mit(*a, **kw):
-        geladen.append(a[0])
+        # Build 441: nur der Hauptfaden zaehlt. Der Nachlade-Faden liest
+        # seither auch ohne "Cover sofort" voraus - das haelt niemanden auf.
+        if threading.current_thread() is threading.main_thread():
+            geladen.append(a[0])
         return echt_get(*a, **kw)
 
     A._thumb_cache_get = get_mit
     echt_original = A.ArtCache.get
 
     def original_mit(self, pfad, *a, **kw):
-        geladen.append(pfad)
+        if threading.current_thread() is threading.main_thread():
+            geladen.append(pfad)
         return echt_original(self, pfad, *a, **kw)
 
     A.ArtCache.get = original_mit

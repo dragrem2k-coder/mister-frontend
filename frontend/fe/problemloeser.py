@@ -440,9 +440,6 @@ def arcade_ohne_roms(fat="/media/fat", wurzel_liste=()):
 # Programm ausser MiSTer die Tasten. Das Frontend kann das nicht
 # reparieren - aber es kann es SAGEN, statt still nicht zu reagieren.
 # ======================================================================
-PAD_HINWEIS_FILE = "/media/fat/frontend/pad_hinweis.json"
-
-
 def pads_ohne_zugang(sys_input="/sys/class/input"):
     """[Name, ...] der Gamepads (mit js-Schnittstelle), die an keinem
     HID-Geraet haengen - fuer die gibt es kein /dev/hidraw*."""
@@ -473,38 +470,6 @@ def pads_ohne_zugang(sys_input="/sys/class/input"):
         if name and name not in raus:
             raus.append(name)
     return raus
-
-
-def pad_hinweis_offen(namen, pfad=None):
-    """Die Namen, zu denen der Hinweis noch nicht gezeigt wurde."""
-    import json
-    try:
-        with open(pfad or PAD_HINWEIS_FILE, encoding="utf-8") as f:
-            gezeigt = set(json.load(f))
-    except (OSError, ValueError, TypeError):
-        gezeigt = set()
-    return [n for n in namen if n not in gezeigt]
-
-
-def pad_hinweis_merken(namen, pfad=None):
-    """Merken, dass der Hinweis zu diesen Pads gezeigt wurde (ueber
-    .tmp und os.replace)."""
-    import json
-    pfad = pfad or PAD_HINWEIS_FILE
-    try:
-        with open(pfad, encoding="utf-8") as f:
-            alt = list(json.load(f))
-    except (OSError, ValueError, TypeError):
-        alt = []
-    neu = alt + [n for n in namen if n not in alt]
-    tmp = pfad + ".tmp"
-    try:
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(neu[-50:], f, ensure_ascii=False)
-        os.replace(tmp, pfad)
-        return True
-    except OSError:
-        return False
 
 
 def befunde(systeme, t, wurzel_liste=None, fat="/media/fat",

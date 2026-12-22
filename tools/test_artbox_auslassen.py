@@ -361,10 +361,21 @@ try:
         check("nach dem Stillstand steht PIXELGENAU das Bild eines "
               "vollen Aufbaus", _d_mit == 0,
               "%d abweichende Bytes" % _d_mit)
-        check("und ohne den Vermerk waere ein Kartenrand stehengeblieben",
-              _d_ohne > 1000,
-              "%d abweichende Bytes - waere das hier klein, wuerde "
-              "dieser Test nichts absichern" % _d_ohne)
+        # BUILD 441: frueher blieb hier ohne den Vermerk ein Kartenrand
+        # stehen (58131 Byte). Jetzt raeumt _artbox_raeumen() die alte
+        # Karte selbst weg - auf JEDEM Weg, auch beim Weiterblaettern der
+        # Liste, wo es den Vermerk nie gab.
+        check("auch ohne den Vermerk bleibt kein Kartenrand stehen",
+              _d_ohne == 0, "%d abweichende Bytes" % _d_ohne)
+        _echt_raeumen = fm.Frontend._artbox_raeumen
+        fm.Frontend._artbox_raeumen = lambda self, neu: None
+        try:
+            _ohne_r = nach_stillstand(False)
+        finally:
+            fm.Frontend._artbox_raeumen = _echt_raeumen
+        _d_r = sum(1 for a, b in zip(_ohne_r, _soll) if a != b)
+        check("Gegenprobe: ohne Raeumen und ohne Vermerk bliebe er stehen",
+              _d_r > 1000, "%d abweichende Bytes" % _d_r)
 finally:
     fm.ART.get_scaled = _get_scaled
 

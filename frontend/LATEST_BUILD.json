@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-440",
-  "summary": "Ansichtswechsel wieder ohne Aufploppen: nur noch das Nachzeichnen bricht beim Tastendruck ab, und Kategoriebilder früherer Ansichten machen wieder Platz für Cover.",
-  "details": "BUILD 440. Nutzer: nach dem Ansichtswechsel per Tastenkombination nur ein Bild, die anderen erst beim Scrollen - seit Build 432. _zeichnen_beginnen() setzt ART.abbruch_setzen nur noch bei _im_nachzeichnen; _nachzeichnen_lauf() fuehrt das Nachzeichnen aus, laesst es nach einem Abbruch offen (_settled_redrawn False, _deferred_something) und laeuft nach NACHZEICHNEN_ABBRUECHE_MAX=3 Abbruechen einmal ganz durch. fe/art.py: ArtCache.logo_schutz (Kastengroessen der aktuellen Hauptseiten-Ansicht, vom Frontend per _logo_schutz_setzen()) und LOGO_SCHUTZ_MAX = SCALED_BUDGET/2. Test: test_ansicht_wechsel_440.py."
+  "build_id": "2026-11-28-443",
+  "summary": "Code aufgeräumt: Funktionen, Texte und Dateien, die niemand mehr benutzt, sind weg. An der Bedienung ändert sich nichts.",
+  "details": "BUILD 443. Reste ueber die Erreichbarkeit gesucht und entfernt: Katalog-Haelfte von mister_zufallszock.py (configure(LOG); zufallszock_catalog_cache.json wird geloescht), galerie_stil/haupt_stil-Schalter, show.auf_schirm, vorfuehrung.spiel_pfad_finden, AmigaVision-Namenslisten, Pad-Hinweis, blend_rect/blend_border, 34 Texte, 49 Importe. Dateien: pc_tools/build, doppelte Notizen. aufraeumen_bildschirm() beachtet cover_laden.fremd_laeuft(). Test: test_keine_reste_443.py."
 }

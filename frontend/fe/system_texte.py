@@ -837,6 +837,14 @@ GRUPPEN = [
                    "jedes System belegt – größtes zuerst. Das Zählen läuft "
                    "im Hintergrund; es wird nur gelesen.",
               vorgabe=None, marken=()),
+         dict(kinds=("aufraeumen",), titel="Aufräumen",
+              text="Sucht Cover und Miniaturen von Spielen, die es nicht "
+                   "mehr gibt, und zeigt je System Anzahl und Größe. Cover "
+                   "kommen erst in einen Papierkorb und lassen sich "
+                   "zurückholen, bis du ihn leerst. Fehlt ein USB-Laufwerk "
+                   "oder NAS, werden dessen Systeme übersprungen. Spiele "
+                   "und /media/fat/docs bleiben unberührt.",
+              vorgabe=None, marken=()),
          dict(kinds=("rueckfall",), titel="Vorige Version zurückholen",
               text="Läuft ein neuer Build nicht rund, kommt die vorige "
                    "Fassung zurück (zweimal A, dann Neustart). Wertungen und "

@@ -35,9 +35,6 @@ import sys
 import time
 
 LOG_DATEI = "/tmp/dragend_cover_laden.log"
-# Die Nummer des laufenden Prozesses - damit ein neu gestartetes Dragend
-# (Update, Absturz) keinen zweiten Download neben den alten stellt.
-PID_DATEI = "/tmp/dragend_cover_laden.pid"
 PROGRAMM = "/media/fat/frontend/mister_boxart.py"
 # So lange darf das Programm nach SIGINT zu Ende schreiben, dann SIGTERM
 ABBRUCH_FRIST = 8.0

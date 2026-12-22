@@ -110,8 +110,6 @@ try:
     open(S.DRAGEND_LOGO_DISABLED_FLAG, "w").close()
     check("der alte Schalter 'neutral' gilt weiter",
           S.boot_logo_wahl() == "neutral")
-    check("und dann wird gar kein Logo gezeigt",
-          S.dragend_logo_enabled() is False)
     gesehen = [S.boot_logo_weiter() for _ in range(4)]
     check("Durchschalten: alle vier und wieder von vorn",
           gesehen == ["dragend", "cirdan", "zufall", "neutral"], gesehen)

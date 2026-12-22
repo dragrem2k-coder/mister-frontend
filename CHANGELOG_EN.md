@@ -13,6 +13,30 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Code tidied up.** Functions, texts and files nobody uses any more are
+  gone – among them the old game catalogue of the random pick (including
+  its cache file on the card) and 30 MB of build files in the repo.
+  Nothing changes in use. A test reports new leftovers.
+- **Clean up.** New item *System → Maintenance → "Clean up"*: finds
+  covers and thumbnails of games that are gone, with number and size per
+  system. Covers go to a bin first and can be brought back. If a USB
+  drive or NAS is missing, everything belonging to it stays. Nothing is
+  deleted by itself – when games have gone, you only get a note.
+- **Faster browsing.** Without music, every button press started a
+  program for the key sound, and that held Dragend up briefly each time –
+  about half of the computing time per step in the tile views. Starting
+  it now costs next to nothing. Also fewer card lookups, a faster page
+  change in the gallery, and in the list the second core now reads the
+  next cover ahead when tapping, too.
+- **Background work takes a break.** Cover download, thumbnails and the
+  JPG conversion stand still while you browse and continue two seconds
+  after the last button.
+- **Bugs fixed.** Gallery and cover flow sometimes missed the lower text
+  lines; the edge of the old card stayed on the main page; letters were
+  cut off at the bottom in the carousel at 720p; the dashboard in
+  portrait mode and long messages on a CRT ran over the edge. The cover
+  download could not be cancelled when Dragend was started at power-on.
+  With some pads L2/R2 counted as pressed although nobody touched them.
 - **Switching views without pop-in.** Since build 432 every page build
   stopped as soon as a button was waiting – when switching views with a
   key combination, releasing the keys was enough: one picture showed,

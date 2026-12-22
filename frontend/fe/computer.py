@@ -125,25 +125,6 @@ def amigavision_installation(basen=None):
     return None
 
 
-def amigavision_liste(installation, datei="games.txt"):
-    """Die Namen aus listings/<datei> - in der Reihenfolge der Datei,
-    ohne Leerzeilen und ohne Doppelte."""
-    pfad = os.path.join(installation, "listings", datei)
-    namen = []
-    gesehen = set()
-    try:
-        with open(pfad, "rb") as f:
-            for roh in f.read().splitlines():
-                name = _dekodieren(roh.strip())
-                if not _kein_steuerzeichen(name) or name in gesehen:
-                    continue
-                gesehen.add(name)
-                namen.append(name)
-    except OSError:
-        return []
-    return namen
-
-
 # ---------------------------------------------------------------------------
 # Wohin ags_boot gehoert (Build 332)
 # ---------------------------------------------------------------------------
@@ -339,22 +320,6 @@ def ags_kern():
     return name or "Amiga"
 
 
-def ist_startname(name):
-    """Sieht der Name aus wie eine Startdatei von AmigaVision - endet er
-    auf "(...)" oder "(...)[...]"?"""
-    import re
-    return bool(re.search(r"\)(\[[^\[\]]*\])?$", name or ""))
-
-
-def _liste_mit_startnamen(namen):
-    """Mindestens die Haelfte der Eintraege traegt den Zusatz - dann ist
-    es eine Liste mit Startnamen (einzelne Titel ohne Zusatz gibt es
-    nicht, aber eine Toleranz schadet nicht)."""
-    if not namen:
-        return False
-    return sum(1 for n in namen if ist_startname(n)) * 2 >= len(namen)
-
-
 def anzeigename(name):
     """'1000 Miglia (OCS)[en]' -> '1000 Miglia' - nur fuer die Anzeige."""
     import re
@@ -366,38 +331,6 @@ def startnamen_datei(datei, kern=None):
     """Wo die vom Amiga geschriebene Liste der Startnamen liegt."""
     return os.path.join(mister_laufwerk(kern or ags_kern()),
                         AV_STARTNAMEN.get(datei, datei))
-
-
-def amigavision_namen(installation, datei="games.txt", kern=None):
-    """(Namen, Herkunft, Startnamen?) fuer eine AmigaVision-Liste.
-
-    Zuerst die Datei, die der Amiga selbst auf MiSTer: geschrieben hat
-    (games_canonical.txt) - sie enthaelt immer Startnamen. Sonst
-    listings/<datei>; ob die Startnamen enthaelt, wird nachgesehen."""
-    eigen = startnamen_datei(datei, kern)
-    # Nur Zeilen, die wie Startnamen aussehen: so bleibt eine Kopf- oder
-    # Summenzeile von LIST oder eine .info-Datei draussen, falls die
-    # Shell eine schreibt.
-    namen = [n for n in _namen_aus(eigen) if ist_startname(n)]
-    if namen:
-        return namen, eigen, True
-    pfad = os.path.join(installation, "listings", datei)
-    namen = amigavision_liste(installation, datei)
-    return namen, pfad, _liste_mit_startnamen(namen)
-
-
-def _namen_aus(pfad):
-    namen, gesehen = [], set()
-    try:
-        with open(pfad, "rb") as f:
-            for roh in f.read().splitlines():
-                n = _dekodieren(roh.strip())
-                if _kein_steuerzeichen(n) and n not in gesehen:
-                    gesehen.add(n)
-                    namen.append(n)
-    except OSError:
-        return []
-    return namen
 
 
 # ---------------------------------------------------------------------------

@@ -262,7 +262,7 @@ check("der Bildschirm faengt Fehler ab",
 
 import fe.translations as T                              # noqa: E402
 for schluessel in ("sys_cores", "cores_titel", "cores_leer",
-                   "cores_automatisch", "cores_fehlt", "cores_anzahl",
+                   "cores_automatisch", "cores_fehlt",
                    "cores_hinweis", "cores_gespeichert"):
     eintrag = T.TRANSLATIONS.get(schluessel)
     check("Text %-20s in beiden Sprachen" % schluessel,

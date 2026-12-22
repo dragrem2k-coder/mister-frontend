@@ -55,7 +55,19 @@ es bei jedem make_frontend() automatisch.
 UND DER SCHLUESSEL ENTHAELT DEN PFAD, nicht nur einen Namen. Tests
 biegen solche Konstanten um, und ein Wert, der unter dem alten Pfad
 gemerkt wurde, waere danach schlicht falsch.
+
+BUILD 441 - NACH DER HALBEN SEKUNDE FRAGT EIN stat() STATT ZWOELF. Beim
+Blaettern liefen die Werte alle zugleich ab, und der naechste Schritt
+sah zwoelfmal auf der Karte nach - im Ruckel-Protokoll des Nutzers stand
+der Hauptfaden mehrfach genau dort ("exists < <lambda>@settings.py <
+hole"). Eine Datei anlegen, loeschen oder ersetzen aendert aber die Zeit
+ihres ORDNERS, und die Schalter liegen alle in einem. Also: ist die
+Ordnerzeit noch die vom Lesen, gilt der Wert weiter - hoechstens bis
+SPAETESTENS Sekunden nach dem Lesen, denn wer eine vorhandene Datei an
+Ort und Stelle ueberschreibt (echo > datei), laesst die Ordnerzeit
+stehen.
 """
+import os
 import time
 
 # Eine halbe Sekunde. Siehe die Begruendung im Kopf: kurz genug, dass
@@ -63,7 +75,36 @@ import time
 # eine ganze Scrollfolge mit einem Zugriff auskommt.
 GUELTIG_MS = 0.5
 
+# Build 441: laenger gilt ein Wert nie, ohne dass neu gelesen wird.
+SPAETESTENS = 3.0
+
 _werte = {}
+_ordner = {}             # Ordner -> (gefragt um, mtime_ns oder None)
+
+
+def _ordnerzeit(schluessel, jetzt):
+    """Die Aenderungszeit des Ordners, in dem die Datei zu diesem
+    Schluessel liegt - hoechstens einmal je GUELTIG_MS gefragt. None,
+    wenn der Schluessel keine Dateien aus EINEM Ordner nennt."""
+    if not isinstance(schluessel, tuple) or len(schluessel) < 2:
+        return None
+    ordner = None
+    for pfad in schluessel[1:]:              # alle im selben Ordner
+        if not isinstance(pfad, str):
+            return None
+        o = os.path.dirname(pfad)
+        if not o or (ordner is not None and o != ordner):
+            return None
+        ordner = o
+    gemerkt = _ordner.get(ordner)
+    if gemerkt is not None and 0.0 <= jetzt - gemerkt[0] < GUELTIG_MS:
+        return gemerkt[1]
+    try:
+        zeit = os.stat(ordner).st_mtime_ns
+    except OSError:
+        zeit = None
+    _ordner[ordner] = (jetzt, zeit)
+    return zeit
 
 
 def hole(schluessel, lesen, gueltig=None):
@@ -77,11 +118,20 @@ def hole(schluessel, lesen, gueltig=None):
     jetzt = time.monotonic()
     eintrag = _werte.get(schluessel)
     if eintrag is not None:
-        gesetzt, wert = eintrag
+        gesetzt, wert, gelesen, zeit = eintrag
         if jetzt - gesetzt < (GUELTIG_MS if gueltig is None else gueltig):
             return wert
+        # Build 441: Ordner unveraendert? Dann gilt der Wert weiter.
+        if (gueltig is None and zeit is not None
+                and 0.0 <= jetzt - gelesen < SPAETESTENS
+                and _ordnerzeit(schluessel, jetzt) == zeit):
+            _werte[schluessel] = (jetzt, wert, gelesen, zeit)
+            return wert
+    # Die Ordnerzeit VOR dem Lesen: aendert sich waehrenddessen etwas,
+    # faellt es beim naechsten Mal auf.
+    zeit = _ordnerzeit(schluessel, jetzt) if gueltig is None else None
     wert = lesen()
-    _werte[schluessel] = (jetzt, wert)
+    _werte[schluessel] = (jetzt, wert, jetzt, zeit)
     return wert
 
 
@@ -95,6 +145,7 @@ def vergessen(schluessel=None):
     waere ein Fehler, den niemand findet. Der Preis ist ein paar
     ueberfluessige Lesevorgaenge nach einer Menueaktion - dort wartet
     ohnehin niemand auf Millisekunden."""
+    _ordner.clear()
     if schluessel is None:
         _werte.clear()
     else:

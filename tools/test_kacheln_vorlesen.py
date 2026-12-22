@@ -341,6 +341,9 @@ try:
     f.draw()
     L = f.layout_items(True)
     items = f._display_items()
+    # Build 441: die Liste selbst liest seither auch ohne "Cover sofort"
+    # voraus (_vorauslesen()) - hier zaehlt nur der Aufruf darunter.
+    del f.lader.listen[:]
     check("Liste: nichts", f._vorauslesen_kacheln("liste", items, "SNES", L)
           == [] and not f.lader.listen)
     f2 = spieleliste(1920, 1080, "raster")

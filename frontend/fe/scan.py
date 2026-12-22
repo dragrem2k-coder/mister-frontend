@@ -899,6 +899,17 @@ def _ordner_kennungen(sig):
                if ":" in e[0] and not e[0].startswith("__"))
 
 
+def ordner_jetzt():
+    """Die Ort-Kennungen der Systemordner, die es GERADE gibt ("usb:SNES",
+    Build 442, fuer fe/aufraeumen.py)."""
+    return _ordner_kennungen(_games_signature()[0])
+
+
+def ordner_zuletzt():
+    """Dasselbe vom letzten Einlesen - ohne die Karte zu fragen."""
+    return set(_LETZTE_ORDNER)
+
+
 def ordner_merken(sig):
     """Festhalten, welche Ordner beim jetzt verwendeten Einlesen da
     waren - Grundlage fuer ordner_sind_dazugekommen()."""
@@ -987,22 +998,6 @@ def _sig_expects_usb(sig):
     genutzt, um zu entscheiden, ob sich das Warten auf einen USB-Mount
     ueberhaupt lohnt (siehe scan_games())."""
     return any(entry[0].startswith("usb:") for entry in sig)
-
-def _node_to_json(node):
-    return {"folders": {k: _node_to_json(v) for k, v in node["folders"].items()},
-            "items": [[i0, i1, list(i2[:4]) + [list(i2[4])]] for i0, i1, i2 in node["items"]]}
-
-def _node_from_json(data):
-    return {"folders": {k: _node_from_json(v) for k, v in data["folders"].items()},
-            "items": [(i0, i1, (i2[0], i2[1], i2[2], i2[3], tuple(i2[4])))
-                     for i0, i1, i2 in data["items"]]}
-
-def _cats_to_json(cats):
-    return [[n, _node_to_json(node), sk] for n, node, sk in cats]
-
-def _cats_from_json(data):
-    return [(n, _node_from_json(node), sk) for n, node, sk in data]
-
 
 # Wie lange beim KALTSTART auf eine USB-Platte gewartet wird, von der
 # der Cache weiss, dass dort Spiele liegen. Grosszuegig, weil die
@@ -1413,10 +1408,9 @@ def _scan_games_innen(force=False, progress_cb=None, warte_cb=None,
     bei einer grossen Sammlung (getestet mit ~4700 Spielen, angelehnt
     an eine echte Nutzer-Sammlung) ca. 9x schnelleres Schreiben, ca.
     2.7x schnelleres Lesen, UND kleinere Datei. Pickle erhaelt Tupel
-    nativ, dadurch entfaellt zusaetzlich der komplette Umweg ueber
-    _cats_to_json()/_cats_from_json() (Tupel<->Liste-Konvertierung
-    fuer JEDES einzelne Spiel) - das war selbst schon ein spuerbarer
-    Teil der Kosten, nicht nur die reine Serialisierung.
+    nativ, dadurch entfaellt zusaetzlich der komplette Umweg ueber eine
+    Umwandlung Tupel<->Liste fuer JEDES einzelne Spiel - das war selbst
+    schon ein spuerbarer Teil der Kosten, nicht nur die Serialisierung.
 
     NEU (Phase 2, Nutzerwunsch "ROM-Index/inkrementelles Scannen"):
     passt die flache Signatur NICHT mehr komplett (z.B. weil ein

@@ -72,8 +72,6 @@ import fe.demo as DEMO
 import fe.messwerte as MESS
 from fe.translations import current_lang, t
 
-VORFUEHRUNG_VERSION = 1
-
 KAPITEL = (
     (1, ("WILLKOMMEN BEI DRAGEND", "WELCOME TO DRAGEND")),
     (2, ("DEINE SPIELESAMMLUNG", "YOUR GAME COLLECTION")),
@@ -238,7 +236,7 @@ GRUPPEN = (
      ("timezone", "autostart", "update_check", "update_all", "osd",
       "reboot", "quit", "redraw", "secrets", "credits", "stream_overlay",
       "screen_mirror", "vorfuehrung", "sicherung", "spielstaende",
-      "speicherplatz", "rueckfall", "erste_hilfe", "netzwerk",
+      "speicherplatz", "aufraeumen", "rueckfall", "erste_hilfe", "netzwerk",
       "verwaltung", "verwaltung_pin",
       "fehlerbericht",
       # Build 399: Dragend Town
@@ -863,41 +861,6 @@ def spiel_finden(items, name=SPIEL_NAME):
             return i
         if beginnt is None and g.startswith(name):
             beginnt = i
-    return beginnt
-
-
-def spiel_pfad_finden(knoten, name=SPIEL_NAME, tiefe_max=6):
-    """In welchem Unterordner liegt das Spiel? (Build 368)
-
-    BEIM NUTZER LAG SUPER MARIO WORLD IN EINEM UNTERORDNER der SNES-
-    Kategorie - Build 367 suchte nur in der obersten Ebene, fand nichts
-    und liess Spiel, Anleitung und Heft-Test aus. Jetzt wird der ganze
-    Baum durchsucht: zuerst ein Eintrag mit GENAU dem Namen, egal wie
-    tief (flachere zuerst), sonst einer, der so beginnt. Liefert die
-    Ordnerliste (leer = oberste Ebene) oder None."""
-    genau, beginnt = None, None
-    schlange = [([], knoten)]
-    while schlange:
-        pfad, k = schlange.pop(0)
-        if not isinstance(k, dict):
-            continue
-        for it in k.get("items") or ():
-            try:
-                if it[1] != "game":
-                    continue
-                g = grundname(it[0])
-            except (IndexError, TypeError):
-                continue
-            if g == name and genau is None:
-                genau = pfad
-            elif beginnt is None and g.startswith(name):
-                beginnt = pfad
-        if genau is not None:
-            return genau
-        if len(pfad) < tiefe_max:
-            ordner = k.get("folders") or {}
-            for n in sorted(ordner, key=lambda x: str(x).lower()):
-                schlange.append((pfad + [n], ordner[n]))
     return beginnt
 
 

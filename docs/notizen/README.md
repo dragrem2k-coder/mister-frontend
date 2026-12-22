@@ -14,4 +14,5 @@ Hier liegen sie, weil sie beschreiben, *wie* etwas entstanden ist:
 | `INSTALLER_DOKU_BEREINIGUNG.md` | Aufräumrunde am Installer |
 | `KORREKTUREN_fuer_Dragrem.md` | Sammelliste alter Korrekturen |
 | `Anleitung_SNES_Tracker_und_SMW_Hacks_1.md` | Einrichtung SNES Tracker / SMW Hacks |
+| `RELEASE_REVIEW_v1.26.md` | Durchsicht vor dem ersten Release |
 | `VORSCHAU.md` | Kompakte Bildübersicht, früher neben der README |

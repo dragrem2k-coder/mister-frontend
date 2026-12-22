@@ -435,22 +435,6 @@ def ra_fassung(syskey):
     return treffer[0] if treffer else None
 
 
-def bestand_cores(systeme):
-    """Die Kopfzahlen der Core-Verwaltung (Build 312).
-
-    {"systeme", "mit_core", "mehrere", "ohne", "ra"}
-
-    `ohne` ist die Zahl, die seinen Wunsch beantwortet: zu so vielen
-    Systemen liegt KEIN Core auf der Karte."""
-    alle = uebersicht(systeme, auch_ohne=True)
-    mit = [e for e in alle if e[3]]
-    return {"systeme": len(alle),
-            "mit_core": len(mit),
-            "mehrere": len([e for e in mit if len(e[3]) > 1]),
-            "ohne": len(alle) - len(mit),
-            "ra": len([e for e in alle if ra_fassung(e[1])])}
-
-
 # ===========================================================================
 # BUILD 310: EINE FASSUNG FUER GENAU EIN SPIEL
 # ===========================================================================
