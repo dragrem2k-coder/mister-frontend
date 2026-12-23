@@ -13,6 +13,10 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Smoother coverflow and gallery.** While you hold the key, the second
+  processor core now reads the next covers in time. Until now it was too
+  late, and scrolling waited for the SD card.
+- **Current measurements** in the README and in `docs/MEASUREMENTS.md`.
 - **Magazine reviews from kultboy.com.** The owner agrees. Dragend now
   identifies itself there by its own name instead of as a browser. If the
   site refuses the request, Dragend says so, and the remembered page of the

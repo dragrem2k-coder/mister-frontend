@@ -5,7 +5,42 @@ Gemessen mit dem eingebauten Bench (`python3 frontend.py --bench`, siehe
 
 English: [MEASUREMENTS.md](MEASUREMENTS.md)
 
-## Gerät
+## Stand Build 447 (23.12.2026)
+
+DE10-Nano, Linux 6.18.38-MiSTer, Python 3.9.6, 1920×1080, libdragend
+Version 10, 40 183 Spiele in 29 Kategorien (Bench 34, ein Lauf).
+
+| Zwischen Geräten vergleichbar (erzeugtes Bild 1200×1600) | |
+|---|---|
+| Verkleinern auf 578×770, Flächenmittel (C) | 126,1 ms |
+| Verkleinern auf 578×770, Nearest (C) | 20,6 ms |
+| Verkleinern auf 176×235, Flächenmittel (C) | 42,6 ms |
+| Verkleinern auf 176×235, Nearest (C) | 4,0 ms |
+| **C gegenüber Python** | **×135** |
+| Miniatur 578×770 packen und schreiben / lesen und entpacken | 730 ms / 94 ms |
+| PNG 1200×1600 lesen und dekodieren | 276 ms |
+| Ganzes Bild kopieren (7,9 MB) | 13,8 ms |
+
+| Hängt von der Sammlung ab | |
+|---|---|
+| Start bis Kategorien bereit | 3 040 ms (0,076 ms je Spiel) |
+| Vorarbeit nach dem Start (Cover-Verzeichnisse, 56 588 Einträge) | 1,1 s, davon 0,5 s im Hauptprozess; beim ersten Mal 6,7 s |
+| Kategorie mit 1 259 Einträgen öffnen | 231 ms, danach 123 ms |
+| Rückkehr aus einem Spiel ab der Ausstiegs-Taste (Median aus 20) | 2 549 ms |
+
+| Scrollschritt, Cover im Speicher (Median) | Hauptseite | Spieleliste |
+|---|---|---|
+| Liste | 9,0 ms | 28,3 ms |
+| Raster | 11,2 ms | 13,2 ms |
+| Galerie | 19,6 ms | 24,2 ms |
+| Kachelwand / Coverflow | 15,6 ms | 23,5 ms |
+| Dashboard | 19,0 ms | – |
+| Karussell | 30,4 ms | – |
+
+Alles darunter ist die erste Messung vom September. Sie bleibt zum
+Vergleich stehen.
+
+## Gerät (erste Messung, Build 179)
 
 | | |
 |---|---|

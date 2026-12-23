@@ -3496,6 +3496,9 @@ class ArtCache:
         self._defer_count = 0
         # BUILD 432: siehe abbruch_setzen().
         self.abbruch_frage = None
+        # BUILD 448: (pfad, breite, hoehe) -> True, wenn der Nachlade-Faden
+        # das Bild eben gebracht hat (Frontend._lader_fragen()).
+        self.lader_frage = None
         self._abgebrochen = False
         self.abbrueche = 0
         self._defer_uncached = False # beim schnellen Scrollen: noch nicht
@@ -4134,6 +4137,12 @@ class ArtCache:
         # sofort zurueckgegeben zu werden (keine Defer-Pruefung noetig).
         box_key = (path, "box", max_w, max_h)
         if box_key in self.scaled:
+            return self.scaled[box_key]
+        # BUILD 448: hat der Nachlade-Faden es schon fertig oder liest er
+        # es gerade? Dann nicht ein zweites Mal von der Karte holen.
+        if (self.lader_frage is not None
+                and self.lader_frage(path, max_w, max_h)
+                and box_key in self.scaled):
             return self.scaled[box_key]
         # BUILD 432: wartet eine Taste, wird nicht mehr geladen - siehe
         # abbruch_setzen().

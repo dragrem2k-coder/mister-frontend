@@ -124,7 +124,13 @@ import fe.messwerte as MESS    # Build 343, Abschnitte S und T
 #    haengen Haken an die Zeichenfunktionen, und die sammeln seit 445 nur.
 # 34 ab Build 446: Abschnitt P misst zusaetzlich mit dem zweiten Kern
 #    (Teil 4). Die Teile 1 bis 3 messen weiter ohne ihn.
-BENCH_VERSION = 34
+# 35 ab Build 448: Abschnitt U haelt die Taste jetzt wirklich (vorher sah
+#    das Frontend lauter einzelne Schritte ohne Eingabe und las bei jedem
+#    das grosse Cover von der Karte: 153 ms in der Liste statt der rund 45,
+#    die beim Halten anfallen) und nennt die einzelnen daneben. V haelt sie
+#    ebenso. Die Zahlen sind mit frueheren Laeufen nicht vergleichbar, nur
+#    die Spalte "einzeln".
+BENCH_VERSION = 35
 
 # Feste Masse fuer die vergleichbaren Messungen. Bewusst KEINE
 # Ableitung aus der Aufloesung: sonst misst ein 1080p-Geraet etwas
@@ -2515,6 +2521,16 @@ def schritt_funktion(fe, seite):
             fe.item_i = i % max(1, n)
             zeichnen(alt)
     return _schritt
+
+
+def taste_halten(fe, an):
+    """Dem Frontend sagen, dass gerade eine Taste gehalten wird - genau die
+    zwei Zeitmarken, die im Betrieb jede Wiederholung setzt (Build 448)."""
+    jetzt = time.monotonic() if an else 0.0
+    fe._last_input_time = jetzt
+    inp = getattr(fe, "inp", None)
+    if inp is not None:
+        inp._last_repeat_time = jetzt
 
 
 def zeichen_funktion(fe, seite):
@@ -6010,6 +6026,9 @@ def _abschnitt_u(b, fe, S, A, fm):
     fbo = fe.fb
     _s = (fe.page, fe.cat_i, fe.item_i, getattr(fe, "scroll", 0),
           list(getattr(fe, "nav_path", []) or []))
+    _s_taste = (getattr(fe, "_last_input_time", 0.0),
+                getattr(getattr(fe, "inp", None), "_last_repeat_time", 0.0),
+                getattr(fe, "_last_scroll_dir", 1))
     _s_ansicht = fe.aktuelle_ansicht() if hasattr(fe, "aktuelle_ansicht") \
         else None
     echt_voll = fbo.flip
@@ -6033,8 +6052,9 @@ def _abschnitt_u(b, fe, S, A, fm):
 
     b("   gemessen in: %s (%d Eintraege), je Ansicht 40 Schritte"
       % (kat_name, kat_n))
-    b("   %-12s %9s %9s %9s %10s %9s"
-      % ("Ansicht", "Mittel", "Median", "langsam", "Vollbild", "MB/Schr"))
+    b("   %-12s %9s %9s %9s %10s %9s %9s"
+      % ("gehalten", "Mittel", "Median", "langsam", "Vollbild", "MB/Schr",
+         "einzeln"))
     try:
         fe.page = 1
         fe.cat_i = kat_i
@@ -6046,32 +6066,54 @@ def _abschnitt_u(b, fe, S, A, fm):
         for ansicht in ansichten_der_seite(S, 1):
             if ansicht_einstellen(fe, 1, ansicht) != ansicht:
                 continue
-            fe.item_i = 0
-            fe.scroll = 0
-            fe._force_full_redraw = True
-            fe.draw()
-            sichtbar = max(1, int(getattr(fe, "items_visible", 1) or 1))
-            schritt = schritt_funktion(fe, 1)
-            start = sichtbar - 1
-            for k in range(start - 3, start + 1):
-                schritt(max(0, k))
-            zeiten = []
-            konto["voll"] = 0
-            konto["bytes"] = 0
-            for k in range(start + 1, start + 41):
-                t0 = time.perf_counter()
-                schritt(k)
-                zeiten.append((time.perf_counter() - t0) * 1000.0)
-            b("   %-12s %7.2f ms %7.2f ms %7.2f ms %6d/%d %8.2f"
+            def _lauf(ab, gehalten):
+                """40 wandernde Schritte ab Eintrag ab. Beim Halten mit der
+                Luft, die das Frontend zwischen zwei Schritten laesst
+                (REPEAT_MESS_RESERVE)."""
+                taste_halten(fe, False)
+                fe._last_scroll_dir = 1
+                fe.item_i = ab
+                fe.scroll = ab
+                fe._force_full_redraw = True
+                fe.draw()
+                sichtbar = max(1, int(getattr(fe, "items_visible", 1) or 1))
+                schritt = schritt_funktion(fe, 1)
+                start = ab + sichtbar - 1
+                for k in range(start - 3, start + 1):
+                    taste_halten(fe, gehalten)
+                    schritt(max(0, k))
+                zeiten = []
+                konto["voll"] = 0
+                konto["bytes"] = 0
+                for k in range(start + 1, start + 41):
+                    taste_halten(fe, gehalten)
+                    t0 = time.perf_counter()
+                    schritt(k)
+                    dt = time.perf_counter() - t0
+                    zeiten.append(dt * 1000.0)
+                    if gehalten:
+                        time.sleep(dt * 0.15)
+                return zeiten
+
+            # Andere Eintraege fuer den zweiten Lauf - sonst laegen deren
+            # Cover schon im Speicher.
+            zeiten = _lauf(0, True)
+            voll, menge = konto["voll"], konto["bytes"]
+            einzeln = _lauf(min(200, max(0, kat_n - 120)), False)
+            b("   %-12s %6.2f ms %6.2f ms %6.2f ms %7d/%d %9.2f %6.2f ms"
               % (ansicht, sum(zeiten) / len(zeiten), _median(zeiten),
-                 max(zeiten), konto["voll"], len(zeiten),
-                 konto["bytes"] / 1048576.0 / len(zeiten)))
+                 max(zeiten), voll, len(zeiten),
+                 menge / 1048576.0 / len(zeiten),
+                 sum(einzeln) / len(einzeln)))
     finally:
         fbo.flip = echt_voll
         if echt_rect is not None:
             fbo.flip_rechtecke = echt_rect
         fbo.flip_rows = echt_rows
         (fe.page, fe.cat_i, fe.item_i, fe.scroll, fe.nav_path) = _s
+        (fe._last_input_time, _rep, fe._last_scroll_dir) = _s_taste
+        if getattr(fe, "inp", None) is not None:
+            fe.inp._last_repeat_time = _rep
         if _s_ansicht:
             try:
                 fe.ansicht_setzen(_s_ansicht)
@@ -6080,9 +6122,11 @@ def _abschnitt_u(b, fe, S, A, fm):
     b("")
     b("   ZU LESEN ALS: 'Mittel' ist, was ein Schritt beim Halten der")
     b("   Taste ueber den Listenrand kostet - der Normalfall in langen")
-    b("   Listen. 'Vollbild' sollte in der Liste 0 sein (seit Build")
-    b("   358); 'MB/Schr' ist, was dabei auf den Schirm geht (das ganze")
-    b("   Bild sind %.2f MB)." % (fbo.size / 1048576.0))
+    b("   Listen. 'einzeln' ist derselbe Schritt ohne gehaltene Taste und")
+    b("   ohne Pause: dann liest er sein Cover selbst von der Karte (so")
+    b("   mass dieser Abschnitt bis Bench 34). 'Vollbild' sollte in der")
+    b("   Liste 0 sein (seit Build 358); 'MB/Schr' ist, was dabei auf den")
+    b("   Schirm geht (das ganze Bild sind %.2f MB)." % (fbo.size / 1048576.0))
 
 
 def _ohne_vorlesen(fe, funktion, *args):
@@ -6156,7 +6200,7 @@ def _abschnitt_v(b, fe, S, A, fm):
             alt = fe.item_i
             fe.item_i = i
             fe._last_scroll_dir = 1
-            fe._last_input_time = time.monotonic() if gehalten else 0.0
+            taste_halten(fe, gehalten)
             zeichnen(alt)
 
         for ansicht in ("raster", "galerie", "coverflow"):

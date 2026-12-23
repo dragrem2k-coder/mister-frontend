@@ -5,7 +5,42 @@ Taken with the built-in bench (`python3 frontend.py --bench`, see the
 
 Deutsch: [MESSUNG.md](MESSUNG.md)
 
-## Device
+## As of build 447 (2026-12-23)
+
+DE10-Nano, Linux 6.18.38-MiSTer, Python 3.9.6, 1920×1080, libdragend
+version 10, 40,183 games in 29 categories (bench 34, one run).
+
+| Comparable between devices (generated 1200×1600 image) | |
+|---|---|
+| Downscale to 578×770, area average (C) | 126.1 ms |
+| Downscale to 578×770, nearest (C) | 20.6 ms |
+| Downscale to 176×235, area average (C) | 42.6 ms |
+| Downscale to 176×235, nearest (C) | 4.0 ms |
+| **C versus Python** | **×135** |
+| Pack and write / read and unpack a 578×770 thumbnail | 730 ms / 94 ms |
+| Read and decode a 1200×1600 PNG | 276 ms |
+| Copy a full screen (7.9 MB) | 13.8 ms |
+
+| Depends on the collection | |
+|---|---|
+| Startup until categories are ready | 3,040 ms (0.076 ms per game) |
+| Preparation after startup (cover indexes, 56,588 entries) | 1.1 s, 0.5 s of it in the main process; 6.7 s the first time |
+| Opening a category with 1,259 entries | 231 ms, then 123 ms |
+| Returning from a game, from the exit button (median of 20) | 2,549 ms |
+
+| Scroll step, covers in memory (median) | Main page | Game list |
+|---|---|---|
+| List | 9.0 ms | 28.3 ms |
+| Grid | 11.2 ms | 13.2 ms |
+| Gallery | 19.6 ms | 24.2 ms |
+| Tile wall / coverflow | 15.6 ms | 23.5 ms |
+| Dashboard | 19.0 ms | – |
+| Carousel | 30.4 ms | – |
+
+Everything below is the first measurement from September. It stays here
+for comparison.
+
+## Device (first measurement, build 179)
 
 | | |
 |---|---|

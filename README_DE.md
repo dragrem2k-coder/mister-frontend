@@ -440,23 +440,23 @@ die eigene, täglich genutzte Hardware abgestimmt.
 
 Eigene Zahlen statt „schnell" und „leicht": gemessen mit dem
 eingebauten Bench (unten) auf einem DE10-Nano bei 1920×1080, mit
-**41 401 Spielen in 31 Kategorien** (Bench 24, Build 341).
+**40 183 Spielen in 29 Kategorien** (Bench 34, Build 447, 23.12.2026).
 
 | Was | Zeit |
 |---|---|
-| Start bis zum **ersten Bild** | **0,73 s** — davon 0,47 s Warten auf MiSTer (Umschalten der Konsole) |
-| Start bis die **Kategorien bereitstehen** | **1,87 s** — 0,045 ms je Spiel |
-| Scrollschritt **Hauptseite** (Median) | Liste 21,7 ms · Raster 21,9 ms · Galerie 27,0 ms · Kachelwand 19,9 ms |
-| Scrollschritt **Spieleliste** mit Cover (Median) | Liste 37,9 ms · Raster 18,9 ms · Galerie 32,1 ms · Coverflow 39,1 ms |
-| **Kategorie öffnen** mit 2 139 Einträgen | 99 ms bis zum fertigen Bild ¹ |
-| **Rückkehr aus einem Spiel** | 2,0 s vom Menü bis zum ersten Bild, 2,6 s ab der Ausstiegs-Taste ¹ ² |
-| **Speicher** | 72 MB nach dem Start, 131 MB während eines Spiels ¹ ² — Linux hat auf dem MiSTer 491 MB |
+| Programm laden | rund 1,4 s (beim Einschalten) |
+| danach bis zum **ersten Bild** | **0,95 s** — davon 0,49 s Warten auf MiSTer (Umschalten der Konsole) |
+| danach bis die **Kategorien bereitstehen** | **3,0 s** — 0,076 ms je Spiel |
+| Scrollschritt **Hauptseite** (Median) | Liste 9,0 ms · Raster 11,2 ms · Galerie 19,6 ms · Kachelwand 15,6 ms · Dashboard 19,0 ms · Karussell 30,4 ms |
+| Scrollschritt **Spieleliste**, Cover im Speicher (Median) | Liste 28,3 ms · Raster 13,2 ms · Galerie 24,2 ms · Coverflow 23,5 ms |
+| Taste gehalten, **Cover von der Karte** (Mittel) ¹ | Raster 19 ms · Galerie 33 ms · Coverflow 50 ms |
+| **Kategorie öffnen** mit 1 259 Einträgen | 0,23 s beim ersten Mal, danach 0,12 s |
+| **Rückkehr aus einem Spiel** (Median aus 20 Spielen) | 1,6 s vom Menü bis zum ersten Bild, 2,5 s ab der Ausstiegs-Taste |
+| **Speicher** | 91 MB nach dem Start, 136 MB während eines Spiels — Linux hat auf dem MiSTer 491 MB |
 
-¹ Bench 25, Build 343. ² Build 344 zieht die Arbeit bei der Rückkehr
-zusammen und gibt beim Spielstart den größten Teil des Cover-Speichers
-frei — die Zahlen dazu kommen mit dem nächsten Bench. Die Rückkehr
-misst das Frontend bei jedem echten Spiel selbst; nachstellen lässt sie
-sich nicht.
+¹ Build 448 liest die Cover beim Halten besser voraus; die Zahlen dazu
+kommen mit dem nächsten Bench. Die Zeiten hängen von der Sammlung ab. Die
+Rückkehr misst das Frontend bei jedem echten Spiel selbst.
 
 Ehrlich dazu: Dragend läuft in Python, ohne eine einzige zusätzliche
 Abhängigkeit. Ein fertig übersetztes Programm startet schneller und

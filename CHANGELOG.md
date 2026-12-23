@@ -13,6 +13,10 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Coverflow und Galerie flüssiger.** Hältst du die Taste, liest der
+  zweite Prozessorkern die nächsten Cover jetzt rechtzeitig voraus. Bisher
+  kam er zu spät, und das Blättern wartete auf die SD-Karte.
+- **Aktuelle Messwerte** in der README und in `docs/MESSUNG.md`.
 - **Heft-Tests von kultboy.com.** Der Betreiber ist einverstanden. Dragend
   meldet sich dort jetzt mit eigenem Namen statt als Browser. Lehnt die
   Seite den Zugriff ab, steht das auch so da, und die gemerkte Zuordnung

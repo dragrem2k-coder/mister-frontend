@@ -73,7 +73,13 @@ class MiniaturLader:
     # wird, ist bis zum Hinsehen laengst wieder verdraengt.
     MAX_OFFEN = 64
 
-    def __init__(self, lesen, name="miniatur-lader", max_offen=None):
+    # Build 448: dieselbe Pause, solange eine Taste gehalten wird. Im
+    # Coverflow braucht jeder Schritt drei neue Cover - mit je 10 ms
+    # Pause kam der Faden nie in Fuehrung, und der Zeichenweg las selbst.
+    PAUSE_EILIG = 0.002
+
+    def __init__(self, lesen, name="miniatur-lader", max_offen=None,
+                 schon_da=None):
         """lesen(pfad, breite, hoehe) -> (bw, bh, pixel) oder None.
 
         Wird von aussen hereingereicht (in der Praxis
@@ -81,6 +87,11 @@ class MiniaturLader:
         Ablage auf der Karte wissen muss - und damit ein Test eine
         Attrappe einsetzen kann."""
         self._lesen = lesen
+        # Build 448: schon_da(pfad, breite, hoehe) -> bool. Was der
+        # Zeichenweg inzwischen selbst gelesen hat, liest der Faden nicht
+        # noch einmal.
+        self._schon_da = schon_da
+        self._pause = self.PAUSE
         self.beendet = 0             # Build 433: wie oft beenden() lief
         # Build 433: ein zweiter Lader fuer die Kategoriebilder (siehe
         # Frontend._logo_vorladen) - eigener Name im Ruckel-Protokoll,
@@ -120,11 +131,13 @@ class MiniaturLader:
         self._thread = t
         t.start()
 
-    def uebergeben(self, auftraege):
+    def uebergeben(self, auftraege, eilig=False):
         """Neue Liste [(pfad, breite, hoehe), ...] setzen. Ersetzt eine
         noch laufende vollstaendig - was vorher anstand, ist mit der
-        neuen Position ueberholt."""
+        neuen Position ueberholt. eilig (Build 448): kuerzere Pausen,
+        fuer eine gehaltene Taste."""
         with self._wecker:
+            self._pause = self.PAUSE_EILIG if eilig else self.PAUSE
             self._auftraege = list(auftraege)[:self.MAX_OFFEN]
             self._generation += 1
             self._wecker.notify_all()
@@ -148,6 +161,21 @@ class MiniaturLader:
         t, self._thread = self._thread, None
         if t is not None and t.is_alive():
             t.join(timeout=1.0)
+
+    def warten(self, auftrag, hoechstens=0.1):
+        """Build 448: liest der Faden GERADE diesen Auftrag, kurz darauf
+        warten statt ihn ein zweites Mal zu lesen. True, wenn er damit
+        fertig ist (dann liegt er in "fertig", falls es ihn gab)."""
+        ende = time.perf_counter() + hoechstens
+        with self._wecker:
+            if self.in_arbeit != auftrag:
+                return False
+            while self.in_arbeit == auftrag:
+                rest = ende - time.perf_counter()
+                if rest <= 0:
+                    return False
+                self._wecker.wait(rest)
+        return True
 
     def abholen(self, hoechstens=8):
         """Was der Thread fertig hat, als Liste
@@ -184,6 +212,8 @@ class MiniaturLader:
                             or self._generation != meine_generation):
                         break
                 pfad, bw, bh = auftrag
+                if self._schon_da is not None and self._schon_da(*auftrag):
+                    continue
                 self.in_arbeit = (pfad, bw, bh)
                 _t0 = time.monotonic()
                 try:
@@ -199,8 +229,10 @@ class MiniaturLader:
                     self.geholt += 1
                     self.letzte_dauer = time.monotonic() - _t0
                     self.fertig.put((pfad, bw, bh, ergebnis))
-                self.in_arbeit = None
-                time.sleep(self.PAUSE)
+                with self._wecker:
+                    self.in_arbeit = None
+                    self._wecker.notify_all()
+                time.sleep(self._pause)
             with self._wecker:
                 if self._generation == meine_generation:
                     self._auftraege = []

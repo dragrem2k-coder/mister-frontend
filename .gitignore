@@ -55,3 +55,6 @@ Dragend-PC.exe
 # braucht. Die fertigen EXE entstehen in dist/ bzw. bei GitHub.
 pc_tools/build/
 town_bot/build/
+
+# ausgelieferte Pakete, die beim Hochladen im Ordner liegen
+/Dragend_*.zip

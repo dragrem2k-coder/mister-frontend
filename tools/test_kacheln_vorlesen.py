@@ -114,7 +114,7 @@ class Attrappe(object):
     def start(self):
         pass
 
-    def uebergeben(self, auftraege):
+    def uebergeben(self, auftraege, eilig=False):
         self.listen.append(list(auftraege))
 
     def abbrechen(self):

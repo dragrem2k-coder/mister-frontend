@@ -15981,3 +15981,33 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - PRUEFUNG: `test_kultboy_447.py` (eigener HTTP-Server). Zwei aeltere Tests
   verlangten den Browser-Namen, das gilt nicht mehr.
 - Volle Testreihe: 305 Tests, alle gruen. Mutationen: mut447 9/9 rot.
+
+## Nachtrag Build 448
+
+- NUTZER: "eigene daten werte zeigen !" und "dein vorschlag" (Messwerte auf
+  GitHub, dazu die langsamste Stelle beim Blaettern).
+- ERST GEMESSEN, DANN GEBAUT: Bench 34, Abschnitt U nannte 153 ms je Schritt
+  am Listenrand. Das war der BENCH: er setzte keine Eingabe-Zeitmarken, das
+  Frontend sah lauter einzelne Schritte und las jedes Mal das grosse Cover.
+  Beim echten Halten ist die Liste die billigste Ansicht. Seit Bench 35
+  haelt U die Taste (taste_halten()), die alte Messung heisst "einzeln".
+- DER ECHTE BEFUND: Abschnitt V, Coverflow 51,0 ms ohne Vorlesen, 49,6 mit -
+  das Vorlesen half nicht. Vier Gruende:
+  1. jede Tastenwiederholung rief lader.abbrechen(),
+  2. die Liste begann mit den Covern des naechsten Schritts, die der
+     Zeichenweg im selben Augenblick selbst las,
+  3. 10 ms Pause je Cover, im Coverflow drei Cover je Schritt,
+  4. was fertig in der Warteschlange lag, wurde noch einmal bestellt.
+- LOESUNG: Liste bleibt beim Halten; _kachel_reihenfolge() nimmt vom
+  naechsten Schritt nur, was in die Luft dazwischen passt; PAUSE_EILIG 2 ms;
+  schon_da; ART.lader_frage -> _lader_fragen() wartet auf das Cover, das der
+  Faden gerade liest.
+- NACHGESTELLT (PC, Lesezeiten wie auf dem Geraet, 22 ms Zeichnen):
+  Coverflow 36,9 -> 25,1 ms, Galerie 27,0 -> 24,3 (laengster 52,9 -> 25,4),
+  Raster unveraendert. Vom Geraet steht die Messung aus (Abschnitt V).
+- TESTFALLE: der Pruefstand friert time.monotonic() ein; ohne Uhr gilt
+  "erster Schritt", und die Reihenfolge ist die alte.
+- Zwei ZIP-Dateien waren mit Build 447 ins Repo geraten (ohne Geheimnisse):
+  entfernt, /Dragend_*.zip steht in .gitignore.
+- PRUEFUNG: `test_vorlesen_448.py`.
+- Volle Testreihe: 306 Tests, alle gruen. Mutationen: mut448 23/23 rot.

@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-447",
-  "summary": "Heft-Tests von Kultboy: Der Betreiber hat zugestimmt, Dragend meldet sich dort jetzt mit eigenem Namen. Lehnt die Seite ab, sagt Dragend das auch.",
-  "details": "BUILD 447. fe/kultboy.py: UA ist \"Dragend/5 (+https://github.com/dragrem2k-coder/mister-frontend)\", so mit dem Betreiber abgesprochen. _http_fehler(): 401/403 = gesperrt (eigene Meldung, Cloudflare-Ray-ID im Protokoll), 429 und 5xx = gerade nicht, sonst Seite nicht lesbar. Eine Sperre loescht die gemerkte Kultboy-Seite eines Spiels nicht mehr. Dazu das Server-Paket fuer Linux (town_bot/linux/server). Test: test_kultboy_447.py."
+  "build_id": "2026-11-28-448",
+  "summary": "Coverflow und Galerie blättern flüssiger: Bei gehaltener Taste liest der zweite Kern die nächsten Cover rechtzeitig voraus. Messwerte auf GitHub sind aktuell.",
+  "details": "BUILD 448. Der Nachlade-Faden behaelt bei gehaltener Taste seine Liste (bisher verworfen bei jeder Wiederholung), beginnt mit dem Uebernaechsten statt mit dem, was der Zeichenweg gerade selbst liest (_kachel_reihenfolge()), macht 2 statt 10 ms Pause und liest nichts doppelt. Der Zeichenweg fragt erst den Faden, dann die Karte (ART.lader_frage). Bench 35: U und V halten die Taste wirklich. README und docs/MESSUNG.md: Bench 34. Test: test_vorlesen_448.py."
 }

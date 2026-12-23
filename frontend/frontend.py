@@ -2452,7 +2452,10 @@ class Frontend:
         # niemand vor dem Ende von __init__ brauchte - seit dem Absatz
         # direkt darunter braucht ihn aber der Start selbst. Er muss
         # also DA sein, bevor das erste Mal jemand danach greift.
-        self.lader = MiniaturLader(thumb_cache_lesen)
+        self.lader = MiniaturLader(thumb_cache_lesen, schon_da=ART.im_ram)
+        # Build 448: der Zeichenweg fragt erst den Faden, dann die Karte
+        self._haupt_faden = threading.get_ident()
+        ART.lader_frage = self._lader_fragen
         # BUILD 433: ein eigener Lader fuer die Kategoriebilder. Der
         # allgemeine bricht bei JEDER Taste ab (seine Auftraege sind der
         # Vorlauf in Scrollrichtung - mit der naechsten Taste ueberholt).
@@ -14541,6 +14544,10 @@ class Frontend:
         # der Karte geholt hat, VOR dem Zeichnen eintragen - siehe
         # _vorauslesen_kacheln().
         self._lader_einsammeln(self.VORAUS_KACHELN_ABHOLEN)
+        # Build 448: wie lange der Faden zwischen den Schritten allein war
+        _ende = getattr(self, "_vk_ende", None)
+        self._vk_luft = (time.monotonic() - _ende if _ende is not None
+                         else 0.0)
         if ansicht == "coverflow":
             self._draw_items_galerie_flow(items, syskey, L, message, flip)
         elif ansicht == "galerie":
@@ -14552,6 +14559,7 @@ class Frontend:
         except Exception:                                # noqa: BLE001
             # Vorratshaltung - darf das Zeichnen nie stoeren.
             LOG("Vorlesen Kacheln:\n" + traceback.format_exc())
+        self._vk_ende = time.monotonic()
         return True
 
     # BUILD 359: so viele fertige Cover holt ein Schritt in Raster,
@@ -14583,7 +14591,11 @@ class Frontend:
           coverflow  fuer die naechsten ZWEI Schritte jedes Cover in der
                      Groesse des Platzes, auf den es rueckt - die Mitte
                      zuerst. Hier rueckt bei jedem Schritt jedes Cover
-                     weiter und wechselt dabei die Groesse."""
+                     weiter und wechselt dabei die Groesse.
+
+        BUILD 448: _vk_sofort sagt danach, wie viele vom Anfang der Liste
+        schon der NAECHSTE Schritt braucht (siehe _kachel_reihenfolge()).
+        Im Coverflow stehen seither drei Schritte auf der Liste."""
         r = 1 if getattr(self, "_last_scroll_dir", 1) >= 0 else -1
         i = self.item_i
         ziele = []
@@ -14604,11 +14616,15 @@ class Frontend:
                 seite = range(start - 1, max(-1, start - pro - 1), -1)
             for idx in seite:
                 dazu(idx, g["cov_b"], g["cov_h"])
+            weite = abs(i - getattr(self, "_vk_vorher", i)) or 1
+            blaettert = (i + r * weite) // pro != i // pro
+            self._vk_sofort = len(ziele) if blaettert else 0
         elif ansicht == "galerie":
             g = self.galerie_geometrie(L)
             pro = max(1, (self.fb.width - 2 * g["ox"])
                       // (g["klein_b"] + g["abstand"]))
             dazu(i + r, g["gross_b"], g["gross_h"])
+            self._vk_sofort = len(ziele)
             dazu(i + 2 * r, g["gross_b"], g["gross_h"])
             start = (i // pro) * pro
             if r > 0:
@@ -14624,13 +14640,43 @@ class Frontend:
             for v, _x, _y, bb, hh in g["plaetze"]:
                 groesse.setdefault(abs(v), (bb, hh))
             weit = max(groesse) if groesse else 0
-            for t in (1, 2):
+            for t in (1, 2, 3):
                 for j in range(weit + 1):
                     if j not in groesse:
                         continue
                     for d in ((t,) if j == 0 else (t - j, t + j)):
                         dazu(i + r * d, *groesse[j])
+                if t == 1:
+                    self._vk_sofort = len(ziele)
         return ziele[:self.VORAUS_KACHELN_MAX]
+
+    def _kachel_reihenfolge(self, sofort, spaeter):
+        """Womit der Nachlade-Faden anfaengt (Build 448).
+
+        sofort: was der naechste Schritt braucht, spaeter: der Rest.
+
+        BIS BUILD 447 KAM "SOFORT" IMMER ZUERST - und bei gehaltener Taste
+        beginnt der naechste Schritt im selben Augenblick. Faden und
+        Zeichenweg lasen dann dieselben Cover, jeder fuer sich, und der
+        Faden kam nie in Fuehrung (Bench 34, Abschnitt V: Coverflow 51,0 ms
+        ohne Vorlesen, 49,6 mit).
+
+        JETZT nur so viele, wie in die Luft zwischen zwei Schritten passen
+        (gemessen am letzten Schritt), dann das Uebernaechste. Der Rest von
+        "sofort" kommt ans Ende, vom letzten Cover der Seite an: im Raster
+        zeichnet der Zeichenweg die neue Seite von vorn, der Faden kommt
+        ihm von hinten entgegen. Rueckwaerts steht die Liste schon so."""
+        luft = getattr(self, "_vk_luft", 0.0)
+        je = ((getattr(self.lader, "letzte_dauer", 0.0) or 0.02)
+              + getattr(self.lader, "PAUSE_EILIG", 0.0))
+        passt = len(sofort) if luft <= 0.0 or luft >= 1.0 \
+            else int(luft / je)
+        if passt >= len(sofort):
+            return sofort + spaeter
+        rest = sofort[passt:]
+        if getattr(self, "_last_scroll_dir", 1) >= 0:
+            rest.reverse()
+        return sofort[:passt] + spaeter + rest
 
     def _vorauslesen_kacheln(self, ansicht, items, syskey, L):
         """Die Cover der naechsten Schritte in Raster, Galerie und
@@ -14665,6 +14711,9 @@ class Frontend:
         n = len(items)
         if n < 2:
             return []
+        # Build 448: was der Faden waehrend des Zeichnens fertig bekam,
+        # gleich eintragen - sonst wird es unten noch einmal bestellt.
+        self._lader_einsammeln(self.VORAUS_KACHELN_ABHOLEN)
         jetzt = time.monotonic()
         abstand = jetzt - getattr(self, "_vk_zeit", 0.0)
         self._vk_zeit = jetzt
@@ -14676,8 +14725,11 @@ class Frontend:
             _mk = self._vk_merk = (items, _schl, {})
         merk = _mk[2]
         laeuft = getattr(lader, "in_arbeit", None)
-        auftraege = []
-        for idx, bb, hh in self._kachel_ziele(ansicht, n, L):
+        sofort, spaeter = [], []
+        self._vk_sofort = 0
+        ziele = self._kachel_ziele(ansicht, n, L)
+        self._vk_vorher = self.item_i
+        for nr, (idx, bb, hh) in enumerate(ziele):
             e = merk.get((idx, bb, hh))
             if e is None:
                 try:
@@ -14702,11 +14754,12 @@ class Frontend:
             # merkt sich fe/art.py das Nein (_thumb_fehlt) bis zum
             # naechsten Stillstand, und der Zeichenweg greift danach
             # nicht noch einmal ins Leere.
-            if pk not in auftraege:
-                auftraege.append(pk)
+            if pk not in sofort and pk not in spaeter:
+                (sofort if nr < self._vk_sofort else spaeter).append(pk)
+        auftraege = self._kachel_reihenfolge(sofort, spaeter)
         if auftraege:
             lader.start()
-            lader.uebergeben(auftraege)
+            lader.uebergeben(auftraege, eilig=self._scroll_serie_aktiv())
         return auftraege
 
     # ------------------------------------------------------------------
@@ -19202,6 +19255,19 @@ class Frontend:
             # Vorratshaltung - darf den Zeichenweg nie stoeren.
             pass
         return n
+
+    def _lader_fragen(self, pfad, breite, hoehe):
+        """Build 448: der Zeichenweg braucht jetzt dieses Bild und hat es
+        nicht im Speicher. Liest der Nachlade-Faden es gerade, wird darauf
+        gewartet; hat er etwas fertig, wird es eingetragen. True, wenn das
+        Bild danach da ist. Nur im Hauptfaden (siehe fe/nachladen.py)."""
+        lader = self.lader
+        if lader is None or threading.get_ident() != self._haupt_faden:
+            return False
+        if lader.in_arbeit == (pfad, breite, hoehe):
+            lader.warten((pfad, breite, hoehe))
+        self._lader_einsammeln(self.VORAUS_KACHELN_ABHOLEN)
+        return ART.im_ram(pfad, breite, hoehe)
 
     def _vorauslesen(self, v, syskey, item_i, art_w, art_h, s):
         """Die Cover der naechsten Eintraege beim Nachlade-Faden
@@ -36123,7 +36189,16 @@ class Frontend:
                 # durch die jede Aktion muss, statt verteilt an den
                 # sieben Stellen, die _last_input_time setzen.
                 PREWARMER.abbrechen()
-                self.lader.abbrechen()
+                # Build 448: nicht bei gehaltener Richtungstaste. Der
+                # Nachlade-Faden liest dann genau die Cover der naechsten
+                # Schritte, und Lesen und Auspacken geben die GIL frei. Hier
+                # verlor er bei JEDER Wiederholung seine Liste und durfte nur
+                # in den Pausen arbeiten - der Zeichenweg las selbst.
+                # Aendert sich die Richtung, ersetzt der naechste Schritt
+                # die Liste ohnehin.
+                if not (act in ("up", "down", "left", "right")
+                        and self.page == 1 and self._scroll_serie_aktiv()):
+                    self.lader.abbrechen()
                 self._hintergrund_halten()       # Build 441
                 # NEU (Build 180): die abgebrochenen Auftraege auch
                 # nicht mehr ERWARTEN. Sonst veralten ihre Vermerke,

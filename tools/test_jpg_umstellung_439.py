@@ -502,7 +502,7 @@ try:
             def start(self):
                 pass
 
-            def uebergeben(self, a):
+            def uebergeben(self, a, eilig=False):
                 self.listen.append(list(a))
 
             def abholen(self, hoechstens=8):

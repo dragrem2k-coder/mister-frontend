@@ -437,23 +437,24 @@ tuned very closely to one machine that gets used every day.
 ## Measured on the MiSTer
 
 Our own numbers instead of "fast" and "lightweight": measured with the
-built-in bench (below) on a DE10-Nano at 1920×1080, with **41,401 games
-in 31 categories** (bench 24, build 341).
+built-in bench (below) on a DE10-Nano at 1920×1080, with **40,183 games
+in 29 categories** (bench 34, build 447, 2026-12-23).
 
 | What | Time |
 |---|---|
-| Start to the **first picture** | **0.73 s** — 0.47 s of it is waiting for the MiSTer (console switch) |
-| Start to the **categories being ready** | **1.87 s** — 0.045 ms per game |
-| Scroll step, **main page** (median) | list 21.7 ms · grid 21.9 ms · gallery 27.0 ms · tile wall 19.9 ms |
-| Scroll step, **game list** with covers (median) | list 37.9 ms · grid 18.9 ms · gallery 32.1 ms · coverflow 39.1 ms |
-| **Opening a category** with 2,139 entries | 99 ms to the finished picture ¹ |
-| **Returning from a game** | 2.0 s from the menu to the first picture, 2.6 s from the exit button ¹ ² |
-| **Memory** | 72 MB after start-up, 131 MB while a game runs ¹ ² — Linux has 491 MB on the MiSTer |
+| Loading the program | about 1.4 s (at power-on) |
+| then to the **first picture** | **0.95 s** — 0.49 s of it is waiting for the MiSTer (console switch) |
+| then to the **categories being ready** | **3.0 s** — 0.076 ms per game |
+| Scroll step, **main page** (median) | list 9.0 ms · grid 11.2 ms · gallery 19.6 ms · tile wall 15.6 ms · dashboard 19.0 ms · carousel 30.4 ms |
+| Scroll step, **game list**, covers in memory (median) | list 28.3 ms · grid 13.2 ms · gallery 24.2 ms · coverflow 23.5 ms |
+| Key held, **covers from the card** (mean) ¹ | grid 19 ms · gallery 33 ms · coverflow 50 ms |
+| **Opening a category** with 1,259 entries | 0.23 s the first time, 0.12 s after that |
+| **Returning from a game** (median of 20 games) | 1.6 s from the menu to the first picture, 2.5 s from the exit button |
+| **Memory** | 91 MB after start-up, 136 MB while a game runs — Linux has 491 MB on the MiSTer |
 
-¹ Bench 25, build 343. ² Build 344 overlaps the work on returning and
-frees most of the cover memory when a game starts — its numbers come
-with the next bench. The frontend measures every real return itself;
-it cannot be simulated.
+¹ Build 448 reads covers ahead better while a key is held; its numbers
+come with the next bench. The times depend on the collection. The frontend
+measures every real return itself.
 
 To be honest about it: Dragend runs in Python, without a single extra
 dependency. A compiled program starts faster and needs less memory. In

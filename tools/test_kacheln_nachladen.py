@@ -221,9 +221,12 @@ quelle = io.open(os.path.join(_REPO, "frontend", "frontend.py"),
                  encoding="utf-8").read()
 code = "\n".join(z for z in quelle.splitlines()
                  if not z.strip().startswith("#"))
-i = code.index("PREWARMER.abbrechen()\n                self.lader.abbrechen()")
+# Build 448: der Nachlade-Faden behaelt bei gehaltener Taste seine Liste -
+# dazwischen steht jetzt die Bedingung.
+i = code.index("PREWARMER.abbrechen()\n                if not (act in")
 check("die Eingabe vergisst die Wartevermerke direkt nach dem Abbrechen",
-      "ART.warten_vergessen()" in code[i:i + 200])
+      "self.lader.abbrechen()" in code[i:i + 250]
+      and "ART.warten_vergessen()" in code[i:i + 350])
 j = code.index("ART._deferred_something = False\n")
 check("das Nachzeichnen im Leerlauf bereitet vorher den vollen Aufbau vor",
       # Build 371: 300 statt 200 Zeichen - davor steht seitdem das
