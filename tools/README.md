@@ -15856,3 +15856,32 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   einer frueheren Sitzung (fremd_laeuft()).
 - PRUEFUNG: `test_keine_reste_443.py`.
 - Volle Testreihe: 300 Tests, alle gruen. Mutationen: mut443 8/8 rot.
+
+## Nachtrag Build 444
+
+- NUTZER: Bild einer Spieleschachtel, dazu "koennte man dort dann nicht
+  quasi ein selbstgemachtes Cover anzeigen lassen? ... das gleiche fuer
+  Ordner?" und "Zuerst Punkt 1" (Arcade oeffnen: 1,8 s im Bench 32).
+- ARCADE: buendeln() rechnete bei jedem Aufbau der Liste fuer tausende
+  Fassungen aus _alternatives Name und Rang neu, auch nach jedem
+  Favoriten. Jetzt gemerkt (_schl_arcade, _rang_merk, _gruppen()); die
+  Fassungen selbst am Knoten (_alternativen_von()). _arcade_warm_tick()
+  rechnet im Leerlauf vor (gruppen_schritte()), rund 8 ms je Durchgang.
+  PC mit Python 3.9, 1291 + 4805 Eintraege: erstes Mal 49 -> 26 ms
+  (vorgerechnet: 1-4), danach 42 -> 1-4.
+- BILDER: das Schachtelbild ist vom Nutzer (Text und Rand entfernt), der
+  Ordner im gleichen Stil gezeichnet. EIN Bild je Groesse im Speicher.
+  Den Text schreibt das Frontend (fe/ersatzbild.py, layout()).
+- sicher_ohne_cover(): der Index weiss schon, dass es die Datei nicht
+  gibt - get_scaled() wird gar nicht mehr gefragt. Vorher blieb der
+  Kasten beim Halten leer und "kein Artwork" kam erst nach dem Loslassen.
+- LISTE: der kurze Weg (Build 244) gilt auch fuer das Ersatzbild. FALLE:
+  aussparen= wirkt nur in den geraden Mittelzeilen der Karte, die obersten
+  drei Bildzeilen des Bildes wurden uebermalt - gefunden von der
+  Zufallsbedienung, daher karte_band().
+- PRUEFUNG: `test_ersatz_444.py` (alte Fassung von buendeln() als
+  Massstab, jeder schnelle Schritt gegen den vollen Aufbau).
+- TESTS MIT ERFUNDENEN COVERN (get_scaled() ersetzt, keine Dateien) setzen
+  jetzt `H.fm.sicher_ohne_cover = lambda pfad: False`, sonst fragt der
+  Zeichenweg gar nicht mehr nach. Der Bench macht in Abschnitt K dasselbe.
+- Volle Testreihe: 301 Tests, alle gruen. Mutationen: mut444 41/41 rot.

@@ -100,6 +100,9 @@ A._art_index_cache.clear()
 A.THUMB_CACHE_DIR = os.path.join(TMP, "tc")
 os.makedirs(A.THUMB_CACHE_DIR)
 fm.SYSART_BASE = A.SYSART_BASE = os.path.join(_REPO, "frontend", "sysart")
+# Build 444: hier zaehlt jedes Byte, und das Ersatzbild kaeme beim ersten
+# Mal gerechnet, danach als JPG-Miniatur - um eine Spur verschieden.
+fm.ERSATZ.DATEI = dict.fromkeys(fm.ERSATZ.DATEI, "gibt_es_nicht.jpg")
 S.PULSE_EFFECT_DISABLED_FLAG = os.path.join(TMP, "kein_puls")
 open(S.PULSE_EFFECT_DISABLED_FLAG, "w").close()
 

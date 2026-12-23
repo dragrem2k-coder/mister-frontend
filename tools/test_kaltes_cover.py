@@ -229,7 +229,8 @@ check("die Verbindung zum Vorauslader steht",
 # (Raster/Galerie der Hauptseite). Alle drei sind derselbe Fall - ein
 # Bild, auf das jemand gerade schaut -, deshalb wird geprueft, in
 # WELCHER Funktion die Fundstellen stehen statt nur, wie viele es sind.
-_erlaubt = ("draw_art_panel", "_ansicht_cover", "_kat_logo")
+# Build 444: und das Ersatzbild fuer Spiele ohne Cover.
+_erlaubt = ("draw_art_panel", "_ansicht_cover", "_kat_logo", "_ersatz_bild")
 _akt = None
 _stellen = []
 for _zeile in quelle.splitlines():
@@ -241,7 +242,7 @@ for _zeile in quelle.splitlines():
 check("nur Cover-Zeichenpfade lagern aus",
       _stellen and all(n in _erlaubt for n in _stellen),
       "Fundstellen in %r" % (sorted(set(_stellen)),))
-check("und alle drei Zeichenpfade sind dabei",
+check("und alle vier Zeichenpfade sind dabei",
       set(_stellen) == set(_erlaubt),
       "%r" % (sorted(set(_stellen)),))
 

@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-443",
-  "summary": "Code aufgeräumt: Funktionen, Texte und Dateien, die niemand mehr benutzt, sind weg. An der Bedienung ändert sich nichts.",
-  "details": "BUILD 443. Reste ueber die Erreichbarkeit gesucht und entfernt: Katalog-Haelfte von mister_zufallszock.py (configure(LOG); zufallszock_catalog_cache.json wird geloescht), galerie_stil/haupt_stil-Schalter, show.auf_schirm, vorfuehrung.spiel_pfad_finden, AmigaVision-Namenslisten, Pad-Hinweis, blend_rect/blend_border, 34 Texte, 49 Importe. Dateien: pc_tools/build, doppelte Notizen. aufraeumen_bildschirm() beachtet cover_laden.fremd_laeuft(). Test: test_keine_reste_443.py."
+  "build_id": "2026-11-28-444",
+  "summary": "Spiele ohne Cover und Ordner haben jetzt ein eigenes Bild mit ihrem Namen, und Arcade öffnet deutlich schneller.",
+  "details": "BUILD 444. fe/ersatzbild.py + sysart/ERSATZ_BOX.jpg, ERSATZ_ORDNER.jpg: _ersatz_bild()/_ersatz_text()/_ersatz_kachel(), kurzer Weg der Boxart-Spalte auch fuer das Ersatzbild (karte_band()), art.sicher_ohne_cover() spart die Suche nach fehlenden Dateien. Lauter Ordner eines Systems: Raster/Galerie/Coverflow (_ordner_kacheln()). Arcade: fe/versionen.py merkt Schluessel, Rang und Gruppen, _alternativen_von() am Knoten, _arcade_warm_tick() rechnet im Leerlauf vor. Test: test_ersatz_444.py."
 }

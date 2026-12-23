@@ -47,6 +47,9 @@ import fe.art as A                                    # noqa: E402
 import fe.menu as M                                   # noqa: E402
 import fe.settings as S                               # noqa: E402
 
+# Build 444: die Cover hier sind erfunden, es gibt keine Dateien - sonst
+# fragte der Zeichenpfad gar nicht erst danach.
+H.fm.sicher_ohne_cover = lambda pfad: False
 fails = []
 
 

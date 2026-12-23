@@ -1809,6 +1809,26 @@ class Framebuffer:
                 teile.append((p, q))
         return tuple(teile)
 
+    def karte_band(self, x, y, w, h, versatz, radius=None):
+        """(Radius, Band) einer Karte mit Schatten. Das Band sind die
+        geraden Mittelzeilen (von, bis) - nur dort wirkt aussparen=...
+        None, wenn es keines gibt (Build 444 herausgeloest: wer im
+        ausgesparten Rechteck etwas stehen laesst, muss wissen, welche
+        Zeilen davon doch ueberschrieben wurden)."""
+        r = radius
+        if r is None:
+            r = max(1, min(w, h) // 8)
+        r = max(0, min(r, w // 2, h // 2))
+        # Das zusammengefasste Band gibt es nur, wenn NICHTS beschnitten
+        # wird - sonst haetten Karte und Schatten verschiedene Formen
+        # (rect_rounded() beschneidet vor dem Runden, siehe dort), und
+        # die einfache Nebeneinander-Annahme gilt nicht mehr.
+        band = None
+        if (x >= 0 and y >= 0 and x + w + versatz <= self.width
+                and y + h + versatz <= self.height and h - r > versatz + r):
+            band = (y + versatz + r, y + h - r)
+        return r, band
+
     def karte_mit_schatten(self, x, y, w, h, versatz, karte_rgb,
                            schatten_rgb, radius=None, aussparen=None,
                            hintergrund_rgb=None):
@@ -1866,19 +1886,7 @@ class Framebuffer:
         if versatz <= 0:
             self.rect_rounded(x, y, w, h, karte_rgb, radius)
             return
-        r = radius
-        if r is None:
-            r = max(1, min(w, h) // 8)
-        r = max(0, min(r, w // 2, h // 2))
-
-        # Das zusammengefasste Band gibt es nur, wenn NICHTS beschnitten
-        # wird - sonst haetten Karte und Schatten verschiedene Formen
-        # (rect_rounded() beschneidet vor dem Runden, siehe dort), und
-        # die einfache Nebeneinander-Annahme gilt nicht mehr.
-        band = None
-        if (x >= 0 and y >= 0 and x + w + versatz <= self.width
-                and y + h + versatz <= self.height and h - r > versatz + r):
-            band = (y + versatz + r, y + h - r)
+        r, band = self.karte_band(x, y, w, h, versatz, radius)
 
         # BUILD 299: DIE GANZE KARTE AUS EINER VORLAGE KOPIEREN.
         #

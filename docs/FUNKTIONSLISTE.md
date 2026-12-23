@@ -442,6 +442,7 @@ Quelltext selbst beschrieben ist.
 - **cores** - Core-Verwaltung: welcher Core startet ein System? (Build 174)
 - **corestand** - Was hat update_all geaendert? (Build 250) Idee aus dem Vergleich mit Degauss: dort sieht man nach einem Update, was neu ist
 - **cover_laden** - Cover im Hintergrund laden (Build 435)
+- **ersatzbild** - Ein Bild fuer alles, was kein Cover hat (Build 444)
 - **faul** - Module erst laden, wenn sie gebraucht werden (Build 408)
 - **fehlerbericht** - Fehler melden (Build 356)
 - **filter** - Listenfilter nach Genre, Jahr, Spielerzahl und Entwickler (Build 142)

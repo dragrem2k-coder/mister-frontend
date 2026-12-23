@@ -992,6 +992,10 @@ TRANSLATIONS = {
     "top10_launches_count": {"en": "%dx", "de": "%dx"},
     "top10_scroll_hint": {"en": "%d-%d of %d - Up/Down to scroll",
                           "de": "%d-%d von %d - Hoch/Runter zum Scrollen"},
+    # Build 444: im hellen Feld der Ersatzbilder (fe/ersatzbild.py)
+    "ersatz_kein_bild": {"en": "no box art available",
+                         "de": "keine Boxart vorhanden"},
+    "ersatz_ordner":   {"en": "Folder", "de": "Ordner"},
     "no_artwork_1":    {"en": "no",      "de": "kein"},
     "no_artwork_2":    {"en": "artwork", "de": "Artwork"},
     "sys_group_ra": {"en": "RetroAchievements", "de": "RetroAchievements"},

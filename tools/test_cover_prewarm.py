@@ -46,6 +46,10 @@ sys.path.insert(0, os.path.dirname(H.FRONTEND_PY))
 import fe.art as A                                    # noqa: E402
 import fe.prewarm as P                                # noqa: E402
 
+# Build 444: die Spiele hier haben keine Bilddateien. Seither fragt der
+# Zeichenpfad dann gar nicht erst (sicher_ohne_cover()) - geprueft wird
+# hier aber, DASS er dieselbe Groesse anfragt wie der Vorauslader.
+H.fm.sicher_ohne_cover = lambda pfad: False
 fails = []
 
 

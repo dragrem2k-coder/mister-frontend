@@ -5591,6 +5591,22 @@ def cover_bekannt(base_dir, syskey, rom_basename):
     return rom_basename in _art_index(base_dir, syskey)
 
 
+def sicher_ohne_cover(pfad):
+    """Steht zu diesem Pfad (aus _art_path_in()/cover_quelle()) schon ohne
+    Kartenzugriff fest, dass es die Datei nicht gibt (Build 444)? Dann ist
+    er der Rueckfall <Basis>/<System>/<Name>.art, und der Index kennt den
+    Namen nicht. False heisst nur "weiss ich nicht"."""
+    if not pfad:
+        return True
+    if not pfad.endswith(".art"):
+        return False
+    ordner, datei = os.path.split(pfad)
+    basis, syskey = os.path.split(ordner)
+    if basis not in (ART_BASE, ART_HD):
+        return False
+    return datei[:-4] not in _art_index(basis, syskey)
+
+
 def cover_datei(syskey, rom_basename, basen=None):
     """Der tatsaechlich VORHANDENE Cover-Pfad zu einem Spiel - oder
     None, wenn es keinen gibt. HD zuerst, dann der Standardordner.

@@ -4699,7 +4699,15 @@ def _abschnitt_k(b, fe, S, A):
         return True
 
     schritte = max(10, SCHRITTE // 3)
+    # Build 444: auch Spiele, die kein Cover haben, bekommen hier das
+    # untergeschobene - sonst stuende dort das Ersatzbild, und dieser
+    # Abschnitt maesse etwas anderes als frueher.
+    _fm = getattr(getattr(type(fe), "_ansicht_cover", None),
+                  "__globals__", {})
+    _echt_ohne = _fm.get("sicher_ohne_cover")
     try:
+        if _echt_ohne is not None:
+            _fm["sicher_ohne_cover"] = lambda pfad: False
         fe.page = 1
         fe.cat_i = kat_i
         fe.nav_path = []
@@ -4726,6 +4734,8 @@ def _abschnitt_k(b, fe, S, A):
                 else:
                     _traeger._defer_count = _merk_defer
     finally:
+        if _echt_ohne is not None:
+            _fm["sicher_ohne_cover"] = _echt_ohne
         _traeger.get_scaled = echt_scaled
         for n, _e in echte:
             setattr(fbo, n, _e)

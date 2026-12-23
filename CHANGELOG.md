@@ -13,6 +13,14 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Ein Bild für Spiele ohne Cover.** Statt „kein Artwork“ steht dort
+  jetzt eine alte Spieleschachtel mit dem Namen des Spiels, für Ordner
+  ein Ordner im gleichen Stil. Die Bilder bleiben im Speicher und sind
+  auch beim schnellen Blättern sofort da. Ebenen aus lauter Ordnern
+  zeigen damit auch Raster, Galerie und Coverflow.
+- **Arcade öffnet schneller.** Bisher ordnete Dragend bei jedem Öffnen
+  alle Fassungen aus `_alternatives` neu, bei großen Sammlungen fast
+  zwei Sekunden lang. Jetzt wird das im Leerlauf vorbereitet und gemerkt.
 - **Code aufgeräumt.** Funktionen, Texte und Dateien, die niemand mehr
   benutzt, sind weg – darunter der alte Spiele-Katalog des Zufalls-Zock
   (samt seiner Cache-Datei auf der Karte) und 30 MB Bau-Dateien im Repo.

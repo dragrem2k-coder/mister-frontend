@@ -200,7 +200,10 @@ def gang(f, ziele):
             m.angefragt = []
             f.item_i = z
             f.draw()
-            neu = set(m.angefragt) - bisher
+            # Build 444: das Ersatzbild ist kein Cover - ein Bild fuer
+            # alle, es wird einmal je Groesse geholt.
+            neu = set(a for a in m.angefragt
+                      if "ERSATZ_" not in a[0]) - bisher
             neu_gesamt += len(neu)
             for anfrage in neu:
                 if anfrage not in vorgesehen:

@@ -310,7 +310,8 @@ if [ -d "$SRC/frontend/sysart" ]; then
     ABZEICHEN_MARKE="$FRONTEND_DIR/sysart/.abzeichen_v1"
     ALLE_ERSETZEN=0
     [ -f "$ABZEICHEN_MARKE" ] || ALLE_ERSETZEN=1
-    for f in "$SRC/frontend/sysart/"*.art; do
+    # *.jpg: die beiden Ersatzbilder fuer Spiele ohne Cover (Build 444).
+    for f in "$SRC/frontend/sysart/"*.art "$SRC/frontend/sysart/"*.jpg; do
         [ -e "$f" ] || continue
         base="$(basename "$f")"
         if [ -f "$FRONTEND_DIR/sysart/$base" ]; then

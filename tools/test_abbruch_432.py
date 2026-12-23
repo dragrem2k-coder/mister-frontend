@@ -45,6 +45,9 @@ fm = H.fm
 sys.path.insert(0, os.path.dirname(H.FRONTEND_PY))
 import fe.art as A                                    # noqa: E402
 
+# Build 444: die Cover hier sind erfunden, es gibt keine Dateien - sonst
+# fragte der Zeichenpfad gar nicht erst danach.
+H.fm.sicher_ohne_cover = lambda pfad: False
 fails = []
 
 

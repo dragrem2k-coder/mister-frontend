@@ -69,6 +69,9 @@ A.SYSART_FOTO_BASE = fm.SYSART_FOTO_BASE = FOTOS
 _QF = open(os.path.join(_REPO, "frontend", "frontend.py"),
            encoding="utf-8", errors="replace").read()
 
+# Build 444: die Cover hier sind erfunden (get_scaled() ist ersetzt), es
+# gibt keine Dateien - sonst fragte der Zeichenpfad gar nicht erst danach.
+H.fm.sicher_ohne_cover = lambda pfad: False
 fails = []
 
 
@@ -232,7 +235,9 @@ for (w, h) in ((1920, 1080), (1280, 720)):
                 f.draw()
         finally:
             zurueck()
-        fehlt = gefragt - vorbereitet
+        # Build 444: das Ersatzbild ist kein Cover - es wird einmal je
+        # Groesse geholt und bleibt dann im Speicher.
+        fehlt = set(g for g in gefragt - vorbereitet if "ERSATZ_" not in g[0])
         zuviel = vorbereitet - gefragt
         check("%4dx%-4d %-10s jede Anfrage ist vorbereitet (%d)"
               % (w, h, ansicht, len(gefragt)),
@@ -400,7 +405,8 @@ for g in f._ansicht_geometrien(f.aktuelle_ansicht()):
         if e:
             vorbereitet.add((e[0], int(e[1]), int(e[2])))
 check("und was sie zeichnet, ist vorbereitet",
-      bool(gefragt) and not (gefragt - vorbereitet),
+      bool(gefragt) and not [g for g in gefragt - vorbereitet
+                             if "ERSATZ_" not in g[0]],
       "%d gefragt" % len(gefragt))
 
 print()

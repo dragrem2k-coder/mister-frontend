@@ -63,6 +63,9 @@ fm = H.fm
 _REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _QF = io.open(os.path.join(_REPO, "frontend", "frontend.py"),
               encoding="utf-8").read()
+# Build 444: die Cover hier sind erfunden, es gibt keine Dateien - sonst
+# fragte der Zeichenpfad gar nicht erst danach.
+H.fm.sicher_ohne_cover = lambda pfad: False
 fails = []
 
 

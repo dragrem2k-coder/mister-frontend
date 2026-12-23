@@ -46,6 +46,9 @@ import fe.bench as BENCH                                    # noqa: E402
 import fe.art as ART                                         # noqa: E402
 
 _REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Build 444: die Cover hier sind erfunden (get_scaled() ist ersetzt), es
+# gibt keine Dateien - sonst fragte der Zeichenpfad gar nicht erst danach.
+H.fm.sicher_ohne_cover = lambda pfad: False
 fails = []
 
 

@@ -945,10 +945,29 @@ Leistung, an beiden Stellen gemessen:
   Vorauslader erfasst. Wer viele Spiele ohne eigenes Cover hat — und
   jeder Ordner zählt dazu —, bezahlte das beim Blättern immer wieder.
 
-Fehlt ein Cover, erscheint jetzt der schlichte Platzhalter. Der Ordner
+Fehlt ein Cover, erscheint seit Build 444 das Bild einer alten
+Spieleschachtel mit dem Namen des Spiels, bei Ordnern ein Ordner im
+gleichen Stil (siehe Abschnitt 7a). Der Ordner
 `/media/fat/frontend/bg/` wird nicht mehr gelesen und kann gelöscht
 werden; der Menüpunkt „System-Hintergrundbilder" ist entsprechend
 verschwunden.
+
+## 7a. Das Bild für Spiele ohne Cover und für Ordner
+
+Hat ein Spiel kein Cover, zeigen Liste, Raster, Galerie und Coverflow
+eine alte Spieleschachtel; im hellen Feld steht der Name (in der Liste
+„keine Boxart vorhanden“, der Name steht dort direkt darunter). Ordner
+bekommen einen Ordner im gleichen Stil. Hat ein Ordner ein eigenes
+Cover, gewinnt das.
+
+- Es sind zwei Dateien für alle Spiele: `ERSATZ_BOX.jpg` und
+  `ERSATZ_ORDNER.jpg` in `/media/fat/frontend/sysart/`. Wer eigene
+  Bilder möchte, ersetzt sie (gleicher Name, gleiches Seitenverhältnis:
+  800×1127 und 800×932) – ein Update überschreibt sie nicht. Das helle
+  Feld muss an derselben Stelle liegen, dort schreibt Dragend hinein.
+- Für alles andere zählt das Spiel weiter als „ohne Cover“: Der
+  Cover-Download sucht es, die Vorführung lässt es auf Wunsch aus.
+- Fehlen die Dateien, erscheint wie früher „kein Artwork“.
 
 ## 7b. System-Artbox im Kategorien-Menü
 
@@ -3270,9 +3289,10 @@ Hoch/runter sind dort nicht tot: sie blättern eine Seite weiter, also
 genau das, was in der Liste links/rechts tun. Die Kachelwand ist eine
 Fläche wie das Raster, das Dashboard eine Liste wie die Liste.
 
-**Eine reine Ordnerauswahl bleibt immer Liste.** Ordner haben praktisch
-nie ein eigenes Cover; ein Raster aus lauter Platzhaltern wäre keine
-Ansicht, sondern ein Fehler.
+**Auch Ebenen aus lauter Ordnern** eines Systems folgen seit Build 444
+der eingestellten Ansicht – jeder Ordner hat jetzt ein Bild mit seinem
+Namen. In der Listenansicht steht dort weiter nur die Liste, ohne Bild
+daneben. Skripte und das Systemmenü bleiben immer Liste.
 
 > **Tipp:** Nach dem Umschalten lohnt sich *System -> Optionen ->
 > "Miniaturen vorbereiten"* - die Bilder werden je Ansicht in einer

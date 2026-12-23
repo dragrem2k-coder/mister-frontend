@@ -76,6 +76,9 @@ from _quelle import koerper, nur_code                    # noqa: E402
 
 FBK = FB.Framebuffer
 
+# Build 444: die Cover hier sind erfunden (get_scaled() ist ersetzt), es
+# gibt keine Dateien - sonst fragte der Zeichenpfad gar nicht erst danach.
+H.fm.sicher_ohne_cover = lambda pfad: False
 fails = []
 
 

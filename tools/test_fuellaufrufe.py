@@ -41,6 +41,9 @@ import fe.art as ART          # noqa: E402
 import fe.bench as BENCH      # noqa: E402
 import fe.settings as S       # noqa: E402
 
+# Build 444: die Cover hier sind erfunden (get_scaled() ist ersetzt), es
+# gibt keine Dateien - sonst fragte der Zeichenpfad gar nicht erst danach.
+H.fm.sicher_ohne_cover = lambda pfad: False
 fails = []
 _REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QF = open(H.FRONTEND_PY, encoding="utf-8", errors="replace").read()
@@ -310,14 +313,14 @@ check("die Kennung des Covers kommt vom PFAD, nicht von id()",
       "id(_pix0)" not in _p6_code and "_quelle_fuer_stand" in _p6_code,
       "CPython gibt die Adresse eines aufgeraeumten Objekts wieder aus")
 check("er greift NUR ohne Cover",
-      '_kasten_art == "marke"' in _p6_code,
+      '_kasten_art in ("marke", "ersatz")' in _p6_code,
       "mit Cover wechselt das Bild ohnehin jeden Schritt - dann gibt "
       "es nichts zu sparen, und der Vergleich kostete nur")
 # GEAENDERT (Build 247): der Buchstabe steht NICHT mehr im Vergleich.
 # Mit Cover muss der Inhalt des Kastens weiter mit hinein - dort
 # wechselt das Bild wirklich.
 check("der Inhalt zaehlt nur MIT Cover",
-      "_kasten_inhalt = (_kasten[1:] if _kasten_art == \"bild\" else ())"
+      '_kasten_inhalt = (_kasten[1:] if _kasten_art in ("bild", "ersatz")'
       in _p6_code,
       "ohne Cover ist es der Anfangsbuchstabe, und der darf wechseln")
 

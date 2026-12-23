@@ -13,6 +13,15 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **A picture for games without a cover.** Instead of "no artwork" there
+  is now an old game box with the name of the game, and for folders a
+  folder in the same style. The pictures stay in memory and are there at
+  once, even when browsing fast. Levels made of folders only can now be
+  shown as grid, gallery and coverflow, too.
+- **Arcade opens faster.** Until now Dragend sorted all versions from
+  `_alternatives` again each time you opened it, which took almost two
+  seconds with large collections. This is now prepared while idle and
+  remembered.
 - **Code tidied up.** Functions, texts and files nobody uses any more are
   gone – among them the old game catalogue of the random pick (including
   its cache file on the card) and 30 MB of build files in the repo.

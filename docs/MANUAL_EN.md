@@ -795,9 +795,27 @@ stand-in when a game had no cover of its own.
   prewarmer covered it. Anyone with many games without their own cover -
   and every folder counts as one - paid that repeatedly while browsing.
 
-Missing cover art now shows the plain placeholder. The
+Since build 444 a missing cover shows the picture of an old game box
+with the name of the game, and folders show a folder in the same style
+(see section 7a). The
 `/media/fat/frontend/bg/` folder is no longer read and can be deleted;
 the "System backgrounds" menu entry is gone accordingly.
+
+## 7a. The picture for games without a cover and for folders
+
+If a game has no cover, list, grid, gallery and coverflow show an old
+game box with the name in the light field (in the list "no box art
+available", as the name is right below it). Folders get a folder in the
+same style. If a folder has a cover of its own, that one wins.
+
+- There are two files for all games: `ERSATZ_BOX.jpg` and
+  `ERSATZ_ORDNER.jpg` in `/media/fat/frontend/sysart/`. If you want your
+  own pictures, replace them (same name, same proportions: 800×1127 and
+  800×932) – an update does not overwrite them. The light field has to
+  be in the same place, that is where Dragend writes.
+- For everything else the game still counts as "without a cover": the
+  cover download looks for it, and the attract mode can leave it out.
+- If the files are missing, "no artwork" appears as before.
 
 ## 7b. System art box in the category menu
 
@@ -2890,9 +2908,10 @@ they page one further, which is exactly what left/right do in the
 list. The tile wall is a surface like the grid, the dashboard a list
 like the list.
 
-**A folder-only level always stays a list.** Folders practically never
-have a cover of their own; a grid of nothing but placeholders would not
-be a view, it would be a bug.
+**Levels made of folders only** follow the chosen view for a system since
+build 444 – every folder now has a picture with its name. In the list
+view there is still just the list, with no picture beside it. Scripts and
+the system menu always stay a list.
 
 > **Tip:** After switching, run *System -> Options -> "Prepare
 > thumbnails"* - each view needs the images in a different size. The

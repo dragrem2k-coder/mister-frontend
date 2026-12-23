@@ -404,7 +404,7 @@ SKIP_DIRS = {"_Scripts"}
 from fe.naming import (
     IGNORE_ROM_BASENAMES, JUNK_TAGS, REGION_PRIORITY,
     _DISC, _JAPAN_ONLY, _is_japan_only,
-    _is_junk, display_name,
+    _is_junk, display_name, namen_stand,
 )
 
 from fe.systems import GAME_SYSTEMS, OPTIONAL_GAME_SYSTEMS, system_display_name
@@ -423,6 +423,7 @@ import fe.miniaturen_hg as MINIHG   # Build 436: Miniaturen im Hintergrund
 import fe.miniaturen_jpg as MINIJPG  # Build 439: alte Miniaturen auf JPG
 import fe.rom_orte as ROMORTE   # Build 437: ROM-Ordner finden
 import fe.versionen as VERSIONEN
+import fe.ersatzbild as ERSATZ   # Build 444: Bild fuer Spiele ohne Cover
 import fe.mister_favs as MFAV
 import fe.mister_system as MSYS
 # ACHTUNG: NICHT mit fe/retroachievements.py verwechseln - das sind zwei
@@ -1356,6 +1357,7 @@ from fe.art import (
     meta_stand,
     # Build 334: Attract-Modus nur mit Cover.
     cover_bekannt,
+    sicher_ohne_cover,   # Build 444
     # Build 325: siehe stream_state() und _meta_im_hintergrund().
     meta_bereit, metadaten_ganz_vorwaermen,
     docs_caches_leeren, docs_cover, docs_meta, docs_synopsis,
@@ -4309,6 +4311,16 @@ class Frontend:
                 return ()
         except (IndexError, TypeError):
             return ()
+        return self._alternativen_von(node)
+
+    @staticmethod
+    def _alternativen_von(node):
+        """Die Spiele unter _alternatives eines Arcade-Knotens, am Knoten
+        gemerkt (Build 444) - es sind mehrere tausend, und ein Knoten
+        aendert sich nie (siehe _display_items())."""
+        raus = node.get("_alternativen")
+        if raus is not None:
+            return raus
         raus = []
 
         def sammeln(n):
@@ -4320,7 +4332,37 @@ class Frontend:
         for name, sub in node.get("folders", {}).items():
             if name.strip("_").lower() == "alternatives":
                 sammeln(sub)
+        node["_alternativen"] = raus
         return raus
+
+    # So lange rechnet ein Durchgang von _arcade_warm_tick() hoechstens.
+    ARCADE_WARM_S = 0.008
+
+    def _arcade_warm_tick(self):
+        """Im Leerlauf ausrechnen, welche Arcade-Fassungen zusammengehoeren
+        (Build 444), ein paar Millisekunden je Durchgang - damit schon das
+        ERSTE Oeffnen von Arcade nicht wartet. True, wenn gearbeitet
+        wurde."""
+        if self.page not in (0, 1) or not versionen_buendeln():
+            return False
+        node = next((k[1] for k in self.cats or () if k[2] == "ARCADE"), None)
+        if not node:
+            return False
+        stand = namen_stand()
+        merk = getattr(self, "_arcade_warm", None)
+        if merk is None or merk[0] is not node or merk[1] != stand:
+            merk = self._arcade_warm = [
+                node, stand,
+                VERSIONEN.gruppen_schritte(node.get("items", ()),
+                                           self._alternativen_von(node))]
+        if merk[2] is None:
+            return False
+        ende = time.perf_counter() + self.ARCADE_WARM_S
+        while time.perf_counter() < ende:
+            if next(merk[2], self) is self:      # fertig
+                merk[2] = None
+                break
+        return True
 
     def _current_node(self):
         """Baumknoten, der der aktuellen Navigationstiefe (nav_path)
@@ -4816,7 +4858,8 @@ class Frontend:
             ax = cx + max(0, (cov_b - aw) // 2)
             ay = cy + max(0, (cov_h - ah) // 2)
             self.blit(ax, ay, aw, ah, pix)
-        else:
+        elif not self._ersatz_kachel(markiert, cx, cy, cov_b, cov_h, s,
+                                     gross=True):
             self._kachel_platzhalter(cx, cy, cov_b, cov_h, label, s, False)
 
         tx = cx + cov_b + 6 * s
@@ -5876,7 +5919,8 @@ class Frontend:
                     self.blit(lx + max(0, (lw - aw) // 2),
                               y_inhalt + max(0, (cov_h - ah) // 2),
                               aw, ah, pix)
-                else:
+                elif not (eintrag and self._ersatz_kachel(
+                        eintrag, lx, y_inhalt, lw, cov_h, s, gross=True)):
                     self._kachel_platzhalter(lx, y_inhalt, lw, cov_h,
                                              label, s, False)
             else:
@@ -7950,15 +7994,18 @@ class Frontend:
         Ordnerauswahl, Scripts, Systemmenue - siehe hat_artspalte()).
         Ein Kachelraster aus lauter Platzhaltern waere keine Ansicht,
         sondern ein Fehler.
+
+        Build 444: reine Ordner eines Systems haben jetzt ein Bild - dort
+        gilt die eingestellte Ansicht auch (siehe _ordner_kacheln()).
         """
         if getattr(self, "page", 0) != 1:
             return "liste"
-        if has_art is None:
+        if not has_art:
             items = self._display_items()
             _n, _r, syskey = self.cats[self.cat_i]
-            has_art = self.hat_artspalte(items, syskey)
-        if not has_art:
-            return "liste"
+            if not ((has_art is None and self.hat_artspalte(items, syskey))
+                    or self._ordner_kacheln(items, syskey)):
+                return "liste"
         gemerkt = getattr(self, "_ansicht_je_kat", None)
         if gemerkt is None:
             gemerkt = self._ansicht_je_kat = {}
@@ -8029,7 +8076,8 @@ class Frontend:
             return None
         items = self._display_items()
         _n, _r, syskey = self.cats[self.cat_i]
-        if not self.hat_artspalte(items, syskey):
+        if not (self.hat_artspalte(items, syskey)
+                or self._ordner_kacheln(items, syskey)):
             return None
         return self.ansicht_setzen(
             self._ansicht_weiter(self.aktuelle_ansicht(True)))
@@ -13161,12 +13209,102 @@ class Frontend:
         syskey = self._item_syskey(item, cat_syskey)
         lookup = item[2] if item[1] == "folder" else item[0]
         pfad = self.cover_quelle(syskey, lookup)
-        if not pfad:
+        # Build 444: gibt es sicher kein Cover, wird auch keins gesucht -
+        # das Ersatzbild steht dann sofort da, auch beim Blaettern.
+        if not pfad or (ERSATZ.art_fuer(item) and sicher_ohne_cover(pfad)):
             return None, False
         vorher = getattr(ART, "_defer_count", 0)
         art = ART.get_scaled(pfad, bw, bh, auslagern_ok=True)
         return art, (art is None
                      and getattr(ART, "_defer_count", 0) != vorher)
+
+    # So viele Groessen der beiden Ersatzbilder bleiben im Speicher
+    # (Raster, Leiste, grosses Bild, Liste - je Schachtel und Ordner).
+    ERSATZ_MERKEN = 8
+
+    def _ersatz_datei(self, was):
+        """Der Pfad des Ersatzbildes - None, wenn die Datei fehlt.
+        Nachgesehen wird einmal."""
+        merk = getattr(self, "_ersatz_dateien", None)
+        if merk is None:
+            merk = self._ersatz_dateien = {}
+        if was not in merk:
+            pfad = os.path.join(SYSART_BASE, ERSATZ.DATEI[was])
+            merk[was] = pfad if os.path.exists(pfad) else None
+        return merk[was]
+
+    def _ersatz_bild(self, item, bw, bh):
+        """BUILD 444: das Bild fuer einen Eintrag OHNE Cover - die
+        Spieleschachtel oder der Ordner aus sysart/, in den Kasten
+        gerechnet. Rueckgabe wie _ansicht_cover(): (Bild, nur_verzoegert).
+        (None, False) heisst: dafuer gibt es keins (Menuepunkt, Skript)
+        oder die Datei fehlt - dann gilt der alte Platzhalter."""
+        was = ERSATZ.art_fuer(item)
+        pfad = self._ersatz_datei(was) if was else None
+        if pfad is None:
+            return None, False
+        merk = getattr(self, "_ersatz_merk", None)
+        if merk is None:
+            merk = self._ersatz_merk = {}
+        schl = (was, bw, bh)
+        art = merk.get(schl)
+        if art:
+            return art, False
+        vorher = getattr(ART, "_defer_count", 0)
+        art = ART.get_scaled(pfad, bw, bh, auslagern_ok=True)
+        if art:
+            while len(merk) >= self.ERSATZ_MERKEN:
+                merk.pop(next(iter(merk)))
+            merk[schl] = art
+        return art, (art is None
+                     and getattr(ART, "_defer_count", 0) != vorher)
+
+    def _ersatz_text(self, item, x, y, w, h, s, gross=False, kasten=False):
+        """Was im hellen Feld des Ersatzbildes steht (es liegt bei x, y).
+        Auf einer Kachel der Name; im grossen Bild (gross) dazu "keine
+        Boxart vorhanden"; in der Boxart-Spalte der Liste (kasten) NUR
+        dieser Satz - der Name steht dort direkt darunter, und so bleibt
+        das Bild stehen, wenn mehrere Spiele ohne Cover folgen."""
+        was = ERSATZ.art_fuer(item)
+        box = was == ERSATZ.BOX
+        name = item[0] if box else item[0].rstrip("/")
+        klein = max(1, s - 1)
+        satz = ""
+        if box and (gross or kasten):
+            satz = ERSATZ.passender_satz(
+                was, w, h, klein,
+                (t("ersatz_kein_bild"),
+                 t("no_artwork_1") + " " + t("no_artwork_2")))
+        if kasten:
+            name, satz = satz or t("ersatz_ordner"), ""
+        elif box:
+            name = display_name(name)
+        fb = self.fb
+        auftraege = [
+            (x + dx, y + dy, zeile, sk,
+             ERSATZ.SCHRIFT_LEISE if leise else ERSATZ.SCHRIFT, ERSATZ.PAPIER)
+            for dx, dy, zeile, sk, leise in ERSATZ.layout(
+                was, w, h, name, satz, s + 1 if gross or kasten else s,
+                klein)]
+        # Ein Sprung nach C fuer alle Zeilen, wie in _panel_text_zeichnen().
+        if not (len(auftraege) > 1
+                and fb._text_nach_c(sum(len(a[2]) for a in auftraege), s)
+                and fb.text_viele(auftraege)):
+            for a in auftraege:
+                fb.text(*a)
+
+    def _ersatz_kachel(self, item, x, y, w, h, s, gross=False):
+        """Das Ersatzbild samt Text in einen Kasten. True, wenn es steht
+        oder gleich kommt - sonst zeichnet der Aufrufer den Platzhalter."""
+        art, verzoegert = self._ersatz_bild(item, w, h)
+        if not art:
+            return verzoegert
+        aw, ah, pix = art
+        ax = x + max(0, (w - aw) // 2)
+        ay = y + max(0, (h - ah) // 2)
+        self.blit(ax, ay, aw, ah, pix)
+        self._ersatz_text(item, ax, ay, aw, ah, s, gross)
+        return True
 
     def _nachzeichnen_vorbereiten(self):
         """Vor dem Nachzeichnen im Leerlauf (COVER_SETTLE): in Raster
@@ -13283,7 +13421,8 @@ class Frontend:
             ax = cx + max(0, (cov_b - aw) // 2)
             ay = ky + max(0, (cov_h - ah) // 2)
             self.blit(ax, ay, aw, ah, pix)
-        elif not verzoegert:
+        elif not verzoegert and not self._ersatz_kachel(
+                item, cx, ky, cov_b, cov_h, s):
             self._kachel_platzhalter(cx, ky, cov_b, cov_h, item[0], s,
                                      markiert)
 
@@ -13874,6 +14013,10 @@ class Frontend:
             # Reihenfolge aus Build 305. Wer noch nicht weiss, wo das
             # Cover hinkommt, kann seine Flaeche nicht aussparen.
             art, verzoegert = self._ansicht_cover(nachbar, syskey, bb, hh)
+            ersatz = False
+            if not art and not verzoegert:
+                art, verzoegert = self._ersatz_bild(nachbar, bb, hh)
+                ersatz = bool(art)
             luecke = None
             if art:
                 aw, ah, pix = art
@@ -13894,6 +14037,10 @@ class Frontend:
                 aw, ah, pix = art
                 self.blit(x + max(0, (bb - aw) // 2),
                           y + max(0, (hh - ah) // 2), aw, ah, pix)
+                if ersatz:
+                    self._ersatz_text(nachbar, x + max(0, (bb - aw) // 2),
+                                      y + max(0, (hh - ah) // 2), aw, ah, s,
+                                      gross=mitte)
             elif not verzoegert:
                 self._kachel_platzhalter(x, y, bb, hh, nachbar[0], s, mitte)
 
@@ -14137,6 +14284,10 @@ class Frontend:
         # AUSSERHALB des Cover-Rechtecks und werden nach der Karte
         # gezeichnet - sie sind von der Aussparung nicht beruehrt.
         art, verzoegert = self._ansicht_cover(item, syskey, gb, gh)
+        ersatz = False
+        if not art and not verzoegert:
+            art, verzoegert = self._ersatz_bild(item, gb, gh)
+            ersatz = bool(art)
         _g_luecke = None
         if art:
             _aw0, _ah0, _pix0 = art
@@ -14159,6 +14310,8 @@ class Frontend:
             self.blit(ax, ay, aw, ah, pix)
             fb.rect(ax - 2 * s, ay - 2 * s, aw + 4 * s, 2 * s, akzent)
             fb.rect(ax - 2 * s, ay + ah, aw + 4 * s, 2 * s, akzent)
+            if ersatz:
+                self._ersatz_text(item, ax, ay, aw, ah, s, gross=True)
         elif not verzoegert:
             self._zeichne_kein_artwork(gx, oben, gb, gh, s)
 
@@ -14302,7 +14455,8 @@ class Frontend:
                 aw, ah, pix = klein
                 self.blit(x + max(0, (kb - aw) // 2),
                           ly + max(0, (kh - ah) // 2), aw, ah, pix)
-            elif not klein_verzoegert:
+            elif not klein_verzoegert and not self._ersatz_kachel(
+                    items[idx], x, ly, kb, kh, s):
                 self._kachel_platzhalter(x, ly, kb, kh, items[idx][0], s,
                                          idx == self.item_i)
 
@@ -17726,6 +17880,10 @@ class Frontend:
                     _lt0 = time.monotonic()
                     self._warmlauf_tick()
                     self._leerlauf_buchen("Warmlauf", _lt0)
+                    # Build 444: Arcade-Fassungen vorrechnen
+                    _lt0 = time.monotonic()
+                    if self._arcade_warm_tick():
+                        self._leerlauf_buchen("Arcade", _lt0)
                     # Build 433: die Kategoriebilder der Ansicht, in der
                     # man steht - einmal je Ansicht (und nach einem Spiel).
                     if self.page == 0:
@@ -18436,6 +18594,16 @@ class Frontend:
                 for ln in lines]
         return lines
 
+    def _ordner_kacheln(self, items, syskey):
+        """Eine Ebene aus lauter Ordnern eines Systems (Build 444): in
+        Raster, Galerie und Coverflow steht dort das Ordnerbild. In der
+        LISTE bleibt es ohne Spalte daneben (siehe hat_artspalte()).
+        Fehlt die Bilddatei, bleibt alles wie frueher."""
+        if not items or not syskey \
+                or not all(it[1] == "folder" for it in items):
+            return False
+        return self._ersatz_datei(ERSATZ.ORDNER) is not None
+
     def hat_artspalte(self, items, syskey):
         """Soll rechts neben dieser Liste ueberhaupt eine Boxart-Spalte
         stehen? EINE Stelle fuer alle drei Aufrufer (voller Aufbau,
@@ -18516,6 +18684,11 @@ class Frontend:
         items = self._display_items()
         _name, _root_node, syskey = self.cats[self.cat_i]
         has_art = self.hat_artspalte(items, syskey)
+        if not has_art and not erzwingen and ansicht != "liste":
+            # Build 444: lauter Ordner, als Kacheln gezeigt
+            has_art = (self._ordner_kacheln(items, syskey)
+                       and (ansicht or self.aktuelle_ansicht(False))
+                       != "liste")
         if not has_art and not erzwingen:
             return None
         L = self.layout_items(True if erzwingen else has_art)
@@ -18580,7 +18753,8 @@ class Frontend:
         if ansicht == "galerie":
             items = self._display_items()
             _n, _r, syskey = self.cats[self.cat_i]
-            has_art = True if erzwingen else self.hat_artspalte(items, syskey)
+            has_art = (erzwingen or self.hat_artspalte(items, syskey)
+                       or self._ordner_kacheln(items, syskey))
             g = self.galerie_geometrie(self.layout_items(has_art))
             klein = ("fest", g["klein_b"], g["klein_h"], g["s"])
             if klein[1] > 4 and klein[2] > 4 and klein not in raus:
@@ -18595,7 +18769,8 @@ class Frontend:
             # kalt, alle waehrend des Scrollens uebersprungen".
             items = self._display_items()
             _n, _r, syskey = self.cats[self.cat_i]
-            has_art = True if erzwingen else self.hat_artspalte(items, syskey)
+            has_art = (erzwingen or self.hat_artspalte(items, syskey)
+                       or self._ordner_kacheln(items, syskey))
             g = self.galerie_flow_geometrie(self.layout_items(has_art))
             for _v, _x, _y, bb, hh in sorted(g["plaetze"],
                                              key=lambda p: abs(p[0])):
@@ -21677,10 +21852,18 @@ class Frontend:
         # EINMAL gerechnet, zweimal gebraucht: einmal fuer das Bild,
         # einmal als Kennung fuer den kurzen Weg (siehe _kasten unten).
         _quelle_fuer_stand = self.cover_quelle(syskey, lookup_name)
-        art = ART.get_scaled(_quelle_fuer_stand,
-                             avail_w, cover_h, auslagern_ok=True)
+        # Build 444: gibt es sicher kein Cover, gleich das Ersatzbild -
+        # es liegt im Speicher und steht auch beim schnellen Blaettern da.
+        _ersatz_art = ERSATZ.art_fuer(item)
+        if not (_ersatz_art and sicher_ohne_cover(_quelle_fuer_stand)):
+            art = ART.get_scaled(_quelle_fuer_stand,
+                                 avail_w, cover_h, auslagern_ok=True)
         nur_verzoegert = (art is None
                           and getattr(ART, "_defer_count", 0) != _defer_vorher)
+        _ersatz = False
+        if art is None and not nur_verzoegert and _ersatz_art:
+            art, nur_verzoegert = self._ersatz_bild(item, avail_w, cover_h)
+            _ersatz = bool(art)
 
         # DER STAND DES PANELS (Build 244) - die Grundlage fuer den
         # kurzen Weg weiter unten. Drei Bedingungen, und jede einzelne
@@ -21710,6 +21893,14 @@ class Frontend:
         if art:
             _aw0, _ah0, _pix0 = art
             _kasten = ("bild", _quelle_fuer_stand, _aw0, _ah0, len(_pix0))
+            if _ersatz:
+                # Dasselbe Bild und derselbe Satz fuer jedes Spiel ohne
+                # Cover: der kurze Weg gilt auch hier. Ein Abzeichen
+                # liegt AUF dem Bild - dann wird voll gezeichnet.
+                _kasten = (("ersatz", _ersatz_art, _aw0, _ah0,
+                            t("ersatz_kein_bild"))
+                           if self._ra_abzeichen(item, syskey, ra_progress)
+                           is None else ("abzeichen",))
         elif nur_verzoegert:
             # Nur noch die Art, kein Inhalt: der leere Kasten sieht fuer
             # jeden Eintrag gleich aus, seit der Buchstabe raus ist
@@ -21741,7 +21932,8 @@ class Frontend:
         # Mit Cover bleibt alles wie in Build 244: dort gehoert der
         # Inhalt in den Vergleich, denn das Bild wechselt wirklich.
         _kasten_art = _kasten[0] if _kasten else None
-        _kasten_inhalt = (_kasten[1:] if _kasten_art == "bild" else ())
+        _kasten_inhalt = (_kasten[1:] if _kasten_art in ("bild", "ersatz")
+                          else ())
         _stand = (x0, w, y0, h, s, cy, cover_h, avail_w,
                   C_PANEL, C_BG, accent, bool(FEIN),
                   _kasten_art, _kasten_inhalt,
@@ -21749,7 +21941,8 @@ class Frontend:
         # NUR OHNE COVER. Mit Cover wechselt das Bild von Schritt zu
         # Schritt ohnehin - dann gibt es nichts zu sparen, und der
         # Vergleich kostete nur.
-        _kurz = (_kasten_art == "marke"
+        # (Build 444: oder mit dem Ersatzbild - das wechselt nicht.)
+        _kurz = (_kasten_art in ("marke", "ersatz")
                  and getattr(self, "_panel_stand", None) == _stand)
         self._panel_stand = _stand
 
@@ -21793,7 +21986,13 @@ class Frontend:
         if _kurz:
             _kl_y = cy
             _kl_h = cover_h
-            if _kl_h > 0 and avail_w > 0:
+            if _ersatz:
+                # Ausgespart wird genau das Bild, nicht der Kasten: Rahmen
+                # und Schatten darum zeichnet der Weg unten neu.
+                _kasten_luecke = (x0 + max(0, (avail_w - _aw0) // 2),
+                                  cy + max(0, (cover_h - _ah0) // 2),
+                                  _aw0, _ah0)
+            elif _kl_h > 0 and avail_w > 0:
                 _kasten_luecke = (x0, _kl_y, avail_w, _kl_h)
 
 
@@ -21896,7 +22095,24 @@ class Frontend:
             # dem Cover, VOR dem eigentlichen Bild gezeichnet.
             fb.blend_rect_fast(ax + 3 * s, ay + ah - 4 * s, aw, 10 * s,
                               C_BG, (0, 0, 0), 0.35)
-            self.blit(ax, ay, aw, ah, pix)
+            _band = (fb.karte_band(x0 - pad, y0 - pad, w + 2 * pad,
+                                   h + 2 * pad, shadow_off, card_radius)[1]
+                     if _ersatz and _kurz else None)
+            if _band:
+                # Das Bild steht noch da. Zurueck kommen nur die Zeilen,
+                # die eben ueberschrieben wurden: oben, wo die Karte ihre
+                # runden Ecken hat (dort wirkt die Aussparung nicht), und
+                # unten, wo der Schatten lief.
+                _oben = max(0, _band[0] - ay)
+                _ab = max(_oben, min(ah - 4 * s, _band[1] - ay))
+                for _von, _bis in ((0, min(_oben, ah)), (_ab, ah)):
+                    if _bis > _von:
+                        self.blit(ax, ay + _von, aw, _bis - _von,
+                                  pix[_von * aw * 4:_bis * aw * 4])
+            else:
+                self.blit(ax, ay, aw, ah, pix)
+                if _ersatz:
+                    self._ersatz_text(item, ax, ay, aw, ah, s, kasten=True)
             # DER RAHMEN IN EINEM AUFRUF (Build 241).
             #
             # HIER STANDEN VIER rect()-AUFRUFE, und der Beweis, dass das

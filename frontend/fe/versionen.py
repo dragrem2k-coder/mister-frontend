@@ -41,8 +41,9 @@ andere Fassung waehlt, bleibt auf derselben Zeile.
 import json
 import os
 import re
+from operator import is_ as _IST
 
-from fe.naming import _region_rank, display_name
+from fe.naming import _region_rank, display_name, namen_stand
 
 WAHL_FILE = "/media/fat/frontend/versionen.json"
 # Build 385: die gezaehlten Titel je Kategorie, gemerkt (titelzahl_*()).
@@ -87,6 +88,23 @@ def pfad(item):
     return arg
 
 
+# BUILD 444: ARCADE OEFFNEN DAUERTE 1,8 SEKUNDEN (Bench 32, Abschnitt R;
+# eine Liste mit 2139 C64-Spielen: 0,1 s). Zu den 1259 Spielen der Liste
+# kommen seit Build 379 mehrere tausend Fassungen aus _alternatives, und
+# fuer jede lief bei JEDEM Aufbau der Liste dasselbe noch einmal: der
+# Anzeigename, zweimal der Rang (bis zu acht Textsuchen) und das Sortieren
+# aller Gruppen, von denen man vielleicht eine je ansieht. Jetzt:
+#   * Schluessel und Rang haengen nur am Namen - einmal gerechnet, gemerkt;
+#   * das Frontend laesst im Leerlauf vorrechnen (gruppen_schritte());
+#   * wer zu wem gehoert, gilt weiter, solange dieselben Eintraege kommen -
+#     ein Favorit oder eine andere Fassung waehlt nur noch den Vertreter
+#     neu (vorher: jedes Mal wieder 1,8 Sekunden).
+_schl_arcade = {}
+_schl_stand = [None]
+_rang_merk = {}
+_letzte = [None]
+
+
 def ist_arcade(item):
     try:
         return (item[1] == "core" and isinstance(item[2], str)
@@ -101,12 +119,7 @@ def schluessel(item):
     Arcade-Spiele."""
     try:
         if ist_arcade(item):
-            label = item[0]
-            klein = str(label).lower()
-            if any(w in klein for w in EIGENSTAENDIG):
-                return None
-            titel = display_name(label).strip().lower()
-            return (ARCADE, titel) if titel else None
+            return _schluessel_arcade(item[0])
         if item[1] != "game":
             return None
         arg = item[2]
@@ -124,12 +137,34 @@ def schluessel(item):
     return (arg[2] or "", titel)
 
 
+def _schluessel_arcade(label):
+    if _schl_stand[0] != namen_stand():
+        _schl_arcade.clear()
+        _schl_stand[0] = namen_stand()
+    try:
+        return _schl_arcade[label]
+    except KeyError:
+        pass
+    klein = str(label).lower()
+    k = None
+    if not any(w in klein for w in EIGENSTAENDIG):
+        titel = display_name(label).strip().lower()
+        if titel:
+            k = (ARCADE, titel)
+    _schl_arcade[label] = k
+    return k
+
+
 def wahl_schluessel(k):
     return "%s|%s" % (k[0], k[1])
 
 
 _ARCADE_REGION = (("world", 0), ("usa", 1), ("us", 1), ("europe", 2),
                   ("euro", 2), ("japan", 3), ("jp", 3))
+_KLAMMER = re.compile(r"\(([^)]*)\)")
+_REGION_WORT = re.compile(r"\b(?:%s)\b" % "|".join(
+    w for w, _r in _ARCADE_REGION))
+_REGION_RANG = dict(_ARCADE_REGION)
 
 
 def _arcade_rang(name):
@@ -137,20 +172,24 @@ def _arcade_rang(name):
     ("(World 910522)") - REGION_PRIORITY sucht "(world)" und traefe nie.
     Ohne Klammer ist es meist die Hauptfassung aus _Arcade selbst: die
     zuerst."""
-    m = re.search(r"\(([^)]*)\)", name or "")
+    m = _KLAMMER.search(name or "")
     if not m:
         return -1
-    innen = m.group(1).lower()
-    for wort, rang in _ARCADE_REGION:
-        if re.search(r"\b" + wort + r"\b", innen):
-            return rang
-    return 4
+    # Eine Suche statt sieben; der beste Rang gewinnt.
+    return min((_REGION_RANG[w]
+                for w in _REGION_WORT.findall(m.group(1).lower())),
+               default=4)
 
 
 def _rang(item):
-    if ist_arcade(item):
-        return (_arcade_rang(item[0]), len(item[0]), item[0].lower())
-    return (_region_rank(item[0]), len(item[0]), item[0].lower())
+    arcade = ist_arcade(item)
+    k = (arcade, item[0])
+    r = _rang_merk.get(k)
+    if r is None:
+        r = _rang_merk[k] = (
+            _arcade_rang(item[0]) if arcade else _region_rank(item[0]),
+            len(item[0]), item[0].lower())
+    return r
 
 
 def sortiert(fassungen):
@@ -178,20 +217,11 @@ def buendeln(items, wahl=None, favoriten=(), extra=()):
     extra (Build 379): weitere Fassungen, die NICHT selbst in der Liste
     stehen, aber zu einem Titel der Liste gehoeren - die Arcade-Spiele
     aus _Arcade/_alternatives/. Ein extra-Titel ohne Gegenstueck in der
-    Liste kommt nicht hinein."""
+    Liste kommt nicht hinein.
+
+    Build 444: mit extra wird die Gruppierung gemerkt (siehe oben)."""
     wahl = wahl or {}
-    gruppen = {}
-    schl = []
-    for it in items:
-        k = schluessel(it)
-        schl.append(k)
-        if k is not None:
-            gruppen.setdefault(k, []).append(it)
-    for it in extra or ():
-        k = schluessel(it)
-        if k is not None and k in gruppen and it not in gruppen[k]:
-            gruppen[k].append(it)
-    mehr = set(k for k, v in gruppen.items() if len(v) > 1)
+    schl, gruppen, mehr = _gruppen(items, extra)
     if not mehr:
         return items, {}
     raus = []
@@ -204,11 +234,70 @@ def buendeln(items, wahl=None, favoriten=(), extra=()):
         if k in erledigt:
             continue
         erledigt.add(k)
-        fassungen = gruppen[k]
-        v = vertreter(fassungen, wahl.get(wahl_schluessel(k)), favoriten)
+        geordnet = mehr[k]
+        gewaehlt = wahl.get(wahl_schluessel(k)) if wahl else None
+        # geordnet[0] ist der mit dem besten Rang - ohne Wahl und ohne
+        # Favoriten genau das, was vertreter() liefern wuerde.
+        v = vertreter(gruppen[k], gewaehlt, favoriten) \
+            if gewaehlt or favoriten else geordnet[0]
         raus.append(v)
-        versionen[pfad(v)] = sortiert(fassungen)
+        versionen[pfad(v)] = list(geordnet)
     return raus, versionen
+
+
+def _gruppen(items, extra):
+    """(Schluessel je Eintrag, {Schluessel: Fassungen}, {Schluessel:
+    Fassungen in Auswahlreihenfolge} - nur Titel mit mehreren). Mit extra
+    gemerkt: verglichen werden die Eintraege als Objekte."""
+    if extra:
+        m = _letzte[0]
+        if (m is not None and m[0] == namen_stand()
+                and len(m[1]) == len(items) and len(m[2]) == len(extra)
+                and all(map(_IST, m[1], items))
+                and all(map(_IST, m[2], extra))):
+            return m[3]
+    erg = None
+    for erg in gruppen_schritte(items, extra):
+        pass
+    return erg
+
+
+def gruppen_schritte(items, extra, happen=32):
+    """Die Rechnung dazu, in Schritten: gibt nach je `happen` Eintraegen
+    None her, am Ende das Ergebnis. _gruppen() laeuft in einem Zug
+    durch, das Frontend im Leerlauf Stueck fuer Stueck - danach liegt
+    das Ergebnis fertig da, und Arcade oeffnet sofort."""
+    stand = namen_stand()
+    gruppen = {}
+    schl = []
+    n = 0
+    for it in items:
+        k = schluessel(it)
+        schl.append(k)
+        if k is not None:
+            gruppen.setdefault(k, []).append(it)
+        n += 1
+        if not n % happen:
+            yield None
+    for it in extra or ():
+        k = schluessel(it)
+        if k is not None and k in gruppen and it not in gruppen[k]:
+            gruppen[k].append(it)
+        n += 1
+        if not n % happen:
+            yield None
+    mehr = {}
+    for k, v in gruppen.items():
+        if len(v) > 1:
+            mehr[k] = sortiert(v)
+            n += len(v)
+            if n >= happen:
+                n = 0
+                yield None
+    erg = (schl, gruppen, mehr)
+    if extra:
+        _letzte[0] = (stand, list(items), list(extra), erg)
+    yield erg
 
 
 def titel_zaehlen(node, luft=None, happen=256):

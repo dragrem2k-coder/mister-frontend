@@ -60,6 +60,13 @@ _DISPLAY_NAME_CACHE = {}
 EIGENE_NAMEN_FILE = "/media/fat/frontend/eigene_namen.json"
 EIGENER_NAME_MAX = 120
 _EIGENE = [None]
+# Build 444: steigt mit jeder Aenderung - wer sich etwas aus
+# display_name() ableitet (fe/versionen.py), sieht daran, dass es alt ist.
+_NAMEN_STAND = [0]
+
+
+def namen_stand():
+    return _NAMEN_STAND[0]
 
 
 def eigene_namen(pfad=None):
@@ -78,6 +85,7 @@ def eigene_namen_neu():
     """Nach einer Aenderung: neu lesen, Zwischenspeicher verwerfen."""
     _EIGENE[0] = eigene_namen()
     _DISPLAY_NAME_CACHE.clear()
+    _NAMEN_STAND[0] += 1
 
 
 def eigener_name_sauber(name):
