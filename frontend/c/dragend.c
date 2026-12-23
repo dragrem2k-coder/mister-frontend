@@ -661,7 +661,7 @@ int skalieren_nearest(const unsigned char *pix, int w, int h,
  * voll genutzt, nur rechtecke_farben() fehlt dann und die betroffenen
  * Zeichenwege rechnen in Python. Das ist der Unterschied zwischen
  * "etwas langsamer" und "alles langsam". */
-int dragend_version(void) { return 9; }
+int dragend_version(void) { return 10; }
 
 /* ------------------------------------------------------------------
  * FLAECHEN FUELLEN (Build 219)
@@ -1038,4 +1038,424 @@ int wirbel_zeichnen(unsigned char *dst, int stride, int grenze,
             memcpy(ziel + stride, ziel, (size_t)breite * 4);
     }
     return 0;
+}
+
+/* ------------------------------------------------------------------
+ * EIN ZEICHENSCHRITT, EIN AUFTRAG (Build 445)
+ * ------------------------------------------------------------------
+ * WORUM ES GEHT. Ein Schritt in der Galerie kostet auf dem DE10-Nano
+ * rund 43 ms (Bench 32, Abschnitt J). Die Bytes, die dabei bewegt
+ * werden, erklaeren davon 13. Der Rest hat zwei Gruende:
+ *
+ *   1. rund zwanzig einzelne Spruenge nach C, jeder mit einem Grundpreis
+ *      von etwa einer halben Millisekunde (Abschnitt I.3);
+ *   2. dieselben Bildpunkte werden mehrfach geschrieben - erst der
+ *      Hintergrund, dann die Karte, dann das Cover, dann der Text - und
+ *      danach noch einmal gelesen und auf den Schirm kopiert. Dazwischen
+ *      liegen Megabytes, sie sind also nie mehr im Zwischenspeicher der
+ *      CPU (512 KB).
+ *
+ * JETZT sammelt Python den ganzen Schritt als Liste, und hier wird er in
+ * einem Zug ausgefuehrt, Bildzeile fuer Bildzeile. Fuer jede Zeile steht
+ * vorher fest, welcher Auftrag wo OBEN liegt: jeder Bildpunkt wird genau
+ * einmal geschrieben, und zwar gleich der richtige. Danach geht die Zeile
+ * sofort auf den Schirm - sie liegt dann noch im Zwischenspeicher.
+ *
+ * Alle Auftraege sind DECKEND. Das Ergebnis ist deshalb Byte fuer Byte
+ * dasselbe, als haette man sie nacheinander ausgefuehrt; genau das prueft
+ * tools/test_auftrag_445.py mit Zufallsauftraegen.
+ *
+ * Neun Werte je Auftrag (64 Bit, weil Adressen darin stehen):
+ *     art, x, y, b, h, p1, p2, p3, p4
+ *  1 KOPIE  b, h in Punkten;  p1 Quelle im selben Raster wie das Ziel,
+ *           p2 ihre Laenge
+ *  2 ZEILEN b in BYTE;        p1 Quelle (dicht gepackt), p2 ihre
+ *           Schrittweite, p3 ihre Laenge
+ *  3 FARBE  b, h in Punkten;  p1 Farbwert
+ *  4 TEXT   b Zeichen, h Schriftstufe; p1 Schriftbytes (8 je Zeichen),
+ *           p2 ihre Laenge, p3 Farbe, p4 Hintergrund
+ *
+ * Beschnitten wird wie in den einzelnen Funktionen weiter oben. Passt
+ * etwas nicht in den Plan (ein Auftrag ueber den rechten Rand, kein
+ * Speicher), wird die Liste mit eben diesen Funktionen der Reihe nach
+ * ausgefuehrt - langsamer, aber richtig.
+ */
+#include <stdint.h>
+
+#define A_WERTE 9
+#define A_KOPIE 1
+#define A_ZEILEN 2
+#define A_FARBE 3
+#define A_TEXT 4
+#define AUF_MAXSTUFE 64
+
+typedef uint32_t __attribute__((may_alias)) punkt_t;
+
+typedef struct {
+    int art, x0, x1, y0, y1;          /* Punkte, Ende ausschliesslich */
+    const unsigned char *q;           /* KOPIE: Quelle; ZEILEN: ab Zeile y0 */
+    int q_schritt;
+    unsigned int farbe, grund;
+    int stufe, gy;
+    unsigned char *zeile;             /* TEXT: die fertige Bildzeile */
+    int zeile_len;
+} auftrag_t;
+
+typedef struct { int a, b, wer; } stueck_t;
+
+static struct {
+    auftrag_t *auf;
+    int *kanten, *aktiv, *folge;
+    stueck_t *stuecke, *zu, *raus;
+    unsigned char *text;
+    int platz;
+    long text_platz;
+} plan;
+
+static int plan_platz(int n, long text)
+{
+    if (n > plan.platz) {
+        int neu = n + 256;
+        void *p;
+        /* Je Zeile hoechstens 2n+1 sichtbare Stuecke bei n Auftraegen. */
+        if (!(p = realloc(plan.auf, sizeof(auftrag_t) * neu))) return -1;
+        plan.auf = p;
+        if (!(p = realloc(plan.kanten, sizeof(int) * 2 * neu))) return -1;
+        plan.kanten = p;
+        if (!(p = realloc(plan.aktiv, sizeof(int) * neu))) return -1;
+        plan.aktiv = p;
+        if (!(p = realloc(plan.folge, sizeof(int) * neu))) return -1;
+        plan.folge = p;
+        if (!(p = realloc(plan.stuecke, sizeof(stueck_t) * (2 * neu + 2))))
+            return -1;
+        plan.stuecke = p;
+        if (!(p = realloc(plan.zu, sizeof(stueck_t) * (neu + 2)))) return -1;
+        plan.zu = p;
+        if (!(p = realloc(plan.raus, sizeof(stueck_t) * (neu + 2)))) return -1;
+        plan.raus = p;
+        plan.platz = neu;
+    }
+    if (text > plan.text_platz) {
+        void *p = realloc(plan.text, (size_t)text + 16384);
+        if (!p) return -1;
+        plan.text = p;
+        plan.text_platz = text + 16384;
+    }
+    return 0;
+}
+
+static int kante_cmp(const void *a, const void *b)
+{
+    int x = *(const int *)a, y = *(const int *)b;
+    return (x > y) - (x < y);
+}
+
+static int folge_cmp(const void *a, const void *b)
+{
+    int i = *(const int *)a, j = *(const int *)b;
+    int x = plan.auf[i].y0, y = plan.auf[j].y0;
+    if (x != y) return (x > y) - (x < y);
+    return (i > j) - (i < j);
+}
+
+static const unsigned char *adr(long long v)
+{
+    return (const unsigned char *)(uintptr_t)v;
+}
+
+/* Eine Schriftstufe ueber TEXT_MAXSCALE (die Titelzeile "DRAGEND" steht
+ * auf 1080p in Stufe 9) kann texte_zeichnen() nicht - fuer den Rueckfall
+ * hier Punkt fuer Punkt. */
+static void grosser_text(unsigned char *dst, int stride, int grenze,
+                         int breite, int hoehe, const long long *a)
+{
+    const unsigned char *g = adr(a[5]);
+    int x = (int)a[1], y = (int)a[2], n = (int)a[3], s = (int)a[4];
+    int zy, zx;
+    if (s > AUF_MAXSTUFE || n <= 0 || (long long)n * 8 > a[6]) return;
+    if (x < 0 || y < 0 || y + 8 * s > hoehe) return;
+    if (n > (breite - x) / (8 * s)) n = (breite - x) / (8 * s);
+    if (n <= 0 || (long)(y + 8 * s) * stride > (long)grenze) return;
+    for (zy = 0; zy < 8 * s; zy++) {
+        unsigned char *p = dst + (long)(y + zy) * stride + x * 4;
+        for (zx = 0; zx < n * 8 * s; zx++, p += 4) {
+            unsigned int bits = g[zx / (8 * s) * 8 + zy / s];
+            unsigned int f = (unsigned int)
+                ((bits >> (zx / s % 8) & 1u) ? a[7] : a[8]);
+            memcpy(p, &f, 4);
+        }
+    }
+}
+
+/* Der Rueckfall: einer nach dem anderen, mit den Funktionen von oben. */
+static int der_reihe_nach(unsigned char *dst, int stride, int hoehe,
+                          int breite, int grenze, const long long *a,
+                          int anzahl, unsigned char *schirm,
+                          const int *flips, int nflips)
+{
+    int i;
+    for (i = 0; i < anzahl; i++, a += A_WERTE) {
+        int r[5];
+        r[0] = (int)a[1]; r[1] = (int)a[2]; r[2] = (int)a[3];
+        r[3] = (int)a[4]; r[4] = 0;
+        if (a[0] == A_KOPIE) {
+            int g = a[6] < grenze ? (int)a[6] : grenze;
+            rechtecke_kopieren(adr(a[5]), dst, stride, hoehe, g, r, 1);
+        } else if (a[0] == A_ZEILEN) {
+            zeilen_kopieren(dst, stride, grenze, adr(a[5]), (int)a[6],
+                            (int)a[7], r[0], r[1], r[2], r[3]);
+        } else if (a[0] == A_FARBE) {
+            r[4] = (int)(unsigned int)a[5];
+            rechtecke_farben(dst, stride, hoehe, grenze, r, 1);
+        } else if (a[0] == A_TEXT) {
+            int t[7];
+            t[0] = r[0]; t[1] = r[1]; t[2] = 0; t[3] = r[2]; t[4] = r[3];
+            t[5] = (int)(unsigned int)a[7]; t[6] = (int)(unsigned int)a[8];
+            if (t[4] <= TEXT_MAXSCALE)
+                texte_zeichnen(dst, stride, grenze, breite, hoehe, adr(a[5]),
+                               (int)a[6], t, 1);
+            else
+                grosser_text(dst, stride, grenze, breite, hoehe, a);
+        }
+    }
+    if (schirm && nflips > 0)
+        return rechtecke_kopieren(dst, schirm, stride, hoehe, grenze,
+                                  flips, nflips);
+    return 0;
+}
+
+/* Einen Auftrag pruefen und beschneiden. 1 = zeichnen, 0 = nichts zu
+ * tun, -1 = passt nicht in den Plan. */
+static int auftrag_lesen(const long long *a, auftrag_t *z, int spunkte,
+                         int hoehe, int breite, int grenze)
+{
+    int x = (int)a[1], y = (int)a[2], b = (int)a[3], h = (int)a[4];
+    int zeilen = grenze / (spunkte * 4);      /* volle Zeilen im Ziel */
+    z->art = (int)a[0];
+    z->zeile = 0;
+    z->gy = -1;
+    if (z->art == A_KOPIE) {
+        int qz = (int)(a[6] / (spunkte * 4));
+        if (x < 0 || b <= 0) return 0;
+        if (qz < zeilen) zeilen = qz;
+        z->q = adr(a[5]);
+        z->q_schritt = spunkte * 4;
+        z->x0 = x; z->x1 = x + b;
+        z->y0 = y > 0 ? y : 0;
+        z->y1 = y + h < hoehe ? y + h : hoehe;
+    } else if (z->art == A_FARBE) {
+        if (x < 0 || y < 0 || b <= 0 || h <= 0) return 0;
+        z->farbe = (unsigned int)a[5];
+        z->x0 = x; z->x1 = x + b;
+        z->y0 = y;
+        z->y1 = y + h < hoehe ? y + h : hoehe;
+    } else if (z->art == A_ZEILEN) {
+        int passt;
+        if (x < 0 || y < 0 || b <= 0 || h <= 0 || a[6] <= 0) return 0;
+        if (b % 4) return -1;
+        passt = abrunden_div((int)a[7] - b, (int)a[6]) + 1;
+        if (passt < h) h = passt;
+        z->q = adr(a[5]);
+        z->q_schritt = (int)a[6];
+        z->x0 = x; z->x1 = x + b / 4;
+        z->y0 = y; z->y1 = y + h;
+    } else if (z->art == A_TEXT) {
+        int maxch;
+        if (h < 1 || h > AUF_MAXSTUFE || b < 0) return -1;
+        if (b == 0) return 0;
+        if ((long long)b * 8 > a[6]) return -1;
+        if (x < 0 || y < 0 || y + 8 * h > hoehe) return 0;
+        maxch = (breite - x) / (8 * h);
+        if (maxch <= 0) return 0;
+        if (b > maxch) b = maxch;
+        if (y + 8 * h > zeilen) return -1;
+        z->q = adr(a[5]);
+        z->stufe = h;
+        z->farbe = (unsigned int)a[7];
+        z->grund = (unsigned int)a[8];
+        z->x0 = x; z->x1 = x + b * 8 * h;
+        z->y0 = y; z->y1 = y + 8 * h;
+        z->zeile_len = b * 8 * h * 4;
+    } else {
+        return -1;
+    }
+    if (z->x1 > spunkte) return -1;      /* liefe in die naechste Zeile */
+    if (z->y1 > zeilen) z->y1 = zeilen;
+    if (z->y1 <= z->y0) return 0;
+    return 1;
+}
+
+/* Die Schriftzeile gy eines Textes als fertige Bildpunkte. */
+static void text_zeile(auftrag_t *z, int gy)
+{
+    punkt_t *p = (punkt_t *)z->zeile;
+    int zeichen = (z->x1 - z->x0) / (8 * z->stufe);
+    int c, b, k, s = z->stufe;
+    for (c = 0; c < zeichen; c++) {
+        unsigned int bits = z->q[c * 8 + gy];
+        for (b = 0; b < 8; b++) {
+            unsigned int f = (bits >> b & 1u) ? z->farbe : z->grund;
+            for (k = 0; k < s; k++) *p++ = f;
+        }
+    }
+    z->gy = gy;
+}
+
+int auftraege_ausfuehren(unsigned char *dst, int stride, int hoehe,
+                         int breite, int grenze, const long long *auftraege,
+                         int anzahl, unsigned char *schirm,
+                         const int *flips, int nflips)
+{
+    int i, k, n = 0, nk = 0, naktiv = 0, naechster = 0, spunkte;
+    long text = 0;
+    if (!dst || stride <= 0 || hoehe <= 0 || anzahl < 0 || nflips < 0)
+        return -1;
+    if ((anzahl && !auftraege) || (nflips && !flips)) return -1;
+    if (!schirm) nflips = 0;
+    spunkte = stride / 4;
+    if (stride % 4 || breite > spunkte || plan_platz(anzahl + nflips, 0))
+        goto einzeln;
+
+    for (i = 0; i < anzahl; i++) {
+        int r = auftrag_lesen(auftraege + (long)i * A_WERTE, &plan.auf[n],
+                              spunkte, hoehe, breite, grenze);
+        if (r < 0) goto einzeln;
+        if (!r) continue;
+        if (plan.auf[n].art == A_TEXT) text += plan.auf[n].zeile_len;
+        plan.kanten[nk++] = plan.auf[n].y0;
+        plan.kanten[nk++] = plan.auf[n].y1;
+        n++;
+    }
+    for (i = 0; i < nflips; i++) {
+        const int *f = flips + i * 4;
+        if (f[0] < 0 || f[1] < 0 || f[2] <= 0 || f[3] <= 0
+            || f[0] + f[2] > spunkte || f[1] + f[3] > hoehe
+            || (long)(f[1] + f[3]) * stride > (long)grenze) goto einzeln;
+        plan.kanten[nk++] = f[1];
+        plan.kanten[nk++] = f[1] + f[3];
+    }
+    if (!nk) return 0;
+    if (plan_platz(0, text)) goto einzeln;
+    text = 0;
+    for (i = 0; i < n; i++) {
+        plan.folge[i] = i;
+        if (plan.auf[i].art == A_TEXT) {
+            plan.auf[i].zeile = plan.text + text;
+            text += plan.auf[i].zeile_len;
+        }
+    }
+    qsort(plan.kanten, (size_t)nk, sizeof(int), kante_cmp);
+    qsort(plan.folge, (size_t)n, sizeof(int), folge_cmp);
+
+    for (k = 0; k + 1 < nk; k++) {
+        int y0 = plan.kanten[k], y1 = plan.kanten[k + 1];
+        int nst = 0, nzu = 0, nraus = 0, y;
+        if (y1 <= y0) continue;
+        /* Wer hier noch oder ab hier gilt, nach Auftragsnummer. */
+        for (i = 0, y = 0; i < naktiv; i++)
+            if (plan.auf[plan.aktiv[i]].y1 > y0)
+                plan.aktiv[y++] = plan.aktiv[i];
+        naktiv = y;
+        while (naechster < n && plan.auf[plan.folge[naechster]].y0 <= y0) {
+            int neu = plan.folge[naechster++];
+            for (i = naktiv; i > 0 && plan.aktiv[i - 1] > neu; i--)
+                plan.aktiv[i] = plan.aktiv[i - 1];
+            plan.aktiv[i] = neu;
+            naktiv++;
+        }
+        /* Vom letzten zum ersten: was schon zugedeckt ist, entfaellt.
+         * plan.zu ist sortiert und ueberschneidungsfrei. */
+        for (i = naktiv - 1; i >= 0; i--) {
+            const auftrag_t *z = &plan.auf[plan.aktiv[i]];
+            int a = z->x0, e = z->x1, von = 0, bis, j;
+            while (von < nzu && plan.zu[von].b < a) von++;
+            bis = von;
+            j = a;
+            while (bis < nzu && plan.zu[bis].a <= e) {
+                if (plan.zu[bis].a > j) {
+                    stueck_t *s = &plan.stuecke[nst++];
+                    s->a = j; s->b = plan.zu[bis].a; s->wer = plan.aktiv[i];
+                }
+                if (plan.zu[bis].b > j) j = plan.zu[bis].b;
+                if (plan.zu[bis].a < a) a = plan.zu[bis].a;
+                bis++;
+            }
+            if (j < e) {
+                stueck_t *s = &plan.stuecke[nst++];
+                s->a = j; s->b = e; s->wer = plan.aktiv[i];
+                j = e;
+            }
+            if (j > e) e = j;
+            /* [von, bis) wird zu einem Eintrag [a, e) */
+            if (bis == von) {
+                memmove(plan.zu + von + 1, plan.zu + von,
+                        sizeof(stueck_t) * (size_t)(nzu - von));
+                nzu++;
+            } else if (bis - von > 1) {
+                memmove(plan.zu + von + 1, plan.zu + bis,
+                        sizeof(stueck_t) * (size_t)(nzu - bis));
+                nzu -= bis - von - 1;
+            }
+            plan.zu[von].a = a;
+            plan.zu[von].b = e;
+        }
+        /* Was von diesen Zeilen auf den Schirm geht, zusammengefasst. */
+        for (i = 0; i < nflips; i++) {
+            const int *f = flips + i * 4;
+            int a = f[0], e = f[0] + f[2], von = 0, bis;
+            if (f[1] > y0 || f[1] + f[3] <= y0) continue;
+            while (von < nraus && plan.raus[von].b < a) von++;
+            bis = von;
+            while (bis < nraus && plan.raus[bis].a <= e) {
+                if (plan.raus[bis].a < a) a = plan.raus[bis].a;
+                if (plan.raus[bis].b > e) e = plan.raus[bis].b;
+                bis++;
+            }
+            if (bis == von) {
+                memmove(plan.raus + von + 1, plan.raus + von,
+                        sizeof(stueck_t) * (size_t)(nraus - von));
+                nraus++;
+            } else if (bis - von > 1) {
+                memmove(plan.raus + von + 1, plan.raus + bis,
+                        sizeof(stueck_t) * (size_t)(nraus - bis));
+                nraus -= bis - von - 1;
+            }
+            plan.raus[von].a = a;
+            plan.raus[von].b = e;
+        }
+        if (!nst && !nraus) continue;
+        for (y = y0; y < y1; y++) {
+            unsigned char *zl = dst + (long)y * stride;
+            for (i = 0; i < nst; i++) {
+                const stueck_t *s = &plan.stuecke[i];
+                auftrag_t *z = &plan.auf[s->wer];
+                unsigned char *ziel = zl + (long)s->a * 4;
+                size_t len = (size_t)(s->b - s->a) * 4;
+                if (z->art == A_KOPIE) {
+                    memcpy(ziel, z->q + (long)y * stride + (long)s->a * 4,
+                           len);
+                } else if (z->art == A_ZEILEN) {
+                    memcpy(ziel, z->q + (long)(y - z->y0) * z->q_schritt
+                                 + (long)(s->a - z->x0) * 4, len);
+                } else if (z->art == A_FARBE) {
+                    punkt_t *p = (punkt_t *)ziel;
+                    punkt_t f = z->farbe;
+                    int m = s->b - s->a, j;
+                    for (j = 0; j < m; j++) p[j] = f;
+                } else {
+                    int gy = (y - z->y0) / z->stufe;
+                    if (gy != z->gy) text_zeile(z, gy);
+                    memcpy(ziel, z->zeile + (long)(s->a - z->x0) * 4, len);
+                }
+            }
+            for (i = 0; i < nraus; i++)
+                memcpy(schirm + (long)y * stride + (long)plan.raus[i].a * 4,
+                       zl + (long)plan.raus[i].a * 4,
+                       (size_t)(plan.raus[i].b - plan.raus[i].a) * 4);
+        }
+    }
+    return 0;
+einzeln:
+    return der_reihe_nach(dst, stride, hoehe, breite, grenze, auftraege,
+                          anzahl, schirm, flips, nflips);
 }

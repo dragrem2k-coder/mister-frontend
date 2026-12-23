@@ -35,6 +35,10 @@ import _harness as H          # noqa: E402
 import fe.settings as S       # noqa: E402
 
 fm = H.fm
+# Build 445: dieser Test zaehlt die EINZELNEN Aufrufe nach C - den Weg,
+# den eine aeltere libdragend weiter geht. Gesammelt prueft
+# tools/test_auftrag_445.py.
+H.fm.Framebuffer.auftrag_ausfuehrer = None
 fails = []
 _REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QF = open(H.FRONTEND_PY, encoding="utf-8", errors="replace").read()
@@ -281,7 +285,7 @@ check("die Form kommt aus _rounded_indents()",
 check("gleiche Einzuege werden zusammengefasst", "laeufe" in _ec,
       "sonst waeren es radius Rechtecke je Ecke statt einer Handvoll")
 check("alle vier Ecken in EINEM Fuellaufruf",
-      _ec.count("self.flaechen_fueller(") == 1)
+      _ec.count("self._fuellen(") == 1)
 check("mit derselben Beschneidung wie rect()",
       "self.width - tx2" in _ec and "self.height - ty2" in _ec,
       "ein Cover kann am Bildschirmrand liegen")

@@ -33,6 +33,10 @@ import _harness as H          # noqa: E402,F401
 
 import fe.art as A            # noqa: E402
 
+# Build 445: dieser Test zaehlt die EINZELNEN Aufrufe nach C - den Weg,
+# den eine aeltere libdragend weiter geht. Gesammelt prueft
+# tools/test_auftrag_445.py.
+H.fm.Framebuffer.auftrag_ausfuehrer = None
 fails = []
 _REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -158,8 +162,7 @@ print()
 print("Test 4: blit() benutzt sie - und nur, wenn es sich lohnt")
 # ---------------------------------------------------------------------------
 quelle_f = open(H.FRONTEND_PY, encoding="utf-8", errors="replace").read()
-check("blit ruft die C-Fassung", "_c_zeilen_kopieren(fb.buf, fb.stride"
-      in quelle_f)
+check("blit ruft die C-Fassung", "fb.zeilen_malen(pix, zeile," in quelle_f)
 check("und zwar hinter derselben Schwelle wie das Fuellen",
       "fb._nach_c_viele(ch, cw * ch)" in quelle_f,
       "viele ZEILEN oder viel FLAECHE - ein 32x32-Abzeichen keines von beidem")

@@ -13,6 +13,10 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Schneller zeichnen.** Ein Schritt beim Blättern wird jetzt gesammelt
+  und in einem Zug gezeichnet, statt in rund zwanzig einzelnen
+  Aufrufen. Jeder Bildpunkt wird dabei nur noch einmal geschrieben. Das
+  Bild ist genau dasselbe wie vorher.
 - **Ein Bild für Spiele ohne Cover.** Statt „kein Artwork“ steht dort
   jetzt eine alte Spieleschachtel mit dem Namen des Spiels, für Ordner
   ein Ordner im gleichen Stil. Die Bilder bleiben im Speicher und sind

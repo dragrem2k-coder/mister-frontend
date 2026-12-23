@@ -12,7 +12,7 @@ mehreren weit entfernten Stellen im restlichen Code verwendet) -
 frontend.py importiert sie von hier zurueck, damit alle bisherigen
 Verwendungsstellen unveraendert weiterlaufen.
 """
-import os, re, struct, zlib, json, time, hashlib, threading
+import os, re, struct, zlib, json, time, hashlib, threading, traceback
 import fe.atomar as ATOMAR  # Build 423: ganz oder gar nicht
 import errno
 import operator
@@ -1440,7 +1440,7 @@ import array as _array
 # Jetzt gilt: alles von MIN bis VERSION wird genommen, und die Funktionen
 # der neueren Fassungen werden einzeln nachgefragt. Fehlt eine, rechnet
 # genau ihr Aufrufer in Python weiter, der Rest laeuft in C.
-DRAGEND_LIB_VERSION = 9
+DRAGEND_LIB_VERSION = 10
 DRAGEND_LIB_VERSION_MIN = 4
 _LIB = None
 # Was die gefundene Fassung kann - wird beim Laden gesetzt.
@@ -1449,6 +1449,7 @@ _HAT_ZEILEN = False
 _HAT_MASKE = False
 _HAT_TEXT = False
 _HAT_WIRBEL = False
+_HAT_AUFTRAG = False
 
 
 def _lib_laden():
@@ -1577,6 +1578,21 @@ def _lib_laden():
         except AttributeError:
             LOG("libdragend: Version %d ohne wirbel_zeichnen - die "
                 "Zeitreise zeigt den Ringtunnel" % _v)
+        # Build 445: der Zeichenschritt als EIN Auftrag. Eine 9er-Fassung
+        # kennt ihn nicht - dann zeichnet jeder Aufruf fuer sich.
+        global _HAT_AUFTRAG
+        _HAT_AUFTRAG = False
+        try:
+            lib.auftraege_ausfuehren.restype = _ctypes.c_int
+            lib.auftraege_ausfuehren.argtypes = [
+                _ctypes.c_void_p, _ctypes.c_int, _ctypes.c_int,
+                _ctypes.c_int, _ctypes.c_int, _ctypes.c_void_p,
+                _ctypes.c_int, _ctypes.c_void_p, _ctypes.c_void_p,
+                _ctypes.c_int]
+            _HAT_AUFTRAG = True
+        except AttributeError:
+            LOG("libdragend: Version %d ohne auftraege_ausfuehren - "
+                "gezeichnet wird einzeln" % _v)
     except (OSError, AttributeError) as e:
         LOG("libdragend nicht nutzbar (%s) - rechne in Python" % e)
         return None
@@ -1965,6 +1981,69 @@ def zeilen_kopieren(dst, dst_stride, src, src_stride, x, y, breite, hoehe,
                                     x, y, breite, hoehe) == 0
     except Exception:                                    # noqa: BLE001
         LOG("libdragend: Zeilen kopieren fehlgeschlagen, nehme Python")
+        return False
+
+
+# ---------------------------------------------------------------------
+# EIN ZEICHENSCHRITT, EIN AUFTRAG (Build 445) - siehe c/dragend.c und
+# Framebuffer.sammler in fe/framebuffer.py.
+# ---------------------------------------------------------------------
+_BYTES_KOPF = bytes.__basicsize__ - 1      # Abstand Objekt -> Inhalt
+
+
+def _bytes_adresse(b):
+    """Die Adresse des Inhalts eines bytes-Objekts - ohne ctypes.cast(),
+    das kostet auf dem Geraet je Aufruf mehr als der ganze Auftrag."""
+    return id(b) + _BYTES_KOPF
+
+
+def _bytes_adresse_stimmt():
+    """Einmal beim Laden: liegt der Inhalt wirklich dort? Sonst gibt es
+    das Sammeln nicht (ein anderer Python als CPython)."""
+    try:
+        probe = b"Dragend 445"
+        return _ctypes.cast(_ctypes.c_char_p(probe),
+                            _ctypes.c_void_p).value == _bytes_adresse(probe)
+    except Exception:                                    # noqa: BLE001
+        return False
+
+
+def auftraege_da():
+    """Kann die geladene libdragend Zeichenschritte am Stueck?"""
+    return _LIB is not None and _HAT_AUFTRAG and _bytes_adresse_stimmt()
+
+
+def puffer_adresse(puffer):
+    """Die Adresse eines bytes/bytearray/mmap als Zahl - oder None, wenn
+    es sie so nicht gibt. Wer sie weitergibt, muss den Puffer festhalten."""
+    if type(puffer) is bytes:
+        return _bytes_adresse(puffer)
+    if not isinstance(puffer, bytearray):
+        return None
+    try:
+        return _roh_zeiger(puffer)[1]
+    except (TypeError, ValueError, BufferError):
+        return None
+
+
+def auftraege_ausfuehren(dst, stride, hoehe, breite, auftraege, schirm=None,
+                         flips=()):
+    """Eine Liste gesammelter Auftraege (array "q", neun Werte je Auftrag)
+    in den Puffer dst zeichnen und danach die Rechtecke `flips` auf den
+    Schirm bringen. True, wenn C es erledigt hat."""
+    if _LIB is None or not _HAT_AUFTRAG:
+        return False
+    try:
+        flach = _array.array("i", itertools.chain.from_iterable(flips))
+        _halt_d, zeiger_d = _roh_zeiger(dst)
+        zeiger_s = _roh_zeiger(schirm)[1] if schirm is not None else None
+        return _LIB.auftraege_ausfuehren(
+            zeiger_d, stride, hoehe, breite, len(dst),
+            auftraege.buffer_info()[0], len(auftraege) // 9,
+            zeiger_s, flach.buffer_info()[0] if flips else None,
+            len(flach) // 4) == 0
+    except Exception:                                    # noqa: BLE001
+        LOG("libdragend: Auftrag fehlgeschlagen:\n" + traceback.format_exc())
         return False
 
 

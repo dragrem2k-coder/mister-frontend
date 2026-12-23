@@ -119,7 +119,10 @@ import fe.messwerte as MESS    # Build 343, Abschnitte S und T
 #    mit und ohne Vorlesen in Laufrichtung; Abschnitt B misst ohne es
 #    (seine drei Zustaende kalt/Karte/warm bleiben, was sie waren), und
 #    Abschnitt S trennt Messungen mit Musik nach dem ersten Bild.
-BENCH_VERSION = 32
+# 33 ab Build 445: neuer Abschnitt X - derselbe Schritt einzeln und in
+#    einem Zug gezeichnet. J und K messen mit Absicht weiter EINZELN: sie
+#    haengen Haken an die Zeichenfunktionen, und die sammeln seit 445 nur.
+BENCH_VERSION = 33
 
 # Feste Masse fuer die vergleichbaren Messungen. Bewusst KEINE
 # Ableitung aus der Aufloesung: sonst misst ein 1080p-Geraet etwas
@@ -2652,6 +2655,8 @@ def _abschnitt_j(b, fe, S, A, fm):
     b("-" * 62)
     b(" J  Woraus besteht ein Scrollschritt? (Build 216)")
     b("-" * 62)
+    b("   (seit Build 445 mit Absicht EINZELN gezeichnet, zum Aufteilen -")
+    b("    was ein Schritt heute wirklich kostet, steht in Abschnitt X)")
     fbo = getattr(fe, "fb", None)
     if fbo is None:
         b("   -- kein Framebuffer, uebersprungen")
@@ -6228,6 +6233,123 @@ def _mb(kb):
         else "      -   "
 
 
+class _Einzeln(object):
+    """Solange dieser Block laeuft, zeichnet jeder Aufruf fuer sich wie
+    bis Build 444 (ein Eintrag am Framebuffer-Objekt verdeckt den der
+    Klasse)."""
+
+    def __init__(self, fbo, an=True):
+        self.fbo = fbo
+        self.an = an and getattr(fbo, "auftrag_ausfuehrer", None) is not None
+
+    def __enter__(self):
+        if self.an:
+            self.fbo.buf                 # was aussteht, vorher zeichnen
+            self.fbo.auftrag_ausfuehrer = None
+        return self
+
+    def __exit__(self, *_a):
+        if self.an:
+            self.fbo.__dict__.pop("auftrag_ausfuehrer", None)
+
+
+def _abschnitt_x(b, fe, S, A, fm):
+    """Der Zeichenschritt als EIN Auftrag (Build 445) - gegen denselben
+    Schritt mit einzelnen Aufrufen.
+
+    Beide Wege abwechselnd, Runde fuer Runde, damit eine Pause des
+    Systems nicht nur den einen trifft. Dazu, wie viel des Schritts in C
+    steckt: der Rest ist Python."""
+    b("")
+    b("-" * 62)
+    b(" X  Zeichenschritt in einem Zug (Build 445)")
+    b("-" * 62)
+    fbo = getattr(fe, "fb", None)
+    echt = getattr(fbo, "auftrag_ausfuehrer", None)
+    if echt is None:
+        b("   -- die geladene libdragend kann das nicht (vor Version 10),")
+        b("      oder DRAGEND_EINZELN ist gesetzt")
+        return
+    kat_i, _kat_n, kat_name = _groesste_kategorie(fe)
+    if kat_i is None:
+        b("   -- keine Kategorie mit Eintraegen gefunden")
+        return
+    _s = (fe.page, fe.cat_i, fe.item_i, getattr(fe, "scroll", 0),
+          list(getattr(fe, "nav_path", []) or []))
+    _s_ansichten = {}
+    zaehler = {"ms": 0.0, "n": 0, "auftraege": 0}
+
+    def gemessen(dst, stride, hoehe, breite, a, schirm=None, flips=()):
+        t0 = time.perf_counter()
+        ok = echt(dst, stride, hoehe, breite, a, schirm, flips)
+        zaehler["ms"] += (time.perf_counter() - t0) * 1000.0
+        zaehler["n"] += 1
+        zaehler["auftraege"] += len(a) // 9
+        return ok
+
+    b("   Spieleliste gemessen in: %s; Median aus je 40 Schritten"
+      % kat_name)
+    b("   %-17s %9s %9s %7s  %8s %8s %6s"
+      % ("Ansicht", "einzeln", "ein Zug", "Faktor", "davon C", "Auftraege",
+         "Rufe"))
+    try:
+        for seite in (0, 1):
+            fe.page = seite
+            fe.nav_path = []
+            if seite:
+                fe.cat_i = kat_i
+            _s_ansichten[seite] = (fe.aktuelle_ansicht() if seite
+                                   else fe.aktuelle_ansicht_haupt())
+            for ansicht in ansichten_der_seite(S, seite):
+                if ansicht_einstellen(fe, seite, ansicht) != ansicht:
+                    continue
+                if seite:
+                    fe.item_i = fe.scroll = 0
+                else:
+                    fe.cat_i = 0
+                schritt = schritt_funktion(fe, seite)
+                schritt(0)
+                spanne = fenster_spanne(fe, seite)
+                for i in range(spanne):
+                    schritt(i)
+                zeiten = {True: [], False: []}
+                zaehler.update(ms=0.0, n=0, auftraege=0)
+                k = 0
+                for _runde in range(5):
+                    for einzeln in (True, False):
+                        with _Einzeln(fbo, einzeln):
+                            if not einzeln:
+                                fbo.auftrag_ausfuehrer = gemessen
+                            try:
+                                for _ in range(8):
+                                    k += 1
+                                    t0 = time.perf_counter()
+                                    schritt(k % spanne)
+                                    zeiten[einzeln].append(
+                                        (time.perf_counter() - t0) * 1000.0)
+                            finally:
+                                if not einzeln:
+                                    fbo.__dict__.pop("auftrag_ausfuehrer",
+                                                     None)
+                alt = _median(zeiten[True])
+                neu = _median(zeiten[False])
+                n = float(len(zeiten[False]))
+                b("   %-17s %6.2f ms %6.2f ms %6.1fx  %5.2f ms %8.0f %6.1f"
+                  % (("Haupt " if seite == 0 else "Liste ") + ansicht,
+                     alt, neu, alt / max(0.001, neu), zaehler["ms"] / n,
+                     zaehler["auftraege"] / n, zaehler["n"] / n))
+            ansicht_einstellen(fe, seite, _s_ansichten[seite])
+    finally:
+        fbo.__dict__.pop("auftrag_ausfuehrer", None)
+        (fe.page, fe.cat_i, fe.item_i, fe.scroll, fe.nav_path) = _s
+    b("")
+    b("   ZU LESEN ALS: 'einzeln' ist der Schritt wie bis Build 444, 'ein")
+    b("   Zug' der von heute. 'davon C' ist die Zeit im einen Aufruf -")
+    b("   Zeichnen und Kopie auf den Schirm zusammen. Was darueber")
+    b("   hinausgeht, ist Python; nur dort ist danach noch etwas zu")
+    b("   holen. 'Rufe' sollte 1 sein (in der Liste 2).")
+
+
 def _abschnitt_t(b, fe, speicher_start=None):
     """Speicher - so, wie der Kernel ihn diesem Prozess zuschreibt
     (/proc/self/status). Am ENDE des Bench gefragt, damit "jetzt" alle
@@ -6588,15 +6710,23 @@ def lauf(fe, fm, A, S, startdauer=None, log=None, mister_last=None):
     try:
         hd2 = getattr(fe, "fb", None) is not None and fe.fb.height >= 720
         with _Messbedingungen(A, fm, fe, hd2):
-            _abschnitt_j(b, fe, S, A, fm)
+            with _Einzeln(getattr(fe, "fb", None)):
+                _abschnitt_j(b, fe, S, A, fm)
     except Exception as e:                               # noqa: BLE001
         b("   ABSCHNITT J ABGEBROCHEN: %s: %s" % (type(e).__name__, e))
     try:
         hd3 = getattr(fe, "fb", None) is not None and fe.fb.height >= 720
         with _Messbedingungen(A, fm, fe, hd3):
-            _abschnitt_k(b, fe, S, A)
+            with _Einzeln(getattr(fe, "fb", None)):
+                _abschnitt_k(b, fe, S, A)
     except Exception as e:                               # noqa: BLE001
         b("   ABSCHNITT K ABGEBROCHEN: %s: %s" % (type(e).__name__, e))
+    try:
+        hdx = getattr(fe, "fb", None) is not None and fe.fb.height >= 720
+        with _Messbedingungen(A, fm, fe, hdx):
+            _abschnitt_x(b, fe, S, A, fm)
+    except Exception as e:                               # noqa: BLE001
+        b("   ABSCHNITT X ABGEBROCHEN: %s: %s" % (type(e).__name__, e))
     try:
         hd4 = getattr(fe, "fb", None) is not None and fe.fb.height >= 720
         with _Messbedingungen(A, fm, fe, hd4):

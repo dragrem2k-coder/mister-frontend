@@ -65,6 +65,10 @@ from _quelle import koerper, nur_code                    # noqa: E402
 
 FBK = FB.Framebuffer
 
+# Build 445: dieser Test zaehlt die EINZELNEN Aufrufe nach C - den Weg,
+# den eine aeltere libdragend weiter geht. Gesammelt prueft
+# tools/test_auftrag_445.py.
+H.fm.Framebuffer.auftrag_ausfuehrer = None
 fails = []
 
 

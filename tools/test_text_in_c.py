@@ -42,6 +42,10 @@ import _harness as H          # noqa: E402
 import fe.art as A            # noqa: E402
 import fe.framebuffer as FM   # noqa: E402
 
+# Build 445: dieser Test zaehlt die EINZELNEN Aufrufe nach C - den Weg,
+# den eine aeltere libdragend weiter geht. Gesammelt prueft
+# tools/test_auftrag_445.py.
+H.fm.Framebuffer.auftrag_ausfuehrer = None
 fails = []
 _REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

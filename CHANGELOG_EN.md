@@ -13,6 +13,9 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Faster drawing.** A step while browsing is now collected and drawn in
+  one go instead of in about twenty separate calls. Every pixel is
+  written only once. The picture is exactly the same as before.
 - **A picture for games without a cover.** Instead of "no artwork" there
   is now an old game box with the name of the game, and for folders a
   folder in the same style. The pictures stay in memory and are there at

@@ -15885,3 +15885,33 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   jetzt `H.fm.sicher_ohne_cover = lambda pfad: False`, sonst fragt der
   Zeichenweg gar nicht mehr nach. Der Bench macht in Abschnitt K dasselbe.
 - Volle Testreihe: 301 Tests, alle gruen. Mutationen: mut444 41/41 rot.
+
+## Nachtrag Build 445
+
+- NUTZER: "Bei Python plus C bleiben. Zuerst Punkt 1, dann 3 und 4." Das
+  hier ist Punkt 3. Bench 32 mit Build 444: Arcade oeffnen 1809 -> 268 ms
+  beim ersten Mal, 1801 -> 140 ms danach (Punkt 1).
+- BEFUND: ein Schritt in der Galerie kostet auf dem Geraet rund 43 ms, die
+  bewegten Bytes erklaeren 13. Der Rest: rund zwanzig Spruenge nach C, und
+  dieselben Bildpunkte mehrfach (Hintergrund, Karte, Cover, Text, Schirm).
+- LOESUNG: der Framebuffer SAMMELT, auftraege_ausfuehren() (libdragend 10)
+  zeichnet beim Flip alles in einem Zug: je Zeilenband steht fest, wer wo
+  oben liegt, jeder Bildpunkt wird einmal geschrieben, die Zeile geht
+  sofort auf den Schirm. Alle Auftraege sind deckend, das Ergebnis ist
+  deshalb Byte fuer Byte dasselbe.
+- DIE REGEL: `buf` ist eine Eigenschaft und loest Ausstehendes aus. Wer
+  sammelt, benutzt `_buf`. Ein anderer Faden (Spiegel) loest nichts aus.
+- FALLE: die Titelzeile steht auf 1080p in Schriftstufe 9,
+  texte_zeichnen() kann hoechstens 8 und ueberliess sie bisher Python. Im
+  ersten Entwurf fehlte sie; gefunden vom Vergleich aller Ansichten.
+- MIT VSYNC-WARTEN wird zuerst gezeichnet, dann gewartet, dann kopiert.
+  Nur ohne Warten laufen Zeichnen und Kopie zusammen.
+- PC, einzeln gegen gesammelt: 1,1- bis 1,5-mal so schnell. Dort kostet
+  ein Sprung nach C fast nichts; was es auf dem Geraet bringt, sagt
+  Abschnitt X des Bench (neu, Fassung 33). J und K messen weiter einzeln.
+- PRUEFUNG: `test_auftrag_445.py`. Dazu einmalig: C-Teil unter
+  AddressSanitizer/UBSan, beide ARM-Fassungen unter qemu-arm mit je 4000
+  Zufallsfaellen.
+- Zehn aeltere Tests zaehlen die einzelnen Aufrufe und schalten das
+  Sammeln dafuer ab.
+- Volle Testreihe: 302 Tests, alle gruen. Mutationen: mut445 32/32 rot.

@@ -1387,6 +1387,9 @@ from fe.art import (
     wirbel_freigeben as _c_wirbel_freigeben,
     rechtecke_farben as _c_rechtecke_farben,
     zeilen_kopieren as _c_zeilen_kopieren,
+    auftraege_da as _c_auftraege_da,
+    auftraege_ausfuehren as _c_auftraege_ausfuehren,
+    puffer_adresse as _c_puffer_adresse,
     zeiger_leeren as _c_zeiger_leeren,
     IndexUnterbrochen, INDEX_ABHOLER, cover_index_bereit,
     rechtecke_maske as _c_rechtecke_maske,
@@ -1526,6 +1529,13 @@ def schrift_anwenden(fb):
     return fb.schrift_setzen(tabelle)
 
 
+def _sammle_kopie(fb, vorlage, rechtecke):
+    """Build 445: Hintergrund ueber den Sammler des Framebuffers, wenn er
+    einen hat (die Attrappen einiger Tests haben keinen)."""
+    sammle = getattr(fb, "sammle_kopie", None)
+    return sammle is not None and sammle(vorlage, rechtecke)
+
+
 Framebuffer.rechteck_kopierer = staticmethod(_c_rechtecke_kopieren)
 # NEU (Build 219): und der Fueller fuer die Flaechen, aus demselben Grund
 # hier statt dort - siehe Framebuffer.flaechen_fueller.
@@ -1555,6 +1565,13 @@ if flaechen_c_enabled():
     # die gemerkten Zeiger auf sie nicht stehenbleiben - siehe
     # zeiger_leerer in fe/framebuffer.py.
     Framebuffer.zeiger_leerer = staticmethod(_c_zeiger_leeren)
+    # Build 445: der ganze Zeichenschritt als EIN Auftrag - siehe
+    # Framebuffer.auftrag_ausfuehrer. DRAGEND_EINZELN=1 schaltet ihn fuer
+    # einen Vergleich ab.
+    if _c_auftraege_da() and not os.environ.get("DRAGEND_EINZELN"):
+        Framebuffer.auftrag_ausfuehrer = staticmethod(
+            _c_auftraege_ausfuehren)
+        Framebuffer.adresse_von = staticmethod(_c_puffer_adresse)
 
 # NEU (Build 73): Cover-Miniaturen im Leerlauf vorberechnen. Die
 # ausfuehrliche Begruendung samt der beiden ehrlichen Einschraenkungen
@@ -11038,6 +11055,8 @@ class Frontend:
         # Die Grenzen sind dieselben, die _restore_spuren() uebergibt,
         # damit C nicht ueber das Ende eines der beiden Puffer
         # hinauslaeuft.
+        if _sammle_kopie(fb, bg_pattern, ((x, y, w, h),)):
+            return
         if _c_rechtecke_kopieren(bg_pattern, fb.buf, fb.stride, fb.height,
                                  min(len(fb.buf), len(bg_pattern)),
                                  ((x, y, w, h),)):
@@ -16796,6 +16815,8 @@ class Frontend:
                 if w > 0 and h > 0:
                     self._restore_row_bg(x, y, w, h)
             return
+        if _sammle_kopie(fb, cur_bg, spuren):
+            return
         if _c_rechtecke_kopieren(cur_bg, fb.buf, fb.stride, fb.height,
                                  min(len(fb.buf), len(cur_bg)), spuren):
             return
@@ -16908,6 +16929,8 @@ class Frontend:
         # begrenzt, statt sie pro Zeile neu zu pruefen. Gemessen:
         # 0.826 -> 0.526 ms fuer 700x880 (-36%), Ergebnis bitgenau
         # identisch (Pixelvergleich).
+        if _sammle_kopie(fb, cur_bg, ((x, y, w, h),)):
+            return                              # Build 445
         buf = fb.buf
         stride = fb.stride
         need = w * 4
@@ -22406,9 +22429,10 @@ class Frontend:
             ch = min(ch, len(pix) // zeile) if zeile else 0
             if ch <= 0:
                 return
+        # `size` ist len(fb.buf) - ohne den Puffer anzufassen (Build 445).
         letzte = (y + ch - 1) * fb.stride + x * 4 + need
-        if letzte > len(fb.buf):
-            ch = max(0, (len(fb.buf) - x * 4 - need) // fb.stride - y + 1)
+        if letzte > fb.size:
+            ch = max(0, (fb.size - x * 4 - need) // fb.stride - y + 1)
             if ch <= 0:
                 return
         # NEU (Build 225): die Schleife nach C, wenn sie sich lohnt.
@@ -22424,8 +22448,7 @@ class Frontend:
         # fe/framebuffer.py): viele ZEILEN oder viel FLAECHE. Ein Cover
         # hat beides, ein Abzeichen von 32x32 keines von beidem.
         if (fb._nach_c_viele(ch, cw * ch)
-                and _c_zeilen_kopieren(fb.buf, fb.stride, pix, zeile,
-                                       x, y, need, ch)):
+                and fb.zeilen_malen(pix, zeile, x, y, need, ch)):
             return
         quelle = memoryview(pix)
         ziel = memoryview(fb.buf)

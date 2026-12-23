@@ -241,10 +241,10 @@ print("Test 8: die Bibliothek passt zur Erwartung")
 # MiSTers Lochmasken), 6 fuer zeilen_kopieren() (Build 225).
 # GEAENDERT (Build 352): 9, seit wirbel_zeichnen() dazugekommen ist -
 # der Wirbel der Zeitmaschine.
-check("die Version wurde hochgezaehlt", A.DRAGEND_LIB_VERSION == 9,
+check("die Version wurde hochgezaehlt", A.DRAGEND_LIB_VERSION == 10,
       str(A.DRAGEND_LIB_VERSION))
 check("die C-Datei meldet dieselbe",
-      "int dragend_version(void) { return 9; }" in quelle)
+      "int dragend_version(void) { return 10; }" in quelle)
 check("und es gibt eine Untergrenze darunter",
       getattr(A, "DRAGEND_LIB_VERSION_MIN", None) == 4,
       "eine 4er-Fassung muss weiter voll nutzbar bleiben")

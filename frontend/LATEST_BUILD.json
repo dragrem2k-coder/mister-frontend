@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-444",
-  "summary": "Spiele ohne Cover und Ordner haben jetzt ein eigenes Bild mit ihrem Namen, und Arcade öffnet deutlich schneller.",
-  "details": "BUILD 444. fe/ersatzbild.py + sysart/ERSATZ_BOX.jpg, ERSATZ_ORDNER.jpg: _ersatz_bild()/_ersatz_text()/_ersatz_kachel(), kurzer Weg der Boxart-Spalte auch fuer das Ersatzbild (karte_band()), art.sicher_ohne_cover() spart die Suche nach fehlenden Dateien. Lauter Ordner eines Systems: Raster/Galerie/Coverflow (_ordner_kacheln()). Arcade: fe/versionen.py merkt Schluessel, Rang und Gruppen, _alternativen_von() am Knoten, _arcade_warm_tick() rechnet im Leerlauf vor. Test: test_ersatz_444.py."
+  "build_id": "2026-11-28-445",
+  "summary": "Schneller zeichnen: Ein Schritt beim Blättern geht jetzt in einem Zug an das C-Modul statt in rund zwanzig einzelnen Aufrufen.",
+  "details": "BUILD 445. libdragend 10: auftraege_ausfuehren() zeichnet eine Liste deckender Auftraege Zeile fuer Zeile, jeder Bildpunkt einmal, und kopiert die Zeile gleich auf den Schirm. fe/framebuffer.py sammelt (_auftrag(), sammle_kopie(), zeilen_malen(), _fuellen()); buf ist eine Eigenschaft und loest Ausstehendes aus. Mit Vsync-Warten: erst zeichnen, dann warten. Lochmaske und aeltere Bibliothek: Weg wie bisher, Vergleich mit DRAGEND_EINZELN=1. Bench 33: Abschnitt X. Test: test_auftrag_445.py."
 }

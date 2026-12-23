@@ -66,6 +66,10 @@ fm = H.fm
 sys.path.insert(0, os.path.join(_REPO, "frontend"))
 import fe.art as A                                       # noqa: E402
 
+# Build 445: dieser Test zaehlt die EINZELNEN Aufrufe nach C - den Weg,
+# den eine aeltere libdragend weiter geht. Gesammelt prueft
+# tools/test_auftrag_445.py.
+H.fm.Framebuffer.auftrag_ausfuehrer = None
 fails = []
 
 

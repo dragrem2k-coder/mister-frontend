@@ -9,7 +9,7 @@ GEPRUEFT WIRD:
   3. Der Ringtunnel (ohne C): alles im Bild, gross nach klein, der
      erste Ring deckt den Schirm.
   4. Der Wirbel in C (frontend/libdragend_x86.so, dieselbe Quelle wie
-     auf dem MiSTer): Fassung 9, Bild voll, Rand unberuehrt, weisser
+     auf dem MiSTer): Fassung 10, Bild voll, Rand unberuehrt, weisser
      Blitz, ungerade Groessen, unsinnige Masse, Freigeben. Die ARM-
      Dateien enthalten die Funktion und liegen gleich in c/ und
      daneben.
@@ -180,7 +180,7 @@ lib.dragend_version.restype = ctypes.c_int
 lib.wirbel_zeichnen.restype = ctypes.c_int
 lib.wirbel_zeichnen.argtypes = [ctypes.c_void_p] + [ctypes.c_int] * 6
 lib.wirbel_freigeben.restype = None
-check("Fassung 9", lib.dragend_version() == 9 == A.DRAGEND_LIB_VERSION)
+check("Fassung 10", lib.dragend_version() == 10 == A.DRAGEND_LIB_VERSION)
 check("fe/art.py hat sie geladen und kennt den Wirbel", A.wirbel_da())
 
 
@@ -271,8 +271,8 @@ for name in ("libdragend.so", "libdragend_neon.so", "libdragend_x86.so"):
           b"wirbel_zeichnen" in a_ and b"wirbel_freigeben" in a_
           and a_ == c_)
 cq = open(os.path.join(fr, "c", "dragend.c"), encoding="utf-8").read()
-check("die Quelle nennt Fassung 9 und braucht keine libm",
-      "int dragend_version(void) { return 9; }" in cq
+check("die Quelle nennt Fassung 10 und braucht keine libm",
+      "int dragend_version(void) { return 10; }" in cq
       and "#include <math.h>" not in cq)
 
 # ---------------------------------------------------------------------------

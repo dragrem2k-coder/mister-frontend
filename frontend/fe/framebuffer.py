@@ -22,6 +22,7 @@ normale Zuweisung, kein Neu-Binden einer importierten Kopie, wirkt
 also sofort auch hier.
 """
 import os, sys, mmap, fcntl, time, struct, threading
+from array import array as _feld
 from fe.log import LOG
 
 FBDEV = "/dev/fb0"
@@ -1403,7 +1404,15 @@ class Framebuffer:
                 pad = b"\x00" * (self.stride - self.width * 4)
                 bg = (row + pad) * self.height
             self._rowcache[key] = bg
-        self.buf[:] = bg
+        if (self.auftrag_ausfuehrer is not None
+                and self.rechteck_kopierer is not None
+                and self.adresse_von(bg) is not None):
+            # Build 445: was noch aussteht, waere gleich zugedeckt.
+            if self._auftrag_faden == threading.get_ident():
+                self._auftraege = self._auftrag_halt = None
+            self.sammle_kopie(bg, ((0, 0, self.stride // 4, self.height),))
+        else:
+            self.buf[:] = bg
         self.mark_full_redraw()
 
     def blend_rect_fast(self, x, y, w, h, base_bg, color, alpha):
@@ -1437,8 +1446,7 @@ class Framebuffer:
         # Boxart-Karte 700 Punkte, also 2800 Byte je Aufruf fuer nichts.
         if self._nach_c(w, h, scanlines):
             try:
-                if self.flaechen_fueller(
-                        self.buf, self.stride, self.height, len(self.buf),
+                if self._fuellen(
                         ((x, y, w, h, self._farbwert(self.px(rgb))),)):
                     return
             except Exception:                            # noqa: BLE001
@@ -1635,10 +1643,8 @@ class Framebuffer:
         if self._nach_c_viele(zeilen, punkte, len(fertig)):
             farbe = self._farbwert(self.px(rgb))
             try:
-                if self.flaechen_fueller(
-                        self.buf, self.stride, self.height, len(self.buf),
-                        tuple((x, y, w, h, farbe)
-                              for (x, y, w, h) in fertig)):
+                if self._fuellen(tuple((x, y, w, h, farbe)
+                                       for (x, y, w, h) in fertig)):
                     return
             except Exception:                            # noqa: BLE001
                 pass
@@ -1726,10 +1732,8 @@ class Framebuffer:
         if self.flaechen_fueller is not None:
             farbe = self._farbwert(self.px(rgb))
             try:
-                if self.flaechen_fueller(
-                        self.buf, self.stride, self.height, len(self.buf),
-                        tuple((a, b, c, d, farbe)
-                              for (a, b, c, d) in fertig)):
+                if self._fuellen(tuple((a, b, c, d, farbe)
+                                       for (a, b, c, d) in fertig)):
                     return
             except Exception:                            # noqa: BLE001
                 pass
@@ -1961,15 +1965,12 @@ class Framebuffer:
             if _ay + _ah < band[1]:
                 karten_teile.append((x, _ay + _ah, w, band[1] - _ay - _ah))
 
-        buf, stride = self.buf, self.stride
         need = (w + versatz) * 4
-        off = band[0] * stride + x * 4
         # Build 219: auch dieses Band in C - als ZWEI Rechtecke in EINEM
         # Aufruf (Karte und Schattenstreifen liegen nebeneinander, siehe
         # der Docstring oben). Das Ergebnis ist bitgenau dasselbe wie die
         # vorgefertigte Doppelzeile darunter: dieselben Bytes an
         # dieselben Stellen, nur ohne eine Python-Zuweisung je Bildzeile.
-        fueller = self.flaechen_fueller
         _kf = self._farbwert(self.px(karte_rgb))
         _sf = self._farbwert(self.px(schatten_rgb))
         _zeilen = sum(t[3] for t in karten_teile) + (band[1] - band[0])
@@ -1978,15 +1979,17 @@ class Framebuffer:
         if self._nach_c_viele(_zeilen, _punkte,
                               len(karten_teile) + 1):
             try:
-                if fueller(buf, stride, self.height, len(buf),
-                           tuple([(tx, ty, tw, th, _kf)
-                                  for (tx, ty, tw, th) in karten_teile]
-                                 + [(x + w, band[0], versatz,
-                                     band[1] - band[0], _sf)])):
+                if self._fuellen(
+                        tuple([(tx, ty, tw, th, _kf)
+                               for (tx, ty, tw, th) in karten_teile]
+                              + [(x + w, band[0], versatz,
+                                  band[1] - band[0], _sf)])):
                     return
             except Exception:                            # noqa: BLE001
                 pass
         if lueck is None:
+            buf, stride = self.buf, self.stride
+            off = band[0] * stride + x * 4
             for _ in range(band[1] - band[0]):
                 buf[off:off + need] = zeile
                 off += stride
@@ -2297,10 +2300,14 @@ class Framebuffer:
         # Rendern eine Ausnahme wirft. _mv_buf muss mit, sonst zeigt
         # eine gemerkte memoryview danach auf den falschen Puffer; die
         # Flip-Wege bauen sie bei None von selbst neu auf.
-        alt = (self.buf, self.stride, self.width, self.height,
+        # Build 445: die Vorlage entsteht SOFORT, in ihrem eigenen Puffer -
+        # was fuer das Bild gesammelt ist, bleibt solange liegen.
+        wartet = (self._auftraege, self._auftrag_halt, self._auftrag_faden)
+        self._auftraege = self._auftrag_halt = None
+        alt = (self._buf, self.stride, self.width, self.height,
                self._mv_buf)
         try:
-            self.buf, self.stride = puffer, vstride
+            self._buf, self.stride = puffer, vstride
             self.width, self.height = vb, vh
             self._mv_buf = None
             for (stufe, farbe) in self._schattenstufen(versatz,
@@ -2308,11 +2315,15 @@ class Framebuffer:
                                                        hintergrund_rgb):
                 self.rect_rounded_schatten(0, 0, w, h, stufe, farbe, r)
             self.rect_rounded(0, 0, w, h, karte_rgb, r)
+            if self._auftraege is not None:
+                self.auftraege_raus()
         except Exception:                                # noqa: BLE001
             return None
         finally:
-            (self.buf, self.stride, self.width, self.height,
+            (self._buf, self.stride, self.width, self.height,
              self._mv_buf) = alt
+            (self._auftraege, self._auftrag_halt,
+             self._auftrag_faden) = wartet
         eintrag = {"puffer": puffer, "stride": vstride, "b": vb, "h": vh,
                    "teile": {}}
         self._kartenvorlagen[schluessel] = eintrag
@@ -2400,11 +2411,9 @@ class Framebuffer:
             return False
         stride = eintrag["stride"]
         quelle = eintrag["puffer"]
-        buf, dst_stride = self.buf, self.stride
         for (off, tx, ty, breite_byte, hoehe) in teile:
-            if not self.zeilen_kopierer(buf, dst_stride, quelle, stride,
-                                        x + tx, y + ty, breite_byte,
-                                        hoehe, off):
+            if not self.zeilen_malen(quelle, stride, x + tx, y + ty,
+                                     breite_byte, hoehe, off):
                 # MITTENDRIN GESCHEITERT: der Aufrufer darf jetzt NICHT
                 # den alten Weg nehmen und auch nicht einfach
                 # weitermachen - ein Teil der Karte steht schon. Also
@@ -2412,8 +2421,8 @@ class Framebuffer:
                 # schlaegt auch das fehl, ist libdragend weg, und dann
                 # ist alles langsam, nicht nur das hier.
                 for (off2, tx2, ty2, b2, h2) in teile:
-                    self.zeilen_kopierer(buf, dst_stride, quelle, stride,
-                                         x + tx2, y + ty2, b2, h2, off2)
+                    self.zeilen_malen(quelle, stride, x + tx2, y + ty2,
+                                      b2, h2, off2)
                 return True
         return True
 
@@ -2485,7 +2494,7 @@ class Framebuffer:
                 return ind[gh - 1 - j]
             return 0
 
-        stride, buf, breite = self.stride, self.buf, self.width
+        breite = self.width
 
         # NEU (Build 220): gesammelt statt sofort geschrieben, und am
         # Ende EIN Aufruf nach C - dieselbe Ueberlegung wie bei den Ecken
@@ -2587,20 +2596,19 @@ class Framebuffer:
         # Und jetzt alles auf einmal. Der Rueckfall schreibt genau das,
         # was zeile() vorher direkt geschrieben hat.
         if _gesammelt:
-            fueller = self.flaechen_fueller
             erledigt = False
             if self._nach_c_viele(sum(z[3] for z in _gesammelt),
                                   sum(z[2] * z[3] for z in _gesammelt),
                                   len(_gesammelt)):
                 _f = self._farbwert(self.px(rgb))
                 try:
-                    erledigt = bool(fueller(
-                        buf, stride, self.height, len(buf),
+                    erledigt = self._fuellen(
                         tuple((zx, zy_, zw, zh, _f)
-                              for (zx, zy_, zw, zh) in _gesammelt)))
+                              for (zx, zy_, zw, zh) in _gesammelt))
                 except Exception:                        # noqa: BLE001
                     erledigt = False
             if not erledigt:
+                stride, buf = self.stride, self.buf
                 for (zx, zy_, zw, zh) in _gesammelt:
                     band = self._zeilenband(rgb, zw)
                     o = zy_ * stride + zx * 4
@@ -2726,17 +2734,15 @@ class Framebuffer:
                      ("rund", w, h, radius,
                       None if ohne is None else (ohne[0] - y, ohne[1] - y)),
                      _ecken_bauen)]
-        fueller = self.flaechen_fueller
         erledigt = False
         if ecken and self._nach_c_viele(sum(e[3] for e in ecken),
                                         sum(e[2] * e[3] for e in ecken),
                                         len(ecken)):
             _f = self._farbwert(self.px(rgb))
             try:
-                erledigt = bool(fueller(
-                    self.buf, self.stride, self.height, len(self.buf),
+                erledigt = self._fuellen(
                     tuple((ex, ey, ew, eh, _f)
-                          for (ex, ey, ew, eh) in ecken)))
+                          for (ex, ey, ew, eh) in ecken))
             except Exception:                            # noqa: BLE001
                 erledigt = False
         if not erledigt:
@@ -2937,6 +2943,16 @@ class Framebuffer:
         Byte."""
         if self.text_zeichner is None or not auftraege:
             return False
+        if (self.auftrag_ausfuehrer is not None
+                and all(1 <= a[3] <= 64 for a in auftraege)):
+            for x, y, s, scale, fg, bg in auftraege:
+                if s:
+                    g = _glyphbytes(s)
+                    self._auftrag((4, x, y, len(s), scale,
+                                   self.adresse_von(g), len(g),
+                                   self._farbwert(self.px(fg)),
+                                   self._farbwert(self.px(bg))), g)
+            return True
         try:
             teile = []
             jobs = []
@@ -2966,6 +2982,8 @@ class Framebuffer:
         bei TEXT_C_MIN_PUNKTE."""
         if self.text_zeichner is None:
             return False
+        if self.auftrag_ausfuehrer is not None:
+            return True          # gesammelt kostet es keinen Sprung
         return zeichen * 8 * scale * 8 * scale >= self.TEXT_C_MIN_PUNKTE
 
     def text(self, x, y, s, scale=2, fg=None, bg=None, cachen=True):
@@ -3002,6 +3020,9 @@ class Framebuffer:
         #
         # cachen=False (die Beschreibung in der Galerie) geht IMMER nach
         # C: diese Zeilen kommen kein zweites Mal vor.
+        if self.auftrag_ausfuehrer is not None and self.text_viele(
+                ((x, y, s, scale, fg, bg),)):
+            return                              # Build 445
         schluessel = (s, scale, fg, bg)
         if schluessel not in self._textcache:
             if ((not cachen or schluessel not in self._text_einmal)
@@ -3089,6 +3110,10 @@ class Framebuffer:
         # Streifen gebaut - und ab dann greift wieder das, wofuer es
         # text_window() ueberhaupt gibt: die Laufschrift rueckt im
         # fertigen Streifen nur ihr Fenster weiter.
+        if self.auftrag_ausfuehrer is not None:
+            o = max(0, min(off, max(0, len(full) - maxc)))
+            if self.text_viele(((x, y, full[o:o + maxc], scale, fg, bg),)):
+                return                          # Build 445
         schluessel = (full, scale, fg, bg)
         if (schluessel not in self._textcache
                 and schluessel not in self._text_einmal):
@@ -3112,6 +3137,139 @@ class Framebuffer:
         for i, row in enumerate(strip):
             o = (y + i) * self.stride + xo
             self.buf[o:o + n] = row[b0:b1]
+
+    # ------------------------------------------------------------------
+    # BUILD 445: EIN ZEICHENSCHRITT, EIN AUFTRAG
+    # ------------------------------------------------------------------
+    #
+    # Ein Schritt in der Galerie sind rund zwanzig Spruenge nach C (jeder
+    # kostet auf dem Geraet etwa eine halbe Millisekunde, bevor er etwas
+    # tut), und viele Bildpunkte werden dabei mehrfach geschrieben. Jetzt
+    # wird der Schritt GESAMMELT und beim Flip in einem Zug gezeichnet -
+    # die ausfuehrliche Begruendung steht in c/dragend.c bei
+    # auftraege_ausfuehren().
+    #
+    # DIE EINE REGEL, die das sicher macht: `buf` ist eine Eigenschaft.
+    # Wer den Puffer anfasst - lesen, vergleichen, von Hand
+    # hineinschreiben -, loest vorher aus, was noch aussteht. Es kann also
+    # niemand einen halben Stand sehen. Die Zeichenwege, die sammeln,
+    # benutzen `_buf` und fassen ihn dabei nicht an.
+    #
+    # Ausgeloest wird nur im Faden, der zeichnet. Der Spiegel fuer den
+    # Stream liest den Puffer in einem eigenen Faden, nach einem Flip - da
+    # steht nichts mehr aus.
+    #
+    # `auftrag_ausfuehrer` und `adresse_von` setzt frontend.py, wenn die
+    # geladene libdragend das kann. Ohne sie ist alles wie vorher.
+    auftrag_ausfuehrer = None
+    adresse_von = None
+    _buf = None
+    _auftraege = None          # array "q" - oder None: es steht nichts aus
+    _auftrag_halt = None       # haelt die Quellen fest, bis gezeichnet ist
+    _auftrag_faden = 0
+    # So viele Werte (neun je Auftrag) sammeln sich hoechstens an.
+    AUFTRAG_MAX = 9 * 4000
+
+    @property
+    def buf(self):
+        if self._auftraege is not None:
+            self.auftraege_raus()
+        return self._buf
+
+    @buf.setter
+    def buf(self, puffer):
+        # Was fuer den alten Puffer noch aussteht, gehoert auch dorthin.
+        if self._auftraege is not None:
+            self.auftraege_raus()
+        self._buf = puffer
+
+    def _auftrag(self, werte, quelle=None):
+        a = self._auftraege
+        if a is None:
+            a = self._auftraege = _feld("q")
+            self._auftrag_halt = []
+            self._auftrag_faden = threading.get_ident()
+        a.extend(werte)
+        if quelle is not None:
+            self._auftrag_halt.append(quelle)
+        if len(a) >= self.AUFTRAG_MAX:
+            self.auftraege_raus()
+
+    def auftraege_raus(self, flips=()):
+        """Alles Gesammelte jetzt zeichnen - und, wenn flips genannt sind,
+        diese Rechtecke im selben Zug auf den Schirm. True, wenn C es
+        erledigt hat."""
+        a = self._auftraege
+        if a is None:
+            return not flips
+        if self._auftrag_faden != threading.get_ident():
+            return False
+        halt, self._auftrag_halt = self._auftrag_halt, None
+        self._auftraege = None
+        ok = self.auftrag_ausfuehrer is not None and bool(
+            self.auftrag_ausfuehrer(
+                self._buf, self.stride, self.height, self.width, a,
+                self.mm if flips else None, flips))
+        del halt
+        if not ok:
+            # Darf nicht vorkommen - und wenn doch: ab jetzt einzeln wie
+            # frueher, und das naechste Bild wird ganz neu aufgebaut.
+            LOG("Zeichnen am Stueck geht hier nicht - ab jetzt einzeln")
+            type(self).auftrag_ausfuehrer = None
+            self.mark_full_redraw()
+        return ok
+
+    def _in_einem_zug(self):
+        """Duerfen Zeichnen und Flip zusammen laufen? Nicht mit Lochmaske -
+        die liegt nur auf dem Schirm, nie im Puffer."""
+        return (self._auftraege is not None and self.maske is None
+                and self._auftrag_faden == threading.get_ident())
+
+    def sammle_kopie(self, vorlage, rechtecke):
+        """Rechtecke aus einer Vorlage im selben Raster wie der Puffer
+        (der Hintergrund). False: hier wird nicht gesammelt."""
+        if self.auftrag_ausfuehrer is None or self.rechteck_kopierer is None:
+            return False
+        adr = self.adresse_von(vorlage)
+        if adr is None:
+            return False
+        n = len(vorlage)
+        werte = []
+        for (x, y, w, h) in rechtecke:
+            werte += (1, x, y, w, h, adr, n, 0, 0)
+        self._auftrag(werte, vorlage)
+        return True
+
+    def zeilen_malen(self, quelle, schritt, x, y, breite, hoehe,
+                     quell_off=0):
+        """Ein dicht gepacktes Bild in den Puffer (breite in BYTE) - wie
+        zeilen_kopieren() in fe/art.py, aber gesammelt, wenn es geht."""
+        if self.zeilen_kopierer is None:
+            return False
+        if (self.auftrag_ausfuehrer is not None and breite > 0 and hoehe > 0
+                and x >= 0 and y >= 0 and schritt > 0
+                and 0 <= quell_off < len(quelle)):
+            adr = self.adresse_von(quelle)
+            if adr is not None:
+                self._auftrag((2, x, y, breite, hoehe, adr + quell_off,
+                               schritt, len(quelle) - quell_off, 0), quelle)
+                return True
+        return self.zeilen_kopierer(self.buf, self.stride, quelle, schritt,
+                                    x, y, breite, hoehe, quell_off)
+
+    def _fuellen(self, liste):
+        """Rechtecke (x, y, w, h, Farbwert) fuellen. False: der Aufrufer
+        zeichnet selbst."""
+        if self.flaechen_fueller is None:
+            return False
+        if self.auftrag_ausfuehrer is not None:
+            werte = []
+            for (x, y, w, h, farbe) in liste:
+                werte += (3, x, y, w, h, farbe, 0, 0, 0)
+            self._auftrag(werte)
+            return True
+        return bool(self.flaechen_fueller(
+            self.buf, self.stride, self.height, len(self._buf), liste))
 
     def _flip_merken(self, bereich):
         """Build 374: einen Flip ins Protokoll (flip_gen ist da schon
@@ -3190,6 +3348,11 @@ class Framebuffer:
         # NUR waehrend aktiven Scrollens - im Ruhezustand bleibt Vsync
         # immer aktiv. Standardwert False haelt jeden bestehenden
         # Aufrufer automatisch beim bisherigen, sicheren Verhalten.
+        #
+        # Build 445: gezeichnet wird VOR dem Warten - die Zeit bis zum
+        # Bildwechsel ist sonst verschenkt.
+        if self._auftraege is not None:
+            self.auftraege_raus()
         if not skip_vsync:
             self._wait_vsync()
         # Nach dem Warten, unmittelbar vor dem Schreiben: so ist das
@@ -3282,6 +3445,11 @@ class Framebuffer:
         y1 = min(self.height, y + h)
         if y1 <= y0:
             return
+        # Build 445: wird nicht gewartet, geht beides in einem Zug (weiter
+        # unten). Sonst zuerst zeichnen, dann warten - wie in flip().
+        zusammen = skip_vsync and self._in_einem_zug()
+        if not zusammen and self._auftraege is not None:
+            self.auftraege_raus()
         if not skip_vsync:
             self._wait_vsync()
         off = y0 * self.stride
@@ -3348,14 +3516,17 @@ class Framebuffer:
         # self.buf genau einmal, und die Attrappen der Tests ersetzen
         # _map() komplett - ein "if None" ist hier also nicht Vorsicht,
         # sondern der Weg, auf dem es auch dort funktioniert.
-        mvm = self._mv_mm
-        mvb = self._mv_buf
-        if mvm is None or mvb is None:
-            mvm = self._mv_mm = memoryview(self.mm)
-            mvb = self._mv_buf = memoryview(self.buf)
+        #
         # Mit Maske als EIN Rechteck ueber die volle Breite - sonst
         # waere das Band der eine Weg ohne Effekt (Build 226).
-        if not self._maske_kopieren(((0, y0, self.width, y1 - y0),)):
+        if (not (zusammen and self.auftraege_raus(
+                ((0, y0, self.stride // 4, y1 - y0),)))
+                and not self._maske_kopieren(((0, y0, self.width, y1 - y0),))):
+            mvm = self._mv_mm
+            mvb = self._mv_buf
+            if mvm is None or mvb is None:
+                mvm = self._mv_mm = memoryview(self.mm)
+                mvb = self._mv_buf = memoryview(self.buf)
             mvm[off:end] = mvb[off:end]
         if self._waechter_an:
             self._waechter_merken(y0, y1)
@@ -3576,6 +3747,8 @@ class Framebuffer:
         sondern am Radius."""
         if self.flaechen_fueller is None:
             return False
+        if self.auftrag_ausfuehrer is not None:
+            return True          # gesammelt kostet es keinen Sprung
         return (zeilen >= self.FLAECHEN_C_MIN_ZEILEN
                 or punkte >= self.FLAECHEN_C_MIN_PUNKTE
                 or (stuecke and stuecke >= self.FLAECHEN_C_MIN_STUECKE))
@@ -3660,6 +3833,9 @@ class Framebuffer:
             gesamt += (x1 - x0) * 4 * (y1 - y0)
         if not fertig:
             return 0
+        zusammen = skip_vsync and self._in_einem_zug()     # Build 445
+        if not zusammen and self._auftraege is not None:
+            self.auftraege_raus()
         if not skip_vsync:
             self._wait_vsync()
         # Genau wie in flip_rows(): VOR dem Schreiben nachsehen, ob auf
@@ -3688,7 +3864,8 @@ class Framebuffer:
                 self.flip_event.set()
                 return self.size
         kop = self.rechteck_kopierer
-        erledigt = self._maske_kopieren(fertig)
+        erledigt = ((zusammen and self.auftraege_raus(fertig))
+                    or self._maske_kopieren(fertig))
         if not erledigt and kop is not None:
             try:
                 erledigt = bool(kop(self.buf, self.mm, self.stride,

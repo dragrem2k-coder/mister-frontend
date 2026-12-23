@@ -79,6 +79,10 @@ FBK = FB.Framebuffer
 # Build 444: die Cover hier sind erfunden (get_scaled() ist ersetzt), es
 # gibt keine Dateien - sonst fragte der Zeichenpfad gar nicht erst danach.
 H.fm.sicher_ohne_cover = lambda pfad: False
+# Build 445: dieser Test zaehlt die EINZELNEN Aufrufe nach C - den Weg,
+# den eine aeltere libdragend weiter geht. Gesammelt prueft
+# tools/test_auftrag_445.py.
+H.fm.Framebuffer.auftrag_ausfuehrer = None
 fails = []
 
 

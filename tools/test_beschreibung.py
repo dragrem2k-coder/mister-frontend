@@ -53,6 +53,10 @@ import fe.art as A                                      # noqa: E402
 import fe.settings as S                                 # noqa: E402
 import fe.translations as T                             # noqa: E402
 
+# Build 445: dieser Test zaehlt die EINZELNEN Aufrufe nach C - den Weg,
+# den eine aeltere libdragend weiter geht. Gesammelt prueft
+# tools/test_auftrag_445.py.
+H.fm.Framebuffer.auftrag_ausfuehrer = None
 fails = []
 
 
