@@ -423,7 +423,11 @@ kq = open(KB.__file__, encoding="utf-8").read()
 check("die Seiten werden nur gelesen, nicht gespeichert",
       "ZUORDNUNG_FILE" in kq and kq.count('"w"') == 2
       and 'open(AN_FLAG, "w")' in kq and 'open(tmp, "w"' in kq
-      and "Dragend" not in kq.split('UA = ')[1].split("\n")[0])
+      )
+# Build 447: der Betreiber hat zugestimmt und gibt genau diesen Namen frei
+check("Dragend meldet sich so, wie es mit Kultboy abgesprochen ist",
+      KB.UA == "Dragend/5 (+https://github.com/dragrem2k-coder/"
+               "mister-frontend)" and "Mozilla" not in KB.UA)
 
 print()
 if fails:

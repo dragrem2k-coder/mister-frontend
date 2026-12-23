@@ -1948,9 +1948,11 @@ frontend never hangs.
 (`/media/fat/frontend/kultboy_zuordnung.json`, numbers only). Lists and
 pages are kept in memory only and are gone when you leave.
 
-**Note:** kultboy.com excludes programs from the image folder holding
-the scans in its `robots.txt`. That is why the switch is OFF by default
-– switch it on once Kultboy agrees.
+**Note:** the owner of kultboy.com agrees to Dragend showing the reviews.
+Since build 447 Dragend identifies itself there by its own name and only
+fetches at the press of a button. The switch is OFF by default. If it says
+"Kultboy refuses the request", the site's protection does not let Dragend
+through (yet); the reason is in the log.
 
 
 ## 8j-4. The time machine (Build 351, reworked in Build 353)
@@ -2364,6 +2366,12 @@ starts by itself as a systemd service. Log: `journalctl -u dragend-town-bot
 -f`. `town_bot.json` and `town.db` are readable only by your user there.
 Everything else (fixed IP in the router, firewall, updating) is in
 `town_bot/linux/LIESMICH.md` (German).
+
+**Bot and netplay server together on a small Linux computer** (Ubuntu
+Server, Intel/AMD), set up from Windows 11 with PowerShell only:
+`python3 tools/server_linux_paket.py mister-netplay-v0.8.zip` builds the
+package, `docs/Dragend_Server_Linux.pdf` (German) explains every step.
+Token, players, netplay key and certificate come along from the old PC.
 
 ### Setting up the bot (once, the admin)
 

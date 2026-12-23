@@ -676,7 +676,8 @@ def main(argv=None):
     except discord.LoginFailure:
         print("Discord lehnt den Token ab. In %s den Eintrag \"token\" "
               "loeschen und neu starten." % pfad)
-        return 1
+        # 2 wie "kein Token": der Linux-Dienst versucht es dann nicht weiter
+        return 2
     except Exception as e:                               # noqa: BLE001
         # Build 402: verstaendlich statt PyInstaller-Absturz - und ohne
         # den Token, falls er in der Meldung steckt

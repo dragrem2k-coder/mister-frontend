@@ -39,6 +39,7 @@ Zwei eigene Anleitungen, nur auf Deutsch, mit eigener Fußzeile (Seitenzahl)
 |---|---|---|
 | `Dragend_Town_Einrichtung.pdf` | `town_einrichtung_source.html` | für den Betreiber: Webhook, Bot anlegen und starten, Tailscale Funnel, Sicherheit, Fehler |
 | `Dragend_Town_Mitspieler.pdf` | `town_mitspieler_source.html` | für Mitspieler: beitreten, `/anmelden`, Verwaltung, Fernseher, Discord, Datenschutz |
+| `Dragend_Server_Linux.pdf` | `server_linux_source.html` | für den Betreiber: Town-Bot und Netplay-Server auf einem Linux-Rechner, von Windows 11 per PowerShell |
 
 Die Bilder `_anleitung_assets/town_*.png` sind echte Dragend-Bilder (Town-Fenster,
 Post, Tafel, Hauptseite) und die echte Verwaltung im Browser, mit erfundenen
@@ -60,6 +61,7 @@ const { chromium } = require('playwright');
 JS
 node /tmp/town_pdf.js "$PWD/docs/town_einrichtung_source.html" docs/Dragend_Town_Einrichtung.pdf "Dragend Town – Einrichtung"
 node /tmp/town_pdf.js "$PWD/docs/town_mitspieler_source.html" docs/Dragend_Town_Mitspieler.pdf "Dragend Town – für Mitspieler"
+node /tmp/town_pdf.js "$PWD/docs/server_linux_source.html" docs/Dragend_Server_Linux.pdf "Dein Dragend-Server"
 ```
 
 ## Die Funktionsliste ist der siebte Fall — und läuft anders

@@ -2128,9 +2128,11 @@ gefunden: eine Meldung, das Frontend hängt nie.
 (`/media/fat/frontend/kultboy_zuordnung.json`, nur Nummern). Listen und
 Heftseiten liegen nur im Arbeitsspeicher und sind beim Verlassen weg.
 
-**Hinweis:** kultboy.com schließt in seiner `robots.txt` Programme vom
-Bilder-Ordner aus, in dem die Scans liegen. Deshalb ist der Schalter
-von Haus aus AUS – einschalten, wenn Kultboy einverstanden ist.
+**Hinweis:** Der Betreiber von kultboy.com ist damit einverstanden, dass
+Dragend die Tests zeigt. Dragend meldet sich dort seit Build 447 mit
+eigenem Namen und ruft nur auf Knopfdruck ab. Der Schalter ist von Haus
+aus AUS. Steht da „Kultboy lehnt den Zugriff ab“, lässt der Schutz der
+Seite Dragend (noch) nicht durch; der Grund steht im Protokoll.
 
 ## 8j-4. Die Zeitmaschine (Build 351, überarbeitet in Build 353)
 
@@ -2572,6 +2574,12 @@ systemd-Dienst von selbst. Protokoll: `journalctl -u dragend-town-bot -f`.
 `town_bot.json` und `town.db` sind dort nur für deinen Benutzer lesbar.
 Alles Weitere (feste IP in der Fritzbox, Firewall, Aktualisieren) steht in
 `town_bot/linux/LIESMICH.md`.
+
+**Bot und Netplay-Server zusammen auf einem kleinen Linux-Rechner**
+(Ubuntu Server, Intel/AMD), komplett von Windows 11 aus per PowerShell:
+`python3 tools/server_linux_paket.py mister-netplay-v0.8.zip` baut das
+Paket, `docs/Dragend_Server_Linux.pdf` erklärt jeden Schritt. Token,
+Spieler, Netplay-Schlüssel und Zertifikat kommen vom alten PC mit.
 
 ### Den Bot einrichten (einmal, der Admin)
 

@@ -145,8 +145,9 @@ check("die erste Seite faellt aus: Fehler wie bisher", erste)
 heft, bilder = KB.alle_scans(27557, netz([("id=27557", S1),
                                           ("id=27557&s=2", S1)]))
 check("dieselbe Seite zweimal: der Scan nur einmal", len(bilder) == 1)
-check("ohne Projektangaben: die Kennung bleibt der Browser-Name",
-      "Dragend" not in KB.UA and "Mozilla" in KB.UA)
+# Build 447: mit Zustimmung des Betreibers unter eigenem Namen
+check("die Kennung ist Dragend, kein Browser-Name",
+      KB.UA.startswith("Dragend/") and "Mozilla" not in KB.UA)
 
 # ---------------------------------------------------------------------------
 print()

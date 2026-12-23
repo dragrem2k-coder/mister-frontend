@@ -6131,7 +6131,9 @@ class Frontend:
 
     def _kultboy_fehlertext(self, fehler):
         art = getattr(fehler, "art", None)
-        if art in ("netz", "zeit", "nichts", "seite"):
+        if art in ("netz", "zeit", "nichts", "seite", "gesperrt"):
+            if art != "nichts":
+                LOG("Kultboy: %s (%s)" % (art, fehler))      # Build 447
             return t("kb_fehler_" + art)
         LOG("Kultboy:\n" + "".join(traceback.format_exception(
             type(fehler), fehler, fehler.__traceback__)))

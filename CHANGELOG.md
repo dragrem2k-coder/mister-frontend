@@ -13,6 +13,14 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Heft-Tests von kultboy.com.** Der Betreiber ist einverstanden. Dragend
+  meldet sich dort jetzt mit eigenem Namen statt als Browser. Lehnt die
+  Seite den Zugriff ab, steht das auch so da, und die gemerkte Zuordnung
+  des Spiels geht dabei nicht mehr verloren.
+- **Server-Paket für Linux** (nur für Betreiber einer Town). Town-Bot und
+  Netplay-Server ziehen zusammen auf einen kleinen Linux-Rechner um,
+  eingerichtet von Windows 11 aus. Ohne Internet versucht es der Bot-Dienst
+  jetzt weiter, statt nach fünf Versuchen aufzugeben.
 - **Ruhigerer Start.** Die Verzeichnisse, mit denen Dragend zu jedem
   Spiel das Cover findet, entstehen jetzt auf dem zweiten Prozessorkern
   und bleiben auf der Karte gemerkt. Neu gebaut wird nur, was sich in

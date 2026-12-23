@@ -42,13 +42,16 @@ except (OSError, ValueError):
 sys.exit(0 if isinstance(d, dict) and d.get("token") else 1)
 PRUEFEN
 
+# Nach einem Stromausfall ist der Rechner schneller da als der Router: der
+# Bot versucht es dann alle 90 s weiter, ohne Obergrenze (90 s, weil Discord
+# hoechstens 1000 Anmeldungen am Tag erlaubt). Ende 2 heisst "kein oder
+# falscher Token" - das heilt kein Neustart, da bleibt er stehen.
 cat > "$DIENST" <<DIENSTDATEI
 [Unit]
 Description=Dragend Town Bot
 After=network-online.target
 Wants=network-online.target
-StartLimitIntervalSec=600
-StartLimitBurst=5
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
@@ -58,7 +61,8 @@ ExecStart=$ORDNER/.venv/bin/python $ORDNER/dragend_town_bot.py --ordner $ORDNER
 Environment=PYTHONUNBUFFERED=1
 UMask=0077
 Restart=on-failure
-RestartSec=15
+RestartPreventExitStatus=2
+RestartSec=90
 NoNewPrivileges=true
 
 [Install]

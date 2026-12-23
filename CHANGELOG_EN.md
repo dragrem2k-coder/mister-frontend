@@ -13,6 +13,14 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Magazine reviews from kultboy.com.** The owner agrees. Dragend now
+  identifies itself there by its own name instead of as a browser. If the
+  site refuses the request, Dragend says so, and the remembered page of the
+  game is no longer lost.
+- **Server package for Linux** (only for those who run a town). Town bot and
+  netplay server move together to a small Linux computer, set up from
+  Windows 11. Without internet the bot service now keeps trying instead of
+  giving up after five attempts.
 - **A calmer start.** The indexes Dragend uses to find the cover for each
   game are now built on the second processor core and remembered on the
   card. Only folders that have changed are built again.

@@ -15942,3 +15942,42 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   (_waechter_merken_viele()): PC 180 -> 81 us je Flip.
 - PRUEFUNG: `test_index_446.py`.
 - Volle Testreihe: 303 Tests, alle gruen. Mutationen: mut446 43/43 rot.
+
+## Nachtrag Server-Paket fuer Linux (kein eigener Build)
+
+- NUTZER: ein Fujitsu FUTRO S740 (Intel J4105, 4 GB, 8 GB SSD) mit Ubuntu
+  Server LTS, "darauf sollen jetzt der bot und netplay server laufen",
+  "alles per powershell ueber win 11 einrichten". Dragend selbst aendert
+  sich nicht, deshalb keine neue Build-Nummer.
+- `tools/server_linux_paket.py mister-netplay-v0.8.zip` baut
+  Dragend_Server_Linux.tar.gz aus town_bot/ und town_bot/linux/server/.
+  misternetplay liegt nicht im Repo; jede Datei wird gegen ihre SHA-256
+  geprueft. Weitergeben zusammen mit Server-Einrichten.ps1 und der PDF.
+- DAS ZERTIFIKAT MUSS MIT UMZIEHEN (data/tls-cert.pem, tls-key.pem): die
+  MiSTer merken sich seinen Fingerabdruck (netplay/servers.txt) und nehmen
+  danach kein anderes. Fehlt es, fragt einrichten.sh nach.
+- DER BOT-DIENST gab nach fuenf Fehlversuchen auf. Nach einem Stromausfall
+  ist die Fritzbox spaeter da als der Rechner - jetzt ohne Grenze alle 90 s;
+  nur "kein/falscher Token" (Ende 2) haelt ihn an.
+- PRUEFUNG: `test_server_linux.py`, `test_town_bot_linux.py`. Einmalig von
+  Hand: PowerShell 7.6 -> ssh/scp -> einrichten.sh als eigener Benutzer
+  (Umzug, Update, ganz neu, ohne Zertifikat, fremder Schluessel, Sicherung
+  zurueckspielen). systemd und der Netplay-Server waren dabei nachgestellt.
+
+## Nachtrag Build 447
+
+- KULTBOY hat am 23.12.2026 zugestimmt: Scans unter /gfx/ in Ordnung, die
+  robots.txt gelte den Crawlern. Er fragte nach dem User-Agent, um ihn in
+  Cloudflare freizugeben. Bis dahin meldete sich Dragend als Browser (UA
+  "Mozilla/5.0 ...") und bekam 403.
+- UA ist jetzt "Dragend/5 (+https://github.com/dragrem2k-coder/
+  mister-frontend)". GENAU SO steht er in der Mail an den Betreiber - nur
+  nach Absprache aendern, auch nicht bei einer neuen Version.
+- GEFUNDEN: jede HTTP-Absage hiess "seite", und "seite" loescht die gemerkte
+  Zuordnung. Die Sperre hat also bei jedem Versuch eine vergessen. Jetzt nur
+  noch, wenn es die Seite wirklich nicht gibt.
+- Die Cloudflare-Ray-ID steht im Protokoll (Zeile "Kultboy: gesperrt"):
+  damit findet der Betreiber den Vorgang unter Security Events.
+- PRUEFUNG: `test_kultboy_447.py` (eigener HTTP-Server). Zwei aeltere Tests
+  verlangten den Browser-Namen, das gilt nicht mehr.
+- Volle Testreihe: 305 Tests, alle gruen. Mutationen: mut447 9/9 rot.

@@ -2717,6 +2717,8 @@ TRANSLATIONS = {
                          "de": "Bei Kultboy kein Test zu diesem Spiel gefunden."},
     "kb_fehler_seite": {"en": "The Kultboy page could not be read.",
                         "de": "Die Kultboy-Seite war nicht lesbar."},
+    "kb_fehler_gesperrt": {"en": "Kultboy refuses the request (not allowed there yet).",
+                           "de": "Kultboy lehnt den Zugriff ab (dort noch nicht freigegeben)."},
     "kb_kein_scan": {"en": "This review has no scanned page.",
                      "de": "Zu diesem Test gibt es keine Heftseite."},
     "kb_bild_fehler": {"en": "The scanned page could not be shown.",

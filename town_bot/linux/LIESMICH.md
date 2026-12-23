@@ -1,5 +1,9 @@
 # Dragend Town Bot unter Linux
 
+> Bot **und** Netplay-Server zusammen auf einen Rechner mit Ubuntu Server
+> (Intel/AMD), eingerichtet von Windows 11 aus: dafür gibt es das
+> Komplettpaket, siehe `docs/Dragend_Server_Linux.pdf`.
+
 Für einen kleinen Linux-Rechner, der rund um die Uhr läuft – etwa einen
 Raspberry Pi (ab Pi 2B), einen alten PC oder einen Server. Unter Windows
 gibt es stattdessen die EXE (Handbuch, Kapitel 8l-3).
@@ -54,7 +58,7 @@ für deinen Benutzer.
     sudo ~/dragend-town/dienst_einrichten.sh
 
 Ab jetzt startet der Bot nach jedem Neustart von selbst und nach einem
-Absturz nach 15 Sekunden neu.
+Absturz oder ohne Internet nach 90 Sekunden neu.
 
 | Was | Befehl |
 |---|---|

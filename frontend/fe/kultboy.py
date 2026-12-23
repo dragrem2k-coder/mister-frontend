@@ -32,9 +32,13 @@ Spielnamens, der Merker. Gezeichnet wird in frontend.py. Das Netz wird
 ueber holer() erreicht - die Pruefstaende reichen einen eigenen herein
 und kommen so ohne Netz aus.
 
-EIN SCHALTER, Vorgabe AUS: kultboy.com verbietet in seiner robots.txt
-Programmen den Ordner /gfx/, in dem die Scans liegen. Eingeschaltet
-wird das vom Nutzer, wenn Kultboy zugestimmt hat.
+EIN SCHALTER, Vorgabe AUS. kultboy.com nennt in seiner robots.txt den
+Ordner /gfx/ mit den Scans als gesperrt fuer Programme. Der Betreiber hat
+am 23.12.2026 zugestimmt: die robots.txt gelte den Crawlern, Dragend darf
+die Scans zeigen. Damit er den Zugriff freigeben kann, meldet sich Dragend
+seit Build 447 mit eigenem Namen (UA) - ihm genau so mitgeteilt, also nur
+nach Absprache aendern. Die Abmachung: nur auf Knopfdruck, nichts
+speichern.
 """
 import html
 import json
@@ -50,7 +54,7 @@ ORDNER = "/media/fat/frontend"
 AN_FLAG = os.path.join(ORDNER, "kultboy_an")
 ZUORDNUNG_FILE = os.path.join(ORDNER, "kultboy_zuordnung.json")
 ZEITLIMIT = 8.0
-UA = "Mozilla/5.0 (X11; Linux armv7l)"
+UA = "Dragend/5 (+https://github.com/dragrem2k-coder/mister-frontend)"
 MAX_BYTES = 6 * 1024 * 1024          # eine Seite oder ein Scan, hoechstens
 MAX_TREFFER = 12
 
@@ -87,7 +91,8 @@ SYSTEM_NAMEN = {
 
 class KultboyFehler(Exception):
     """art: 'netz' (keine Verbindung), 'zeit' (zu langsam), 'seite'
-    (Seite nicht lesbar), 'nichts' (kein Treffer)."""
+    (Seite nicht lesbar), 'nichts' (kein Treffer), 'gesperrt' (Kultboy
+    laesst uns nicht hinein, Build 447)."""
 
     def __init__(self, art, text=""):
         Exception.__init__(self, text or art)
@@ -165,6 +170,22 @@ def zuordnung_vergessen(syskey, label):
 # ======================================================================
 # DAS NETZ
 # ======================================================================
+def _http_fehler(e):
+    """Was eine Absage des Servers bedeutet (Build 447). Vorher war alles
+    "Seite nicht lesbar" - auch die Sperre durch Cloudflare, und Dragend
+    vergass dann die gemerkte Seite des Spiels. Die Ray-ID steht im
+    Protokoll: damit findet der Betreiber den Vorgang bei Cloudflare."""
+    text = "HTTP %s" % e.code
+    ray = e.headers.get("cf-ray") if e.headers else None
+    if ray:
+        text += ", Cloudflare-Ray-ID %s" % ray
+    if e.code in (401, 403):
+        return KultboyFehler("gesperrt", text)
+    if e.code == 429 or e.code >= 500:
+        return KultboyFehler("zeit", text)
+    return KultboyFehler("seite", text)
+
+
 def holen(url, zeitlimit=ZEITLIMIT):
     """Bytes einer Adresse - oder KultboyFehler. Nichts wird
     gespeichert. Hoechstens MAX_BYTES."""
@@ -177,7 +198,7 @@ def holen(url, zeitlimit=ZEITLIMIT):
     except socket.timeout:
         raise KultboyFehler("zeit")
     except urllib.error.HTTPError as e:
-        raise KultboyFehler("seite", "HTTP %s" % e.code)
+        raise _http_fehler(e)
     except (urllib.error.URLError, OSError) as e:
         if "timed out" in str(e):
             raise KultboyFehler("zeit")

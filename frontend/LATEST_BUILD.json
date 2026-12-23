@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-446",
-  "summary": "Ruhigerer Start: Die Cover-Verzeichnisse entstehen jetzt auf dem zweiten Prozessorkern und werden auf der Karte gemerkt. Der Schnee bremst beim Blättern weniger.",
-  "details": "BUILD 446. fe/namensindex.py baut, speichert und laedt die Namensverzeichnisse (Kennung = Pruefsumme ueber die Namen im Ordner, keine Uhrzeit). fe/index_worker.py rechnet als eigener Prozess, fe/index_helfer.py fragt ihn aus den Faeden der Vorarbeit; der Zeichenweg wartet nie. Ablage: /media/fat/frontend/index_cache. Ohne Helfer (DRAGEND_INDEX_SELBST=1) alles wie bisher. Bildwaechter: _waechter_merken_viele() frischt je Flip jede Probenzeile hoechstens einmal auf. Bench 34: Abschnitt P Teil 4. Test: test_index_446.py."
+  "build_id": "2026-11-28-447",
+  "summary": "Heft-Tests von Kultboy: Der Betreiber hat zugestimmt, Dragend meldet sich dort jetzt mit eigenem Namen. Lehnt die Seite ab, sagt Dragend das auch.",
+  "details": "BUILD 447. fe/kultboy.py: UA ist \"Dragend/5 (+https://github.com/dragrem2k-coder/mister-frontend)\", so mit dem Betreiber abgesprochen. _http_fehler(): 401/403 = gesperrt (eigene Meldung, Cloudflare-Ray-ID im Protokoll), 429 und 5xx = gerade nicht, sonst Seite nicht lesbar. Eine Sperre loescht die gemerkte Kultboy-Seite eines Spiels nicht mehr. Dazu das Server-Paket fuer Linux (town_bot/linux/server). Test: test_kultboy_447.py."
 }

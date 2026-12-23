@@ -1,0 +1,12 @@
+Umzug vom alten Rechner - hierher kopieren, was es gibt:
+
+  town_bot.json        aus dem Ordner des Town-Bots
+  town.db              aus dem Ordner des Town-Bots
+  netplay-server.ini   aus dem Ordner des Netplay-Servers
+  data (Ordner)        aus dem Ordner des Netplay-Servers
+
+Der Ordner data ist wichtig: darin liegt das Zertifikat, an dem die
+MiSTer deinen Server erkennen. Fehlt es, lehnen sie ihn ab.
+
+Vorher Bot und Netplay-Server auf dem alten Rechner beenden.
+Ganz neu ohne alten Rechner? Dann bleibt der Ordner leer.

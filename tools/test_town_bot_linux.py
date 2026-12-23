@@ -190,9 +190,12 @@ check("nur mit sudo, nie als root, nur mit Token",
       '[ "$(id -u)" -eq 0 ] || fehler' in QD
       and '[ "$BENUTZER" != "root" ] || fehler' in QD
       and "noch kein Token" in QD)
-check("Dienst: Besitzer des Ordners, UMask 0077, Neustart mit Grenze",
+# Seit dem Server-Paket: nach einem Stromausfall ist das Internet spaeter da
+# als der Rechner - keine Obergrenze mehr, aber Halt bei falschem Token (2).
+check("Dienst: Besitzer des Ordners, UMask 0077, Neustart ohne Grenze",
       "User=$BENUTZER" in QD and "UMask=0077" in QD
-      and "Restart=on-failure" in QD and "StartLimitBurst=5" in QD
+      and "Restart=on-failure" in QD and "StartLimitIntervalSec=0" in QD
+      and "RestartPreventExitStatus=2" in QD and "RestartSec=90" in QD
       and "NoNewPrivileges=true" in QD
       and "--ordner $ORDNER" in QD and "After=network-online.target" in QD)
 check("--entfernen stoppt und loescht nur die Dienstdatei",
