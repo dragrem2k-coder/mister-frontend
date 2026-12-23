@@ -450,6 +450,8 @@ Quelltext selbst beschrieben ist.
 - **gimmick** - Das Gimmick unter System -> Wartung: Invade-a-Load auf dem C64-Core (Build 329)
 - **hauptseite** - Die Hauptseite selbst bestimmen - Reihenfolge und Sichtbarkeit der Kategorien (Build 250)
 - **hintergrund** - Ein eigenes Hintergrundbild statt der einfarbigen Flaeche (Build 235)
+- **index_helfer** - Namensverzeichnisse auf dem zweiten Kern - die Seite des Frontends (Build 446)
+- **index_worker** - Der zweite Kern fuer die Namensverzeichnisse (Build 446)
 - **kultboy** - Heft-Tests von kultboy.com (Build 350)
 - **ladebild** - Ladebildschirme je System (Build 383)
 - **masken** - MiSTers eigene Shadow Masks - gelesen, nicht mitgeliefert (Build 226)
@@ -458,6 +460,7 @@ Quelltext selbst beschrieben ist.
 - **miniaturen_hg** - Miniaturen im Hintergrund vorbereiten (Build 436)
 - **miniaturen_jpg** - Alte Miniaturen einmal auf JPG umstellen (Build 439)
 - **mister_favs** - MiSTers
+- **namensindex** - Namensverzeichnisse der Cover-Ordner: bauen, merken, laden (Build 446)
 - **netplay_einrichten** - Netplay auf dem MiSTer einrichten - in einem Rutsch (Build 425)
 - **netplay_raeume** - Netplay-Raeume am Fernseher (Build 424)
 - **netzabruf** - Downloads der Skripte auf dem MiSTer - robust und ehrlich (Build 415)

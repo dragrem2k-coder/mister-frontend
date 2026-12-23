@@ -460,8 +460,12 @@ try:
           fehler is not None)
     _qa = open(A.__file__, encoding="utf-8").read()
     check("_art_index und _docs_index lesen ueber _ordner_namen()",
-          "_ordner_namen(" in nur_code(koerper(_qa, "_art_index"))
-          and "_ordner_namen(" in nur_code(koerper(_qa, "_docs_index")))
+          # Build 446: beide ueber _ordner_index()
+          "_ordner_index(" in nur_code(koerper(_qa, "_art_index"))
+          and "_ordner_index(" in nur_code(koerper(_qa, "_docs_index"))
+          and "_ordner_namen(" in nur_code(koerper(_qa, "_ordner_index"))
+          and "listdir(" not in nur_code(koerper(_qa, "_art_index"))
+          and "listdir(" not in nur_code(koerper(_qa, "_docs_index")))
 finally:
     A.INDEX_WARM_WURZELN = _ALT_WURZELN
     A.INDEX_ABHOLER[0] = _ALT_ABHOLER

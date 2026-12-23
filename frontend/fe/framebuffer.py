@@ -21,6 +21,7 @@ Zugriff (fe.framebuffer.C_BG = ...) direkt hinein - das ist eine
 normale Zuweisung, kein Neu-Binden einer importierten Kopie, wirkt
 also sofort auch hier.
 """
+from bisect import bisect_left
 import os, sys, mmap, fcntl, time, struct, threading
 from array import array as _feld
 from fe.log import LOG
@@ -254,6 +255,8 @@ class Framebuffer:
 
     _waechter_an = False
     _waechter_offsets = ()
+    _waechter_sortiert = ()     # Build 446, siehe _waechter_merken_viele()
+    _waechter_zeilen = ()
     _waechter_soll = None
     _waechter_letzte = 0.0
     _waechter_repariert = 0
@@ -1008,6 +1011,10 @@ class Framebuffer:
         if not offsets:
             return
         self._waechter_offsets = tuple(offsets)
+        # Build 446: dieselben Zeilen aufsteigend, mit ihrer Nummer
+        self._waechter_sortiert = sorted(
+            (off // self.stride, i) for i, off in enumerate(offsets))
+        self._waechter_zeilen = [z for z, _i in self._waechter_sortiert]
         self._waechter_zeile_bytes = zeile_bytes
         self._waechter_soll = bytearray(len(offsets) * zeile_bytes)
         self._waechter_gueltig = [False] * len(offsets)
@@ -1056,6 +1063,36 @@ class Framebuffer:
                 continue
             soll[i * zb:(i + 1) * zb] = quelle[off:off + zb]
             gueltig[i] = True
+
+    def _waechter_merken_viele(self, stuecke):
+        """Wie _waechter_merken() fuer jedes Rechteck - nur in einem Gang.
+
+        Build 446: der Schnee bringt rund 110 kleine Rechtecke je Bild,
+        und _waechter_merken() ging fuer JEDES alle Probenzeilen durch.
+        Gemessen waren das zwei Drittel des ganzen Flips. Hier wird nur
+        gesucht, welche Probenzeilen getroffen sind, und jede einmal
+        aufgefrischt."""
+        soll = self._waechter_soll
+        if not soll:
+            return
+        zeilen = self._waechter_zeilen
+        anz = len(zeilen)
+        treffer = set()
+        for (_x, y, _w, h) in stuecke:
+            k = bisect_left(zeilen, y)
+            while k < anz and zeilen[k] < y + h:
+                treffer.add(k)
+                k += 1
+        if not treffer:
+            return
+        zb = self._waechter_zeile_bytes
+        # Mit Maske steht auf dem Schirm Puffer MAL Maske, siehe oben.
+        quelle = self.mm if self.maske is not None else self.buf
+        for k in treffer:
+            i = self._waechter_sortiert[k][1]
+            off = self._waechter_offsets[i]
+            soll[i * zb:(i + 1) * zb] = quelle[off:off + zb]
+            self._waechter_gueltig[i] = True
 
     def _waechter_pruefen(self):
         """Steht auf dem Schirm noch unser Bild?
@@ -3911,12 +3948,11 @@ class Framebuffer:
         #     erlaubt ist - und genau das prueft der Pixelvergleich in
         #     tools/test_rechteck_flip.py, indem er fb.mm gegen einen
         #     vollen Aufbau stellt.
-        if self._waechter_an or self._rueck_proben is not None:
+        if self._waechter_an:
+            self._waechter_merken_viele(fertig)
+        if self._rueck_proben is not None:
             for (_x, y, _w, h) in fertig:
-                if self._waechter_an:
-                    self._waechter_merken(y, y + h)
-                if self._rueck_proben is not None:
-                    self._rueckleser_merken(y, y + h)
+                self._rueckleser_merken(y, y + h)
         self.flip_gen += 1
         self._flip_merken(fertig)      # Build 374
         self.flip_event.set()

@@ -15915,3 +15915,30 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Zehn aeltere Tests zaehlen die einzelnen Aufrufe und schalten das
   Sammeln dafuer ab.
 - Volle Testreihe: 302 Tests, alle gruen. Mutationen: mut445 32/32 rot.
+
+## Nachtrag Build 446
+
+- NUTZER: "dann mit punkt 4 weiter [...] denn schnee auch ?". Punkt 4: die
+  Vorarbeit nach dem Start in einen eigenen Prozess.
+- BEFUND (Bench 33, Abschnitt P): 9561 ms Python im Hauptprozess nach
+  JEDEM Start, ARCADE allein 3488 ms fuer 17000 Eintraege, laengster
+  Happen 125 ms. Ein Faden haelt dabei die GIL.
+- LOESUNG: fe/namensindex.py (bauen, merken, laden), fe/index_worker.py
+  (eigener Prozess, nice 10, geht nach 30 s Ruhe), fe/index_helfer.py
+  (fragt ihn, nur aus den Faeden der Vorarbeit). Einheit ist EIN Ordner.
+- GILT DAS GEMERKTE NOCH? Pruefsumme ueber die Namen im Ordner, dazu die
+  Pruefsumme von namensindex.py selbst. Keine Ordnerzeit: Windows stellt
+  sie auf exFAT nicht nach.
+- DER ZEICHENWEG WARTET NIE auf den Helfer. Er liest den Ordner und nimmt
+  das Gemerkte, wenn es passt, sonst baut er wie bisher.
+- WAEHREND EINES SPIELS ruht er wirklich: anhalten() beendet ihn, und eine
+  Frage aus einem Faden wartet bis weiter(). Der erste Entwurf haette ihn
+  wieder gestartet - gefunden von test_vorauslader_prozess.py.
+- PC, 17000 Eintraege: im Hauptprozess 34-45 -> 6-10 ms, laengstes Stueck
+  4-7 -> 0,3-1,2 ms. Beim ersten Mal dauert es insgesamt laenger (rund
+  100 ms, mit Prozessstart), danach rund 12 ms.
+- SCHNEE: rund 110 Rechtecke je Bild, und der Bildwaechter ging fuer jedes
+  alle 20 Probenzeilen durch - zwei Drittel des Flips. Jetzt ein Gang
+  (_waechter_merken_viele()): PC 180 -> 81 us je Flip.
+- PRUEFUNG: `test_index_446.py`.
+- Volle Testreihe: 303 Tests, alle gruen. Mutationen: mut446 43/43 rot.

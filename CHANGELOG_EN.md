@@ -13,6 +13,11 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **A calmer start.** The indexes Dragend uses to find the cover for each
+  game are now built on the second processor core and remembered on the
+  card. Only folders that have changed are built again.
+- **Snow slows things down less.** Checking the picture after each step of
+  the snow was needlessly expensive.
 - **Faster drawing.** A step while browsing is now collected and drawn in
   one go instead of in about twenty separate calls. Every pixel is
   written only once. The picture is exactly the same as before.

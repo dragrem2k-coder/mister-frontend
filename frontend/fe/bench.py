@@ -122,7 +122,9 @@ import fe.messwerte as MESS    # Build 343, Abschnitte S und T
 # 33 ab Build 445: neuer Abschnitt X - derselbe Schritt einzeln und in
 #    einem Zug gezeichnet. J und K messen mit Absicht weiter EINZELN: sie
 #    haengen Haken an die Zeichenfunktionen, und die sammeln seit 445 nur.
-BENCH_VERSION = 33
+# 34 ab Build 446: Abschnitt P misst zusaetzlich mit dem zweiten Kern
+#    (Teil 4). Die Teile 1 bis 3 messen weiter ohne ihn.
+BENCH_VERSION = 34
 
 # Feste Masse fuer die vergleichbaren Messungen. Bewusst KEINE
 # Ableitung aus der Aufloesung: sonst misst ein 1080p-Geraet etwas
@@ -5623,6 +5625,68 @@ def _kurz(pfad, n=38):
 
 
 def _abschnitt_p(b, fe, S, A, fm):
+    """Abschnitt P. Die Teile 1 bis 3 messen ohne den zweiten Kern - so
+    bleiben sie mit frueheren Laeufen vergleichbar."""
+    helfer, A.INDEX_HELFER[0] = A.INDEX_HELFER[0], None
+    try:
+        systeme = _abschnitt_p_selbst(b, fe, S, A, fm)
+        if systeme:
+            _abschnitt_p_zweiter_kern(b, A, systeme)
+    finally:
+        A.INDEX_HELFER[0] = helfer
+
+
+def _abschnitt_p_zweiter_kern(b, A, systeme):
+    """Teil 4 (Build 446): dieselben Systeme mit dem Prozess auf dem
+    zweiten Kern - erst alles neu, dann noch einmal aus dem Gemerkten.
+
+    "Hauptprozess" ist die RECHENZEIT hier (thread_time): das Warten auf
+    den anderen Kern zaehlt nicht mit, denn es haelt niemanden auf. Der
+    laengste Happen ist ebenso Rechenzeit."""
+    import shutil
+    import tempfile
+    from fe.index_helfer import IndexHelfer
+    b("")
+    b("   4) dasselbe mit dem zweiten Kern (Build 446)")
+    ordner = tempfile.mkdtemp(prefix="dragend_index_")
+    helfer = A.INDEX_HELFER[0] = IndexHelfer(speicher=ordner)
+    b("      %-24s %10s %14s %16s" % ("", "gesamt ms", "Hauptprozess",
+                                       "laengster Happen"))
+    try:
+        for was in ("neu gebaut", "gemerkt (2. Start)"):
+            marke = [0.0]
+            groesste = [0.0]
+
+            def _zw():
+                jetzt = time.thread_time()
+                groesste[0] = max(groesste[0], jetzt - marke[0])
+                marke[0] = jetzt
+            t0, c0 = time.perf_counter(), time.thread_time()
+            marke[0] = c0
+            n = 0
+            for sk in systeme:
+                for w in A.INDEX_WARM_WURZELN:
+                    A._art_index_cache.pop((w, sk), None)
+                    n += len(A._art_index(w, sk, _zw))
+                A._docs_index_cache.pop(sk, None)
+                n += len(A._docs_index(sk, "boxart", _zw))
+                _zw()
+            b("      %-24s %10.0f %11.0f ms %13.1f ms"
+              % (was, (time.perf_counter() - t0) * 1000.0,
+                 (time.thread_time() - c0) * 1000.0, groesste[0] * 1000.0))
+        b("      Eintraege %d, davon Ordner gebaut %d, gemerkt %d"
+          % (n, helfer.gebaut, helfer.gemerkt))
+        if not helfer.gebaut and not helfer.gemerkt:
+            b("      -- der zweite Kern hat nichts beigetragen (siehe Log)")
+    finally:
+        helfer.beenden()
+        shutil.rmtree(ordner, ignore_errors=True)
+    b("      Zu vergleichen mit 'Vorarbeit zusammen' oben: die lief ganz")
+    b("      im Hauptprozess. Jetzt zaehlt dort nur noch die Spalte")
+    b("      'Hauptprozess'.")
+
+
+def _abschnitt_p_selbst(b, fe, S, A, fm):
     """Die Namensverzeichnisse: was nach dem Start im Hintergrund laeuft.
 
     DER ANLASS (14.11.): "wenn ich denn mister anmache und das frontend
@@ -5841,6 +5905,7 @@ def _abschnitt_p(b, fe, S, A, fm):
     b("   kalter Zugriff auf die Karte (dann hilft nur, ihn aus dem")
     b("   Hauptfaden zu halten); steht es bei 'Python/Warten', rechnet")
     b("   der Happen zu lange oder ein anderer Faden hielt die GIL.")
+    return [z[1] for z in zeilen]
 
 
 def _abschnitt_q(b, fe, S, A, fm):

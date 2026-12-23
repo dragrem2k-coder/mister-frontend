@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-445",
-  "summary": "Schneller zeichnen: Ein Schritt beim Blättern geht jetzt in einem Zug an das C-Modul statt in rund zwanzig einzelnen Aufrufen.",
-  "details": "BUILD 445. libdragend 10: auftraege_ausfuehren() zeichnet eine Liste deckender Auftraege Zeile fuer Zeile, jeder Bildpunkt einmal, und kopiert die Zeile gleich auf den Schirm. fe/framebuffer.py sammelt (_auftrag(), sammle_kopie(), zeilen_malen(), _fuellen()); buf ist eine Eigenschaft und loest Ausstehendes aus. Mit Vsync-Warten: erst zeichnen, dann warten. Lochmaske und aeltere Bibliothek: Weg wie bisher, Vergleich mit DRAGEND_EINZELN=1. Bench 33: Abschnitt X. Test: test_auftrag_445.py."
+  "build_id": "2026-11-28-446",
+  "summary": "Ruhigerer Start: Die Cover-Verzeichnisse entstehen jetzt auf dem zweiten Prozessorkern und werden auf der Karte gemerkt. Der Schnee bremst beim Blättern weniger.",
+  "details": "BUILD 446. fe/namensindex.py baut, speichert und laedt die Namensverzeichnisse (Kennung = Pruefsumme ueber die Namen im Ordner, keine Uhrzeit). fe/index_worker.py rechnet als eigener Prozess, fe/index_helfer.py fragt ihn aus den Faeden der Vorarbeit; der Zeichenweg wartet nie. Ablage: /media/fat/frontend/index_cache. Ohne Helfer (DRAGEND_INDEX_SELBST=1) alles wie bisher. Bildwaechter: _waechter_merken_viele() frischt je Flip jede Probenzeile hoechstens einmal auf. Bench 34: Abschnitt P Teil 4. Test: test_index_446.py."
 }

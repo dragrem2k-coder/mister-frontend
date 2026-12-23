@@ -13,6 +13,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Ruhigerer Start.** Die Verzeichnisse, mit denen Dragend zu jedem
+  Spiel das Cover findet, entstehen jetzt auf dem zweiten Prozessorkern
+  und bleiben auf der Karte gemerkt. Neu gebaut wird nur, was sich in
+  einem Ordner geändert hat.
+- **Schnee bremst weniger.** Das Prüfen des Bildes nach jedem
+  Schneeschritt war unnötig aufwendig.
 - **Schneller zeichnen.** Ein Schritt beim Blättern wird jetzt gesammelt
   und in einem Zug gezeichnet, statt in rund zwanzig einzelnen
   Aufrufen. Jeder Bildpunkt wird dabei nur noch einmal geschrieben. Das

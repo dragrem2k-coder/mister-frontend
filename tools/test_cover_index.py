@@ -93,8 +93,11 @@ quelle = open(os.path.join(_REPO, "frontend", "fe", "art.py"),
 # nicht mehr im Rumpf von _art_index(). Geprueft wird weiterhin
 # dasselbe: kein regulaerer Ausdruck, und die eigene Fassung wird
 # tatsaechlich benutzt.
-block = quelle[quelle.index("def _index_ergaenzen("):]
-block = block[:block.index("def _art_path_in(")]
+# Build 446: der Aufbau steht in fe/namensindex.py.
+quelle_n = open(os.path.join(os.path.dirname(A.__file__), "namensindex.py"),
+                encoding="utf-8").read()
+block = quelle_n[quelle_n.index("def _index_ergaenzen("):]
+block = block[:block.index("def bauen(")]
 check("kein re.sub mehr im Index-Aufbau", "re.sub" not in block)
 check("stattdessen die eigene Fassung",
       "_ohne_fuehrende_nummer(base)" in block)
@@ -102,8 +105,8 @@ check("stattdessen die eigene Fassung",
 # warum Test 2 durchgeht. Geprueft wird der CODE, nicht der Text
 # darueber - die Erklaerung im Docstring nennt isdigit() ja gerade
 # deshalb, weil es das Falsche waere.
-_fn = quelle[quelle.index("def _ohne_fuehrende_nummer"):
-             quelle.index("def _art_index(")]
+_fn = quelle_n[quelle_n.index("def _ohne_fuehrende_nummer"):
+               quelle_n.index("def vergleichsname(")]
 _rumpf = _fn.split('"""')[2] if _fn.count('"""') >= 2 else _fn
 check("der Rumpf benutzt isdecimal()", "isdecimal()" in _rumpf)
 check("und nirgends isdigit()", "isdigit()" not in _rumpf)

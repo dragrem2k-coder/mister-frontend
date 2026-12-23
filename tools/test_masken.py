@@ -196,8 +196,9 @@ quelle = open(os.path.join(_REPO, "frontend", "fe", "framebuffer.py"),
 check("die Maske wird NICHT in den Puffer gerechnet",
       "self.buf, self.mm, self.stride" in quelle,
       "Quelle ist der Puffer, Ziel der Bildspeicher")
+# Build 446: drei Stellen, _waechter_merken_viele() ist dazugekommen.
 check("beide Waechter merken sich mit Maske den SCHIRM",
-      quelle.count("self.mm if self.maske is not None") == 2,
+      quelle.count("self.mm if self.maske is not None") == 3,
       "sonst meldet der Waechter in jedem Bild fremden Inhalt")
 check("auch das Vollbild geht ueber die Maske",
       "_maske_kopieren(((0, 0, self.width, self.height),))" in quelle)

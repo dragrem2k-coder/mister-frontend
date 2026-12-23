@@ -423,6 +423,7 @@ import fe.miniaturen_hg as MINIHG   # Build 436: Miniaturen im Hintergrund
 import fe.miniaturen_jpg as MINIJPG  # Build 439: alte Miniaturen auf JPG
 import fe.rom_orte as ROMORTE   # Build 437: ROM-Ordner finden
 import fe.versionen as VERSIONEN
+from fe.index_helfer import IndexHelfer   # Build 446: Vorarbeit, 2. Kern
 import fe.ersatzbild as ERSATZ   # Build 444: Bild fuer Spiele ohne Cover
 import fe.mister_favs as MFAV
 import fe.mister_system as MSYS
@@ -1391,7 +1392,7 @@ from fe.art import (
     auftraege_ausfuehren as _c_auftraege_ausfuehren,
     puffer_adresse as _c_puffer_adresse,
     zeiger_leeren as _c_zeiger_leeren,
-    IndexUnterbrochen, INDEX_ABHOLER, cover_index_bereit,
+    IndexUnterbrochen, INDEX_ABHOLER, INDEX_HELFER, cover_index_bereit,
     rechtecke_maske as _c_rechtecke_maske,
     texte_zeichnen as _c_texte_zeichnen,
     fremd_zaehlen as _c_fremd_zaehlen,
@@ -1919,6 +1920,11 @@ class Frontend:
         # braucht, holt zwischendurch das Pad ab - siehe INDEX_ABHOLER
         # in fe/art.py.
         INDEX_ABHOLER[0] = self.inp.abholen
+        # Build 446: die Namensverzeichnisse baut ein eigener Prozess auf
+        # dem zweiten Kern. DRAGEND_INDEX_SELBST=1 schaltet ihn ab.
+        if INDEX_HELFER[0] is None \
+                and not os.environ.get("DRAGEND_INDEX_SELBST"):
+            INDEX_HELFER[0] = IndexHelfer()
         self._startmarke("Framebuffer und Eingaben offen")
         # WICHTIG: Erst auf unseren eigenen Bildschirm umschalten (F9),
         # DANACH erst den (potenziell langsamen) Scan starten - vorher
@@ -2562,10 +2568,10 @@ class Frontend:
                 # waehrend jemand das frisch gestartete Hauptmenue
                 # bedient. Das ist die "paar Sekunden" aus der Meldung.
                 #
-                # WARUM NICHT AUF DEN ZWEITEN KERN: das Verzeichnis wird
-                # im Hauptprozess gebraucht. Ein eigener Prozess muesste
-                # es zurueckschicken - bei tausenden Eintraegen je
-                # System mehr Arbeit als das Bauen selbst.
+                # SEIT BUILD 446 DOCH AUF DEM ZWEITEN KERN
+                # (fe/index_helfer.py): gebaut wird dort, hier wird das
+                # fertige Verzeichnis nur in kleinen Stuecken geladen.
+                # Das Warten bleibt fuer den Rueckfall ohne Helfer.
                 #
                 # WARUM NICHT EINFACH nice(): gegen GIL-Konkurrenz hilft
                 # das nichts. Die GIL wird reihum weitergegeben, ohne
@@ -23277,6 +23283,8 @@ class Frontend:
             self.cover_laden.anhalten()
             self.miniaturen_hg.anhalten()       # Build 436
             self.jpg_umstellung.anhalten()      # Build 439
+            if INDEX_HELFER[0] is not None:     # Build 446
+                INDEX_HELFER[0].anhalten()
         PREWARMER.beenden()
         self.lader.beenden()
         self.logo_lader.beenden()
@@ -34264,6 +34272,8 @@ class Frontend:
         normal neu gezeichnet."""
         # Build 435: der Cover-Download laeuft weiter (siehe run_core)
         self._hg_spiel = False                            # Build 441
+        if INDEX_HELFER[0] is not None:                   # Build 446
+            INDEX_HELFER[0].weiter()
         _cl = getattr(self, "cover_laden", None)
         if _cl is not None:
             _cl.weiter()
@@ -39076,6 +39086,8 @@ class Frontend:
         # beenden, damit beim Herunterfahren nichts uebrigbleibt, das
         # noch auf die SD-Karte schreibt.
         PREWARMER.beenden()
+        if INDEX_HELFER[0] is not None:
+            INDEX_HELFER[0].beenden()           # Build 446
         self.lader.beenden()
         self.logo_lader.beenden()
         # Build 435: auch der Cover-Download - sauber (SIGINT), beim
