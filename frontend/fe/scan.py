@@ -416,6 +416,41 @@ def _arcade_tree_cached(path, force=False, melden=None):
     _save_arcade_tree_cache({"path": path, "sig": sig, "node": node})
     return node
 
+def arcade_baum_ohne(pfade):
+    """Build 451: geloeschte Spiele aus dem gemerkten Arcade-Baum nehmen,
+    ohne ihn neu einzulesen (Tausende Dateien). Die Aenderungszeit des
+    Ordners allein verriete eine in _alternatives geloeschte .mra nicht -
+    siehe den Kommentar bei ARCADE_TREE_CACHE."""
+    pfade = set(pfade)
+    merker = _load_arcade_tree_cache()
+    node = merker.get("node")
+    if not node:
+        return False
+
+    def ohne(n):
+        n["items"] = [it for it in n["items"] if it[2] not in pfade]
+        for name in list(n["folders"]):
+            sub = n["folders"][name]
+            ohne(sub)
+            if not sub["items"] and not sub["folders"]:
+                del n["folders"][name]
+    ohne(node)
+    try:
+        merker["sig"] = int(os.path.getmtime(merker["path"]))
+    except (OSError, KeyError):
+        return False
+    _save_arcade_tree_cache(merker)
+    return True
+
+
+def arcade_baum_vergessen():
+    """Beim naechsten Aufbau neu einlesen (Build 451)."""
+    try:
+        os.remove(ARCADE_TREE_CACHE)
+    except OSError:
+        pass
+
+
 def scan_cores(skip_dir=None, force=False, melden=None):
     """Alle /media/fat/_*-Ordner nach .rbf/.mra/.mgl durchsuchen.
     skip_dir wird ausgelassen (der markierte Recently-Ordner, der bereits

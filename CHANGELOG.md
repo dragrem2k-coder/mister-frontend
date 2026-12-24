@@ -13,6 +13,10 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Spiele am MiSTer löschen**, auch Arcade. Erst unter *System → Wartung*
+  erlauben, dann X auf dem Spiel. Es kommt in einen Papierkorb und lässt
+  sich zurückholen. Spielstände bleiben, ebenso ZIP-Dateien, die ein
+  anderes Arcade-Spiel braucht.
 - **Kein schwarzer Schirm mehr nach dem Einschalten.** Das Bootlogo steht
   schon da, während Dragend lädt. Das Intro danach entfällt, es geht gleich
   ins Menü. Wirkt ab dem zweiten Einschalten.

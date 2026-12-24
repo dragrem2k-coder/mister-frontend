@@ -13,6 +13,10 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Delete games on the MiSTer**, arcade included. Allow it first under
+  *System → Maintenance*, then press X on the game. It goes to a bin and can
+  be brought back. Save games stay, and so do ZIP files another arcade game
+  needs.
 - **No more black screen after power-on.** The boot logo is already there
   while Dragend loads. The intro after it is skipped, you go straight to the
   menu. Works from the second power-on.

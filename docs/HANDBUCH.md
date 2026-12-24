@@ -4729,6 +4729,27 @@ auf.
 Von selbst wird nichts gelöscht. Sind Spiele verschwunden, sagt Dragend
 es einmal in der Statuszeile.
 
+**Spiele löschen (seit Build 451).** Vorgabe ist AUS. Unter **System →
+Wartung → Spiele löschen** erlaubst du es einmal, dann steht bei **X** auf
+einem Spiel **Spiel löschen …** – bei Konsolen, Computern und Arcade.
+
+- Vorher siehst du, welche Dateien es sind und wie groß. Gibt es mehrere
+  Fassungen, wählst du: nur diese oder alle.
+- **Es kommt erst in einen Papierkorb** auf demselben Laufwerk
+  (`dragend_papierkorb`). Unter **System → Wartung → Spiele-Papierkorb**
+  holst du es zurück oder löschst es endgültig. Erst das Leeren macht den
+  Platz frei.
+- **Spielstände bleiben immer.** Zu einem Spiel gehören alle Discs, die
+  Spuren einer `.cue` und die Musik von MSU-1-Spielen.
+- **Arcade:** Viele Spiele teilen sich ZIP-Dateien. Dragend liest vorher
+  alle `.mra` und lässt jede ZIP liegen, die ein anderes Spiel nennt. Beim
+  ersten Mal dauert das einen Moment. Update All lädt gelöschte
+  Arcade-Spiele unter Umständen wieder herunter.
+- **Nicht möglich** ist es bei einem Archiv mit mehreren Spielen, bei
+  DOS-Festplatten-Abbildern und bei Verknüpfungen. Dragend sagt dann,
+  warum.
+- Die Cover bleiben, bis du **Aufräumen** benutzt.
+
 ## 13g. Erste Hilfe (seit Build 377)
 
 **System → Wartung → Erste Hilfe** ist für alle, die nicht wissen, was
@@ -5410,6 +5431,8 @@ Die drei Schalter erscheinen erst, wenn Town im Browser eingerichtet ist
 | Spielstände sichern: `saves/` und `savestates/` auf USB oder NAS, wahlweise jede Woche, einzeln zurückspielen (seit Build 369, Abschnitt 13e) | `spielstaende` |
 | Speicherplatz: frei auf Karte, USB und NAS, Platz je System (seit Build 369, Abschnitt 13f) | `speicherplatz` |
 | Aufräumen: Cover und Miniaturen ohne Spiel, mit Papierkorb (seit Build 442, Abschnitt 13f) | `aufraeumen` |
+| Spiele löschen: AUS/ERLAUBT (seit Build 451, Abschnitt 13f) | `rom_loeschen_an` |
+| Spiele-Papierkorb: N Spiele, Größe (seit Build 451, erscheint mit dem Schalter oder wenn etwas darin liegt) | `rom_papierkorb` |
 | Erste Hilfe: liegt alles am richtigen Platz? (seit Build 377, Abschnitt 13g) | `erste_hilfe` |
 | Netzwerk & Bluetooth (seit Build 386, Abschnitt 13i) | `netzwerk` |
 | Verwaltung im Browser: AN – Adresse / AUS (seit Build 387, Abschnitt 13j) | `verwaltung` |

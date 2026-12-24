@@ -236,7 +236,8 @@ GRUPPEN = (
      ("timezone", "autostart", "update_check", "version", "update_all", "osd",
       "reboot", "quit", "redraw", "secrets", "credits", "stream_overlay",
       "screen_mirror", "vorfuehrung", "sicherung", "spielstaende",
-      "speicherplatz", "aufraeumen", "rueckfall", "erste_hilfe", "netzwerk",
+      "speicherplatz", "aufraeumen", "rom_loeschen_an",
+      "rom_papierkorb", "rueckfall", "erste_hilfe", "netzwerk",
       "verwaltung", "verwaltung_pin",
       "fehlerbericht",
       # Build 399: Dragend Town

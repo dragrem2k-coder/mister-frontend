@@ -65,6 +65,8 @@ import fe.ladebild as LB
 import fe.verwaltung as VW
 import fe.netzstatus as NETZ
 import fe.town as TOWN
+import fe.rom_loeschen as _RL                # Build 451
+import fe.speicherplatz as _SPL
 
 
 def _verwaltung_label():
@@ -491,6 +493,8 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
     def folder(*items):
         return {"folders": {}, "items": list(items)}
 
+    _rl_n, _rl_b = _RL.stand()                   # Build 451
+
     def _wertung_items():
         """Build 346: die eigenen Wertungen. Bei AUS steht nur der
         Hauptschalter da - wer keine Lust darauf hat, sieht auch keine
@@ -878,6 +882,12 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
             # (fe/aufraeumen.py) - neben der Uebersicht, die zeigt, dass
             # der Platz knapp wird.
             (t("sys_aufraeumen"), "aufraeumen", None),
+            # Build 451: Spiele loeschen (fe/rom_loeschen.py). Der
+            # Papierkorb steht da, solange etwas darin liegt.
+            (t("sys_rom_loeschen_an" if _RL.an()
+               else "sys_rom_loeschen_aus"), "rom_loeschen_an", None),
+            *([(t("sys_rom_papierkorb", _rl_n, _SPL.menge(_rl_b)),
+                "rom_papierkorb", None)] if _RL.an() or _rl_n else []),
             # Build 357: Update mit Rueckfall (fe/rueckfall.py).
             (t("sys_rueckfall"), "rueckfall", None),
             (t("sys_fehlerbericht"), "fehlerbericht", None),

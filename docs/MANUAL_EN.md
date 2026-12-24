@@ -4244,6 +4244,24 @@ and shows number and size per system. **OK** sets or clears the tick,
 Nothing is deleted by itself. When games have gone, Dragend says so once
 in the status line.
 
+**Delete games (since build 451).** Off by default. Allow it once under
+**System → Maintenance → Delete games**, then **X** on a game offers
+**Delete game …** – for consoles, computers and arcade.
+
+- You first see which files it is and how big they are. If there are
+  several versions, you choose: only this one or all of them.
+- **It goes to a bin first**, on the same drive (`dragend_papierkorb`).
+  Under **System → Maintenance → Game bin** you bring it back or delete it
+  for good. Only emptying the bin frees the space.
+- **Save games always stay.** All discs, the tracks of a `.cue` and the
+  music of MSU-1 games belong to the game.
+- **Arcade:** many games share ZIP files. Dragend reads all `.mra` files
+  first and leaves every ZIP that another game names. The first time this
+  takes a moment. Update All may download deleted arcade games again.
+- **Not possible** for an archive with several games, for DOS hard disk
+  images and for links. Dragend then says why.
+- The covers stay until you use **Clean up**.
+
 ## 13g. First aid (since build 377)
 
 **System → Maintenance → First aid** is for anyone who doesn't know what
@@ -4899,6 +4917,8 @@ The three switches only appear once Town is set up in the browser (see
 | Back up game saves: `saves/` and `savestates/` to USB or NAS, optionally every week, restore one at a time (since build 369, section 13e) | `spielstaende` |
 | Storage: free space on card, USB and NAS, space per system (since build 369, section 13f) | `speicherplatz` |
 | Clean up: covers and thumbnails without a game, with a bin (since build 442, section 13f) | `aufraeumen` |
+| Delete games: OFF/ALLOWED (since build 451, section 13f) | `rom_loeschen_an` |
+| Game bin: N games, size (since build 451, shown with the switch on or when something is in it) | `rom_papierkorb` |
 | First aid: is everything in the right place? (since build 377, section 13g) | `erste_hilfe` |
 | Network & Bluetooth (since build 386, section 13i) | `netzwerk` |
 | Browser management: ON – address / OFF (since build 387, section 13j) | `verwaltung` |

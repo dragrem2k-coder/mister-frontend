@@ -1588,6 +1588,8 @@ import fe.rueckkehr_wache as RKWACHE
 import fe.spielstaende as SPST
 import fe.speicherplatz as SPLATZ
 import fe.aufraeumen as AUFR   # Build 442: Cover ohne Spiel
+import fe.rom_loeschen as RL   # Build 451: Spiele loeschen
+from fe.game_state import spiele_vergessen, favoriten_zurueck
 import fe.scan as SCAN
 from fe.settings import (rom_filter_enabled, einzelordner_aufloesen,
                          multidisc_buendeln)
@@ -4687,6 +4689,9 @@ class Frontend:
                                   "arcade_pruefen"))
             if markiert is not None:
                 eintraege.append((t("ctx_verstecken"), "verstecken"))
+            if self._rom_loeschbar(markiert):
+                # Build 451: nur mit eingeschaltetem Schalter (Wartung).
+                eintraege.append((t("ctx_rom_loeschen"), "rom_loeschen"))
             eintraege.append((t("ctx_suche"), "search"))
             eintraege.append((t("ctx_filter"), "filter"))
             eintraege.append((t("ctx_buchstabe"), "buchstabe"))
@@ -27950,6 +27955,219 @@ class Frontend:
         self._force_full_redraw = True
         self.draw()
 
+    # ------------------------------------------------------------------
+    # BUILD 451: SPIELE LOESCHEN (fe/rom_loeschen.py). Hier stehen nur die
+    # Fragen; was angefasst wird und was nie, steht dort.
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _rom_loeschbar(item):
+        """Steht "Spiel loeschen" im Kontextmenue?"""
+        if not item or not RL.an():
+            return False
+        if VERSIONEN.ist_arcade(item):
+            return True
+        return (item[1] == "game" and bool(VERSIONEN.pfad(item))
+                and str(VERSIONEN.pfad(item)).startswith("/"))
+
+    def _rom_loeschen_schalten(self):
+        """Der Schalter - beim Einschalten mit einer Erklaerung."""
+        if not RL.an() and self._rl_seite(
+                t("rl_an_titel"), [(t("rl_an_text"), C_TEXT)],
+                "rl_hinweis_erlauben") != "ok":
+            return False
+        LOG("ROM loeschen: Schalter %s" % ("an" if RL.schalten() else "aus"))
+        return True
+
+    def _rl_plan(self, items):
+        """Der gemeinsame Plan fuer eine oder mehrere Fassungen."""
+        titel = display_name(items[0][0]) if len(items) > 1 else items[0][0]
+        if VERSIONEN.ist_arcade(items[0]):
+            nutzung = getattr(self, "_rl_nutzung", None)
+            if nutzung is None:
+                nutzung = self._rl_nutzung = RL.ZipNutzung()
+            nutzung.lesen(self._aufr_fortschritt("rl_prueft"))
+
+            def zips(mra):
+                d = ARCADE.mra_lesen(mra)
+                return [z for r in d["roms"] for z in r["zips"]
+                        + [x for te in r["teile"] for x in te["zips"]]]
+            pr = ARCADE.Pruefung()
+            orte = [os.path.join(b, u) for b in pr.basen
+                    for u in ARCADE.ROM_UNTERORDNER] \
+                + list(pr.alte_rom_ordner)
+            return RL.plan_arcade([it[2] for it in items], nutzung, zips,
+                                  orte, titel)
+        wurzeln = SCAN.rom_wurzeln()
+        plan = RL.Plan(titel)
+        for it in items:
+            pfad, ext, sk = it[2][0], it[2][1], it[2][2]
+            endungen = {str(ext).lower()}
+            for e in self._rom_systeme():
+                if e[1] == sk:
+                    endungen |= set(x.lower() for x in e[4])
+            discs = [p for _m, p in disc_geschwister(pfad)] \
+                if multidisc_buendeln() else ()
+            plan.aufnehmen(RL.plan_spiel(
+                pfad, endungen, [w for w, _sk in wurzeln], sk, discs,
+                zip_namen=SCAN._zip_namen))
+        return plan
+
+    def _rl_seite(self, titel, zeilen, hint="rl_hinweis_zurueck"):
+        self._textseite(titel, zeilen, hint=t(hint))
+        self.inp._cancel_repeat()
+        return self._ne_warten()
+
+    def rom_loeschen_dialog(self):
+        """Kontextmenue -> "Spiel loeschen ...". -> Meldung oder None."""
+        items = self._display_items()
+        if not items or not 0 <= self.item_i < len(items):
+            return None
+        item = items[self.item_i]
+        if not self._rom_loeschbar(item):
+            return None
+        wahl = [item]
+        fassungen = self._versionen_zum_eintrag(item)
+        if fassungen:
+            w = self._wizard_choice(
+                t("rl_welche"),
+                [t("rl_nur_diese", item[0]),
+                 t("rl_alle_fassungen", len(fassungen)), t("ua_abbrechen")],
+                hint_key="choice_hint_plain")
+            if w not in (0, 1):
+                return None
+            if w == 1:
+                wahl = list(fassungen)
+        try:
+            plan = self._rl_plan(wahl)
+        except RL.Abgebrochen:
+            return t("rl_abgebrochen")
+        if plan.hindernis:
+            self._rl_seite(t("rl_titel"), [
+                (plan.titel, C_TITLE), ("", None),
+                (t(plan.hindernis[0], *plan.hindernis[1:]), C_TEXT)])
+            return None
+        zeilen = [(plan.titel, C_TITLE), ("", None),
+                  (t("rl_dateien", len(plan.teile),
+                     SPLATZ.menge(plan.groesse)), C_TEXT)]
+        # Das Wichtige zuerst: auf der Roehre faellt unten weg, was nicht
+        # passt - das sind dann nur noch Dateinamen.
+        zeilen.append((t("rl_korb_erklaerung"), C_TEXT))
+        for name, n in plan.bleibt[:3]:
+            zeilen.append((t("rl_zip_bleibt", name, n) if n
+                           else t("rl_zip_bleibt_immer", name), C_TEXT))
+        if VERSIONEN.ist_arcade(item):
+            zeilen.append((t("rl_update_all"), C_DIM))
+        zeilen.append(("", None))
+        zeilen += [(os.path.basename(p), C_DIM) for p, _g in plan.teile[:6]]
+        if len(plan.teile) > 6:
+            zeilen.append(("...", C_DIM))
+        if self._rl_seite(t("rl_titel"), zeilen, "rl_hinweis_weiter") != "ok":
+            return t("rl_abgebrochen")
+        if self._wizard_choice(
+                t("rl_frage"), [t("ar_nein"), t("ar_ja")],
+                hint_key="choice_hint_plain", lines=[plan.titel]) != 1:
+            return t("rl_abgebrochen")
+        return self._rl_ausfuehren(plan, wahl)
+
+    def _rl_ausfuehren(self, plan, items):
+        arcade = VERSIONEN.ist_arcade(items[0])
+        wurzeln = SCAN.rom_wurzeln()
+        pfade = [VERSIONEN.pfad(it) for it in items]
+        eintrag, grund = RL.verschieben(
+            plan, "ARCADE" if arcade else items[0][2][2],
+            wurzeln=() if arcade else [w for w, _sk in wurzeln])
+        if eintrag is None:
+            return t("rl_grund_" + grund)
+        LOG("ROM loeschen: %r in den Papierkorb (%d Dateien, %s): %s"
+            % (plan.titel, len(plan.teile), SPLATZ.menge(plan.groesse),
+               ", ".join(p for p, _g in plan.teile)))
+        if not arcade:
+            favs = spiele_vergessen(pfade)
+            if favs:
+                RL.extra_setzen(eintrag["id"], {"favoriten": favs})
+        self._rl_neu_aufbauen([p for p, _g in plan.teile], arcade, True)
+        return t("rl_fertig", plan.titel)
+
+    def _rl_neu_aufbauen(self, pfade, arcade, weg):
+        """Die Liste stimmt sofort wieder - gelesen wird nur, was sich
+        geaendert hat."""
+        systeme = set()
+        if not arcade:
+            for w, sk in SCAN.rom_wurzeln():
+                if any(p.startswith(w.rstrip("/") + "/") for p in pfade):
+                    systeme.add(sk)
+        elif not weg or not SCAN.arcade_baum_ohne(pfade):
+            SCAN.arcade_baum_vergessen()
+        self._favorites_set = set(
+            e.get("label") for e in _load_favorites_raw() if "label" in e)
+        # Ordner oder Kategorie gibt es danach nicht mehr? Darum kuemmert
+        # sich der Neuaufbau selbst.
+        self._rom_nachlesen(systeme)
+        self.marquee_reset()
+
+    def rom_papierkorb_bildschirm(self):
+        """System -> Wartung -> ROM-Papierkorb (Build 451)."""
+        meldung = None
+        while True:
+            if meldung:
+                self._rl_seite(t("rl_korb_titel"), [(meldung, C_TEXT)])
+                meldung = None
+            alle = RL.laden()
+            if not alle:
+                self._rl_seite(t("rl_korb_titel"), [(t("rl_korb_leer"),
+                                                     C_TEXT)])
+                return
+            groesse = sum(te["g"] for e in alle for te in e["teile"])
+            optionen = ["%s (%s, %s)" % (
+                e["titel"], e.get("system") or "?",
+                SPLATZ.menge(sum(te["g"] for te in e["teile"])))
+                for e in alle]
+            optionen.append(t("rl_korb_leeren", len(alle),
+                              SPLATZ.menge(groesse)))
+            w = self._wizard_choice(t("rl_korb_titel"), optionen,
+                                    hint_key="choice_hint_plain")
+            if w is None:
+                return
+            if w == len(alle):
+                if self._wizard_choice(
+                        t("rl_korb_frage"), [t("ar_nein"), t("ar_ja")],
+                        hint_key="choice_hint_plain",
+                        lines=[t("rl_korb_text", len(alle),
+                                 SPLATZ.menge(groesse))]) == 1:
+                    n, b = RL.leeren()
+                    LOG("ROM-Papierkorb geleert: %d Spiele, %s"
+                        % (n, SPLATZ.menge(b)))
+                    meldung = t("rl_korb_geleert", n, SPLATZ.menge(b))
+                    if n < len(alle):
+                        meldung += " " + t("rl_korb_rest", len(alle) - n)
+                continue
+            e = alle[w]
+            tun = self._wizard_choice(
+                e["titel"], [t("rl_zurueckholen"), t("rl_endgueltig"),
+                             t("ua_abbrechen")],
+                hint_key="choice_hint_plain")
+            if tun == 0:
+                e, wie = RL.zurueck(e["id"])
+                LOG("ROM-Papierkorb: %r zurueck: %s"
+                    % (e and e["titel"], wie))
+                if wie == "ok":
+                    favoriten_zurueck((e.get("extra") or {}).get(
+                        "favoriten"))
+                    self._rl_neu_aufbauen([te["von"] for te in e["teile"]],
+                                          e.get("system") == "ARCADE", False)
+                    meldung = t("rl_wieder_da", e["titel"])
+                else:
+                    meldung = t("rl_zurueck_" + wie)
+            elif tun == 1 and self._wizard_choice(
+                    t("rl_korb_frage"), [t("ar_nein"), t("ar_ja")],
+                    hint_key="choice_hint_plain",
+                    lines=[e["titel"], t("rl_unwiderruflich")]) == 1:
+                n, b = RL.leeren(e["id"])
+                LOG("ROM-Papierkorb: %r endgueltig geloescht (%s)"
+                    % (e["titel"], SPLATZ.menge(b)))
+                meldung = t("rl_korb_geleert", n, SPLATZ.menge(b)) if n \
+                    else t("rl_zurueck_laufwerk")
+
     def _aufr_merker_weg(self):
         """Cover sind gekommen oder gegangen: alles vergessen, was sich
         jemand ueber sie gemerkt hat."""
@@ -37299,6 +37517,17 @@ class Frontend:
                             self._force_full_redraw = True
                             self.draw()
                         continue
+                    if gewaehlt == "rom_loeschen":
+                        # Build 451 (fe/rom_loeschen.py)
+                        try:
+                            meldung = self.rom_loeschen_dialog()
+                        except Exception:                # noqa: BLE001
+                            LOG("rom_loeschen_dialog CRASH:\n"
+                                + traceback.format_exc())
+                            meldung = t("ar_fehler")
+                        self._force_full_redraw = True
+                        self.draw(message=meldung)
+                        continue
                     if gewaehlt == "verstecken":
                         meldung = self._kontext_verstecken()
                         self.draw(message=meldung)
@@ -38655,6 +38884,23 @@ class Frontend:
                                     + traceback.format_exc())
                                 self._force_full_redraw = True
                                 self.draw()
+                            continue
+                        elif kind == "rom_loeschen_an":
+                            # Build 451
+                            self._rom_loeschen_schalten()
+                            self._refresh_system_category()
+                            self._force_full_redraw = True
+                            self.draw()
+                            continue
+                        elif kind == "rom_papierkorb":
+                            try:
+                                self.rom_papierkorb_bildschirm()
+                            except Exception:            # noqa: BLE001
+                                LOG("rom_papierkorb_bildschirm CRASH:\n"
+                                    + traceback.format_exc())
+                            self._refresh_system_category()
+                            self._force_full_redraw = True
+                            self.draw()
                             continue
                         elif kind == "aufraeumen":
                             # Build 442 (fe/aufraeumen.py)

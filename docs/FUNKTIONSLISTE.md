@@ -155,13 +155,13 @@ gerade geht.
 
 - `Vorführung: Dragend in neun Kapiteln`
 - `Hilfe / Übersicht`
-- `Dragend v5.3 - Build 450`
+- `Dragend v5.3 - Build 451`
 - `Einrichtung erneut starten`
 - `Geheimnisse`
 - `Mitwirkende`
 - `Auf Updates prüfen: AN -> ausschalten`
 
-### Wartung (26 Eintraege)
+### Wartung (27 Eintraege)
 
 - `MiSTer-OSD öffnen (Settings/Buttons)`
 - `Erste Hilfe: liegt alles am richtigen Platz?`
@@ -185,6 +185,7 @@ gerade geht.
 - `Spielstände sichern`
 - `Speicherplatz`
 - `Aufräumen (Cover ohne Spiel)`
+- `Spiele löschen: AUS -> erlauben`
 - `Vorige Version zurückholen`
 - `Fehler melden (Bericht erstellen)`
 - `MiSTer neu starten`
@@ -223,6 +224,7 @@ ein Ordner oder eine Kategorie.
 - Mitspieler suchen (Discord)
 - Arcade-Spiel prüfen
 - Diesen Eintrag ausblenden
+- Spiel löschen ...
 - Suchen
 - Filter
 - Zu Buchstabe springen
@@ -478,6 +480,7 @@ Quelltext selbst beschrieben ist.
 - **reiseeffekt** - Der Reise-Effekt der Zeitmaschine (Build 352)
 - **reset_trigger** - Reset im laufenden Core ueber F5 - Nutzerwunsch, gilt fuer
 - **retroachievements** - RetroAchievements-Integration (optional - komplett unsichtbar, solange nicht eingerichtet): Konfiguration, Fortschritts-/Erfolgs-Abruf per RA-Web-API, Erfolgs-Cache, Name/System-Zuordnung zwischen unseren Spielenamen und RAs ...
+- **rom_loeschen** - Spiele am MiSTer loeschen (Build 451)
 - **rom_orte** - ROM-Ordner finden, die anders heissen oder woanders liegen (Build 437)
 - **romwacht** - Der ROM-Waechter (Build 258)
 - **ruckel** - Das Ruckel-Protokoll: WER hat waehrend eines Rucklers gerechnet? (Build 429) NUTZER: "einige Sachen, die im Hintergrund laufen oder nachgerechnet werden, fallen immer wieder ab und zu durch ein wenig Lag oder Stocken auf" - ...

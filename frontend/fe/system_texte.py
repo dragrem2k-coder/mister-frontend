@@ -849,6 +849,17 @@ GRUPPEN = [
                    "oder NAS, werden dessen Systeme übersprungen. Spiele "
                    "und /media/fat/docs bleiben unberührt.",
               vorgabe=None, marken=()),
+         dict(kinds=("rom_loeschen_an",), titel="Spiele löschen",
+              text="Erlaubt, dann steht bei X auf einem Spiel „Spiel "
+                   "löschen“, auch bei Arcade. Es kommt erst in einen "
+                   "Papierkorb. Mehrteilige Spiele gehen komplett, "
+                   "Spielstände bleiben. Arcade-Dateien, die ein anderes "
+                   "Spiel braucht, bleiben liegen.",
+              vorgabe="AUS", marken=()),
+         dict(kinds=("rom_papierkorb",), titel="Spiele-Papierkorb",
+              text="Gelöschte Spiele zurückholen oder endgültig löschen. "
+                   "Erst das Leeren macht den Platz frei.",
+              vorgabe=None, marken=()),
          dict(kinds=("rueckfall",), titel="Vorige Version zurückholen",
               text="Läuft ein neuer Build nicht rund, kommt die vorige "
                    "Fassung zurück (zweimal A, dann Neustart). Wertungen und "

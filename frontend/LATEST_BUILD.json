@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-450",
-  "summary": "Beim Einschalten steht das Bootlogo schon da, während Dragend lädt, statt eines schwarzen Schirms. Danach geht es ohne Intro gleich ins Menü.",
-  "details": "BUILD 450. fe/startbild.py: das fertige Logo auf der Karte, gemalt vom Schnellstart vor und nach dem fruehen F9, uebernommen vom Konstruktor, Intro entfaellt. frontend_boot.sh liest die Programmdateien im Hintergrund voraus und schlaeft nicht mehr; den Abstand vor dem F9 (1,0 s nach Menue bereit) haelt der Schnellstart ein. fe/startweg.py: Aufteilung des Starts vom Einschalten, Bench 36 Abschnitt A. Test: test_startbild_450.py."
+  "build_id": "2026-11-28-451",
+  "summary": "Spiele direkt am MiSTer löschen, auch Arcade: erst unter System, Wartung erlauben, dann X auf dem Spiel. Alles kommt in einen Papierkorb, Spielstände bleiben.",
+  "details": "BUILD 451. fe/rom_loeschen.py: Plan (Discs, .cue-Spuren, MSU-1, Archive), ZipNutzung ueber alle .mra, Papierkorb je Laufwerk mit Liste in rom_papierkorb.json, alles oder nichts. Schalter rom_loeschen_an (Vorgabe aus), Menuepunkt rom_papierkorb, Kontextmenue. SCAN.arcade_baum_ohne() haelt den gemerkten Arcade-Baum aktuell. Test: test_rom_loeschen_451.py."
 }

@@ -172,6 +172,10 @@ class Attrappe(object):
         # Build 360: Fassungen eines Titels - hier als fertige Antwort.
         return getattr(self, "versionen", None)
 
+    def _rom_loeschbar(self, _item):
+        # Build 451: nur mit eingeschaltetem Schalter - fertige Antwort.
+        return getattr(self, "loeschbar", False)
+
     def _erklaerung_zum_eintrag(self, _item):
         # Build 369: die Erklaerung im Systemmenue - fertige Antwort.
         return getattr(self, "erklaerung", None)
@@ -415,13 +419,14 @@ namen = set(re.findall(r'eintraege\.append\(\s*\([^,]+,\s*"([a-z_]+)"\)',
                        _quelle))
 namen |= set(re.findall(r'"([a-z_]+)"\)\)', _quelle))
 namen = {n for n in namen if not n.startswith("ctx_")}
-EIGENE = {"verstecken", "buchstabe", "zufall_fav", "anleitung",
+EIGENE = {"rom_loeschen", "verstecken", "buchstabe", "zufall_fav", "anleitung",
           "core_spiel", "spiel_info", "bewerten", "kultboy",
           "arcade_pruefen", "version_waehlen", "erklaerung",
           "town_netplay", "town_fenster", "town_meinungen", "aehnlich"}
 # "aehnlich" (Build 412): aehnliche Spiele, nur hier.
 # "town_meinungen" (Build 411): der Meinungskasten der Town, nur hier.
 # "town_fenster" (Build 405): das Town-Fenster, nur hier.
+# "rom_loeschen" (Build 451): Spiel loeschen, nur hier.
 # "town_netplay" (Build 399): "Mitspieler suchen (Discord)", nur hier.
 # "erklaerung" (Build 369): "Was macht das?" im Systemmenue, nur hier.
 # "version_waehlen" (Build 360): die Fassungen eines Titels, nur hier.

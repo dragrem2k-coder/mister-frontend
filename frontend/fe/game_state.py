@@ -253,6 +253,40 @@ def toggle_favorite(label, arg):
         pass
     return now_fav
 
+def _pfad_von(e):
+    arg = e.get("arg") if isinstance(e, dict) else None
+    return arg[0] if isinstance(arg, (list, tuple)) and arg else None
+
+
+def spiele_vergessen(pfade):
+    """Build 451: geloeschte Spiele aus "Zuletzt gespielt" und den
+    Favoriten nehmen. -> die entfernten Favoriten (fuers Zurueckholen)."""
+    pfade = set(pfade)
+    weg = []
+    for datei in (RECENT_FILE, FAVORITES_FILE):
+        try:
+            with open(datei) as f:
+                alle = json.load(f)
+            rest = [e for e in alle if _pfad_von(e) not in pfade]
+            if len(rest) == len(alle):
+                continue
+            with ATOMAR.datei(datei) as f:
+                json.dump(rest, f)
+        except (OSError, ValueError, TypeError):
+            continue
+        if datei == FAVORITES_FILE:
+            weg = [e for e in alle if _pfad_von(e) in pfade]
+    return weg
+
+
+def favoriten_zurueck(eintraege):
+    """Build 451: Favoriten eines zurueckgeholten Spiels wieder setzen."""
+    for e in reversed(eintraege or ()):
+        if (isinstance(e, dict) and isinstance(e.get("label"), str)
+                and _pfad_von(e) and not is_favorite(e["label"])):
+            toggle_favorite(e["label"], e["arg"])
+
+
 # NEUES FEATURE (Nutzer-Rueckfrage: "werden bei Weiterspielen und
 # Zuletzt gespielt auch die richtigen Cores fuer die Spiele verwendet,
 # womit sie zuletzt gestartet wurden?"): Antwort war NEIN - die

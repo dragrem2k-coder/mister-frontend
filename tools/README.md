@@ -16060,3 +16060,28 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   stehenden Uhr des Pruefstands endet das nie.
 - PRUEFUNG: `test_startbild_450.py`.
 - Volle Testreihe: 308 Tests, alle gruen. Mutationen: mut450 39/39 rot.
+
+## Nachtrag Build 451
+
+- NUTZER: "ausserdem waere es ganz nett Roms die man nicht braucht am Mister
+  selbst loeschen zu koennen" - "Arcade auch mit loeschen Funktion".
+- fe/rom_loeschen.py ist die EINZIGE Stelle, die ROM-Dateien anfasst (bis
+  Build 450 galt: gar keine). Vorgabe AUS.
+- VERSCHOBEN wird nur per os.replace() auf demselben Laufwerk, nach
+  <Laufwerk>/dragend_papierkorb/<Kennung>/<Nr>/<Name>. Die Liste
+  (rom_papierkorb.json) wird VORHER geschrieben: nach einem Stromausfall
+  mittendrin macht "Zurueckholen" das Spiel wieder ganz (geprueft).
+- GELOESCHT wird nur, was nach _im_korb() wirklich in diesem Ordner liegt -
+  egal, was in der Liste steht.
+- ARCADE: eine ZIP geht nur mit, wenn keine andere .mra auf der Karte sie
+  nennt. Gelesen wird der rohe Text (auch Kommentare zaehlen); laesst sich
+  EINE .mra nicht lesen, bleibt jede ZIP.
+- .cue: Spuren, die eine andere .cue im Ordner auch nennt, bleiben.
+- FALLE: der gemerkte Arcade-Baum haengt an der Aenderungszeit von _Arcade
+  selbst; was in _alternatives fehlt, saehe man nicht. Deshalb
+  SCAN.arcade_baum_ohne().
+- FALLE: /media/usb0 gibt es auch ohne Stick. "Ist das Laufwerk da?" fragt
+  os.path.ismount(), nicht isdir().
+- PRUEFUNG: `test_rom_loeschen_451.py` auf einem nachgebauten /media, Datei
+  fuer Datei verglichen.
+- Volle Testreihe: 309 Tests, alle gruen. Mutationen: mut451 47/47 rot.
