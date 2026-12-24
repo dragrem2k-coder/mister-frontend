@@ -201,6 +201,38 @@ def f9_schreiben(ziel, schlaf=time.sleep):
         os.close(fd)
 
 
+def _boot_uhr():
+    """Sekunden seit dem Einschalten, oder None."""
+    try:
+        return time.clock_gettime(time.CLOCK_BOOTTIME)
+    except (AttributeError, OSError):
+        return None
+
+
+# BUILD 450: DIE HALBE SEKUNDE PAUSE NUTZEN STATT ABSITZEN.
+#
+# frontend_boot.sh schlief nach "Menue bereit" 0,5 s, erst dann startete
+# Python. Gebraucht wird der Abstand nur vor dem F9 - gedrueckt wurde beim
+# Nutzer deshalb fruehestens 1,0 s nach "Menue bereit". Genau das gilt
+# weiter, nur laedt das Programm jetzt schon in dieser Zeit.
+MENU_DATEI = "/tmp/dragend_menu_bereit"
+MENU_RUHE = 1.0
+
+
+def ruhe_rest(pfad=None, jetzt=None):
+    """So viele Sekunden darf noch kein F9 kommen (0.0 bis MENU_RUHE).
+    Ist der Menue-Moment nicht bekannt: eine halbe, wie die alte Pause."""
+    jetzt = _boot_uhr() if jetzt is None else jetzt
+    try:
+        with open(pfad or MENU_DATEI) as f:
+            menu = float(f.read().split()[0])
+    except (OSError, ValueError, IndexError):
+        return 0.5
+    if jetzt is None:
+        return 0.5
+    return min(MENU_RUHE, max(0.0, menu + MENU_RUHE - jetzt))
+
+
 class FruehF9(object):
     """Das fruehe F9, in einem eigenen Faden (Build 365).
 
@@ -232,7 +264,8 @@ class FruehF9(object):
     MAX_F9 = 6
 
     def __init__(self, pid, ziel, proc="/proc", schreiben=None,
-                 uhr=time.monotonic, schlaf=time.sleep, name="?"):
+                 uhr=time.monotonic, schlaf=time.sleep, name="?",
+                 ruhe=0.0, bild=None):
         import threading
         self.pid = pid
         self.ziel = ziel
@@ -246,6 +279,11 @@ class FruehF9(object):
         self.schlaf = schlaf
         self.beginn = uhr()
         self.frist_ende = self.beginn + self.FRIST
+        # Build 450: vorher wird nicht gedrueckt (siehe ruhe_rest()), und
+        # wer das Bootlogo in den Bildspeicher malt (fe/startbild.py).
+        self.nicht_vor = self.beginn + ruhe
+        self.bild = bild
+        self.bild_seit = None      # (monotonic, Sekunden seit Einschalten)
         self.abbrechen = threading.Event()
         self.fertig = threading.Event()
         self.ergebnis = None
@@ -268,8 +306,23 @@ class FruehF9(object):
         finally:
             self.fertig.set()
 
+    def _malen(self, schwarz=False):
+        """Das Bootlogo in den Bildspeicher - schadet nie. Einmal VOR dem
+        F9 (dann ist es beim Umschalten schon da) und einmal danach
+        (falls die Konsole beim Umschalten darueber gewischt hat)."""
+        if self.bild is None:
+            return
+        try:
+            da = self.bild(schwarz)
+        except Exception:                                # noqa: BLE001
+            da = False
+        if not da:
+            self.bild = None
+
     def _lauf(self):
-        while not main_hat_offen(self.pid, self.ziel, self.proc):
+        self._malen(schwarz=True)
+        while (self.uhr() < self.nicht_vor
+               or not main_hat_offen(self.pid, self.ziel, self.proc)):
             if self.abbrechen.is_set():
                 self.grund = "abgebrochen (MiSTer hatte %s noch nicht offen)" \
                     % self.ziel
@@ -310,6 +363,9 @@ class FruehF9(object):
                 if last < self.SCHWELLE:
                     self.grund = "sitzt nach %d F9" % len(self.versuche)
                     self.sitzt = True
+                    self._malen()
+                    if self.bild is not None:
+                        self.bild_seit = (self.uhr(), _boot_uhr())
                     return
                 hoch += 1
             if len(self.versuche) >= self.MAX_F9:
@@ -357,7 +413,7 @@ class FruehF9(object):
 
 def frueh_f9(umgebung=None, proc="/proc",
              geraete="/proc/bus/input/devices", corename="/tmp/CORENAME",
-             schreiben=None, faden=True, scan=None):
+             schreiben=None, faden=True, scan=None, ruhe=0.0, bild=None):
     """Das fruehe F9 vorbereiten und den Faden starten (siehe oben und
     FruehF9). Liefert das FruehF9-Objekt, oder None, wenn es nicht in
     Frage kommt."""
@@ -385,12 +441,24 @@ def frueh_f9(umgebung=None, proc="/proc",
     ziel, name = geraet_wie_frontend(geraete, scan)
     if not ziel:
         return None
-    ff = FruehF9(pid, ziel, proc=proc, schreiben=schreiben, name=name)
+    ff = FruehF9(pid, ziel, proc=proc, schreiben=schreiben, name=name,
+                 ruhe=ruhe, bild=bild)
     if faden:
         ff.starten()
     else:
         ff.lauf()
     return ff
+
+
+def _bild_maler():
+    """fe/startbild.py - oder None (dann kein fruehes Logo)."""
+    if os.environ.get(FRUEH_ENV) != "1":
+        return None
+    try:
+        from fe.startbild import Maler
+        return Maler()
+    except Exception:                                    # noqa: BLE001
+        return None
 
 
 def zwischenspeicher_pfad(quelle=QUELLE):
@@ -451,8 +519,10 @@ def starten(quelle=QUELLE):
     """frontend.py als __main__ ausfuehren - so, als waere es direkt
     gestartet worden."""
     import types
+    if HIER not in sys.path:
+        sys.path.insert(0, HIER)
     try:
-        frueh = frueh_f9()
+        frueh = frueh_f9(ruhe=ruhe_rest(), bild=_bild_maler())
     except Exception:                                    # noqa: BLE001
         frueh = None                  # darf den Start nie verhindern
     passt = zwischenspeicher_passt(quelle)

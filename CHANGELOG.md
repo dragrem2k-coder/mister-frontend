@@ -13,6 +13,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Kein schwarzer Schirm mehr nach dem Einschalten.** Das Bootlogo steht
+  schon da, während Dragend lädt. Das Intro danach entfällt, es geht gleich
+  ins Menü. Wirkt ab dem zweiten Einschalten.
+- **Früher fertig.** Die Programmdateien werden schon gelesen, während
+  MiSTer hochfährt, und die halbe Sekunde Pause vor dem Laden ist weg. Der
+  Bench zeigt jetzt, wo beim Einschalten die Zeit bleibt.
 - **Version und Build auf einen Blick.** Sie stehen klein auf der
   Hauptseite und unter *System → Info*. A zeigt dort, was neu ist.
 - **Neue Freundesnachricht.** Die Hauptseite meldet sie einmal groß mit

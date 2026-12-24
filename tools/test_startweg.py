@@ -495,12 +495,12 @@ print("Test 9: das Vorwaermen von Schwarz haengt an der Animation")
 run_k = koerper(fe_src, "run", klasse="Frontend")
 check("run() ist gefunden", bool(run_k))
 check("Schwarz wird nur noch bedingt vorgewaermt",
-      "if not os.path.exists(BOOTANIM_PLAYED_MARKER):" in run_k
+      "if (not os.path.exists(BOOTANIM_PLAYED_MARKER)" in run_k
       and "self.fb.clear((0, 0, 0))" in run_k)
 # C_BG bleibt stehen - als Absicherung, falls __init__ seinen Wisch
 # verliert. Es darf aber nicht in denselben if-Zweig geraten.
 i_cbg = run_k.find("self.fb.clear(C_BG)")
-i_if = run_k.find("if not os.path.exists(BOOTANIM_PLAYED_MARKER):")
+i_if = run_k.find("if (not os.path.exists(BOOTANIM_PLAYED_MARKER)")
 check("C_BG wird weiterhin unbedingt gewaermt", 0 < i_cbg < i_if,
       "Absicherung, falls __init__ seinen Wisch eines Tages verliert")
 

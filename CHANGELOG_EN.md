@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **No more black screen after power-on.** The boot logo is already there
+  while Dragend loads. The intro after it is skipped, you go straight to the
+  menu. Works from the second power-on.
+- **Ready sooner.** The program files are read while MiSTer is still
+  starting, and the half-second pause before loading is gone. The bench now
+  shows where the time goes at power-on.
 - **Version and build at a glance.** Shown small on the main page and under
   *System → Info*. A shows what is new there.
 - **New friend message.** The main page announces it once in large type

@@ -130,7 +130,9 @@ import fe.messwerte as MESS    # Build 343, Abschnitte S und T
 #    die beim Halten anfallen) und nennt die einzelnen daneben. V haelt sie
 #    ebenso. Die Zahlen sind mit frueheren Laeufen nicht vergleichbar, nur
 #    die Spalte "einzeln".
-BENCH_VERSION = 35
+# 36 ab Build 450: Abschnitt A teilt den Start vom EINSCHALTEN auf (kalt),
+#    dazu wann das Startskript lief und wann Dragend bedienbar war.
+BENCH_VERSION = 36
 
 # Feste Masse fuer die vergleichbaren Messungen. Bewusst KEINE
 # Ableitung aus der Aufloesung: sonst misst ein 1080p-Geraet etwas

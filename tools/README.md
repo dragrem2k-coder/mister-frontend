@@ -16035,3 +16035,28 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   blieben links Reste. _status_links merkt jetzt den linken Rand.
 - PRUEFUNG: `test_anzeigen_449.py`.
 - Volle Testreihe: 307 Tests, alle gruen. Mutationen: mut449 39/39 rot.
+
+## Nachtrag Build 450
+
+- ANLASS: Bench 34 - 9,0 s von "Menue bereit" bis zum ersten eigenen Bild,
+  das OSD war aber schon nach 2,1 s weg. Dazwischen schwarz.
+- WAS NICHT ZU SAGEN WAR: wo die 6,9 s bleiben. Der Bench zeigte nur die
+  Aufteilung SEINES Starts (warm, 3,0 s). Seit Bench 36 steht in Abschnitt A
+  die Aufteilung vom Einschalten (startweg.ergaenzen(), in /tmp).
+- STARTBILD (fe/startbild.py): das Logo liegt fertig gerechnet als Rechteck
+  auf der Karte (0,45 MB), der Faden des fruehen F9 malt es VOR dem F9 (dann
+  ist es beim Umschalten schon da) und noch einmal danach. Der Konstruktor
+  legt dasselbe Bild in den Puffer - geprueft Bildpunkt fuer Bildpunkt gegen
+  das volle Bild des Intros. Das Intro entfaellt dann.
+- Gilt nur, wenn Aufloesung und Logo-Wahl passen; sonst Start wie bisher.
+  Vorbereitet wird es im Leerlauf (_startbild_pruefen()), "zufall" waehlt
+  dabei schon das Logo fuers naechste Mal.
+- PAUSE: die 0,5 s in frontend_boot.sh standen vor dem LADEN, gebraucht
+  werden sie nur vor dem F9. ruhe_rest(): F9 nicht vor 1,0 s nach "Menue
+  bereit" - genau so frueh wie bisher auf dem Geraet.
+- VORAUSLESEN: frontend_boot.sh liest die .pyc-Dateien im Hintergrund,
+  waehrend es auf MiSTer wartet.
+- TESTFALLE: play_boot_animation() wartet auf MiSTers CPU-Last; mit der
+  stehenden Uhr des Pruefstands endet das nie.
+- PRUEFUNG: `test_startbild_450.py`.
+- Volle Testreihe: 308 Tests, alle gruen. Mutationen: mut450 39/39 rot.

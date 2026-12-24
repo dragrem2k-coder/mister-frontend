@@ -31,6 +31,7 @@ import time
 
 MENU_DATEI = "/tmp/dragend_menu_bereit"
 WEG_DATEI = "/tmp/dragend_startweg.json"
+SKRIPT_DATEI = "/tmp/dragend_skript_start"     # Build 450
 
 # So viel Zeit darf zwischen "Menue bereit" und dem Start von Python
 # liegen, damit es als Start beim Einschalten zaehlt: eine Sekunde Pause
@@ -65,13 +66,16 @@ def _d(a, b):
 
 
 def berechnen(menu=None, python=None, modul=None, f9=None, bild=None,
-              passte=None, frueh=None):
+              passte=None, frueh=None, logo=None):
     """Die Abschnitte des Startwegs in Sekunden (None, wo ein Messpunkt
     fehlt). vom_boot sagt, ob es ein Start beim Einschalten war.
 
     frueh (Build 364): der Zeitpunkt des fruehen F9 aus dem Schnellstart,
     wenn es gesessen hat - dann endet das OSD dort, nicht beim F9 des
     Konstruktors (das es dann nicht gibt)."""
+    # Build 450: das Logo aus dem Schnellstart ist das erste eigene Bild.
+    if logo is not None:
+        bild = logo
     if frueh is not None:
         f9 = frueh
     erster = python if python is not None else modul
@@ -90,6 +94,7 @@ def berechnen(menu=None, python=None, modul=None, f9=None, bild=None,
         "osd": _d(menu, f9),
         "gesamt": _d(menu, bild),
         "passte": passte,
+        "logo": logo is not None,
         "menu": menu,
         "zeit": time.time(),
     }
@@ -162,6 +167,30 @@ def laden(pfad=None):
     return weg if isinstance(weg, dict) else None
 
 
+def ergaenzen(posten, menue, pfad=None):
+    """Build 450: die Aufteilung DIESES Starts nachtragen, sobald das Menue
+    zu sehen ist. posten: [(Name, Sekunden)]. Bis Build 449 stand im Bench
+    nur die Aufteilung des Bench-Starts selbst - mit warmem Speicher, also
+    nicht die vom Einschalten."""
+    weg = laden(pfad)
+    if weg is None or weg.get("posten"):
+        return False
+    weg["posten"] = [[str(n), round(float(d), 4)] for n, d in posten]
+    weg["bis_menue"] = _d(weg.get("menu"), menue)
+    skript = menu_bereit_lesen(SKRIPT_DATEI)
+    weg["skript"] = skript
+    weg["gewartet"] = _d(skript, weg.get("menu"))
+    pfad = pfad or WEG_DATEI
+    tmp = pfad + ".tmp"
+    try:
+        with open(tmp, "w") as f:
+            json.dump(weg, f)
+        os.replace(tmp, pfad)
+        return True
+    except OSError:
+        return False
+
+
 def bench_zeilen(weg):
     """Die Zeilen fuer Abschnitt A des Bench."""
     z = ["", "   STARTWEG BEIM LETZTEN EINSCHALTEN (Build 362/364)"]
@@ -174,18 +203,35 @@ def bench_zeilen(weg):
           False: "neu uebersetzt"}.get(weg.get("passte"), "")
     reihen = (
         ("MiSTer-Menue bereit -> Python laeuft", weg.get("pause"),
-         "davon 0,5 s Pause im Startskript"),
+         "seit Build 450 ohne Pause"),
         ("F9 vom Schnellstart, nach", weg.get("python_f9"),
          "vor dem Laden (Build 364)"),
         ("Programm geladen", weg.get("laden"), zs),
         ("bis F9 (Module, Bildspeicher, Eingaben)", weg.get("bis_f9"), ""),
         ("F9 -> erstes eigenes Bild", weg.get("f9_bild"), ""),
         ("OSD zu sehen (Menue bereit -> F9)", weg.get("osd"), ""),
-        ("Menue bereit -> erstes eigenes Bild", weg.get("gesamt"), ""),
+        ("Menue bereit -> erstes eigenes Bild", weg.get("gesamt"),
+         "das Bootlogo vom Schnellstart" if weg.get("logo") else ""),
+        ("Menue bereit -> Dragend bedienbar", weg.get("bis_menue"), ""),
+        ("Einschalten -> Startskript", weg.get("skript"), ""),
+        ("Startskript wartet auf MiSTers Menue", weg.get("gewartet"), ""),
     )
     for name, wert, zusatz in reihen:
         if wert is None:
             continue
         z.append("   %-38s %8.0f ms%s" % (name, wert * 1000.0,
                                           ("   " + zusatz) if zusatz else ""))
+    posten = weg.get("posten") or []
+    if posten:
+        z.append("")
+        z.append("   DIESER START IM EINZELNEN (kalt, ab Programm geladen; "
+                 "ab 50 ms)")
+        klein = 0.0
+        for name, d in posten:
+            if d < 0.05:
+                klein += d
+                continue
+            z.append("   %-38s %8.0f ms" % (name[:38], d * 1000.0))
+        z.append("   %-38s %8.0f ms" % ("alles andere zusammen",
+                                        klein * 1000.0))
     return z

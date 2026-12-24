@@ -215,6 +215,7 @@ try:
     test = (boot.replace("/media/fat/frontend", os.path.join(o5, "fe"))
             .replace("/tmp/CORENAME", os.path.join(o5, "CORENAME"))
             .replace("/tmp/dragend_menu_bereit", os.path.join(o5, "menu"))
+            .replace("/tmp/dragend_skript_start", os.path.join(o5, "skript"))
             .replace("/tmp/frontend.log", os.path.join(o5, "log"))
             .replace("/dev/tty1", "/dev/null")
             .replace("sleep 0.5\n", "sleep 0\n")
@@ -664,9 +665,10 @@ try:
         fh.write("77 (MiSTer) S 1 1 1 1 1 1 1 1 1 1 250 50 0 0\n")
     tastatur_offen(False)
     boot = open(os.path.join(_FE, "frontend_boot.sh"), encoding="utf-8").read()
-    check("frontend_boot.sh erlaubt es, und wartet nur noch 0,5 s",
-          "export DRAGEND_FRUEH_F9=1" in boot and "\nsleep 0.5\n" in boot
-          and "\nsleep 1\n" not in boot)
+    check("frontend_boot.sh erlaubt es, und wartet nur ohne Schnellstart",
+          "export DRAGEND_FRUEH_F9=1" in boot
+          and "dragend_frontend.py ] || sleep 0.5\n" in boot
+          and "\nsleep " not in boot)
     start_sh = open(os.path.join(_REPO, "Scripts", "Frontend_Start.sh"),
                     encoding="utf-8").read()
     check("Frontend_Start.sh (Skript-Menue) nicht", "DRAGEND_FRUEH_F9"
@@ -674,7 +676,7 @@ try:
     q = open(os.path.join(_FE, "dragend_frontend.py"), encoding="utf-8").read()
     i = q.index("def starten(")
     check("der Schnellstart startet das F9, BEVOR er frontend.py laedt",
-          q.index("frueh_f9()", i) < q.index("code_holen(quelle)", i))
+          q.index("frueh = frueh_f9(", i) < q.index("code_holen(quelle)", i))
 
     # Der Konstruktor: zweites F9 nur, wenn das erste nicht sass.
     fm = H.fm

@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-449",
-  "summary": "Version und Build stehen auf der Hauptseite. Neue Freundesnachrichten werden groß gemeldet. Die Zahl der offenen Netplay-Räume im Menü stimmt jetzt.",
-  "details": "BUILD 449. update_check.version_text() (LATEST_BUILD.json, einmal gelesen), Menuepunkt 'version' und version_bildschirm(). Town: post_meldung mit Absendern, Abfrage alle 20 s bei eingeschalteten Freundesnachrichten, Umschlag statt 'Post: n'. Netplay: menue_text() zaehlt den Join-Ordner und die Raeume vom Bot, _netplay_zahl_takt() frischt den Menuepunkt alle 2 s auf. Fusszeile: _status_links raeumt die ganze Zeile. Town-Bot 2.2: Feld 'netplay' in /api/tafel. Test: test_anzeigen_449.py."
+  "build_id": "2026-11-28-450",
+  "summary": "Beim Einschalten steht das Bootlogo schon da, während Dragend lädt, statt eines schwarzen Schirms. Danach geht es ohne Intro gleich ins Menü.",
+  "details": "BUILD 450. fe/startbild.py: das fertige Logo auf der Karte, gemalt vom Schnellstart vor und nach dem fruehen F9, uebernommen vom Konstruktor, Intro entfaellt. frontend_boot.sh liest die Programmdateien im Hintergrund voraus und schlaeft nicht mehr; den Abstand vor dem F9 (1,0 s nach Menue bereit) haelt der Schnellstart ein. fe/startweg.py: Aufteilung des Starts vom Einschalten, Bench 36 Abschnitt A. Test: test_startbild_450.py."
 }

@@ -81,6 +81,18 @@ if [ -f "$LOGFILE" ]; then
     fi
 fi
 
+# BUILD 450: DAS PROGRAMM SCHON HOLEN, WAEHREND MISTER HOCHFAEHRT.
+# Nach dem Einschalten ist nichts im Speicher, jedes Modul kommt einzeln
+# von der Karte. Im Hintergrund einmal gelesen, liegt alles bereit, wenn
+# Python gleich danach fragt. Nur Lesen, und es haelt niemanden auf.
+# Dazu der Moment, in dem Linux dieses Skript erreicht (fuer den Bench).
+cut -d' ' -f1 /proc/uptime > /tmp/dragend_skript_start 2>/dev/null || true
+(
+    cd /media/fat/frontend || exit 0
+    cat __pycache__/frontend.*.pyc fe/__pycache__/*.pyc libdragend.so \
+        startbild.bin games_cache.pkl
+) > /dev/null 2>&1 &
+
 # Warten, bis MiSTer hochgefahren und im Menue ist (max. 120 s).
 # Alle 0.2s statt jede volle Sekunde pruefen, damit wir nicht bis zu
 # fast einer ganzen Sekunde unnoetig verlieren, sobald MENU bereit ist.
@@ -142,7 +154,9 @@ fi
 # frueh_f9()). Kommt es zu frueh und MiSTer nimmt es nicht an, misst der
 # Konstruktor das (MiSTer zeichnet weiter sein OSD) und drueckt wie bisher
 # - schlimmstenfalls ist es also wie vorher.
-sleep 0.5
+# BUILD 450: mit dem Schnellstart keine Pause mehr hier - er haelt den
+# Abstand selbst ein, aber nur vor dem F9 (ruhe_rest()), und laedt derweil.
+[ -f /media/fat/frontend/dragend_frontend.py ] || sleep 0.5
 
 # Build 362: ueber den Schnellstart (dragend_frontend.py). Er laedt
 # frontend.py aus Pythons Zwischenspeicher fuer uebersetzten Code, statt

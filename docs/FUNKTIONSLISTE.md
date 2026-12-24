@@ -155,7 +155,7 @@ gerade geht.
 
 - `Vorführung: Dragend in neun Kapiteln`
 - `Hilfe / Übersicht`
-- `Dragend v5.3 - Build 449`
+- `Dragend v5.3 - Build 450`
 - `Einrichtung erneut starten`
 - `Geheimnisse`
 - `Mitwirkende`
@@ -489,6 +489,7 @@ Quelltext selbst beschrieben ist.
 - **skript_wache** - Laeuft gerade ein Skript, das MiSTer gestartet hat? - Build 398
 - **speicherplatz** - Speicherplatz-Uebersicht (Build 369)
 - **spielstaende** - Spielstaende sichern (Build 369)
+- **startbild** - Das Bootlogo, sofort (Build 450)
 - **startweg** - Der Startweg beim Einschalten: wie lange war MiSTers OSD zu sehen? (Build 362) NUTZERWUNSCH: "gibt es irgendeine Moeglichkeit, dass wenn ich den MiSTer starte, man nicht erst das normale OSD-Menue sieht, sondern unser Frontend ...
 - **system_texte** - Die Texte fuer "Das Systemmenue erklaert" (Build 357)
 - **town** - Dragend Town - Dragend schreibt in einen Discord-Kanal (Build 399)

@@ -1582,6 +1582,7 @@ import fe.hauptseite as HS
 import fe.versteckt as VERSTECKT
 import fe.romwacht as ROMWACHT
 import fe.startweg as STARTWEG
+import fe.startbild as STARTBILD
 import fe.menu_bild as MENUBILD
 import fe.rueckkehr_wache as RKWACHE
 import fe.spielstaende as SPST
@@ -1674,6 +1675,8 @@ from fe.search import (jump_to_letter, treffer_suchen,
 # Marken-Kette wie vorher. Siehe den Kommentar bei _t_boot in main()
 # und die erste Marke in __init__.
 _T_BOOT = 0.0
+# Build 450: ab hier sind alle Module geladen (Uhr ab dem Einschalten).
+_T_MODULE_DA = STARTWEG.jetzt()
 
 
 
@@ -1863,6 +1866,7 @@ class Frontend:
         # Build 362: dieselben Marken auf der Uhr ab dem Einschalten,
         # fuer den Startweg (fe/startweg.py) - nur die, die er braucht.
         self._start_boot = {}
+        self._start_boot["Konstruktor"] = STARTWEG.jetzt()
         # BUILD 292: die Zeit VOR dem Konstruktor bekommt eine eigene
         # Zeile, statt als "nicht zugeordnet" uebrigzubleiben. Nur
         # wenn main() den Zeitpunkt gesetzt hat und er plausibel in
@@ -2086,7 +2090,12 @@ class Frontend:
         # ("self.fb.clear(C_BG)") in Wahrheit schon immer ein Treffer
         # im Zwischenspeicher war und nichts vorgewaermt hat. Siehe
         # dort.
-        self.fb.clear(C_BG)
+        #
+        # BUILD 450: liegt das Bootlogo fertig bereit, ist DAS das erste
+        # Bild (siehe _startbild_uebernehmen()); den Hintergrund rechnet
+        # dann run() - es braucht ihn erst fuer das Menue.
+        if not self._startbild_uebernehmen():
+            self.fb.clear(C_BG)
         self._startmarke("Erstes Bild gerechnet")
         # Und JETZT der Rest der Frist - auf dem Geraet des Nutzers
         # sollten davon rund 0,2 s uebrig sein statt 0,4 s. Die naechste
@@ -17942,6 +17951,16 @@ class Frontend:
                     self._last_input_time = time.monotonic()
                     self.draw(message=t("on_this_day_popup", years_ago, label))
 
+            # Build 450: das Bootlogo fuers naechste Einschalten - einmal
+            # je Sitzung, wenn eine Weile niemand etwas gedrueckt hat.
+            if (not getattr(self, "_startbild_geprueft", False)
+                    and time.monotonic() - self._last_input_time
+                    > self.STARTBILD_RUHE):
+                self._startbild_geprueft = True
+                try:
+                    self._startbild_pruefen()
+                except Exception:                        # noqa: BLE001
+                    LOG("Startbild:\n" + traceback.format_exc())
             # Build 342: einmal je Minute nachsehen, ob die Weihnachtszeit
             # angefangen oder aufgehoert hat.
             if time.monotonic() >= getattr(self, "_weihnacht_naechste", 0.0):
@@ -35236,6 +35255,132 @@ class Frontend:
                 "F9 wie bisher" % ("?" if last is None else "%.0f%%" % last))
         self.enter_console_mode(nachlauf=False)
 
+    # ------------------------------------------------------------------
+    # BUILD 450: DAS BOOTLOGO STEHT SCHON BEIM LADEN DA (fe/startbild.py)
+    # ------------------------------------------------------------------
+    # So lange soll es insgesamt mindestens zu sehen sein.
+    STARTBILD_MINDESTENS = 1.2
+    # So lange nach der letzten Eingabe wird es fuer das naechste Mal
+    # vorbereitet.
+    STARTBILD_RUHE = 8.0
+
+    def _startbild_vom_schnellstart(self):
+        """(monotonic, Sekunden seit dem Einschalten), seit wann der
+        Schnellstart das Logo zeigt - oder (None, None)."""
+        ff = (getattr(sys, "_dragend_schnellstart", None) or {}).get(
+            "frueh_f9")
+        seit = getattr(ff, "bild_seit", None)
+        if seit and getattr(self, "_frueh_f9_genutzt", False):
+            return seit
+        return None, None
+
+    @staticmethod
+    def _eigene_bootanimation():
+        """Hat der Nutzer eine eigene Bildfolge (bootanim)? Dann gehoert
+        ihr der Start."""
+        for d in (BOOTANIM_DIR + "_crt", BOOTANIM_DIR + "_hdmi",
+                  BOOTANIM_DIR):
+            try:
+                if any(n.lower().endswith(".art") for n in os.listdir(d)):
+                    return True
+            except OSError:
+                pass
+        return False
+
+    def _startbild_uebernehmen(self):
+        """Das fertige Logo als erstes Bild in den Puffer - samt Titel. Nur
+        beim ersten Start nach dem Einschalten (danach gibt es auch kein
+        Intro) und nie fuer --bench/--show/--demo. True, wenn es steht."""
+        self._startbild_seit = None
+        try:
+            if (os.path.exists(BOOTANIM_PLAYED_MARKER) or len(sys.argv) > 1
+                    or self._eigene_bootanimation()):
+                return False
+            fb = self.fb
+            bild = STARTBILD.laden((fb.width, fb.height))
+            if bild is None:
+                return False
+            kopf, pix = bild
+            fb.mark_full_redraw()
+            STARTBILD.malen(fb.buf, fb.stride, kopf, pix, schwarz=True)
+            self._bootlogo_titel(kopf["y"] + kopf["h"])
+        except Exception:                                # noqa: BLE001
+            LOG("Startbild:\n" + traceback.format_exc())
+            return False
+        self._startbild_seit = (self._startbild_vom_schnellstart()[0]
+                                or time.monotonic())
+        return True
+
+    def _startbild_statt_intro(self):
+        """Steht das Logo schon seit dem Laden da, braucht es kein Intro
+        mehr - nur noch den Rest der Mindestzeit. True, wenn erledigt."""
+        seit = getattr(self, "_startbild_seit", None)
+        self._startbild_seit = None
+        if seit is None:
+            return False
+        dauer = time.monotonic() - seit
+        LOG("Bootlogo: steht seit %.1f s - kein Intro noetig" % dauer)
+        rest = self.STARTBILD_MINDESTENS - dauer
+        if rest > 0:
+            self.inp.read_action(timeout=rest)
+        return True
+
+    def _startbild_pruefen(self, faden=True):
+        """Das Bild fuer das naechste Einschalten vorbereiten: anderes Logo
+        gewaehlt, andere Aufloesung, oder noch keins da. Gerechnet und
+        geschrieben wird im Faden. -> Faden, True (erledigt) oder None."""
+        W, H = self.fb.width, self.fb.height
+        # "zufall" waehlt hier schon das Logo fuers naechste Mal
+        datei = None if self._eigene_bootanimation() else boot_logo_datei()
+        if datei is None:
+            STARTBILD.entfernen()
+            return None
+        try:
+            fuer_ = [W, H, os.path.basename(datei), os.path.getsize(datei)]
+        except OSError:
+            return None
+        kopf = STARTBILD.kopf_lesen()
+        if (kopf and kopf.get("fuer") == fuer_
+                and kopf.get("wahl") == STARTBILD.wahl_roh()):
+            return None
+
+        def bauen():
+            try:
+                art = ART.get(datei)
+                if not art:
+                    return
+                dw, dh, pix, x, y = self._bootlogo_platz(datei, W, H, art)
+                STARTBILD.speichern((W, H), x, y, dw, dh, pix, fuer_)
+                LOG("Startbild fuer das naechste Einschalten: %r" % (fuer_,))
+            except Exception:                            # noqa: BLE001
+                LOG("Startbild nicht gebaut:\n" + traceback.format_exc())
+        if not faden:
+            bauen()
+            return True
+        th = threading.Thread(target=bauen, name="startbild", daemon=True)
+        th.start()
+        return th
+
+    def _startweg_ergaenzen(self):
+        """Build 450: die Aufteilung dieses Starts zum Startweg dazu - nur
+        beim Start nach dem Einschalten, nur in /tmp."""
+        try:
+            info = getattr(sys, "_dragend_schnellstart", None) or {}
+            if not info.get("python") or not getattr(
+                    self, "_startweg_neu", False):
+                return False
+            self._startweg_neu = False
+            jetzt = STARTWEG.jetzt()
+            konstr = self._start_boot.get("Konstruktor")
+            posten = [("Module geladen", _T_MODULE_DA - _T_MODUL_BOOT),
+                      ("bis zum Konstruktor", konstr - _T_MODULE_DA)]
+            posten += [(n, d) for n, d in self._startposten_fertig]
+            rest = jetzt - _T_MODUL_BOOT - sum(d for _n, d in posten)
+            posten.append(("Intro und erstes Menuebild", max(0.0, rest)))
+            return STARTWEG.ergaenzen(posten, jetzt)
+        except Exception:                                # noqa: BLE001
+            return False
+
     def _startweg_festhalten(self):
         """Wie lange war beim Einschalten MiSTers OSD zu sehen? Eine
         Zeile ins Protokoll ("STARTWEG: ..."), und - nur bei einem Start
@@ -35254,11 +35399,13 @@ class Frontend:
                 passte=info.get("passte"),
                 frueh=(getattr(self, "_frueh_f9_boot", None)
                        if getattr(self, "_frueh_f9_genutzt", False)
-                       else None))
+                       else None),
+                logo=self._startbild_vom_schnellstart()[1])
             LOG(STARTWEG.logzeile(weg))
             # Build 363: nur ueber den Schnellstart, nie aus dem Bench.
-            STARTWEG.speichern(weg, schnellstart=bool(info.get("python"))
-                               and "--bench" not in sys.argv)
+            self._startweg_neu = STARTWEG.speichern(
+                weg, schnellstart=bool(info.get("python"))
+                and "--bench" not in sys.argv)
         except Exception:                                # noqa: BLE001
             pass
 
@@ -35669,6 +35816,15 @@ class Frontend:
         self.inp.read_action(timeout=1.2)   # ueberspringbar
         fb.mark_full_redraw()
 
+    def _bootlogo_titel(self, unten):
+        """Der Titel unter dem Bootlogo (dessen Unterkante: unten)."""
+        fb = self.fb
+        s = _skala(fb.width, fb.height)
+        title = t("boot_default_title")
+        scale = self._fit_scale(title, fb.width - 40 * s, s)
+        fb.text((fb.width - len(title) * 8 * scale) // 2, unten + 14 * s,
+                title, scale, accent_for(None), (0, 0, 0))
+
     def _draw_dragend_logo_boot(self, datei=None):
         """Eigenes Logo beim Start (Nutzerwunsch: 'mein eigenes Logo
         beim Startup anzeigen lassen und gegen das alte ersetzen'),
@@ -35711,21 +35867,13 @@ class Frontend:
             sequence, holds = [1.0], [0.55]
             LOG("Bootlogo: MiSTers Hintergrund zeigt es schon - ohne "
                 "Flackern")
-        title = t("boot_default_title")
-        s = _skala(W, H)
-        title_scale = self._fit_scale(title, W - 40 * s, s)
-        title_w = len(title) * 8 * title_scale
-        title_y = ay + dh + 14 * s
-
         for factor, hold in zip(sequence, holds):
             fb.clear((0, 0, 0))
             if factor > 0:
                 frame = pix if factor >= 1.0 else fb._scale_brightness(pix, factor)
                 self.blit(ax, ay, dw, dh, frame)
                 if factor >= 1.0:
-                    accent = accent_for(None)
-                    fb.text((W - title_w) // 2, title_y, title,
-                            title_scale, accent, (0, 0, 0))
+                    self._bootlogo_titel(ay + dh)
             # Gleicher VSync-Umgehungs-Bugfix wie beim D-Pad-Symbol
             # (siehe dortiger Kommentar) - direkter Speicherschreib-
             # vorgang statt flip(), da dieser fruehe Boot-Zeitpunkt
@@ -35927,6 +36075,13 @@ class Frontend:
             # neutral. None heisst D-Pad-Symbol.
             _wahl = boot_logo_wahl()
             _logo = boot_logo_datei(_wahl)
+            if self._startbild_statt_intro():            # Build 450
+                try:
+                    with open(BOOTANIM_PLAYED_MARKER, "w") as f:
+                        f.write("1")
+                except OSError:
+                    pass
+                return
             LOG("Boot-Animation: keine eigenen Frames in %s - "
                 "Bootlogo-Wahl: %s, gezeigt wird: %s"
                 % (bootanim_dir, _wahl, _logo or "D-Pad-Symbol"))
@@ -36171,7 +36326,8 @@ class Frontend:
             pass
         try:
             self.fb.clear(C_BG)
-            if not os.path.exists(BOOTANIM_PLAYED_MARKER):
+            if (not os.path.exists(BOOTANIM_PLAYED_MARKER)
+                    and getattr(self, "_startbild_seit", None) is None):
                 self.fb.clear((0, 0, 0))
         except Exception:
             pass   # rein vorsorglich - selbst ein Fehlschlag hier darf
@@ -36205,6 +36361,7 @@ class Frontend:
         # wenn das Menue tatsaechlich sichtbar und bedienbar ist.
         self._last_input_time = time.monotonic()
         LOG("Menue sichtbar, Leerlauf-Uhr fuer Attract-Modus gestartet")
+        self._startweg_ergaenzen()
         # NEUES FEATURE (Nutzerwunsch: "Update-Nachricht soll sofort im
         # Hauptmenue eingeblendet werden, wenn ein Update verfuegbar ist,
         # fuer 2-3 Sekunden" - vorher hing der Update-Check-Start am
@@ -38656,6 +38813,8 @@ class Frontend:
                             self._refresh_system_category()
                         elif kind == "dragend_logo":
                             toggle_dragend_logo()
+                            # Build 450: auch das Bild fuers Einschalten
+                            self._startbild_geprueft = False
                             # Build 372: zeigt MiSTers Hintergrund das
                             # Bootlogo, kommt das neue gleich mit.
                             try:
