@@ -13,6 +13,9 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Spiele löschen geht jetzt fast sofort.** Dragend nimmt das Spiel aus der
+  Liste, statt danach alles neu einzulesen. Bei Arcade merkt es sich, welches
+  Spiel welche ZIP braucht, und liest nicht mehr jedes Mal alle Dateien.
 - **Der erste Start nach einem Update ist nicht mehr so zäh.** Das Update
   bereitet jetzt alle Programmteile vor; das dauert dort bis zu einer halben
   Minute. Dazu kommt das Menü nach dem Einschalten früher, weil Dragend nur

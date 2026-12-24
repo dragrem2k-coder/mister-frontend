@@ -20,7 +20,7 @@ Das ist die EINZIGE Stelle in Dragend, die ROM-Dateien anfasst. Deshalb:
 
 ARCADE: ein Spiel ist eine .mra und eine oder mehrere ZIP-Dateien unter
 games/mame. Die ZIPs teilen sich viele Spiele (Klone, Neo Geo, QSound).
-ZipNutzung liest deshalb ALLE .mra der Karte; verschoben wird eine ZIP nur,
+ZipNutzung kennt deshalb ALLE .mra der Karte; verschoben wird eine ZIP nur,
 wenn keine andere .mra sie nennt.
 
 Nichts hier zeichnet. Python 3.9, nur Standardbibliothek.
@@ -28,6 +28,7 @@ Nichts hier zeichnet. Python 3.9, nur Standardbibliothek.
 import html
 import json
 import os
+import pickle
 import re
 import stat
 import time
@@ -38,6 +39,7 @@ import fe.atomar as ATOMAR
 SCHALTER = "/media/fat/frontend/rom_loeschen_an"
 KORB_DATEI = "/media/fat/frontend/rom_papierkorb.json"
 KORB_NAME = "dragend_papierkorb"
+MRA_MERKER = "/media/fat/frontend/mra_zips.pkl"
 MEDIEN = "/media"
 SD = "/media/fat"
 
@@ -250,51 +252,177 @@ def zips_im_text(roh):
 
 class ZipNutzung(object):
     """Welche .mra nennt welche ZIP? Gelesen wird die ganze Karte (alle
-    _-Ordner), einmal; danach nur neu, wenn sich ein Ordner geaendert
-    hat."""
+    _-Ordner).
 
-    def __init__(self, sd=None):
-        self.sd = sd or SD
-        self._stand = None
-        self.zips = {}           # "sf2.zip" -> {Pfade der .mra}
-        self.links = {}          # echter Pfad -> [Verknuepfungen darauf]
+    BUILD 454, NUTZER: "das loeschen der spiele dauert immer etwas". Seine
+    Karte hat ueber 22000 .mra, und jedes Loeschen aendert einen Ordner -
+    bis Build 453 hiess das: beim naechsten Mal ALLE noch einmal lesen.
+    Jetzt steht je Ordner und Datei da, was darin war. Nachgesehen wird je
+    Ordner EINMAL (Aenderungszeit); in einem geaenderten je Datei (Groesse
+    und Zeit), gelesen nur, was neu ist. Der Stand liegt auf der Karte
+    (merker) und gilt auch nach dem Ausschalten.
+
+    UEBERSCHRIEBENE DATEIEN aendern die Zeit ihres Ordners nicht. Das tut
+    der Downloader (Update All); hat er seit dem letzten Mal gearbeitet
+    (_stempel_jetzt()), wird jede Datei einzeln verglichen."""
+
+    FASSUNG = 1
+
+    def __init__(self, sd=None, merker=None):
+        self.sd = os.path.realpath(sd or SD)
+        self.merker = merker
+        # Ordner -> [Zeit, Unterordner, {Name: (Groesse, Zeit, ZIPs) oder
+        # None = noch zu lesen}, {Name der Verknuepfung: Ziel}]
+        self._ordner = {}
+        self._stempel = None
+        self._geladen = merker is None
+        self.gelesen = 0         # Dateien in diesem Lauf (Protokoll, Test)
         self.unlesbar = 0
+        self.fertig = False
 
-    def _ordner(self):
-        oben = [os.path.join(self.sd, n) for n in sorted(os.listdir(self.sd))
-                if n.startswith("_")]
-        for o in oben:
-            for wurzel, ordner, dateien in os.walk(o):
-                ordner[:] = sorted(x for x in ordner if x.lower() != "cores")
-                yield wurzel, dateien
+    # -- der Stand auf der Karte -------------------------------------------
+    def _laden(self):
+        if self._geladen:
+            return
+        self._geladen = True
+        try:
+            with open(self.merker, "rb") as f:
+                d = pickle.load(f)
+            if d["fassung"] == self.FASSUNG and d["sd"] == self.sd:
+                self._ordner, self._stempel = d["ordner"], d["stempel"]
+        except Exception:                                # noqa: BLE001
+            self._ordner, self._stempel = {}, None
+
+    def speichern(self):
+        if self.merker is None:
+            return
+        try:
+            with ATOMAR.datei(self.merker, "wb", sync=False) as f:
+                pickle.dump({"fassung": self.FASSUNG, "sd": self.sd,
+                             "stempel": self._stempel,
+                             "ordner": self._ordner}, f,
+                            protocol=pickle.HIGHEST_PROTOCOL)
+        except (OSError, pickle.PicklingError) as e:
+            LOG("ROM loeschen: %s nicht gemerkt: %s" % (self.merker, e))
+
+    def _stempel_jetzt(self):
+        """Hat der Downloader gearbeitet? Seine Dateien, Groesse, Zeit."""
+        raus = []
+        try:
+            with os.scandir(os.path.join(self.sd, "Scripts", ".config",
+                                         "downloader")) as it:
+                for e in it:
+                    st = e.stat()
+                    raus.append((e.name, st.st_size, st.st_mtime_ns))
+        except OSError:
+            pass
+        return sorted(raus)
+
+    # -- lesen ---------------------------------------------------------------
+    def _einen_ordner(self, pfad, genau):
+        """Eintrag eines Ordners - der alte, wenn sich nichts getan hat."""
+        zeit = os.stat(pfad).st_mtime_ns
+        alt = self._ordner.get(pfad)
+        if alt is not None and alt[0] == zeit and not genau:
+            return alt
+        bekannt = alt[2] if alt else {}
+        unter, dateien, links = [], {}, {}
+        with os.scandir(pfad) as it:
+            for e in it:
+                if e.is_dir(follow_symlinks=False):
+                    if e.name.lower() != "cores":
+                        unter.append(e.name)
+                elif not e.name.lower().endswith(".mra"):
+                    continue
+                elif e.is_symlink():
+                    links[e.name] = os.path.realpath(e.path)
+                else:
+                    w = bekannt.get(e.name)
+                    if w is not None:
+                        st = e.stat()
+                        if (st.st_size, st.st_mtime_ns) != w[:2]:
+                            w = None
+                    dateien[e.name] = w
+        return [zeit, unter, dateien, links]
+
+    def schritte(self):
+        """Ein Durchgang in kleinen Schritten: liefert nach jedem Ordner
+        und jeder gelesenen Datei (fertig, insgesamt). Wer aufhoert,
+        verliert nichts - der naechste Durchgang liest nur den Rest."""
+        self._laden()
+        self.fertig = False
+        self.gelesen = 0
+        stempel = self._stempel_jetzt()
+        genau = self._stempel is None or stempel != self._stempel
+        offen = []
+        for n in sorted(os.listdir(self.sd), reverse=True):
+            o = os.path.join(self.sd, n)
+            if n.startswith("_") and os.path.isdir(o):
+                offen.append(os.path.realpath(o))
+        gesehen, kaputt = set(), 0
+        while offen:
+            o = offen.pop()
+            if o in gesehen:
+                continue
+            gesehen.add(o)
+            try:
+                eintrag = self._ordner[o] = self._einen_ordner(o, genau)
+            except OSError:
+                # Was darin steht, weiss niemand - also bleibt jede ZIP.
+                gesehen.discard(o)
+                kaputt += 1
+                continue
+            offen += [os.path.join(o, u)
+                      for u in sorted(eintrag[1], reverse=True)]
+            yield 0, 1
+        for o in [o for o in self._ordner if o not in gesehen]:
+            del self._ordner[o]
+        # Erst jetzt: ein abgebrochener genauer Vergleich faengt neu an.
+        self._stempel = stempel
+        lesen = [(o, n) for o, e in self._ordner.items()
+                 for n, w in e[2].items() if w is None]
+        gleiche = {}
+        self.unlesbar = kaputt
+        for i, (o, n) in enumerate(lesen):
+            try:
+                with open(os.path.join(o, n), "rb") as f:
+                    st = os.fstat(f.fileno())
+                    zips = tuple(sorted(zips_im_text(f.read())))
+                self._ordner[o][2][n] = (st.st_size, st.st_mtime_ns,
+                                         gleiche.setdefault(zips, zips))
+                self.gelesen += 1
+            except OSError:
+                self.unlesbar += 1
+            yield i + 1, len(lesen)
+        self.fertig = True
+        if self.gelesen:
+            self.speichern()
 
     def lesen(self, fortschritt=None):
-        alle, stand = [], []
-        for wurzel, dateien in self._ordner():
-            stand.append((wurzel, os.stat(wurzel).st_mtime_ns))
-            alle += [os.path.join(wurzel, d) for d in dateien
-                     if d.lower().endswith(".mra")]
-        if stand == self._stand:
-            return self
-        zips, links, unlesbar = {}, {}, 0
-        for i, p in enumerate(alle):
+        for i, (nr, alle) in enumerate(self.schritte()):
             if fortschritt is not None and not i % 20 \
-                    and fortschritt(i, len(alle)):
+                    and fortschritt(nr, alle):
+                if self.gelesen:
+                    self.speichern()
                 raise Abgebrochen()
-            if os.path.islink(p):
-                links.setdefault(os.path.realpath(p), []).append(p)
-                continue
-            try:
-                with open(p, "rb") as f:
-                    roh = f.read()
-            except OSError:
-                unlesbar += 1
-                continue
-            for z in zips_im_text(roh):
-                zips.setdefault(z, set()).add(p)
-        self.zips, self.links, self.unlesbar = zips, links, unlesbar
-        self._stand = stand
         return self
+
+    # -- fragen --------------------------------------------------------------
+    def nennen(self, namen):
+        """{ZIP-Name (klein): {Pfade der .mra, die sie nennen}}"""
+        raus = {n: set() for n in namen}
+        for o, e in self._ordner.items():
+            for n, w in e[2].items():
+                if w is not None:
+                    for z in w[2]:
+                        if z in raus:
+                            raus[z].add(os.path.join(o, n))
+        return raus
+
+    def links_auf(self, ziele):
+        """[Verknuepfungen, die auf eine dieser Dateien zeigen]"""
+        return sorted(os.path.join(o, n) for o, e in self._ordner.items()
+                      for n, z in e[3].items() if z in ziele)
 
 
 def zip_orte(name, ordner):
@@ -323,19 +451,19 @@ def plan_arcade(mras, nutzung, eigene_zips, rom_ordner, titel=""):
     namen = []
     for echt in sorted(weg):
         plan.dazu(echt)
-        # Verknuepfungen darauf (arcade_organizer) zeigten danach ins Leere.
-        for link in nutzung.links.get(echt, ()):
-            plan.dazu(link)
         for z in eigene_zips(echt):
             if z.lower() not in [n.lower() for n in namen]:
                 namen.append(z)
+    # Verknuepfungen darauf (arcade_organizer) zeigten danach ins Leere.
+    for link in nutzung.links_auf(weg):
+        plan.dazu(link)
+    nennen = nutzung.nennen(set(os.path.basename(z).lower() for z in namen))
     for z in namen:
         klein = os.path.basename(z).lower()
         orte = zip_orte(z, rom_ordner)
         if not orte:
             continue
-        andere = set(os.path.realpath(p) for p in
-                     nutzung.zips.get(klein, ())) - weg
+        andere = nennen[klein] - weg
         if andere or klein in ZIP_BLEIBT or nutzung.unlesbar:
             plan.bleibt.append((os.path.basename(z), len(andere)))
             continue

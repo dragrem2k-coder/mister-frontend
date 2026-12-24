@@ -810,7 +810,8 @@ for _ansicht in ("liste", "raster", "galerie"):
     # Der Kern: die Gegenliste ist eine OBERMENGE der Fehlliste. Waere
     # sie dieselbe, haette der Lader nach einem Neustart nichts zu tun.
     check("%-8s und enthaelt auch das, was schon auf der Karte liegt"
-          % _ansicht, set(fehlt) <= set(alle),
+          # (nur die Kaesten dieser Ansicht: die Fehlliste nennt alle)
+          % _ansicht, set(a for a in fehlt if a[1:] in kasten) <= set(alle),
           "%d fehlend, %d gesamt" % (len(fehlt), len(alle)))
     check("%-8s in den Kastengroessen, die auch gezeichnet werden"
           % _ansicht,

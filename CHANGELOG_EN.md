@@ -13,6 +13,9 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Deleting games is now almost instant.** Dragend takes the game out of the
+  list instead of reading everything again. For arcade it remembers which
+  game needs which ZIP and no longer reads all files every time.
 - **The first start after an update is no longer so slow.** The update now
   prepares all parts of the program, which takes up to half a minute there.
   The menu also comes sooner after power-on, because Dragend only checks the

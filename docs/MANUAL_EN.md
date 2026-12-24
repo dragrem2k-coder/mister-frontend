@@ -4262,11 +4262,17 @@ in the status line.
 - **Save games always stay.** All discs, the tracks of a `.cue` and the
   music of MSU-1 games belong to the game.
 - **Arcade:** many games share ZIP files. Dragend reads all `.mra` files
-  first and leaves every ZIP that another game names. The first time this
-  takes a moment. Update All may download deleted arcade games again.
+  first and leaves every ZIP that another game names. Since build 454 it
+  remembers this (`mra_zips.pkl` in the frontend folder) and next time only
+  reads what is new; the first reading happens while you are not pressing
+  anything. Update All may download deleted arcade games again.
 - **Not possible** for an archive with several games, for DOS hard disk
   images and for links. Dragend then says why.
 - The covers stay until you use **Clean up**.
+- **Since build 454 it is almost instant:** Dragend takes the game out of the
+  list instead of reading the system again. It only reads again when the
+  folders change because of it (such as a folder with just one game left) or
+  when games have been added in the meantime.
 
 ## 13g. First aid (since build 377)
 

@@ -300,6 +300,35 @@ def gruppen_schritte(items, extra, happen=32):
     yield erg
 
 
+def gruppen_ohne(weg):
+    """Build 454: geloeschte Pfade aus der gemerkten Gruppierung nehmen,
+    statt nach jedem Loeschen alle Arcade-Fassungen neu zu gruppieren.
+    False, wenn nichts Passendes gemerkt ist - dann wird neu gerechnet."""
+    m = _letzte[0]
+    if m is None or m[0] != namen_stand():
+        return False
+    stand, items, extra, (schl, gruppen, mehr) = m
+    try:
+        # Bei Arcade ist das arg selbst der Pfad (siehe pfad()).
+        paare = [(it, k) for it, k in zip(items, schl) if it[2] not in weg]
+        rest_extra = [it for it in extra if it[2] not in weg]
+        betroffen = set(schluessel(it) for it in items + extra
+                        if it[2] in weg)
+    except TypeError:
+        return False
+    gruppen, mehr = dict(gruppen), dict(mehr)
+    for k in betroffen & set(gruppen):
+        rest = [it for it in gruppen[k] if pfad(it) not in weg]
+        gruppen[k] = rest
+        if len(rest) > 1:
+            mehr[k] = sortiert(rest)
+        else:
+            mehr.pop(k, None)
+    _letzte[0] = (stand, [it for it, _k in paare], rest_extra,
+                  ([k for _it, k in paare], gruppen, mehr))
+    return True
+
+
 def titel_zaehlen(node, luft=None, happen=256):
     """BUILD 381: wieviele TITEL stecken in einem Kategorie-Baum?
 

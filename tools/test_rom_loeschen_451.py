@@ -56,6 +56,7 @@ da = {SD, U0}
 RL.MEDIEN, RL.SD = M, SD
 RL._da = lambda p: p in da
 RL.KORB_DATEI = os.path.join(SD, "frontend", "rom_papierkorb.json")
+RL.MRA_MERKER = os.path.join(SD, "frontend", "mra_zips.pkl")
 RL.SCHALTER = os.path.join(SD, "frontend", "rom_loeschen_an")
 SNES, PSX, MAME = U0 + "/games/SNES", U0 + "/games/PSX", U0 + "/games/mame"
 
@@ -254,7 +255,7 @@ try:
     nutz.lesen(lambda i, n: gel.append(i))
     erst = len(gel)
     nutz.lesen(lambda i, n: gel.append(i))
-    check("zweites Mal: nichts neu gelesen", erst and len(gel) == erst, gel)
+    check("zweites Mal: nichts neu gelesen", nutz.gelesen == 0 and erst, gel)
     neu = mra(ALT + "/Neu.mra", "sf2.zip")
     nutz.lesen()
     check("eine neue .mra wird bemerkt", ("sf2.zip", 1)
@@ -477,7 +478,7 @@ try:
     fe._wizard_choice = wahl
     seiten = []
     fe._textseite = lambda ti, z, hint=None: seiten.append(z)
-    fe._aufr_fortschritt = lambda k: (lambda *a: False)
+    fe._aufr_fortschritt = lambda k, **_kw: (lambda *a: False)
     tasten = []
     fe._ne_warten = lambda: tasten.pop(0) if tasten else "back"
 
@@ -599,7 +600,7 @@ try:
           and not os.path.exists(sf_u)
           and not any("Street Fighter" in n for n in liste())
           and any("Pac-Man" in n for n in liste()), liste())
-    fe._aufr_fortschritt = lambda k: (lambda *a: True)
+    fe._aufr_fortschritt = lambda k, **_kw: (lambda *a: True)
     fe._rl_nutzung = None
     waehle("Pac-Man")
     v = baum()

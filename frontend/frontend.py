@@ -18126,6 +18126,10 @@ class Frontend:
                     _lt0 = time.monotonic()
                     if self._aufraeum_tick():
                         self._leerlauf_buchen("Aufraeumen", _lt0)
+                    # Build 454: .mra-Dateien fuers Loeschen lesen
+                    _lt0 = time.monotonic()
+                    if self._rl_vorab_tick():
+                        self._leerlauf_buchen("Arcade-ZIPs", _lt0)
                 if need_mq and not any_dialog and not nav_active:
                     self.marquee_tick()
                 # Beim schnellen Scrollen uebersprungene Cover ~COVER_SETTLE
@@ -27770,15 +27774,18 @@ class Frontend:
             self.draw(t("ar_spiele_weg", weg), prominent=True)
         return True
 
-    def _aufr_fortschritt(self, titel_key):
+    def _aufr_fortschritt(self, titel_key, erst_nach=0.0):
         """fortschritt(nr, anzahl, ...) fuer fe/aufraeumen.py: zeichnet
-        hoechstens zehnmal je Sekunde, eine Taste bricht ab."""
+        hoechstens zehnmal je Sekunde, eine Taste bricht ab. erst_nach: so
+        viele Sekunden lang nichts zeigen (was dann schon fertig ist,
+        blitzt nicht auf)."""
         t0 = time.monotonic()
         zuletzt = [None]
 
         def melden(nr=0, anzahl=1, *_rest):
             jetzt = time.monotonic()
-            if zuletzt[0] is not None and jetzt - zuletzt[0] < 0.1:
+            if jetzt - t0 < erst_nach or (
+                    zuletzt[0] is not None and jetzt - zuletzt[0] < 0.1):
                 return False
             zuletzt[0] = jetzt
             self._draw_prewarm_progress(nr, max(1, anzahl), 0, t0,
@@ -27971,10 +27978,14 @@ class Frontend:
         """Der gemeinsame Plan fuer eine oder mehrere Fassungen."""
         titel = display_name(items[0][0]) if len(items) > 1 else items[0][0]
         if VERSIONEN.ist_arcade(items[0]):
-            nutzung = getattr(self, "_rl_nutzung", None)
-            if nutzung is None:
-                nutzung = self._rl_nutzung = RL.ZipNutzung()
-            nutzung.lesen(self._aufr_fortschritt("rl_prueft"))
+            self._rl_vorab = None        # jetzt hier, nicht nebenher
+            nutzung = self._rl_zipnutzung()
+            t0 = time.monotonic()
+            nutzung.lesen(self._aufr_fortschritt("rl_prueft",
+                                                 erst_nach=0.4))
+            LOG("ROM loeschen: Arcade-ZIPs geprueft in %.0f ms (%d .mra neu "
+                "gelesen)" % ((time.monotonic() - t0) * 1000.0,
+                              nutzung.gelesen))
 
             def zips(mra):
                 d = ARCADE.mra_lesen(mra)
@@ -28000,6 +28011,37 @@ class Frontend:
                 pfad, endungen, [w for w, _sk in wurzeln], sk, discs,
                 zip_namen=SCAN._zip_namen))
         return plan
+
+    def _rl_zipnutzung(self):
+        if getattr(self, "_rl_nutzung", None) is None:
+            self._rl_nutzung = RL.ZipNutzung(merker=RL.MRA_MERKER)
+        return self._rl_nutzung
+
+    RL_VORAB_RUHE = 5.0
+    RL_VORAB_S = 0.015
+
+    def _rl_vorab_tick(self):
+        """Build 454: die .mra-Dateien schon im Leerlauf lesen (nur, wenn
+        Loeschen erlaubt ist), einmal je Sitzung, in kleinen Happen. Beim
+        allerersten Mal sind es Tausende; sonst wartete darauf, wer das
+        erste Arcade-Spiel loescht. True, wenn gearbeitet wurde."""
+        vorab = getattr(self, "_rl_vorab", False)
+        if (vorab is None or time.monotonic() - self._last_input_time
+                < self.RL_VORAB_RUHE or not RL.an()):
+            return False
+        try:
+            if vorab is False:
+                vorab = self._rl_vorab = self._rl_zipnutzung().schritte()
+            ende = time.perf_counter() + self.RL_VORAB_S
+            for _ in vorab:
+                if time.perf_counter() >= ende:
+                    return True
+            LOG("ROM loeschen: Arcade-ZIPs vorbereitet (%d .mra neu gelesen)"
+                % self._rl_nutzung.gelesen)
+        except Exception:                                # noqa: BLE001
+            LOG("ROM loeschen: Vorbereiten:\n" + traceback.format_exc())
+        self._rl_vorab = None
+        return True
 
     def _rl_seite(self, titel, zeilen, hint="rl_hinweis_zurueck"):
         self._textseite(titel, zeilen, hint=t(hint))
@@ -28059,9 +28101,17 @@ class Frontend:
         return self._rl_ausfuehren(plan, wahl)
 
     def _rl_ausfuehren(self, plan, items):
+        t0 = time.monotonic()
         arcade = VERSIONEN.ist_arcade(items[0])
-        wurzeln = SCAN.rom_wurzeln()
-        pfade = [VERSIONEN.pfad(it) for it in items]
+        wurzeln = self._rom_wurzeln_holen()
+        spiele = [VERSIONEN.pfad(it) for it in items]
+        dateien = [p for p, _g in plan.teile]
+        try:
+            vor = SCAN.weg_vorbereiten(dateien, arcade)
+        except Exception:                                # noqa: BLE001
+            LOG("ROM loeschen:\n" + traceback.format_exc())
+            vor = None
+        self._rl_melder_leeren()
         eintrag, grund = RL.verschieben(
             plan, "ARCADE" if arcade else items[0][2][2],
             wurzeln=() if arcade else [w for w, _sk in wurzeln])
@@ -28069,23 +28119,143 @@ class Frontend:
             return t("rl_grund_" + grund)
         LOG("ROM loeschen: %r in den Papierkorb (%d Dateien, %s): %s"
             % (plan.titel, len(plan.teile), SPLATZ.menge(plan.groesse),
-               ", ".join(p for p, _g in plan.teile)))
+               ", ".join(dateien)))
+        t1 = time.monotonic()
         if not arcade:
-            favs = spiele_vergessen(pfade)
+            favs = spiele_vergessen(spiele)
             if favs:
                 RL.extra_setzen(eintrag["id"], {"favoriten": favs})
-        self._rl_neu_aufbauen([p for p, _g in plan.teile], arcade, True)
+        t2 = time.monotonic()
+        # Build 454: wir wissen, was weg ist - nur wenn das nicht reicht,
+        # wird gelesen wie bis Build 453.
+        per = None
+        if vor is not None:
+            try:
+                per = SCAN.weg_nachtragen(vor, spiele + dateien)
+            except Exception:                            # noqa: BLE001
+                LOG("ROM loeschen:\n" + traceback.format_exc())
+                SCAN.spieleliste_vergessen()
+        flott = per is not None and self._rl_aus_der_liste(
+            set(spiele + dateien), items, per, {"ARCADE"} if arcade
+            else set(w[0] for w in vor["wurzeln"]))
+        if not flott:
+            self._rl_neu_aufbauen(dateien, arcade, per is not None)
+        self._rl_melder_leeren(dateien)
+        LOG("ROM loeschen: %.0f ms (verschieben %.0f, Favoriten %.0f, "
+            "Liste %.0f%s)" % (
+                (time.monotonic() - t0) * 1000.0, (t1 - t0) * 1000.0,
+                (t2 - t1) * 1000.0, (time.monotonic() - t2) * 1000.0,
+                "" if flott else ", neu eingelesen"))
         return t("rl_fertig", plan.titel)
 
-    def _rl_neu_aufbauen(self, pfade, arcade, weg):
-        """Die Liste stimmt sofort wieder - gelesen wird nur, was sich
-        geaendert hat."""
+    def _rl_melder_leeren(self, eigene=()):
+        """Was inotify gesehen hat, abholen. Unsere eigenen Ordner zaehlen
+        nicht - sonst liest der ROM-Waechter zwei Sekunden nach jedem
+        Loeschen alles noch einmal ein (so war es bis Build 453). Alles
+        andere wird vorgemerkt wie in _rom_beobachten()."""
+        try:
+            jetzt = time.monotonic()
+            ordner = set()
+            for p in eigene:
+                # samt der Ordner darueber: ein leer gewordener ging mit
+                while len(p) > 1:
+                    p = os.path.dirname(p)
+                    ordner.add(p)
+            fremd = [o for o in self._rom_melder.abholen(jetzt)
+                     if o.rstrip("/") not in ordner]
+            if not fremd:
+                return
+            wurzeln = self._rom_wurzeln_holen()
+            self._rom_sk_offen |= set(
+                sk for sk in (system_zu_pfad(o, wurzeln) for o in fremd)
+                if sk)
+            self._rom_letzte = jetzt
+            self._rom_auto_offen = os.path.basename(fremd[0].rstrip("/"))
+        except Exception:                                # noqa: BLE001
+            LOG("ROM-Waechter:\n" + traceback.format_exc())
+
+    def _rl_aus_der_liste(self, weg, geloescht, per, systeme):
+        """Die geloeschten Eintraege aus allen Kategorien nehmen und an
+        Ort und Stelle bleiben. False: das geht hier nicht, neu aufbauen
+        (der Ordner oder die Kategorie, in der man steht, ist leer)."""
+        items = self._display_items()
+        name = items[self.item_i][0] if 0 <= self.item_i < len(items) \
+            else None
+        abstand = max(0, self.item_i - getattr(self, "scroll", 0))
+        zuletzt = (t("continue_cat"), t("recent_cat"))
+        favoriten = t("favorites_cat")
+        abgeleitet = zuletzt_neu = favoriten_leer = False
+        for n, node, sk in self.cats:
+            if (sk is not None and sk not in systeme) or (
+                    sk is None and n == "System"):
+                continue
+            fassungen = node.get("_alternativen")
+            if not SCAN.baum_ohne(node, weg):
+                continue
+            if sk == "ARCADE" and fassungen is not None:
+                # Tausende Fassungen: nur die geloeschten herausnehmen,
+                # nicht alle neu sammeln und gruppieren.
+                node["_alternativen"] = [it for it in fassungen
+                                         if it[2] not in weg]
+                self._arcade_warm = [node, namen_stand(), None] \
+                    if VERSIONEN.gruppen_ohne(weg) else None
+            leer = not node["items"] and not node["folders"]
+            if sk is None and n in zuletzt:
+                zuletzt_neu = True
+            elif sk is None and n == favoriten:
+                favoriten_leer = leer
+            elif leer:
+                return False
+            else:
+                abgeleitet |= sk is None or n.rsplit(" (", 1)[0] in getattr(
+                    self, "_gemerkte_namen", ())
+        self._attract_pool = None
+        self._zm_veraltet = True
+        self._kategorie_position = {}
+        self._kat_zahlen_cache = self._kat_titel = None
+        self._aufr_faellig = True
+        self._anzeige_geaendert()
+        self._filter_cache = None
+        if per:
+            self._romwacht.merken(self._beobachtete_ordner(), per)
+            namen = set(e.get("label") for e in _load_favorites_raw())
+            self._favorites_set -= set(it[0] for it in geloescht) - namen
+        if zuletzt_neu:
+            self._sync_recent_category()
+        if favoriten_leer:
+            self._sync_favorites_category()
+        if abgeleitet:
+            # Sammlungen, gemerkte Filter, Erfolgsjaeger: der Eintrag ist
+            # weg, ihre Zahl im Namen kommt im naechsten ruhigen Moment
+            # auf der Hauptseite.
+            self._ra_categories_dirty = True
+        if self.page != 1:
+            return True
+        node = self.cats[self.cat_i][1]
+        for teil in self.nav_path:
+            node = node["folders"].get(teil)
+            if node is None:
+                return False
+        items = self._display_items()
+        if not items:
+            return False
+        self.item_i = next((i for i, it in enumerate(items)
+                            if it[0] == name),
+                           min(self.item_i, len(items) - 1))
+        self.scroll = max(0, self.item_i - abstand)
+        self.marquee_reset()
+        return True
+
+    def _rl_neu_aufbauen(self, pfade, arcade, baum_stimmt):
+        """Neu einlesen, was sich geaendert hat, und neu aufbauen: nach dem
+        Zurueckholen, und beim Loeschen, wenn _rl_aus_der_liste() nicht
+        reicht."""
         systeme = set()
         if not arcade:
             for w, sk in SCAN.rom_wurzeln():
                 if any(p.startswith(w.rstrip("/") + "/") for p in pfade):
                     systeme.add(sk)
-        elif not weg or not SCAN.arcade_baum_ohne(pfade):
+        elif not baum_stimmt:
             SCAN.arcade_baum_vergessen()
         self._favorites_set = set(
             e.get("label") for e in _load_favorites_raw() if "label" in e)
@@ -28142,8 +28312,10 @@ class Frontend:
                 if wie == "ok":
                     favoriten_zurueck((e.get("extra") or {}).get(
                         "favoriten"))
-                    self._rl_neu_aufbauen([te["von"] for te in e["teile"]],
-                                          e.get("system") == "ARCADE", False)
+                    pfade = [te["von"] for te in e["teile"]]
+                    self._rl_neu_aufbauen(pfade, e.get("system") == "ARCADE",
+                                          False)
+                    self._rl_melder_leeren(pfade)
                     meldung = t("rl_wieder_da", e["titel"])
                 else:
                     meldung = t("rl_zurueck_" + wie)

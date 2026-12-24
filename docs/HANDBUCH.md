@@ -4748,13 +4748,19 @@ einem Spiel **Spiel löschen …** – bei Konsolen, Computern und Arcade.
 - **Spielstände bleiben immer.** Zu einem Spiel gehören alle Discs, die
   Spuren einer `.cue` und die Musik von MSU-1-Spielen.
 - **Arcade:** Viele Spiele teilen sich ZIP-Dateien. Dragend liest vorher
-  alle `.mra` und lässt jede ZIP liegen, die ein anderes Spiel nennt. Beim
-  ersten Mal dauert das einen Moment. Update All lädt gelöschte
+  alle `.mra` und lässt jede ZIP liegen, die ein anderes Spiel nennt. Seit
+  Build 454 merkt es sich das (`mra_zips.pkl` im Frontend-Ordner) und liest
+  beim nächsten Mal nur, was neu ist; das erste Lesen erledigt es, während
+  du nichts drückst. Update All lädt gelöschte
   Arcade-Spiele unter Umständen wieder herunter.
 - **Nicht möglich** ist es bei einem Archiv mit mehreren Spielen, bei
   DOS-Festplatten-Abbildern und bei Verknüpfungen. Dragend sagt dann,
   warum.
 - Die Cover bleiben, bis du **Aufräumen** benutzt.
+- **Seit Build 454 geht es fast sofort:** Dragend nimmt das Spiel aus der
+  Liste, statt das System neu einzulesen. Neu gelesen wird nur noch, wenn
+  sich dadurch die Ordner ändern (etwa ein Ordner mit nur noch einem Spiel)
+  oder inzwischen Spiele dazugekommen sind.
 
 ## 13g. Erste Hilfe (seit Build 377)
 

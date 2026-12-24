@@ -416,33 +416,6 @@ def _arcade_tree_cached(path, force=False, melden=None):
     _save_arcade_tree_cache({"path": path, "sig": sig, "node": node})
     return node
 
-def arcade_baum_ohne(pfade):
-    """Build 451: geloeschte Spiele aus dem gemerkten Arcade-Baum nehmen,
-    ohne ihn neu einzulesen (Tausende Dateien). Die Aenderungszeit des
-    Ordners allein verriete eine in _alternatives geloeschte .mra nicht -
-    siehe den Kommentar bei ARCADE_TREE_CACHE."""
-    pfade = set(pfade)
-    merker = _load_arcade_tree_cache()
-    node = merker.get("node")
-    if not node:
-        return False
-
-    def ohne(n):
-        n["items"] = [it for it in n["items"] if it[2] not in pfade]
-        for name in list(n["folders"]):
-            sub = n["folders"][name]
-            ohne(sub)
-            if not sub["items"] and not sub["folders"]:
-                del n["folders"][name]
-    ohne(node)
-    try:
-        merker["sig"] = int(os.path.getmtime(merker["path"]))
-    except (OSError, KeyError):
-        return False
-    _save_arcade_tree_cache(merker)
-    return True
-
-
 def arcade_baum_vergessen():
     """Beim naechsten Aufbau neu einlesen (Build 451)."""
     try:
@@ -541,6 +514,19 @@ def letzter_abdruck():
     return _LETZTER_ABDRUCK[0]
 
 
+def _ortskennung(base, netz):
+    """"nas:", "usb:" oder "fat:" - siehe _games_signature()."""
+    if any(base == mp or base.startswith(mp.rstrip("/") + "/")
+           for mp in netz):
+        return "nas:"
+    return "usb:" if "/media/usb" in base else "fat:"
+
+
+def _abdruck_ordnung(e):
+    """Sortierung der Eintraege im Fingerabdruck."""
+    return (e[0], e[1] is None, e[1])
+
+
 def _games_signature():
     """Schneller Fingerabdruck der ROM-Ordner (ohne Tiefensuche):
     existierende Wurzeln + deren mtime. Aendert sich der Inhalt einer
@@ -609,13 +595,7 @@ def _games_signature():
         # ortsunabhaengig wie "usb:"/"fat:" (nur Kennung + relativer
         # Ordnername, siehe Erklaerung oben), aendert sich also nicht,
         # wenn die Freigabe einmal woanders eingehaengt wird.
-        if any(base == mp or base.startswith(mp.rstrip("/") + "/")
-               for mp in netz):
-            tag = "nas:"
-        elif "/media/usb" in base:
-            tag = "usb:"
-        else:
-            tag = "fat:"
+        tag = _ortskennung(base, netz)
         for _d, sk, folders, _r, _e in GAME_SYSTEMS:
             for folder in folders:
                 root = os.path.join(base, folder)
@@ -702,7 +682,7 @@ def _games_signature():
                 per_syskey.setdefault("AMIGA", []).append(entry)
     except Exception:                                    # noqa: BLE001
         pass
-    sig.sort(key=lambda t: (t[0], t[1] is None, t[1]))
+    sig.sort(key=_abdruck_ordnung)
     global _LETZTE_SIGNATUR_MIT_NAS
     _LETZTE_SIGNATUR_MIT_NAS = any(e[0].startswith("nas:") for e in sig)
     sig.append(("__scan_logic_version__", SCAN_LOGIC_VERSION))
@@ -719,7 +699,7 @@ def _games_signature():
     # Schalter bis zum naechsten ohnehin faelligen Neuscan nichts.
     sig.append(("__multidisc__", 1 if multidisc_buendeln() else 0))
     for sk in per_syskey:
-        per_syskey[sk].sort(key=lambda t: (t[0], t[1] is None, t[1]))
+        per_syskey[sk].sort(key=_abdruck_ordnung)
     _LETZTER_ABDRUCK[0] = per_syskey
     return sig, per_syskey
 
@@ -1885,6 +1865,226 @@ def scan_games(force=False, progress_cb=None, warte_cb=None,
             # Knoten haengt oder seine Liste umbaut.
             _SPEICHER["cats"] = _frisch(cats)
     return cats
+
+
+# ----------------------------------------------------------------------
+# EIN SPIEL IST WEG - OHNE NEU EINZULESEN (Build 454)
+# ----------------------------------------------------------------------
+#
+# NUTZER: "das loeschen der spiele dauert immer etwas". Nach jedem Loeschen
+# wurde das ganze System neu von der Platte gelesen, die Cache-Datei mit
+# allen Systemen neu geschrieben und jede Kategorie neu gebaut - obwohl
+# Dragend selbst weiss, was es gerade verschoben hat.
+#
+#   weg_vorbereiten()   VOR dem Verschieben: ist alles auf dem Stand, den
+#                       wir kennen? Sonst None, und der Aufrufer nimmt den
+#                       alten Weg (neu lesen).
+#   weg_nachtragen()    DANACH: den Eintrag aus der gemerkten Liste nehmen,
+#                       die neue Zeit des Ordners eintragen, in der Datei
+#                       nur dieses eine System ersetzen.
+#
+# DER FINGERABDRUCK wird nicht neu gebildet, sondern nur beim betroffenen
+# Ordner nachgezogen. Hat sich woanders etwas geaendert, passt er danach
+# weiterhin nicht - und es wird wie immer nachgelesen.
+
+# Diese Systeme bekommen Eintraege, die nicht aus ihrem Ordner stammen
+# (fe/computer.py) - hier wird immer neu gelesen.
+NICHT_NACHTRAGEN = ("AMIGA", "AO486")
+
+
+def _abdruck_wurzeln(dateien):
+    """[(Systemkey, Kennung im Fingerabdruck, Ordner)] fuer jeden
+    Systemordner, in dem eine dieser Dateien liegt."""
+    raus = []
+    netz = _netz_mountpunkte()
+    for base in fe.paths.GAMES_BASES:
+        tag = _ortskennung(base, netz)
+        for eintrag in list(GAME_SYSTEMS) + list(OPTIONAL_GAME_SYSTEMS):
+            for folder in eintrag[2]:
+                root = os.path.join(base, folder)
+                if any(d.startswith(root + "/") for d in dateien):
+                    raus.append((eintrag[1], tag + folder, root))
+    return raus
+
+
+def _ordnerzeit(pfad):
+    try:
+        return int(os.path.getmtime(pfad))
+    except OSError:
+        return None
+
+
+def weg_vorbereiten(dateien, arcade=False):
+    """Vor dem Loeschen: der Stand fuer weg_nachtragen() - oder None."""
+    if arcade:
+        merker = _load_arcade_tree_cache()
+        if not merker.get("node") or merker.get("path") is None \
+                or merker.get("sig") != _ordnerzeit(merker["path"]):
+            return None
+        return {"arcade": merker}
+    if (_SPEICHER["cats"] is None or _VORLADEN["faden"] is not None
+            or _datei_stand() != _SPEICHER["datei"]):
+        return None
+    try:
+        sig, per, _handle = _cache_kopf_lesen()
+    except Exception:                                    # noqa: BLE001
+        return None
+    wurzeln = _abdruck_wurzeln(dateien)
+    if sig != _SPEICHER["sig"] or not per or not wurzeln:
+        return None
+    for sk, kennung, root in wurzeln:
+        if sk in NICHT_NACHTRAGEN or (kennung, _ordnerzeit(root)) \
+                not in [tuple(e) for e in per.get(sk, ())]:
+            return None
+    return {"sig": sig, "per": per, "wurzeln":
+            [w + (_ordnerzeit(w[2]),) for w in wurzeln]}
+
+
+def _spielpfad(item):
+    """Der Pfad eines Eintrags ("game": erstes Feld, sonst arg selbst)."""
+    arg = item[2] if len(item) > 2 else None
+    if isinstance(arg, (tuple, list)):
+        arg = arg[0] if arg else None
+    return arg if isinstance(arg, str) else None
+
+
+def _ohne_weg(items, weg):
+    """Die Eintraege, deren Pfad nicht in weg steht. Ein System hat bis zu
+    20000 davon, deshalb der Blick auf das Feld ohne Funktionsaufruf."""
+    try:
+        return [it for it in items if (it[2][0] if type(it[2]) is tuple
+                                       else it[2]) not in weg]
+    except (IndexError, TypeError):
+        return [it for it in items if _spielpfad(it) not in weg]
+
+
+def _knoten(node):
+    offen = [node]
+    while offen:
+        n = offen.pop()
+        yield n
+        offen.extend(n["folders"].values())
+
+
+def baum_ohne(node, weg):
+    """Eintraege aus einem Baum nehmen; leere Unterordner gehen mit. Die
+    Listen werden ersetzt, nicht veraendert (sie koennen geteilt sein), und
+    die "_"-Merker aller Knoten fallen. -> Zahl der Eintraege."""
+    zahl = 0
+    for n in _knoten(node):
+        rest = _ohne_weg(n["items"], weg)
+        if len(rest) != len(n["items"]):
+            zahl += len(n["items"]) - len(rest)
+            n["items"] = rest
+    if zahl:
+        def leere_weg(n):
+            for name, sub in list(n["folders"].items()):
+                leere_weg(sub)
+                if not sub["items"] and not sub["folders"]:
+                    del n["folders"][name]
+        leere_weg(node)
+        for n in _knoten(node):
+            for k in [k for k in n if k.startswith("_")]:
+                del n[k]
+    return zahl
+
+
+def _form_bleibt(node, weg, wurzeln):
+    """Bleibt die Ordnerstruktur, wie sie ist? Ein Ordner mit nur noch
+    einem Spiel verschwindet beim Einlesen (_einzelspiel()), und zwar je
+    Laufwerk - das bildet hier niemand nach, dann wird neu gelesen."""
+    for n in _knoten(node):
+        rest = _ohne_weg(n["items"], weg)
+        if len(rest) == len(n["items"]):
+            continue
+        if n is node:
+            if not rest and not n["folders"]:
+                return False
+            continue
+        rest = [_spielpfad(it) or "" for it in rest]
+        for p in (_spielpfad(it) for it in n["items"]):
+            if p not in weg:
+                continue
+            root = next((w[2] for w in wurzeln
+                         if p.startswith(w[2] + "/")), None)
+            if root is None or sum(
+                    q.startswith(root + "/") for q in rest) < 2:
+                return False
+    return True
+
+
+def _cache_teil_schreiben(sig, per, neu):
+    """Die Cache-Datei mit neuem Kopf; neu gepackt werden nur die Systeme
+    in `neu` ({Systemkey: Knoten}), der Rest wird Byte fuer Byte
+    uebernommen."""
+    _sig, _per, handle = _cache_kopf_lesen()
+    if handle[0] != "neu":
+        raise ValueError("alte Cache-Fassung")
+    tmp = GAMES_CACHE + ".tmp%d" % os.getpid()
+    try:
+        with open(handle[1], "rb") as alt, open(tmp, "wb") as f:
+            inhalt = []
+            for disp, sk, start, laenge in handle[2]:
+                ab = f.tell()
+                if sk in neu:
+                    pickle.dump(neu[sk], f, protocol=pickle.HIGHEST_PROTOCOL)
+                else:
+                    alt.seek(start)
+                    f.write(alt.read(laenge))
+                inhalt.append((disp, sk, ab, f.tell() - ab))
+            kopf_start = f.tell()
+            pickle.dump({"fassung": CACHE_FASSUNG, "sig": sig,
+                         "per_syskey": per, "inhalt": inhalt},
+                        f, protocol=pickle.HIGHEST_PROTOCOL)
+            f.write(struct.pack("<Q", kopf_start))
+        os.replace(tmp, GAMES_CACHE)
+    except Exception:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def weg_nachtragen(vor, weg):
+    """Nach dem Loeschen. weg: die Pfade der Spiele und Dateien.
+    -> {Systemkey: Fingerabdruck} (Arcade: {}), oder None: neu lesen."""
+    weg = set(weg)
+    if "arcade" in vor:
+        merker = vor["arcade"]
+        baum_ohne(merker["node"], weg)
+        merker["sig"] = _ordnerzeit(merker["path"])
+        _save_arcade_tree_cache(merker)
+        return {}
+    sks = set(w[0] for w in vor["wurzeln"])
+    knoten = {}
+    for _disp, node, sk in _SPEICHER["cats"]:
+        if sk in sks:
+            if not _form_bleibt(node, weg, vor["wurzeln"]):
+                spieleliste_vergessen()
+                return None
+            knoten[sk] = node
+    sig = [tuple(e) for e in vor["sig"]]
+    per = dict((sk, list(e)) for sk, e in vor["per"].items())
+    for sk, kennung, root, zeit in vor["wurzeln"]:
+        alt, neu = (kennung, zeit), (kennung, _ordnerzeit(root))
+        for liste in (sig, per[sk]):
+            liste[liste.index(alt)] = neu
+        per[sk].sort(key=_abdruck_ordnung)
+    schluss = [e for e in sig if e[0].startswith("__")]
+    sig = sorted((e for e in sig if not e[0].startswith("__")),
+                 key=_abdruck_ordnung) + schluss
+    for node in knoten.values():
+        baum_ohne(node, weg)
+    try:
+        _cache_teil_schreiben(sig, per, knoten)
+    except Exception as e:                               # noqa: BLE001
+        LOG("Spieleliste: Nachtragen fehlgeschlagen: %s" % e)
+        spieleliste_vergessen()
+        return None
+    _SPEICHER["sig"], _SPEICHER["datei"] = sig, _datei_stand()
+    ordner_merken(sig)
+    return per
 
 
 def _wrap_flat(items_list):

@@ -16135,3 +16135,41 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   will, nimmt als Ordner eine Datei.
 - PRUEFUNG: `test_start_453.py`.
 - Volle Testreihe: 311 Tests, alle gruen. Mutationen: mut453 21/21 rot.
+
+## Nachtrag Build 454
+
+- BENCH 36 VOM GERAET (Build 453): bedienbar nach 7,2 s (452: 15,3; 451:
+  10,5). "Module geladen" 1021 ms - das uebersetzt jetzt das Update.
+  "Logo-Miniaturen beauftragt" 1875 -> 55 ms, dafuer "Logos zum Laden
+  vorgemerkt" 404 ms (die Karte ist an der Stelle zum ersten Mal kalt).
+  Groesste Reste: erstes Menuebild 1098 ms, scan_games() 948 ms.
+- LOESCHEN, NUTZER: "das loeschen der spiele dauert immer etwas". Vier
+  Ursachen, alle nach dem Verschieben: feste Wartezeit auf die
+  USB-Laufwerke (~1 s), das ganze System neu von der Platte und die
+  Cache-Datei mit allen Systemen neu, jede Kategorie neu gebaut - und zwei
+  Sekunden spaeter dasselbe noch einmal, weil der ROM-Waechter unser eigenes
+  Loeschen ueber inotify gemeldet bekam. Arcade: nach jedem Loeschen wurden
+  alle .mra der Karte neu gelesen (bei ihm ueber 22000).
+- JETZT: SCAN.weg_vorbereiten() prueft VOR dem Verschieben, ob der bekannte
+  Stand stimmt, weg_nachtragen() zieht danach nur den betroffenen Ordner im
+  Fingerabdruck nach (alles andere behaelt seine alte Zeit, eine fremde
+  Aenderung faellt also weiter auf) und ersetzt in der Cache-Datei nur das
+  eine System. _rl_aus_der_liste() nimmt den Eintrag aus den Kategorien.
+- NEU GELESEN wird weiterhin, wenn sich die Form aendert (_form_bleibt():
+  ein Ordner mit nur noch einem Spiel verschwindet beim Einlesen, und zwar
+  je Laufwerk), bei AMIGA/AO486 und wenn etwas nicht passt.
+- ZipNutzung: je Ordner Zeit + je .mra (Groesse, Zeit, ZIPs), auf der Karte
+  in mra_zips.pkl. Ein ueberschriebenes .mra aendert die Zeit des Ordners
+  nicht - hat der Downloader seit dem letzten Mal gearbeitet, wird deshalb
+  jede Datei verglichen. GRENZE: von Hand am PC ueberschrieben (gleicher
+  Name) faellt erst nach dem naechsten Update All auf; schlimmstenfalls
+  liegt eine noch gebrauchte ZIP im Papierkorb.
+- PC, 12000 Spiele + 22859 .mra (scratch/zeit454.py): SNES 1060 -> 15 ms,
+  Arcade 730 -> 48 ms, je Loeschen samt Dialog. Am Geraet steht die Zeit
+  jetzt im Log ("ROM loeschen: ... ms").
+- PRUEFUNG: `test_loeschen_flott_454.py` - Massstab ist ueberall ein
+  vollstaendiges Neu-Einlesen.
+- test_ansichten: verglich die Fehlliste ALLER Ansichten mit einer. Gruen
+  war das nur, solange der Aufbau die Miniaturen selbst rechnen liess (bis
+  Build 452) - jetzt zaehlen nur die Kaesten der Ansicht.
+- Volle Testreihe: 312 Tests, alle gruen. Mutationen: mut454 37/37 rot.

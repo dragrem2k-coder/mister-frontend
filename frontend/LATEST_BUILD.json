@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-453",
-  "summary": "Der erste Start nach einem Update dauert nicht mehr so lange, und das Menü kommt nach dem Einschalten früher. Dafür braucht das Update bis zu einer halben Minute länger.",
-  "details": "BUILD 453. Installer und Frontend_Update.sh uebersetzen auch fe/*.py vor (bisher nur frontend.py). Aufbau fragt nur noch nach den Logos der sichtbaren Ansicht, die uebrigen kommen im Nachzug (_logos_nachzug()) und in der ersten Bedienpause. startliste.txt: frontend_boot.sh liest die Logos der Startseite, die kleinen Dateien und den Arcade-Baum voraus. Test: test_start_453.py."
+  "build_id": "2026-11-28-454",
+  "summary": "Spiele löschen geht jetzt fast sofort: Dragend nimmt das Spiel aus der Liste, statt danach alles neu einzulesen. Auch bei Arcade.",
+  "details": "BUILD 454. Loeschen ohne Neueinlesen: SCAN.weg_vorbereiten()/weg_nachtragen() ziehen Liste, Cache-Datei und Fingerabdruck nach, _rl_aus_der_liste() die Kategorien, VERSIONEN.gruppen_ohne() die Arcade-Fassungen. ZipNutzung merkt sich je Ordner und .mra die ZIPs (mra_zips.pkl), Vorlauf im Leerlauf. ROM-Waechter liest nach eigenem Loeschen nicht mehr nach. Test: test_loeschen_flott_454.py."
 }
