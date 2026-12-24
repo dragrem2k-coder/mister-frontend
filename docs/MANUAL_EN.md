@@ -39,8 +39,8 @@ searchable:
 </p>
 <p align="center"><sub>Left: Trophy Room - cover of your most-played game, favorite system, achievement counter &nbsp;|&nbsp; Right: Year in Review - limited to the current calendar year, not "since records began"</sub></p>
 
-**Three views, everywhere** - both the game list *and* the main page can
-be switched between list, grid and gallery (section 8r):
+**Views to choose from** - the game list has four (list, grid, gallery,
+cover flow), the main page six (section 8r). Three of them:
 
 <p align="center">
   <img src="../screenshots/preview_9_liste_raster.png" width="280" alt="Game list as a dense grid">
@@ -373,8 +373,8 @@ Arcade, Scripts, System) as a large list; Enter/A opens a category on
 page 2, where the game list is on the left and, for game systems, a wide
 boxart+info column is on the right.
 
-**The "System" category is divided into 7 thematic groups**
-(RetroAchievements, Statistics & Achievements, Display & Sound, Options,
+**The "System" category is divided into 8 thematic groups**
+(RetroAchievements, Dragend Town, Statistics & Achievements, Display & Sound, Options,
 Input & Language, Info, Maintenance) - just like with your own ROM
 subfolders, click in once, then select the desired setting. All the
 individual functions further down in this README ("System menu -> ...")
@@ -427,11 +427,15 @@ real network traffic.
 | F8 / L2 button                      | Toggle favorite (game entries only) |
 | R2 button (pad)                     | Switch picture: cover -> screenshot -> title screen, only what exists (section 8e-2, since build 294) |
 | F7                                  | Toggle completed status (game entries only) |
-| 3x Select in a row (pad)           | Quit confirmation (like ESC) |
+| **F10** (keyboard) / **hold Select + Y** (pad) | Switch the view (section 8r). Only applies to what you see right now and saves nothing |
+| **F3 / F4** (keyboard) / **hold Select + L / R** (pad) | Jump to the start or end of the list |
+| **F6** (keyboard) / **hold Select + X** (pad) | RetroAchievements showcase for the highlighted game |
+| **Hold Select + A** (pad) | Full-text search with a letter grid on screen |
+| Select alone (pad) | Briefly shows these combinations |
 | In a running game: **F1** on the keyboard | Straight back to the frontend, no hold time and no detour through the MiSTer OSD |
 | **X** (pad) / **F1** (keyboard) in the list | Context menu (game info, manual, favourite, search, filter, letter, view, random) - since build 327 it scrolls when not all entries fit on screen (^ and v at the edge) |
 | In a running game: Esc on the keyboard, hold ~0.6 s | Same as F1, but with a hold time - needed because many games use Esc for their own pause menu |
-| In a running game: **Start + Select + L + R** on the pad, hold together briefly (since build 326) | Same as F1. Works with the Nintendo Pro Controller, Joy-Con and pads in Switch mode (e.g. 8BitDo) - Start is "+" there, Select is "−" |
+| In a running game: **Start + Select + L + R** on the pad, hold together briefly (since build 326) | Same as F1. Since build 380 it works with every pad except on SNAC; on the Pro Controller Start is "+", Select is "−" |
 | In a running game: **F5** on the keyboard | Reset the running core, no hold time (all cores, including RA - does NOT reload the core, RA progress is kept) |
 | / or F2 (keyboard) | Start full-text search - matches anywhere in the name, not just the start (both keys trigger the exact same function) |
 | In a running game: F12 -> "Exit to Menu Core" | Alternative via MiSTer's own menu |
@@ -439,9 +443,9 @@ real network traffic.
 **Returning from a running game:** As soon as a core is running, MiSTer
 completely locks the normal keyboard/pad layer (verified: `cat
 /dev/input/eventX` returns 0 bytes during a game, no matter what you
-press) - Start+Select therefore never arrives during the game
-itself; that is a platform limitation, not a frontend bug. But there is a
-way around it: the *raw* HID layer of a connected keyboard remains
+press) - no button press arrives the normal way; that is a platform
+limitation, not a frontend bug. But there are
+ways around it: the *raw* HID layer of a connected keyboard remains
 readable even during a running game. **Since build 326 this also applies
 to pads running on the Nintendo driver** (Pro Controller, Joy-Con, pads in
 Switch mode): holding **Start + Select + L + R** together briefly (a
@@ -2128,8 +2132,8 @@ extracts the program on first start and stores it as `.PRG` in
 Whether the program starts right away depends on a setting of the C64
 core: turn on **"Reset & Run PRG"** in the core's menu (F12). Otherwise
 the C64 stops at READY. after loading — then type `RUN`. Back to the
-frontend as with any game: F1, hold Esc or Start+Select+L+R on a
-Nintendo pad.
+frontend as with any game: F1, hold Esc or Start+Select+L+R on
+the pad.
 
 ### Computers: C64, Amiga, Amstrad CPC and DOS (since build 330)
 
@@ -4675,22 +4679,17 @@ Only the address, the language and (if set) the PIN are stored, in
 
 ## 14. Known limitations
 
-- ROM search goes arbitrarily deep, no level limit - but for speed
-  reasons, the detection of whether a rescan is needed still only checks
-  the topmost ROM folder level per system. So if you only change files
-  deep in a subfolder, the frontend may not notice by itself - then run
-  System -> "Rescan game list" manually once. Changes directly in the
-  topmost system folder, by contrast, are always detected automatically.
+- The ROM search goes arbitrarily deep. For speed, however, Dragend only
+  checks for changes in the topmost folder level per system and in folders
+  you have opened. If you only changed something deep in a subfolder, run
+  *System → Maintenance → Rescan game list* once.
 - Arcade shows info from the MRA files; boxart also works (see section 6,
   mister_boxart.py loads it automatically).
 - Menu visible on only one video output at a time (a technical limit of
   the MiSTer scaler, not a frontend restriction).
-- Start+Select generally doesn't work during a running game -
-  MiSTer claims the normal input layer exclusively as soon as a core runs
-  (see section 4). The Esc route via the raw HID layer of the keyboard
-  does work, however; a pad-based exit could not be reliably built in so
-  far (on the tested controller it doesn't come through via any known
-  channel during a game).
+- Linux does not see pads on **SNAC**. There Start+Select+L+R does not bring
+  you back to the frontend; F1 or Esc on the keyboard and MiSTer's own menu
+  remain (section 4).
 - The custom key mapping only captures discrete keys (keyboard keys and
   gamepad buttons); a D-pad that arrives as an analog axis already works
   natively and is skipped automatically by the assistant instead of being

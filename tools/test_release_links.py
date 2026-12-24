@@ -48,7 +48,7 @@ def lies(rel):
 
 
 DOKS = ["README_DE.md", "README.md", "docs/HANDBUCH.md",
-        "docs/MANUAL_EN.md", "pc_tools/README.md", "docs/RELEASE_v5.3.md"]
+        "docs/MANUAL_EN.md", "pc_tools/README.md", "docs/RELEASE_v5.4.md"]
 
 print("1. Kein Link auf releases/latest")
 for d in DOKS:

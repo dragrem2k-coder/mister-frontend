@@ -16173,3 +16173,32 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   war das nur, solange der Aufbau die Miniaturen selbst rechnen liess (bis
   Build 452) - jetzt zaehlen nur die Kaesten der Ansicht.
 - Volle Testreihe: 312 Tests, alle gruen. Mutationen: mut454 37/37 rot.
+
+## Nachtrag Build 455: Version 5.4
+
+- NUTZER: "wir gehen dann auf Dragend 5.4 hoch !! alles fuer github
+  machen". Damit ist die alte Absprache (erst nach der Freischaltung durch
+  Kultboy) aufgehoben. Ob die Heftseiten schon durchkommen, ist noch nicht
+  bestaetigt - Release-Text und README sagen deshalb nur, dass der
+  Betreiber einverstanden ist.
+- Version ueberall 5.4 (dieselben Stellen wie bei Build 410). Changelog:
+  "Nach v5.4" (leer), darunter der Block "v5.4" mit den Builds 411-455.
+  README: v5.2 bis v5.0 stehen jetzt in einem aufklappbaren Block.
+- BERICHTIGT, weil es seit Laengerem nicht mehr stimmte: Start+Select+L+R
+  geht mit jedem Pad (seit 380), Select allein ist kein "Zurueck" (seit 90),
+  R2 wechselt das Bild (seit 294), vier und sechs Ansichten statt drei, der
+  ROM-Waechter liest selbst nach (seit 296), "Miniaturen vorbereiten" steht
+  unter Optionen, die Einrichtung fragt nicht nach HDMI/CRT.
+- EINSTEIGER-ANLEITUNG (DE/EN): zwei neue Seiten mit den Menuepunkten seit
+  v5.1, jetzt 13 Seiten. Ueberlauf der festen Seiten mit Playwright
+  nachgemessen (scrollHeight gegen clientHeight je .content): keiner.
+- MESSWERTE: Start aus Bench 36 (Build 453), Coverflow beim Halten aus
+  Bench 36 (Build 451), der Rest bleibt Bench 34 - steht so dabei.
+- FEHLER GEFUNDEN beim Erzeugen der Bilder am 24.12.: der Festtagsgruss lief
+  auf 320x240 (und hochkant) durch das Wort "MiSTer". Jetzt eine Zeile
+  tiefer. `screenshots_bauen.py` schaltet den Gruss ab, damit die Bilder
+  nicht vom Tag abhaengen.
+- DRAGEND PC: pc_tools/ ist seit pc-v1.4 unveraendert, die Links bleiben.
+- PRUEFUNG: `test_festgruss_455.py`; `test_release_links.py` und
+  `test_version_einheitlich.py` halten die Versionsstellen zusammen.
+- Volle Testreihe: 313 Tests, alle gruen. Mutationen: mut455 6/6 rot.

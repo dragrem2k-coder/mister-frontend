@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-454",
-  "summary": "Spiele löschen geht jetzt fast sofort: Dragend nimmt das Spiel aus der Liste, statt danach alles neu einzulesen. Auch bei Arcade.",
-  "details": "BUILD 454. Loeschen ohne Neueinlesen: SCAN.weg_vorbereiten()/weg_nachtragen() ziehen Liste, Cache-Datei und Fingerabdruck nach, _rl_aus_der_liste() die Kategorien, VERSIONEN.gruppen_ohne() die Arcade-Fassungen. ZipNutzung merkt sich je Ordner und .mra die ZIPs (mra_zips.pkl), Vorlauf im Leerlauf. ROM-Waechter liest nach eigenem Loeschen nicht mehr nach. Test: test_loeschen_flott_454.py."
+  "build_id": "2026-11-28-455",
+  "summary": "Dragend 5.4 ist da: schnellerer Start, Spiele löschen, Netplay, gemeinsame Wertungen und der Attract-Modus mit Gameplay.",
+  "details": "BUILD 455 - VERSION 5.4. Version, README, Handbuch, PDFs, Bilder, Messwerte, Release-Text (docs/RELEASE_v5.4.md). Einsteiger-Anleitung um zwei Seiten ergaenzt, veraltete Angaben berichtigt. Einzige Aenderung im Programm: der Gruss am 24./31.12. ueberdeckt auf der Roehre nicht mehr den Titel. Test: test_festgruss_455.py."
 }

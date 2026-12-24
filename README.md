@@ -1,4 +1,4 @@
-# Dragend — MiSTer Custom Frontend v5.3
+# Dragend — MiSTer Custom Frontend v5.4
 
 **By Dragrem2K**, with contributions from **TheRealSuTefan** and **Dfense**.
 
@@ -40,6 +40,29 @@ MiSTer – it downloads and installs everything else by itself
 
 ---
 
+## New in v5.4
+
+Forty-five builds since v5.3 (411–455). The highlights —
+everything else is in the [changelog](CHANGELOG_EN.md):
+
+- **Ready sooner:** at power-on the boot logo appears after a good two seconds
+  instead of a black screen, and the menu comes first; everything else starts
+  after it. Scrolling in grid, gallery and cover flow is smoother, and arcade
+  opens faster.
+- **Tidying up on the MiSTer:** **delete games** (arcade too, with a bin, off by
+  default), find **covers without a game**, and **find ROM folders** that have
+  another name or place.
+- **Setup without waiting:** box art and thumbnails load in the background while
+  you already browse. Pads are mapped the way they are in the MiSTer OSD.
+- **Playing together:** **netplay** with misternetplay, set up with the pad, with
+  a list of open rooms. The town adds **shared ratings**, the **ticker** and the
+  **retro quiz of the day**.
+- **Attract mode with real gameplay**, from selected systems if you like. The
+  **presentation** now shows everything, in nine chapters.
+- **A picture for games without a cover**, **similar games** in the context menu
+  and the “never played” filter. The magazine reviews from **kultboy.com** now
+  run with the owner's consent.
+
 ## New in v5.3
 
 Forty builds since v5.2 (371–410). The highlights in six points —
@@ -67,7 +90,10 @@ everything else is in the [changelog](CHANGELOG_EN.md):
 - **First aid** knows SMW hacks, Zelda randomizers and pads in Xbox mode;
   the **Kultboy** reviews span several magazine pages.
 
-## New in v5.2
+<details>
+<summary><b>Older versions: v5.2, v5.1 and v5.0</b></summary>
+
+### New in v5.2
 
 Thirty-two builds since v5.1 (339-370). The essentials in six lines -
 everything else is in the [changelog](CHANGELOG_EN.md):
@@ -92,7 +118,7 @@ everything else is in the [changelog](CHANGELOG_EN.md):
   in the menu ("What does this do?") - plus the **storage** overview.
   New licence: **GPL-3.0-or-later**.
 
-## New in v5.1
+### New in v5.1
 
 Twenty builds since v5.0 (319-338). The essentials in six lines -
 everything else is in the [changelog](CHANGELOG_EN.md):
@@ -118,7 +144,7 @@ everything else is in the [changelog](CHANGELOG_EN.md):
   ([English](docs/Dragend_Beginners_EN.pdf),
   [German](docs/Dragend_Einsteiger.pdf)).
 
-## New in v5.0
+### New in v5.0
 
 Forty-four builds since v4.9 (275-318). The essentials in six lines -
 everything else is in the [changelog](CHANGELOG_EN.md):
@@ -141,6 +167,8 @@ everything else is in the [changelog](CHANGELOG_EN.md):
 - **The bench presses the keys itself.** Section M feeds real key
   presses through the real input path instead of setting the index and
   drawing - so what it measures is what happens when you press.
+
+</details>
 
 ## Install: one file, one click
 
@@ -206,8 +234,8 @@ win.
 
 | | |
 |---|---|
-| **Three views** | List, grid, gallery — for the game list *and* the main page, switchable per category (F10 / Select+Y) |
-| **List polish** | Scroll speed as a number (0.5x to 2x, never faster than your device can draw), folders before or after the games, favourites first, game count on folders (“Hacks [412]”) |
+| **Views** | Game list: list, grid, gallery, cover flow. Main page: the first three plus tile wall, dashboard and carousel — set separately, switched with F10 / Select+Y. On a CRT: list, grid, gallery |
+| **List polish** | Scroll speed as a number (0.5x to 4x, never faster than your device can draw), folders before or after the games, favourites first, game count on folders (“Hacks [412]”) |
 | **Large grid tiles** | Ten tiles of 270×361 instead of twenty-one of 176×235. Back to the small grid with `touch /media/fat/frontend/raster_klein` |
 | **Cover art & game info** | Your own set under `art/`, plus the database under `/media/fat/docs` if you have it. A download script is included |
 | **Game descriptions** | Shown next to the cover in gallery view |
@@ -228,7 +256,10 @@ win.
 | **ROMs on NAS/USB** | Network shares and USB numbers above 5 are discovered dynamically |
 | **NFC tags** | Zaparoo is detected and launched; the frontend tells you the command for the tag. Nothing is written into Zaparoo's folder |
 | **Storage watch** | Plugged a stick in? The frontend says so — and on request reads back **only what changed** instead of everything |
-| **ROM watch** | Add or remove a ROM while it runs — over WinSCP or MiSTer Companion — and the frontend says so, then re-reads **only the affected system** on request. It never re-reads on its own |
+| **ROM watch** | Add or remove a ROM while it runs — over WinSCP or MiSTer Companion — and Dragend re-reads **only the affected system** once copying has finished. Can be switched off |
+| **Delete games** | Arcade too: X on the game, into a bin first, can be brought back at any time. Save games stay, and so do ZIPs another game needs. Off by default |
+| **Clean up** | Finds covers and thumbnails of games that are gone, with number and size per system. Nothing is deleted on its own |
+| **Find ROM folders** | Finds game folders with another name (“Super Nintendo”) or place and asks about each one. Nothing is moved |
 
 ### Personal
 
@@ -255,8 +286,8 @@ win.
 | **Portrait (TATE)** | Its own layout for rotated screens — the tile size is computed, not hard-coded |
 | **Theme editor** | Change and save colours while running, no hand-edited file |
 | **Themes** | Colour schemes, accent colour, adjustable screen margin |
-| **System art box** | The category menu shows the highlighted system's logo on the right — all 48 are included |
-| **Attract mode** | Screensaver showing cover art, delay from 30 s to 15 min |
+| **System art box** | The category menu shows the highlighted system's logo on the right — the logos are included |
+| **Attract mode** | Screensaver showing cover art, with real gameplay and only chosen systems if you like; delay from 30 s to 15 min |
 | **Boot animation** | Your own video, or the built-in D-pad animation |
 | **Music** | Your MP3s or Rainwave internet radio (five stations), one shared volume control |
 | **Navigation sounds** | Generated tones, can be switched off |
@@ -279,6 +310,7 @@ win.
 | **Prepare thumbnails** | Pre-compute covers once so nothing loads in later |
 | **Dragend PC** | Add-on program for Windows: compute thumbnails on the PC, upload cover and ROM folders, statistics — [download: own release pc-v1.4](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.4) (`pc_tools/`) |
 | **Dragend Town** | On request post to Discord what you play, RA achievements and netplay searches; with the Town bot also a live board, leaderboards, the board on the TV, Town window, mail and shared ratings (town rating, opinion box, taste comparison) (`town_bot/`) |
+| **Netplay** | Play together over the internet with misternetplay (NES, SNES, Game Boy): set up with the pad through the town or with a script, see open rooms and join. Dragend does not distribute games |
 | **C module** | `libdragend.so` scales images about 100× faster. Optional; without it Python does the work |
 | **Picture guard** | Brings the picture back when MiSTer re-initialises the framebuffer and the Linux console shows through (kernel 6.18) |
 | **JPEG thumbnails** | Large thumbnails are stored compactly — folders open noticeably faster |
@@ -287,7 +319,7 @@ win.
 | **Core browser** | Pick the core build per system, with a warning when `update_all` has deleted the chosen file |
 | **Core updates: what’s new** | After an `update_all` run: which cores are new, changed or gone. Its log is **not** parsed — what is compared is the state of the core folders before and after, which is correct whatever version of `update_all` you have |
 | **Report on itself** | `--show` writes down what is installed, how it is configured and how fast it runs — as a file in `/tmp` — and then runs the presentation |
-| **Presentation** | System → Info → Presentation (or `--demo`): Dragend in six chapters — presentation pages and the **real screens**: collection, every colour scheme as a mini interface, settings in six groups, the speed of each view **measured on the device**, your numbers. Right/A next, left/B back, hold B to end |
+| **Presentation** | System → Info → Presentation (or `--demo`): Dragend in nine chapters — presentation pages and the **real screens**: collection, every colour scheme as a mini interface, settings in six groups, the speed of each view **measured on the device**, your numbers. Right/A next, left/B back, hold B to end |
 | **Package check** | A half-applied update ends in an instruction, not a crash |
 
 All of it in detail: **[Manual](docs/MANUAL_EN.md)**.
@@ -438,23 +470,23 @@ tuned very closely to one machine that gets used every day.
 
 Our own numbers instead of "fast" and "lightweight": measured with the
 built-in bench (below) on a DE10-Nano at 1920×1080, with **40,183 games
-in 29 categories** (bench 34, build 447, 2026-12-23).
+in 29 categories** (start: bench 36, build 453, 2026-12-24; the rest:
+bench 34, build 447).
 
 | What | Time |
 |---|---|
-| Loading the program | about 1.4 s (at power-on) |
-| then to the **first picture** | **0.95 s** — 0.49 s of it is waiting for the MiSTer (console switch) |
-| then to the **categories being ready** | **3.0 s** — 0.076 ms per game |
+| Power-on: from the finished MiSTer menu to **Dragend's boot logo** | **2.4 s** |
+| … until Dragend is **ready to use** | **7.2 s** — 1.0 s of it loading the program, 0.9 s the game list, 1.1 s the first menu picture |
+| Start from the running system until the **categories are ready** | **2.1 s** — 0.052 ms per game |
 | Scroll step, **main page** (median) | list 9.0 ms · grid 11.2 ms · gallery 19.6 ms · tile wall 15.6 ms · dashboard 19.0 ms · carousel 30.4 ms |
 | Scroll step, **game list**, covers in memory (median) | list 28.3 ms · grid 13.2 ms · gallery 24.2 ms · coverflow 23.5 ms |
-| Key held, **covers from the card** (mean) ¹ | grid 19 ms · gallery 33 ms · coverflow 50 ms |
+| Key held, **covers from the card** (mean) ¹ | grid 19 ms · gallery 33 ms · coverflow 40 ms |
 | **Opening a category** with 1,259 entries | 0.23 s the first time, 0.12 s after that |
 | **Returning from a game** (median of 20 games) | 1.6 s from the menu to the first picture, 2.5 s from the exit button |
 | **Memory** | 91 MB after start-up, 136 MB while a game runs — Linux has 491 MB on the MiSTer |
 
-¹ Build 448 reads covers ahead better while a key is held; its numbers
-come with the next bench. The times depend on the collection. The frontend
-measures every real return itself.
+¹ Cover flow: bench 36, build 451 (50 ms before). The times depend on the
+collection. The frontend measures every real return itself.
 
 To be honest about it: Dragend runs in Python, without a single extra
 dependency. A compiled program starts faster and needs less memory. In
@@ -473,14 +505,14 @@ python3 /media/fat/frontend/frontend.py --bench
 ```
 
 The report goes to the console and to `/tmp/dragend_bench.txt`. It
-takes two to four minutes depending on the device and now has twenty
-sections (A to T) — each one exists because a number was missing that
+takes two to four minutes depending on the device and now has twenty-four
+sections (A to X) — each one exists because a number was missing that
 a decision needed. The most important ones:
 
 | | |
 |---|---|
 | **A Startup** | How long starting takes — also **per game**, so 2,000 and 97,000 games stay comparable |
-| **B Drawing** | Full page build and time per scroll step, for all three views on both pages. Split into **cold / from the card / warm**, with the cold case broken down into decoding, scaling and rest |
+| **B Drawing** | Full page build and time per scroll step, for every view on both pages. Split into **cold / from the card / warm**, with the cold case broken down into decoding, scaling and rest |
 | **C Image chain** | Downscaling in C versus Python, packing, writing and reading a thumbnail, decoding a PNG — on a **generated** image of fixed size, and therefore directly comparable between devices |
 | **D Real file** | The same on a cover from the card. It depends on that one file and is explicitly **not** comparable — the gap to C is itself the finding |
 | **E Scroll blitting** | Whether shifting the list block beats redrawing it. Measures alternately over three rounds and says **“too close to call”** when the difference is inside the spread |

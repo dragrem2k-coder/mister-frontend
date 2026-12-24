@@ -5,6 +5,31 @@ Gemessen mit dem eingebauten Bench (`python3 frontend.py --bench`, siehe
 
 English: [MEASUREMENTS.md](MEASUREMENTS.md)
 
+## Einschalten, Build 453 (24.12.2026)
+
+Bench 36, derselbe DE10-Nano, 40 183 Spiele in 29 Kategorien. Gezählt ab
+dem Moment, in dem MiSTers Menü fertig ist. Je ein Einschalten:
+
+| | Build 451 | Build 453 |
+|---|---|---|
+| Bootlogo von Dragend steht | 1,9 s | 2,4 s |
+| Dragend bedienbar | 10,5 s | **7,2 s** |
+
+| Wo die Zeit bleibt (Build 453, kalt) | |
+|---|---|
+| Module laden | 1 021 ms |
+| Spieleliste (`scan_games`) | 948 ms |
+| Erstes Menübild | 1 098 ms |
+| Logos zum Laden vormerken | 404 ms |
+
+Der erste Start nach dem Update auf Build 452 brauchte 15,3 s, davon 7,5 s
+für die Module. Seit Build 453 übersetzt sie das Update selbst.
+
+Start aus dem laufenden System, alles im Speicher: 2 083 ms bis die
+Kategorien bereitstehen (0,052 ms je Spiel; Build 447: 3 040 ms). Coverflow
+bei gehaltener Taste, Cover von der Karte: 39,6 ms je Schritt (Build 451;
+Build 447: 49,6 ms).
+
 ## Stand Build 447 (23.12.2026)
 
 DE10-Nano, Linux 6.18.38-MiSTer, Python 3.9.6, 1920×1080, libdragend

@@ -11,8 +11,19 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ---
 
-## After v5.3 — not released yet
+## After v5.4 — not released yet
 
+- Nothing yet.
+
+## v5.4 — Faster start, deleting games, netplay and shared ratings
+
+- **Version 5.4.** Builds 411–455. README, manual, all PDFs and pictures are
+  up to date; the beginner's guide now also explains the items added since
+  v5.1. Outdated statements corrected, for example: Start+Select+L+R works
+  with every pad, not only with Nintendo pads. The text for the GitHub release
+  is in `docs/RELEASE_v5.4.md`.
+- **Holiday greeting on the CRT.** On 24 and 31 December it ran right through
+  the title. Fixed.
 - **Deleting games is now almost instant.** Dragend takes the game out of the
   list instead of reading everything again. For arcade it remembers which
   game needs which ZIP and no longer reads all files every time.

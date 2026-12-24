@@ -13,7 +13,7 @@ nicht in die PDF.**
 | `Dragend_Manual_EN.pdf` | `manual_source_en.html` | dasselbe auf Englisch |
 | `Installation_und_Update.pdf` | `installation_source.html` | 4 Seiten: Übersicht, Installation, nach der Installation, Update & Hilfe |
 | `Installation_and_Update_EN.pdf` | `installation_source_en.html` | dasselbe auf Englisch |
-| `Dragend_Einsteiger.pdf` | `einsteiger_source.html` | 11 Seiten (Build 338): was das Frontend kann und jede Einstellung im Systemmenü erklärt |
+| `Dragend_Einsteiger.pdf` | `einsteiger_source.html` | 13 Seiten: was das Frontend kann und jede Einstellung im Systemmenü erklärt |
 | `Dragend_Beginners_EN.pdf` | `einsteiger_source_en.html` | dasselbe auf Englisch (Build 342) |
 
 ```bash

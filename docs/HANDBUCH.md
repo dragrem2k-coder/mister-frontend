@@ -38,8 +38,8 @@ nur durchsuchbar:
 </p>
 <p align="center"><sub>Links: Trophäenraum - Cover des meistgespielten Spiels, Lieblingssystem, Erfolgs-Zähler &nbsp;|&nbsp; Rechts: Jahresrückblick - eingegrenzt auf das laufende Kalenderjahr, nicht "seit Aufzeichnungsbeginn"</sub></p>
 
-**Drei Ansichten, überall** - Spieleliste *und* Hauptseite lassen sich
-zwischen Liste, Raster und Galerie umschalten (Abschnitt 8r):
+**Ansichten zur Wahl** - die Spieleliste hat vier (Liste, Raster, Galerie,
+Coverflow), die Hauptseite sechs (Abschnitt 8r). Drei davon:
 
 <p align="center">
   <img src="../screenshots/preview_9_liste_raster.png" width="280" alt="Spieleliste als dichtes Kachelraster">
@@ -401,8 +401,8 @@ Arcade, Zufalls-Zock, System) als große Liste; Enter/A öffnet eine
 Kategorie auf Seite 2, wo links die Spieleliste steht und rechts bei
 Spiele-Systemen eine breite Boxart+Info-Spalte.
 
-**Die "System"-Kategorie ist in 7 thematische Gruppen unterteilt**
-(RetroAchievements, Statistiken & Erfolge, Anzeige & Sound, Optionen,
+**Die "System"-Kategorie ist in 8 thematische Gruppen unterteilt**
+(RetroAchievements, Dragend Town, Statistiken & Erfolge, Anzeige & Sound, Optionen,
 Eingabe & Sprache, Info, Wartung) - genau wie bei eigenen ROM-
 Unterordnern einmal reinklicken, dann die gewünschte Einstellung
 auswählen. Alle einzelnen Funktionen weiter unten in dieser README
@@ -478,7 +478,7 @@ geprüft, ohne echten Netzwerkverkehr zu erzeugen.
 | Im laufenden Spiel: **F1** auf der Tastatur | Sofort zurück ins Frontend, ohne Haltezeit und ohne Umweg über MiSTers OSD |
 | **X** (Pad) / **F1** (Tastatur) in der Liste | Kontextmenü (Spiel-Infos, Anleitung, Favorit, Suche, Filter, Buchstabe, Ansicht, Zufall) - seit Build 327 scrollt es mit, wenn nicht alle Einträge aufs Bild passen (^ und v am Rand) |
 | Im laufenden Spiel: Esc auf der Tastatur, ~0,6s halten | Dasselbe wie F1, nur mit Haltezeit - die ist nötig, weil viele Spiele Esc selbst für ihr Pausemenü benutzen |
-| Im laufenden Spiel: **Start + Select + L + R** am Pad, kurz zusammen halten (seit Build 326) | Dasselbe wie F1. Geht mit dem Nintendo Pro Controller, Joy-Con und Pads im Switch-Modus (z.B. 8BitDo) - Start ist dort „+", Select „−" |
+| Im laufenden Spiel: **Start + Select + L + R** am Pad, kurz zusammen halten (seit Build 326) | Dasselbe wie F1. Geht seit Build 380 mit jedem Pad außer an SNAC; am Pro Controller ist Start „+", Select „−" |
 | Im laufenden Spiel: **F5** auf der Tastatur | Reset im laufenden Core, ohne Haltezeit (alle Cores, auch RA - lädt den Core NICHT neu, RA-Fortschritt bleibt erhalten) |
 | / oder F2 (Tastatur) | Volltextsuche starten - Treffer auch mitten im Namen, nicht nur am Anfang (beide Tasten lösen exakt dieselbe Funktion aus) |
 | **Select gedrückt halten + A** (Pad, seit Build 88) | Dieselbe Volltextsuche, aber mit einem Buchstabenraster auf dem Bildschirm - mit dem D-Pad bedienbar, A wählt, B geht zurück, das Feld OK beendet |
@@ -489,9 +489,9 @@ geprüft, ohne echten Netzwerkverkehr zu erzeugen.
 **Zum Zurückkehren aus einem laufenden Spiel:** Sobald ein Core läuft,
 sperrt MiSTer die normale Tastatur-/Pad-Ebene komplett (selbst
 nachgeprüft: `cat /dev/input/eventX` liefert während des Spiels 0
-Bytes, egal was man drückt) - Start+Select kommt dadurch
-während des Spiels selbst nie an, das ist eine Plattformgrenze, kein
-Bug im Frontend. Es gibt aber einen Weg drumherum: die *rohe*
+Bytes, egal was man drückt) - auf dem normalen Weg kommt dort kein
+Tastendruck an, das ist eine Plattformgrenze, kein
+Bug im Frontend. Es gibt aber Wege drumherum: die *rohe*
 HID-Ebene einer angeschlossenen Tastatur bleibt auch während eines
 laufenden Spiels lesbar. **Seit Build 326 gilt das auch für Pads, die
 über den Nintendo-Treiber laufen** (Pro Controller, Joy-Con, Pads im
@@ -2306,7 +2306,7 @@ Ob das Programm sofort losläuft, hängt an einer Einstellung des
 C64-Cores: **„Reset & Run PRG"** im Menü des Cores (F12) einschalten.
 Sonst steht der C64 nach dem Laden bei READY. — dann `RUN` tippen.
 Zurück ins Frontend wie bei jedem Spiel: F1, Esc halten oder
-Start+Select+L+R am Nintendo-Pad.
+Start+Select+L+R am Pad.
 
 ### Computer: C64, Amiga, Amstrad CPC und DOS (seit Build 330)
 
@@ -5182,26 +5182,18 @@ Gespeichert werden nur Adresse, Sprache und (falls gesetzt) die PIN, in
 
 ## 14. Bekannte Grenzen
 
-- ROM-Suche geht beliebig tief, keine Ebenen-Begrenzung - die
-  Erkennung, ob neu gescannt werden muss, prüft aus Tempogründen aber
-  weiterhin nur die oberste ROM-Ordnerebene pro System. Änderst du
-  also nur Dateien tief in einem Unterordner, merkt das Frontend das
-  möglicherweise nicht von selbst - dann einmal manuell System ->
-  "Rescan game list" ausführen. Änderungen direkt im obersten
-  Systemordner werden dagegen immer automatisch erkannt.
+- Die ROM-Suche geht beliebig tief. Ob sich etwas geändert hat, prüft
+  Dragend aus Tempogründen aber nur in der obersten Ordnerebene je System
+  und in den Ordnern, die du geöffnet hast (Abschnitt 8h-9). Hast du nur
+  etwas tief in einem Unterordner geändert, dann einmal *System → Wartung →
+  Spieleliste neu einlesen*.
 - Arcade zeigt Infos aus den MRA-Dateien; Boxart geht ebenfalls (siehe
   Abschnitt 6, mister_boxart.py lädt sie automatisch mit).
 - Menü nur auf einem Video-Ausgang gleichzeitig sichtbar (technische
   Grenze des MiSTer-Scalers, keine Frontend-Einschränkung).
-- Start+Select funktioniert während eines laufenden Spiels
-  grundsätzlich nicht - MiSTer beansprucht die normale Eingabe-Ebene
-  exklusiv, sobald ein Core läuft (siehe Abschnitt 4). Aus demselben
-  Grund gab es bis Build 76 einen F10-Ausstieg, der nie funktionieren
-  konnte; er ist ersatzlos entfallen, F1 übernimmt. Der F1-/Esc-Weg
-  über die rohe HID-Ebene der Tastatur funktioniert dagegen; ein
-  Pad-basierter Ausstieg konnte bisher nicht zuverlässig eingebaut
-  werden (kommt beim getesteten Controller während des Spiels über
-  keinen bekannten Kanal durch).
+- Pads an **SNAC** sieht Linux nicht. Dort bringt Start+Select+L+R nicht
+  zurück ins Frontend; es bleiben F1 oder Esc an der Tastatur und MiSTers
+  eigenes Menü (Abschnitt 4).
 - Die eigene Tastenbelegung erfasst nur diskrete Tasten (Tastatur-
   Tasten und Gamepad-Buttons); ein D-Pad, das als Analogachse
   ankommt, funktioniert bereits nativ und wird beim Assistenten

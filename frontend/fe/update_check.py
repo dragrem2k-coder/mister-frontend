@@ -31,7 +31,7 @@ from fe.faul import Modul as _Modul
 urllib = _Modul("urllib")
 from fe.log import LOG
 
-FRONTEND_VERSION = "5.3"
+FRONTEND_VERSION = "5.4"
 
 # Build 449 (NUTZER: "eine Versions Nummer Anzeige mit aktuellen build waere
 # noch nett"): was auf dieser Karte liegt - einmal gelesen, denn die Datei

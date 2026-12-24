@@ -41,6 +41,9 @@ sys.path.insert(0, _HERE)
 import _harness as H                                    # noqa: E402
 
 fm = H.fm
+# Build 455: ohne den Gruss vom 24. und 31.12. - die Bilder sollen nicht
+# davon abhaengen, an welchem Tag sie entstehen.
+fm.seasonal_decoration = lambda: None
 ZIEL = sys.argv[1] if len(sys.argv) > 1 else os.path.join(_REPO,
                                                           "screenshots")
 

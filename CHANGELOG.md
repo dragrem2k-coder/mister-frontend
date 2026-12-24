@@ -11,8 +11,20 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ---
 
-## Nach v5.3 — noch nicht veröffentlicht
+## Nach v5.4 — noch nicht veröffentlicht
 
+- Noch nichts.
+
+## v5.4 — Schneller Start, Spiele löschen, Netplay und gemeinsame Wertungen
+
+- **Version 5.4.** Builds 411–455. README, Handbuch, alle PDFs und Bilder
+  auf dem neuen Stand; die Einsteiger-Anleitung erklärt jetzt auch die
+  Punkte, die seit v5.1 dazugekommen sind. Veraltete Angaben berichtigt,
+  zum Beispiel: Start+Select+L+R geht mit jedem Pad, nicht nur mit
+  Nintendo-Pads. Der Text fürs GitHub-Release steht in
+  `docs/RELEASE_v5.4.md`.
+- **Festtagsgruß auf der Röhre.** Am 24. und 31.12. lief er quer durch den
+  Titel. Behoben.
 - **Spiele löschen geht jetzt fast sofort.** Dragend nimmt das Spiel aus der
   Liste, statt danach alles neu einzulesen. Bei Arcade merkt es sich, welches
   Spiel welche ZIP braucht, und liest nicht mehr jedes Mal alle Dateien.
@@ -144,7 +156,7 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 - **Pad-Tasten wie im OSD.** Jedes Pad, das im MiSTer-OSD unter „Define
   joypad buttons“ eingerichtet ist, liegt jetzt auch im Frontend so: Bei
-  deinem 8BitDo bestätigt die rechte Taste (A), die untere (B) geht
+  einem 8BitDo bestätigt die rechte Taste (A), die untere (B) geht
   zurück. X, Y, L2/R2 und das Steuerkreuz kommen ebenfalls aus der
   Belegung, auch wenn sie dort auf Tasten oder einer ungewöhnlichen Achse
   liegen. Neuer Schalter unter *System → Eingabe & Sprache*:
@@ -152,7 +164,7 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
   im Frontend schon selbst getauscht oder eigene Pad-Tasten gespeichert
   hast. Die Belegungsdatei wird nur gelesen.
 
-- **Hauptseite blättert schneller.** In der Galerie kostete bei dir jeder
+- **Hauptseite blättert schneller.** In der Galerie kostete jeder
   Seitenwechsel der Leiste 110–130 ms statt 30–50 ms, weil dafür das ganze
   Bild neu entstand. Jetzt werden nur die Leiste, das große Bild und der
   Text neu gezeichnet. Die Weihnachtsdeko wird nur noch gemalt, wenn sich
@@ -161,7 +173,7 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
   Im Karussell kommt damit nicht mehr jedes Foto beim ersten Umlauf von
   der Karte.
 
-- **Kein Warten mehr auf Bilder, wenn du drückst.** Gemessen bei dir: nach
+- **Kein Warten mehr auf Bilder, wenn du drückst.** Gemessen am Gerät: nach
   dem Wechsel ins Raster lud das Nachzeichnen 1,9 s lang Kategoriebilder
   von der Karte, und ein Druck nach rechts wartete 3,4 s. Jetzt hört ein
   Seitenaufbau mit dem Laden auf, sobald eine Taste wartet. Die Bilder

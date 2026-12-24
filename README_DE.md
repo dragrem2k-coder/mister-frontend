@@ -1,4 +1,4 @@
-# Dragend — MiSTer Custom Frontend v5.3
+# Dragend — MiSTer Custom Frontend v5.4
 
 **Von Dragrem2K**, mit Beiträgen von **TheRealSuTefan** und **Dfense**.
 
@@ -40,6 +40,29 @@ selbst ([Einzelheiten](#installieren-eine-datei-ein-klick)).
 
 ---
 
+## Neu in v5.4
+
+Fünfundvierzig Builds seit v5.3 (411–455). Das Wichtigste —
+alles Weitere im [Changelog](CHANGELOG.md):
+
+- **Schneller da:** Beim Einschalten steht das Bootlogo schon nach gut zwei
+  Sekunden statt eines schwarzen Schirms, und das Menü kommt zuerst; alles
+  andere startet danach. Das Blättern in Raster, Galerie und Coverflow ist
+  flüssiger, Arcade öffnet schneller.
+- **Aufräumen am MiSTer:** **Spiele löschen** (auch Arcade, mit Papierkorb,
+  ab Werk aus), **Cover ohne Spiel** finden und **ROM-Ordner suchen**, die
+  anders heißen oder woanders liegen.
+- **Einrichten ohne Warten:** Boxarts und Miniaturen laden im Hintergrund,
+  während du schon stöberst. Pads sind so belegt wie im MiSTer-OSD.
+- **Zusammen spielen:** **Netplay** mit misternetplay, eingerichtet mit dem
+  Pad, mit einer Liste der offenen Räume. In der Town dazu **gemeinsame
+  Wertungen**, der **Ticker** und das **Retro-Quiz des Tages**.
+- **Attract-Modus mit echtem Gameplay**, auf Wunsch nur aus bestimmten
+  Systemen. Die **Vorführung** zeigt jetzt alles, in neun Kapiteln.
+- **Ein Bild für Spiele ohne Cover**, **Ähnliche Spiele** im Kontextmenü und
+  der Filter „nie gespielt“. Die Heft-Tests von **kultboy.com** laufen jetzt
+  mit dem Einverständnis des Betreibers.
+
 ## Neu in v5.3
 
 Vierzig Builds seit v5.2 (371–410). Das Wichtigste in sechs Zeilen —
@@ -67,7 +90,10 @@ alles Weitere im [Changelog](CHANGELOG.md):
 - **Erste Hilfe** kennt SMW-Hacks, Zelda-Randomizer und Pads im
   Xbox-Modus; die **Kultboy**-Tests gehen über mehrere Heftseiten.
 
-## Neu in v5.2
+<details>
+<summary><b>Ältere Versionen: v5.2, v5.1 und v5.0</b></summary>
+
+### Neu in v5.2
 
 Zweiunddreißig Builds seit v5.1 (339–370). Das Wichtigste in sechs
 Zeilen — alles Weitere im [Changelog](CHANGELOG.md):
@@ -92,7 +118,7 @@ Zeilen — alles Weitere im [Changelog](CHANGELOG.md):
   direkt im Menü („Was macht das?“) —, dazu die **Speicherplatz**-Übersicht.
   Neue Lizenz: **GPL-3.0-or-later**.
 
-## Neu in v5.1
+### Neu in v5.1
 
 Zwanzig Builds seit v5.0 (319–338). Das Wichtigste in sechs Zeilen —
 alles Weitere im [Changelog](CHANGELOG.md):
@@ -117,7 +143,7 @@ alles Weitere im [Changelog](CHANGELOG.md):
   geliefert hat, wird erkannt und nicht noch einmal geladen. Neu: eine
   **Einsteiger-Anleitung** als PDF.
 
-## Neu in v5.0
+### Neu in v5.0
 
 Vierundvierzig Builds seit v4.9 (275–318). Das Wichtigste in sechs
 Zeilen — alles Weitere im [Changelog](CHANGELOG.md):
@@ -140,6 +166,8 @@ Zeilen — alles Weitere im [Changelog](CHANGELOG.md):
 - **Der Bench drückt selbst.** Abschnitt M spielt echte Tastendrücke
   durch den echten Eingabeweg, statt den Index zu setzen und zu
   zeichnen — gemessen wird damit, was beim Drücken passiert.
+
+</details>
 
 ## Installieren: eine Datei, ein Klick
 
@@ -205,8 +233,8 @@ Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
 
 | | |
 |---|---|
-| **Drei Ansichten** | Liste, Raster, Galerie — für Spieleliste *und* Hauptseite, je Kategorie umschaltbar (F10 / Select+Y) |
-| **Listen-Feinschliff** | Scrollgeschwindigkeit als Zahl (0,5x bis 2x, nie schneller als dein Gerät zeichnen kann), Ordner vor oder hinter den Spielen, Favoriten zuerst, Spielzahl am Ordner („Hacks [412]“) |
+| **Ansichten** | Spieleliste: Liste, Raster, Galerie, Coverflow. Hauptseite: dieselben ersten drei, dazu Kachelwand, Dashboard und Karussell — getrennt einstellbar, umschaltbar mit F10 / Select+Y. Auf der Röhre: Liste, Raster, Galerie |
+| **Listen-Feinschliff** | Scrollgeschwindigkeit als Zahl (0,5x bis 4x, nie schneller als dein Gerät zeichnen kann), Ordner vor oder hinter den Spielen, Favoriten zuerst, Spielzahl am Ordner („Hacks [412]“) |
 | **Große Rasterkacheln** | Zehn Kacheln à 270×361 statt einundzwanzig à 176×235. Zurück zum kleinen Raster mit `touch /media/fat/frontend/raster_klein` |
 | **Boxart & Spielinfos** | Eigene Sammlung unter `art/`, dazu die Datenbank unter `/media/fat/docs`, falls vorhanden. Download-Skript liegt bei |
 | **Spielbeschreibungen** | Deutscher Text neben dem Cover in der Galerie |
@@ -227,7 +255,10 @@ Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
 | **ROMs auf NAS/USB** | Netzlaufwerke und USB-Nummern über 5 werden dynamisch gefunden |
 | **NFC-Tags** | Zaparoo wird erkannt und gestartet; das Frontend nennt dir den Befehl für den Tag. In Zaparoos Ordner wird nichts geschrieben |
 | **Speicher-Wächter** | Stick eingesteckt? Das Frontend sagt es — und liest auf Wunsch **nur das Geänderte** nach statt alles |
-| **ROM-Wächter** | Legst du im laufenden Betrieb per WinSCP oder MiSTer Companion ein ROM dazu oder nimmst eines weg, sagt das Frontend Bescheid — und liest auf Wunsch **nur das betroffene System** nach. Von selbst liest es nichts |
+| **ROM-Wächter** | Legst du im laufenden Betrieb per WinSCP oder MiSTer Companion ein ROM dazu oder nimmst eines weg, liest Dragend **nur das betroffene System** nach, sobald nichts mehr kopiert wird. Abschaltbar |
+| **Spiele löschen** | Auch Arcade: X auf dem Spiel, erst in einen Papierkorb, jederzeit zurückholbar. Spielstände und ZIPs, die ein anderes Spiel braucht, bleiben. Ab Werk aus |
+| **Aufräumen** | Findet Cover und Miniaturen von Spielen, die es nicht mehr gibt, mit Anzahl und Größe je System. Gelöscht wird nichts von selbst |
+| **ROM-Ordner suchen** | Findet Spieleordner, die anders heißen („Super Nintendo“) oder woanders liegen, und fragt bei jedem nach. Verschoben wird nichts |
 
 ### Persönliches
 
@@ -254,8 +285,8 @@ Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
 | **Hochkant (TATE)** | Eigene Aufteilung für gedrehte Bildschirme — die Kachelgröße wird gerechnet, nicht gesetzt |
 | **Theme-Editor** | Farben im laufenden Betrieb ändern und speichern, ohne Datei von Hand |
 | **Themes** | Farbschemata, Akzentfarbe, einstellbarer Bildrand |
-| **System-Artbox** | Im Kategorien-Menü steht rechts das Logo des markierten Systems — alle 48 liegen bei |
-| **Attract-Modus** | Bildschirmschoner mit Cover-Schau, Verzögerung 30 s bis 15 min |
+| **System-Artbox** | Im Kategorien-Menü steht rechts das Logo des markierten Systems — die Logos liegen bei |
+| **Attract-Modus** | Bildschirmschoner mit Cover-Schau, auf Wunsch mit echtem Gameplay und nur aus gewählten Systemen; Verzögerung 30 s bis 15 min |
 | **Boot-Animation** | Eigenes Startvideo oder die eingebaute D-Pad-Animation |
 | **Musik** | Eigene MP3s oder Rainwave-Internetradio (fünf Sender), gemeinsamer Lautstärkeregler |
 | **Navigations-Sounds** | Selbst erzeugte Klänge, abschaltbar |
@@ -278,6 +309,7 @@ Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
 | **Miniaturen vorbereiten** | Cover einmalig vorberechnen, damit nichts mehr nachlädt |
 | **Dragend PC** | Zusatzprogramm für Windows: Miniaturen am PC rechnen, Cover- und ROM-Ordner hochladen, Statistik — [Download: eigenes Release pc-v1.4](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.4) (`pc_tools/`) |
 | **Dragend Town** | Auf Wunsch in Discord melden, was du spielst, RA-Erfolge und Netplay-Suche; mit dem Town-Bot dazu eine Live-Tafel, Bestenlisten, die Tafel am Fernseher, Town-Fenster, Post und gemeinsame Wertungen (Town-Wertung, Meinungskasten, Geschmacksvergleich) (`town_bot/`) |
+| **Netplay** | Mit misternetplay übers Internet zusammen spielen (NES, SNES, Game Boy): Einrichten mit dem Pad über die Town oder per Script, offene Räume sehen und beitreten. Spiele verteilt Dragend nicht |
 | **C-Modul** | `libdragend.so` rechnet die Bildskalierung 100-fach schneller. Optional; fehlt sie, rechnet Python weiter |
 | **Bildwächter** | Holt das Bild zurück, wenn MiSTer den Bildspeicher neu einrichtet und die Linux-Konsole durchscheint (Kernel 6.18) |
 | **Miniaturen als JPEG** | Große Miniaturen werden platzsparend abgelegt — Ordner öffnen sich merkbar schneller |
@@ -286,7 +318,7 @@ Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
 | **Core-Browser** | Je System die Core-Fassung wählen, mit Warnung, wenn die gewählte Datei von `update_all` gelöscht wurde |
 | **Core-Updates: was ist neu** | Nach einem `update_all`-Lauf: welche Cores neu sind, geändert oder weg. Das Protokoll von `update_all` wird dafür **nicht** gelesen — verglichen wird der Stand der Core-Ordner vorher und nachher, und der ist richtig, egal in welcher Fassung `update_all` vorliegt |
 | **Bericht über sich selbst** | `--show` schreibt auf, was drin ist, wie es eingestellt ist und wie schnell es läuft — als Datei in `/tmp` — und zeigt danach die Vorführung |
-| **Vorführung** | System → Info → Vorführung (oder `--demo`): Dragend in sechs Kapiteln — Präsentationsseiten und die **echten Bildschirme**: Sammlung, alle Farbschemata als Mini-Oberfläche, Einstellungen in sechs Gruppen, die **am Gerät gemessene** Geschwindigkeit je Ansicht, deine Zahlen. Rechts/A weiter, links/B zurück, B halten beendet |
+| **Vorführung** | System → Info → Vorführung (oder `--demo`): Dragend in neun Kapiteln — Präsentationsseiten und die **echten Bildschirme**: Sammlung, alle Farbschemata als Mini-Oberfläche, Einstellungen in sechs Gruppen, die **am Gerät gemessene** Geschwindigkeit je Ansicht, deine Zahlen. Rechts/A weiter, links/B zurück, B halten beendet |
 | **Paket-Prüfung** | Ein halb eingespieltes Update endet in einer Anleitung, nicht in einem Absturz |
 
 Alles ausführlich: **[Handbuch](docs/HANDBUCH.md)**.
@@ -440,23 +472,24 @@ die eigene, täglich genutzte Hardware abgestimmt.
 
 Eigene Zahlen statt „schnell" und „leicht": gemessen mit dem
 eingebauten Bench (unten) auf einem DE10-Nano bei 1920×1080, mit
-**40 183 Spielen in 29 Kategorien** (Bench 34, Build 447, 23.12.2026).
+**40 183 Spielen in 29 Kategorien** (Start: Bench 36, Build 453,
+24.12.2026; das übrige: Bench 34, Build 447).
 
 | Was | Zeit |
 |---|---|
-| Programm laden | rund 1,4 s (beim Einschalten) |
-| danach bis zum **ersten Bild** | **0,95 s** — davon 0,49 s Warten auf MiSTer (Umschalten der Konsole) |
-| danach bis die **Kategorien bereitstehen** | **3,0 s** — 0,076 ms je Spiel |
+| Einschalten: vom fertigen MiSTer-Menü bis zu **Dragends Bootlogo** | **2,4 s** |
+| … bis Dragend **bedienbar** ist | **7,2 s** — davon 1,0 s Programmteile laden, 0,9 s Spieleliste, 1,1 s erstes Menübild |
+| Start aus dem Menü heraus, bis die **Kategorien bereitstehen** | **2,1 s** — 0,052 ms je Spiel |
 | Scrollschritt **Hauptseite** (Median) | Liste 9,0 ms · Raster 11,2 ms · Galerie 19,6 ms · Kachelwand 15,6 ms · Dashboard 19,0 ms · Karussell 30,4 ms |
 | Scrollschritt **Spieleliste**, Cover im Speicher (Median) | Liste 28,3 ms · Raster 13,2 ms · Galerie 24,2 ms · Coverflow 23,5 ms |
-| Taste gehalten, **Cover von der Karte** (Mittel) ¹ | Raster 19 ms · Galerie 33 ms · Coverflow 50 ms |
+| Taste gehalten, **Cover von der Karte** (Mittel) ¹ | Raster 19 ms · Galerie 33 ms · Coverflow 40 ms |
 | **Kategorie öffnen** mit 1 259 Einträgen | 0,23 s beim ersten Mal, danach 0,12 s |
 | **Rückkehr aus einem Spiel** (Median aus 20 Spielen) | 1,6 s vom Menü bis zum ersten Bild, 2,5 s ab der Ausstiegs-Taste |
 | **Speicher** | 91 MB nach dem Start, 136 MB während eines Spiels — Linux hat auf dem MiSTer 491 MB |
 
-¹ Build 448 liest die Cover beim Halten besser voraus; die Zahlen dazu
-kommen mit dem nächsten Bench. Die Zeiten hängen von der Sammlung ab. Die
-Rückkehr misst das Frontend bei jedem echten Spiel selbst.
+¹ Coverflow: Bench 36, Build 451 (vorher 50 ms). Die Zeiten hängen von
+der Sammlung ab. Die Rückkehr misst das Frontend bei jedem echten Spiel
+selbst.
 
 Ehrlich dazu: Dragend läuft in Python, ohne eine einzige zusätzliche
 Abhängigkeit. Ein fertig übersetztes Programm startet schneller und
@@ -477,14 +510,14 @@ python3 /media/fat/frontend/frontend.py --bench
 
 Der Bericht erscheint auf der Konsole und landet zusätzlich in
 `/tmp/dragend_bench.txt`. Er dauert je nach Gerät zwei bis vier Minuten
-und besteht inzwischen aus zwanzig Abschnitten (A bis T) — jeder ist
+und besteht inzwischen aus vierundzwanzig Abschnitten (A bis X) — jeder ist
 entstanden, weil eine Zahl fehlte, die eine Entscheidung gebraucht
 hätte. Die wichtigsten:
 
 | | |
 |---|---|
 | **A Start** | Wie lange der Start dauert — auch **je Spiel**, damit 2 000 und 97 000 Spiele vergleichbar bleiben |
-| **B Zeichnen** | Voller Seitenaufbau und Zeit je Scrollschritt, für alle drei Ansichten auf beiden Seiten. Getrennt nach **kalt / von der Karte / warm**, mit Aufteilung des kalten Falls in Dekodieren, Verkleinern und Rest |
+| **B Zeichnen** | Voller Seitenaufbau und Zeit je Scrollschritt, für jede Ansicht auf beiden Seiten. Getrennt nach **kalt / von der Karte / warm**, mit Aufteilung des kalten Falls in Dekodieren, Verkleinern und Rest |
 | **C Bildkette** | Verkleinern in C gegen Python, Miniatur packen, schreiben, lesen, PNG dekodieren — an einem **erzeugten** Bild fester Größe und damit zwischen Geräten direkt vergleichbar |
 | **D Echte Datei** | Dasselbe an einem Cover von der Karte. Hängt an genau dieser Datei und ist ausdrücklich **nicht** vergleichbar — der Unterschied zu C ist selbst die Auskunft |
 | **E Scroll-Blitting** | Ob sich das Verschieben des Listenblocks gegenüber dem Neuzeichnen lohnt. Misst abwechselnd über drei Runden und sagt **„zu knapp"**, wenn der Unterschied in der Streuung liegt |

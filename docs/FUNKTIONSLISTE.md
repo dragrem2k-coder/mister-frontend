@@ -13,17 +13,19 @@ Neu erzeugen: `python3 tools/liste_erzeugen.py`
 
 ---
 
-## 1. Die drei Ansichten
+## 1. Die Ansichten
 
-Jede Liste kann in drei Ansichten angezeigt werden; umgeschaltet
-wird mit **F10** oder ueber das Kontextmenue (*Ansicht
-wechseln*).
+Die Spieleliste hat vier Ansichten, die Hauptseite sechs;
+umgeschaltet wird mit **F10** (am Pad Select+Y) oder ueber das
+Kontextmenue (*Ansicht wechseln*).
 
 | Ansicht | Was man sieht |
 |---|---|
 | **Liste** | eine Zeile je Eintrag, rechts die Boxart des markierten Spiels |
 | **Raster** | Kacheln mit Cover, mehrere Spalten |
 | **Galerie** | grosse Cover, eines im Mittelpunkt |
+| **Coverflow** | nur Spieleliste, HDMI: das Cover in der Mitte, die Nachbarn kleiner daneben |
+| **Kachelwand**, **Dashboard**, **Karussell** | nur Hauptseite, HDMI |
 
 Dazu zwei Seiten: die **Hauptseite** mit den Kategorien und die
 **Spieleliste** innerhalb einer Kategorie. Beide haben ihre
@@ -155,7 +157,7 @@ gerade geht.
 
 - `Vorführung: Dragend in neun Kapiteln`
 - `Hilfe / Übersicht`
-- `Dragend v5.3 - Build 454`
+- `Dragend v5.4 - Build 455`
 - `Einrichtung erneut starten`
 - `Geheimnisse`
 - `Mitwirkende`

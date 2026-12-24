@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MiSTer Custom Frontend - v5.3
+MiSTer Custom Frontend - v5.4
 =======================================
 Reines Standard-Python, keine externen Abhaengigkeiten.
 
@@ -9744,14 +9744,23 @@ class Frontend:
 
         # Easter Egg (Nutzerwunsch): kleine Jahreszeiten-Deko oben rechts,
         # nur am 24.12./31.12. (siehe seasonal_decoration()) - rein
-        # optisch, keine Interaktion, kollidiert mit nichts anderem hier
-        # oben (Kategorienliste ist links, Sysart-Box weiter unten).
+        # optisch, keine Interaktion.
         deco = seasonal_decoration()
         if deco:
             deco_text, deco_color = deco
-            deco_w = len(deco_text) * 8 * s
-            if deco_w <= W - 2 * ox:
-                fb.text(W - ox - deco_w, oy, deco_text, s, deco_color, C_BG)
+            deco_x = W - ox - len(deco_text) * 8 * s
+            # Build 455: auf der Roehre ist neben dem Logo kein Platz - der
+            # Gruss lief quer durch "MiSTer". Dann eine Zeile tiefer, neben
+            # die Zahl der Kategorien; passt er auch dort nicht, gar nicht.
+            zeile2 = len(t("categories", len(self.cats))) * 8 * s
+            if W >= self.LEGENDE_MIN_BREITE:         # siehe _kopf_version()
+                zeile2 += (16 * s
+                           + len(version_text()) * 8 * max(1, s - 1))
+            for links, deco_y in ((len("MiSTer") * 8 * 3 * s, oy),
+                                  (zeile2, oy + 28 * s)):
+                if deco_x >= ox + links + 8 * s:
+                    fb.text(deco_x, deco_y, deco_text, s, deco_color, C_BG)
+                    break
 
         # Songtitel als Laufschrift NEBEN dem Logo (nicht darunter,
         # sonst ueberschneidet er sich mit dem Listenbeginn). Davor
