@@ -4783,6 +4783,7 @@ Geprüft wird:
 | Cover | je System eine Stichprobe von 20 Spielen: keine oder wenige Cover → am besten über Update All |
 | Platz | ein Laufwerk mit weniger als 5 % frei |
 | Internet | ob der MiSTer online ist (für Update All, Boxarts, RA) |
+| Beschädigte Programme in Scripts (seit Build 456) | Bis Build 455 hat unser Installer Programme anderer zerstört, die in `Scripts` liegen und auf `.sh` enden (z. B. `gamesmenu.sh`, `remote.sh`, `zaparoo.sh`). Sie starten nicht mehr („Bus error“) und müssen neu heruntergeladen werden, z. B. von mrext oder Zaparoo |
 
 Gelesen wird flach und mit Deckel (zwei Ordnerebenen, höchstens 500
 Dateien je Ordner) – auch bei großen Sammlungen dauert das Sekunden. Das

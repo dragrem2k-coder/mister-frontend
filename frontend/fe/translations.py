@@ -2288,6 +2288,13 @@ TRANSLATIONS = {
     "pl_platz": {
         "en": "Only %s has %d MB left. Save states and downloads need space - delete on your PC what you no longer need.",
         "de": "Auf %s sind nur noch %d MB frei. Spielstände und Downloads brauchen Platz – lösche am PC, was du nicht mehr brauchst."},
+    "skripte_kaputt": {
+        "en": "%d programs in Scripts are damaged. System > Maintenance > First aid says which ones and what to do.",
+        "de": "%d Programme in Scripts sind beschädigt. System → Wartung → Erste Hilfe sagt, welche und was zu tun ist."},
+    "pl_skripte_t": {"en": "Damaged programs in Scripts", "de": "Beschädigte Programme in Scripts"},
+    "pl_skripte": {
+        "en": "%s: these programs no longer start. The cause was a bug in Dragend's installer (fixed in build 456), sorry! Please download them again from their projects, e.g. mrext or Zaparoo, and copy them to Scripts.",
+        "de": "%s: Diese Programme starten nicht mehr. Schuld war ein Fehler im Installer von Dragend (behoben in Build 456), tut uns leid! Bitte bei ihren Projekten neu herunterladen, z. B. mrext oder Zaparoo, und nach Scripts kopieren."},
     "pl_netz_t": {"en": "No internet", "de": "Kein Internet"},
     "pl_netz": {
         "en": "The MiSTer is not online. Update All, box art and RetroAchievements need internet: plug in a LAN cable or set up Wi-Fi in the MiSTer menu (Scripts > wifi).",

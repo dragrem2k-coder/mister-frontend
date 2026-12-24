@@ -4300,7 +4300,11 @@ SNES_Tracker core on the card also Zelda randomizer ROMs lying loose in
 `games/SNES` (names like `ALttPR - …`, `ALttP - VT_…`, `z3r…`) – the SNES
 ALTTP Tracker category only shows `ZELDA_MSU`; arcade `.mra` without `games/mame`; covers (a sample of 20
 games per system – none or few → best via Update All); a drive with less
-than 5 % free; internet. It reads shallowly
+than 5 % free; internet; since build 456 damaged programs in `Scripts` –
+until build 455 our installer damaged other people's programs there whose
+names end in `.sh` (such as `gamesmenu.sh`, `remote.sh`, `zaparoo.sh`); they no
+longer start ("Bus error") and have to be downloaded again, e.g. from mrext or
+Zaparoo. It reads shallowly
 and with a cap (two folder levels, at most 500 files per folder); the
 result is also written to the log (`ERSTE HILFE:`).
 

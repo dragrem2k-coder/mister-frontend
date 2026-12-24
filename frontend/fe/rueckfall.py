@@ -326,7 +326,8 @@ def zurueckholen(pfad, ordner=None, scripts=None, ziel=None, jetzt=None):
 # ======================================================================
 def _args(argv):
     a = {"befehl": argv[0] if argv else "", "frontend": ORDNER,
-         "scripts": SCRIPTS, "quelle": None, "datei": None}
+         "scripts": SCRIPTS, "quelle": None, "datei": None,
+         "nur-eigene": "--nur-eigene" in argv}
     i = 1
     while i < len(argv):
         k = argv[i]
@@ -349,6 +350,22 @@ def main(argv=None):
         if a["quelle"]:
             namen = sorted(os.path.basename(p) for p in glob.glob(
                 os.path.join(a["quelle"], "Scripts", "*.sh")))
+        # Build 456: der Installer, der uns ruft, ist noch einer der alten
+        # (er kennt --nur-eigene nicht) - fremde Programme vor ihm
+        # schuetzen, siehe fe/skript_schutz.py.
+        if namen and not a["nur-eigene"]:
+            try:
+                sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+                import skript_schutz as _P               # noqa: E402
+                fremd = _P.schuetzen(scripts, set(namen))
+                if fremd:
+                    print("Andere Programme in Scripts werden geschuetzt "
+                          "(%d). Die Zeilen \"Is a directory\" gleich sind "
+                          "gewollt.\nProtecting other programs in Scripts "
+                          "(%d). The \"Is a directory\" lines below are "
+                          "intended." % (len(fremd), len(fremd)))
+            except Exception as e:                       # noqa: BLE001
+                print("Andere Programme nicht geschuetzt: %s" % e)
         try:
             pfad, grund = sichern(ordner, scripts, ziel, namen)
             print("Programm (Build %s): %s"

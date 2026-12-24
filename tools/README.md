@@ -16202,3 +16202,27 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - PRUEFUNG: `test_festgruss_455.py`; `test_release_links.py` und
   `test_version_einheitlich.py` halten die Versionsstellen zusammen.
 - Volle Testreihe: 313 Tests, alle gruen. Mutationen: mut455 6/6 rot.
+
+## Nachtrag Build 456: der Installer zerstoerte fremde Programme
+
+- GEMELDET: GitHub Issue 2 (dgoosse), mit Dateigroessen und Zeilennummern.
+  Die drei Installer schickten jede .sh in Scripts/ durch tr -d '\r'.
+  gamesmenu.sh, remote.sh, zaparoo.sh sind uebersetzte Programme (ELF) und
+  ohne ihre 0x0D-Bytes hin. Die Schleife gibt es seit dem modularen Umbau.
+- JETZT: nur Dateien aus dem Paket, und nur mit "#!" am Anfang. Dasselbe
+  fuer chmod +x.
+- DAS LETZTE UPDATE MIT DEM ALTEN INSTALLER: er liegt schon auf der Karte und
+  laeuft beim Update auf 456 noch einmal. Er ruft aber vor dem Kopieren
+  "rueckfall.py vor-update" aus dem NEUEN Paket (seit Build 357). Dort legt
+  skript_schutz.schuetzen() je fremder .sh einen leeren ORDNER "X.sh.__nl__"
+  an - daran scheitert seine Umleitung, X.sh bleibt, wie es ist. Weg damit in
+  Frontend_Update.sh und nach jedem Start. Installer vor Build 357 rufen
+  vor-update nicht: dort hilft das nicht.
+- ERKENNEN: ELF ab 64 KB ohne ein einziges 0x0D in den ersten 4 MB. Eine
+  Meldung nach dem Start (skripte_gemeldet.json), dazu Erste Hilfe.
+  Reparieren geht nicht, die Bytes sind weg.
+- LEHRE: in Scripts/ liegt nicht nur Unseres. Kein Platzhalter (*.sh) auf
+  einen Ordner, den wir nicht allein benutzen.
+- PRUEFUNG: `test_fremde_programme_456.py` fuehrt den Offline-Installer
+  wirklich aus, neu und mit der alten Schleife.
+- Volle Testreihe: 314 Tests, alle gruen. Mutationen: mut456 18/18 rot.

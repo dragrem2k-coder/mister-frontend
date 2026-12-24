@@ -133,6 +133,10 @@ rm -f /media/fat/frontend/f4_hotkey.py /media/fat/frontend/f4_hotkey.sh \
 # Hier ist der eine Ort, durch den JEDE bestehende Installation kommt.
 rm -f /media/fat/frontend/scroll_blit_enabled
 
+# Build 456: die Sperren aus fe/skript_schutz.py wegraeumen (leere Ordner,
+# die fremde Programme vor dem alten Installer geschuetzt haben).
+rmdir "$SCRIPTS_DIR"/*.sh.__nl__ 2>/dev/null || true
+
 # Build 453: die Module vorab uebersetzen. Das erledigt seit Build 453 der
 # Installer - bei DIESEM Update lief aber vielleicht noch der alte. Ist
 # schon alles uebersetzt, dauert es keine Sekunde.

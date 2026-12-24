@@ -110,6 +110,8 @@ DRAUSSEN = frozenset((
     "arcade_pruefung.txt",
     # Build 453: welche Bilder die Startseite braucht (fuers Vorauslesen)
     "startliste.txt",
+    # Build 456: gehoert zu den Programmen auf DIESER Karte
+    "skripte_gemeldet.json",
     # Build 362: der Merker fuer MiSTers Hintergrundbild (fe/menu_bild.py)
     # beschreibt die menu.png DIESER Karte - zurueckgespielt auf eine
     # andere, waere er dort falsch (geschuetzt waere sie trotzdem: es

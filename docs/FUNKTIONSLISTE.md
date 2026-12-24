@@ -157,7 +157,7 @@ gerade geht.
 
 - `Vorführung: Dragend in neun Kapiteln`
 - `Hilfe / Übersicht`
-- `Dragend v5.4 - Build 455`
+- `Dragend v5.4 - Build 456`
 - `Einrichtung erneut starten`
 - `Geheimnisse`
 - `Mitwirkende`
@@ -491,6 +491,7 @@ Quelltext selbst beschrieben ist.
 - **schriften** - MiSTers eigene OSD-Schriften, in Ordnern durchblaettert (Build 228)
 - **seasonal** - Saisonale Deko (Easter Egg): kleine, rein optische Jahreszeiten- Anzeige am 24.12./31.12
 - **sicherung** - Sicherung & Umzug (Build 356)
+- **skript_schutz** - Fremde Programme in /media/fat/Scripts in Ruhe lassen (Build 456)
 - **skript_wache** - Laeuft gerade ein Skript, das MiSTer gestartet hat? - Build 398
 - **speicherplatz** - Speicherplatz-Uebersicht (Build 369)
 - **spielstaende** - Spielstaende sichern (Build 369)

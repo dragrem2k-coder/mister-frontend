@@ -29,6 +29,8 @@ GEPRUEFT WIRD:
               heissen sie so (Build 382)?
   rando       Liegen Zelda-Randomizer-ROMs lose in games/SNES statt in
               ZELDA_MSU, obwohl der SNES_Tracker-Core da ist?
+  skripte     Liegen in Scripts/ Programme anderer, die unsere
+              Installer bis Build 455 zerstoert haben (Build 456)?
   pad         Laeuft ein Pad so, dass das Frontend es im Spiel nicht
               sehen kann (Xbox-Modus, siehe pads_ohne_zugang())?
 
@@ -39,6 +41,8 @@ Deckel - auch bei 40000 Spielen dauert das Sekunden, nicht Minuten.
 """
 import os
 import re
+
+import fe.skript_schutz as SKRIPTE
 
 OK, HINWEIS, PROBLEM = 0, 1, 2
 
@@ -549,6 +553,11 @@ def befunde(systeme, t, wurzel_liste=None, fat="/media/fat",
         if gesamt > 0 and frei / float(gesamt) < 0.05:
             raus.append((HINWEIS, t("pl_platz_t", name),
                          t("pl_platz", name, int(frei / 1024 ** 2))))
+    kaputt = SKRIPTE.beschaedigte(os.path.join(fat, "Scripts"))
+    if kaputt:
+        raus.append((PROBLEM, t("pl_skripte_t"),
+                     t("pl_skripte", ", ".join(kaputt[:10])
+                       + (" …" if len(kaputt) > 10 else ""))))
     for name in pads or ():
         raus.append((HINWEIS, t("pl_pad_t"), t("pl_pad", name)))
     for eintrag in ausstiege or ():

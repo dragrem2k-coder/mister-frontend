@@ -1589,6 +1589,7 @@ import fe.spielstaende as SPST
 import fe.speicherplatz as SPLATZ
 import fe.aufraeumen as AUFR   # Build 442: Cover ohne Spiel
 import fe.rom_loeschen as RL   # Build 451: Spiele loeschen
+import fe.skript_schutz as SKRIPTE   # Build 456: fremde Programme
 from fe.game_state import spiele_vergessen, favoriten_zurueck
 import fe.scan as SCAN
 from fe.settings import (rom_filter_enabled, einzelordner_aufloesen,
@@ -2635,7 +2636,8 @@ class Frontend:
         self._nachzug_laeuft = False
         self._nachzug = [("Kategorie-Logos", self._logos_nachzug),
                          ("Cover-Ordner vorwaermen", threading.Thread(
-                             target=_prewarm_art_dirs, daemon=True).start)]
+                             target=_prewarm_art_dirs, daemon=True).start),
+                         ("Fremde Programme", self._skripte_nachsehen)]
 
         self.page = 0              # 0 = Kategorien-Menue, 1 = Kategorie-Ansicht
         self.cat_i = 0
@@ -18135,6 +18137,7 @@ class Frontend:
                     _lt0 = time.monotonic()
                     if self._aufraeum_tick():
                         self._leerlauf_buchen("Aufraeumen", _lt0)
+                    self._skripte_tick()             # Build 456
                     # Build 454: .mra-Dateien fuers Loeschen lesen
                     _lt0 = time.monotonic()
                     if self._rl_vorab_tick():
@@ -27748,6 +27751,44 @@ class Frontend:
         orte = [(ROMORTE.wirklicher_pfad(p), o)
                 for p, o in ROMORTE.laden()]
         return systeme, AUFR.sperren(systeme, fehlend, orte)
+
+    # Build 456 (GitHub Issue 2): unsere Installer haben bis Build 455
+    # fremde Programme in Scripts/ zerstoert. Wer betroffen ist, soll es
+    # erfahren - einmal, und danach in der Ersten Hilfe.
+    SKRIPTE_GEMELDET = "/media/fat/frontend/skripte_gemeldet.json"
+
+    def _skripte_nachsehen(self):
+        """Im Nachzug, also in einem Nebenfaden - gezeigt wird die Meldung
+        von _skripte_tick()."""
+        SKRIPTE.aufheben()
+        kaputt = SKRIPTE.beschaedigte()
+        try:
+            with open(self.SKRIPTE_GEMELDET, encoding="utf-8") as f:
+                gemeldet = json.load(f)
+        except (OSError, ValueError):
+            gemeldet = []
+        if kaputt:
+            LOG("Scripts: beschaedigte Programme: %s" % ", ".join(kaputt))
+        if kaputt and kaputt != gemeldet:
+            self._skripte_kaputt = kaputt
+
+    def _skripte_tick(self):
+        """True, wenn die Meldung eben gezeigt wurde."""
+        kaputt = getattr(self, "_skripte_kaputt", None)
+        if (not kaputt or self.page not in (0, 1)
+                or time.monotonic() - self._last_input_time
+                < self.AUFR_RUHE):
+            return False
+        self._skripte_kaputt = None
+        try:
+            with ATOMAR.datei(self.SKRIPTE_GEMELDET, encoding="utf-8") as f:
+                json.dump(kaputt, f)
+        except OSError:
+            pass
+        self._force_full_redraw = True
+        self.draw(t("skripte_kaputt", len(kaputt)), prominent=True,
+                  prominent_duration=12.0)
+        return True
 
     def _aufraeum_tick(self, jetzt=None):
         """Im Leerlauf, einmal nach jedem Einlesen: sind Spiele

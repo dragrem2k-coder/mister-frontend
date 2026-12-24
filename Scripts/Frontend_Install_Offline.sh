@@ -243,7 +243,7 @@ if [ -f "$FRONTEND_DIR/frontend.py" ] && [ -f "$SRC/frontend/fe/rueckfall.py" ] 
     echo "Sichere die bisherige Fassung ..."
     python3 "$SRC/frontend/fe/rueckfall.py" vor-update \
         --frontend "$FRONTEND_DIR" --scripts "$SCRIPTS_DIR" \
-        --quelle "$SRC" || echo "Hinweis: Sicherung nicht vollstaendig - Installation geht weiter."
+        --quelle "$SRC" --nur-eigene || echo "Hinweis: Sicherung nicht vollstaendig - Installation geht weiter."
 fi
 
 # ------------------------------------------------------------
@@ -528,17 +528,23 @@ done
 [ -f "$SRC/music/LIESMICH.txt" ] && \
     cp -f "$SRC/music/LIESMICH.txt" "$FRONTEND_DIR/music/" 2>/dev/null
 
-# Ausfuehrbar setzen - auf exFAT/FAT32 ohne Wirkung, das ist ok
-chmod +x "$FRONTEND_DIR"/*.sh 2>/dev/null
-chmod +x "$SCRIPTS_DIR"/*.sh 2>/dev/null
-
-# Sicherheitsnetz gegen Windows-Zeilenenden (CRLF): kopierte Shell-Skripte
-# auf Unix-LF normalisieren. Kommen die Dateien uebers Netz/Windows mit
-# CR-Zeichen an, scheitert bash sonst mit "syntax error near unexpected
-# token" an den \r. Bereinigt die bereits kopierten .sh im Zielordner.
-for s in "$FRONTEND_DIR"/*.sh "$SCRIPTS_DIR"/*.sh; do
-    [ -f "$s" ] || continue
+# Sicherheitsnetz gegen Windows-Zeilenenden (CRLF): sonst scheitert bash
+# mit "syntax error near unexpected token" an den \r.
+#
+# NUR UNSERE EIGENEN DATEIEN (Build 456, GitHub Issue 2). Bis Build 455
+# lief das ueber JEDE .sh in Scripts/. Dort liegen aber auch uebersetzte
+# Programme anderer, die nur so heissen (gamesmenu.sh, remote.sh,
+# zaparoo.sh) - ohne ihre 0x0D-Bytes waren sie zerstoert.
+for _q in "$SRC"/frontend/*.sh "$SRC"/Scripts/*.sh; do
+    [ -f "$_q" ] || continue
+    case "$(basename "$(dirname "$_q")")" in
+        Scripts) s="$SCRIPTS_DIR/$(basename "$_q")" ;;
+        *)       s="$FRONTEND_DIR/$(basename "$_q")" ;;
+    esac
+    [ "$(head -c 2 "$s" 2>/dev/null)" = "#!" ] || continue
     tr -d '\r' < "$s" > "$s.__nl__" 2>/dev/null && mv "$s.__nl__" "$s" 2>/dev/null || true
+    # Auf exFAT/FAT32 ohne Wirkung, das ist ok
+    chmod +x "$s" 2>/dev/null || true
 done
 
 # ------------------------------------------------------------

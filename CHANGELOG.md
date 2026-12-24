@@ -13,7 +13,14 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.4 — noch nicht veröffentlicht
 
-- Noch nichts.
+- **Installer zerstörte fremde Programme – behoben.** Beim Installieren und
+  bei jedem Update nahm er aus allen `.sh`-Dateien in `Scripts` die
+  Windows-Zeilenenden heraus. Manche davon sind aber fertige Programme, zum
+  Beispiel `gamesmenu.sh` und `remote.sh` (mrext) oder `zaparoo.sh`. Sie
+  starteten danach nicht mehr („Bus error“). Jetzt fasst er nur noch eigene
+  Dateien an, und schon das Update auf diesen Build schützt sie. Beschädigte
+  Programme nennt *System → Wartung → Erste Hilfe*; sie müssen einmal neu
+  heruntergeladen werden. Danke an dgoosse für den genauen Bericht (Issue 2).
 
 ## v5.4 — Schneller Start, Spiele löschen, Netplay und gemeinsame Wertungen
 

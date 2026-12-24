@@ -13,7 +13,14 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.4 — not released yet
 
-- Nothing yet.
+- **The installer damaged other programs – fixed.** On installing and on every
+  update it removed the Windows line endings from all `.sh` files in
+  `Scripts`. Some of them are compiled programs, though, such as
+  `gamesmenu.sh` and `remote.sh` (mrext) or `zaparoo.sh`. After that they no
+  longer started ("Bus error"). Now it only touches its own files, and the
+  update to this build already protects them. *System → Maintenance → First
+  aid* lists damaged programs; they have to be downloaded again once. Thanks
+  to dgoosse for the precise report (issue 2).
 
 ## v5.4 — Faster start, deleting games, netplay and shared ratings
 

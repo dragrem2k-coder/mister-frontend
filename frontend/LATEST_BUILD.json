@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-455",
-  "summary": "Dragend 5.4 ist da: schnellerer Start, Spiele löschen, Netplay, gemeinsame Wertungen und der Attract-Modus mit Gameplay.",
-  "details": "BUILD 455 - VERSION 5.4. Version, README, Handbuch, PDFs, Bilder, Messwerte, Release-Text (docs/RELEASE_v5.4.md). Einsteiger-Anleitung um zwei Seiten ergaenzt, veraltete Angaben berichtigt. Einzige Aenderung im Programm: der Gruss am 24./31.12. ueberdeckt auf der Roehre nicht mehr den Titel. Test: test_festgruss_455.py."
+  "build_id": "2026-11-28-456",
+  "summary": "Wichtig: Der Installer beschädigte fremde Programme in Scripts, etwa gamesmenu.sh oder zaparoo.sh. Behoben! Erste Hilfe zeigt, ob bei dir welche betroffen sind.",
+  "details": "BUILD 456. GitHub Issue 2: alle drei Installer entfernten 0x0D aus JEDER .sh in Scripts/, auch aus ELF-Programmen. Jetzt nur noch eigene Dateien mit #!. fe/skript_schutz.py: sperrt fremde .sh vor dem alten Installer (vor-update), findet beschaedigte (Erste Hilfe, einmalige Meldung). Test: test_fremde_programme_456.py."
 }
