@@ -16110,3 +16110,28 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   vermutlich ueber das OSD, und dort waehlt man das Spiel selbst.
 - PRUEFUNG: `test_start_452.py`.
 - Volle Testreihe: 310 Tests, alle gruen. Mutationen: mut452 23/23 rot.
+
+## Nachtrag Build 453
+
+- BENCH 36 VOM GERAET (Build 452): bedienbar erst nach 15,3 s (451: 10,5).
+  Der Ausreisser ist EINE Zeile: "Module geladen" 7481 statt 1106 ms. Alles
+  danach ist 2,1 s schneller (7880 -> 5754 ms).
+- URSACHE, erschlossen und nicht gemessen: es war der erste Start nach dem
+  Update. Die Installer uebersetzten nur frontend.py vor; `cp -f` gibt aber
+  auch jedem fe/*.py eine neue Zeit, damit ist jeder .pyc dort ungueltig.
+- INSTALLER (alle drei): `compileall` ueber fe/, nach dem Kopieren, bricht
+  nie ab. Dasselbe in Frontend_Update.sh, weil beim Update auf 453 noch der
+  alte Installer laeuft; ist alles uebersetzt, ist es sofort fertig.
+- LOGOS: kategorie_logo_auftraege() fragte im Aufbau fuer alle Ansichten der
+  Hauptseite, ob ihre Miniaturen auf der Karte liegen (kalt 1875 ms, warm
+  114). Jetzt schuetzt der Aufbau nur die der sichtbaren Ansicht, der
+  Nachzug ("Kategorie-Logos") alle. Fehlende vergibt die erste Bedienpause
+  (_prewarm_hauptseite()) - NICHT der Nachzug: aus zwei Faeden koennten zwei
+  Arbeiter entstehen.
+- STARTLISTE: der Nachzug schreibt startliste.txt (Miniaturen der ersten
+  Seite, nur bei Aenderung), frontend_boot.sh liest sie voraus - dazu die
+  kleinen Dateien im Frontend-Ordner und den Arcade-Baum.
+- FALLE: ATOMAR.datei legt fehlende Ordner an. Wer "nicht schreibbar" testen
+  will, nimmt als Ordner eine Datei.
+- PRUEFUNG: `test_start_453.py`.
+- Volle Testreihe: 311 Tests, alle gruen. Mutationen: mut453 21/21 rot.

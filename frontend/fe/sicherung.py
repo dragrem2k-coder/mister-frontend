@@ -108,6 +108,8 @@ DRAUSSEN = frozenset((
     # Ergebnis, das jede Pruefung neu schreibt, und auf einer anderen
     # Karte stimmt er nicht.
     "arcade_pruefung.txt",
+    # Build 453: welche Bilder die Startseite braucht (fuers Vorauslesen)
+    "startliste.txt",
     # Build 362: der Merker fuer MiSTers Hintergrundbild (fe/menu_bild.py)
     # beschreibt die menu.png DIESER Karte - zurueckgespielt auf eine
     # andere, waere er dort falsch (geschuetzt waere sie trotzdem: es

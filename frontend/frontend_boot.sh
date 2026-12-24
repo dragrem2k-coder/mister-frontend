@@ -90,7 +90,12 @@ cut -d' ' -f1 /proc/uptime > /tmp/dragend_skript_start 2>/dev/null || true
 (
     cd /media/fat/frontend || exit 0
     cat __pycache__/frontend.*.pyc fe/__pycache__/*.pyc libdragend.so \
-        startbild.bin games_cache.pkl
+        startbild.bin games_cache.pkl arcade_tree_cache.pkl
+    # Build 453: die vielen kleinen Einstellungs- und Merkdateien, und die
+    # Logos der ersten Seite (startliste.txt schreibt das Frontend).
+    find . -maxdepth 1 -type f -size -200k -exec cat {} +
+    ls -l sysart sysart_foto
+    [ -f startliste.txt ] && tr '\n' '\0' < startliste.txt | xargs -0 cat
 ) > /dev/null 2>&1 &
 
 # Warten, bis MiSTer hochgefahren und im Menue ist (max. 120 s).

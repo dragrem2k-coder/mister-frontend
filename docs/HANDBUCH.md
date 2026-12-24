@@ -3172,6 +3172,12 @@ Was Dragend tut, damit die Zeit kurz ist und schon nach Dragend aussieht:
   Menü – es wirkt also ab dem **zweiten** Einschalten. Dasselbe gilt nach
   einem Wechsel von Logo oder Auflösung. Eine eigene Bildfolge
   (`bootanim`) läuft wie bisher.
+- **Weniger Warten bis zum Menü** (seit Build 453): Das Update übersetzt
+  alle Programmteile schon selbst (bis zu einer halben Minute), statt es dem
+  ersten Start danach zu überlassen. Und Dragend merkt sich in
+  `/media/fat/frontend/startliste.txt`, welche Logos die Startseite braucht;
+  sie werden beim nächsten Einschalten schon gelesen, während MiSTer
+  hochfährt. Die Datei darf jederzeit weg, sie entsteht neu.
 - **MiSTer-Hintergrund: Bootlogo** (seit Build 372, dritte Stellung
   desselben Punkts: MiSTers eigener → Dragend → Bootlogo). Statt des
   Hintergrunds zeigt MiSTer beim Einschalten schon **das gewählte

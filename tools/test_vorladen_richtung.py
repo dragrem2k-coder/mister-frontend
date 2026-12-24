@@ -185,8 +185,11 @@ print("Test 5: die Abzeichen beim Start gehen an den zweiten Kern")
 # Arbeitsprozess 1.910 ms (-2 %, also im Rauschen des Leerlaufs).
 check("die Abzeichen-Schleife ist aus dem Start-Thread raus",
       "_prewarm_one_cat_art(_name, _syskey)" not in QUELLE)
-check("stattdessen werden sie beim Start vorgemerkt",
-      "PREWARMER.uebergeben(_logo_auftraege)" in QUELLE)
+# Build 453: den Auftrag vergibt nicht mehr der Aufbau, sondern die erste
+# Bedienpause im Menue.
+check("stattdessen merkt sie die erste Bedienpause vor",
+      "PREWARMER.uebergeben(auftraege)" in H.koerper(
+          QUELLE, "_prewarm_hauptseite"))
 # Die andere Haelfte desselben Threads MUSS bleiben, und zwar als
 # Thread: os.listdir() wartet auf die SD-Karte und gibt die GIL dabei
 # frei. Ein Prozess braechte dort nichts - was warm wird, ist der

@@ -13,6 +13,10 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **The first start after an update is no longer so slow.** The update now
+  prepares all parts of the program, which takes up to half a minute there.
+  The menu also comes sooner after power-on, because Dragend only checks the
+  logos you are about to see.
 - **Ready to use sooner after power-on.** The menu comes first.
   RetroAchievements, the town, the browser admin and the stream overlay now
   start after it, one at a time.

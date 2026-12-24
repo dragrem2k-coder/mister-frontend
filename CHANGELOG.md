@@ -13,6 +13,10 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Der erste Start nach einem Update ist nicht mehr so zäh.** Das Update
+  bereitet jetzt alle Programmteile vor; das dauert dort bis zu einer halben
+  Minute. Dazu kommt das Menü nach dem Einschalten früher, weil Dragend nur
+  noch die Logos prüft, die gleich zu sehen sind.
 - **Schneller bedienbar nach dem Einschalten.** Zuerst kommt das Menü.
   RetroAchievements, Town, Verwaltung im Browser und Stream-Overlay starten
   jetzt erst danach, eins nach dem anderen.

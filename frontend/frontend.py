@@ -2417,48 +2417,26 @@ class Frontend:
         # Lesevorgang stempelt sie mit der Systemuhr, die zu diesem
         # Zeitpunkt noch auf 01:00 steht (siehe uhr_ist_gestellt() in
         # fe/art.py). Kostet nur ein paar Dutzend sha1-Berechnungen.
+        #
+        # BUILD 453: hier nur noch die der Ansicht, die gleich zu sehen ist.
+        # Fuer ALLE Ansichten nachzusehen, ob ihre Miniaturen auf der Karte
+        # liegen, hiess weit ueber hundert Blicke in bis zu 256 kalte
+        # Ordner - 1,9 s beim Einschalten (Bench 36), 0,1 s im Warmen. Das
+        # tut jetzt der Nachzug (_logos_nachzug()).
         try:
-            _logo_auftraege = self.kategorie_logo_auftraege()
+            thumb_cache_schuetzen(self.kategorie_logo_alle())
         except Exception:                            # noqa: BLE001
-            _logo_auftraege = []   # darf den Start nie zum Absturz bringen
+            pass                       # darf den Start nie zum Absturz bringen
         if self.cats:
             _first_name, _first_node, _first_syskey = self.cats[0]
             _prewarm_one_cat_art(_first_name, _first_syskey)
 
-        # NEU (Build 106, Nutzerfrage: "bringt uns der zweite Kern beim
-        # Startvorgang noch etwas oder im Hauptmenue?").
-        #
-        # Ja - fuer genau diesen Teil. Die Abzeichen der Hauptseite
-        # wurden bisher in einem Hintergrund-THREAD dekodiert und
-        # skaliert (siehe _prewarm_art_dirs() weiter unten, dort
-        # entfernt). Das ist reines Python und damit GIL-gebunden: der
-        # Thread nahm dem Zeichnen genau in den Sekunden Rechenzeit weg,
-        # in denen das Hauptmenue zum ersten Mal aufgebaut und bedient
-        # wird. Dasselbe Muster, das beim Cover-Vorauslader schon
-        # aufgeraeumt wurde (Build 102), nur an einer anderen Stelle.
-        #
-        # Der Rueckgabewert von kategorie_logo_auftraege() wurde hier
-        # bisher weggeworfen - der Aufruf stand nur wegen
-        # thumb_cache_schuetzen() darin. Genau diese Liste ist aber das,
-        # was der Arbeitsprozess braucht: Pfad und Kastengroesse je
-        # Abzeichen, und zwar dieselbe Rechnung wie im Zeichenpfad.
-        #
-        # Sofort statt erst im ersten Ruhemoment: der Arbeiter soll
-        # schon waehrend der Boot-Animation rechnen, nicht erst, wenn
-        # das Menue steht.
-        #
-        # WAS DAS *NICHT* LOEST, damit hier keine falsche Erwartung
-        # stehen bleibt: die erste sichtbare Kategorie ist direkt
-        # darueber bereits synchron gewaermt worden, und das bleibt so -
-        # ein Hintergrund-Arbeiter verliert dieses Rennen nachweislich
-        # (siehe die Begruendung beim synchronen Aufruf). Und der
-        # zweite grosse Startposten, das Einlesen der Cover-Ordner, ist
-        # SD-Karte und nicht CPU - dafuer hilft kein zweiter Kern.
-        if _logo_auftraege:
-            PREWARMER.start()
-            PREWARMER.uebergeben(_logo_auftraege)
-            LOG("PREWARM: %d Kategorie-Abzeichen beim Start vorgemerkt"
-                % len(_logo_auftraege))
+        # Die uebrigen Abzeichen rechnet der zweite Kern (Build 106: ein
+        # Prozess, kein Thread - der naehme dem Zeichnen die GIL weg).
+        # Bis Build 452 vergab der Aufbau diesen Auftrag, seitdem die
+        # erste Bedienpause im Menue (_prewarm_hauptseite()). Die erste
+        # sichtbare Kategorie bleibt synchron: ein Arbeiter im Hintergrund
+        # verliert dieses Rennen (siehe _prewarm_one_cat_art()).
 
         # Der Nachlade-Thread (Build 125). Holt FERTIGE Miniaturen von
         # der Karte in den Arbeitsspeicher - siehe fe/nachladen.py fuer
@@ -2655,8 +2633,9 @@ class Frontend:
         # BUILD 452: angelegt hier, gestartet erst nach dem ersten
         # Menuebild - siehe _nachzug_starten().
         self._nachzug_laeuft = False
-        self._nachzug = [("Cover-Ordner vorwaermen", threading.Thread(
-            target=_prewarm_art_dirs, daemon=True).start)]
+        self._nachzug = [("Kategorie-Logos", self._logos_nachzug),
+                         ("Cover-Ordner vorwaermen", threading.Thread(
+                             target=_prewarm_art_dirs, daemon=True).start)]
 
         self.page = 0              # 0 = Kategorien-Menue, 1 = Kategorie-Ansicht
         self.cat_i = 0
@@ -35655,6 +35634,35 @@ class Frontend:
                     % (name, (time.monotonic() - t0) * 1000.0))
         threading.Thread(target=lauf, name="nachzug", daemon=True).start()
         return True
+
+    STARTLISTE = "/media/fat/frontend/startliste.txt"
+
+    def _logos_nachzug(self):
+        """Build 453: die Kategoriebilder ALLER Ansichten vor der
+        Verdraengung schuetzen (bis Build 452 im Aufbau, vor dem ersten
+        Bild) - und aufschreiben, welche Dateien die erste Seite braucht:
+        frontend_boot.sh liest sie beim naechsten Einschalten voraus.
+
+        Fehlende rechnen zu lassen ist Sache von _prewarm_hauptseite().
+        Von hier aus, einem zweiten Faden, koennten zwei Arbeiter
+        entstehen, oder der Auftrag verdraengte den der Spieleliste."""
+        self.kategorie_logo_auftraege()
+        import fe.art as _FA
+        liste = [_FA._thumb_cache_path(_thumb_cache_key(*a))
+                 for a in self.kategorie_logo_alle() if thumb_cache_has(*a)]
+        text = "".join(p + "\n" for p in liste)
+        try:
+            with open(self.STARTLISTE, encoding="utf-8") as f:
+                if f.read() == text:
+                    return
+        except (OSError, ValueError):
+            pass
+        try:
+            with ATOMAR.datei(self.STARTLISTE, encoding="utf-8",
+                              sync=False) as f:
+                f.write(text)
+        except OSError:
+            pass
 
     def _stream_beim_start(self):
         """Der Stream-Overlay-Server (nur mit Freigabe-Datei) - und, wenn er

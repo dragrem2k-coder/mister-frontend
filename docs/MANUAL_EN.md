@@ -1780,6 +1780,12 @@ already:
   the menu – so it works from the **second** power-on. The same applies
   after changing the logo or the resolution. An animation of your own
   (`bootanim`) runs as before.
+- **Less waiting for the menu** (since build 453): the update now compiles
+  all parts of the program itself (up to half a minute) instead of leaving it
+  to the first start after it. And Dragend notes in
+  `/media/fat/frontend/startliste.txt` which logos the main page needs; at
+  the next power-on they are read while MiSTer is still starting. You can
+  delete the file at any time, it is created again.
 - **MiSTer background: boot logo** (since build 372, third setting of
   the same item: MiSTer's own → Dragend → boot logo). At power-on MiSTer
   already shows **the selected boot logo** instead of a background:

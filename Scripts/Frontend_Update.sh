@@ -133,6 +133,13 @@ rm -f /media/fat/frontend/f4_hotkey.py /media/fat/frontend/f4_hotkey.sh \
 # Hier ist der eine Ort, durch den JEDE bestehende Installation kommt.
 rm -f /media/fat/frontend/scroll_blit_enabled
 
+# Build 453: die Module vorab uebersetzen. Das erledigt seit Build 453 der
+# Installer - bei DIESEM Update lief aber vielleicht noch der alte. Ist
+# schon alles uebersetzt, dauert es keine Sekunde.
+if [ -d "$FRONTEND_DIR/fe" ]; then
+    python3 -m compileall -q "$FRONTEND_DIR/fe" >/dev/null 2>&1 || true
+fi
+
 # BEWUSST OHNE den Selbstmord-Schutz aus Frontend_Install.sh/
 # Frontend_Install_Remote.sh/Frontend_Install_Offline.sh: hier ist der
 # Kill tatsaechlich beabsichtigt UND

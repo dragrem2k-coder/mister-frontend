@@ -176,7 +176,8 @@ try:
     fm.VW.PORT = freier_port()
     fe = H.make_frontend(page=0)
     check("steht im Nachzug", [n for n, _f in fe._nachzug]
-          == ["RA-Abruf", "Cover-Ordner vorwaermen", "Verwaltung"],
+          == ["RA-Abruf", "Kategorie-Logos", "Cover-Ordner vorwaermen",
+              "Verwaltung"],
           [n for n, _f in fe._nachzug])
     erg = []
     faeden = [threading.Thread(target=lambda: erg.append(
@@ -204,7 +205,8 @@ try:
     fm.ra_enabled = lambda: False
     fe = H.make_frontend(page=0)
     check("ohne RetroAchievements: kein Abruf",
-          [n for n, _f in fe._nachzug] == ["Cover-Ordner vorwaermen"])
+          [n for n, _f in fe._nachzug] == ["Kategorie-Logos",
+                                          "Cover-Ordner vorwaermen"])
     fm.ra_enabled, fm.fetch_ra_progress_bounded, fm._art_index = _ra
     fm.TOWN.Town.herzschlag_starten = _herz
 

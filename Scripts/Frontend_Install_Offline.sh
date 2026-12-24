@@ -455,9 +455,13 @@ fi
 # der Installation aus dem Zwischenspeicher. Schlaegt es fehl, uebersetzt
 # Python beim Start selbst - wie bisher. Nie ein Abbruch.
 if [ -f "$FRONTEND_DIR/frontend.py" ]; then
-    say "Uebersetze frontend.py vorab (einige Sekunden) ..."
+    say "Uebersetze frontend.py vorab (bis zu einer halben Minute) ..."
     "$PYBIN" -c "import py_compile,sys; py_compile.compile(sys.argv[1], doraise=True)" \
         "$FRONTEND_DIR/frontend.py" >/dev/null 2>&1 || true
+    # Build 453: auch die Module in fe/. Das Kopieren macht ihren
+    # Zwischenspeicher ungueltig, und bisher uebersetzte sie erst der erste
+    # Start nach dem Update - auf dem Geraet gemessen: 7,5 statt 1,1 s.
+    "$PYBIN" -m compileall -q "$FRONTEND_DIR/fe" >/dev/null 2>&1 || true
 fi
 # BUILD 358: die C-Bibliothek - wie in Frontend_Install.sh und
 # Frontend_Install_Remote.sh seit Build 153. Hier fehlte sie: wer offline
