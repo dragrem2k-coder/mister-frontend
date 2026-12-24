@@ -13,6 +13,9 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Schneller bedienbar nach dem Einschalten.** Zuerst kommt das Menü.
+  RetroAchievements, Town, Verwaltung im Browser und Stream-Overlay starten
+  jetzt erst danach, eins nach dem anderen.
 - **Spiele am MiSTer löschen**, auch Arcade. Erst unter *System → Wartung*
   erlauben, dann X auf dem Spiel. Es kommt in einen Papierkorb und lässt
   sich zurückholen. Spielstände bleiben, ebenso ZIP-Dateien, die ein

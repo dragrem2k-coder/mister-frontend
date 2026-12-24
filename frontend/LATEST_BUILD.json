@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-451",
-  "summary": "Spiele direkt am MiSTer löschen, auch Arcade: erst unter System, Wartung erlauben, dann X auf dem Spiel. Alles kommt in einen Papierkorb, Spielstände bleiben.",
-  "details": "BUILD 451. fe/rom_loeschen.py: Plan (Discs, .cue-Spuren, MSU-1, Archive), ZipNutzung ueber alle .mra, Papierkorb je Laufwerk mit Liste in rom_papierkorb.json, alles oder nichts. Schalter rom_loeschen_an (Vorgabe aus), Menuepunkt rom_papierkorb, Kontextmenue. SCAN.arcade_baum_ohne() haelt den gemerkten Arcade-Baum aktuell. Test: test_rom_loeschen_451.py."
+  "build_id": "2026-11-28-452",
+  "summary": "Nach dem Einschalten ist Dragend früher bedienbar: Zuerst kommt das Menü, RetroAchievements, Town, Verwaltung und Stream starten danach.",
+  "details": "BUILD 452. _nachzug_starten(): RA-Abruf, Town, Cover-Ordner, Stream-Server und Verwaltung nacheinander in einem Faden nach dem ersten Menuebild (bisher waehrend des Aufbaus, alle um dieselbe GIL). Speicherbereinigung im Start aus (dragend_frontend.py), danach wieder an. ROM-Waechter nimmt beim Start den Fingerabdruck des Einlesens. Mehr Startmarken fuer Bench Abschnitt A. Test: test_start_452.py."
 }

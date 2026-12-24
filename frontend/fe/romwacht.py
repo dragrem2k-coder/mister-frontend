@@ -134,13 +134,15 @@ class RomWaechter(object):
         from fe.scan import _games_signature
         return _games_signature()[1]
 
-    def merken(self, extra_pfade=()):
+    def merken(self, extra_pfade=(), stand=None):
         """Den jetzigen Stand als "so war es beim Einlesen"
         festhalten. Nach jedem Einlesen der Spieleliste zu rufen -
         sonst meldet der Waechter die gerade eingelesene Aenderung
         gleich noch einmal."""
         try:
-            self.stand = self._signatur()
+            # Build 452: beim Start hat das Einlesen ihn gerade gebildet -
+            # dann nicht noch einmal jeden Ordner auf USB fragen.
+            self.stand = self._signatur() if stand is None else stand
         except Exception:                                # noqa: BLE001
             self.stand = None
         self.extra = {p: _mtime(p) for p in self._begrenzt(extra_pfade)}

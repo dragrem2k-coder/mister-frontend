@@ -521,6 +521,14 @@ def starten(quelle=QUELLE):
     import types
     if HIER not in sys.path:
         sys.path.insert(0, HIER)
+    if len(sys.argv) == 1:
+        # BUILD 452: beim Start entstehen Hunderttausende Objekte, die alle
+        # bleiben (Programm, Spieleliste) - die Speicherbereinigung laeuft
+        # sie dabei immer wieder ab und findet nichts. Gemessen am PC: 30 %
+        # beim Laden der Liste. Frontend.run() schaltet sie nach dem ersten
+        # Menuebild wieder ein (_start_fertig()).
+        import gc
+        gc.disable()
     try:
         frueh = frueh_f9(ruhe=ruhe_rest(), bild=_bild_maler())
     except Exception:                                    # noqa: BLE001

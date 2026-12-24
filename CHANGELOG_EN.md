@@ -13,6 +13,9 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Ready to use sooner after power-on.** The menu comes first.
+  RetroAchievements, the town, the browser admin and the stream overlay now
+  start after it, one at a time.
 - **Delete games on the MiSTer**, arcade included. Allow it first under
   *System → Maintenance*, then press X on the game. It goes to a bin and can
   be brought back. Save games stay, and so do ZIP files another arcade game

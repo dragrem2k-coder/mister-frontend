@@ -16085,3 +16085,28 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - PRUEFUNG: `test_rom_loeschen_451.py` auf einem nachgebauten /media, Datei
   fuer Datei verglichen.
 - Volle Testreihe: 309 Tests, alle gruen. Mutationen: mut451 47/47 rot.
+
+## Nachtrag Build 452
+
+- BENCH 36 VOM GERAET (Build 451): erstes eigenes Bild 1,9 s nach "Menue
+  bereit" (Bench 34: 9,0 s), bedienbar nach 10,5 s. Darin "Rest des Aufbaus"
+  2550 ms (warm 514) und "Intro und erstes Menuebild" 2825 ms.
+- URSACHE, soweit zu lesen: genau in diesen Sekunden starteten RA-Abruf,
+  Town-Lebenszeichen, Verwaltung, Stream-Server und das Vorwaermen der
+  Cover-Ordner. Jeder laedt http.server/urllib/ssl kalt von der Karte, und
+  alle teilen sich die GIL mit dem Hauptfaden. Bewiesen ist der Anteil erst
+  mit dem naechsten Bench.
+- _nachzug_starten(): alles davon nach dem ersten Menuebild, nacheinander,
+  in Bedienpausen (hoechstens 5 s Vortritt je Schritt). --show und --demo
+  stossen ihn selbst an, --bench nicht.
+- SPEICHERBEREINIGUNG: im Start aus (nur ohne Optionen, dragend_frontend.py),
+  _start_fertig() friert ein und schaltet sie ein. PC, 40186 Spiele, Python
+  3.9: Spieleliste entpacken 10,4 -> 7,3 ms.
+- ROM-WAECHTER: merken(stand=...) nimmt beim Start den Fingerabdruck, den das
+  Einlesen gerade gebildet hat (SCAN.letzter_abdruck()).
+- NETPLAY-BEITRETEN: das Verzeichnis index-SNES.txt ist auf dem Geraet fertig
+  (305 KB). Die Vermutung aus Build 449 (30 s reichen nicht) ist damit nicht
+  belegt. Beigetreten wurde, als Dragend noch 0 Raeume zeigte - also
+  vermutlich ueber das OSD, und dort waehlt man das Spiel selbst.
+- PRUEFUNG: `test_start_452.py`.
+- Volle Testreihe: 310 Tests, alle gruen. Mutationen: mut452 23/23 rot.

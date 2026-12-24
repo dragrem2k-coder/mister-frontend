@@ -674,9 +674,11 @@ try:
         check("Beenden: abschied() vor dem Freigeben",
               bq.index("self.town.abschied()")
               < bq.index('LOG("Exit: gebe Eingaben'))
-        rq = QUELLE[QUELLE.index("    def run(self):"):][:6000]
-        check("run(): Herzschlag gestartet", "self.town.herzschlag_starten()"
-              in rq)
+        # Build 452: im Nachzug, den run() nach dem ersten Bild anstoesst
+        rq = H.koerper(QUELLE, "run", "Frontend")
+        check("run(): Herzschlag gestartet", "self._start_fertig()" in rq
+              and "self.town.herzschlag_starten" in H.koerper(
+                  QUELLE, "_nachzug_starten", "Frontend"))
         hq = QUELLE[QUELLE.index('"town_tafel_an"):'):][:1200]
         check("Schalter 'tafel': gleich ein Lebenszeichen",
               "self.town.herzschlag_einmal()" in hq

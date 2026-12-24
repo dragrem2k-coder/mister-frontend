@@ -144,7 +144,7 @@ print("Test 5: der Start-Thread steckt zurueck, solange bedient wird")
 quelle_f = open(os.path.join(_REPO, "frontend", "frontend.py"),
                 encoding="utf-8", errors="replace").read()
 block = quelle_f[quelle_f.index("def _prewarm_art_dirs"):]
-block = block[:block.index("threading.Thread(target=_prewarm_art_dirs")]
+block = block[:block.index("target=_prewarm_art_dirs, daemon=True")]
 check("wartet auf eine Ruhephase",
       "self._last_input_time" in block and "PREWARM_SETTLE" in block)
 # Die Obergrenze ist kein Beiwerk: ohne sie bleibt das Vorwaermen bei
@@ -161,7 +161,7 @@ check("und zwar VOR dem Einlesen",
 # Feld dann noch nicht, stirbt er still und das Vorwaermen faellt
 # lautlos aus.
 vor_thread = quelle_f[:quelle_f.index(
-    "threading.Thread(target=_prewarm_art_dirs")]
+    "target=_prewarm_art_dirs, daemon=True")]
 check("_last_input_time existiert, bevor der Thread startet",
       "self._last_input_time = time.monotonic()" in vor_thread)
 

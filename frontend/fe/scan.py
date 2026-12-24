@@ -532,6 +532,15 @@ SCAN_LOGIC_VERSION = 6   # 1 = Basis, 2 = "(unl)"/"(pirate)" nicht mehr Junk,
                          # 4 = SMW Hacks (games/SNES/SMW_HACKS),
                          # 5 = Einzelspiel-Ordner aufloesen (Build 156)
 
+_LETZTER_ABDRUCK = [None]
+
+
+def letzter_abdruck():
+    """Build 452: der Fingerabdruck je System, den das letzte
+    _games_signature() geliefert hat - oder None."""
+    return _LETZTER_ABDRUCK[0]
+
+
 def _games_signature():
     """Schneller Fingerabdruck der ROM-Ordner (ohne Tiefensuche):
     existierende Wurzeln + deren mtime. Aendert sich der Inhalt einer
@@ -711,6 +720,7 @@ def _games_signature():
     sig.append(("__multidisc__", 1 if multidisc_buendeln() else 0))
     for sk in per_syskey:
         per_syskey[sk].sort(key=lambda t: (t[0], t[1] is None, t[1]))
+    _LETZTER_ABDRUCK[0] = per_syskey
     return sig, per_syskey
 
 # Merker (siehe _maybe_rescan_for_late_mount() in frontend.py): enthielt

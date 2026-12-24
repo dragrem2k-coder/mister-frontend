@@ -90,8 +90,10 @@ _vor = _code[_code.rfind("\n", 0, _i_start) - 400:_i_start]
 check("erst beim Start gilt die 4-Sekunden-Sperre fuer Neuversuche",
       "self._ra_retry_next = time.monotonic() + 4.0" in _vor
       and "self._ra_retry_next = time.monotonic() + 3600.0" in _code)
-check("mit eigener Startmarke",
-      'self._startmarke("RA-Abruf angestossen (nach dem Aufbau)")' in _code)
+# Build 452: nicht mehr im Konstruktor angestossen, sondern im Nachzug
+# nach dem ersten Menuebild - tools/test_start_452.py fuehrt ihn aus.
+check("im Nachzug, als erster Schritt",
+      'self._nachzug.insert(0, ("RA-Abruf", _ra_start))' in _code)
 
 # ---------------------------------------------------------------------------
 print()

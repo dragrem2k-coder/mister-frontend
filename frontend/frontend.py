@@ -2136,6 +2136,12 @@ class Frontend:
         self.fb.flip()
         self._startmarke("Erstes Bild gezeigt")
         self._startweg_festhalten()
+        try:
+            # Build 452: der erste Messpunkt fuer MiSTers Last. Ohne ihn
+            # wartete das Bootlogo spaeter eine Messspanne lang auf nichts.
+            self._mister_last()
+        except Exception:                                # noqa: BLE001
+            pass
         self.music = MusicPlayer()
         # Build 291: die Anlage des Musikspielers. Der schiesst als
         # Erstes verwaiste mpg123-Prozesse ab und hat darauf bis zu
@@ -2464,6 +2470,7 @@ class Frontend:
         # niemand vor dem Ende von __init__ brauchte - seit dem Absatz
         # direkt darunter braucht ihn aber der Start selbst. Er muss
         # also DA sein, bevor das erste Mal jemand danach greift.
+        self._startmarke("Logo-Miniaturen beauftragt")      # Build 452
         self.lader = MiniaturLader(thumb_cache_lesen, schon_da=ART.im_ram)
         # Build 448: der Zeichenweg fragt erst den Faden, dann die Karte
         self._haupt_faden = threading.get_ident()
@@ -2644,7 +2651,12 @@ class Frontend:
         # Cover-Ordner faende schlicht nicht mehr statt - ohne dass
         # irgendwo etwas auffiele.
         self._last_input_time = time.monotonic()
-        threading.Thread(target=_prewarm_art_dirs, daemon=True).start()
+        self._startmarke("Logos zum Laden vorgemerkt")      # Build 452
+        # BUILD 452: angelegt hier, gestartet erst nach dem ersten
+        # Menuebild - siehe _nachzug_starten().
+        self._nachzug_laeuft = False
+        self._nachzug = [("Cover-Ordner vorwaermen", threading.Thread(
+            target=_prewarm_art_dirs, daemon=True).start)]
 
         self.page = 0              # 0 = Kategorien-Menue, 1 = Kategorie-Ansicht
         self.cat_i = 0
@@ -2848,43 +2860,22 @@ class Frontend:
         self._last_snapshot = 0.0
 
         # Optionaler Stream-Overlay-Server (nur wenn Freigabe-Datei da ist)
+        # BUILD 452: beide Server starten erst nach dem ersten Menuebild
+        # (_nachzug_starten()) - sie laden http.server samt Anhang, und das
+        # kostete beim Einschalten Sekunden, bevor etwas zu sehen war.
         self.stream = None
         self._stream_sig = None
         if StreamServer and os.path.exists(STREAM_ENABLED_FILE):
-            try:
-                self.stream = StreamServer(ART_BASE, port=STREAM_PORT,
-                                           config_path=STREAM_CONFIG_FILE,
-                                           art_hd=ART_HD,
-                                           log=LOG)
-                if not self.stream.start():
-                    self.stream = None
-            except Exception as e:
-                LOG("Stream-Server-Start fehlgeschlagen: %s" % e)
-                self.stream = None
+            self._nachzug.append(("Stream-Server",
+                                  self._stream_beim_start))
 
         # Build 387: die Verwaltung im Browser (fe/verwaltung.py) -
         # Standard AUS, eigener Port.
         self.verwaltung = None
+        self._verwaltung_sperre = threading.RLock()
         self._fern_auftrag = None
         if VW.an():
-            try:
-                self._verwaltung_starten()
-            except Exception as e:                       # noqa: BLE001
-                LOG("Verwaltung: Start fehlgeschlagen: %s" % e)
-
-        # Bildschirmspiegel (Nutzerwunsch: "CRT und HDMI koennen nicht
-        # gleichzeitig laufen - waere es machbar, den Inhalt trotzdem
-        # per Stream-Overlay sichtbar zu machen? Und unter System
-        # an/aus schaltbar machen?") - eigener Hintergrund-Thread, NUR
-        # gestartet wenn sowohl der Stream-Server laeuft ALS AUCH die
-        # eigene Freigabe-Datei existiert (siehe screen_mirror_enabled()
-        # in fe/settings.py). Setzt technisch auf dem Stream-Server auf
-        # (publish_screen() dort), braucht ihn deshalb als Voraus-
-        # setzung - eigener Schalter, da nicht jeder OBS-Overlay-Nutzer
-        # auch den Bildschirm spiegeln moechte.
-        if self.stream is not None and screen_mirror_enabled():
-            threading.Thread(target=self._screen_mirror_loop,
-                             daemon=True).start()
+            self._nachzug.append(("Verwaltung", self._verwaltung_starten))
         self.mq_off = 0            # Laufschrift-Versatz (Zeichen)
         self.mq_pause = 0          # Pausen-Ticks an den Enden
         self._mq_tick_next = 0.0   # Zeitbremse fuer marquee_tick() (Bugfix)
@@ -2987,10 +2978,15 @@ class Frontend:
         # zu sehen; die Ergebnisse traegt _maybe_apply_pending_ra_data()
         # wie bisher nach, und _maybe_rebuild_ra_categories() baut die
         # Erfolgsjaeger-Kategorie, sobald es gefahrlos geht.
+        #
+        # BUILD 452: und auch das war noch zu frueh - "gleich danach" hiess:
+        # genau waehrend das erste Menuebild entsteht. Beim Einschalten
+        # dauerte das 2,8 s. Jetzt nach dem Bild (_nachzug_starten()).
         if _ra_faden is not None:
-            self._ra_retry_next = time.monotonic() + 4.0
-            _ra_faden.start()
-            self._startmarke("RA-Abruf angestossen (nach dem Aufbau)")
+            def _ra_start():
+                self._ra_retry_next = time.monotonic() + 4.0
+                _ra_faden.start()
+            self._nachzug.insert(0, ("RA-Abruf", _ra_start))
         # DIE LETZTE MARKE GEHOERT HINTER DEN MUSIKSTART (Build 276).
         #
         # Vorher wurde die Liste HIER dicht gemacht - und music.tick()
@@ -3361,7 +3357,12 @@ class Frontend:
         # Build 258: derselbe Zeitpunkt, derselbe Grund - sonst
         # meldet der ROM-Waechter die gerade eingelesene Aenderung
         # gleich noch einmal.
-        self._romwacht.merken(self._beobachtete_ordner())
+        # Build 452: beim Start NACH dem Einlesen, mit dessen eigenem
+        # Fingerabdruck - vorher wurde jeder Ordner zweimal gefragt, und
+        # beim Einschalten kostete das bis zu 0,9 s.
+        _beim_start = getattr(self, "_im_start", False) and not force_rescan
+        if not _beim_start:
+            self._romwacht.merken(self._beobachtete_ordner())
         # Build 408: Punkt 3 (Start). Bench 32 nannte "davon
         # scan_games() 536 ms", obwohl der Vorlauf die Spieleliste schon
         # ganz getragen hatte (0 ms abgewartet) - in dieser Marke steckten
@@ -3389,6 +3390,9 @@ class Frontend:
         # weiss man nicht, welchen man gerade misst.
         if hasattr(self, "_t_letzte_marke"):
             self._startmarke("davon scan_games()")
+        if _beim_start:
+            self._romwacht.merken(self._beobachtete_ordner(),
+                                  SCAN.letzter_abdruck())
         self._aufr_faellig = True        # Build 442: _aufraeum_tick()
         self._rom_melder_starten()
         if hasattr(self, "_t_letzte_marke"):
@@ -20660,7 +20664,12 @@ class Frontend:
     # BUILD 387: DIE VERWALTUNG IM BROWSER (fe/verwaltung.py)
     # ------------------------------------------------------------------
     def _verwaltung_starten(self):
-        """Den Webserver starten (wenn er nicht schon laeuft)."""
+        """Den Webserver starten (wenn er nicht schon laeuft). Seit Build
+        452 beim Start aus dem Nachzug-Faden - deshalb die Sperre."""
+        with self._verwaltung_sperre:
+            return self._verwaltung_starten_innen()
+
+    def _verwaltung_starten_innen(self):
         if self.verwaltung is not None and self.verwaltung.laeuft():
             return True
         bestand = VW.Bestand(list(GAME_SYSTEMS) + list(OPTIONAL_GAME_SYSTEMS),
@@ -20684,9 +20693,10 @@ class Frontend:
         return True
 
     def _verwaltung_stoppen(self):
-        if self.verwaltung is not None:
-            self.verwaltung.stop()
-        self.verwaltung = None
+        with self._verwaltung_sperre:
+            if self.verwaltung is not None:
+                self.verwaltung.stop()
+            self.verwaltung = None
         self._fern_auftrag = None
         self._mini_auftrag = False
 
@@ -35579,6 +35589,88 @@ class Frontend:
         th.start()
         return th
 
+    def _startmarke_lauf(self, was):
+        """Build 452: die Zwischenzeiten von run() bis zum ersten Menuebild
+        (None: ab hier zaehlen)."""
+        jetzt = time.monotonic()
+        if was is None:
+            self._startposten_lauf = []
+        else:
+            d = jetzt - self._t_lauf_marke
+            self._startposten_lauf.append((was, d))
+            LOG("START %-34s %6.0f ms   (nach dem Aufbau)"
+                % (was, d * 1000.0))
+        self._t_lauf_marke = jetzt
+
+    def _start_fertig(self):
+        """Das erste Menuebild steht (Build 452): messen, die
+        Speicherbereinigung wieder einschalten (der Schnellstart hatte sie
+        ausgeschaltet) und das Nachgezogene anstossen."""
+        self._startweg_ergaenzen()
+        speicherbereinigung_einfrieren()
+        gc.enable()
+        self._nachzug_starten()
+
+    # So lange (in Zehntelsekunden) laesst der Nachzug dem Bedienen
+    # hoechstens den Vortritt, bevor er den naechsten Schritt trotzdem tut.
+    NACHZUG_VORTRITT = 50
+
+    def _nachzug_starten(self):
+        """BUILD 452: WAS NIEMAND SIEHT, KOMMT NACH DEM ERSTEN BILD.
+
+        Bench 36: beim Einschalten waren "Rest des Aufbaus" und "Intro und
+        erstes Menuebild" zusammen 5,4 von 10,5 s. In diesen Sekunden
+        starteten nebenbei der RA-Abruf, das Lebenszeichen an die Town, die
+        Verwaltung, der Stream-Server und das Vorwaermen der Cover-Ordner -
+        jeder laedt seine Netz-Bibliotheken kalt von der Karte, und ein
+        Python-Prozess rechnet immer nur in EINEM Faden. Das Menue wartete.
+
+        Jetzt eins nach dem anderen, in einem Faden, jeweils in einer
+        Bedienpause (oder nach hoechstens fuenf Sekunden)."""
+        if self._nachzug_laeuft:
+            return False
+        self._nachzug_laeuft = True
+        schritte = list(self._nachzug)
+        # Das Lebenszeichen an den Town-Bot gleich nach dem RA-Abruf: es
+        # bringt "2 online", die Post und die Netplay-Raeume.
+        stelle = 1 if schritte and schritte[0][0] == "RA-Abruf" else 0
+        schritte.insert(stelle, ("Town", self.town.herzschlag_starten))
+
+        def lauf():
+            for name, tun in schritte:
+                time.sleep(0.3)
+                # Runden zaehlen statt die Uhr zu fragen - siehe
+                # VorarbeitFaden.warten().
+                for _ in range(self.NACHZUG_VORTRITT):
+                    if time.monotonic() - self._last_input_time >= 1.0:
+                        break
+                    time.sleep(0.1)
+                t0 = time.monotonic()
+                try:
+                    tun()
+                except Exception:                        # noqa: BLE001
+                    LOG("NACHZUG %s:\n" % name + traceback.format_exc())
+                    continue
+                LOG("NACHZUG %s: %.0f ms"
+                    % (name, (time.monotonic() - t0) * 1000.0))
+        threading.Thread(target=lauf, name="nachzug", daemon=True).start()
+        return True
+
+    def _stream_beim_start(self):
+        """Der Stream-Overlay-Server (nur mit Freigabe-Datei) - und, wenn er
+        laeuft und gewuenscht ist, der Bildschirmspiegel: er setzt darauf
+        auf (publish_screen()), hat aber einen eigenen Schalter, weil nicht
+        jeder OBS-Nutzer auch den Bildschirm spiegeln moechte."""
+        server = StreamServer(ART_BASE, port=STREAM_PORT,
+                              config_path=STREAM_CONFIG_FILE,
+                              art_hd=ART_HD, log=LOG)
+        if not server.start():
+            return
+        self.stream = server
+        if screen_mirror_enabled():
+            threading.Thread(target=self._screen_mirror_loop,
+                             daemon=True).start()
+
     def _startweg_ergaenzen(self):
         """Build 450: die Aufteilung dieses Starts zum Startweg dazu - nur
         beim Start nach dem Einschalten, nur in /tmp."""
@@ -35593,8 +35685,9 @@ class Frontend:
             posten = [("Module geladen", _T_MODULE_DA - _T_MODUL_BOOT),
                       ("bis zum Konstruktor", konstr - _T_MODULE_DA)]
             posten += [(n, d) for n, d in self._startposten_fertig]
+            posten += list(getattr(self, "_startposten_lauf", None) or ())
             rest = jetzt - _T_MODUL_BOOT - sum(d for _n, d in posten)
-            posten.append(("Intro und erstes Menuebild", max(0.0, rest)))
+            posten.append(("dazwischen", max(0.0, rest)))
             return STARTWEG.ergaenzen(posten, jetzt)
         except Exception:                                # noqa: BLE001
             return False
@@ -36538,10 +36631,8 @@ class Frontend:
         #    alle anderen.
         # Build 400: Dragend Town - Lebenszeichen an den Town-Bot (tut
         # nichts, solange keiner eingerichtet und "tafel" aus ist).
-        try:
-            self.town.herzschlag_starten()
-        except Exception:                                # noqa: BLE001
-            pass
+        # Build 452: jetzt im Nachzug, nach dem ersten Menuebild.
+        self._startmarke_lauf(None)
         try:
             self.fb.clear(C_BG)
             if (not os.path.exists(BOOTANIM_PLAYED_MARKER)
@@ -36550,9 +36641,14 @@ class Frontend:
         except Exception:
             pass   # rein vorsorglich - selbst ein Fehlschlag hier darf
                    # den eigentlichen Start nicht verhindern
+        self._startmarke_lauf("Hintergrund gerechnet")
         self.play_boot_animation()
+        self._startmarke_lauf("Bootlogo")
         self._show_max_level_boot_effect()
+        self._startmarke_lauf("Level nachgesehen")
         self.draw()
+        self._startmarke_lauf("erstes Menuebild")
+        self._start_fertig()
         # NEUES FEATURE (Nutzerwunsch: vereinfachte Installation, ein
         # Ersteinrichtungs-Assistent) - erscheint automatisch NUR beim
         # allerersten Start (SETUP_WIZARD_DONE_FILE liegt auf der SD-
@@ -36579,7 +36675,6 @@ class Frontend:
         # wenn das Menue tatsaechlich sichtbar und bedienbar ist.
         self._last_input_time = time.monotonic()
         LOG("Menue sichtbar, Leerlauf-Uhr fuer Attract-Modus gestartet")
-        self._startweg_ergaenzen()
         # NEUES FEATURE (Nutzerwunsch: "Update-Nachricht soll sofort im
         # Hauptmenue eingeblendet werden, wenn ein Update verfuegbar ist,
         # fuer 2-3 Sekunden" - vorher hing der Update-Check-Start am
@@ -40623,6 +40718,9 @@ if __name__ == "__main__":
                       % (BENCH_AUSGABE, _e))
             _fe._beenden()
             sys.exit(0)
+        # Build 452: --show und --demo rufen run() nicht auf
+        if "--show" in sys.argv or "--demo" in sys.argv:
+            _fe._nachzug_starten()
         if "--show" in sys.argv:
             # NEU (Build 231), auf Wunsch des Nutzers: "kann man ein
             # zweites benchmark machen was die funktionen

@@ -196,7 +196,7 @@ check("stattdessen werden sie beim Start vorgemerkt",
 # der Anfang des Aufrufs - die Zusage "im Thread" ist dieselbe.
 check("das Einlesen der Cover-Ordner bleibt im Thread",
       "_art_index(ART_BASE, _syskey" in QUELLE
-      and "threading.Thread(target=_prewarm_art_dirs" in QUELLE)
+      and "target=_prewarm_art_dirs, daemon=True).start" in QUELLE)
 # Und die erste sichtbare Kategorie bleibt synchron - ein
 # Hintergrund-Arbeiter verliert dieses Rennen nachweislich.
 check("die erste Kategorie wird weiterhin synchron gewaermt",
