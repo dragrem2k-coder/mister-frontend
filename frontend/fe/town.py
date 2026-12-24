@@ -83,6 +83,7 @@ USER_AGENT = ("DragendFrontend/1.0 "
 ABSENDER = "Dragend Town"
 BOT_KOPF = "X-Town-Schluessel"
 HERZSCHLAG = 60.0               # Sekunden zwischen zwei Lebenszeichen
+POST_TAKTE = 3                  # so oft darin nach Post sehen (Build 449)
 START_RUHE_RUNDEN = 1           # Build 414: so viele Runden ohne Schweres
 GESPIELT_AB = 60                # kuerzere Runden zaehlen nicht
 SEKUNDEN_MAX = 24 * 3600
@@ -250,6 +251,21 @@ def online_saeubern(liste):
                      else "menue",
                      "spiel": text_saeubern(str(e.get("spiel") or ""))[:60],
                      "system": text_saeubern(str(e.get("system") or ""))[:24]})
+    return raus
+
+
+def netplay_saeubern(liste):
+    """Build 449: die offenen Netplay-Raeume vom Bot (ab 2.2) - nur Text,
+    gekuerzt, hoechstens 20. Keine Liste (aelterer Bot, kein Netplay):
+    None."""
+    if not isinstance(liste, list):
+        return None
+    raus = []
+    for e in liste[:20]:
+        if isinstance(e, dict) and e.get("spiel"):
+            raus.append({k: text_saeubern(str(e.get(k) or ""))[:n]
+                         for k, n in (("host", 32), ("spiel", 80),
+                                      ("system", 24))})
     return raus
 
 
@@ -463,6 +479,13 @@ class Town(object):
         # Build 405: ungelesene Freundesnachrichten (None = unbekannt) und
         # was der Bot zuletzt von unseren Schaltern post/dm erfahren hat
         self.post_neu = None
+        # Build 449: (Anzahl, [Absender]) der gerade dazugekommenen
+        # Freundesnachrichten - das Frontend zeigt sie einmal gross und
+        # setzt es wieder auf None. _post_zuvor: der Stand davor.
+        self.post_meldung = None
+        self._post_zuvor = 0
+        # Build 449: die offenen Netplay-Raeume laut Bot (ab Bot 2.2)
+        self.netplay_liste = None
         self._abgeglichen = None
         # Build 411: gemeinsame Wertungen (fe/town_wertung.py). wertungen:
         # was der Bot zuletzt geschickt hat (gesaeubert) oder None;
@@ -570,6 +593,18 @@ class Town(object):
         self._auf_tafel = True
         return self._bot(d, "/api/status", daten)
 
+    def _warten_mit_post(self):
+        """Bis zum naechsten Lebenszeichen warten. Mit eingeschalteten
+        Freundesnachrichten dazwischen zweimal nachsehen (Build 449): eine
+        Nachricht kam bisher bis zu einer Minute spaeter an."""
+        for k in range(POST_TAKTE):
+            _SCHLAF(HERZSCHLAG / POST_TAKTE)
+            if k < POST_TAKTE - 1 and self.einstellungen().get("post"):
+                try:
+                    self.online_holen()
+                except Exception as e:                   # noqa: BLE001
+                    LOG("Town: Post: %s" % type(e).__name__)
+
     def herzschlag_starten(self):
         """Ein Faden, der alle HERZSCHLAG Sekunden herzschlag_einmal()
         ruft. Einmal je Town."""
@@ -603,7 +638,7 @@ class Town(object):
                         self.ticker_holen()
                     except Exception as e:               # noqa: BLE001
                         LOG("Town: Ticker: %s" % type(e).__name__)
-                _SCHLAF(HERZSCHLAG)
+                self._warten_mit_post()
         self._faden = threading.Thread(target=lauf, daemon=True)
         self._faden.start()
         return True
@@ -627,11 +662,36 @@ class Town(object):
         # Build 409: die Liste selbst - nur Text, gekuerzt, hoechstens 30
         self.online_liste = online_saeubern(tafel.get("online")) \
             if ok and isinstance(tafel, dict) else None
+        netplay = netplay_saeubern(tafel.get("netplay")) \
+            if ok and isinstance(tafel, dict) else None
+        self.netplay_liste = netplay
+        if post is not None:
+            if post > self._post_zuvor:
+                self.post_meldung = (post - self._post_zuvor,
+                                     self._post_absender(
+                                         post - self._post_zuvor,
+                                         timeout=timeout, oeffnen=oeffnen))
+            self._post_zuvor = post
         if neu != self.online_andere or post != self.post_neu:
             self.online_andere = neu
             self.post_neu = post
             self.online_stand += 1
         return neu
+
+    def _post_absender(self, n, **kw):
+        """Von wem die n neuesten ungelesenen Nachrichten sind - jeder Name
+        einmal, der neueste zuerst. [] wenn der Bot nicht antwortet."""
+        try:
+            ok, liste = self.post(**kw)
+        except Exception:                                # noqa: BLE001
+            return []
+        raus = []
+        for e in ([e for e in liste if not e.get("gelesen")][:n]
+                  if ok else ()):
+            name = text_saeubern(str(e.get("von") or ""))[:32]
+            if name and name not in raus:
+                raus.append(name)
+        return raus
 
     def abschied(self, timeout=2.0, oeffnen=None):
         """Beim Beenden: sofort "weg" (nicht ueber die Warteschlange -
@@ -714,6 +774,9 @@ class Town(object):
 
     def post_gelesen(self, **kw):
         ok, _st, _a = self._bot_jetzt("/api/post_gelesen", {}, **kw)
+        if ok:
+            self.post_meldung = None
+            self._post_zuvor = 0
         if ok and self.post_neu:
             self.post_neu = 0
             self.online_stand += 1

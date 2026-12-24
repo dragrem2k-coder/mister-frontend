@@ -13,6 +13,15 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.3 — not released yet
 
+- **Version and build at a glance.** Shown small on the main page and under
+  *System → Info*. A shows what is new there.
+- **New friend message.** The main page announces it once in large type
+  with the sender. After that an envelope with the number stays at the
+  bottom right until you have read it.
+- **Netplay rooms.** The number in the menu is now current; it often stayed
+  at 0. With Town bot 2.2 it also counts GBA, Neo Geo, arcade and PC.
+- **Footer.** When "2 online" went away, a piece of the button legend was
+  left behind. Fixed.
 - **Smoother coverflow and gallery.** While you hold the key, the second
   processor core now reads the next covers in time. Until now it was too
   late, and scrolling waited for the SD card.

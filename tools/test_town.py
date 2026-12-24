@@ -1161,15 +1161,15 @@ try:
         f6.town.online_andere = 1
         f6._force_full_redraw = True
         f6.draw()
-        check("Hauptseite: 'Post: 2' neben '1 online'",
-              fm.t("town_post_neu_zeile", 2) in geschrieben6
+        check("Hauptseite: der Umschlag mit der 2 neben '1 online'",
+              "2" in geschrieben6
               and fm.t("town_online", 1) in geschrieben6)
         f6.town.post_neu = 0
         geschrieben6.clear()
         f6._force_full_redraw = True
         f6.draw()
-        check("keine neue Post: nichts", not any(
-            x.startswith("Post") for x in geschrieben6))
+        check("keine neue Post: nichts", "2" not in geschrieben6
+              and "0" not in geschrieben6)
 
         # Systemmenue-Schalter: der Bot muss es erfahren
         hq = QUELLE[QUELLE.index('elif kind in ("town_post_an", "town_dm_an"):'):][:900]

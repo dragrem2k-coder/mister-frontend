@@ -13,6 +13,16 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.3 — noch nicht veröffentlicht
 
+- **Version und Build auf einen Blick.** Sie stehen klein auf der
+  Hauptseite und unter *System → Info*. A zeigt dort, was neu ist.
+- **Neue Freundesnachricht.** Die Hauptseite meldet sie einmal groß mit
+  Absender. Danach bleibt unten rechts ein Umschlag mit der Zahl, bis du
+  die Post gelesen hast.
+- **Netplay-Räume.** Die Zahl im Menü ist jetzt aktuell, bisher blieb sie
+  oft auf 0 stehen. Mit Town-Bot 2.2 zählen auch GBA, Neo Geo, Arcade und
+  PC mit.
+- **Fußzeile.** Verschwand „2 online“, blieb ein Stück der Tastenlegende
+  stehen. Behoben.
 - **Coverflow und Galerie flüssiger.** Hältst du die Taste, liest der
   zweite Prozessorkern die nächsten Cover jetzt rechtzeitig voraus. Bisher
   kam er zu spät, und das Blättern wartete auf die SD-Karte.

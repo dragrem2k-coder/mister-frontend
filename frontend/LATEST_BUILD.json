@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-448",
-  "summary": "Coverflow und Galerie blättern flüssiger: Bei gehaltener Taste liest der zweite Kern die nächsten Cover rechtzeitig voraus. Messwerte auf GitHub sind aktuell.",
-  "details": "BUILD 448. Der Nachlade-Faden behaelt bei gehaltener Taste seine Liste (bisher verworfen bei jeder Wiederholung), beginnt mit dem Uebernaechsten statt mit dem, was der Zeichenweg gerade selbst liest (_kachel_reihenfolge()), macht 2 statt 10 ms Pause und liest nichts doppelt. Der Zeichenweg fragt erst den Faden, dann die Karte (ART.lader_frage). Bench 35: U und V halten die Taste wirklich. README und docs/MESSUNG.md: Bench 34. Test: test_vorlesen_448.py."
+  "build_id": "2026-11-28-449",
+  "summary": "Version und Build stehen auf der Hauptseite. Neue Freundesnachrichten werden groß gemeldet. Die Zahl der offenen Netplay-Räume im Menü stimmt jetzt.",
+  "details": "BUILD 449. update_check.version_text() (LATEST_BUILD.json, einmal gelesen), Menuepunkt 'version' und version_bildschirm(). Town: post_meldung mit Absendern, Abfrage alle 20 s bei eingeschalteten Freundesnachrichten, Umschlag statt 'Post: n'. Netplay: menue_text() zaehlt den Join-Ordner und die Raeume vom Bot, _netplay_zahl_takt() frischt den Menuepunkt alle 2 s auf. Fusszeile: _status_links raeumt die ganze Zeile. Town-Bot 2.2: Feld 'netplay' in /api/tafel. Test: test_anzeigen_449.py."
 }

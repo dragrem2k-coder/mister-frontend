@@ -151,10 +151,11 @@ gerade geht.
 - `Ausstieg am Pad: automatisch -> weiter`
 - `Controller-Test`
 
-### Info (6 Eintraege)
+### Info (7 Eintraege)
 
 - `Vorführung: Dragend in neun Kapiteln`
 - `Hilfe / Übersicht`
+- `Dragend v5.3 - Build 449`
 - `Einrichtung erneut starten`
 - `Geheimnisse`
 - `Mitwirkende`

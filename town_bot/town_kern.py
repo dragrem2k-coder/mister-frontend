@@ -35,7 +35,7 @@ import threading
 import time
 from collections import deque
 
-VERSION = "2.1"
+VERSION = "2.2"
 ONLINE_SEK = 180               # so lange gilt man nach einem Lebenszeichen
 MAX_KOERPER = 8192
 MAX_TEXT = 120
@@ -839,6 +839,8 @@ class Api(object):
         # Build 426 (Bot 2.1): () -> (adresse, schluessel) oder (None,
         # Grund) - town_netplay.Zugang.holen; None = kein Netplay.
         self.netplay_zugang = None
+        # Build 449 (Bot 2.2): () -> Liste der Raeume oder None
+        self.netplay_raeume = None
         self._zugang_gemeldet = {}
 
     def anfrage(self, methode, pfad, kopf, koerper, ip, sicher=False):
@@ -988,7 +990,22 @@ class Api(object):
                         self.daten.bestenliste("erfolge", jetzt - WOCHE, 5)],
             # Build 411: das Spiel der Woche (None = keins)
             "spiel_woche": self._spiel_woche(jetzt),
+            # Build 449 (Bot 2.2): die wartenden Netplay-Raeume, alle
+            # Systeme. Ohne Kennung und ohne Schluessel. None = kein Netplay
+            "netplay": self._netplay_offen(),
         }
+
+    def _netplay_offen(self):
+        try:
+            liste = self.netplay_raeume() if self.netplay_raeume else None
+        except Exception:                                # noqa: BLE001
+            liste = None
+        if liste is None:
+            return None
+        return [{"host": saeubern(r.get("host")),
+                 "spiel": saeubern(r.get("spiel")),
+                 "system": saeubern(r.get("system"))}
+                for r in liste if r.get("zustand") == "waiting"][:20]
 
     def _spiel_woche(self, jetzt):
         sdw = self.daten.spiel_der_woche(jetzt)

@@ -233,7 +233,7 @@ GRUPPEN = (
     ("system", ("System", "System"),
      ("Start, Updates, Uhrzeit, Stream und alles rund um den MiSTer.",
       "Start-up, updates, clock, stream and everything about the MiSTer."),
-     ("timezone", "autostart", "update_check", "update_all", "osd",
+     ("timezone", "autostart", "update_check", "version", "update_all", "osd",
       "reboot", "quit", "redraw", "secrets", "credits", "stream_overlay",
       "screen_mirror", "vorfuehrung", "sicherung", "spielstaende",
       "speicherplatz", "aufraeumen", "rueckfall", "erste_hilfe", "netzwerk",

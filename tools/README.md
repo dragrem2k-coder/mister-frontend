@@ -16011,3 +16011,27 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   entfernt, /Dragend_*.zip steht in .gitignore.
 - PRUEFUNG: `test_vorlesen_448.py`.
 - Volle Testreihe: 306 Tests, alle gruen. Mutationen: mut448 23/23 rot.
+
+## Nachtrag Build 449
+
+- NUTZER: "eine Versions Nummer Anzeige mit aktuellen build waere noch nett.
+  Dann private Nachrichten ueber town sollten einen kleinen Hinweis sehen auf
+  der Hauptseite, wenn man eine bekommt. Netplay hat obwohl ein Raum offen
+  war 0 angezeigt."
+- VERSION: update_check.version_text(), einmal gelesen (LATEST_BUILD.json
+  aendert sich nur mit einem Update). Hauptseite neben der Zahl der
+  Kategorien (nicht auf der Roehre), Menuepunkt `version` unter Info.
+- POST: der Herzschlag-Faden merkt, wann post_neu steigt, holt die Absender
+  und legt post_meldung hin; das Frontend zeigt sie in Ruhe auf der
+  Hauptseite. Mit Freundesnachrichten AN fragt er alle 20 s (vorher 60).
+- NETPLAY, DIE URSACHE: die Beschriftung entstand nur mit dem Menue. Jetzt
+  frischt _netplay_zahl_takt() sie alle 2 s auf, solange der Punkt zu sehen
+  ist. Dazu die Raeume vom Bot (2.2, Feld "netplay" in /api/tafel):
+  misternetplay legt nur fuer NES, SNES und Game Boy 2P Startdateien an.
+- FALLE: _anzeige_cache und _filter_cache erkennen ihre Liste an id(). Wer
+  _display_items_cache verwirft, muss beide mit verwerfen.
+- NEBENBEI GEFUNDEN: der schnelle Aufbau der Hauptseite raeumte unten nur so
+  breit frei, wie die Legende ohne "2 online" ist - verschwand die Anzeige,
+  blieben links Reste. _status_links merkt jetzt den linken Rand.
+- PRUEFUNG: `test_anzeigen_449.py`.
+- Volle Testreihe: 307 Tests, alle gruen. Mutationen: mut449 39/39 rot.

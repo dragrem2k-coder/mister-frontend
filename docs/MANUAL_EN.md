@@ -2466,7 +2466,10 @@ stays a text list.
    the browser, Town tab). Only then can others write to you and you to them.
 2. Open *Post* (or **Y** in the Town window): **Write a new message** → pick
    the recipient (a * means: online right now) → keyboard or quick message.
-3. New post shows at the bottom of the main page as **"Post: 1"**. Opening
+3. When a message arrives, the main page shows **"New message from …"**
+   once in large type; after that an **envelope with the number** stays at
+   the bottom right until you have read it (since build 449, before that
+   "Post: 1"). It takes about 20 seconds at most. Opening
    the post marks everything as read. Pick a message: **Reply**, **Delete**
    or **block** the sender. Under *Blocked players* you unblock someone.
 4. **Also as Discord direct message** (switch, only with friend messages
@@ -2724,6 +2727,12 @@ netplay.ini, or the MiSTer has not fetched the rooms yet. Dragend only
 reads the `server=` line of `netplay.ini`, never the key, and never
 writes the file (only the script *Frontend Netplay Einrichten* does, when
 you start it).
+
+Since build 449 the number in the menu stays current while you look at it
+(before, it was fixed when the menu was built). With **Town bot 2.2 or
+newer** it also counts rooms for systems without a start file from
+misternetplay (GBA, Neo Geo, arcade, PC). The list shows them under "Also
+open"; you join those from the netplay core itself.
 
 Notices on the MiSTer itself (in the OSD) come from misternetplay, not
 from Dragend (`notify=` in netplay.ini).
@@ -4858,6 +4867,7 @@ The three switches only appear once Town is set up in the browser (see
 |---|---|
 | Presentation: Dragend in nine chapters | `vorfuehrung` |
 | Help / overview | `help` |
+| Dragend v… - Build … (since build 449): what is on the card and what is new | `version` |
 | Run setup again | `setup_wizard` |
 | Secrets | `secrets` |
 | Contributors | `credits` |

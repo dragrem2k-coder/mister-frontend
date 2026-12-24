@@ -180,7 +180,7 @@ TN.LINUX_ORDNER = _linux
 print()
 print("Test 3: der Bot")
 # ---------------------------------------------------------------------
-check("Version 2.1", K.VERSION == "2.1")
+check("Version ab 2.1", K.VERSION >= "2.1")
 qb = open(os.path.join(REPO, "town_bot", "dragend_town_bot.py"),
           encoding="utf-8").read()
 check("/netplay-adresse nur fuer Admins, speichert in town_bot.json",

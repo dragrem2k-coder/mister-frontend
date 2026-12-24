@@ -420,7 +420,7 @@ weiter unten erklärt werden, aber nirgends beisammenstehen:
 | Anzeige & Sound | Theme, Menü-Auflösung, Lautstärke, **Musik-Quelle** (eigene MP3s oder Internetradio), **Bildrand X/Y** (Build 113), Ansicht Spieleliste/Hauptseite, schnelles Scrollen, Boot-Logo, Laufschrift |
 | Optionen | Autostart, **ROM-Filter**, **Attract-Verzögerung**, Miniaturen vorbereiten |
 | Eingabe & Sprache | Sprache, Tastenbelegungs-Assistent, A/B tauschen, **Controller-Test** |
-| Info | Hilfe/Übersicht, Einrichtung erneut starten, Auf Updates prüfen, Mitwirkende, Geheimnisse |
+| Info | Hilfe/Übersicht, Version und Build, Einrichtung erneut starten, Auf Updates prüfen, Mitwirkende, Geheimnisse |
 | Wartung | **Boxarts nachladen**, **Spieledaten nachladen**, Miniaturen-Zwischenspeicher leeren (CRT/HDMI), Anzeige neu aufbauen, MiSTer neu starten, als Gimmick **Invade-a-Load** auf dem C64-Core, der **Computer-Check** (siehe unten), die **Arcade-Prüfung** (Abschnitt 8k), **Sicherung & Umzug**, **Spielstände sichern**, **Speicherplatz**, **Vorige Version zurückholen** und **Fehler melden** (Abschnitt 13c, 13e, 13f, 13d und 13) |
 
 **"Weiterspielen" ganz oben im Hauptmenü** (falls vorhanden): schlägt
@@ -2677,7 +2677,10 @@ Post, unten die Eingabezeile. Auf der Röhre bleibt es bei der Textliste.
 2. *Post* öffnen (oder **Y** im Town-Fenster): **Neue Nachricht schreiben** →
    Empfänger wählen (ein * heißt: gerade online) → Tastatur oder
    Schnellnachricht.
-3. Neue Post steht unten auf der Hauptseite als **„Post: 1“**. Beim Öffnen
+3. Kommt eine Nachricht an, steht einmal groß auf der Hauptseite **„Neue
+   Nachricht von …“**, danach bleibt unten rechts ein **Umschlag mit der
+   Zahl**, bis du die Post gelesen hast (seit Build 449, vorher „Post: 1“).
+   Sie ist spätestens nach etwa 20 Sekunden da. Beim Öffnen
    der Post gilt alles als gelesen. Eine Nachricht auswählen: **Antworten**,
    **Löschen** oder den Absender **blockieren**. Unter *Blockierte Spieler*
    gibt man jemanden wieder frei.
@@ -2946,6 +2949,12 @@ Fehlt etwas, sagt der Bildschirm was: keine Netplay-Cores, Netplay aus
 Räume noch nicht geholt. Dragend liest aus `netplay.ini` nur die Zeile
 `server=`, nie den Schlüssel, und schreibt die Datei nie (das tut nur
 das Script *Frontend Netplay Einrichten*, wenn du es startest).
+
+Seit Build 449 bleibt die Zahl im Menü aktuell, solange du sie siehst
+(vorher stand sie fest, seit das Menü gebaut wurde). Mit **Town-Bot ab
+2.2** zählen auch Räume für Systeme mit, für die misternetplay keine
+Startdatei anlegt (GBA, Neo Geo, Arcade, PC). Sie stehen in der Liste
+unter „Außerdem offen“; beitreten geht dort im Netplay-Core selbst.
 
 Hinweise zum MiSTer selbst (Meldungen im OSD) kommen von misternetplay,
 nicht von Dragend (`notify=` in netplay.ini).
@@ -5369,6 +5378,7 @@ Die drei Schalter erscheinen erst, wenn Town im Browser eingerichtet ist
 |---|---|
 | Vorführung: Dragend in neun Kapiteln | `vorfuehrung` |
 | Hilfe / Übersicht | `help` |
+| Dragend v… - Build … (seit Build 449): was auf der Karte liegt und was neu ist | `version` |
 | Einrichtung erneut starten | `setup_wizard` |
 | Geheimnisse | `secrets` |
 | Mitwirkende | `credits` |

@@ -677,6 +677,10 @@ GRUPPEN = [
          dict(kinds=("help",), titel="Hilfe / Übersicht",
               text="Die Tasten und Funktionen auf einen Blick.",
               vorgabe=None, marken=()),
+         dict(kinds=("version",), titel="Dragend v… – Build …",
+              text="Version und Build auf deiner Karte. A zeigt, was in "
+                   "diesem Build neu ist.",
+              vorgabe=None, marken=()),
          dict(kinds=("setup_wizard",), titel="Einrichtung erneut starten",
               text="Der Einrichtungs-Assistent: Sprache, Bildschirm, Zeitzone, "
                    "RetroAchievements, Boxart, Spieldaten und das Suchen der "

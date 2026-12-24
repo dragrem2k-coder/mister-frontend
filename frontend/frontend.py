@@ -1662,6 +1662,7 @@ from fe.translations import alle_fassungen as TR_alle_fassungen
 
 
 from fe.menu import system_items, FRONTEND_VERSION
+from fe.update_check import version_text, lokaler_build   # Build 449
 from fe.search import (jump_to_letter, treffer_suchen,
                        treffer_ab, treffer_davor, treffer_rang)
 # FRONTEND
@@ -9728,13 +9729,16 @@ class Frontend:
                 _leg_w = (len(_leg_txt) * 8 * max(1, s - 1)
                           + self.LEGENDE_ABSTAND * s)
             _st_w = _uhr_w + _sym_w + _leg_w
+            _st_w = max(_st_w, W - ox - getattr(self, "_status_links", W))
+            # 2*s darueber: die Flaeche hinter dem Umschlag (Build 449)
             _spuren["__status__"] = (max(0, W - ox - _st_w),
-                                     H - oy - 13 * s,
-                                     _st_w, 13 * s)
+                                     H - oy - 15 * s,
+                                     _st_w, 15 * s)
             if _spuren:
                 self._restore_spuren(list(_spuren.values()))
         fb.text(ox, oy, "MiSTer", 3 * s, C_TITLE, C_BG)
         fb.text(ox, oy + 28 * s, t("categories", len(self.cats)), s, C_DIM, C_BG)
+        self._kopf_version(L)
         # Build 342: Muetze und Lichterkette (nur in der Weihnachtszeit,
         # siehe fe/weihnachten.py). Beim schnellen Teil-Neuaufbau nur die
         # Muetze: der Titel darunter wurde eben neu geschrieben, die
@@ -12106,9 +12110,15 @@ class Frontend:
                 bx = icon_x + i * (bar_w + gap)
                 fb.rect(bx, base_y - bh, bar_w, bh, C_DIM)
             links = icon_x
-        links = self._town_online_zeichnen(L, y, links, message)
+        # Build 449: die Post zuerst - reicht der Platz nicht fuer alles,
+        # faellt "2 online" weg und nicht sie.
         links = self._town_post_zeichnen(L, y, links, message)
-        self._draw_tastenlegende(L, y, links, message)
+        links = self._town_online_zeichnen(L, y, links, message)
+        # Build 449: wie weit die Zeile nach links reicht - der schnelle
+        # Aufbau raeumt genau das frei. Ohne das blieb links ein Stueck
+        # Legende stehen, wenn "2 online" oder die Post wieder verschwand.
+        self._status_links = min(
+            links, self._draw_tastenlegende(L, y, links, message) or links)
         self._town_ticker_zeichnen(L)
 
     TOWN_ONLINE_FARBE = (70, 190, 110)
@@ -12154,17 +12164,19 @@ class Frontend:
         return x
 
     def _town_post_zeichnen(self, L, y, rechts, message=None):
-        """Build 405: "Post: 1" - ungelesene Freundesnachrichten. Wie
-        "2 online": nur eine Zahl aus dem Herzschlag-Faden lesen."""
+        """Ungelesene Freundesnachrichten: ein Umschlag mit der Zahl
+        (Build 405 als Wort "Post: 1", seit Build 449 so - das Wort fiel
+        zwischen Uhr und Legende nicht auf). Wie "2 online": nur eine Zahl
+        aus dem Herzschlag-Faden lesen."""
         n = getattr(getattr(self, "town", None), "post_neu", None)
         if not isinstance(n, int) or isinstance(n, bool) or n <= 0:
             return rechts
         fb = self.fb
         W = fb.width
         s, ox = L["s"], L["ox"]
-        ls = max(1, s - 1)
-        text = t("town_post_neu_zeile", n)
-        breite = len(text) * 8 * ls
+        text = str(n) if n < 100 else "99+"
+        bb, hh = 13 * s, 9 * s                   # der Umschlag
+        breite = 4 * s + bb + 3 * s + len(text) * 8 * s + 4 * s
         frei_ab = ox
         if message:
             msg_scale = self._fit_scale(message, W - 2 * ox, s)
@@ -12173,7 +12185,18 @@ class Frontend:
         x = rechts - 6 * s - breite
         if x < frei_ab:
             return rechts
-        fb.text(x, y, text, ls, accent_for(None), C_BG)
+        farbe = accent_for(None)
+        fb.rect_rounded(x, y - 2 * s, breite, 13 * s, farbe)
+        dunkel = fb._darken(farbe, 0.35)
+        ux, uy = x + 4 * s, y
+        fb.rect(ux, uy, bb, hh, C_TITLE)
+        # die Klappe: zwei Treppen, die sich in der Mitte treffen
+        for k in range(6):
+            fb.rect(ux + k * s, uy + (k * 4 // 5) * s, s, s, dunkel)
+            fb.rect(ux + bb - (k + 1) * s, uy + (k * 4 // 5) * s, s, s,
+                    dunkel)
+        fb.rect(ux + 6 * s, uy + 4 * s, s, s, dunkel)
+        fb.text(ux + bb + 3 * s, y, text, s, C_TITLE, farbe)
         return x
 
     # ------------------------------------------------------------------
@@ -12291,6 +12314,73 @@ class Frontend:
         self.draw()
         return True
 
+    def _town_post_melden(self):
+        """Build 449. NUTZER: "private Nachrichten ueber town sollten einen
+        kleinen Hinweis sehen auf der Hauptseite, wenn man eine bekommt".
+
+        Einmal gross in der Mitte, sobald die Hauptseite zu sehen und
+        niemand mitten im Blaettern ist - danach bleibt der Umschlag unten
+        stehen, bis die Post gelesen ist. Der Text der Nachricht steht hier
+        nicht (es schaut vielleicht jemand mit), nur der Absender."""
+        if (self.page != 0 or self.attract_mode or self._search_mode
+                or self.confirm_quit or self.confirm_update
+                or time.monotonic() - self._last_input_time < 1.0
+                or time.monotonic() < self._prominent_message_until):
+            return False
+        n, namen = self.town.post_meldung
+        self.town.post_meldung = None
+        self._town_online_gezeigt = self.town.online_stand
+        if namen:
+            wer = ", ".join(namen[:3]) + (" ..." if len(namen) > 3 else "")
+            text = t("town_post_box", wer)
+        else:
+            text = t("town_post_box_ohne", n)
+        self.draw(message=text, prominent=True, prominent_duration=8.0)
+        return True
+
+    # Build 449: die Zahl in "Netplay-Raeume: 0 offen" stand fest, seit das
+    # Menue gebaut wurde. NUTZER: "Netplay hat obwohl ein Raum offen war 0
+    # angezeigt."
+    NETPLAY_ZAHL_TAKT = 2.0
+
+    def _netplay_zahl_auffrischen(self):
+        """Den Menuepunkt neu beschriften, wenn er gerade zu sehen ist.
+        True, wenn sich etwas geaendert hat."""
+        if self.page != 1 or not self.nav_path or not self.cats \
+                or self.cats[self.cat_i][0] != "System":
+            return False
+        knoten = self._current_node()
+        for i, e in enumerate(knoten["items"]):
+            if e[1] == "netplay_raeume":
+                break
+        else:
+            return False
+        neu = NETPLAY_RAEUME.menue_text(
+            t, getattr(getattr(self, "town", None), "netplay_liste", None))
+        if neu == e[0]:
+            return False
+        knoten["items"][i] = (neu,) + tuple(e[1:])
+        knoten.pop("_display_items_cache", None)
+        # Beide Merker erkennen ihre Liste an id() - die neue kann auf dem
+        # Platz der gerade verworfenen liegen und saehe aus wie die alte.
+        self._anzeige_cache = self._filter_cache = None
+        return True
+
+    def _netplay_zahl_takt(self):
+        if (self.page != 1 or not self.nav_path or self.confirm_quit
+                or self.confirm_update or self._search_mode):
+            return
+        jetzt = time.monotonic()
+        if jetzt < getattr(self, "_np_zahl_naechste", 0.0):
+            return
+        self._np_zahl_naechste = jetzt + self.NETPLAY_ZAHL_TAKT
+        try:
+            if self._netplay_zahl_auffrischen():
+                self._force_full_redraw = True
+                self.draw()
+        except Exception:                                # noqa: BLE001
+            LOG("Netplay-Zahl:\n" + traceback.format_exc())
+
     def _draw_tastenlegende(self, L, y, rechts, message=None):
         """Die Tastenlegende links neben Symbol und Uhr (Build 257).
 
@@ -12340,6 +12430,7 @@ class Frontend:
         if x < frei_ab:
             return
         fb.text(x, y, text, ls, C_DIM, C_BG)
+        return x
 
     def _artbox_in_statuszeile(self):
         """Reicht die zuletzt gezeichnete Karte (ein bildhohes Abzeichen
@@ -12351,7 +12442,7 @@ class Frontend:
             return False
         s = _skala(self.fb.width, self.fb.height)
         oy = self.fb.height * OVERSCAN_Y // 100
-        return fl[1] + fl[3] > self.fb.height - oy - 13 * s
+        return fl[1] + fl[3] > self.fb.height - oy - 15 * s
 
     def _artbox_raeumen(self, neu):
         """BUILD 441: wegraeumen, was die Artbox zuletzt bemalt hat, wenn
@@ -14930,12 +15021,45 @@ class Frontend:
             label = label[:max(1, maxc - 1)] + "~"
         fb.text(ox, y, label, s, C_TITLE)
 
+    def _kopf_version(self, L):
+        """Build 449: "v5.3 - Build 449" klein hinter "29 Kategorien".
+        Auf der Roehre ist dort kein Platz - da steht es im Systemmenue
+        (Info)."""
+        fb, s, ox = self.fb, L["s"], L["ox"]
+        if fb.width < self.LEGENDE_MIN_BREITE:
+            return
+        ls = max(1, s - 1)
+        x = ox + (len(t("categories", len(self.cats))) + 2) * 8 * s
+        fb.text(x, L["oy"] + 28 * s + 8 * (s - ls), version_text(), ls,
+                C_DIM, C_BG)
+
+    def version_bildschirm(self):
+        """System -> Info -> "Dragend v5.3 - Build 449" (Build 449): was auf
+        der Karte liegt und was in diesem Build neu ist."""
+        import fe.art as _FA
+        d = lokaler_build()
+        zeilen = [("Dragend " + version_text(), C_TITLE), ("", None)]
+        neu = str(d.get("summary") or "").strip()
+        if neu:
+            zeilen += [(t("stand_neu"), C_DIM), (neu, C_TEXT), ("", None)]
+        zeilen += [(t("stand_technik", d.get("build_id") or "?",
+                      (_FA._LIB.dragend_version() if _FA._LIB is not None
+                       else t("stand_ohne_c")),
+                      "%d.%d.%d" % sys.version_info[:3]), C_DIM),
+                   ("github.com/dragrem2k-coder/mister-frontend", C_DIM)]
+        self._textseite(t("stand_titel"), zeilen,
+                        hint=t("np_hinweis_zurueck"))
+        self._ne_warten()
+        self._force_full_redraw = True
+        self.draw()
+
     def _kat_kopf(self, L):
         fb = self.fb
         s, ox, oy = L["s"], L["ox"], L["oy"]
         fb.text(ox, oy, "MiSTer", 3 * s, C_TITLE, C_BG)
         fb.text(ox, oy + 28 * s, t("categories", len(self.cats)), s,
                 C_DIM, C_BG)
+        self._kopf_version(L)
         # Build 342: siehe fe/weihnachten.py - die Kopfzeile wird hier
         # nur nach fb.clear() gezeichnet, also immer auf leerem Grund.
         WEIHNACHT.kopf_deko(fb, ox, oy, s)
@@ -17828,6 +17952,11 @@ class Frontend:
             if (_tw is not None and getattr(_tw, "online_stand", 0)
                     != getattr(self, "_town_online_gezeigt", 0)):
                 self._town_online_neu()
+            # Build 449: eine neue Freundesnachricht - einmal gross
+            if _tw is not None and getattr(_tw, "post_meldung", None):
+                self._town_post_melden()
+            # Build 449: die Zahl der Netplay-Raeume im Menue
+            self._netplay_zahl_takt()
             # Build 413: der Town-Ticker (neue Liste / naechste Meldung)
             if _tw is not None and (getattr(_tw, "ticker", None)
                                     or getattr(_tw, "ticker_stand", 0)
@@ -26769,12 +26898,23 @@ class Frontend:
                          if zust == NETPLAY_RAEUME.BEREIT else [])
                 zeile = min(zeile, max(0, len(liste) - 1))
                 naechste = jetzt + self.NETPLAY_TAKT
+            # Build 449: Raeume, fuer die es keine Startdatei gibt
+            fremd = NETPLAY_RAEUME.nur_town(
+                liste, getattr(getattr(self, "town", None), "netplay_liste",
+                               None))
+            fremd_zeilen = [(self._netplay_zeile(r), C_TITLE)
+                            for r in fremd[:6]]
             if zust != NETPLAY_RAEUME.BEREIT or not liste:
                 zeilen = [(t("np_zustand_" + (zust or "kein_netplay")),
                            C_TEXT)]
                 if zust == NETPLAY_RAEUME.BEREIT:
                     zeilen = [(t("np_leer"), C_TEXT), ("", None),
                               (t("np_selbst_hosten"), C_DIM)]
+                if fremd_zeilen:
+                    zeilen = ([(t("np_nur_town"), C_TEXT)] + fremd_zeilen
+                              + [("", None), (t("np_nur_town_wie"), C_DIM)]
+                              + ([] if zust == NETPLAY_RAEUME.BEREIT
+                                 else [("", None)] + zeilen))
                 self._textseite(t("np_titel"), zeilen,
                                 hint=t("np_hinweis_zurueck"))
             else:
@@ -26802,6 +26942,11 @@ class Frontend:
                             C_TITLE if markiert else C_TEXT,
                             C_PANEL if markiert else C_BG)
                     y += 15 * s
+                if fremd and y + 24 * s < unten:
+                    fb.text(ox + 2 * s, y + 9 * s,
+                            t("np_noch_andere", ", ".join(
+                                self._netplay_zeile(r)
+                                for r in fremd))[:maxc], s, C_DIM, C_BG)
                 self._hinweis_unten(hint, sc)
                 fb.flip()
             akt = self.inp.read_action(timeout=0.5)
@@ -38760,6 +38905,8 @@ class Frontend:
                         elif kind == "diary":
                             self.draw_diary_screen()
                             self.draw()
+                        elif kind == "version":              # Build 449
+                            self.version_bildschirm()
                         elif kind == "help":
                             self.draw_help_screen()
                             self.draw()

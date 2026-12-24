@@ -98,6 +98,7 @@ class Ende(BaseException):
 tw = TOWN.Town(pfad=os.path.join(H._WT_ORDNER, "town_ruhe.json"))
 protokoll = []
 runden = [0]
+gewartet = [0.0]
 tw.herzschlag_einmal = lambda: protokoll.append("herz")
 tw.abgleichen = lambda: protokoll.append("abgleich")
 tw.online_holen = lambda: protokoll.append("online")
@@ -105,7 +106,12 @@ tw.wertungen_takt = lambda: protokoll.append("wertungen")
 tw.ticker_holen = lambda: protokoll.append("ticker")
 
 
-def schlaf(_s):
+def schlaf(s):
+    # Build 449: eine Runde wartet in mehreren Stuecken (nach Post sehen)
+    gewartet[0] += s
+    if gewartet[0] < TOWN.HERZSCHLAG - 0.001:
+        return
+    gewartet[0] = 0.0
     runden[0] += 1
     protokoll.append("|")
     if runden[0] >= 3:

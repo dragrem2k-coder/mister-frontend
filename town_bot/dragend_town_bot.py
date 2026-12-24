@@ -648,6 +648,9 @@ def main(argv=None):
         config_speichern(pfad, stand)
     zugang = TN.Zugang(lambda: config_laden(pfad), a.ordner, netplay)
     api.netplay_zugang = zugang.holen
+    # Build 449 (Bot 2.2): Dragend zeigt die offenen Raeume im Menue
+    if netplay is not None:
+        api.netplay_raeume = lambda: netplay.liste
     if zugang.adresse_extern():
         print("Netplay einrichten in Dragend: Mitspieler bekommen %s und den "
               "Schluessel aus netplay-server.ini.\n" % zugang.adresse_extern())

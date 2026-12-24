@@ -92,7 +92,7 @@ import fe.zufallsauswahl as ZA
 from fe.ra_settings import vorhanden as ra_settings_vorhanden
 from fe.update_check import (
     load_update_state, update_check_enabled, _version_newer,
-    FRONTEND_VERSION,
+    FRONTEND_VERSION, version_text,
 )
 from fe.scan import network_wait_enabled, network_wait_is_auto
 from fe.input import swap_ok_back_enabled, pad_ausstieg_art
@@ -646,13 +646,9 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
     try:
         import fe.netplay_raeume as _NPR
         if _NPR.kerne_da():
-            _np_zust, _np_ordner = _NPR.zustand()
-            _np_n = (len(_NPR.raeume(_np_ordner))
-                     if _np_zust == _NPR.BEREIT else None)
-            town_items.append((t("sys_netplay_raeume", _np_n)
-                               if _np_n is not None
-                               else t("sys_netplay_raeume_aus"),
-                               "netplay_raeume", None))
+            # Build 449: solange der Punkt zu sehen ist, frischt das
+            # Frontend die Zahl auf (_netplay_zahl_auffrischen())
+            town_items.append((_NPR.menue_text(t), "netplay_raeume", None))
     except Exception:                                    # noqa: BLE001
         pass
     # Die Schalter erst, wenn es eine Adresse gibt - vorher taeten sie
@@ -800,6 +796,8 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
             # mit Weiter/Zurueck (fe/vorfuehrung.py).
             (t("sys_vorfuehrung"), "vorfuehrung", None),
             (t("sys_help_action"), "help", None),
+            # Build 449: welcher Stand auf der Karte liegt
+            ("Dragend " + version_text(), "version", None),
             (t("sys_setup_wizard"), "setup_wizard", None),
             (t("sys_secrets_action"), "secrets", None),
             (t("sys_credits_action"), "credits", None),

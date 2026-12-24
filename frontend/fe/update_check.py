@@ -33,6 +33,37 @@ from fe.log import LOG
 
 FRONTEND_VERSION = "5.3"
 
+# Build 449 (NUTZER: "eine Versions Nummer Anzeige mit aktuellen build waere
+# noch nett"): was auf dieser Karte liegt - einmal gelesen, denn die Datei
+# aendert sich nur mit einem Update, und danach startet Dragend neu.
+_LOKAL = [None]
+
+
+def lokaler_build():
+    """LATEST_BUILD.json neben dem Programm als dict - {} wenn sie fehlt."""
+    if _LOKAL[0] is None:
+        try:
+            with open(os.path.join(os.path.dirname(os.path.dirname(
+                    os.path.abspath(__file__))), "LATEST_BUILD.json"),
+                    encoding="utf-8") as f:
+                d = json.load(f)
+            _LOKAL[0] = d if isinstance(d, dict) else {}
+        except (OSError, ValueError):
+            _LOKAL[0] = {}
+    return _LOKAL[0]
+
+
+def build_nummer():
+    """"449" aus "2026-11-28-449" - "" wenn unbekannt."""
+    nr = str(lokaler_build().get("build_id") or "").rsplit("-", 1)[-1]
+    return nr if nr.isdigit() else ""
+
+
+def version_text():
+    """"v5.3 - Build 449"."""
+    nr = build_nummer()
+    return "v%s" % FRONTEND_VERSION + (" - Build %s" % nr if nr else "")
+
 UPDATE_CHECK_URL = ("https://raw.githubusercontent.com/dragrem2k-coder/"
                     "mister-frontend/main/frontend/VERSION")
 UPDATE_CHECK_STATE_FILE = "/media/fat/frontend/update_check_state.json"

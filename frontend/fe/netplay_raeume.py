@@ -213,3 +213,35 @@ def zustand(wurzel_liste=None, mister=MISTER, mounts=MOUNTS):
     if ordner is None:
         return NICHT_BEREIT, None
     return BEREIT, ordner
+
+
+# ----------------------------------------------------------------------
+# Build 449: der Join-Ordner UND die Town
+# ----------------------------------------------------------------------
+def _gleich(a, b):
+    """Derselbe Raum, einmal als Startdatei, einmal vom Bot? Ohne Endung
+    und Sonderzeichen verglichen (der Ordner saeubert die Namen)."""
+    def k(r):
+        spiel = re.sub(r"\.[A-Za-z0-9]{1,4}$", "", r.get("spiel") or "")
+        return tuple(re.sub(r"[\W_]+", "", x).lower()
+                     for x in (r.get("host") or "", spiel))
+    return k(a) == k(b)
+
+
+def nur_town(liste, town_liste):
+    """Die Raeume, die nur der Bot kennt: misternetplay legt Startdateien
+    nur fuer NES, SNES und Game Boy 2P an - GBA, Neo Geo, Arcade und PC
+    fehlen im Join-Ordner immer."""
+    return [r for r in town_liste or ()
+            if not any(_gleich(r, e) for e in liste)]
+
+
+def menue_text(t, town_liste=None):
+    """Die Beschriftung im Systemmenue - mit Zahl, sobald eine der beiden
+    Quellen etwas weiss."""
+    zust, ordner = zustand()
+    liste = raeume(ordner) if zust == BEREIT else []
+    if zust != BEREIT and town_liste is None:
+        return t("sys_netplay_raeume_aus")
+    return t("sys_netplay_raeume",
+             len(liste) + len(nur_town(liste, town_liste)))
