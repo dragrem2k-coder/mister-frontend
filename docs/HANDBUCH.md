@@ -1458,6 +1458,11 @@ wäre eine Sackgasse. Gespeichert in
 Nur der Zufalls-Zock richtet sich danach – Attract-Modus,
 Zufallsstart (F11) und Sammlungen ziehen weiter aus allem.
 
+**Seit Build 457** ist auf der Röhre unten alles frei: der zweizeilige
+Hinweis verdeckt „Zurück“ nicht mehr. Auf der Startseite des gewählten
+Spiels wird ein langer Titel umgebrochen, und das Cover endet über dem
+Hinweis.
+
 ## 8h-3. Die Hauptseite selbst einrichten (Build 250)
 
 Im System-Menü unter *Verhalten & Optionen*: **„Hauptseite: Kategorien

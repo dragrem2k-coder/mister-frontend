@@ -16226,3 +16226,17 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - PRUEFUNG: `test_fremde_programme_456.py` fuehrt den Offline-Installer
   wirklich aus, neu und mit der alten Schleife.
 - Volle Testreihe: 314 Tests, alle gruen. Mutationen: mut456 18/18 rot.
+
+## Nachtrag Build 457: Zufalls-Zock auf der Roehre
+
+- GEFUNDEN beim Pruefen des Roehrenbildes fuer das OSD-Testprojekt: bei
+  320x240 bricht der Hinweis unten auf zwei Zeilen um, gerechnet wurde mit
+  einer. Die obere lag auf "Zurueck".
+- JETZT: _zock_unten() nimmt die echte Zeilenzahl beider Hinweise. Bei einer
+  Zeile kommt der alte Wert heraus, HDMI ist Punkt fuer Punkt gleich.
+- DER TEST FAND MEHR: auf der Startseite lag bei grossem Rand dasselbe vor,
+  das Cover reichte in den Hinweis, und ein langer Titel lief unter dem Cover
+  durch. Behoben: Abstaende ruecken zusammen, Cover begrenzt, Titel umbrochen.
+- PRUEFUNG: `test_zock_hinweis_457.py` nimmt die echten Zeichenaufrufe und
+  sucht Ueberlappungen, bei 13 Raendern, 4 Aufloesungen, zwei Sprachen.
+- Volle Testreihe: 315 Tests, alle gruen. Mutationen: mut457 7/7 rot.

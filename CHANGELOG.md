@@ -13,6 +13,11 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.4 — noch nicht veröffentlicht
 
+- **Zufalls-Zock auf der Röhre aufgeräumt.** Der Hinweis unten bricht dort
+  auf zwei Zeilen um und lag auf „Zurück“. Behoben, bei jedem eingestellten
+  Rand. Auf der Startseite bleibt das Cover jetzt über dem Hinweis, und
+  lange Titel werden umgebrochen, statt unter dem Cover zu verschwinden. Auf
+  HDMI ändert sich nichts.
 - **Installer zerstörte fremde Programme – behoben.** Beim Installieren und
   bei jedem Update nahm er aus allen `.sh`-Dateien in `Scripts` die
   Windows-Zeilenenden heraus. Manche davon sind aber fertige Programme, zum

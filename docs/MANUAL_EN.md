@@ -1226,6 +1226,10 @@ would be a dead end. Saved in `/media/fat/frontend/zufallszock_systeme.json`.
 Only Zufalls-Zock follows this – attract mode, random start (F11) and
 collections still draw from everything.
 
+**Since build 457** nothing is covered at the bottom on a CRT: the two-line
+hint no longer hides "Back". On the start page of the chosen game a long
+title wraps, and the cover ends above the hint.
+
 ## 8h-3. Arranging the main page yourself (Build 250)
 
 System menu, under *Options*: **"Main page: sort and hide categories"**.

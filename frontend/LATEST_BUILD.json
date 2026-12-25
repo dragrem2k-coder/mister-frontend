@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-456",
-  "summary": "Wichtig: Der Installer beschädigte fremde Programme in Scripts, etwa gamesmenu.sh oder zaparoo.sh. Behoben! Erste Hilfe zeigt, ob bei dir welche betroffen sind.",
-  "details": "BUILD 456. GitHub Issue 2: alle drei Installer entfernten 0x0D aus JEDER .sh in Scripts/, auch aus ELF-Programmen. Jetzt nur noch eigene Dateien mit #!. fe/skript_schutz.py: sperrt fremde .sh vor dem alten Installer (vor-update), findet beschaedigte (Erste Hilfe, einmalige Meldung). Test: test_fremde_programme_456.py."
+  "build_id": "2026-11-28-457",
+  "summary": "Zufalls-Zock auf der Röhre: Der Hinweis unten verdeckt „Zurück“ nicht mehr, das Cover bleibt im Bild und lange Titel laufen nicht mehr darunter durch. Auf HDMI bleibt alles gleich.",
+  "details": "BUILD 457. Zufalls-Zock bei 320x240: der Platz ueber dem Hinweis wird mit seiner echten Zeilenzahl gerechnet (_zock_unten). Startseite: Cover hoechstens bis an den Hinweis, Abstaende ruecken bei grossem Rand zusammen, langer Titel umgebrochen. HDMI Punkt fuer Punkt gleich. Test: test_zock_hinweis_457.py."
 }

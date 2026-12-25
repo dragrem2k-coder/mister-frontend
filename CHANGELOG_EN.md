@@ -13,6 +13,10 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.4 — not released yet
 
+- **Random Pick (Zufalls-Zock) tidied up on the CRT.** The hint at the bottom
+  wraps to two lines there and covered "Back". Fixed for every screen margin.
+  On the start page the cover now stays above the hint, and long titles wrap
+  instead of disappearing under the cover. Nothing changes on HDMI.
 - **The installer damaged other programs – fixed.** On installing and on every
   update it removed the Windows line endings from all `.sh` files in
   `Scripts`. Some of them are compiled programs, though, such as

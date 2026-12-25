@@ -24925,6 +24925,16 @@ class Frontend:
         fb.text(ox, oy, t("zufallszock_title"),
                 self._fit_scale(t("zufallszock_title"), text_w, s + 1), C_TITLE, C_BG)
 
+    def _zock_unten(self, H, oy, s, sc):
+        """Bis hierhin duerfen Zeilen und Cover beim Zufalls-Zock reichen.
+
+        BUILD 457: der Hinweis unten bricht auf der Roehre auf zwei Zeilen
+        um, gerechnet wurde mit einer - die zweite lag auf "Zurueck".
+        Passt er in eine Zeile (HDMI), kommt genau der alte Wert heraus."""
+        zeilen = max(len(self._hinweis_zeilen(t(k), sc))
+                     for k in ("zufallszock_hint", "zufallszock_drawing"))
+        return H - oy - 8 * sc - 11 * sc * (zeilen - 1) - 6 * s
+
     def _zufallszock_cover_sichern(self, picks, cover_cache, cell_w, covers_h, s):
         """Die Cover der drei gezogenen Spiele in den Zwischenspeicher
         holen - genau EINE Stelle dafuer.
@@ -25153,7 +25163,7 @@ class Frontend:
         # ragen ueber den Bildschirmrand hinaus (siehe BUGFIX weiter
         # unten bei row_h).
         sc = s - 1 if s > 1 else 1
-        bottom_limit = H - oy - 8 * sc - 6 * s
+        bottom_limit = self._zock_unten(H, oy, s, sc)
         # ABGLEICH mit dem tatsaechlichen MiSTer-Bestand: die spielbare Liste
         # kommt direkt aus _attract_games_pool() - der flachen Liste ALLER
         # gescannten Spiele, die das Frontend ohnehin schon fuer seine Menues
@@ -25468,13 +25478,15 @@ class Frontend:
         # der sich der Abstand vor/zwischen den Optionszeilen weiter unten
         # orientiert, statt fest 70*s/40*s anzunehmen.
         sc = s - 1 if s > 1 else 1
-        bottom_limit = H - oy - 8 * sc - 6 * s
+        bottom_limit = self._zock_unten(H, oy, s, sc)
         system, title, genre, ra_id, rom_path, score = pick
         accent = accent_for(system)
         clean_title = " ".join(title.split())
         rom_base = os.path.splitext(os.path.basename(rom_path))[0]
         cov_w = int(W * 0.40)
-        cov_h = int(H * 0.62)
+        # Build 457: hoechstens bis an den Hinweis, auf der Roehre lag es darauf
+        cov_h = max(16, min(int(H * 0.62),
+                            bottom_limit - oy - 70 * s - 6 * s))
         zufallszock_art = None
         # BUGFIX (Nutzer-Rueckmeldung, siehe ausfuehrlicher Kommentar in
         # draw_art_panel(): kein SD-Rueckfall mehr im HD-Modus - fehlende
@@ -25486,18 +25498,34 @@ class Frontend:
             text_w = max(80 * s, W - 2 * ox - zufallszock_art[0] - 20 * s)
         choice = 0
         options = [t("zufallszock_option_start"), t("zufallszock_option_back")]
+        # Build 457: mit grossem Rand reichte die Hoehe der Roehre fuer die
+        # festen Abstaende nicht - dann ruecken die Zeilen zusammen. Wo Platz
+        # ist (HDMI), ist eng 1 und alles bleibt, wie es war.
+        eng = min(1.0, max(0.3, (bottom_limit - oy
+                                 - 12 * s * (len(options) + 1))
+                           / float((165 if ra_id else 120) * s)))
         while True:
             fb.clear(C_BG)
             self._draw_zufallszock_title(fb, ox, oy, text_w, s)
-            y = oy + 70 * s
-            fb.text(ox, y, clean_title, self._fit_scale(clean_title, text_w, s + 1), accent, C_BG)
-            y += 50 * s
+            y = oy + int(70 * s * eng)
+            # Build 457: was neben das Cover nicht passt, wird umgebrochen
+            # bzw. gekuerzt (Roehre) - bisher lief es darunter durch
+            ts = self._fit_scale(clean_title, text_w, s + 1)
+            teile = self._wrap_text(clean_title, max(8, text_w // (8 * ts)))
+            if len(teile) > 3:
+                teile = teile[:2] + [teile[2][:max(7, text_w // (8 * ts) - 1)]
+                                     + "~"]
+            for i, teil in enumerate(teile):
+                fb.text(ox, y + i * 10 * ts, teil, ts, accent, C_BG)
+            y += int(50 * s * eng)
             meta = system_display_name(system)
             if genre:
                 meta += " - %s" % genre
+            if len(meta) > text_w // (8 * s):
+                meta = meta[:max(8, text_w // (8 * s)) - 1] + "~"
             fb.text(ox, y, meta, s, C_DIM, C_BG)
             if ra_id:
-                y += 45 * s
+                y += int(45 * s * eng)
                 fb.text(ox, y, "RA-ID: %s" % ra_id, s, C_DIM, C_BG)
             # BUGFIX (gleiche Ursache wie in draw_zufallszock_screen(), siehe dortiger
             # Kommentar): auf CRT reichte die feste Kombination aus 70*s
