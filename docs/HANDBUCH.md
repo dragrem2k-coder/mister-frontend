@@ -4952,6 +4952,12 @@ jedes Script auf der Konsole, danach geht es ins Frontend zurück:
 eines Sticks). Das Frontend selbst liest die WLAN-Datei nicht und
 schreibt sie nicht – das macht allein MiSTers Script.
 
+**Wenn ein Script fertig ist** (seit Build 459), erscheint unten eine Tafel
+„Skript fertig – Taste drücken“; nach einem Fehler ist sie rot umrandet und
+nennt den Code. Die Ausgabe des Scripts bleibt darüber stehen, bis du eine
+Taste oder einen Pad-Knopf drückst. Das gilt für jedes Script, das du aus
+Dragend startest.
+
 ## 13j. Verwaltung im Browser (seit Build 387)
 
 Eine Seite für PC, Tablet oder Handy im Heimnetz – ohne etwas zu

@@ -16260,3 +16260,23 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   (Reihenfolge, ausgeblendet, katalogisiert, Testarchiv) mit dem vollen
   Neuaufbau und zaehlt Ordnerzugriffe: keiner.
 - Volle Testreihe: 316 Tests, alle gruen. Mutationen: mut458 21/21 rot.
+
+## Nachtrag Build 459: Lesbarer Hinweis am Ende eines Skripts
+
+- NUTZER: "aus dragend raus bleibe ich wieder im schwarzen bildschirm haengen
+  dann hab ich oben in der linken ecke ganz schwach gesehen bitte taste
+  druecken dann geht es wieder in dragend". Es hing nichts, man sah es nur
+  nicht: das WLAN-Skript leert den Schirm und laesst die Farbe dunkel stehen.
+- JETZT: run_script() setzt am Ende die Farbe zurueck und schreibt den Code
+  nach /tmp/dragend_skript_fertig. Sieht Dragend das (`wache` in
+  _auf_konsole(), wie ein Puls, aber ohne das Pad zu greifen), zeichnet es
+  unten eine Tafel. Nur sie geht auf den Schirm, zweimal je Sekunde: die
+  Konsole kann sich neu aufbauen (das WLAN-Skript laedt MiSTers Menue neu).
+- DAZU GEFUNDEN beim OSD-Testprojekt: Dragend haelt tty1 im Grafikmodus, der
+  Kernel laesst von dort keinen Konsolenwechsel zu. Startet man in MiSTers
+  Menue ein Skript, wartet MiSTer in VT_WAITACTIVE ohne Ende. open_osd()
+  stellt deshalb auf Textmodus, solange das Menue offen ist (wie beim Beenden
+  seit Build 279) - erst, wenn das Menue da ist, sonst blitzt die Konsole auf.
+- PRUEFUNG: `test_skript_ende_459.py` laesst echte Skripte durch den echten
+  Aufruf laufen und sieht im Bildspeicher nach, was sich aendert.
+- Volle Testreihe: 317 Tests, alle gruen. Mutationen: mut459 15/15 rot.

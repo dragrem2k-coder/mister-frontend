@@ -4462,6 +4462,11 @@ like any script, then back to the frontend:
 stick). The frontend itself neither reads nor writes the WiFi file – only
 MiSTer's script does.
 
+**When a script has finished** (since build 459), a panel appears at the
+bottom: "Script finished - press any key"; after an error it has a red border
+and shows the code. The script's output stays visible above it until you press
+a key or a pad button. This applies to every script you start from Dragend.
+
 ## 13j. Browser management (since build 387)
 
 A page for PC, tablet or phone in your home network – nothing to install.

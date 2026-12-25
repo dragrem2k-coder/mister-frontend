@@ -13,6 +13,14 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.4 — noch nicht veröffentlicht
 
+- **Nach einem Script sieht man, dass es weitergeht.** War ein Script fertig
+  (z. B. *WLAN einrichten*), blieb der Schirm fast schwarz, und „Taste
+  drücken“ stand klein und dunkel oben links. Jetzt erscheint unten eine gut
+  lesbare Tafel „Skript fertig – Taste drücken“, bei einem Fehler in Rot und
+  mit dem Code. Die Ausgabe des Scripts bleibt darüber stehen.
+- **Script aus dem MiSTer-Menü konnte den MiSTer blockieren – behoben.** Wer
+  bei laufendem Dragend das MiSTer-Menü öffnete und dort ein Script startete,
+  konnte hängen bleiben, bis der Strom gezogen wurde.
 - **Aussetzer kurz nach dem Start behoben.** Wer RetroAchievements
   eingerichtet hat: Sobald die Erfolge aus dem Netz da waren, baute Dragend
   das ganze Menü neu auf und fragte dafür jeden Spieleordner ab. Mit einer

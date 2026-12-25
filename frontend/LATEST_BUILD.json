@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-458",
-  "summary": "RetroAchievements: Kurz nach dem Start reagiert das Pad jetzt sofort. Bisher baute Dragend das ganze Menü neu auf, sobald die Erfolge da waren, das konnte mit USB-Platte einige Sekunden dauern.",
-  "details": "BUILD 458. Neue RA-Daten loesen keinen vollen Neuaufbau der Kategorien mehr aus. Die Erfolgsjaeger rechnet ein Faden aus der Liste im Speicher (haelt inne, solange bedient wird), eingesetzt wird sie bei Ruhe auf der Hauptseite an derselben Stelle wie bisher. Test: test_ra_kategorie_458.py."
+  "build_id": "2026-11-28-459",
+  "summary": "Ist ein Script fertig, zeigt Dragend das jetzt gut lesbar unten auf dem Bildschirm. Bisher blieb er fast schwarz. Scripts aus dem MiSTer-Menü können den MiSTer nicht mehr blockieren.",
+  "details": "BUILD 459. run_script() meldet das Ende mit dem Code ueber /tmp/dragend_skript_fertig, Dragend zeichnet eine Tafel unten (nur dieses Rechteck, zweimal je Sekunde). open_osd() stellt tty1 auf Textmodus, solange MiSTers Menue offen ist, sonst haengt der Konsolenwechsel. Test: test_skript_ende_459.py."
 }

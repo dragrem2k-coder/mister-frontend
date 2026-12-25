@@ -1736,6 +1736,13 @@ TRANSLATIONS = {
     # belegt durch das Exit-Log des Nutzers (dreimal F12 eingespeist,
     # dreimal MiSTers Last bei 6-7 %). Statt einzufrieren sagt das
     # Frontend jetzt, welche Taste hilft.
+    # Build 459: die Tafel am Ende eines Skripts, siehe _skript_tafel()
+    "skript_fertig": {
+        "en": "Script finished - press any key",
+        "de": "Skript fertig - Taste drücken"},
+    "skript_fehler": {
+        "en": "Script ended with an error (code %s) - press any key",
+        "de": "Skript mit Fehler beendet (Code %s) - Taste drücken"},
     "osd_kam_nicht": {
         "en": "The MiSTer menu did not open. Please press F12 on the "
               "keyboard - injected keys do not reach MiSTer on this "

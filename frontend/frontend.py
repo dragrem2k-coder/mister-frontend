@@ -23934,10 +23934,18 @@ class Frontend:
         machen diesen Wechsel bereits an vergleichbarer Stelle -
         run_script() hatte ihn bisher NICHT."""
         self._rueckkehr_wache_stoppen()     # Build 363
+        # Build 459: am Ende erst die Textfarbe zuruecksetzen (dialog laesst
+        # sie manchmal dunkel stehen), ein paar Zeilen Luft fuer die Tafel
+        # von _skript_wache_puls() und Bescheid sagen, dass es fertig ist.
         inner = ('printf "\\033[2J\\033[H"; '
                  'bash "$0" "$@"; _ec=$?; '
-                 'printf "\\n-- Script beendet (Code %s) - Taste druecken --\\n" "$_ec"; '
-                 'read -rsn1')
+                 'printf "\\033[0;1m\\n-- Script beendet (Code %%s) - Taste druecken --\\033[0m\\n\\n\\n\\n\\n\\n\\n\\n" "$_ec"; '
+                 'echo "$_ec" > %s; '
+                 'read -rsn1' % self.SKRIPT_FERTIG)
+        try:
+            os.remove(self.SKRIPT_FERTIG)
+        except OSError:
+            pass
         wrapped = ["/bin/bash", "-c", inner, path] + (list(args) if args else [])
         raw     = ["/bin/bash", path] + (list(args) if args else [])
         # EIGENE KONSOLE AUCH FUER SCRIPTS (Build 290)
@@ -23976,7 +23984,79 @@ class Frontend:
         # ihn gesetzt hat, bleibt bei tty1 - fuer Anleitung UND
         # Scripts, an EINER Stelle entschieden
         # (_konsole_oeffnen()).
-        self._auf_konsole(wrapped, raw, path, eigene_konsole=True)
+        self._auf_konsole(wrapped, raw, path, eigene_konsole=True,
+                          wache=self._skript_wache_puls())
+
+    # Hier meldet run_script(), dass das Skript fertig ist und nur noch auf
+    # eine Taste gewartet wird; darin steht der Code (Build 459).
+    SKRIPT_FERTIG = "/tmp/dragend_skript_fertig"
+    SKRIPT_TAFEL_TAKT = 0.5
+
+    def _skript_wache_puls(self):
+        """Build 459. NUTZER, nach dem WLAN-Skript: "aus dragend raus
+        bleibe ich wieder im schwarzen bildschirm haengen dann hab ich oben
+        in der linken ecke ganz schwach gesehen bitte taste druecken".
+
+        Es hing nichts, das Skript war fertig - nur sah man den Hinweis
+        nicht. Deshalb legt Dragend jetzt selbst eine Tafel unten auf den
+        Schirm. Der Text des Skripts bleibt darueber stehen, und gewartet
+        wird weiter dort, auf eine Taste oder einen Knopf.
+
+        Wiederholt gezeichnet, weil die Konsole sich neu aufbauen kann (das
+        WLAN-Skript laesst MiSTer sein Menue neu laden)."""
+        stand = [0.0, None]              # naechster Blick, Code
+
+        def puls(_proc):
+            jetzt = time.monotonic()
+            if jetzt < stand[0]:
+                return False
+            stand[0] = jetzt + self.SKRIPT_TAFEL_TAKT
+            if stand[1] is None:
+                try:
+                    with open(self.SKRIPT_FERTIG) as f:
+                        code = f.read().strip()
+                except OSError:
+                    return False
+                if not code:
+                    return False         # wird gerade geschrieben
+                stand[1] = code
+                LOG("run_script: fertig (Code %s) - warte auf eine Taste"
+                    % code)
+            self._skript_tafel(stand[1])
+            return False
+        return puls
+
+    def _skript_tafel(self, code):
+        """Die Tafel "Skript fertig" unten in der Mitte - nur sie geht auf
+        den Schirm, der Rest gehoert der Konsole."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        L = self.layout_cats()
+        s, oy = L["s"], L["oy"]
+        gut = code == "0"
+        text = t("skript_fertig") if gut else t("skript_fehler", code)
+        pad = 10 * s
+        zeilen = self._wrap(text, max(10, (W - 4 * pad) // (8 * s)),
+                            max_lines=2)
+        breite = min(W - 2 * pad, max(len(z) for z in zeilen) * 8 * s
+                     + 4 * pad)
+        hoehe = len(zeilen) * 12 * s + 2 * pad - 4 * s
+        x, y = (W - breite) // 2, H - oy - hoehe
+        rand = max(1, s // 2)
+        farbe = C_ACCENT if gut else (220, 80, 70)
+        fb.rect(x, y, breite, hoehe, farbe)
+        fb.rect(x + rand, y + rand, breite - 2 * rand, hoehe - 2 * rand,
+                C_PANEL)
+        ty = y + pad
+        for z in zeilen:
+            fb.text(x + (breite - len(z) * 8 * s) // 2, ty, z, s, C_TEXT,
+                    C_PANEL)
+            ty += 12 * s
+        fb.vor_flip = None               # kein Schnee ueber der Konsole
+        fb.flip_rechtecke([(x, y, breite, hoehe)], skip_vsync=True)
+        # Im Puffer liegt sie jetzt ueber Dragends Seite
+        fb.full_redraw_gen += 1
+        self._force_full_redraw = True
 
     def _warten_auf(self, proc, grenze, name="", puls=None):
         """Auf ein Konsolenprogramm warten - hoechstens "grenze"
@@ -24447,7 +24527,7 @@ class Frontend:
 
     def _auf_konsole(self, wrapped, raw, name="", grafik=False,
                      grenze=0.0, eigene_konsole=False, puls=None,
-                     musik_weiter=False):
+                     musik_weiter=False, wache=None):
         """Ein fremdes Programm auf der echten Konsole laufen lassen und
         danach den Bildschirm zurueckholen.
 
@@ -24474,6 +24554,9 @@ class Frontend:
         Ton machen), der Anleitungs-Betrachter aber ist stumm - dort
         laeuft die Musik weiter, und am Ende eines Titels startet der
         naechste (music.tick() im Puls, die Hauptschleife steht ja).
+
+        wache (Build 459): wird wie ein Puls gerufen, fasst aber das Pad
+        nicht an - siehe _skript_wache_puls().
         """
         if not musik_weiter:
             self.music.pause_for_core()
@@ -24614,6 +24697,8 @@ class Frontend:
                 puls = None
         if musik_weiter:
             puls = self._puls_mit_musik(puls)
+        if puls is None:
+            puls = wache
         # Bildschirm dem Programm ueberlassen
         try:
             if tty:
@@ -33899,6 +33984,20 @@ class Frontend:
             # gedrueckt und muss erfahren, warum nichts passiert ist.
             self.draw(t("osd_kam_nicht"), prominent=True)
             return
+        # BUILD 459: SKRIPTE AUS MISTERS MENUE BRAUCHEN EINE FREIE KONSOLE.
+        #
+        # Dragend haelt tty1 im Grafikmodus (Build 279). Von dort laesst der
+        # Kernel keinen Konsolenwechsel zu. Startet man jetzt im MiSTer-Menue
+        # ein Skript, wechselt MiSTer auf tty2 und wartet darauf mit
+        # VT_WAITACTIVE - ohne Ende: MiSTer steht, bis man den Strom zieht
+        # (nachgestellt mit dem echten Hauptprogramm). Beim Beenden stellt
+        # Dragend das seit Build 279 zurueck, hier fehlte es.
+        #
+        # ERST JETZT und nicht vor dem F12: beim Zurueckstellen schreibt die
+        # Konsole ihren Text in den Bildspeicher. Zu sehen ist da schon das
+        # Menue.
+        _grafik_war = Frontend._tty1_grafik
+        self.textkonsole_grafik_aus()
         grenze = time.monotonic() + self.OSD_WARTEN_MAX
         skript_gemeldet = False
         while True:
@@ -33936,6 +34035,8 @@ class Frontend:
                 act = "zeitlimit"
                 break
         LOG("open_osd: Rueckkehr (ausgeloest durch %r)" % act)
+        if _grafik_war:
+            self.textkonsole_grafik_an()
         self.music.resume_after_core()
         self.back_to_frontend()
 

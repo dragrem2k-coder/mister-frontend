@@ -13,6 +13,14 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.4 — not released yet
 
+- **After a script you can see how to go on.** When a script had finished
+  (e.g. *Set up WiFi*), the screen stayed almost black, with a small, dark
+  "press a key" at the top left. Now a clearly readable panel appears at the
+  bottom: "Script finished - press any key", in red and with the code after an
+  error. The script's output stays visible above it.
+- **Fixed: a script from the MiSTer menu could lock up the MiSTer.** Opening
+  the MiSTer menu while Dragend was running and starting a script there could
+  hang until the power was cut.
 - **Fixed: the menu froze shortly after starting.** If you use
   RetroAchievements: as soon as your achievements had arrived from the
   network, Dragend rebuilt the whole menu and asked every game folder for it.
