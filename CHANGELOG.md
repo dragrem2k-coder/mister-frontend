@@ -13,6 +13,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.4 — noch nicht veröffentlicht
 
+- **Aussetzer kurz nach dem Start behoben.** Wer RetroAchievements
+  eingerichtet hat: Sobald die Erfolge aus dem Netz da waren, baute Dragend
+  das ganze Menü neu auf und fragte dafür jeden Spieleordner ab. Mit einer
+  USB-Platte reagierte das Pad bis zu 8 Sekunden nicht, danach kamen alle
+  Eingaben auf einmal. Jetzt wird nur noch die Kategorie *RA-Erfolgsjäger*
+  berechnet, und zwar im Hintergrund.
 - **Zufalls-Zock auf der Röhre aufgeräumt.** Der Hinweis unten bricht dort
   auf zwei Zeilen um und lag auf „Zurück“. Behoben, bei jedem eingestellten
   Rand. Auf der Startseite bleibt das Cover jetzt über dem Hinweis, und

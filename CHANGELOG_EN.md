@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.4 — not released yet
 
+- **Fixed: the menu froze shortly after starting.** If you use
+  RetroAchievements: as soon as your achievements had arrived from the
+  network, Dragend rebuilt the whole menu and asked every game folder for it.
+  With a USB drive the pad did not respond for up to 8 seconds, then all
+  presses came at once. Now only the *RA hunter* category is worked out, in
+  the background.
 - **Random Pick (Zufalls-Zock) tidied up on the CRT.** The hint at the bottom
   wraps to two lines there and covered "Back". Fixed for every screen margin.
   On the start page the cover now stays above the hint, and long titles wrap

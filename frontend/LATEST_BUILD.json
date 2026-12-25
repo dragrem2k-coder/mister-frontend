@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-457",
-  "summary": "Zufalls-Zock auf der Röhre: Der Hinweis unten verdeckt „Zurück“ nicht mehr, das Cover bleibt im Bild und lange Titel laufen nicht mehr darunter durch. Auf HDMI bleibt alles gleich.",
-  "details": "BUILD 457. Zufalls-Zock bei 320x240: der Platz ueber dem Hinweis wird mit seiner echten Zeilenzahl gerechnet (_zock_unten). Startseite: Cover hoechstens bis an den Hinweis, Abstaende ruecken bei grossem Rand zusammen, langer Titel umgebrochen. HDMI Punkt fuer Punkt gleich. Test: test_zock_hinweis_457.py."
+  "build_id": "2026-11-28-458",
+  "summary": "RetroAchievements: Kurz nach dem Start reagiert das Pad jetzt sofort. Bisher baute Dragend das ganze Menü neu auf, sobald die Erfolge da waren, das konnte mit USB-Platte einige Sekunden dauern.",
+  "details": "BUILD 458. Neue RA-Daten loesen keinen vollen Neuaufbau der Kategorien mehr aus. Die Erfolgsjaeger rechnet ein Faden aus der Liste im Speicher (haelt inne, solange bedient wird), eingesetzt wird sie bei Ruhe auf der Hauptseite an derselben Stelle wie bisher. Test: test_ra_kategorie_458.py."
 }

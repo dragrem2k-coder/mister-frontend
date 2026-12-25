@@ -2294,6 +2294,9 @@ achievements but where you haven't unlocked anything yet. Sorted by
 system like your own ROM subfolders, per system by the number of
 available achievements (the biggest opportunities first). Appears only
 when RetroAchievements is set up and something is actually found.
+After power-on it appears as soon as your achievements have arrived from
+the network. Since build 458 Dragend works it out in the background, so
+the menu stays responsive.
 
 ## 8l-2. Dragend Town: Discord (build 399)
 

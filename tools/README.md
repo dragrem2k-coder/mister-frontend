@@ -16240,3 +16240,23 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - PRUEFUNG: `test_zock_hinweis_457.py` nimmt die echten Zeichenaufrufe und
   sucht Ueberlappungen, bei 13 Raendern, 4 Aufloesungen, zwei Sprachen.
 - Volle Testreihe: 315 Tests, alle gruen. Mutationen: mut457 7/7 rot.
+
+## Nachtrag Build 458: Aussetzer kurz nach dem Start
+
+- NUTZER: "passiert nichts erst ein paar sekunden danach dann kam die joypad
+  eingabe hinterher". Sein Protokoll: EINGABE-STAU 8674 ms, davor scan_games()
+  3841 ms und RA-Abgleich 500 ms, 72 s nach dem Start.
+- GEFUNDEN: treffen die RA-Daten ein, wurde alles neu gebaut
+  (_ra_categories_dirty): Laufwerke gefragt, Spieleliste geholt, jede
+  Kategorie neu, alles auf dem Hauptfaden. Aendern kann sich dadurch nur die
+  eine Kategorie Erfolgsjaeger.
+- JETZT: _maybe_ra_kategorie(). Ein Faden rechnet sie aus self._ra_quelle
+  (beim Aufbau gemerkt, VOR Ausblenden und "nur katalogisierte") und haelt
+  alle RA_HAPPEN Spiele inne, solange bedient wird. Eingesetzt wird bei Ruhe
+  auf der Hauptseite, an der Stelle, die ein voller Aufbau nimmt.
+- _ra_categories_dirty bleibt fuer das Loeschen von Spielen (Sammlungen und
+  gemerkte Filter zaehlen mit) und als Rueckfall, wenn der Faden scheitert.
+- PRUEFUNG: `test_ra_kategorie_458.py` vergleicht 60 zufaellige Lagen
+  (Reihenfolge, ausgeblendet, katalogisiert, Testarchiv) mit dem vollen
+  Neuaufbau und zaehlt Ordnerzugriffe: keiner.
+- Volle Testreihe: 316 Tests, alle gruen. Mutationen: mut458 21/21 rot.

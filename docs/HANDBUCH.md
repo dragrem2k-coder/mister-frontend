@@ -2486,6 +2486,9 @@ sortiert wie deine eigenen ROM-Unterordner, pro System nach Anzahl
 verfügbarer Erfolge (die größten Gelegenheiten zuerst). Taucht nur
 auf, wenn RetroAchievements eingerichtet ist und tatsächlich etwas
 gefunden wird.
+Nach dem Einschalten erscheint sie, sobald deine Erfolge aus dem Netz da
+sind. Seit Build 458 rechnet Dragend sie im Hintergrund, das Menü bleibt
+dabei bedienbar.
 
 ## 8l-2. Dragend Town: Discord (Build 399)
 

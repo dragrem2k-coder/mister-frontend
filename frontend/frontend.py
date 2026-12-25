@@ -2214,6 +2214,10 @@ class Frontend:
         # Flag wird gesetzt, sobald neue Daten da sind, aber die
         # Kategorienliste noch nicht entsprechend aktualisiert wurde.
         self._ra_categories_dirty = False
+        # Build 458: neue RA-Daten aendern nur EINE Kategorie, siehe
+        # _maybe_ra_kategorie().
+        self._ra_kat_faellig = False
+        self._ra_kat_ergebnis = None
 
         # BUGFIX (Nutzer-Rueckmeldung: Uhrzeit war bei einem Nutzer
         # trotz korrekt eingestelltem Zeitzonen-Versatz falsch): der
@@ -3561,6 +3565,13 @@ class Frontend:
         if hasattr(self, "_t_letzte_marke"):
             self._startmarke("davon gemerkte Filter (%d Stueck)"
                              % len(_gemerkte))
+        # Build 458: woraus die Kategorie entsteht - VOR dem Ausblenden und
+        # vor "nur katalogisierte". Ein Neuaufbau nimmt die Daten mit, die
+        # gerade da sind; was ein Faden noch rechnet, ist damit ueberholt.
+        self._ra_quelle = [(node, sk) for _n, node, sk in self.cats if sk]
+        self._ra_kat_stand = getattr(self, "_ra_kat_stand", 0) + 1
+        self._ra_kat_faellig = False
+        self._ra_kat_ergebnis = None
         ra_hunter = self.build_ra_hunter_category()
         if hasattr(self, "_t_letzte_marke"):
             self._startmarke("davon build_ra_hunter_category()")
@@ -7241,10 +7252,28 @@ class Frontend:
         # RA-Tabelle ueberhaupt sind; auch das stand bisher nirgends.
         if hasattr(self, "_t_letzte_marke"):
             self._startmarke("davon Spiele-Pool (%d Spiele)" % len(pool))
+        node = self._ra_hunter_knoten(pool, self._ra_lookup)
+        if hasattr(self, "_t_letzte_marke"):
+            self._startmarke("davon RA-Abgleich (%d in der RA-Tabelle)"
+                             % len(self._ra_lookup))
+        return node
+
+    # Nach so vielen Spielen haelt der Faden an, solange bedient wird
+    # (Build 458). Auf dem Geraet sind das rund 10 ms Rechnen.
+    RA_HAPPEN = 256
+
+    def _ra_hunter_knoten(self, pool, lookup, innehalten=None):
+        """Der Baum der RA-Erfolgsjaeger aus (Name, Systemkey, Startargument)
+        und der RA-Tabelle - oder None. Fasst sonst nichts an und darf
+        deshalb auf einem Faden laufen; innehalten wird dann alle RA_HAPPEN
+        Spiele gerufen (Build 458, herausgeloest aus
+        build_ra_hunter_category())."""
         by_system = {}
         almost_done = []   # (name, fehlend, total, arg) - systemuebergreifend
-        for name, syskey, arg in pool:
-            result = lookup_ra_progress(self._ra_lookup, name, syskey)
+        for nr, (name, syskey, arg) in enumerate(pool, 1):
+            if innehalten is not None and nr % self.RA_HAPPEN == 0:
+                innehalten()
+            result = lookup_ra_progress(lookup, name, syskey)
             if result is None:
                 continue
             earned, total = result
@@ -7252,9 +7281,6 @@ class Frontend:
                 by_system.setdefault(syskey, []).append((name, total, arg))
             elif total > 0 and 0 < earned < total and (total - earned) <= 3:
                 almost_done.append((name, total - earned, arg))
-        if hasattr(self, "_t_letzte_marke"):
-            self._startmarke("davon RA-Abgleich (%d in der RA-Tabelle)"
-                             % len(self._ra_lookup))
         if not by_system and not almost_done:
             return None
         folders = {}
@@ -8758,6 +8784,7 @@ class Frontend:
                     ("ra_wieder", self._maybe_retry_ra),
                     ("uhr", self._maybe_retry_clock),
                     ("ra_kategorien", self._maybe_rebuild_ra_categories),
+                    ("ra_kategorie", self._maybe_ra_kategorie),
                     # Build 296: das automatische Nachlesen nach dem
                     # ROM-Waechter. Gehoert hierher und nicht in den
                     # Ruhemoment-Zweig: _hausarbeit_jetzt() laesst
@@ -10334,7 +10361,7 @@ class Frontend:
         if lookup is not None:
             self._ra_lookup = lookup
             self._ra_fetch_ok = True
-            self._ra_categories_dirty = True
+            self._ra_kat_faellig = True          # Build 458
 
     def _maybe_retry_ra(self):
         """Periodisch (aus draw(), wie _network_connected()) geprueft:
@@ -10376,7 +10403,7 @@ class Frontend:
             if ra_data is not None:
                 self._ra_lookup = build_ra_lookup(ra_data)
                 self._ra_fetch_ok = True
-                self._ra_categories_dirty = True
+                self._ra_kat_faellig = True      # Build 458
         threading.Thread(target=worker, daemon=True).start()
 
     @staticmethod
@@ -10759,6 +10786,125 @@ class Frontend:
             return
         self._ra_categories_dirty = False
         self._rebuild_categories_preserving_selection()
+
+    def _maybe_ra_kategorie(self):
+        """Neue RA-Daten uebernehmen, ohne alles neu aufzubauen (Build 458).
+
+        AUS SEINEM PROTOKOLL vom 25.12.: "wo ich jetzt roehre aus hatte und
+        bedienen wollte passiert nichts erst ein paar sekunden danach dann
+        kam die joypad eingabe hinterher":
+
+            START davon scan_games()                   3841 ms
+            START davon RA-Abgleich (68 ...)            500 ms
+            EINGABE-STAU: down lag 8674 ms ungelesen beim Kernel
+
+        Die RA-Daten treffen Sekunden nach dem Start ein, und dafuer wurde
+        alles neu gebaut: jeder Spieleordner auf der USB-Platte gefragt, die
+        Spieleliste geholt, jede Kategorie neu. Betroffen ist davon genau
+        eine, die Erfolgsjaeger. Die rechnet jetzt ein Faden aus dem, was
+        schon im Speicher liegt, und eingesetzt wird sie unter denselben
+        Bedingungen wie bisher der Neubau: Hauptseite und Ruhe."""
+        if getattr(self, "_ra_kat_faellig", False) \
+                and getattr(self, "_ra_quelle", None) is not None:
+            self._ra_kat_faellig = False
+            self._ra_kat_stand += 1
+            threading.Thread(
+                target=self._ra_kategorie_rechnen, name="ra-kategorie",
+                args=(self._ra_kat_stand, self._ra_quelle, self._ra_lookup),
+                daemon=True).start()
+        fertig = getattr(self, "_ra_kat_ergebnis", None)
+        if fertig is None:
+            return
+        if fertig[0] != self._ra_kat_stand:
+            self._ra_kat_ergebnis = None         # inzwischen ueberholt
+            return
+        if self.page != 0 or (time.monotonic() - self._last_input_time) \
+                < self.RA_NEUBAU_RUHE:
+            return
+        self._ra_kat_ergebnis = None
+        self._ra_kategorie_einsetzen(fertig[1])
+
+    def _ra_kategorie_rechnen(self, stand, quelle, lookup):
+        """Auf einem Faden: die Erfolgsjaeger aus den gemerkten Systemen."""
+        try:
+            t0 = time.monotonic()
+            node = None
+            if ra_enabled() and lookup:
+                pool = []
+
+                def sammeln(knoten, sk):
+                    # dieselbe Reihenfolge wie in _attract_games_pool()
+                    for it in knoten["items"]:
+                        if it[1] == "game":
+                            pool.append((it[0], sk, it[2]))
+                    for sub in list(knoten["folders"].values()):
+                        sammeln(sub, sk)
+                for knoten, sk in quelle:
+                    self._vorarbeit_innehalten()
+                    sammeln(knoten, sk)
+                node = self._ra_hunter_knoten(pool, lookup,
+                                              self._vorarbeit_innehalten)
+            LOG("RA-Erfolgsjaeger im Hintergrund gerechnet (%.0f ms)"
+                % ((time.monotonic() - t0) * 1000.0))
+            self._ra_kat_ergebnis = (stand, node)
+        except Exception:                                # noqa: BLE001
+            LOG("RA-Erfolgsjaeger im Hintergrund:\n" + traceback.format_exc())
+            self._ra_categories_dirty = True     # dann der alte, volle Weg
+
+    # Was in build_categories() hinter den Erfolgsjaegern kommt
+    RA_KAT_DANACH = ("testarchiv_cat", "zm_cat", "zufallszock_title")
+
+    def _ra_kategorie_einsetzen(self, node):
+        """Die eine Kategorie austauschen, einfuegen oder herausnehmen -
+        genau dort, wo ein voller Aufbau sie hingesetzt haette."""
+        gemerkte = getattr(self, "_gemerkte_namen", ())
+        archiv = t("testarchiv_cat")
+
+        def kuerzel(eintrag):
+            if eintrag[2] is None and eintrag[0] == archiv:
+                return "testarchiv_cat"
+            return HS.schluessel(eintrag[0], eintrag[2], gemerkte)
+        alt = self.cats
+        neu = [e for e in alt if kuerzel(e) != "ra_hunter_cat"]
+        if node:
+            eintrag = ("%s (%d)" % (t("ra_hunter_cat"),
+                                    _count_tree_items(node)), node, None)
+            if curated_only_active():
+                eintrag = filter_curated(*eintrag)
+            # Eigene Plaetze setzt gleich _hauptseite_anwenden(). Hier geht
+            # es um die ohne eigenen Platz: deren Reihenfolge untereinander
+            # bleibt, wie sie in der Liste steht.
+            geordnet = set(HS.laden()[1])
+            platz = len(neu)
+            for i, e in enumerate(neu):
+                k = kuerzel(e)
+                if k == HS.SYSTEM or (k in self.RA_KAT_DANACH
+                                      and k not in geordnet):
+                    platz = i
+                    break
+            neu.insert(platz, eintrag)
+        self.cats = neu
+        self._hauptseite_anwenden()
+        neu = self.cats
+        wohin = dict((id(e[1]), i) for i, e in enumerate(neu))
+        # Die Auswahl und die gemerkten Stellen in den Kategorien wandern mit
+        jetzt = alt[self.cat_i] if 0 <= self.cat_i < len(alt) else None
+        i = None if jetzt is None else wohin.get(id(jetzt[1]))
+        if i is None and jetzt is not None:
+            schl = self._category_match_key(jetzt)
+            i = next((n for n, e in enumerate(neu)
+                      if self._category_match_key(e) == schl), None)
+        self.cat_i = i if i is not None \
+            else min(self.cat_i, max(0, len(neu) - 1))
+        self._kategorie_position = dict(
+            (wohin[id(alt[n][1])], v)
+            for n, v in getattr(self, "_kategorie_position", {}).items()
+            if 0 <= n < len(alt) and id(alt[n][1]) in wohin)
+        self._kat_zahlen_cache = self._kat_titel = None
+        self._pgc_fast_key = None
+        self._anzeige_geaendert()
+        LOG("RA-Erfolgsjaeger eingesetzt: %s"
+            % ("%d Kategorien" % len(neu) if node else "nichts dabei"))
 
     def _maybe_rescan_for_late_mount(self):
         """Periodisch (aus draw(), gleiches Muster wie
