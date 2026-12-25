@@ -2504,8 +2504,13 @@ class Frontend:
         # schon da sein und nicht jedesmal neu aufploppen").
         self._logo_schutz_setzen()       # Build 440
         try:
+            # BUILD 460: nur fragen, was im Speicher fehlt - nicht, ob es
+            # auf der Karte liegt. Das kostete beim Einschalten je Bild
+            # einen Blick in einen kalten Ordner, 2,7 s vor dem ersten
+            # Menuebild (Protokoll des Nutzers). Was es nicht gibt, merkt
+            # der Faden beim Lesen.
             _logo_nachladen = [a for a in self.kategorie_logo_alle()
-                               if ART.nur_im_ram_fehlt(*a)]
+                               if not ART.im_ram(*a)]
         except Exception:                            # noqa: BLE001
             _logo_nachladen = []   # darf den Start nie zum Absturz bringen
         if _logo_nachladen:
@@ -19562,8 +19567,13 @@ class Frontend:
         lader = self.lader
         if lader is None or threading.get_ident() != self._haupt_faden:
             return False
-        if lader.in_arbeit == (pfad, breite, hoehe):
-            lader.warten((pfad, breite, hoehe))
+        # Build 460: auch auf den Logo-Lader - beim Start liest er genau die
+        # Bilder, die das erste Menuebild braucht.
+        for faden in (lader, getattr(self, "logo_lader", None)):
+            if (faden is not None
+                    and getattr(faden, "in_arbeit", None)
+                    == (pfad, breite, hoehe)):
+                faden.warten((pfad, breite, hoehe))
         self._lader_einsammeln(self.VORAUS_KACHELN_ABHOLEN)
         return ART.im_ram(pfad, breite, hoehe)
 

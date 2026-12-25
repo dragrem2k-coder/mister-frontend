@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-459",
-  "summary": "Ist ein Script fertig, zeigt Dragend das jetzt gut lesbar unten auf dem Bildschirm. Bisher blieb er fast schwarz. Scripts aus dem MiSTer-Menü können den MiSTer nicht mehr blockieren.",
-  "details": "BUILD 459. run_script() meldet das Ende mit dem Code ueber /tmp/dragend_skript_fertig, Dragend zeichnet eine Tafel unten (nur dieses Rechteck, zweimal je Sekunde). open_osd() stellt tty1 auf Textmodus, solange MiSTers Menue offen ist, sonst haengt der Konsolenwechsel. Test: test_skript_ende_459.py."
+  "build_id": "2026-11-28-460",
+  "summary": "Nach dem Einschalten ist das Menü früher da: Dragend sieht nicht mehr für jedes Kategoriebild einzeln auf der Karte nach. Beim Herunterfahren startet Dragend nicht mehr noch einmal.",
+  "details": "BUILD 460. Der Aufbau meldet dem Logo-Lader alle Kategoriebilder, die im Speicher fehlen, ohne auf der Karte nachzusehen (2,7 s im Protokoll). frontend_boot.sh erkennt user-startup.sh stop/restart und rcK. Test: test_start_460.py."
 }

@@ -3102,6 +3102,9 @@ Die Datei findest du über die Netzwerkfreigabe unter
 direkt im Ordner `linux`. Es ist eine ganz normale Textdatei; die
 Autostart-Zeile heißt `frontend_boot.sh &`.
 
+**Beim Herunterfahren** ruft der MiSTer dieselbe Autostart-Datei noch einmal
+auf. Seit Build 460 erkennt Dragend das und startet dann nicht.
+
 ## 8q-2. Der Start: schneller weg vom OSD (Build 362)
 
 Beim Einschalten steht zuerst MiSTers eigenes Menü mit dem OSD auf dem

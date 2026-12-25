@@ -1715,6 +1715,9 @@ success.
 
 ---
 
+**During shutdown** the MiSTer runs the same autostart file once more. Since
+build 460 Dragend recognises this and does not start then.
+
 ## 8q-2. Start-up: away from the OSD sooner (Build 362)
 
 When you switch on, MiSTer's own menu with the OSD comes first, then

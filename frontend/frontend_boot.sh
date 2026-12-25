@@ -11,6 +11,22 @@
 # Deaktivierungs-Schalter pruefen
 [ -e /media/fat/frontend/disable ] && exit 0
 
+# BUILD 460: NICHT BEIM HERUNTERFAHREN.
+#
+# /etc/init.d/S99user ruft user-startup.sh auch beim Ausschalten und beim
+# Neustart auf, dann mit "stop". Die Autostart-Zeile unterscheidet das nicht
+# - Dragend lief also mitten im Herunterfahren noch einmal an. Zu erkennen
+# ist es am Aufrufer oder an rcK, das die Dienste der Reihe nach beendet.
+_PROC=${DRAGEND_PROC:-/proc}
+case " $(cat "$_PROC/$PPID/cmdline" 2>/dev/null | tr '\0' ' ') " in
+    *"user-startup.sh stop "*|*"user-startup.sh restart "*) exit 0 ;;
+esac
+for _p in $(grep -las '/etc/init\.d/rcK' "$_PROC"/[0-9]*/cmdline); do
+    case "$(cat "$_p" 2>/dev/null | tr '\0' ' ')" in
+        "/etc/init.d/rcK "|"/bin/sh /etc/init.d/rcK "|"sh /etc/init.d/rcK "|"/bin/bash /etc/init.d/rcK ") exit 0 ;;
+    esac
+done
+
 # NEU (Nutzer-Rueckmeldung: "nach einem Update-Neustart steht da
 # 'Welcome to MiSTer ... login:', da muss ich wieder Enter druecken,
 # das nervt - kann man das nicht umgehen?"): direkte Folge des neuen

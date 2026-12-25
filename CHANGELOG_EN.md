@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.4 — not released yet
 
+- **The menu appears sooner after power-on.** Before the first picture Dragend
+  checked the card for every single category image. Right after power-on that
+  took 2.7 seconds in one measurement. It now happens in the background.
+- **No more start during shutdown.** The MiSTer also runs the autostart file
+  when it shuts down or restarts, and Dragend started once more. It now
+  recognises this.
 - **After a script you can see how to go on.** When a script had finished
   (e.g. *Set up WiFi*), the screen stayed almost black, with a small, dark
   "press a key" at the top left. Now a clearly readable panel appears at the

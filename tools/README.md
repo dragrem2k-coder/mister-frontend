@@ -16280,3 +16280,21 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - PRUEFUNG: `test_skript_ende_459.py` laesst echte Skripte durch den echten
   Aufruf laufen und sieht im Bildspeicher nach, was sich aendert.
 - Volle Testreihe: 317 Tests, alle gruen. Mutationen: mut459 15/15 rot.
+
+## Nachtrag Build 460: Schneller beim ersten Menuebild, kein Start beim Ausschalten
+
+- GEFUNDEN im Protokoll des Nutzers: "START Logos zum Laden vorgemerkt 2726
+  ms". Der Aufbau fragte je Kategoriebild ART.nur_im_ram_fehlt() - und das
+  sieht auf der Karte nach, direkt nach dem Einschalten in lauter kalten
+  Ordnern. Build 453 hatte dasselbe schon fuer die uebrigen Ansichten
+  herausgenommen, diese Stelle blieb.
+- JETZT bekommt der Logo-Lader alle, die im Speicher fehlen (im_ram()). Was
+  es auf der Karte nicht gibt, merkt der Faden beim Lesen. _lader_fragen()
+  wartet auch auf ihn, statt dasselbe Bild ein zweites Mal zu lesen.
+- /etc/init.d/S99user ruft user-startup.sh auch mit "stop" und "restart" auf
+  (Ausgabe des Nutzers). Die Autostart-Zeile kennt den Unterschied nicht,
+  frontend_boot.sh jetzt schon: am Aufrufer oder am laufenden rcK.
+- PRUEFUNG: `test_start_460.py`, mit einer echten user-startup.sh.
+- Volle Testreihe: 318 Tests, alle gruen (test_netplay_town_426 und
+  test_tempo_441 erst beim Wiederholen: beide haengen an der Uhr, und der
+  Rechner war nebenher ausgelastet). Mutationen: mut460 10/10 rot.

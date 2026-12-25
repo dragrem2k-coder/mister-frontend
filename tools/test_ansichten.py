@@ -847,7 +847,7 @@ check("und der Leerlauf der Hauptseite tut dasselbe",
       and ("self.lader.uebergeben(nachladen)" in _leer
            or "self.lader.uebergeben(nachladen)" in _haupt))
 check("beide fragen vorher, was im Speicher wirklich fehlt",
-      _kopf.count("nur_im_ram_fehlt") >= 1
+      "if not ART.im_ram(*a)]" in _kopf             # Build 460
       and ("nur_im_ram_fehlt" in _leer or "ART.im_ram(" in _haupt))
 
 print()

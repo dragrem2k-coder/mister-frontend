@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.4 — noch nicht veröffentlicht
 
+- **Menü nach dem Einschalten früher da.** Vor dem ersten Bild sah Dragend
+  für jedes Kategoriebild einzeln auf der Karte nach. Direkt nach dem
+  Einschalten kostete das in einer Messung 2,7 Sekunden. Das läuft jetzt
+  nebenher.
+- **Kein Start beim Herunterfahren mehr.** Der MiSTer ruft die Autostart-Datei
+  auch beim Ausschalten und beim Neustart auf. Dragend lief dabei noch einmal
+  an. Das erkennt es jetzt.
 - **Nach einem Script sieht man, dass es weitergeht.** War ein Script fertig
   (z. B. *WLAN einrichten*), blieb der Schirm fast schwarz, und „Taste
   drücken“ stand klein und dunkel oben links. Jetzt erscheint unten eine gut
