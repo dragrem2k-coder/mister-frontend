@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dragend Town – for players</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+:root{
+  --gold:#a8790f; --gold2:#f6ecd2; --ink:#1d2230; --mu:#5d6578; --linie:#d9dde6;
+  --gruen:#1f7a45; --gruen2:#e5f4ea; --rot:#a8322a; --rot2:#fbe9e7; --blau:#245f9e; --blau2:#e8f0fa;
+}
+*{box-sizing:border-box}
+body{font-family:"Inter","DejaVu Sans",sans-serif;color:var(--ink);font-size:10.4pt;line-height:1.5;margin:0}
+h1{font-size:25pt;margin:0 0 4px;letter-spacing:-.3px}
+h2{font-size:15pt;margin:0 0 10px;padding-bottom:5px;border-bottom:2px solid var(--gold);color:var(--ink);break-after:avoid}
+h3{font-size:11.5pt;margin:16px 0 6px;color:var(--gold);break-after:avoid}
+p{margin:0 0 8px}
+.kapitel{break-before:page}
+.titelseite{height:255mm;display:flex;flex-direction:column;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.logo img{width:64px;height:64px}
+.logo .marke{font-size:13pt;font-weight:700;color:var(--gold);letter-spacing:.5px}
+.untertitel{font-size:13pt;color:var(--mu);margin-bottom:26px}
+.inhalt{border:1px solid var(--linie);border-radius:10px;padding:14px 18px;background:#fafbfc}
+.inhalt ol{margin:6px 0 0;padding-left:20px}
+.inhalt li{margin:3px 0}
+.fuss{color:var(--mu);font-size:9pt}
+.stufen{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.stufe{border:1px solid var(--linie);border-radius:10px;padding:12px 14px;break-inside:avoid}
+.stufe .kopf{font-weight:700;font-size:11pt;margin-bottom:4px}
+.stufe ul{margin:4px 0 0;padding-left:18px}
+.marke-s{display:inline-block;font-size:8pt;font-weight:700;border-radius:20px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+.m1{background:var(--blau2);color:var(--blau)}
+.m2{background:var(--gold2);color:var(--gold)}
+.wer{display:inline-block;font-size:8.5pt;font-weight:700;color:#fff;background:var(--ink);border-radius:4px;padding:1px 7px;margin-bottom:6px}
+.wer.alle{background:var(--gruen)}
+ol.schritte{list-style:none;counter-reset:s;padding:0;margin:8px 0 12px}
+ol.schritte>li{counter-increment:s;position:relative;padding:2px 0 8px 38px;break-inside:avoid}
+ol.schritte>li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#fff;font-weight:700;font-size:10.5pt;display:flex;align-items:center;justify-content:center}
+ol.schritte>li b.t{display:block}
+.pfad{font-weight:600;background:#f1f3f7;border:1px solid var(--linie);border-radius:4px;padding:0 5px;white-space:nowrap}
+code,.code{font-family:"DejaVu Sans Mono",monospace;font-size:9pt;background:#f1f3f7;border:1px solid var(--linie);border-radius:4px;padding:0 4px}
+pre{font-family:"DejaVu Sans Mono",monospace;font-size:9pt;background:#1d2230;color:#e8ecf3;border-radius:8px;padding:10px 12px;margin:6px 0 10px;white-space:pre-wrap;break-inside:avoid}
+.kasten{border-radius:8px;padding:10px 13px;margin:10px 0;break-inside:avoid;border-left:5px solid}
+.kasten b.k{display:block;margin-bottom:2px}
+.tipp{background:var(--gruen2);border-color:var(--gruen)}
+.warn{background:var(--rot2);border-color:var(--rot)}
+.info{background:var(--blau2);border-color:var(--blau)}
+table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:9.6pt;break-inside:auto}
+th{background:#f1f3f7;text-align:left;font-weight:700}
+th,td{border:1px solid var(--linie);padding:5px 8px;vertical-align:top}
+tr{break-inside:avoid}
+.ja{color:var(--gruen);font-weight:700}
+.nein{color:var(--rot);font-weight:700}
+.klein{font-size:8.8pt;color:var(--mu)}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bild{border:1px solid var(--linie);border-radius:10px;padding:12px;margin:10px 0;break-inside:avoid;background:#fafbfc}
+.fluss{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:9pt;text-align:center}
+.fluss .b{border:1.5px solid var(--gold);border-radius:8px;padding:8px 6px;background:#fff;flex:1}
+.fluss .b b{display:block;font-size:10pt}
+.fluss .p{color:var(--gold);font-weight:700;font-size:14pt}
+a{color:var(--blau);text-decoration:none}
+/* Build 407: eigene Klassen der Mitspieler-Anleitung */
+.foto{display:block;width:100%;border-radius:8px;border:1px solid var(--linie);margin:6px 0 4px}
+.foto.tv{background:#0f1117}
+.unterschrift{font-size:8.8pt;color:var(--mu);margin:0 0 12px}
+.discord{background:#313338;color:#dbdee1;border-radius:10px;padding:12px 16px;font-size:9.8pt;line-height:1.55;margin:8px 0 6px;break-inside:avoid}
+.discord .wer{background:#5865f2;margin:0 0 6px}
+.discord .eingabe{background:#383a40;border-radius:8px;padding:7px 12px;color:#dbdee1;font-family:"DejaVu Sans Mono",monospace;font-size:9.4pt;margin-bottom:10px}
+.discord .nur{font-size:8.4pt;color:#949ba4;margin-bottom:4px}
+.discord code{background:#2b2d31;border-color:#1e1f22;color:#dbdee1}
+.discord b{color:#f2f3f5}
+.check{list-style:none;padding:0;margin:6px 0 12px}
+.check li{padding:3px 0 3px 28px;position:relative;break-inside:avoid}
+.check li::before{content:"✓";position:absolute;left:4px;top:2px;color:var(--gruen);font-weight:700}
+.taste{display:inline-block;min-width:18px;text-align:center;font-weight:700;font-size:8.8pt;border:1px solid #b8bfcc;border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff}
+</style>
+</head>
+<body>
+
+<!-- ============================ TITLE PAGE ============================ -->
+<section class="titelseite">
+  <div>
+    <div class="logo"><img src="_anleitung_assets/logo.png" alt=""><span class="marke">DRAGEND</span></div>
+    <h1>Dragend Town</h1>
+    <div class="untertitel">For players: join in with five steps</div>
+    <p>Dragend Town connects your MiSTer to our Discord server. You see who is on the MiSTer right now and
+    what they are playing, you can write to the channel from the TV, send messages to friends and arrange
+    netplay sessions.</p>
+    <p><b>Everything is off until you switch it on.</b> You decide what the others get to see.</p>
+    <div class="inhalt" style="margin-top:22px">
+      <b>Contents</b>
+      <ol>
+        <li>What is Dragend Town?</li>
+        <li>What you need</li>
+        <li>Steps 1 and 2: Discord – join and register</li>
+        <li>Step 3: open the browser management</li>
+        <li>Steps 4 and 5: enter and test</li>
+        <li>On the TV: board, Town window, Post</li>
+        <li>In Discord: the commands</li>
+        <li>Your data and the rules</li>
+        <li>If something doesn't work</li>
+      </ol>
+    </div>
+  </div>
+  <div class="fuss">For Dragend build 405 or newer · As of December 2026 · How to set up the bot itself
+  (for whoever runs it) is explained in “Dragend Town – Setup” and in the manual, section 8l-3.</div>
+</section>
+
+<!-- ============================ 1 ============================ -->
+<section class="kapitel">
+  <h2>1. What is Dragend Town?</h2>
+  <p>A small program runs for our Discord server, the <b>Town bot</b>. Your Dragend reports to it – and the
+  bot writes to the town channel and sends the news back to your TV.</p>
+  <div class="bild">
+    <div class="fluss">
+      <div class="b"><b>Your MiSTer</b>with Dragend</div><div class="p">⇄</div>
+      <div class="b"><b>Town bot</b>run by the operator</div><div class="p">⇄</div>
+      <div class="b"><b>Discord</b>town channel</div>
+    </div>
+  </div>
+  <h3>What you get out of it</h3>
+  <table>
+    <tr><th style="width:30%">What</th><th>Where</th></tr>
+    <tr><td><b>The board</b></td><td>Who is on the MiSTer right now and what they are playing, plus play time and
+        RA achievements of the week – pinned in Discord and on the TV.</td></tr>
+    <tr><td><b>“2 online”</b></td><td>At the bottom of the main page: how many <i>others</i> are there right now.</td></tr>
+    <tr><td><b>The Town window</b></td><td>The channel on the TV – read and write, with a keyboard or a pad.</td></tr>
+    <tr><td><b>Post</b></td><td>Friend messages from player to player. New ones show as an envelope with a number at the bottom.</td></tr>
+    <tr><td><b>Announcements</b></td><td>“🎮 Dragrem is playing Super Mario World (SNES)”, new RA achievements,
+        “is looking for a netplay partner” – each with its own switch.</td></tr>
+    <tr><td><b>Leaderboards</b></td><td>In Discord with <code>/bestenliste</code>: play time or RA achievements.</td></tr>
+  </table>
+  <img class="foto tv" src="_anleitung_assets/town_hauptseite_unten_en.png" alt="">
+  <p class="unterschrift">Bottom right of the main page: two others are online, and two friend messages are unread.</p>
+  <div class="kasten info"><b class="k">Not a trading place</b>
+  <b>No ROMs or files</b> are exchanged through Dragend Town – only game names, achievements and short messages.</div>
+</section>
+
+<!-- ============================ 2 ============================ -->
+<section class="kapitel">
+  <h2>2. What you need</h2>
+  <ul class="check">
+    <li><b>Dragend build 405 or newer</b> – simply update as usual (ideally always to the latest build).</li>
+    <li><b>Internet on the MiSTer</b> – by cable or Wi-Fi. Without a connection every game still starts normally, it just isn't announced.</li>
+    <li><b>A Discord account</b> – free, app or browser.</li>
+    <li><b>The invite link</b> to our Discord server – you get it from whoever runs the town.</li>
+    <li><b>A phone or PC on the same Wi-Fi as the MiSTer</b> – only once, to enter the details in the browser.</li>
+    <li><b>A keyboard on the MiSTer</b> – <i>only</i> if you want to type freely. With the pad there are quick messages.</li>
+  </ul>
+  <div class="kasten tipp"><b class="k">Takes about ten minutes</b>
+  After that you never have to enter anything again. Everything else is switched from the TV under
+  <span class="pfad">System → Dragend Town (Discord)</span>.</div>
+  <h3>What you do NOT need</h3>
+  <p>No extra program, no port forwarding on your router, no account other than Discord. Someone else runs the Town bot for everybody.</p>
+</section>
+
+<!-- ============================ 3 ============================ -->
+<section class="kapitel">
+  <h2>3. Steps 1 and 2: Discord – join and register</h2>
+  <ol class="schritte">
+    <li><b class="t">Join the server</b>
+      Open the invite link and choose <span class="pfad">Accept Invite</span>. The town channel
+      (e.g. <b>#dragend-town</b>) then appears in the channel list on the left.</li>
+    <li><b class="t">Enter /anmelden</b>
+      In any channel of the server, type <code>/anmelden</code> (German for “register”) into the message box, pick the
+      bot's command from the list and press Enter. You can add a nickname after it – otherwise your Discord name is used.</li>
+  </ol>
+  <p>The answer is visible <b>only to you</b>. The bot answers in German; it looks roughly like this:</p>
+  <div class="discord">
+    <div class="eingabe">/anmelden name: Dragrem</div>
+    <div class="nur">👁 Only you can see this</div>
+    🔑 <b>Dein Dragend-Town-Zugang</b> (nur du siehst das):<br>
+    Town-Server: <code>https://example.tail1234.ts.net</code><br>
+    Schlüssel: <code>Xy7…(a long string of characters)…Q2</code><br><br>
+    Im Browser die Dragend-Verwaltung öffnen (<code>http://&lt;MiSTer&gt;:8090</code>), Reiter <b>Town</b>,
+    beides bei „Town-Bot“ eintragen, Speichern, Testnachricht.
+  </div>
+  <p class="unterschrift">Example – your Town server and key look different. <b>Schlüssel</b> means key. The last sentence says: open
+  the Dragend management in the browser, tab Town, enter both under “Town bot”, save, send a test message.</p>
+  <div class="kasten warn"><b class="k">The key is yours alone</b>
+  Anyone who knows it can write in your name. Don't pass it on, don't post it in a channel, don't photograph it.
+  If it does get out: simply use <code>/anmelden</code> again – the old key stops working at once.</div>
+  <div class="kasten tipp"><b class="k">Leave the answer open</b>
+  In the next step you copy the Town server and the key into the browser. It is easiest to do steps 3 to 5 on the
+  device that has Discord open.</div>
+</section>
+
+<!-- ============================ 4 ============================ -->
+<section class="kapitel">
+  <h2>4. Step 3: open the browser management</h2>
+  <p>The browser management is a web page served by your MiSTer itself. This is where you enter the two details –
+  on the TV you would have to type them character by character with the pad.</p>
+  <ol class="schritte">
+    <li><b class="t">Switch it on at the TV</b>
+      Choose <span class="pfad">System → Maintenance → Browser management: OFF</span> and switch it on with <b>A</b>.
+      The address is then shown there, e.g. <span class="pfad">Browser management: ON - http://192.168.178.20:8090</span>.</li>
+    <li><b class="t">Open it in the browser</b>
+      Type this address into the address bar (not the search box) of a phone or PC on the <b>same Wi-Fi</b>.</li>
+    <li><b class="t">PIN, if asked</b>
+      If you have set a PIN for the browser management, enter it. It is shown on the TV right below.</li>
+    <li><b class="t">Tab “Town”</b>
+      Tap <b>Town</b> at the top.</li>
+  </ol>
+  <div class="kasten info"><b class="k">Switch it off again afterwards?</b>
+  You can – Dragend Town does not need the browser management. It is only there for entering the details.</div>
+</section>
+
+<!-- ============================ 5 ============================ -->
+<section class="kapitel">
+  <h2>5. Steps 4 and 5: enter and test</h2>
+  <img class="foto" src="_anleitung_assets/town_verwaltung_en.png" alt="" style="width:74%;margin:0 auto 4px">
+  <p class="unterschrift" style="text-align:center">The browser management, tab Town – this is what it looks like before saving.</p>
+  <ol class="schritte">
+    <li><b class="t">Leave the webhook address empty</b>
+      You don't need it with the Town bot.</li>
+    <li><b class="t">Paste Town server and key</b>
+      Copy both exactly as they are in the Discord answer.
+      The key is shown as dots – that is how it should be.</li>
+    <li><b class="t">Nickname</b>
+      This is how you appear in the town (at most 32 characters).</li>
+    <li><b class="t">Tick the boxes</b>
+      See the table on the next page. Whatever you don't tick doesn't happen.</li>
+    <li><b class="t">Save, then test message</b>
+      Expected: <i>“Connected to the Town bot as Dragrem – a test message is in the Discord channel.”</i>
+      The town channel then says that Dragrem is connected to Dragend Town. <b>Done!</b></li>
+  </ol>
+</section>
+
+<section class="kapitel">
+  <h2>The boxes</h2>
+  <table>
+    <tr><th style="width:36%">Box</th><th>What happens then</th></tr>
+    <tr><td>Post “now playing”</td><td>When a game starts: “🎮 <i>nickname</i> is playing <i>game</i> (<i>system</i>)”
+        – the same game at most every 15 minutes. Your game is on the board, and your play time counts for the
+        leaderboard (rounds of one minute or more).</td></tr>
+    <tr><td>Post RA achievements</td><td>Every new RetroAchievements achievement with its points. Needs an RA account
+        set up in Dragend.</td></tr>
+    <tr><td>Netplay search in the context menu</td><td>Adds “Look for netplay partner (Discord)” to the context menu of every game.</td></tr>
+    <tr><td>Show me on the board</td><td>You are on the board as long as Dragend is running (“in the menu” or your
+        game). Switching it off takes you down at once. If “now playing” is off, it only says “on the MiSTer”.</td></tr>
+    <tr><td>Receive friend messages</td><td>Others can send you Post – and you can write to them. Without this box
+        there is no Post.</td></tr>
+    <tr><td>… also as Discord direct message</td><td>Every new friend message also arrives as a direct message from the
+        bot – handy when you are not at the MiSTer.</td></tr>
+    <tr><td>Share my ratings with the town</td><td>Your own ratings (fun in percent) go to the bot, and you see those of
+        the others – see chapter 6b. Needs ratings switched on in Dragend.</td></tr>
+    <tr><td>Town ticker at the bottom of the main page</td><td>Below the status line you see what is going on in the town
+        – see chapter 6c. HDMI only (640 pixels wide or more).</td></tr>
+  </table>
+  <div class="kasten tipp"><b class="k">Everything can be switched on the TV later</b>
+  Every switch is listed under <span class="pfad">System → Dragend Town (Discord)</span>, e.g.
+  <span class="pfad">Show me on the board: ON -&gt; turn off</span>.</div>
+  <h3>What else the test message can say</h3>
+  <table>
+    <tr><th style="width:42%">Message</th><th>What to do</th></tr>
+    <tr><td>“Town bot not reachable …”</td><td>Is the Town server entered exactly as in Discord? Does the MiSTer have
+        internet? Is the bot running right now – ask whoever runs it. More in chapter 9.</td></tr>
+    <tr><td>“The Town bot does not know this key …”</td><td>Use <code>/anmelden</code> in Discord again and enter the
+        <b>new</b> key.</td></tr>
+    <tr><td>“Too many failed attempts – wait a minute.”</td><td>Wait a minute, check the key, try again.</td></tr>
+  </table>
+</section>
+
+<!-- ============================ 6 ============================ -->
+<section class="kapitel">
+  <h2>6. On the TV: board, Town window, Post</h2>
+  <p>You find everything under <span class="pfad">System → Dragend Town (Discord)</span>. The Town window and Post are
+  also in the <b>context menu</b> (<span class="taste">X</span> on the pad or <span class="taste">F1</span>) on the
+  main page and in every list.</p>
+  <h3>The Town window</h3>
+  <img class="foto tv" src="_anleitung_assets/town_fenster_en.png" alt="" style="width:78%;margin-left:auto;margin-right:auto">
+  <p class="unterschrift">The history like in the Discord channel, as a chat with the newest at the bottom – including what is written directly in Discord; your own messages are on the right. Next to it: who is online, and the Post. Refreshes every 15 seconds.</p>
+  <table>
+    <tr><th style="width:30%">Button</th><th>What it does</th></tr>
+    <tr><td><span class="taste">↑</span> <span class="taste">↓</span></td><td>scroll</td></tr>
+    <tr><td>Keyboard: just start typing</td><td>Write – <span class="taste">Enter</span> sends,
+        <span class="taste">Esc</span> cancels. Upper and lower case and punctuation work (German key layout,
+        <span class="taste">AltGr</span>+<span class="taste">Q</span> = @). At most 200 characters.</td></tr>
+    <tr><td><span class="taste">A</span> on the pad</td><td>Quick message: “I'm in!”, “Netplay, anyone?”,
+        “Back in a minute”, “Good game!”, “Who's playing along?”, “Good night!”</td></tr>
+    <tr><td><span class="taste">Y</span></td><td>to the Post</td></tr>
+    <tr><td><span class="taste">B</span></td><td>back</td></tr>
+  </table>
+  <p class="klein">Against spam: at most one message every 3 seconds and 10 per minute.</p>
+</section>
+
+<section class="kapitel">
+  <h3 style="margin-top:0">Post: friend messages</h3>
+  <img class="foto tv" src="_anleitung_assets/town_post_en.png" alt="" style="width:70%">
+  <p class="unterschrift">A * means: not read yet. Opening the Post marks everything as read.</p>
+  <ol class="schritte">
+    <li><b class="t">Switch it on</b>
+      <span class="pfad">System → Dragend Town → Receive friend messages</span> (or the box in the browser).</li>
+    <li><b class="t">Write</b>
+      <span class="pfad">Write a new message ...</span> → choose the recipient (a * means: online right now) →
+      keyboard or quick message.</li>
+    <li><b class="t">Read and reply</b>
+      Choose a message: <b>Reply</b>, <b>Delete</b> or <b>block</b> the sender.
+      Under <span class="pfad">Blocked players ...</span> you unblock someone again.</li>
+  </ol>
+  <p class="klein">Someone you block doesn't notice – their messages simply don't arrive. The bot deletes read messages
+  after 14 days, unread ones after 30.</p>
+  <h3>The board</h3>
+  <img class="foto tv" src="_anleitung_assets/town_tafel_en.png" alt="" style="width:56%">
+  <p class="unterschrift"><span class="pfad">System → Dragend Town → Board: who is on the MiSTer</span> – who is playing right now, the play time of the week and the RA achievements. Refreshes every 30 seconds, any button goes back.</p>
+  <h3>Looking for a netplay partner</h3>
+  <p>Highlight the game in the list → context menu (<span class="taste">X</span> / <span class="taste">F1</span>) →
+  <b>“Look for netplay partner (Discord)”</b>. The channel then says, for example, “🤝 Dragrem is looking for a netplay
+  partner: Street Fighter II (Arcade)”. You can make arrangements in the channel or in the Town window.</p>
+</section>
+
+<!-- ============================ 6b ============================ -->
+<section class="kapitel">
+  <h2>6b. Shared ratings</h2>
+  <p>If you share your ratings, you also see those of the others – and together they make a <b>town rating</b>
+  (the average, from 2 ratings on; from 3 ratings and 85 % there is the stamp <b>TOWN HIT</b>). This needs
+  Dragend build 411 or newer and, on the operator's side, Town bot 1.7 or newer.</p>
+  <ol class="schritte">
+    <li><b class="t">Switch on ratings</b>
+      <span class="pfad">System → Statistics &amp; achievements → Ratings</span> (if not on yet).</li>
+    <li><b class="t">Switch on sharing</b>
+      <span class="pfad">System → Dragend Town → Share my ratings with the town</span> or the box in the browser.
+      After about a minute the ratings of the others are there.</li>
+  </ol>
+  <img class="foto tv" src="_anleitung_assets/town_meinungen_en.png" alt="" style="width:46%;margin-left:auto;margin-right:auto">
+  <p class="unterschrift">The opinion box: context menu (<span class="taste">X</span> / <span class="taste">F1</span>) →
+  <b>Town opinions</b>. Left the town rating, right every tester with a short verdict.</p>
+  <table>
+    <tr><th style="width:42%">Where</th><th>What you see</th></tr>
+    <tr><td>Info page of a game</td><td>town rating and the others with their score</td></tr>
+    <tr><td>Context menu → Town opinions</td><td>the opinion box (only if someone else has rated the game)</td></tr>
+    <tr><td><span class="pfad">System → Dragend Town → Compare tastes with a player</span></td>
+        <td>how similar your tastes are, the biggest disagreements – and what the other one likes that you own but
+        have not rated yet</td></tr>
+    <tr><td>Test archive → Dragend Town</td><td>Town hits, Disputed, Only you love it, Recommended by the town –
+        only games from your collection, ready to start</td></tr>
+    <tr><td>Board</td><td>the <b>game of the week</b></td></tr>
+    <tr><td>Channel and Town window</td><td>“⭐ Dragrem rated Turrican 2 (Amiga): 91 % – Town rating now 87 %”</td></tr>
+  </table>
+  <p class="klein">Dragend recognises the same game by system and name without region and version (“Turrican II (Europe)”
+  = “Turrican 2”); hacks and randomizers stay games of their own. If you don't share, you don't see other people's
+  ratings; switching it off deletes yours on the bot.</p>
+</section>
+
+<!-- ============================ 6c ============================ -->
+<section class="kapitel">
+  <h2>6c. Retro quiz of the day, Town ticker and netplay</h2>
+  <p><span class="pfad">System → Dragend Town → Retro quiz of the day</span>: ten questions from the data of your
+  own games – who developed it, when was it released, what kind of game is it, which game came from which studio in
+  which year. A right answer gives 100 points, being quick up to 50 more. New questions every day; the
+  <b>first attempt</b> of the day counts – it goes to the channel, the Town window and the list of the day
+  (<code>/quiz</code>, bot 1.8 or newer). Playing again is just practice. The quiz also works without the town.</p>
+  <p>The <b>Town ticker</b> (box in the browser or <span class="pfad">System → Dragend Town → Town ticker on the main
+  page</span>) shows the next message of the last 12 hours at the bottom of the main page every 8 seconds: who is
+  playing what, achievements, ratings, quiz results, messages. Not your own.</p>
+  <h3>Playing together (netplay)</h3>
+  <p>If your town has a netplay server: <span class="pfad">System → Dragend Town → Set up netplay (from the town)</span>
+  fetches the access data and the program by itself, no keyboard needed. After that
+  <span class="pfad">Netplay rooms</span> shows who is waiting – <span class="taste">A</span> joins. Everyone needs
+  their own copy of the game on their card.</p>
+</section>
+
+<!-- ============================ 7 ============================ -->
+<section class="kapitel">
+  <h2>7. In Discord: the commands</h2>
+  <p>The commands have German names. Discord suggests them as soon as you type <code>/</code>.</p>
+  <table>
+    <tr><th style="width:30%">Command</th><th>What it does</th></tr>
+    <tr><td><code>/anmelden</code> [name]</td><td>register: Town server and key for Dragend – visible only to you.
+        Again = a new key, the old one stops working (your statistics stay).</td></tr>
+    <tr><td><code>/wer</code></td><td>who is on the MiSTer right now</td></tr>
+    <tr><td><code>/bestenliste</code></td><td>leaderboard: play time or RA achievements – this week or all time</td></tr>
+    <tr><td><code>/spiel</code> name</td><td>who has played a game and for how long (part of the name is enough)</td></tr>
+    <tr><td><code>/wertung</code> game</td><td>town rating of a game and who rated it how (bot 1.7 or newer)</td></tr>
+    <tr><td><code>/town-hits</code></td><td>the ten best-rated games of the town (bot 1.7 or newer)</td></tr>
+    <tr><td><code>/quiz</code></td><td>the list of the day of the retro quiz (bot 1.8 or newer)</td></tr>
+    <tr><td><code>/netplay</code></td><td>the open netplay rooms (bot 2.0 or newer)</td></tr>
+    <tr><td><code>/abmelden</code></td><td>unregister: deletes you and all your data on the bot (Post, blocks, history, statistics)</td></tr>
+  </table>
+  <p>You can write in the town channel as usual – if the operator has enabled reading along, it also shows up in the
+  Town window on the TV.</p>
+
+  <!-- ============================ 8 ============================ -->
+  <h2 style="margin-top:22px">8. Your data and the rules</h2>
+  <table>
+    <tr><th>Is sent (only if ticked)</th><th>Is never sent</th></tr>
+    <tr><td>nickname, game name and system<br>RA achievement with points<br>play time of a round<br>
+        “in the menu” / “on the MiSTer”<br>what you write<br>your ratings (game, system, percent, verdict)<br>your quiz result (points, right answers)</td>
+        <td>ROMs or files<br>passwords, your RA login<br>addresses from your home network<br>
+        anything from the presentation</td></tr>
+  </table>
+  <ul>
+    <li><b>To be clear:</b> messages and Post go through the Town bot and are stored in its database. Whoever runs the
+      bot could read them – Dragend Town is not an encrypted messenger.</li>
+    <li>The key is stored on your MiSTer, is only shown shortened in the browser, is not part of backups and is blacked
+      out in the error report.</li>
+    <li>Nobody can ping anyone through Dragend Town – <code>@everyone</code> in names is defused.</li>
+    <li>The rules of our Discord server apply.</li>
+  </ul>
+  <h3>Leaving</h3>
+  <p>For a short break: untick the boxes. For good: <code>/abmelden</code> in Discord and
+  <span class="pfad">Remove Town bot</span> in the browser.</p>
+</section>
+
+<!-- ============================ 9 ============================ -->
+<section class="kapitel">
+  <h2>9. If something doesn't work</h2>
+  <table>
+    <tr><th style="width:36%">Problem</th><th>Solution</th></tr>
+    <tr><td>The browser management doesn't open</td><td>Is it switched on at the TV (ON)? Is the phone on the same
+        Wi-Fi as the MiSTer (not on mobile data)? Type the address into the <b>address bar</b>, with
+        <code>http://</code> and <code>:8090</code>.</td></tr>
+    <tr><td>“Town bot not reachable”</td><td>Compare the Town server character by character with the Discord answer.
+        Does the MiSTer have internet (do RA or cover downloads work, for example)? Is the bot running right now – ask
+        whoever runs it. If it is only gone for a while, everything continues by itself afterwards.</td></tr>
+    <tr><td>“The Town bot does not know this key”</td><td>Did you use <code>/anmelden</code> again later? Then only the
+        newest key is valid – enter it, save.</td></tr>
+    <tr><td>The operator says the address has changed</td><td>Use <code>/anmelden</code> in Discord – or just enter the
+        new Town server, the key stays the same. Save, test message.</td></tr>
+    <tr><td>/anmelden is missing in Discord</td><td>Are you on the right server? Reload the Discord app
+        (on a PC <span class="taste">Ctrl</span>+<span class="taste">R</span>).</td></tr>
+    <tr><td>I'm not on the board</td><td>Is “Show me on the board” on? After switching it on it can take up to a
+        minute.</td></tr>
+    <tr><td>The board shows no game</td><td>“Now playing” is off – then it only says “on the MiSTer”.</td></tr>
+    <tr><td>Nobody can send me Post</td><td>“Receive friend messages” must be on – for you <i>and</i> for the other
+        player.</td></tr>
+    <tr><td>I can't write</td><td>Without a keyboard there are only quick messages (<span class="taste">A</span>).
+        “Not so fast”: at most one message every 3 seconds, 10 per minute.</td></tr>
+    <tr><td>“2 online” is missing</td><td>If nobody else is there right now, nothing is shown. The number is updated once a minute.</td></tr>
+  </table>
+  <div class="kasten info"><b class="k">Nothing helps?</b>
+  On the MiSTer <span class="pfad">System → Maintenance → Report a bug</span>. Keys and addresses are blacked out in
+  it – you can safely send the report to the operator.</div>
+</section>
+
+</body>
+</html>

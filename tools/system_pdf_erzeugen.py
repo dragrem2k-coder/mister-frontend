@@ -20,6 +20,9 @@ HTML-Datei ein einfacher Fluss - derselbe Inhalt.
 Die HTML-Datei haengt nur an den Texten, nicht an Datum oder Build:
 tools/test_system_erklaert.py erzeugt sie neu und vergleicht.
 
+ZWEI SPRACHEN: die englische Fassung (docs/Dragend_System_explained_EN)
+entsteht im selben Lauf, ihre Texte stehen in tools/system_erklaert_en.py.
+
 Aufruf:
     python3 tools/system_pdf_erzeugen.py          # nur HTML
     python3 tools/system_pdf_erzeugen.py --pdf    # HTML und PDF
@@ -32,10 +35,79 @@ _HIER = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.dirname(_HIER)
 sys.path.insert(0, _HIER)
 import system_erklaert as SE                             # noqa: E402
+import system_erklaert_en as SE_EN                       # noqa: E402
 
 HTML_DATEI = os.path.join(_REPO, "docs", "Dragend_System_erklaert.html")
 PDF_DATEI = os.path.join(_REPO, "docs", "Dragend_System_erklaert.pdf")
 TITEL = "Das Systemmenü erklärt"
+HTML_DATEI_EN = os.path.join(_REPO, "docs", "Dragend_System_explained_EN.html")
+PDF_DATEI_EN = os.path.join(_REPO, "docs", "Dragend_System_explained_EN.pdf")
+
+
+class De(object):
+    """Alles, was auf der Seite steht und nicht zu einem Eintrag gehoert"""
+    lang, titel = "de", TITEL
+    marken, vom_geraet = SE.MARKEN, SE.VOM_GERAET
+    aktion, vorgabe = "Aktion", "Vorgabe: %s"
+    erscheint = "Erscheint nur, %s."
+    seite, fortsetzung = "Seite ", " · Fortsetzung"
+    je_karte = "je nach Karte"
+    beispiel = "Vorgabe: AN"
+    nach_installation = "so steht es nach der Installation"
+    ist_aktion = "ein Punkt, der etwas tut oder öffnet – kein Schalter"
+    marken_erklaert = {
+        "sofort": "die Änderung gilt gleich",
+        "neustart": "gilt erst nach dem nächsten Neustart",
+        "netz": "braucht eine Internet- bzw. Netzwerkverbindung",
+        "hdmi": "erscheint nur im HDMI-Betrieb",
+        "bedingt": "steht nur unter einer Bedingung im Menü – sie "
+                   "steht auf der Karte"}
+    unter = ('Jeder Punkt unter '
+             '<b>System</b> auf einer Karte: links, wo er im Menü steht, '
+             'rechts, was er tut. Die Gruppen kommen in der Reihenfolge des '
+             'Menüs. Was hinter einem Punkt steht („AN“, „1x“, „Liste“), '
+             'zeigt im Menü den jetzigen Stand; ein Druck darauf schaltet '
+             'weiter.')
+    die_marken, die_gruppen = "Die Marken", "Die Gruppen"
+    geraet_intro = ('Drei Gruppen hängen von deiner Karte '
+                    'ab – was dort liegt, steht dort.')
+    geraet_name = "Vom Gerät"
+
+    @staticmethod
+    def gruppen():
+        return SE.GRUPPEN
+
+
+class En(De):
+    lang, titel = "en", SE_EN.TITEL
+    marken, vom_geraet = SE_EN.MARKEN, SE_EN.VOM_GERAET
+    aktion, vorgabe = "Action", "Default: %s"
+    erscheint = "Only shown %s."
+    seite, fortsetzung = "Page ", " · continued"
+    je_karte = "depends on the card"
+    beispiel = "Default: ON"
+    nach_installation = "how it is set after installation"
+    ist_aktion = "an entry that does or opens something – not a switch"
+    marken_erklaert = {
+        "sofort": "the change applies right away",
+        "neustart": "only applies after the next restart",
+        "netz": "needs an internet or network connection",
+        "hdmi": "only appears when running on HDMI",
+        "bedingt": "is only in the menu under a condition – the card "
+                   "says which"}
+    unter = ('Every entry under <b>System</b> on a card: on the left where '
+             'it is in the menu, on the right what it does. The groups come '
+             'in the order of the menu. What follows an entry (“ON”, “1x”, '
+             '“list”) shows the current state in the menu; pressing it '
+             'moves on to the next one.')
+    die_marken, die_gruppen = "The tags", "The groups"
+    geraet_intro = ('Three groups depend on your card – they show what is '
+                    'on it.')
+    geraet_name = "From the device"
+
+    @staticmethod
+    def gruppen():
+        return SE_EN.gruppen()
 
 CSS = """
 @page { size: A4; margin: 0; }
@@ -107,7 +179,7 @@ JS = """
     s.className = 'seite';
     s.innerHTML = '<div class="rahmen"></div><div class="kopf"><h1></h1>' +
       '<span class="rechts"></span></div><div class="inhalt"></div>' +
-      '<div class="fuss"><span>Dragend · """ + TITEL + """</span><span class="nr"></span></div>';
+      '<div class="fuss"><span>Dragend · @TITEL@</span><span class="nr"></span></div>';
     s.querySelector('h1').textContent = name;
     s.querySelector('.rechts').textContent = rechts;
     ziel.appendChild(s);
@@ -127,7 +199,7 @@ JS = """
       inhalt.appendChild(bl);
       if (inhalt.scrollHeight > inhalt.clientHeight + 1 && inhalt.children.length > 1) {
         inhalt.removeChild(bl);
-        inhalt = neueSeite(name, pfad + ' · Fortsetzung');
+        inhalt = neueSeite(name, pfad + '@FORTSETZUNG@');
         inhalt.appendChild(bl);
       }
     }
@@ -135,7 +207,7 @@ JS = """
   quelle.parentNode.removeChild(quelle);
   for (var i = 0; i < seiten.length; i++) {
     var nr = seiten[i].querySelector('.nr');
-    if (nr) nr.textContent = 'Seite ' + (i + 1) + ' / ' + seiten.length;
+    if (nr) nr.textContent = '@SEITE@' + (i + 1) + ' / ' + seiten.length;
   }
   document.body.setAttribute('data-seiten', String(seiten.length));
 })();
@@ -163,89 +235,80 @@ def _tv(gruppe, eintraege, i):
             % (e(gruppe), "".join(zeilen)))
 
 
-def _marken(eintrag):
+def _marken(eintrag, S=De):
     m = []
     if eintrag.get("vorgabe") is None:
-        m.append('<span class="marke m-akt">Aktion</span>')
+        m.append('<span class="marke m-akt">%s</span>' % S.aktion)
     else:
-        m.append('<span class="marke m-vg">Vorgabe: %s</span>'
-                 % e(eintrag["vorgabe"]))
+        m.append('<span class="marke m-vg">%s</span>'
+                 % (S.vorgabe % e(eintrag["vorgabe"])))
     for k in eintrag.get("marken", ()):
-        text, klasse = SE.MARKEN[k]
+        text, klasse = S.marken[k]
         m.append('<span class="marke m-%s">%s</span>' % (klasse, e(text)))
     return '<div class="marken">%s</div>' % "".join(m)
 
 
-def karte(gruppe, eintraege, i):
+def karte(gruppe, eintraege, i, S=De):
     x = eintraege[i]
     bed = ""
     if "bedingt" in x.get("marken", ()):
-        bed = '<p class="bed">Erscheint nur, %s.</p>' % e(x["bedingt"])
+        bed = '<p class="bed">%s</p>' % (S.erscheint % e(x["bedingt"]))
     return ('<div class="karte" data-kinds="%s">%s<div><h2>%s</h2><p>%s</p>%s%s'
             '</div></div>' % (e(" ".join(x["kinds"])), _tv(gruppe, eintraege, i),
-                              e(x["titel"]), e(x["text"]), bed, _marken(x)))
+                              e(x["titel"]), e(x["text"]), bed, _marken(x, S)))
 
 
-def titelseite():
+def titelseite(S=De):
     zeilen = []
-    for _s, name, _intro, eintraege in SE.GRUPPEN:
+    for _s, name, _intro, eintraege in S.gruppen():
         zeilen.append('<tr><td>%s</td><td class="n">%d</td></tr>'
                       % (e(name), len(eintraege)))
     zeilen.append('<tr><td>Cores, Standalone, Scripts</td>'
-                  '<td class="n">je nach Karte</td></tr>')
+                  '<td class="n">%s</td></tr>' % S.je_karte)
     legende = [
-        ('<span class="marke m-vg">Vorgabe: AN</span>',
-         "so steht es nach der Installation"),
-        ('<span class="marke m-akt">Aktion</span>',
-         "ein Punkt, der etwas tut oder öffnet – kein Schalter"),
+        ('<span class="marke m-vg">%s</span>' % S.beispiel,
+         S.nach_installation),
+        ('<span class="marke m-akt">%s</span>' % S.aktion, S.ist_aktion),
     ]
     for k in ("sofort", "neustart", "netz", "hdmi", "bedingt"):
-        text, klasse = SE.MARKEN[k]
-        erkl = {"sofort": "die Änderung gilt gleich",
-                "neustart": "gilt erst nach dem nächsten Neustart",
-                "netz": "braucht eine Internet- bzw. Netzwerkverbindung",
-                "hdmi": "erscheint nur im HDMI-Betrieb",
-                "bedingt": "steht nur unter einer Bedingung im Menü – sie "
-                           "steht auf der Karte"}[k]
+        text, klasse = S.marken[k]
         legende.append(('<span class="marke m-%s">%s</span>' % (klasse, e(text)),
-                        erkl))
+                        S.marken_erklaert[k]))
     return ('<div id="titel"><div class="seite titelseite"><div class="rahmen">'
-            '</div><h1>%s</h1><div class="unter">Jeder Punkt unter '
-            '<b>System</b> auf einer Karte: links, wo er im Menü steht, '
-            'rechts, was er tut. Die Gruppen kommen in der Reihenfolge des '
-            'Menüs. Was hinter einem Punkt steht („AN“, „1x“, „Liste“), '
-            'zeigt im Menü den jetzigen Stand; ein Druck darauf schaltet '
-            'weiter.</div><h3>Die Marken</h3><div class="legende">%s</div>'
-            '<h3>Die Gruppen</h3><table class="uebersicht">%s</table>'
+            '</div><h1>%s</h1><div class="unter">%s</div>'
+            '<h3>%s</h3><div class="legende">%s</div>'
+            '<h3>%s</h3><table class="uebersicht">%s</table>'
             '<div class="fuss"><span>Dragend · %s</span><span class="nr">'
             '</span></div></div></div>'
-            % (e(TITEL), "".join('<span>%s</span><span>%s</span>' % (m, e(t))
-                                 for m, t in legende),
-               "".join(zeilen), e(TITEL)))
+            % (e(S.titel), S.unter, S.die_marken,
+               "".join('<span>%s</span><span>%s</span>' % (m, e(t))
+                       for m, t in legende),
+               S.die_gruppen, "".join(zeilen), e(S.titel)))
 
 
-def html_bauen():
+def html_bauen(S=De):
     teile = []
-    for schluessel, name, intro, eintraege in SE.GRUPPEN:
+    for schluessel, name, intro, eintraege in S.gruppen():
         bl = ['<p class="gruppe-intro">%s</p>' % e(intro)]
-        bl += [karte(name, eintraege, i) for i in range(len(eintraege))]
+        bl += [karte(name, eintraege, i, S) for i in range(len(eintraege))]
         teile.append('<section class="gruppe" data-name="%s" data-pfad="%s" '
                      'data-schluessel="%s">%s</section>'
                      % (e(name), e("System → " + name), e(schluessel),
                         "".join(bl)))
-    geraet = ['<p class="gruppe-intro">Drei Gruppen hängen von deiner Karte '
-              'ab – was dort liegt, steht dort.</p>']
-    for name, text in SE.VOM_GERAET:
+    geraet = ['<p class="gruppe-intro">%s</p>' % S.geraet_intro]
+    for name, text in S.vom_geraet:
         geraet.append('<div class="geraet"><h2>%s</h2><p>%s</p></div>'
                       % (e(name), e(text)))
-    teile.append('<section class="gruppe" data-name="Vom Gerät" '
+    teile.append('<section class="gruppe" data-name="%s" '
                  'data-pfad="System → Cores · Standalone · Scripts">%s</section>'
-                 % "".join(geraet))
-    return ('<!doctype html>\n<html lang="de"><head><meta charset="utf-8">'
+                 % (S.geraet_name, "".join(geraet)))
+    js = JS.replace("@TITEL@", S.titel).replace(
+        "@FORTSETZUNG@", S.fortsetzung).replace("@SEITE@", S.seite)
+    return ('<!doctype html>\n<html lang="%s"><head><meta charset="utf-8">'
             '<title>Dragend – %s</title><style>%s</style></head><body>\n'
             '%s\n<div id="fluss">%s</div>\n<div id="seiten"></div>\n'
             '<script>%s</script>\n</body></html>\n'
-            % (e(TITEL), CSS, titelseite(), "\n".join(teile), JS))
+            % (S.lang, e(S.titel), CSS, titelseite(S), "\n".join(teile), js))
 
 
 def pdf_bauen(html_pfad=HTML_DATEI, pdf_pfad=PDF_DATEI):
@@ -267,13 +330,15 @@ def pdf_bauen(html_pfad=HTML_DATEI, pdf_pfad=PDF_DATEI):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    text = html_bauen()
-    with open(HTML_DATEI, "w", encoding="utf-8") as f:
-        f.write(text)
-    print("Geschrieben: %s" % HTML_DATEI)
-    if "--pdf" in argv:
-        n, ueber = pdf_bauen()
-        print("Geschrieben: %s (%d Seiten, %d ueberlaufend)" % (PDF_DATEI, n, ueber))
+    for S, ziel, pdf in ((De, HTML_DATEI, PDF_DATEI),
+                         (En, HTML_DATEI_EN, PDF_DATEI_EN)):
+        with open(ziel, "w", encoding="utf-8") as f:
+            f.write(html_bauen(S))
+        print("Geschrieben: %s" % ziel)
+        if "--pdf" not in argv:
+            continue
+        n, ueber = pdf_bauen(ziel, pdf)
+        print("Geschrieben: %s (%d Seiten, %d ueberlaufend)" % (pdf, n, ueber))
         if ueber:
             sys.exit("FEHLER: %d Seite(n) laufen ueber" % ueber)
 

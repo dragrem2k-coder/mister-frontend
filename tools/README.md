@@ -16320,3 +16320,15 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Volle Testreihe: 320 Tests, alle gruen (test_netplay_town_426 und
   test_tempo_441 wieder erst allein, dort dreimal hintereinander: beide
   haengen an der Uhr). Mutationen: mut461 17/17 rot.
+
+## Nachtrag: Alle PDF-Anleitungen auf Englisch (ohne Build)
+
+- NEU: sieben englische PDFs. Texte in `system_erklaert_en.py`,
+  `liste_erzeugen_en.py` und `docs/*_source_en.html`, Bilder aus
+  `bilder_en.py` (Dragend, Town-Bot und Verwaltung wirklich auf Englisch),
+  PDFs aus `pdf_en_erzeugen.py`. Ablauf: `docs/PDF_ERZEUGEN.md`.
+- `system_pdf_erzeugen.py` baut beide Sprachen, die deutsche Seite ist Zeichen
+  fuer Zeichen gleich geblieben.
+- BERICHTIGT in der Funktionsliste: das Kontextmenue oeffnet sich mit X am Pad
+  oder F1, dort stand Y.
+- PRUEFUNG: `test_doku_englisch.py`. Am Frontend selbst ist nichts geaendert.

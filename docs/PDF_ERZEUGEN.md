@@ -32,7 +32,7 @@ done
 
 ## Dragend Town: Einrichtung und Mitspieler (seit Build 407)
 
-Zwei eigene Anleitungen, nur auf Deutsch, mit eigener Fußzeile (Seitenzahl)
+Eigene Anleitungen mit eigener Fußzeile (Seitenzahl)
 – deshalb über Playwright statt `--print-to-pdf`:
 
 | PDF | Quelle | Inhalt |
@@ -63,6 +63,34 @@ node /tmp/town_pdf.js "$PWD/docs/town_einrichtung_source.html" docs/Dragend_Town
 node /tmp/town_pdf.js "$PWD/docs/town_mitspieler_source.html" docs/Dragend_Town_Mitspieler.pdf "Dragend Town – für Mitspieler"
 node /tmp/town_pdf.js "$PWD/docs/server_linux_source.html" docs/Dragend_Server_Linux.pdf "Dein Dragend-Server"
 ```
+
+## Die übrigen englischen PDFs
+
+| PDF | Quelle | deutsches Gegenstück |
+|---|---|---|
+| `Dragend_Town_Setup_EN.pdf` | `town_setup_source_en.html` | `Dragend_Town_Einrichtung.pdf` |
+| `Dragend_Town_Players_EN.pdf` | `town_players_source_en.html` | `Dragend_Town_Mitspieler.pdf` |
+| `Dragend_Server_Linux_EN.pdf` | `server_linux_source_en.html` | `Dragend_Server_Linux.pdf` |
+| `SNES_Tracker_SMW_Hacks_Setup_EN.pdf` | `snes_tracker_source_en.html` | `Einrichtung_SNES_Tracker_SMW_Hacks.pdf` |
+| `Secret_Codes_Hints_EN.pdf` | `secret_codes_source_en.html` | `Geheimcodes_Hinweise.pdf` |
+| `Dragend_Feature_List_EN.pdf` | `FEATURE_LIST_EN.html`, erzeugt | `Dragend_Funktionsliste.pdf` |
+| `Dragend_System_explained_EN.pdf` | `Dragend_System_explained_EN.html`, erzeugt | `Dragend_System_erklaert.pdf` |
+
+```bash
+python3 tools/liste_erzeugen.py              # beide Funktionslisten (md, html)
+python3 tools/system_pdf_erzeugen.py --pdf   # das Systemmenü, beide Sprachen
+python3 tools/pdf_en_erzeugen.py             # die übrigen sechs
+```
+
+Die Übersetzungen stehen in `tools/system_erklaert_en.py` (Systemmenü) und
+`tools/liste_erzeugen_en.py` (Module, Aktionen). Ein neuer Menüpunkt oder ein
+neues Modul ohne englischen Text macht `tools/test_doku_englisch.py` rot. Der
+Test vergleicht auch den Aufbau und die Befehle der Town- und
+Server-Anleitungen: wer die deutsche ändert, muss die englische mitziehen.
+
+Die Bilder `_anleitung_assets/*_en.png` zeigen Dragend auf Englisch und kommen
+aus `tools/bilder_en.py`. Für SNES-Tracker und Geheimcodes gibt es auf Deutsch
+nur die PDF, keine Quelle.
 
 ## Die Funktionsliste ist der siebte Fall — und läuft anders
 

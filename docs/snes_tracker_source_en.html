@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dragend – SNES ALTTP Tracker &amp; SMW Hacks</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#101116}
+body{font-family:"Liberation Sans",Arial,sans-serif;color:#dfe3ec;font-size:10pt;line-height:1.4}
+.seite{width:210mm;height:297mm;padding:2.6mm;position:relative;overflow:hidden;break-after:page}
+.seite:last-child{break-after:auto}
+.rahmen{border:1.4px solid #3f7be8;height:100%;padding:12mm;position:relative}
+.mono,h1,h2,.t{font-family:"Liberation Mono","DejaVu Sans Mono",monospace}
+h1{font-size:17pt;color:#fff;text-align:center;letter-spacing:.6pt;margin:3mm 0 1mm}
+.logo{display:block;margin:0 auto;width:40mm;border-radius:2mm}
+.unter{text-align:center;margin:0 0 11mm}
+h2{color:#4a86f7;font-size:14pt;margin:8mm 0 6mm;display:flex;align-items:center;gap:4mm;white-space:nowrap}
+h2::after{content:"";flex:1;height:1.2px;background:#3f7be8}
+h2.gold{color:#d4af42}h2.gold::after{background:#d4af42}
+h2.rot{color:#e0602c}h2.rot::after{background:#e0602c}
+.kasten{background:#1b1f2b;border:1.4px solid #d4af42;border-radius:3mm;padding:3.4mm 5mm}
+.kasten b{color:#d4af42;display:block;margin-bottom:1mm}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:5.5mm}
+.karte{background:#1b1f2b;border:1.4px solid var(--f);border-radius:3mm;padding:4.6mm 5mm;min-height:42mm}
+.karte .t{color:var(--f);font-weight:700;font-size:11pt;margin-bottom:4mm}
+.foto{display:block;margin:0 auto;width:148mm;border:1.4mm solid #2b3040;outline:1.2px solid #3f7be8;border-radius:1.6mm}
+.kopf{display:flex;justify-content:space-between;align-items:center}
+.kopf img{width:13mm;border-radius:1mm}
+.kopf .mono{color:#7d8597;font-size:8.5pt}
+.schritt{display:grid;grid-template-columns:16mm 1fr;align-items:center;margin-bottom:6.5mm}
+.nr{width:11mm;height:11mm;border-radius:50%;background:var(--f);color:#101116;font-weight:700;font-size:13pt;display:flex;align-items:center;justify-content:center}
+.schritt .t{font-weight:700;font-size:11pt;color:#fff}
+.klein{font-style:italic;color:#8a90a0;font-size:9pt;margin:0}
+pre{background:#0b0d12;border:1px solid #2e3547;border-radius:2mm;padding:3mm 4mm;margin:0 0 3mm;color:#46b866;font-family:"Liberation Mono","DejaVu Sans Mono",monospace;font-size:9pt;line-height:1.7}
+.fuss{position:absolute;left:12mm;right:12mm;bottom:8mm;border-top:1px solid #2b3040;padding-top:2.5mm;display:flex;justify-content:space-between;color:#7d8597;font-size:8.5pt}
+</style>
+</head>
+<body>
+<section class="seite"><div class="rahmen">
+<img class="logo" src="_anleitung_assets/logo_zeichen.png" alt="">
+<h1>SNES ALTTP TRACKER &amp; SMW HACKS</h1>
+<p class="unter">Setup – two extra menu entries</p>
+<div class="kasten"><b>Important first:</b>
+Both menu entries only appear if the right files really are in the right place. If something is missing, the
+entry simply doesn't show up at all – that is normal, not an error.</div>
+<h2>AT A GLANCE</h2>
+<div class="zwei">
+<div class="karte" style="--f:#d4af42"><div class="t">SNES ALTTP TRACKER</div>
+Automatic item tracking for ALTTP randomizer seeds. Needs a core of its own (SNES_Tracker.rbf) – without it the
+menu entry stays hidden. No RetroAchievements version.</div>
+<div class="karte" style="--f:#e0602c"><div class="t">SMW HACKS</div>
+For Super Mario World hacks and Kaizo collections. Runs with the ordinary SNES core – no core of its own needed.
+Standard or RA core can be chosen, just like for the normal SNES entry.</div>
+</div>
+<h2>WHAT IT LOOKS LIKE</h2>
+<img class="foto" src="_anleitung_assets/snes_tracker_en.png" alt="">
+<div class="fuss mono"><span>github.com/dragrem2k-coder/mister-frontend</span><span>MiSTer Custom Frontend</span></div>
+</div></section>
+<section class="seite"><div class="rahmen">
+<div class="kopf"><img src="_anleitung_assets/logo_zeichen.png" alt=""><span class="mono">2/2 – SETUP</span></div>
+<h2 class="gold" style="margin-top:3mm">SNES ALTTP TRACKER</h2>
+<div class="schritt" style="--f:#d4af42"><div class="nr">1</div><div><div class="t">Copy the core file</div>Copy SNES_Tracker.rbf to /media/fat/_Console/.</div></div>
+<div class="schritt" style="--f:#d4af42"><div class="nr">2</div><div><div class="t">Create the ROM folder</div>Create /media/fat/games/SNES/ZELDA_MSU/ if it does not exist yet.</div></div>
+<div class="schritt" style="--f:#d4af42"><div class="nr">3</div><div><div class="t">Add the seeds</div>Put ALTTPR seed files (.sfc / .smc) into exactly this folder, then restart the frontend.</div></div>
+<p class="klein">No choice of an RA core – it always starts the tracker core directly.</p>
+<h2 class="rot">SMW HACKS</h2>
+<div class="schritt" style="--f:#e0602c"><div class="nr">1</div><div><div class="t">Create the ROM folder</div>Create /media/fat/games/SNES/SMW_HACKS/ if it does not exist yet.</div></div>
+<div class="schritt" style="--f:#e0602c"><div class="nr">2</div><div><div class="t">Add the hack ROMs</div>Put SMW hack files (.sfc / .smc) into exactly this folder, then restart the frontend. No core of its own needed.</div></div>
+<p class="klein">With the RA SNES core installed you can choose between the standard and the RA core, just like for the normal SNES entry.</p>
+<h2>IN SHORT</h2>
+<pre>/media/fat/_Console/SNES_Tracker.rbf    &lt;- core for the ALTTP tracker
+/media/fat/games/SNES/ZELDA_MSU/        &lt;- ALTTPR seeds go here
+/media/fat/games/SNES/SMW_HACKS/        &lt;- SMW hacks go here</pre>
+Both folders are inside the normal SNES folder but do NOT also appear in the normal SNES list – each system has its
+own, clearly separate overview.
+<div class="fuss mono"><span>github.com/dragrem2k-coder/mister-frontend</span><span>MiSTer Custom Frontend</span></div>
+</div></section>
+</body>
+</html>

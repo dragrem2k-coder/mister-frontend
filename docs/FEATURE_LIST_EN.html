@@ -1,0 +1,818 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>Dragend - Feature list</title><style>
+@page { size: A4; margin: 16mm 14mm; }
+body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9.5pt;
+       line-height: 1.45; color: #1a1d24; margin: 0; }
+h1 { font-size: 20pt; margin: 0 0 2mm; color: #0e1726; }
+h1 + p { color: #5a6472; font-size: 11pt; margin-top: 0; }
+h2 { font-size: 13pt; margin: 7mm 0 2mm; padding-bottom: 1mm;
+     border-bottom: 1.5px solid #c9d2de; color: #0e1726;
+     page-break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 4.5mm 0 1.5mm; color: #2b3b4e;
+     page-break-after: avoid; }
+ul { margin: 0 0 2mm; padding-left: 5mm; }
+li { margin: 0.4mm 0; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.6pt;
+       background: #f1f4f8; padding: 0.3mm 1mm; border-radius: 2px; }
+pre { background: #f1f4f8; padding: 2mm 3mm; border-radius: 3px;
+      font-size: 8.4pt; white-space: pre-wrap; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 3mm;
+        font-size: 8.8pt; }
+th, td { border: 1px solid #d4dbe5; padding: 1.2mm 2mm;
+         text-align: left; vertical-align: top; }
+th { background: #eef2f7; font-weight: 600; }
+hr { border: none; border-top: 1px solid #e2e7ee; margin: 5mm 0; }
+strong { color: #0e1726; }
+</style><h1>Dragend - everything the frontend can do</h1>
+<p>Complete list of all features and settings.</p>
+<p><strong>This file is generated, not written.</strong> The system menu below
+comes from <code>fe.menu.system_items()</code> - the very code that builds
+the entries in use. Buttons, switch files and command line options
+are read from the source code.</p>
+<p>Create it again: <code>python3 tools/liste_erzeugen.py</code></p>
+<hr />
+<h2>1. The views</h2>
+<p>The game list has four views, the main page six; switch with
+<strong>F10</strong> (Select+Y on the pad) or from the context menu
+(<em>Switch view</em>).</p>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>What you see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>List</strong></td>
+<td>one row per entry, the box art of the highlighted game on the right</td>
+</tr>
+<tr>
+<td><strong>Grid</strong></td>
+<td>tiles with covers, several columns</td>
+</tr>
+<tr>
+<td><strong>Gallery</strong></td>
+<td>large covers, one in the centre</td>
+</tr>
+<tr>
+<td><strong>Coverflow</strong></td>
+<td>game list only, HDMI: the cover in the middle, its neighbours smaller next to it</td>
+</tr>
+<tr>
+<td><strong>Tile wall</strong>, <strong>Dashboard</strong>, <strong>Carousel</strong></td>
+<td>main page only, HDMI</td>
+</tr>
+</tbody>
+</table>
+<p>Plus two pages: the <strong>main page</strong> with the categories and the
+<strong>game list</strong> inside a category. Each has its own view setting.</p>
+<hr />
+<h2>2. The system menu, group by group</h2>
+<p>The entries are in the order in which they appear in the menu.
+Texts with <code>-&gt;</code> say what pressing them does; texts with numbers or
+names show the current state and move on to the next.</p>
+<h3>RetroAchievements (2 entries)</h3>
+<ul>
+<li><code>RetroAchievements: not set up</code></li>
+<li><code>Popups &amp; display: RA not set up in MiSTer itself</code></li>
+</ul>
+<p>If RetroAchievements is set up, these are added:</p>
+<ul>
+<li><code>RetroAchievements: &lt;user name&gt; (reload)</code></li>
+<li><code>RetroAchievements: ON -&gt; turn off (progress/badges/lists pause, RA-capable cores still launch normally)</code></li>
+<li><code>RA profile (points, rank, recent)</code></li>
+<li><code>Popups &amp; display (MiSTer RA settings)</code></li>
+</ul>
+<p>And in <strong>MiSTer itself</strong> (not in the frontend) user name
+and password must be in
+<code>/media/fat/retroachievements.cfg</code>. The frontend reads this
+file but never creates it, and at most changes the one line
+in question.</p>
+<h3>Dragend Town (Discord) (2 entries)</h3>
+<ul>
+<li><code>Not set up - set up in the browser (Town tab)</code></li>
+<li><code>Retro quiz of the day</code></li>
+</ul>
+<h3>Statistics &amp; achievements (10 entries)</h3>
+<ul>
+<li><code>Top 10: most played</code></li>
+<li><code>Top 10: most launched</code></li>
+<li><code>My achievements</code></li>
+<li><code>My trophy room</code></li>
+<li><code>Year in review</code></li>
+<li><code>Game diary</code></li>
+<li><code>Ratings: OFF</code></li>
+<li><code>Magazine reviews from kultboy.com: OFF</code></li>
+<li><code>Time machine on the main page: ON</code></li>
+<li><code>Time travel effect (flash, vortex, sound): ON</code></li>
+</ul>
+<h3>Display &amp; sound (37 entries)</h3>
+<ul>
+<li><code>Menu video: HDMI -&gt; switch to CRT (reboot)</code></li>
+<li><code>Color theme: Dark (default) -&gt; next</code></li>
+<li><code>Save current colours as your own scheme</code></li>
+<li><code>Edit your own colour scheme</code></li>
+<li><code>Navigation sounds: ON -&gt; turn off</code></li>
+<li><code>Boot logo: Dragend -&gt; next</code></li>
+<li><code>MiSTer background: MiSTer's own</code></li>
+<li><code>Fast scroll: OFF -&gt; turn on (trades a small tearing risk for less scroll delay)</code></li>
+<li><code>Cover while scrolling: OFF -&gt; turn on (list shows the cover right away, like the gallery)</code></li>
+<li><code>Shrink covers: soft (averaged) -&gt; sharp (pixel look, often better on a CRT)</code></li>
+<li><code>Font: Dragend's own</code></li>
+<li><code>Fine details: ON -&gt; switch off (scrollbar, accent bars, divider)</code></li>
+<li><code>Background: none chosen</code></li>
+<li><code>Shadow mask: none chosen</code></li>
+<li><code>Game list view: list -&gt; next (F10, or Select+Y on the pad, switches live)</code></li>
+<li><code>Main page view: list -&gt; next (F10 on the main page)</code></li>
+<li><code>Scroll speed: 1x -&gt; next</code></li>
+<li><code>Folders: first</code></li>
+<li><code>Favourites first: OFF</code></li>
+<li><code>Game count on folders: ON</code></li>
+<li><code>Button legend: ON</code></li>
+<li><code>Hidden entries (0) -&gt; show</code></li>
+<li><code>Side margin: 7 % -&gt; next (for CRTs that cut off left/right)</code></li>
+<li><code>Top/bottom margin: 5 % -&gt; next (for CRTs that cut off top/bottom)</code></li>
+<li><code>Foreign artwork/data: ON -&gt; turn off (fills gaps from the MiSTer docs database, never replaces your own)</code></li>
+<li><code>Inherit cover from the base game: ON -&gt; turn off (hacks without their own cover show the original's)</code></li>
+<li><code>Menu resolution: full -&gt; switch to half (faster HDMI, softer picture, needs restart)</code></li>
+<li><code>Selection glow: ON -&gt; turn off (static highlight instead of animation)</code></li>
+<li><code>Christmas decoration: automatic (Dec 1 - Jan 6) -&gt; next</code></li>
+<li><code>Loading screen: ON</code></li>
+<li><code>Equalizer bars: ON -&gt; turn off (test if this helps HDMI scrolling)</code></li>
+<li><code>Music title scroll: ON -&gt; turn off (static instead of scrolling)</code></li>
+<li><code>Stream overlay: OFF -&gt; turn on (takes effect after restart)</code></li>
+<li><code>Screen mirror: OFF -&gt; turn on (needs stream overlay, takes effect after restart)</code></li>
+<li><code>Music: On -&gt; turn off</code></li>
+<li><code>Music source: MP3</code></li>
+<li><code>Volume: 100%</code></li>
+</ul>
+<h3>Options (22 entries)</h3>
+<ul>
+<li><code>CRT test pattern</code></li>
+<li><code>Prepare cover thumbnails (one-off, takes a few minutes)</code></li>
+<li><code>Check thumbnails (per category)</code></li>
+<li><code>Write thumbnail job for PC</code></li>
+<li><code>Curated list (DB-matched only): OFF -&gt; turn on</code></li>
+<li><code>Hide beta/proto/demo and Japan-only: OFF -&gt; turn on (tidier list, but files disappear)</code></li>
+<li><code>Folders with a single game: shown as the game -&gt; keep them as folders</code></li>
+<li><code>Home page: order and hide categories</code></li>
+<li><code>Zaparoo (NFC tags) is not installed</code></li>
+<li><code>Cores: choose a version per system</code></li>
+<li><code>Core overview (what is installed, how old)</code></li>
+<li><code>NES/SNES via RA core (stopgap): OFF</code></li>
+<li><code>update_all is not installed - get it from the MiSTer project and put it in Scripts/</code></li>
+<li><code>Attract mode (screensaver): ON -&gt; turn off</code></li>
+<li><code>Attract mode delay: 1.5min -&gt; next</code></li>
+<li><code>Attract mode shows: covers only -&gt; next</code></li>
+<li><code>Attract mode: systems: all</code></li>
+<li><code>Draw suspense: 2.0s -&gt; next</code></li>
+<li><code>Zufalls-Zock: systems: all</code></li>
+<li><code>Timezone: UTC -&gt; next</code></li>
+<li><code>Wait for NAS/network at boot: OFF -&gt; turn on (auto-detected)</code></li>
+<li><code>Autostart: OFF -&gt; turn on (frontend starts with the MiSTer)</code></li>
+</ul>
+<h3>Input &amp; language (7 entries)</h3>
+<ul>
+<li><code>Language: English -&gt; switch to German</code></li>
+<li><code>Configure buttons</code></li>
+<li><code>Reset to default buttons</code></li>
+<li><code>Pad buttons as in the OSD: automatic (on) -&gt; next</code></li>
+<li><code>Swap Confirm/Cancel: OFF -&gt; turn on</code></li>
+<li><code>Back to frontend on the pad: automatic -&gt; next</code></li>
+<li><code>Controller test</code></li>
+</ul>
+<h3>Info (7 entries)</h3>
+<ul>
+<li><code>Presentation: Dragend in nine chapters</code></li>
+<li><code>Help / Overview</code></li>
+<li><code>Dragend v5.4 - Build 461</code></li>
+<li><code>Run setup wizard again</code></li>
+<li><code>Secrets</code></li>
+<li><code>Credits</code></li>
+<li><code>Check for updates: ON -&gt; turn off</code></li>
+</ul>
+<h3>Maintenance (27 entries)</h3>
+<ul>
+<li><code>Open MiSTer OSD (Settings/Buttons)</code></li>
+<li><code>First aid: is everything in the right place?</code></li>
+<li><code>Network &amp; Bluetooth</code></li>
+<li><code>Browser management: OFF</code></li>
+<li><code>Browser PIN: OFF (select: new PIN)</code></li>
+<li><code>Watch for ROM changes: ON</code></li>
+<li><code>Re-read ROM changes automatically: ON</code></li>
+<li><code>Bundle multi-disc games: ON</code></li>
+<li><code>One entry per title (regions, versions): ON</code></li>
+<li><code>Rescan game list</code></li>
+<li><code>Clear thumbnail cache (CRT / HDMI)</code></li>
+<li><code>JPEG working copies: OFF -&gt; turn on (writes a .jpg next to each PNG cover while preparing thumbnails)</code></li>
+<li><code>Find ROM folders (other names or places)</code></li>
+<li><code>Download box art (needs network, takes a while)</code></li>
+<li><code>Download game info (needs network, takes a while)</code></li>
+<li><code>Redraw display</code></li>
+<li><code>Computer check (C64, Amiga, CPC, DOS)</code></li>
+<li><code>Arcade check (core, ROMs, checksums)</code></li>
+<li><code>Backup &amp; move to a new card</code></li>
+<li><code>Back up game saves</code></li>
+<li><code>Storage overview</code></li>
+<li><code>Clean up (covers without a game)</code></li>
+<li><code>Delete games: OFF -&gt; allow</code></li>
+<li><code>Bring back the previous version</code></li>
+<li><code>Report a bug (create error report)</code></li>
+<li><code>Restart MiSTer</code></li>
+<li><code>Quit frontend</code></li>
+</ul>
+<h3>Plus three groups that depend on the device</h3>
+<p>They are not listed above because their content comes from the SD
+card and not from the frontend:</p>
+<ul>
+<li><strong>Cores</strong> - all FPGA cores found, grouped by type</li>
+<li><strong>Standalone</strong> - independent programs, by folder</li>
+<li><strong>Scripts</strong> - everything from <code>/media/fat/Scripts</code></li>
+</ul>
+<hr />
+<h2>3. The context menu</h2>
+<p>Opens with <strong>X</strong> on the pad or <strong>F1</strong> on an entry. What is in it
+depends on where you are - a game, a folder or a category.</p>
+<ul>
+<li>What does this do?</li>
+<li>Game info</li>
+<li>Show manual</li>
+<li>Choose version...</li>
+<li>Core build for this game...</li>
+<li>Remove from favourites</li>
+<li>Mark as favourite</li>
+<li>No longer completed</li>
+<li>Mark as completed</li>
+<li>Rate...</li>
+<li>Town opinions</li>
+<li>Magazine reviews (Kultboy)</li>
+<li>Similar games</li>
+<li>Look for netplay partner (Discord)</li>
+<li>Check arcade game</li>
+<li>Hide this entry</li>
+<li>Delete game ...</li>
+<li>Search</li>
+<li>Filter</li>
+<li>Jump to letter</li>
+<li>Dragend Town (history &amp; messages)</li>
+<li>Switch view</li>
+<li>Random game</li>
+<li>Random favourite</li>
+<li>Hide this category</li>
+</ul>
+<hr />
+<h2>4. The buttons</h2>
+<p>This is the assignment as it is in the source code. Each of them
+can be changed in the menu under <em>Input &amp; language</em> -&gt;
+<em>Configure buttons</em>.</p>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Action</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>KEY_F10</code></td>
+<td>ansicht</td>
+<td>switch view (list / grid / gallery)</td>
+</tr>
+<tr>
+<td><code>BTN_B</code></td>
+<td>back</td>
+<td>back</td>
+</tr>
+<tr>
+<td><code>KEY_F1</code></td>
+<td>back_fe</td>
+<td>context menu; while a game is running: back to the frontend</td>
+</tr>
+<tr>
+<td><code>BTN_X</code></td>
+<td>back_fe</td>
+<td>context menu; while a game is running: back to the frontend</td>
+</tr>
+<tr>
+<td><code>BTN_TR2</code></td>
+<td>bildart</td>
+<td>change picture: cover, screenshot, title screen (only those available)</td>
+</tr>
+<tr>
+<td><code>AXIS_R2</code></td>
+<td>bildart</td>
+<td>change picture: cover, screenshot, title screen (only those available)</td>
+</tr>
+<tr>
+<td><code>KEY_F7</code></td>
+<td>completed</td>
+<td>mark as completed</td>
+</tr>
+<tr>
+<td><code>KEY_DOWN</code></td>
+<td>down</td>
+<td>one row down</td>
+</tr>
+<tr>
+<td><code>BTN_DPAD_DOWN</code></td>
+<td>down</td>
+<td>one row down</td>
+</tr>
+<tr>
+<td><code>KEY_ESC</code></td>
+<td>exit</td>
+<td>back (Esc)</td>
+</tr>
+<tr>
+<td><code>KEY_F8</code></td>
+<td>favorite</td>
+<td>mark as favourite</td>
+</tr>
+<tr>
+<td><code>BTN_TL2</code></td>
+<td>favorite</td>
+<td>mark as favourite</td>
+</tr>
+<tr>
+<td><code>AXIS_L2</code></td>
+<td>favorite</td>
+<td>mark as favourite</td>
+</tr>
+<tr>
+<td><code>KEY_TAB</code></td>
+<td>filter</td>
+<td>filter</td>
+</tr>
+<tr>
+<td><code>KEY_LEFT</code></td>
+<td>left</td>
+<td>one page back (main menu: previous category)</td>
+</tr>
+<tr>
+<td><code>BTN_TL</code></td>
+<td>left</td>
+<td>one page back (main menu: previous category)</td>
+</tr>
+<tr>
+<td><code>BTN_DPAD_LEFT</code></td>
+<td>left</td>
+<td>one page back (main menu: previous category)</td>
+</tr>
+<tr>
+<td><code>KEY_F4</code></td>
+<td>list_end</td>
+<td>to the end of the list</td>
+</tr>
+<tr>
+<td><code>KEY_F3</code></td>
+<td>list_start</td>
+<td>to the start of the list</td>
+</tr>
+<tr>
+<td><code>BTN_Y</code></td>
+<td>music_next</td>
+<td>next song</td>
+</tr>
+<tr>
+<td><code>KEY_F5</code></td>
+<td>music_next</td>
+<td>next song</td>
+</tr>
+<tr>
+<td><code>KEY_NEXTSONG</code></td>
+<td>music_next</td>
+<td>next song</td>
+</tr>
+<tr>
+<td><code>KEY_ENTER</code></td>
+<td>ok</td>
+<td>open / start / confirm</td>
+</tr>
+<tr>
+<td><code>BTN_A</code></td>
+<td>ok</td>
+<td>open / start / confirm</td>
+</tr>
+<tr>
+<td><code>BTN_START</code></td>
+<td>ok</td>
+<td>open / start / confirm</td>
+</tr>
+<tr>
+<td><code>KEY_F12</code></td>
+<td>osd</td>
+<td>open MiSTer's own OSD</td>
+</tr>
+<tr>
+<td><code>BTN_MODE</code></td>
+<td>osd</td>
+<td>open MiSTer's own OSD</td>
+</tr>
+<tr>
+<td><code>KEY_F6</code></td>
+<td>ra_showcase</td>
+<td>show the achievements of the game</td>
+</tr>
+<tr>
+<td><code>KEY_F11</code></td>
+<td>random</td>
+<td>random game</td>
+</tr>
+<tr>
+<td><code>KEY_RIGHT</code></td>
+<td>right</td>
+<td>one page forward (main menu: next category)</td>
+</tr>
+<tr>
+<td><code>BTN_TR</code></td>
+<td>right</td>
+<td>one page forward (main menu: next category)</td>
+</tr>
+<tr>
+<td><code>BTN_DPAD_RIGHT</code></td>
+<td>right</td>
+<td>one page forward (main menu: next category)</td>
+</tr>
+<tr>
+<td><code>KEY_SLASH</code></td>
+<td>search</td>
+<td>search</td>
+</tr>
+<tr>
+<td><code>KEY_F2</code></td>
+<td>search</td>
+<td>search</td>
+</tr>
+<tr>
+<td><code>KEY_BACKSPACE</code></td>
+<td>search_backspace</td>
+<td>delete one character in the search</td>
+</tr>
+<tr>
+<td><code>BTN_SELECT</code></td>
+<td>select</td>
+<td>Select (alone: back; held: combinations)</td>
+</tr>
+<tr>
+<td><code>KEY_UP</code></td>
+<td>up</td>
+<td>one row up</td>
+</tr>
+<tr>
+<td><code>BTN_DPAD_UP</code></td>
+<td>up</td>
+<td>one row up</td>
+</tr>
+<tr>
+<td><code>A - Z, Space</code></td>
+<td>letter:...</td>
+<td>jumps to the letter; in the search it types (27 keys)</td>
+</tr>
+</tbody>
+</table>
+<h3>Select held</h3>
+<table>
+<thead>
+<tr>
+<th>Combination</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Select + back_fe</td>
+<td>ra_showcase</td>
+</tr>
+<tr>
+<td>Select + bildart</td>
+<td>filter</td>
+</tr>
+<tr>
+<td>Select + favorite</td>
+<td>filter</td>
+</tr>
+<tr>
+<td>Select + Left</td>
+<td>list_start</td>
+</tr>
+<tr>
+<td>Select + music_next</td>
+<td>ansicht</td>
+</tr>
+<tr>
+<td>Select + ok</td>
+<td>search_pad</td>
+</tr>
+<tr>
+<td>Select + Right</td>
+<td>list_end</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>5. Switch files</h2>
+<p>You create or delete these switches by hand - they are in no menu.
+That is what they are for: when you need them, you usually can't
+get into the menu.</p>
+<pre><code>touch   /media/fat/frontend/&lt;name&gt;     # create = switch on
+rm      /media/fat/frontend/&lt;name&gt;     # delete = switch off
+</code></pre>
+<ul>
+<li><code>anleitung_textmodus</code></li>
+<li><code>anleitung_tty1</code></li>
+<li><code>arbeitskopien_enabled</code></li>
+<li><code>artbox_aufschub_aus</code></li>
+<li><code>attract_disabled</code></li>
+<li><code>cover_basis_aus</code></li>
+<li><code>cover_sofort_enabled</code></li>
+<li><code>crt_menu_by_frontend</code></li>
+<li><code>crt_menu_pending_confirm</code></li>
+<li><code>curated_only</code></li>
+<li><code>dragend_logo_disabled</code></li>
+<li><code>einzelordner_aus</code></li>
+<li><code>eq_effect_disabled</code></li>
+<li><code>fast_scroll_enabled</code></li>
+<li><code>favoriten_zuerst</code></li>
+<li><code>feinheiten_aus</code></li>
+<li><code>flaechen_c_aus</code></li>
+<li><code>fremdquellen_aus</code></li>
+<li><code>hintergrund_aus</code></li>
+<li><code>konsole_mechanik_an</code></li>
+<li><code>konsole_mechanik_aus</code></li>
+<li><code>maske_aus</code></li>
+<li><code>multidisc_aus</code></li>
+<li><code>ordner_hinten</code></li>
+<li><code>ordner_zahlen_aus</code></li>
+<li><code>profile</code></li>
+<li><code>pulse_effect_disabled</code></li>
+<li><code>raster_klein</code></li>
+<li><code>rechteck_flip_aus</code></li>
+<li><code>rom_filter</code></li>
+<li><code>romwacht_aus</code></li>
+<li><code>romwacht_auto_aus</code></li>
+<li><code>screen_mirror_enabled</code></li>
+<li><code>setup_wizard_done</code></li>
+<li><code>stream_enabled</code></li>
+<li><code>tastenlegende_aus</code></li>
+<li><code>textkonsole_grafik_aus</code></li>
+<li><code>track_marquee_disabled</code></li>
+<li><code>verkleinern_scharf</code></li>
+<li><code>versionen_aus</code></li>
+</ul>
+<p>Names ending in <code>_aus</code> (off) switch something OFF when the file exists.</p>
+<h3>And these files hold a value or content</h3>
+<p>They are written by the menu and are only here for completeness.
+Creating them by hand is no use - an empty file is a state the menu
+never produces. Deleting one safely resets the setting to its
+default.</p>
+<ul>
+<li><code>ansicht</code></li>
+<li><code>ansicht_haupt</code></li>
+<li><code>ansichten_benutzt</code></li>
+<li><code>attract_delay</code></li>
+<li><code>boot_logo_wahl</code></li>
+<li><code>bootanim</code></li>
+<li><code>flip_haeppchen</code></li>
+<li><code>flip_rueckleser</code></li>
+<li><code>hintergrund</code></li>
+<li><code>hintergrund_dim</code></li>
+<li><code>maske</code></li>
+<li><code>overscan</code></li>
+<li><code>schrift</code></li>
+<li><code>scroll_tempo</code></li>
+<li><code>theme</code></li>
+<li><code>weihnachten</code></li>
+<li><code>ziehung_spannung</code></li>
+</ul>
+<hr />
+<h2>6. Command line options</h2>
+<pre><code>python3 /media/fat/frontend/frontend.py &lt;option&gt;
+</code></pre>
+<ul>
+<li><code>--bench</code></li>
+<li><code>--demo</code></li>
+<li><code>--help</code></li>
+<li><code>--show</code></li>
+</ul>
+<hr />
+<h2>7. The built-in overview</h2>
+<p>The frontend brings its own help, under <em>System -&gt; Info -&gt; Help /
+Overview</em>. This is what it says:</p>
+<ul>
+<li><strong>/ or F2 (keyboard), Select+A (pad)</strong> - Search the game list, jumps to the first match. Up/down step through the matches, the bar counts them (3/17). Started from the pad an on-screen letter grid opens (A picks, B goes back, the OK field finishes)</li>
+<li><strong>Arrow keys</strong> - Move around</li>
+<li><strong>Back / B</strong> - One level back, at the top: exit dialog</li>
+<li><strong>Collections</strong> - Automatic groupings</li>
+<li><strong>Continue playing</strong> - Your last unfinished game</li>
+<li><strong>Credits</strong> - Who made this</li>
+<li><strong>Esc (keyboard, hold ~0.6s)</strong> - Also back to the menu - Esc keeps the hold time because many games use Esc themselves for their own pause menu</li>
+<li><strong>F1 (keyboard)</strong> - Back to the menu immediately</li>
+<li><strong>F10 / Select+Y (pad)</strong> - Switch view: list, grid, gallery, coverflow (main page: six views)</li>
+<li><strong>F11 (keyboard only)</strong> - Start a random game across all systems</li>
+<li><strong>F12 / Mode (pad)</strong> - Open the MiSTer OSD (joystick setup, settings)</li>
+<li><strong>F3 / F4 (keyboard), Select+L / Select+R (pad)</strong> - Jump to the start / the end of the list</li>
+<li><strong>F5 (keyboard)</strong> - Reset the running core, without reloading it (experimental, RA progress is kept)</li>
+<li><strong>F6 (keyboard), Select+X (pad)</strong> - RA achievement showcase for the selected game</li>
+<li><strong>F7 (keyboard only)</strong> - Toggle completed status</li>
+<li><strong>F8 / L2</strong> - Toggle favorite</li>
+<li><strong>Letter key (keyboard)</strong> - Jump to next entry with that letter</li>
+<li><strong>Maintenance</strong> - Download box art and game info later on, rescan the game list, open the MiSTer OSD</li>
+<li><strong>OK / A</strong> - Select, enter category/folder</li>
+<li><strong>R2 (pad)</strong> - Switch picture: cover, screenshot, title screen (only what exists)</li>
+<li><strong>RA Achievement Hunter</strong> - Open achievements in your library</li>
+<li><strong>Secrets</strong> - Hidden things to discover for yourself</li>
+<li><strong>Select (pad)</strong> - Shows the combos; held down it is the modifier for Select+A, Select+X and Select+L/R (B goes back)</li>
+<li><strong>Start+Select+L+R (pad, hold briefly)</strong> - L+R+Start+Select works with every pad, even while MiSTer locks it. Pads in PlayStation Classic mode use L+R+L2+R2 - set under System &gt; Input &amp; language &gt; Back to frontend on the pad.</li>
+<li><strong>Statistics &amp; achievements</strong> - Top-10 lists, trophy room, year in review, diary</li>
+<li><strong>Y (pad) / F5 (keyboard)</strong> - Next music track (menu only)</li>
+</ul>
+<hr />
+<h2>8. The big features, one by one</h2>
+<p>The system menu above shows the SWITCHES. What is behind them is
+listed here, by the name of the module in the source code.</p>
+<ul>
+<li><strong>achievements</strong> - Dragend's own achievements: hidden ones triggered by events (night owl, marathon, weekend warrior, comeback, all-rounder), profile statistics, frontend level, secret codes</li>
+<li><strong>aehnlich</strong> - Similar games - without a network (build 412)</li>
+<li><strong>anleitung</strong> - The game manual for the highlighted entry (build 263)</li>
+<li><strong>arcade</strong> - The arcade check (build 359): does this arcade game start, and if not, why not?</li>
+<li><strong>atomar</strong> - Write a file completely or not at all (build 423)</li>
+<li><strong>attract_spiel</strong> - Attract mode with gameplay (build 419)</li>
+<li><strong>audio</strong> - Audio: volume, navigation sounds (generated WAVs), music player (MP3 and Rainwave internet radio)</li>
+<li><strong>aufraeumen</strong> - Clean up: covers and thumbnails without a game (build 442)</li>
+<li><strong>computer</strong> - The computer systems with games (build 330): Commodore 64, Amiga, Amstrad CPC and DOS (ao486)</li>
+<li><strong>cores</strong> - Core management: which core starts a system? (build 174)</li>
+<li><strong>corestand</strong> - What did update_all change? (build 250)</li>
+<li><strong>cover_laden</strong> - Download covers in the background (build 435)</li>
+<li><strong>ersatzbild</strong> - A picture for everything that has no cover (build 444)</li>
+<li><strong>faul</strong> - Load modules only when they are needed (build 408)</li>
+<li><strong>fehlerbericht</strong> - Report a bug (build 356)</li>
+<li><strong>filter</strong> - List filter by genre, year, number of players and developer (build 142)</li>
+<li><strong>game_state</strong> - Stored state of your games: completed, recently played, favourites, the core last used for each game</li>
+<li><strong>gimmick</strong> - The gimmick under System -&gt; Maintenance: Invade-a-Load on the C64 core (build 329)</li>
+<li><strong>hauptseite</strong> - Arrange the main page yourself - order and visibility of the categories (build 250)</li>
+<li><strong>hintergrund</strong> - Your own background picture instead of a plain colour (build 235)</li>
+<li><strong>index_helfer</strong> - Name indexes on the second CPU core - the frontend side (build 446)</li>
+<li><strong>index_worker</strong> - The second CPU core for the name indexes (build 446)</li>
+<li><strong>kultboy</strong> - Magazine reviews from kultboy.com (build 350)</li>
+<li><strong>ladebild</strong> - Loading screens for each system (build 383)</li>
+<li><strong>masken</strong> - MiSTer's own shadow masks - read, not supplied (build 226)</li>
+<li><strong>menu_bild</strong> - MiSTer's background picture in the Dragend look (build 362)</li>
+<li><strong>messwerte</strong> - Measurements from real use (build 343)</li>
+<li><strong>miniaturen_hg</strong> - Prepare thumbnails in the background (build 436)</li>
+<li><strong>miniaturen_jpg</strong> - Convert old thumbnails to JPG once (build 439)</li>
+<li><strong>mister_favs</strong> - Read MiSTer's own favourites (build 213)</li>
+<li><strong>namensindex</strong> - Name indexes of the cover folders: build, keep, load (build 446)</li>
+<li><strong>netplay_einrichten</strong> - Set up netplay on the MiSTer - in one go (build 425)</li>
+<li><strong>netplay_raeume</strong> - Netplay rooms on the TV (build 424)</li>
+<li><strong>netzabruf</strong> - Downloads by the scripts on the MiSTer - robust, with clear messages (build 415)</li>
+<li><strong>netzstatus</strong> - Network &amp; Bluetooth: the state at a glance (build 386)</li>
+<li><strong>obs_websocket</strong> - Small OBS WebSocket v5 client, built for exactly one purpose: switching a scene</li>
+<li><strong>osd_belegung</strong> - Read the pad layout from MiSTer's OSD ("Define joypad buttons") (build 395)</li>
+<li><strong>padtest</strong> - The controller test under System -&gt; Input &amp; language (build 335)</li>
+<li><strong>playtime</strong> - Play time tracking, diary, year in review, milestones</li>
+<li><strong>prewarm</strong> - Compute cover thumbnails in advance while idle</li>
+<li><strong>problemloeser</strong> - First aid: the troubleshooter (build 377)</li>
+<li><strong>quiz</strong> - The retro quiz of the day (build 413)</li>
+<li><strong>ra_settings</strong> - Read and write the RetroAchievements settings of the MiSTer main program (build 95)</li>
+<li><strong>ra_umgehung</strong> - NES and SNES via the RA core - a workaround (build 378)</li>
+<li><strong>reiseeffekt</strong> - The travel effect of the time machine (build 352)</li>
+<li><strong>reset_trigger</strong> - Reset in the running core with F5, for all cores, without loading the core again</li>
+<li><strong>retroachievements</strong> - RetroAchievements (optional - invisible until it is set up): settings, progress and achievements from the RA web API, matching of game names</li>
+<li><strong>rom_loeschen</strong> - Delete games on the MiSTer (build 451)</li>
+<li><strong>rom_orte</strong> - Find ROM folders with other names or in other places (build 437)</li>
+<li><strong>romwacht</strong> - The ROM watcher (build 258)</li>
+<li><strong>ruckel</strong> - The stutter log: what was computing during a stutter? (build 429)</li>
+<li><strong>rueckfall</strong> - Update with a way back: bring back the previous version (build 357)</li>
+<li><strong>rueckkehr_wache</strong> - The guard after returning to the frontend (build 363)</li>
+<li><strong>schriften</strong> - MiSTer's own OSD fonts, browsed by folder (build 228)</li>
+<li><strong>seasonal</strong> - Seasonal decoration (Easter egg) on 24 and 31 December</li>
+<li><strong>sicherung</strong> - Backup &amp; move to a new card (build 356)</li>
+<li><strong>skript_schutz</strong> - Leave other programs in /media/fat/Scripts alone (build 456)</li>
+<li><strong>skript_wache</strong> - Is a script started by MiSTer running right now? (build 398)</li>
+<li><strong>speicherplatz</strong> - Storage overview (build 369)</li>
+<li><strong>spielstaende</strong> - Back up game saves (build 369)</li>
+<li><strong>startbild</strong> - The boot logo, right away (build 450)</li>
+<li><strong>startweg</strong> - The way from power-on to Dragend: how long was MiSTer's OSD visible? (build 362)</li>
+<li><strong>system_texte</strong> - The texts for "The system menu explained" (build 357)</li>
+<li><strong>town</strong> - Dragend Town - Dragend writes to a Discord channel (build 399)</li>
+<li><strong>town_wertung</strong> - Shared ratings through Dragend Town (build 411)</li>
+<li><strong>uhrfest</strong> - Waiting that survives a jump of the clock (build 431)</li>
+<li><strong>versionen</strong> - Regions and versions under one title (build 360)</li>
+<li><strong>versteckt</strong> - Hidden entries (build 256)</li>
+<li><strong>verwaltung</strong> - The browser management (build 387)</li>
+<li><strong>virtuelle_tastatur</strong> - A virtual keyboard of its own for F9 (build 395)</li>
+<li><strong>vorfuehrung</strong> - The presentation: Dragend in nine chapters (build 345)</li>
+<li><strong>weihnacht_bilder</strong> - Pictures of the Christmas decoration (build 342) - generated, not to be edited by hand</li>
+<li><strong>weihnachten</strong> - The Christmas decoration (build 342)</li>
+<li><strong>wertungen</strong> - Your own ratings in magazine style (build 346)</li>
+<li><strong>zaparoo</strong> - Zaparoo (NFC tags) - detect it, start it and show the ZapScript command (build 251)</li>
+<li><strong>zeitmaschine</strong> - The time machine (build 351)</li>
+<li><strong>zufallsauswahl</strong> - Which systems does Zufalls-Zock (the random game draw) pick from? (build 354)</li>
+<li><strong>stream_server</strong> - Web overlay and settings page for OBS</li>
+</ul>
+<h3>The overlay for OBS and the browser</h3>
+<p>With <em>Stream overlay</em> switched on, a small web server runs in the
+frontend. From the same network it can be reached at
+<code>http://&lt;IP of the MiSTer&gt;:8080</code> - in OBS add it as a <strong>browser
+source</strong>, not as a window capture.</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/</code></td>
+<td>the same as /overlay</td>
+</tr>
+<tr>
+<td><code>/overlay</code></td>
+<td>the overlay for OBS (cover, title, achievements)</td>
+</tr>
+<tr>
+<td><code>/admin</code></td>
+<td>the control page - this is where you set which fields appear</td>
+</tr>
+<tr>
+<td><code>/state</code></td>
+<td>the current state as JSON (for your own projects)</td>
+</tr>
+<tr>
+<td><code>/config</code></td>
+<td>read and write the settings of the overlay</td>
+</tr>
+<tr>
+<td><code>/art</code></td>
+<td>the cover of the highlighted or running game</td>
+</tr>
+<tr>
+<td><code>/badge</code></td>
+<td>an achievement badge as an image</td>
+</tr>
+<tr>
+<td><code>/events</code></td>
+<td>running messages, so that the page updates without reloading</td>
+</tr>
+<tr>
+<td><code>/screen.png</code></td>
+<td>a picture of the frontend screen</td>
+</tr>
+<tr>
+<td><code>/mirror</code></td>
+<td>the mirror page - watch the frontend in the browser</td>
+</tr>
+</tbody>
+</table>
+<p>There is also <strong>OBS scene switching</strong> (<code>obs_websocket</code>): through
+WebSocket the frontend can tell OBS when to switch from the
+frontend scene to the capture card scene - when a game starts and
+when you come back. Only the frontend knows this reliably.</p>
+<h3>And the inner workings</h3>
+<p>These modules have no setting of their own - they are here so that
+the list is complete and nobody looks for them in the menu in
+vain.</p>
+<ul>
+<li><code>art</code> - Box art: PNG decoder (for RA achievement icons), cache for covers and logos, metadata cache</li>
+<li><code>bench</code> - Benchmark (build 177): a fixed, repeatable measurement. python3 /media/fat/frontend/frontend.py --bench</li>
+<li><code>bildlib</code> - Decode images with the system libraries of the MiSTer</li>
+<li><code>dateibaum</code> - Browse a folder level by level (build 228)</li>
+<li><code>demo</code> - --demo: three minutes that show everything once (build 233)</li>
+<li><code>framebuffer</code> - Framebuffer - the basic drawing functions</li>
+<li><code>hidraw</code> - Emergency exit while a core is running (F1 at once or Esc held for longer) through the raw HID layer, because MiSTer locks the normal input devices</li>
+<li><code>input</code> - Input: keyboard and gamepads in parallel, with hotplug and exclusive access</li>
+<li><code>launch</code> - Starting cores: write the MGL start file, list the scripts folder, query and change the running core</li>
+<li><code>log</code> - Logging</li>
+<li><code>menu</code> - Builds the 'System' category with its subfolders</li>
+<li><code>mister_system</code> - Close to MiSTer: update_all and the storage watcher (build 213)</li>
+<li><code>nachladen</code> - Fetch finished thumbnails from the card into memory</li>
+<li><code>naming</code> - Names for the scan: remove bracket tags, region and duplicate keys, detection of junk, Japan-only and boot files, friendly folder names</li>
+<li><code>paths</code> - The folders where games are looked for</li>
+<li><code>prewarm_worker</code> - Worker process that prepares covers (build 102)</li>
+<li><code>ra_core</code> - Detection of RA cores (sage2050's "MiSTer_RetroAchievements" tool puts RA-capable cores in a separate folder)</li>
+<li><code>scan</code> - The heart of the ROM scan: search cores, build folder trees, manage the cache, wait for USB and network</li>
+<li><code>search</code> - Search in lists: jump to a first letter and real full-text search anywhere in the name</li>
+<li><code>settings</code> - Small on/off settings: boot logo, setup wizard done, CRT menu mode (MiSTer.ini), curated list, attract mode</li>
+<li><code>show</code> - --show: what is inside, how it is set, how fast it runs</li>
+<li><code>single_instance</code> - Prevents two instances from drawing to the screen and grabbing the input devices at the same time</li>
+<li><code>systems</code> - Definitions of the game systems: display name, key, ROM folder, core, file extensions</li>
+<li><code>timekeeping</code> - NTP time sync at start (MiSTer's own clock is near zero when booting) and timezone for the display</li>
+<li><code>translations</code> - Translations (German/English)</li>
+<li><code>update_check</code> - Update notice: checks the VERSION file on GitHub</li>
+<li><code>zwischenspeicher</code> - Short-lived cache for settings (build 135)</li>
+</ul>
+<hr />
+<h2>What is NOT in this list</h2>
+<ul>
+<li><strong>What is on the card</strong> - cores, scripts, standalone programs, games,
+  covers. The frontend shows what it finds.</li>
+<li><strong>The settings of MiSTer itself</strong> (<code>MiSTer.ini</code>, button definitions of
+  the cores, video). The frontend touches exactly one place there: the
+  <code>[Menu]</code> block for the CRT mode, and only if you ask for it in the
+  menu.</li>
+<li><strong>What runs in the background</strong> and has no setting - thumbnails,
+  preloading, the ROM watcher.</li>
+</ul></html>

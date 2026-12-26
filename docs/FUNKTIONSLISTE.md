@@ -206,14 +206,14 @@ und nicht vom Frontend:
 
 ## 3. Das Kontextmenue
 
-Oeffnet sich mit **Y** (oder der Menue-Taste) auf einem Eintrag.
+Oeffnet sich mit **X** am Pad oder **F1** auf einem Eintrag.
 Was darin steht, haengt davon ab, worauf man steht - ein Spiel,
 ein Ordner oder eine Kategorie.
 
 - Was macht das?
 - Spiel-Infos
 - Anleitung anzeigen
-- Version wählen… (%d)
+- Version wählen…
 - Core-Fassung fuer dieses Spiel...
 - Favorit entfernen
 - Als Favorit merken
@@ -248,8 +248,8 @@ laesst sich im Menue unter *Eingabe & Sprache* ->
 |---|---|---|
 | `KEY_F10` | ansicht | Ansicht wechseln (Liste / Raster / Galerie) |
 | `BTN_B` | back | zurueck |
-| `KEY_F1` | back_fe | zum Frontend zurueck (waehrend ein Spiel laeuft) |
-| `BTN_X` | back_fe | zum Frontend zurueck (waehrend ein Spiel laeuft) |
+| `KEY_F1` | back_fe | Kontextmenue; waehrend ein Spiel laeuft: zurueck zum Frontend |
+| `BTN_X` | back_fe | Kontextmenue; waehrend ein Spiel laeuft: zurueck zum Frontend |
 | `BTN_TR2` | bildart | Bild wechseln: Cover, Bildschirmfoto, Titelbild (nur vorhandene) |
 | `AXIS_R2` | bildart | Bild wechseln: Cover, Bildschirmfoto, Titelbild (nur vorhandene) |
 | `KEY_F7` | completed | als durchgespielt markieren |

@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dragend Town – setup</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+:root{
+  --gold:#a8790f; --gold2:#f6ecd2; --ink:#1d2230; --mu:#5d6578; --linie:#d9dde6;
+  --gruen:#1f7a45; --gruen2:#e5f4ea; --rot:#a8322a; --rot2:#fbe9e7; --blau:#245f9e; --blau2:#e8f0fa;
+}
+*{box-sizing:border-box}
+body{font-family:"Inter","DejaVu Sans",sans-serif;color:var(--ink);font-size:10.4pt;line-height:1.5;margin:0}
+h1{font-size:25pt;margin:0 0 4px;letter-spacing:-.3px}
+h2{font-size:15pt;margin:0 0 10px;padding-bottom:5px;border-bottom:2px solid var(--gold);color:var(--ink);break-after:avoid}
+h3{font-size:11.5pt;margin:16px 0 6px;color:var(--gold);break-after:avoid}
+p{margin:0 0 8px}
+.kapitel{break-before:page}
+.titelseite{height:255mm;display:flex;flex-direction:column;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.logo img{width:64px;height:64px}
+.logo .marke{font-size:13pt;font-weight:700;color:var(--gold);letter-spacing:.5px}
+.untertitel{font-size:13pt;color:var(--mu);margin-bottom:26px}
+.inhalt{border:1px solid var(--linie);border-radius:10px;padding:14px 18px;background:#fafbfc}
+.inhalt ol{margin:6px 0 0;padding-left:20px}
+.inhalt li{margin:3px 0}
+.fuss{color:var(--mu);font-size:9pt}
+.stufen{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.stufe{border:1px solid var(--linie);border-radius:10px;padding:12px 14px;break-inside:avoid}
+.stufe .kopf{font-weight:700;font-size:11pt;margin-bottom:4px}
+.stufe ul{margin:4px 0 0;padding-left:18px}
+.marke-s{display:inline-block;font-size:8pt;font-weight:700;border-radius:20px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+.m1{background:var(--blau2);color:var(--blau)}
+.m2{background:var(--gold2);color:var(--gold)}
+.wer{display:inline-block;font-size:8.5pt;font-weight:700;color:#fff;background:var(--ink);border-radius:4px;padding:1px 7px;margin-bottom:6px}
+.wer.alle{background:var(--gruen)}
+ol.schritte{list-style:none;counter-reset:s;padding:0;margin:8px 0 12px}
+ol.schritte>li{counter-increment:s;position:relative;padding:2px 0 8px 38px;break-inside:avoid}
+ol.schritte>li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#fff;font-weight:700;font-size:10.5pt;display:flex;align-items:center;justify-content:center}
+ol.schritte>li b.t{display:block}
+.pfad{font-weight:600;background:#f1f3f7;border:1px solid var(--linie);border-radius:4px;padding:0 5px;white-space:nowrap}
+code,.code{font-family:"DejaVu Sans Mono",monospace;font-size:9pt;background:#f1f3f7;border:1px solid var(--linie);border-radius:4px;padding:0 4px}
+pre{font-family:"DejaVu Sans Mono",monospace;font-size:9pt;background:#1d2230;color:#e8ecf3;border-radius:8px;padding:10px 12px;margin:6px 0 10px;white-space:pre-wrap;break-inside:avoid}
+.kasten{border-radius:8px;padding:10px 13px;margin:10px 0;break-inside:avoid;border-left:5px solid}
+.kasten b.k{display:block;margin-bottom:2px}
+.tipp{background:var(--gruen2);border-color:var(--gruen)}
+.warn{background:var(--rot2);border-color:var(--rot)}
+.info{background:var(--blau2);border-color:var(--blau)}
+table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:9.6pt;break-inside:auto}
+th{background:#f1f3f7;text-align:left;font-weight:700}
+th,td{border:1px solid var(--linie);padding:5px 8px;vertical-align:top}
+tr{break-inside:avoid}
+.ja{color:var(--gruen);font-weight:700}
+.nein{color:var(--rot);font-weight:700}
+.klein{font-size:8.8pt;color:var(--mu)}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bild{border:1px solid var(--linie);border-radius:10px;padding:12px;margin:10px 0;break-inside:avoid;background:#fafbfc}
+.fluss{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:9pt;text-align:center}
+.fluss .b{border:1.5px solid var(--gold);border-radius:8px;padding:8px 6px;background:#fff;flex:1}
+.fluss .b b{display:block;font-size:10pt}
+.fluss .p{color:var(--gold);font-weight:700;font-size:14pt}
+a{color:var(--blau);text-decoration:none}
+</style>
+</head>
+<body>
+
+<!-- ============================ TITLE PAGE ============================ -->
+<section class="titelseite">
+  <div>
+    <div class="logo"><img src="_anleitung_assets/logo.png" alt=""><span class="marke">DRAGEND</span></div>
+    <h1>Dragend Town</h1>
+    <div class="untertitel">Discord connection for Dragend – setup step by step</div>
+    <p>With Dragend Town everybody in your Discord sees who is playing what on the MiSTer, who has earned which
+    RetroAchievements achievement and who is looking for a netplay partner. With your own <b>Town bot</b> you
+    also get a live board, leaderboards and the board on the TV.</p>
+    <p><b>Everything is off until you switch it on.</b> Each player decides what to show.</p>
+    <div class="inhalt" style="margin-top:22px">
+      <b>Contents</b>
+      <ol>
+        <li>What is Dragend Town? – level 1 and level 2</li>
+        <li>Before you start</li>
+        <li>Level 1: Discord webhook (admin)</li>
+        <li>Level 1: connecting the MiSTer (every player)</li>
+        <li>Level 2: creating the Town bot (admin)</li>
+        <li>Level 2: starting the bot (admin)</li>
+        <li>Level 2: connecting players (every player)</li>
+        <li>Using it: TV and Discord</li>
+        <li>Where does the bot run? PC, Raspberry Pi or cloud</li>
+        <li>Players from outside: Tailscale Funnel</li>
+        <li>Security and privacy</li>
+        <li>If something doesn't work</li>
+      </ol>
+    </div>
+  </div>
+  <div class="fuss">For Dragend 5.4 and Town bot 2.2 · As of December 2026 · There is a separate, shorter guide for
+  the players: <b>Dragend_Town_Players_EN.pdf</b> · In detail also in the manual, sections 8l-2 and 8l-3</div>
+</section>
+
+<!-- ============================ 1 ============================ -->
+<section class="kapitel">
+  <h2>1. What is Dragend Town?</h2>
+  <p>Dragend Town comes in two levels. You can start with level 1 and move on to level 2 later –
+  or go for level 2 right away.</p>
+  <div class="stufen">
+    <div class="stufe">
+      <div class="kopf"><span class="marke-s m1">LEVEL 1</span>Webhook</div>
+      Dragend writes directly to a Discord channel.
+      <ul>
+        <li>“Dragrem is playing Super Mario World (SNES)”</li>
+        <li>new RetroAchievements achievements</li>
+        <li>“is looking for a netplay partner”</li>
+      </ul>
+      <p class="klein" style="margin-top:8px">No program of your own needed. Setup: 5 minutes.</p>
+    </div>
+    <div class="stufe">
+      <div class="kopf"><span class="marke-s m2">LEVEL 2</span>Town bot</div>
+      Everything from level 1, plus:
+      <ul>
+        <li>a pinned <b>live board</b> in Discord</li>
+        <li><b>leaderboards</b> (play time, RA achievements)</li>
+        <li>commands <code>/wer</code>, <code>/bestenliste</code>, <code>/spiel</code></li>
+        <li>the <b>board on the TV</b> and “2 online”</li>
+        <li><b>Town window</b>, <b>Post</b>, <b>shared ratings</b> (from 1.7), <b>ticker</b> and <b>retro quiz</b> (from 1.8)</li>
+      </ul>
+      <p class="klein" style="margin-top:8px">Needs a program that runs all the time (the bot).</p>
+    </div>
+  </div>
+
+  <h3>How the parts fit together</h3>
+  <div class="bild">
+    <div class="klein" style="margin-bottom:6px"><span class="marke-s m1">LEVEL 1</span></div>
+    <div class="fluss">
+      <div class="b"><b>MiSTer</b>with Dragend</div><div class="p">→</div>
+      <div class="b"><b>Webhook</b>address from the admin</div><div class="p">→</div>
+      <div class="b"><b>Discord channel</b>#dragend-town</div>
+    </div>
+    <div class="klein" style="margin:14px 0 6px"><span class="marke-s m2">LEVEL 2</span></div>
+    <div class="fluss">
+      <div class="b"><b>MiSTer</b>with Dragend</div><div class="p">⇄</div>
+      <div class="b"><b>Town bot</b>on a PC or server<br>port 8091</div><div class="p">⇄</div>
+      <div class="b"><b>Discord</b>board, commands,<br>announcements</div>
+    </div>
+    <p class="klein" style="margin:10px 0 0">With level 2 Dragend no longer writes to Discord itself but reports everything to the bot.
+    The bot writes to Discord and sends the board back to the TV.</p>
+  </div>
+
+  <h3>Who does what?</h3>
+  <table>
+    <tr><th style="width:26%"></th><th>Admin (you, once)</th><th>Every player</th></tr>
+    <tr><td><b>Level 1</b></td><td>create channel and webhook, pass on the address privately</td><td>enter the address in the browser, tick the boxes</td></tr>
+    <tr><td><b>Level 2</b></td><td>create the bot, start <code>Dragend-Town-Bot.exe</code>, <code>/town-einrichten</code></td><td><code>/anmelden</code> in Discord, enter server and key in the browser</td></tr>
+  </table>
+
+  <h3>What is deliberately left out</h3>
+  <p><b>No ROMs are exchanged</b> through Dragend Town. Dragend's presentation never reports anything.
+  Mentions such as <code>@everyone</code> are defused – a game name cannot ping anyone.</p>
+</section>
+
+<!-- ============================ 2 ============================ -->
+<section class="kapitel">
+  <h2>2. Before you start</h2>
+  <ol class="schritte">
+    <li><b class="t">Dragend is up to date</b>
+      For everything in this guide: Dragend build 405 or newer (level 1 works from 399, the board from 400). Every
+      player updates Dragend as usual.</li>
+    <li><b class="t">The MiSTer has internet</b>
+      By network cable or Wi-Fi. Without a connection every game starts normally – it just isn't announced.</li>
+    <li><b class="t">Switch on the browser management</b>
+      On the TV: <span class="pfad">System → Maintenance → Browser management</span>.
+      The address is shown there too, e.g. <code>http://192.168.178.20:8090</code>. Open it on a PC or phone on the same Wi-Fi.</li>
+    <li><b class="t">A Discord server</b>
+      For the setup you need admin rights on the server. Players only have to be members.</li>
+  </ol>
+  <div class="kasten info"><b class="k">Good to know</b>
+  Nobody types the webhook address or the keys with a pad. Setup always happens in the browser
+  (tab <b>Town</b>), and afterwards everything is switched from the TV under
+  <span class="pfad">System → Dragend Town (Discord)</span>.</div>
+  <div class="kasten tipp"><b class="k">Bot in English</b>
+  The bot writes to the channel in German by default. Put <code>"sprache": "en"</code> into <code>town_bot.json</code>
+  (or start it with <code>--sprache en</code>), and the board, announcements and lists are in English. The command names,
+  the bot window and the answers to <code>/anmelden</code> stay German – this guide translates them.</div>
+</section>
+
+<!-- ============================ 3 ============================ -->
+<section class="kapitel">
+  <h2><span class="marke-s m1">LEVEL 1</span>3. Creating the Discord webhook</h2>
+  <span class="wer">ADMIN · ONCE</span>
+  <ol class="schritte">
+    <li><b class="t">Create a channel</b>
+      Create a text channel on your server, for example <b>#dragend-town</b>.</li>
+    <li><b class="t">Open the channel settings</b>
+      Cog next to the channel name → <span class="pfad">Integrations</span> → <span class="pfad">Webhooks</span> →
+      <span class="pfad">New Webhook</span>.</li>
+    <li><b class="t">Name the webhook</b>
+      For example “Dragend Town”. Check that it points to <b>#dragend-town</b>.</li>
+    <li><b class="t">Copy the address</b>
+      <span class="pfad">Copy Webhook URL</span>. It starts with <code>https://discord.com/api/webhooks/</code>.</li>
+    <li><b class="t">Pass it on privately</b>
+      Send the address to every player <b>by direct message</b> – never publicly in a channel.</li>
+  </ol>
+  <div class="kasten tipp"><b class="k">Tip: one webhook per player</b>
+  Create a separate webhook for every player (repeat steps 2–4, name = nickname). If an address falls into the
+  wrong hands, you delete just that one – all the others keep working.</div>
+  <div class="kasten tipp"><b class="k">Tip: a read-only channel</b>
+  In the channel permissions you can set that ordinary members can only read #dragend-town. For netplay
+  arrangements create a second channel such as <b>#netplay-meetup</b>.</div>
+  <div class="kasten warn"><b class="k">The address is a secret</b>
+  Anyone who knows it can write to this one channel (not read, nothing else). If it gets out:
+  delete the webhook in Discord, create a new one, pass on the new address.</div>
+</section>
+
+<!-- ============================ 4 ============================ -->
+<section class="kapitel">
+  <h2><span class="marke-s m1">LEVEL 1</span>4. Connecting the MiSTer</h2>
+  <span class="wer alle">EVERY PLAYER</span>
+  <ol class="schritte">
+    <li><b class="t">Open the browser management</b>
+      In the browser, open the address from <span class="pfad">System → Maintenance → Browser management</span>
+      (e.g. <code>http://192.168.178.20:8090</code>). If you have set a PIN, enter it.</li>
+    <li><b class="t">Tab “Town”</b>
+      Click <b>Town</b> at the top.</li>
+    <li><b class="t">Paste the webhook address</b>
+      Paste the address from the Discord message into the field <b>Webhook address</b>.</li>
+    <li><b class="t">Nickname</b>
+      What you want to be called in the channel (at most 32 characters). Empty = “Dragend-Spieler” (Dragend player).</li>
+    <li><b class="t">Tick the boxes</b>
+      <table style="margin-top:4px">
+        <tr><th>Box</th><th>What happens</th></tr>
+        <tr><td>Post “now playing”</td><td>When a game starts: “🎮 nickname is playing game (system)”. The same game at most every 15 minutes.</td></tr>
+        <tr><td>Post RA achievements</td><td>Every new RetroAchievements achievement with its points. Needs an RA account set up in Dragend.</td></tr>
+        <tr><td>Netplay search in the context menu</td><td>Adds <b>“Look for netplay partner (Discord)”</b> to the context menu of every game.</td></tr>
+      </table></li>
+    <li><b class="t">Save, then test message</b>
+      “Test from Dragend …” appears in the channel. If that works, everything is ready.</li>
+  </ol>
+  <div class="kasten info"><b class="k">Afterwards on the TV</b>
+  The switches can be changed at any time under <span class="pfad">System → Dragend Town (Discord)</span>.
+  As long as nothing is set up, it only shows a hint on how to do it.</div>
+</section>
+
+<!-- ============================ 5 ============================ -->
+<section class="kapitel">
+  <h2><span class="marke-s m2">LEVEL 2</span>5. Creating the Town bot</h2>
+  <span class="wer">ADMIN · ONCE</span>
+  <p>So that the bot may write to Discord and answer commands, you create it once in the
+  Discord developer portal. This is free.</p>
+  <ol class="schritte">
+    <li><b class="t">Open the developer portal</b>
+      <a href="https://discord.com/developers/applications">discord.com/developers/applications</a> → sign in with your Discord account →
+      <span class="pfad">New Application</span>. Name for example “Dragend Town”.</li>
+    <li><b class="t">Get the token</b>
+      On the left <span class="pfad">Bot</span> → <span class="pfad">Reset Token</span> → copy the token and keep it safe for now
+      (e.g. in a text file on your PC only).</li>
+    <li><b class="t">Allow reading along</b>
+      On the same page under <span class="pfad">Privileged Gateway Intents</span> switch on
+      <b>Message Content Intent</b> and save. Then the Town window on the MiSTer also shows what is written directly in
+      Discord. Without the switch the bot still runs – just without this feature.</li>
+    <li><b class="t">Create the invite link</b>
+      On the left <span class="pfad">OAuth2</span> → <span class="pfad">URL Generator</span>. Under <b>Scopes</b> tick
+      <code>bot</code> and <code>applications.commands</code>.</li>
+    <li><b class="t">Tick the permissions</b>
+      Below that, under <b>Bot Permissions</b>:
+      <table style="margin-top:4px">
+        <tr><th>Permission</th><th>What for</th></tr>
+        <tr><td>View Channels</td><td>see the town channel</td></tr>
+        <tr><td>Send Messages</td><td>write announcements and the board</td></tr>
+        <tr><td>Embed Links</td><td>show messages cleanly</td></tr>
+        <tr><td>Read Message History</td><td>find its own board again</td></tr>
+        <tr><td>Manage Messages</td><td>pin the board</td></tr>
+      </table></li>
+    <li><b class="t">Bring the bot to the server</b>
+      Copy the generated address at the very bottom, open it in the browser, choose your server, <span class="pfad">Authorize</span>.
+      The bot is now in the member list – still offline.</li>
+  </ol>
+  <div class="kasten warn"><b class="k">The token is a password</b>
+  With the token anyone can act as your bot. Give it to nobody, post it nowhere, don't show it in screenshots.
+  If it does get out: press <span class="pfad">Reset Token</span> in the portal – the old one then stops working.</div>
+</section>
+
+<!-- ============================ 6 ============================ -->
+<section class="kapitel">
+  <h2><span class="marke-s m2">LEVEL 2</span>6. Starting the bot</h2>
+  <span class="wer">ADMIN</span>
+  <h3>Having the EXE built (by hand only, for every new bot version)</h3>
+  <p>GitHub builds the Windows file only when you start it – it is just for you, not for everybody.</p>
+  <ol class="schritte">
+    <li><b class="t">Open Actions</b>
+      In the repo on GitHub choose <span class="pfad">Actions</span> at the top, then on the left
+      <span class="pfad">Dragend Town Bot (Windows-Programm bauen, nur von Hand)</span>.</li>
+    <li><b class="t">Build</b>
+      On the right <span class="pfad">Run workflow</span> → once more <span class="pfad">Run workflow</span>. After two or three
+      minutes the run has a green tick.</li>
+    <li><b class="t">Download</b>
+      Click the run, then <b>Dragend-Town-Bot</b> at the bottom under <span class="pfad">Artifacts</span>. You get a ZIP file
+      with <code>Dragend-Town-Bot.exe</code> in it.</li>
+  </ol>
+
+  <h3>First start</h3>
+  <ol class="schritte">
+    <li><b class="t">A folder of its own</b>
+      Put <code>Dragend-Town-Bot.exe</code> into a folder of its own, e.g. <code>C:\DragendTown\</code>.
+      The bot will keep its files there.</li>
+    <li><b class="t">Start it</b>
+      Double-click. If Windows warns you (“Unknown publisher”): <span class="pfad">More info</span> →
+      <span class="pfad">Run anyway</span>.</li>
+    <li><b class="t">Enter the token</b>
+      The window asks for the bot token (“Bot-Token einfuegen”). Paste it (right-click) and press Enter – the token is not shown.</li>
+    <li><b class="t">Port and address</b>
+      Press <b>Enter</b> twice for the defaults: port 8091 and “this PC on the home network”. The address for players
+      from outside is set later in Discord with <code>/town-adresse</code> (chapter 10).</li>
+    <li><b class="t">Allow the firewall</b>
+      If Windows asks about the firewall: allow <b>private networks</b>. Otherwise the MiSTers can't reach the bot.</li>
+    <li><b class="t">Set the town channel</b>
+      In Discord, in the channel <b>#dragend-town</b>, enter <code>/town-einrichten</code> (“set up town”).
+      The board appears there and is pinned.</li>
+  </ol>
+  <div style="break-inside:avoid">
+  <p>The window now says, for example:</p>
+<pre>Dragend Town Bot 2.2
+Town-Server fuer Dragend: http://192.168.178.30:8091
+Diese Adresse erreichen nur MiSTer in deinem Heimnetz. Fuer Mitspieler von aussen:
+Tailscale Funnel einrichten und in Discord /town-adresse eingeben (Einrichtung, Kapitel 10).
+Angemeldete Spieler: 0
+Fenster offen lassen - Schliessen beendet den Bot.
+
+In Discord als Dragend Town#1234 - auf 1 Server(n).</pre>
+  <p class="klein">In English: the Town server for Dragend and its address; only MiSTers on your home network reach this address, for
+  players from outside see chapter 10; registered players: 0; leave the window open, closing it ends the bot; the bot is in
+  Discord, on 1 server.</p>
+  </div>
+  <div class="kasten warn"><b class="k">Leave the window open</b>
+  Closing it ends the bot. The board is only up to date while it runs. For every further start a
+  double-click is enough – the token is stored.</div>
+  <h3>Which files the bot creates</h3>
+  <table>
+    <tr><th>File</th><th>Content</th></tr>
+    <tr><td><code>town_bot.json</code></td><td>Token, port, address. <b>Secret</b> – don't pass it on.</td></tr>
+    <tr><td><code>town.db</code></td><td>Players, board, play times, achievements, history and Post. Of the keys only a checksum.</td></tr>
+  </table>
+  <p class="klein">Need a new token? Delete the entry “token” in <code>town_bot.json</code> and restart the bot.
+  New bot version? Close the bot, copy the new EXE over the old one, start it – token and data stay.</p>
+</section>
+
+<!-- ============================ 7 ============================ -->
+<section class="kapitel">
+  <h2><span class="marke-s m2">LEVEL 2</span>7. Connecting players</h2>
+  <span class="wer alle">EVERY PLAYER</span>
+  <div class="kasten tipp"><b class="k">There is a separate guide for your players</b>
+  Send everyone the invite link to your Discord server and <b>Dragend_Town_Players_EN.pdf</b> (in the repo under
+  <code>docs/</code>). It explains everything step by step, with pictures – here is the short version.</div>
+  <ol class="schritte">
+    <li><b class="t">Register in Discord</b>
+      Enter <code>/anmelden</code> in any channel of the server (with a nickname if you like).
+      The answer is visible <b>only to you</b>: <b>Town-Server</b> and <b>Schlüssel</b> (the key).</li>
+    <li><b class="t">Open the browser management, tab “Town”</b>
+      As in chapter 4: address from <span class="pfad">System → Maintenance → Browser management</span>, <b>Town</b> at the top.</li>
+    <li><b class="t">Fill in the “Town bot” part</b>
+      Paste <b>Town server</b> (e.g. <code>https://your-pc.tail1234.ts.net</code> or, on the home network,
+      <code>192.168.178.30:8091</code>) and <b>Key</b>.</li>
+    <li><b class="t">Tick the boxes</b>
+      As with level 1, plus a new one: <b>“Show me on the board”</b> – then you are on the board.</li>
+    <li><b class="t">Save, then test message</b>
+      Expected: “Connected to the Town bot as <i>nickname</i> – a test message is in the Discord channel.”</li>
+  </ol>
+  <h3>What each switch does (with the bot)</h3>
+  <table>
+    <tr><th style="width:30%">Switch</th><th>Effect</th></tr>
+    <tr><td>Post “now playing”</td><td>Announcement when a game starts; the game is on the board; the play time counts for the leaderboard (rounds of 1 minute or more).</td></tr>
+    <tr><td>Post RA achievements</td><td>One announcement per achievement; counts for the achievements leaderboard.</td></tr>
+    <tr><td>Netplay search</td><td>“Look for netplay partner (Discord)” in the context menu.</td></tr>
+    <tr><td>Show me on the board</td><td>A sign of life every minute (“in the menu”, or the game if “now playing” is on too). Switching it off takes you down at once. If “now playing” is off, it only says “on the MiSTer”.</td></tr>
+  </table>
+  <div class="kasten info"><b class="k">Bot and webhook together?</b>
+  Once Town server and key are entered, everything goes through the bot – the webhook rests so that nothing arrives twice.
+  <b>“Remove Town bot”</b> takes you back to level 1.</div>
+  <div class="kasten tipp"><b class="k">New key / leaving</b>
+  <code>/anmelden</code> again gives you a new key – the old one then stops working (statistics stay).
+  <code>/abmelden</code> (“unregister”) deletes you and all your data on the bot.</div>
+</section>
+
+<!-- ============================ 8 ============================ -->
+<section class="kapitel">
+  <h2>8. Using it: TV and Discord</h2>
+  <h3>On the TV – System → Dragend Town (Discord)</h3>
+  <table>
+    <tr><th style="width:42%">Menu entry</th><th>What it does</th></tr>
+    <tr><td>Send test message / Not set up</td><td>Checks the connection. If nothing is set up: a pointer to the browser.</td></tr>
+    <tr><td>Post “now playing”: ON/OFF</td><td rowspan="3">The switches from the browser. They only appear once the town is set up.</td></tr>
+    <tr><td>Post RA achievements: ON/OFF</td></tr>
+    <tr><td>Netplay search in the context menu: ON/OFF</td></tr>
+    <tr><td>Board: who is on the MiSTer <span class="marke-s m2">BOT</span></td><td>Who is playing right now, plus play time and RA achievements of the week. Refreshes every 30 s, any button: back.</td></tr>
+    <tr><td>Show me on the board: ON/OFF <span class="marke-s m2">BOT</span></td><td>See chapter 7.</td></tr>
+    <tr><td>Town window: history &amp; messages <span class="marke-s m2">BOT</span></td><td>The channel on the TV: read, write with a keyboard or send a quick message with the pad. Also in the context menu (X / F1).</td></tr>
+    <tr><td>Post: friend messages <span class="marke-s m2">BOT</span></td><td>Messages from player to player: reply, delete, block. New ones show as an envelope with a number on the main page.</td></tr>
+    <tr><td>Receive friend messages / Also as Discord direct message <span class="marke-s m2">BOT</span></td><td>The switches for that.</td></tr>
+  </table>
+  <h3>Looking for a netplay partner</h3>
+  <p>Highlight a game in the list → open the context menu (<b>X</b> on the pad or <b>F1</b>) →
+  <b>“Look for netplay partner (Discord)”</b>. The channel then says, for example,
+  “🤝 Dragrem is looking for a netplay partner: Street Fighter II (Arcade)”. You can make arrangements in the channel.</p>
+  <h3>In Discord <span class="marke-s m2">BOT</span></h3>
+  <table>
+    <tr><th style="width:30%">Command</th><th>What it does</th><th style="width:14%">Who</th></tr>
+    <tr><td><code>/anmelden</code> [name]</td><td>register: server and key for Dragend (visible only to you)</td><td>everyone</td></tr>
+    <tr><td><code>/abmelden</code></td><td>unregister: deletes you and your data on the bot</td><td>everyone</td></tr>
+    <tr><td><code>/wer</code></td><td>who is on the MiSTer right now</td><td>everyone</td></tr>
+    <tr><td><code>/bestenliste</code></td><td>leaderboard: play time or RA achievements – this week or all time</td><td>everyone</td></tr>
+    <tr><td><code>/spiel</code> name</td><td>who has played a game and for how long (part of the name is enough)</td><td>everyone</td></tr>
+    <tr><td><code>/wertung</code> game</td><td>town rating of a game and who rated it how (shared ratings, from 1.7)</td><td>everyone</td></tr>
+    <tr><td><code>/town-hits</code></td><td>the ten best-rated games (from 2 ratings on)</td><td>everyone</td></tr>
+    <tr><td><code>/quiz</code></td><td>the list of the day of the retro quiz (from 1.8)</td><td>everyone</td></tr>
+    <tr><td><code>/netplay</code></td><td>the open netplay rooms (from 2.0, only with a netplay server)</td><td>everyone</td></tr>
+    <tr><td><code>/netplay-adresse</code> [address]</td><td>the address of the netplay server that Dragend enters for the players (from 2.1); empty = show, <code>aus</code> = switch off. Setup: manual 8l-6</td><td>admins</td></tr>
+    <tr><td><code>/town-einrichten</code></td><td>this channel becomes the town channel with the board</td><td>admins</td></tr>
+    <tr><td><code>/town-adresse</code> [address]</td><td>which address <code>/anmelden</code> sends out (chapter 10); empty = show, <code>auto</code> = home network</td><td>admins</td></tr>
+  </table>
+  <h3>The board in Discord</h3>
+  <div class="bild" style="font-size:9.6pt">
+    <b>📺 Dragend Town – who is on the MiSTer?</b><br><br>
+    🎮 <b>Dragrem</b> – Super Mario World (SNES), for 12 min<br>
+    🟢 <b>Cirdan</b> – in the menu<br><br>
+    <b>Play time this week</b><br>1. Dragrem – 6 h 40 min<br>2. Cirdan – 3 h 5 min<br><br>
+    <b>RA achievements this week</b><br>1. Cirdan – 85 points (9 achievements)<br><br>
+    <span class="klein"><i>Updated: 1 minute ago</i></span>
+  </div>
+  <p class="klein">Example, with the bot set to English. The board is pinned and edited by the bot as soon as something changes (at least every minute).</p>
+</section>
+
+<!-- ============================ 9 ============================ -->
+<section class="kapitel">
+  <h2>9. Where does the bot run?</h2>
+  <p>The bot must <b>run all the time</b>, stay connected to Discord and be <b>reachable</b> for the MiSTers on
+  port 8091. That takes a computer that is switched on.</p>
+  <table>
+    <tr><th style="width:21%">Option</th><th>Cost</th><th>Advantages</th><th>Disadvantages</th></tr>
+    <tr><td><b>Your Windows PC</b><br><span class="klein">the EXE + Tailscale Funnel</span></td><td>none</td>
+        <td>ready at once; with Funnel also reachable from outside (https)</td><td>town only there while the PC is on</td></tr>
+    <tr><td><b>Raspberry Pi</b><br><span class="klein">at home</span></td><td>about €50–80 once, little power</td>
+        <td>always runs, no third-party terms</td><td>set up once (Python)</td></tr>
+    <tr><td><b>Small rented server</b><br><span class="klein">VPS</span></td><td>a few € per month</td>
+        <td>always runs, fixed address, reachable from anywhere</td><td>set up on the command line</td></tr>
+    <tr><td><b>Google Cloud</b><br><span class="klein">not Google Drive – that only stores files</span></td><td>free (e2-micro)</td>
+        <td>free permanently</td><td>US data centres only, 1 GB of traffic per month free, billing account required, terms can change</td></tr>
+    <tr><td><b>Oracle Cloud</b></td><td>free (“Always Free”)</td>
+        <td>free permanently, Frankfurt data centre available; the smallest machine (1 GB) is enough</td><td>real credit card required; may switch off machines that do hardly anything for a week (way out: change to “Pay-As-You-Go”, stays free within the limits); Arm limits halved in June 2026</td></tr>
+  </table>
+  <div class="kasten tipp"><b class="k">Recommendation</b>
+  <b>Now:</b> the EXE on your PC plus <b>Tailscale Funnel</b> (chapter 10) – free, https, reachable from anywhere.
+  <b>Later</b>, when several people are around all the time: Oracle Cloud “Always Free”, a Raspberry Pi or a small
+  rented server, so that the town also runs when your PC is off.</div>
+  <h3>On a server (Linux, Raspberry Pi)</h3>
+  <p>There the bot runs with Python, without an EXE. Copy the folder <code>town_bot</code> from the repo there, then:</p>
+<pre>pip install discord.py
+python3 dragend_town_bot.py --ordner /path/to/data</pre>
+  <p>The bot asks for the token at the first start. Without a screen it can also come from the environment variable
+  <code>DRAGEND_TOWN_TOKEN</code>; <code>--adresse</code> sets the address that <code>/anmelden</code> sends out.
+  A complete guide for a small Linux computer is <b>Dragend_Server_Linux_EN.pdf</b>.</p>
+  <p class="klein">Details on Google Cloud and Oracle: as of December 2026, according to
+  <a href="https://docs.cloud.google.com/free">Google Cloud Free Tier</a>,
+  <a href="https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm">Oracle Always Free</a>,
+  <a href="https://fastero.com/blog/oracle-cloud-free-tier">fastero (Dec 2026)</a> and
+  <a href="https://infoq.com/news/2026/07/oracle-cloud-free-tier-limits/">InfoQ (July 2026)</a>.
+  Such terms change – check for yourself before you sign up.</p>
+</section>
+
+<!-- ============================ 10 ============================ -->
+<section class="kapitel">
+  <h2>10. Players from outside: Tailscale Funnel</h2>
+  <span class="wer">ADMIN · ONCE</span>
+  <p>If the bot runs on your PC, at first <b>only MiSTers on your home network</b> can reach it. With
+  <b>Tailscale Funnel</b> it gets a fixed <b>https</b> address on the internet, such as
+  <code>https://your-pc.tail1234.ts.net</code> – free, with a certificate, without port forwarding on the router.
+  Your players' MiSTers <b>don't</b> have to install anything for this.</p>
+  <div class="bild">
+    <div class="fluss">
+      <div class="b"><b>MiSTer</b>anywhere</div><div class="p">→</div>
+      <div class="b"><b>https://…ts.net</b>Tailscale</div><div class="p">→</div>
+      <div class="b"><b>Your PC</b>Funnel → bot<br>port 8091</div>
+    </div>
+  </div>
+  <ol class="schritte">
+    <li><b class="t">Install Tailscale</b>
+      On the PC with the bot: <a href="https://tailscale.com/download">tailscale.com/download</a> → Windows → install,
+      sign in with a Google, Microsoft or GitHub account. The free plan (Personal) is enough.</li>
+    <li><b class="t">Switch on Funnel</b>
+      Open a command prompt (Windows key, <code>cmd</code>, Enter) and enter:
+<pre>tailscale funnel --bg 8091</pre>
+      The first time a link appears where you allow Funnel (and HTTPS) for your account: open it, confirm,
+      then enter the command again. If Windows does not know the command, use the full path:
+      <code>"C:\Program Files\Tailscale\tailscale.exe" funnel --bg 8091</code></li>
+    <li><b class="t">Read off the address</b>
+      Tailscale reports something like:
+<pre>Available on the internet:
+https://your-pc.tail1234.ts.net/
+|-- proxy http://127.0.0.1:8091</pre>
+      With <code>--bg</code> this stays on, even after restarting the PC.</li>
+    <li><b class="t">Check it</b>
+      Open the address in the browser (ideally on a phone <i>without</i> Wi-Fi). If you see
+      <code>{"dienst": "Dragend Town Bot", "version": "2.2"}</code>, the bot can be reached from outside.</li>
+    <li><b class="t">Tell the bot</b>
+      In Discord: <code>/town-adresse https://your-pc.tail1234.ts.net</code>. From now on
+      <code>/anmelden</code> sends out this address. It is stored in <code>town_bot.json</code>.</li>
+    <li><b class="t">Players who are already connected</b>
+      just enter the <b>new Town server</b> in the browser (tab Town) – the key stays the same. Save, test message.
+      This goes for your own MiSTer too.</li>
+  </ol>
+  <table style="break-inside:avoid">
+    <tr><th style="width:42%">Command (command prompt)</th><th>What it does</th></tr>
+    <tr><td><code>tailscale funnel status</code></td><td>shows whether Funnel is running and at which address</td></tr>
+    <tr><td><code>tailscale funnel reset</code></td><td>switches Funnel off again (town then on the home network only)</td></tr>
+    <tr><td><code>/town-adresse auto</code> (Discord)</td><td>back to the home network address</td></tr>
+  </table>
+  <div class="kasten info"><b class="k">Good to know</b>
+  The PC must be running and signed in to Tailscale, otherwise the town is gone for everybody – Dragend and the games
+  still run normally. The name of the PC is part of the address; you can give it a nicer one (such as <code>dragend-town</code>)
+  in the Tailscale admin console under <span class="pfad">Machines → … → Edit machine name</span> – then use
+  <code>/town-adresse</code> once with the new address. Tailscale still marks Funnel as “beta”, and it
+  has a bandwidth limit; for the few bytes of the bot that does not matter.</div>
+  <div class="kasten warn"><b class="k">No longer needed: port forwarding</b>
+  Forwarding port 8091 on the router with DynDNS would work too, but unencrypted (<code>http</code>) over the
+  internet – the key could be read along the way. With Funnel everything is <code>https</code>. On a server of your own,
+  a web server such as Caddy does that later, or Tailscale again.</div>
+  <p class="klein">Source: <a href="https://tailscale.com/kb/1223/tailscale-funnel">Tailscale Funnel</a>,
+  as of December 2026.</p>
+</section>
+
+<!-- ============================ 11 ============================ -->
+<section class="kapitel">
+  <h2>11. Security and privacy</h2>
+  <h3>What is sent – and what is not</h3>
+  <table>
+    <tr><th>Is sent (only if switched on)</th><th>Is never sent</th></tr>
+    <tr><td>nickname, game name and system<br>RA achievement with points<br>play time of a round (bot)<br>“in the menu” / “on the MiSTer” (bot, board)</td>
+        <td>ROMs or files<br>passwords, RA login data<br>addresses from your network<br>anything from the presentation</td></tr>
+  </table>
+  <h3>The secrets</h3>
+  <table>
+    <tr><th style="width:24%">Secret</th><th>Where it is</th><th>Protection</th></tr>
+    <tr><td>Webhook address</td><td>on the MiSTer: <code>/media/fat/frontend/town.json</code></td>
+        <td rowspan="2">only shown shortened in the browser, not in backups, blacked out in the error report, never in the log</td></tr>
+    <tr><td>Town key</td><td>same place</td></tr>
+    <tr><td>Bot token</td><td>on the bot PC: <code>town_bot.json</code></td><td>never shown; stored only there</td></tr>
+  </table>
+  <h3>How the bot protects itself</h3>
+  <ul>
+    <li>Without a valid key it does not answer.</li>
+    <li>After 10 failed attempts it blocks the address for one minute. Behind Tailscale Funnel the address of the
+      real sender counts (since bot 1.6) – whoever knocks wrongly only locks out themselves, not everybody.</li>
+    <li>Each key may make at most 60 requests per minute; requests that are too large are rejected.</li>
+    <li>Of the keys it stores only a checksum – seeing the database does not reveal any key.</li>
+    <li>It mentions nobody: <code>@everyone</code> in names or games pings no one.</li>
+  </ul>
+  <h3>If something has got out</h3>
+  <table>
+    <tr><th style="width:24%">What</th><th>What to do</th></tr>
+    <tr><td>Webhook address</td><td>Delete the webhook in Discord, create a new one, pass it on again.</td></tr>
+    <tr><td>Town key</td><td>The player enters <code>/anmelden</code> – the old key stops working at once.</td></tr>
+    <tr><td>Bot token</td><td><span class="pfad">Reset Token</span> in the developer portal, delete the token in <code>town_bot.json</code>, restart the bot and enter the new one.</td></tr>
+  </table>
+</section>
+
+<!-- ============================ 12 ============================ -->
+<section class="kapitel">
+  <h2>12. If something doesn't work</h2>
+  <table style="font-size:8.6pt">
+    <tr><th style="width:43%">Problem</th><th>Solution</th></tr>
+    <tr><td>The test message (level 1) does not arrive</td><td>Does the MiSTer have internet? Was the address copied completely (starts with <code>https://discord.com/api/webhooks/</code>)? Does the webhook still exist in Discord?</td></tr>
+    <tr><td>The browser says “keine Discord-Webhook-Adresse” (not a Discord webhook address)</td><td>Something else was pasted. Copy the address in Discord again.</td></tr>
+    <tr><td>“Town bot not reachable”</td><td>Is the bot window running? Is the Town server right? Firewall: are “private networks” allowed? Are PC and MiSTer on the same network?</td></tr>
+    <tr><td>“The Town bot does not know this key”</td><td>Key wrong or out of date: use <code>/anmelden</code> again and enter the new key. After too many attempts wait a minute.</td></tr>
+    <tr><td>Bot window: “Discord lehnt den Token ab” (Discord rejects the token)</td><td>Create a new token in the portal, delete the token in <code>town_bot.json</code>, restart the bot.</td></tr>
+    <tr><td>Bot window: “Port 8091 ist belegt” (port in use)</td><td>Is the bot already running a second time? Otherwise enter another port in <code>town_bot.json</code> (then change it for the players too).</td></tr>
+    <tr><td>Commands such as <code>/anmelden</code> are missing in Discord</td><td>Was the invite link created with <code>applications.commands</code>? Restart the bot; reload the Discord app (Ctrl+R).</td></tr>
+    <tr><td>The board is not pinned</td><td>The bot lacks the permission “Manage Messages” in the channel.</td></tr>
+    <tr><td>I'm not on the board</td><td>Is “Show me on the board” on? After switching it on it can take up to a minute.</td></tr>
+    <tr><td>The board shows no game</td><td>“Now playing” is off – then it only says “on the MiSTer”.</td></tr>
+    <tr><td>The leaderboard does not count my round</td><td>Rounds under one minute don't count; “now playing” must be on.</td></tr>
+    <tr><td>Players from outside can't reach the bot</td><td>Chapter 10: is Funnel running (<code>tailscale funnel status</code>)? Does the address show “Dragend Town Bot” in the browser? Does <code>/anmelden</code> send the https address (<code>/town-adresse</code> without anything shows it)?</td></tr>
+    <tr><td><code>/town-adresse</code> says “keine gültige Adresse” (not a valid address)</td><td>Only the computer and at most a port, no path after it: <code>https://your-pc.tail1234.ts.net</code>.</td></tr>
+    <tr><td>“Town bot not reachable” despite https</td><td>Is the PC on and signed in to Tailscale? Is the bot window running? Does the MiSTer have internet (do RA or cover downloads work)?</td></tr>
+    <tr><td>The address has changed (PC renamed)</td><td><code>/town-adresse</code> with the new one; players just enter the new Town server, the key stays.</td></tr>
+  </table>
+  <div class="kasten info"><b class="k">Error report</b>
+  If something is stuck on the MiSTer: <span class="pfad">System → Maintenance → Report a bug</span>. Webhook address and key
+  are blacked out in it – the report can be sent safely.</div>
+</section>
+
+</body>
+</html>

@@ -5,7 +5,7 @@
 🇩🇪 **[Deutsche Fassung](README_DE.md)** · 📖 [Manual](docs/MANUAL_EN.md) ·
 📄 [Manual as PDF](docs/Dragend_Manual_EN.pdf) ·
 🔰 [For beginners (PDF)](docs/Dragend_Beginners_EN.pdf) ·
-🧭 [The system menu explained (PDF, German)](docs/Dragend_System_erklaert.pdf) ·
+🧭 [The system menu explained (PDF)](docs/Dragend_System_explained_EN.pdf) ·
 📝 [Changelog](CHANGELOG_EN.md)
 
 A game browser for the MiSTer FPGA: cover art, game info, gamepad and
@@ -73,7 +73,8 @@ everything else is in the [changelog](CHANGELOG_EN.md):
   live **board**, leaderboards, “2 online” on the main page, the **Town
   window** to read and write on the TV and **mail** from player to player;
   reachable from anywhere through Tailscale Funnel. PDF guides for the
-  host and for fellow players.
+  [host](docs/Dragend_Town_Setup_EN.pdf) and for
+  [fellow players](docs/Dragend_Town_Players_EN.pdf).
 - **Management in the browser:** rename, move, delete and upload games,
   assign covers, statistics, thumbnails — from phone or PC. Plus
   **Dragend PC** for Windows (separate release, see below).
@@ -349,6 +350,24 @@ key-mapping wizard rejects it for that reason.
 
 The full mapping is in the
 [manual PDF](docs/Dragend_Manual_EN.pdf).
+
+---
+
+## All PDF guides
+
+| Guide | | |
+|---|---|---|
+| Manual | [English](docs/Dragend_Manual_EN.pdf) | [Deutsch](docs/Dragend_Anleitung.pdf) |
+| For beginners | [English](docs/Dragend_Beginners_EN.pdf) | [Deutsch](docs/Dragend_Einsteiger.pdf) |
+| Installation & update | [English](docs/Installation_and_Update_EN.pdf) | [Deutsch](docs/Installation_und_Update.pdf) |
+| The system menu explained | [English](docs/Dragend_System_explained_EN.pdf) | [Deutsch](docs/Dragend_System_erklaert.pdf) |
+| Feature list | [English](docs/Dragend_Feature_List_EN.pdf) | [Deutsch](docs/Dragend_Funktionsliste.pdf) |
+| Dragend Town: for players | [English](docs/Dragend_Town_Players_EN.pdf) | [Deutsch](docs/Dragend_Town_Mitspieler.pdf) |
+| Dragend Town: setup for the host | [English](docs/Dragend_Town_Setup_EN.pdf) | [Deutsch](docs/Dragend_Town_Einrichtung.pdf) |
+| Town bot and netplay server on Linux | [English](docs/Dragend_Server_Linux_EN.pdf) | [Deutsch](docs/Dragend_Server_Linux.pdf) |
+| Setting up OBS | [English](docs/Dragend_OBS_Setup_EN.pdf) | [Deutsch](docs/Dragend_OBS_Einrichtung_DE.pdf) |
+| SNES ALTTP Tracker & SMW Hacks | [English](docs/SNES_Tracker_SMW_Hacks_Setup_EN.pdf) | [Deutsch](docs/Einrichtung_SNES_Tracker_SMW_Hacks.pdf) |
+| Secret codes: hints | [English](docs/Secret_Codes_Hints_EN.pdf) | [Deutsch](docs/Geheimcodes_Hinweise.pdf) |
 
 ---
 

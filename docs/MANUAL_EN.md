@@ -2403,7 +2403,7 @@ Everything else (fixed IP in the router, firewall, updating) is in
 **Bot and netplay server together on a small Linux computer** (Ubuntu
 Server, Intel/AMD), set up from Windows 11 with PowerShell only:
 `python3 tools/server_linux_paket.py mister-netplay-v0.8.zip` builds the
-package, `docs/Dragend_Server_Linux.pdf` (German) explains every step.
+package, `docs/Dragend_Server_Linux_EN.pdf` explains every step.
 Token, players, netplay key and certificate come along from the old PC.
 
 ### Setting up the bot (once, the admin)
@@ -2469,9 +2469,9 @@ The PC has to be running. Behind Funnel every request seems to come from the
 PC itself, so for the lock after failed attempts the bot uses the real
 sender's address that Funnel passes on – whoever knocks wrong only locks
 themselves out. A port forward with DynDNS would also work, but unencrypted
-(`http`). In full detail: **`docs/Dragend_Town_Einrichtung.pdf`** (for you as
-the operator) and **`docs/Dragend_Town_Mitspieler.pdf`** (to pass on to the
-players, with pictures; both in German).
+(`http`). In full detail: **`docs/Dragend_Town_Setup_EN.pdf`** (for you as
+the operator) and **`docs/Dragend_Town_Players_EN.pdf`** (to pass on to the
+players, with pictures).
 
 ### Town window and friend messages (since build 405, bot 1.5)
 
@@ -3017,8 +3017,9 @@ right here:
 - **What does this do?** (in the system menu, since build 369 – at the
   top): shows the explanation of the marked item from
   `docs/Dragend_System_erklaert.pdf`, with its default and notes; on a
-  group folder (e.g. *Maintenance*) the group's introduction. The texts
-  are in German only.
+  group folder (e.g. *Maintenance*) the group's introduction. On the
+  screen the texts are in German only; in English they are in
+  `docs/Dragend_System_explained_EN.pdf`.
 
 **Similar games (build 412).** Without network, from the same game data
 as the filter: Dragend looks for up to **20** games in the same system
@@ -4757,8 +4758,8 @@ when it was off.
 
 ## 16. The system menu from A to Z
 
-**Every entry explained, ready to print (German):**
-[Das Systemmenü erklärt (PDF)](Dragend_System_erklaert.pdf) – one card
+**Every entry explained, ready to print:**
+[The system menu explained (PDF)](Dragend_System_explained_EN.pdf) – one card
 per menu entry with the screen excerpt, what it does, its default and
 whether it takes effect at once or after a restart.
 

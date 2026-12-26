@@ -73,7 +73,8 @@ alles Weitere im [Changelog](CHANGELOG.md):
   Live-**Tafel**, Bestenlisten, „2 online“ auf der Hauptseite, das
   **Town-Fenster** zum Lesen und Schreiben am Fernseher und **Post**
   von Spieler zu Spieler; von überall erreichbar über Tailscale Funnel.
-  Anleitungen als PDF für Betreiber und Mitspieler.
+  Anleitungen als PDF für [Betreiber](docs/Dragend_Town_Einrichtung.pdf)
+  und [Mitspieler](docs/Dragend_Town_Mitspieler.pdf).
 - **Verwaltung im Browser:** Spiele umbenennen, verschieben, löschen und
   hochladen, Cover zuordnen, Statistik, Miniaturen — vom Handy oder PC
   aus. Dazu **Dragend PC** für Windows (eigenes Release, siehe unten).
@@ -348,6 +349,24 @@ ein. Der Belegungs-Assistent lehnt sie deshalb ab.
 
 Die vollständige Belegung steht in der
 [Anleitung als PDF](docs/Dragend_Anleitung.pdf).
+
+---
+
+## Alle Anleitungen als PDF
+
+| Anleitung | | |
+|---|---|---|
+| Anleitung | [Deutsch](docs/Dragend_Anleitung.pdf) | [English](docs/Dragend_Manual_EN.pdf) |
+| Für Einsteiger | [Deutsch](docs/Dragend_Einsteiger.pdf) | [English](docs/Dragend_Beginners_EN.pdf) |
+| Installation & Update | [Deutsch](docs/Installation_und_Update.pdf) | [English](docs/Installation_and_Update_EN.pdf) |
+| Das Systemmenü erklärt | [Deutsch](docs/Dragend_System_erklaert.pdf) | [English](docs/Dragend_System_explained_EN.pdf) |
+| Alle Funktionen | [Deutsch](docs/Dragend_Funktionsliste.pdf) | [English](docs/Dragend_Feature_List_EN.pdf) |
+| Dragend Town: für Mitspieler | [Deutsch](docs/Dragend_Town_Mitspieler.pdf) | [English](docs/Dragend_Town_Players_EN.pdf) |
+| Dragend Town: Einrichtung für Betreiber | [Deutsch](docs/Dragend_Town_Einrichtung.pdf) | [English](docs/Dragend_Town_Setup_EN.pdf) |
+| Town-Bot und Netplay-Server unter Linux | [Deutsch](docs/Dragend_Server_Linux.pdf) | [English](docs/Dragend_Server_Linux_EN.pdf) |
+| OBS einrichten | [Deutsch](docs/Dragend_OBS_Einrichtung_DE.pdf) | [English](docs/Dragend_OBS_Setup_EN.pdf) |
+| SNES ALTTP Tracker & SMW Hacks | [Deutsch](docs/Einrichtung_SNES_Tracker_SMW_Hacks.pdf) | [English](docs/SNES_Tracker_SMW_Hacks_Setup_EN.pdf) |
+| Geheimcodes: Hinweise | [Deutsch](docs/Geheimcodes_Hinweise.pdf) | [English](docs/Secret_Codes_Hints_EN.pdf) |
 
 ---
 

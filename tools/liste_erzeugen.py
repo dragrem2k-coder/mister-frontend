@@ -26,6 +26,7 @@ Diese Liste kommt deshalb aus dem laufenden Code:
 
 Ausfuehren:
     python3 tools/liste_erzeugen.py            # schreibt docs/FUNKTIONSLISTE.md
+                                               # und docs/FEATURE_LIST_EN.md
     python3 tools/liste_erzeugen.py --pruefen  # nur die Gegenprobe
 """
 import io
@@ -128,7 +129,7 @@ def kontextmenue():
     # Titel und Meldungen sind keine Menuepunkte.
     keine_punkte = {"ctx_titel", "ctx_versteckt_ok", "ctx_system_bleibt",
                     "ctx_zufall_fav_leer", "ctx_hauptseite_wieder_hinweis"}
-    return [(k, de(k)) for k in benutzt if k not in keine_punkte]
+    return [(k, de(k).replace(" (%d)", "")) for k in benutzt if k not in keine_punkte]
 
 
 # ---------------------------------------------------------------------------
@@ -142,7 +143,8 @@ AKTION_TEXT = {
     "ok": "oeffnen / starten / bestaetigen",
     "back": "zurueck",
     "exit": "zurueck (Esc)",
-    "back_fe": "zum Frontend zurueck (waehrend ein Spiel laeuft)",
+    "back_fe": "Kontextmenue; waehrend ein Spiel laeuft: zurueck zum "
+               "Frontend",
     "menu": "Kontextmenue oeffnen",
     "filter": "Filter",
     "search": "Suche",
@@ -524,7 +526,7 @@ def bauen():
     a("")
     a(MENUE_ENDE)
     a("")
-    a("Oeffnet sich mit **Y** (oder der Menue-Taste) auf einem Eintrag.")
+    a("Oeffnet sich mit **X** am Pad oder **F1** auf einem Eintrag.")
     a("Was darin steht, haengt davon ab, worauf man steht - ein Spiel,")
     a("ein Ordner oder eine Kategorie.")
     a("")
@@ -723,6 +725,10 @@ def main():
         html_schreiben(text)
     except ImportError:
         print("(kein markdown-Modul - HTML uebersprungen)")
+    # Die englische Fassung gleich mit, aus demselben Quelltext
+    sys.path.insert(0, _HIER)
+    import liste_erzeugen_en
+    liste_erzeugen_en.schreiben(sys.modules[__name__])
     return 0
 
 

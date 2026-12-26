@@ -13,6 +13,10 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.4 — not released yet
 
+- **All PDF guides now in English too.** New are the system menu explained, the
+  feature list, Dragend Town for hosts and players, the server on Linux, SNES
+  tracker and SMW hacks, and the hints for the secret codes. Both READMEs have
+  an overview.
 - **The game list is there at once when starting.** Dragend used to ask every
   game folder whether anything had changed before showing the menu. Right after
   power-on that took a good 1.5 seconds in one measurement. Now the remembered

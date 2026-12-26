@@ -13,6 +13,10 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.4 — noch nicht veröffentlicht
 
+- **Alle PDF-Anleitungen jetzt auch auf Englisch.** Neu sind das erklärte
+  Systemmenü, die Funktionsliste, Dragend Town für Betreiber und Mitspieler,
+  der Server unter Linux, SNES-Tracker und SMW-Hacks und die Hinweise zu den
+  Geheimcodes. Beide READMEs haben eine Übersicht.
 - **Die Spieleliste ist beim Start sofort da.** Bisher fragte Dragend erst
   jeden Spieleordner, ob sich etwas geändert hat, und zeigte dann das Menü.
   Nach dem Einschalten dauerte das in einer Messung gut 1,5 Sekunden. Jetzt

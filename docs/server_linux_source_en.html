@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your Dragend server (Linux)</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+:root{
+  --gold:#a8790f; --gold2:#f6ecd2; --ink:#1d2230; --mu:#5d6578; --linie:#d9dde6;
+  --gruen:#1f7a45; --gruen2:#e5f4ea; --rot:#a8322a; --rot2:#fbe9e7; --blau:#245f9e; --blau2:#e8f0fa;
+}
+*{box-sizing:border-box}
+body{font-family:"Inter","DejaVu Sans",sans-serif;color:var(--ink);font-size:10.4pt;line-height:1.5;margin:0}
+h1{font-size:25pt;margin:0 0 4px;letter-spacing:-.3px}
+h2{font-size:15pt;margin:0 0 10px;padding-bottom:5px;border-bottom:2px solid var(--gold);color:var(--ink);break-after:avoid}
+h3{font-size:11.5pt;margin:16px 0 6px;color:var(--gold);break-after:avoid}
+p{margin:0 0 8px}
+.kapitel{break-before:page}
+.titelseite{height:255mm;display:flex;flex-direction:column;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.logo img{width:64px;height:64px}
+.logo .marke{font-size:13pt;font-weight:700;color:var(--gold);letter-spacing:.5px}
+.untertitel{font-size:13pt;color:var(--mu);margin-bottom:26px}
+.inhalt{border:1px solid var(--linie);border-radius:10px;padding:14px 18px;background:#fafbfc}
+.inhalt ol{margin:6px 0 0;padding-left:20px}
+.inhalt li{margin:3px 0}
+.fuss{color:var(--mu);font-size:9pt}
+.stufen{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.stufe{border:1px solid var(--linie);border-radius:10px;padding:12px 14px;break-inside:avoid}
+.stufe .kopf{font-weight:700;font-size:11pt;margin-bottom:4px}
+.stufe ul{margin:4px 0 0;padding-left:18px}
+.marke-s{display:inline-block;font-size:8pt;font-weight:700;border-radius:20px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+.m1{background:var(--blau2);color:var(--blau)}
+.m2{background:var(--gold2);color:var(--gold)}
+.wer{display:inline-block;font-size:8.5pt;font-weight:700;color:#fff;background:var(--ink);border-radius:4px;padding:1px 7px;margin-bottom:6px}
+.wer.alle{background:var(--gruen)}
+ol.schritte{list-style:none;counter-reset:s;padding:0;margin:8px 0 12px}
+ol.schritte>li{counter-increment:s;position:relative;padding:2px 0 8px 38px;break-inside:avoid}
+ol.schritte>li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#fff;font-weight:700;font-size:10.5pt;display:flex;align-items:center;justify-content:center}
+ol.schritte>li b.t{display:block}
+.pfad{font-weight:600;background:#f1f3f7;border:1px solid var(--linie);border-radius:4px;padding:0 5px;white-space:nowrap}
+code,.code{font-family:"DejaVu Sans Mono",monospace;font-size:9pt;background:#f1f3f7;border:1px solid var(--linie);border-radius:4px;padding:0 4px}
+pre{font-family:"DejaVu Sans Mono",monospace;font-size:9pt;background:#1d2230;color:#e8ecf3;border-radius:8px;padding:10px 12px;margin:6px 0 10px;white-space:pre-wrap;break-inside:avoid}
+.kasten{border-radius:8px;padding:10px 13px;margin:10px 0;break-inside:avoid;border-left:5px solid}
+.kasten b.k{display:block;margin-bottom:2px}
+.tipp{background:var(--gruen2);border-color:var(--gruen)}
+.warn{background:var(--rot2);border-color:var(--rot)}
+.info{background:var(--blau2);border-color:var(--blau)}
+table{width:99.7%;border-collapse:collapse;margin:8px 0 12px;font-size:9.6pt;break-inside:auto}
+th{background:#f1f3f7;text-align:left;font-weight:700}
+th,td{border:1px solid var(--linie);padding:5px 8px;vertical-align:top}
+tr{break-inside:avoid}
+.ja{color:var(--gruen);font-weight:700}
+.nein{color:var(--rot);font-weight:700}
+.klein{font-size:8.8pt;color:var(--mu)}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bild{border:1px solid var(--linie);border-radius:10px;padding:12px;margin:10px 0;break-inside:avoid;background:#fafbfc}
+.fluss{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:9pt;text-align:center}
+.fluss .b{border:1.5px solid var(--gold);border-radius:8px;padding:8px 6px;background:#fff;flex:1}
+.fluss .b b{display:block;font-size:10pt}
+.fluss .p{color:var(--gold);font-weight:700;font-size:14pt}
+a{color:var(--blau);text-decoration:none}
+/* das Logo sitzt mitten in einem 1920x1080-Bild: Ausschnitt */
+.logo .rahmen{width:72px;height:72px;overflow:hidden;border-radius:10px;position:relative;background:#000}
+.logo .rahmen img{position:absolute;width:276px;height:auto;left:-101px;top:-37px}
+/* diese Anleitung hat viele kurze Befehle: etwas enger */
+body{font-size:10pt;line-height:1.42}
+pre{margin:4px 0 7px;padding:8px 12px}
+ol.schritte>li{padding-bottom:6px}
+.wer{margin-bottom:2px}
+.kasten{margin:8px 0;padding:8px 12px}
+h3{margin-top:12px}
+</style>
+</head>
+<body>
+<section class="titelseite">
+  <div>
+    <div class="logo"><span class="rahmen"><img src="_anleitung_assets/logo.png" alt=""></span><span class="marke">DRAGEND</span></div>
+    <h1>Your Dragend server</h1>
+    <div class="untertitel">Town bot and netplay server on the Fujitsu FUTRO S740 –<br>set up from Windows 11, using nothing but PowerShell</div>
+    <p>So far the bot and the netplay server have been running on your Windows PC. With this guide both move to
+    the FUTRO. It needs little power and runs around the clock. Token, players, leaderboards and
+    netplay key come along. <b>For netplay, your players don't have to change anything.</b></p>
+    <p>You don't need to know Linux. The commands are in the dark boxes, you can copy them.</p>
+    <div class="inhalt" style="margin-top:20px">
+      <b>Contents</b>
+      <ol>
+        <li>Overview: what runs where and what you need</li>
+        <li>Preparing the FUTRO</li>
+        <li>Preparing the old PC</li>
+        <li>Setup: one command in PowerShell</li>
+        <li>FRITZ!Box: pointing the netplay port to the FUTRO</li>
+        <li>Tailscale: Dragend Town from outside</li>
+        <li>Checking that everything runs</li>
+        <li>Daily use: status, backup, updates</li>
+        <li>If something doesn't work, restoring a backup</li>
+        <li>Appendix: everything by hand, without the script</li>
+      </ol>
+    </div>
+  </div>
+  <div class="fuss">For Ubuntu Server LTS (24.04 or 26.04), Town bot 2.2 and netplay server misternetplay v0.8 ·
+  As of December 2026 · This guide is for you as the operator, not for players.</div>
+</section>
+
+<section class="kapitel">
+  <h2>1. Overview</h2>
+  <div class="bild">
+    <div class="fluss">
+      <div class="b"><b>MiSTer</b>yours and those<br>of your players</div><div class="p">⇄</div>
+      <div class="b"><b>FUTRO S740</b>Netplay server: port 7845<br>Town bot: port 8091</div><div class="p">⇄</div>
+      <div class="b"><b>Discord</b>town channel<br>with the board</div>
+    </div>
+  </div>
+  <h3>What you need</h3>
+  <ul>
+    <li>the FUTRO with <b>Ubuntu Server LTS</b> already installed, connected to your router by <b>network cable</b></li>
+    <li>your Ubuntu <b>user name and password</b></li>
+    <li>your <b>Windows 11 PC</b> – ideally the one the bot and the netplay server have been running on</li>
+    <li>the package <b>Dragend_Server_Paket.zip</b></li>
+  </ul>
+  <h3>What is in the package</h3>
+  <table>
+    <tr><th style="width:42%">File</th><th>What for</th></tr>
+    <tr><td><code>Server-Einrichten.ps1</code></td><td>you start this on the Windows PC. It copies everything to the FUTRO and starts the setup there.</td></tr>
+    <tr><td><code>Dragend_Server_Linux.tar.gz</code></td><td>bot and netplay server for Linux. <b>Don't unpack it</b>, the script does that.</td></tr>
+    <tr><td><code>Dragend_Server_Linux.pdf</code></td><td>this guide in German</td></tr>
+  </table>
+  <h3>How to read the commands</h3>
+  <p>All commands contain two placeholders. Always put in your own details there:</p>
+  <table>
+    <tr><th style="width:30%">Placeholder</th><th>What you put in</th></tr>
+    <tr><td><code>name</code></td><td>your user name on the FUTRO</td></tr>
+    <tr><td><code>192.168.178.60</code></td><td>the IP address of the FUTRO (chapter 2)</td></tr>
+  </table>
+  <p><span class="wer">PowerShell</span> above a box means: enter it on the Windows PC.
+  <span class="wer alle">FUTRO</span> means: after logging in with <code>ssh</code>, so in the same window,
+  but on the FUTRO.</p>
+  <div class="kasten info"><b class="k">The scripts speak German</b>
+  The questions and messages of the setup scripts are in German. This guide shows the original text and says what it
+  means. Yes/no questions are answered with <code>j</code> (“ja”, yes) or just Enter for no.</div>
+  <div class="kasten info"><b class="k">Passwords stay invisible</b>
+  Linux shows nothing while you type a password, not even asterisks. Just type and press Enter.</div>
+</section>
+
+<section class="kapitel">
+  <h2>2. Preparing the FUTRO</h2>
+  <ol class="schritte">
+    <li><b class="t">Look up the IP address and fix it</b>
+      In the FRITZ!Box (<code>fritz.box</code> in the browser): <span class="pfad">Home Network → Network</span>. Click the pencil next to
+      the FUTRO. The address is shown there, for example <code>192.168.178.60</code>. Tick
+      <b>“Always assign this network device the same IPv4 address”</b> (newer versions: “Assign permanent IPv4 address”) and save. Other routers call this a fixed or static DHCP address.</li>
+    <li><b class="t">Open PowerShell</b>
+      Right-click the Windows Start button → <b>Terminal</b>.</li>
+    <li><b class="t">Log in to the FUTRO</b>
+      <span class="wer">PowerShell</span>
+      <pre>ssh name@192.168.178.60</pre>
+      The first time, Windows asks whether you trust this computer. Type <code>yes</code> and Enter, then your Ubuntu password.
+      Once you see something like <code>name@futro:~$</code>, you are on the FUTRO.</li>
+    <li><b class="t">Bring Ubuntu up to date</b>
+      <span class="wer alle">FUTRO</span>
+      <pre>sudo apt update &amp;&amp; sudo apt full-upgrade -y &amp;&amp; sudo apt clean</pre>
+      This can take a few minutes. If a blue window asks something, the default is fine (Enter).</li>
+    <li><b class="t">Check the free space</b>
+      <span class="wer alle">FUTRO</span>
+      <pre>df -h /</pre>
+      <b>Avail</b> should show at least <b>1G</b>. If it is less: chapter 9, “Running out of space”.</li>
+    <li><b class="t">Restart</b>
+      <span class="wer alle">FUTRO</span>
+      <pre>sudo reboot</pre>
+      The connection drops, that is normal.</li>
+  </ol>
+  <div class="kasten warn"><b class="k">“Connection refused” when logging in?</b>
+  Then the SSH service is missing on the FUTRO. Connect a screen and keyboard once, log in and enter:
+  <code>sudo apt install -y openssh-server</code></div>
+  <h3>Starting by itself after a power cut</h3>
+  <p>For this you need a screen and keyboard on the FUTRO once. Press <b>F2</b> repeatedly while switching on, then in the BIOS
+  under <span class="pfad">Power</span> set <b>Power Failure Recovery</b> to <b>Always On</b>, save and exit.
+  Depending on the BIOS version the entry may have a slightly different name.</p>
+</section>
+
+<section class="kapitel">
+  <h2>3. Preparing the old PC</h2>
+  <ol class="schritte">
+    <li><b class="t">Find the two folders</b>
+      <table>
+        <tr><th style="width:34%">Folder</th><th>How to recognise it</th></tr>
+        <tr><td><b>Town bot</b></td><td>It contains <code>Dragend-Town-Bot.exe</code>, <code>town_bot.json</code> and <code>town.db</code>.</td></tr>
+        <tr><td><b>Netplay server</b></td><td>It contains <code>netplay-server.exe</code>, <code>netplay-server.ini</code> and the folder <code>data</code>.</td></tr>
+      </table>
+      Both can be the same folder.</li>
+    <li><b class="t">Copy the paths</b>
+      Right-click the folder in Explorer → <b>“Copy as path”</b>. You need them in a moment for the setup.</li>
+    <li><b class="t">Close the bot and the netplay server</b>
+      Close both windows. If they start with Windows, remove them from startup as well.</li>
+  </ol>
+  <div class="kasten warn"><b class="k">The folder “data” is important</b>
+  It holds the certificate of the netplay server. Every MiSTer remembers it on the first connection and refuses any
+  other one afterwards. If the folder is missing after the move, no player can get onto the server any more. The script
+  takes it along automatically and warns you if it is missing.</div>
+  <div class="kasten warn"><b class="k">Never two bots at once</b>
+  If the old and the new bot run with the same token, both answer in Discord. Don't start the old one again after the move.</div>
+  <div class="kasten tipp"><b class="k">Don't delete anything</b>
+  The script only copies. Keep the old folders for a few weeks. If something doesn't work, simply start the old programs again.</div>
+</section>
+
+<section class="kapitel">
+  <h2>4. Setup: one command in PowerShell</h2>
+  <ol class="schritte">
+    <li><b class="t">Unpack the package</b>
+      Right-click <code>Dragend_Server_Paket.zip</code> → <b>“Extract All”</b>.</li>
+    <li><b class="t">Open PowerShell in this folder</b>
+      Open the unpacked folder, right-click an empty spot → <b>“Open in Terminal”</b>.</li>
+    <li><b class="t">Start the setup</b>
+      <span class="wer">PowerShell</span>
+      <pre>powershell -ExecutionPolicy Bypass -File .\Server-Einrichten.ps1</pre>
+      <span class="klein">Otherwise Windows does not run scripts from elsewhere. The exception applies to this one call only.</span></li>
+    <li><b class="t">Answer the questions</b>
+      <table>
+        <tr><th style="width:40%">Question</th><th>Meaning and answer</th></tr>
+        <tr><td>IP-Adresse des Linux-Rechners</td><td>IP address of the Linux computer: the address from chapter 2</td></tr>
+        <tr><td>Dein Benutzername dort</td><td>your user name there: your Ubuntu user</td></tr>
+        <tr><td>Ordner des Town-Bots</td><td>folder of the Town bot: paste the path (right-click), Enter</td></tr>
+        <tr><td>Ordner des Netplay-Servers</td><td>folder of the netplay server: paste the path, Enter</td></tr>
+        <tr><td><code>password:</code> (twice)</td><td>your Ubuntu password: once for copying, once for starting</td></tr>
+        <tr><td>Sind beide auf dem alten Rechner beendet?</td><td>Are both closed on the old computer? <code>j</code></td></tr>
+        <tr><td><code>[sudo] password</code></td><td>your Ubuntu password once more</td></tr>
+        <tr><td>Auf deutsche Zeit stellen?</td><td>Set to German time? <code>j</code> for yes. Only asked if the clock is on UTC. Outside
+          Germany press Enter and set your own zone later, e.g. <code>sudo timedatectl set-timezone Europe/London</code></td></tr>
+      </table></li>
+  </ol>
+  <p>After that everything runs by itself, usually within a few minutes. At the end it says
+  (<code>laeuft</code> = running, <code>Freier Platz</code> = free space):</p>
+  <pre>Dragend-Server
+  Netplay-Server     laeuft
+  Town-Bot           laeuft
+  Adresse            192.168.178.60  (Town: Port 8091, Netplay: Port 7845)
+  Von aussen (Town)  Tailscale ist nicht installiert
+  Freier Platz       3,1G von 7,3G</pre>
+  <div class="kasten tipp"><b class="k">Interrupted?</b>
+  Simply start the same command again. What is already set up is never overwritten.</div>
+  <h3>From scratch, without an old PC</h3>
+  <p>Add <code>-Neu</code> to the command. The setup then asks for the bot token from Discord (as the EXE does), and the
+  netplay server gets a new key. For the port and address of the bot just press Enter.</p>
+</section>
+
+<section class="kapitel">
+  <h2>5. FRITZ!Box: pointing the netplay port to the FUTRO</h2>
+  <p>So far the FRITZ!Box has been sending the netplay port <b>7845</b> to your old PC. From now on it has to go to the FUTRO.
+  With another router look for “port forwarding”; the values are the same.</p>
+  <ol class="schritte">
+    <li><b class="t">Delete the old port sharing</b>
+      <span class="pfad">Internet → Permit Access → Port Sharing</span>. Remove the sharing for 7845 from the old PC and apply.
+      A port can only ever go to one device.</li>
+    <li><b class="t">Add the FUTRO</b>
+      <b>“Add Device for Sharing”</b> → choose the FUTRO → <b>“New Sharing”</b> → <b>Port sharing</b>.</li>
+    <li><b class="t">Create two sharings</b>
+      <table>
+        <tr><th>Protocol</th><th>Port to device</th><th>through port</th><th>Port requested externally</th></tr>
+        <tr><td><b>UDP</b></td><td>7845</td><td>7845</td><td>7845</td></tr>
+        <tr><td><b>TCP</b></td><td>7845</td><td>7845</td><td>7845</td></tr>
+      </table>
+      Choose “Other application” for each, then apply everything.</li>
+  </ol>
+  <div class="kasten tipp"><b class="k">Your MyFRITZ! address stays the same</b>
+  It belongs to the FRITZ!Box and not to the PC. That is why address and key stay correct for all players.</div>
+  <div class="kasten warn"><b class="k">Open only 7845</b>
+  Port 22 (SSH) must never be open to the internet. You don't need to open port 8091 here either, Tailscale takes care of that in the next chapter.</div>
+</section>
+
+<section class="kapitel">
+  <h2>6. Tailscale: Dragend Town from outside</h2>
+  <p>Players outside your home network reach the town through <b>Tailscale Funnel</b>. So far that ran on the old PC and
+  now moves along. If you only use the town at home, skip this chapter.</p>
+  <ol class="schritte">
+    <li><b class="t">Switch it off on the old PC</b>
+      <span class="wer">PowerShell</span>
+      <pre>tailscale funnel reset</pre></li>
+    <li><b class="t">Install it on the FUTRO</b>
+      <span class="wer">PowerShell</span>
+      <pre>ssh name@192.168.178.60</pre>
+      <span class="wer alle">FUTRO</span>
+      <pre>curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up</pre>
+      A link appears. Open it in the browser on the PC and sign in with <b>the same Tailscale account</b> as before.</li>
+    <li><b class="t">Give the FUTRO the old name</b>
+      Then the address of the town stays the same and nobody has to change anything. In the browser, open
+      <code>login.tailscale.com/admin/machines</code>:
+      <ul>
+        <li>for the <b>old PC</b>: menu <b>⋯ → Edit machine name</b> → for example <code>old-pc</code></li>
+        <li>for the <b>FUTRO</b>: menu <b>⋯ → Edit machine name</b> → the previous name of the old PC</li>
+      </ul></li>
+    <li><b class="t">Disable key expiry</b>
+      On the same page, for the FUTRO: <b>⋯ → Disable key expiry</b>. Otherwise Tailscale signs the FUTRO out after 180 days, and the
+      town is suddenly gone from outside.</li>
+    <li><b class="t">Switch on Funnel</b>
+      <span class="wer alle">FUTRO</span>
+      <pre>sudo tailscale funnel --bg 8091
+tailscale funnel status</pre>
+      If a link for enabling it appears, open and confirm it. Funnel keeps running after a restart.</li>
+    <li><b class="t">Test it</b>
+      Switch off Wi-Fi on your phone and open the <code>https://…ts.net</code> address shown. The first time it can take a few minutes.
+      The Dragend Town Bot answers.</li>
+  </ol>
+  <div class="kasten info"><b class="k">A new address instead of the old one?</b>
+  If you did not swap the names, the town gets a new address. Then enter it in Discord with
+  <code>/town-adresse https://…ts.net</code>. Every player changes the Town server in Dragend once. Their personal
+  key stays valid.</div>
+</section>
+
+<section class="kapitel">
+  <h2>7. Checking that everything runs</h2>
+  <ol class="schritte">
+    <li><b class="t">Restart test</b>
+      <span class="wer">PowerShell</span>
+      <pre>ssh -t name@192.168.178.60 sudo reboot</pre>
+      Wait two minutes, then:
+      <pre>ssh name@192.168.178.60 dragend_server_linux/status.sh</pre>
+      Both must say <b>laeuft</b> (running).</li>
+    <li><b class="t">Discord</b>
+      Enter <code>/wer</code> and <code>/netplay</code> in the town channel. The bot answers, the board is there.
+      <code>/netplay-adresse</code> without anything shows the address that players get. It must be your MyFRITZ! address with
+      <code>:7845</code>.</li>
+    <li><b class="t">Your own MiSTer</b>
+      If its Town server is still the home network address of the <b>old PC</b>, change it: on the PC open
+      <code>http://&lt;IP of the MiSTer&gt;:8090</code> → tab <b>Town</b> → Town server
+      <code>http://192.168.178.60:8091</code> → Save → Test message.</li>
+    <li><b class="t">Netplay</b>
+      On the MiSTer choose <span class="pfad">Netplay → Host</span> and load a game. The room appears in the town channel. Finally,
+      test once with a player from outside.</li>
+  </ol>
+  <div class="kasten tipp"><b class="k">All good?</b>
+  Then make the first backup right away (chapter 8). The old PC is no longer needed for town and netplay.</div>
+</section>
+
+<section class="kapitel">
+  <h2>8. Daily use: status, backup, updates</h2>
+  <p>You enter all commands on the Windows PC in the <span class="wer">PowerShell</span>.</p>
+  <h3>Is everything running?</h3>
+  <pre>ssh name@192.168.178.60 dragend_server_linux/status.sh</pre>
+  <h3>Watching what the bot is doing</h3>
+  <pre>ssh -t name@192.168.178.60 sudo journalctl -u dragend-town-bot -f</pre>
+  <p>Stop with <b>Ctrl+C</b>. For the netplay server use <code>netplay-server</code> instead of <code>dragend-town-bot</code>.</p>
+  <h3>Restarting</h3>
+  <pre>ssh -t name@192.168.178.60 sudo systemctl restart dragend-town-bot netplay-server</pre>
+  <h3>Backing up – ideally once a month</h3>
+  <pre>ssh -t name@192.168.178.60 dragend_server_linux/sicherung.sh
+scp name@192.168.178.60:dragend-sicherung/* .</pre>
+  <p>The second command fetches the backups into the folder your PowerShell is in right now. The file contains token, players,
+  keys and certificate. <b>Keep it private.</b></p>
+  <h3>Updating Ubuntu – about once a month</h3>
+  <pre>ssh -t name@192.168.178.60 "sudo apt update &amp;&amp; sudo apt upgrade -y &amp;&amp; sudo apt clean"</pre>
+  <p>Ubuntu Server fetches important security updates by itself.</p>
+  <h3>A new version of the bot or the netplay server</h3>
+  <p>Unpack the new package, open PowerShell there and start with <code>-Neu</code>. Token, players and keys stay.</p>
+  <pre>powershell -ExecutionPolicy Bypass -File .\Server-Einrichten.ps1 -Neu</pre>
+  <div class="kasten warn"><b class="k">Don't update the netplay server on its own</b>
+  Dragend sets up netplay <b>v0.8</b> on the MiSTers. The server has its own admin page with an update button.
+  Only use it when the MiSTers get the new version too.</div>
+</section>
+
+<section class="kapitel">
+  <h2>9. If something doesn't work</h2>
+  <table>
+    <tr><th style="width:34%">Problem</th><th>Solution</th></tr>
+    <tr><td><code>Connection timed out</code></td><td>Wrong IP or the FUTRO is off. Check the address in the FRITZ!Box under <span class="pfad">Home Network → Network</span>.</td></tr>
+    <tr><td><code>Connection refused</code></td><td>The SSH service is missing on the FUTRO (chapter 2, red box).</td></tr>
+    <tr><td><code>Permission denied</code></td><td>User name or password is wrong. Upper and lower case matter. It is the Ubuntu password, not the Windows one.</td></tr>
+    <tr><td><code>REMOTE HOST IDENTIFICATION HAS CHANGED</code></td><td>You have reinstalled Ubuntu. In PowerShell: <code>ssh-keygen -R 192.168.178.60</code>, then try again.</td></tr>
+    <tr><td><code>ssh</code> is not recognised</td><td>Windows: <span class="pfad">Settings → System → Optional features</span> → add “OpenSSH Client”.</td></tr>
+    <tr><td>Town-Bot: LAEUFT NICHT<br>(not running)</td><td>The log shows the reason (chapter 8, “Watching”).
+      “Discord lehnt den Token ab” (Discord rejects the token): get a new token in the developer portal, then on the FUTRO <code>nano ~/dragend-town/town_bot.json</code>,
+      enter it after <code>"token":</code>, save with Ctrl+O and Enter, close with Ctrl+X and restart the bot.</td></tr>
+    <tr><td>The bot answers twice</td><td>The old bot is still running on the PC. Close it there and remove it from startup.</td></tr>
+    <tr><td>The MiSTer says “the server's certificate is not the one kept”</td><td>The folder <code>data</code> did not move along. Best to catch up on that (see below). Otherwise every player has to delete the line with your
+      server in <code>/media/fat/netplay/servers.txt</code> on their SD card.</td></tr>
+    <tr><td>Netplay only works at home</td><td>Chapter 5: both sharings (UDP <b>and</b> TCP) must point to the FUTRO.</td></tr>
+    <tr><td>The town only works at home</td><td>Chapter 6: <code>tailscale funnel status</code> on the FUTRO. Does <code>/town-adresse</code> in Discord show the same address?</td></tr>
+    <tr><td><code>… mit einem ANDEREN Schluessel</code> (with a DIFFERENT key) during setup</td><td>A new netplay server is already running on the FUTRO. See below.</td></tr>
+  </table>
+  <h3>Taking over the old netplay server later</h3>
+  <p>Put the current one on the FUTRO aside and then start the setup from chapter 4 again:</p>
+  <span class="wer alle">FUTRO</span>
+  <pre>sudo sh dragend_server_linux/netplay/install-linux.sh remove
+sudo mv /opt/netplay-server /opt/netplay-server.beiseite</pre>
+  <h3 style="break-before:page">Running out of space</h3>
+  <p>The SSD has only 8 GB. Bot and netplay server together need less than 200 MB, Ubuntu takes most of it. Cleaning up:</p>
+  <span class="wer alle">FUTRO</span>
+  <pre>sudo apt autoremove --purge -y &amp;&amp; sudo apt clean
+sudo journalctl --vacuum-size=100M</pre>
+  <p>If <code>sudo vgs</code> still shows free space under <b>VFree</b>, Ubuntu is not using the whole SSD. Then this helps:</p>
+  <pre>sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv</pre>
+  <h3>Restoring a backup (new SSD or another computer)</h3>
+  <p>First copy the package and the backup (<code>DATUM</code> stands for the date in the file name), then on the fresh Ubuntu:</p>
+  <pre>scp Dragend_Server_Linux.tar.gz dragend-server-DATUM.tar.gz name@192.168.178.60:
+ssh name@192.168.178.60</pre>
+  <span class="wer alle">FUTRO</span>
+  <pre>tar xzf Dragend_Server_Linux.tar.gz
+tar xzf dragend-server-DATUM.tar.gz -C dragend_server_linux/umzug
+cd dragend_server_linux
+./einrichten.sh</pre>
+</section>
+
+<section class="kapitel">
+  <h2>10. Appendix: everything by hand, without the script</h2>
+  <p>Only needed if <code>Server-Einrichten.ps1</code> does not run for you. Close the bot and the netplay server on the old PC first.
+  Open PowerShell in the unpacked package folder and adjust the two paths.</p>
+  <span class="wer">PowerShell</span>
+  <pre>$bot = "C:\Dragend-Town-Bot"
+$netplay = "C:\Netplay\Server"
+$ziel = "name@192.168.178.60"
+
+scp Dragend_Server_Linux.tar.gz "${ziel}:"
+ssh $ziel tar xzf Dragend_Server_Linux.tar.gz
+$umzug = "${ziel}:dragend_server_linux/umzug/"
+scp "$bot\town_bot.json" "$bot\town.db" $umzug
+scp -r "$netplay\netplay-server.ini" "$netplay\data" $umzug
+ssh -t $ziel "cd dragend_server_linux &amp;&amp; ./einrichten.sh"</pre>
+  <h3>What is where on the FUTRO</h3>
+  <table>
+    <tr><th style="width:44%">Place</th><th>Content</th></tr>
+    <tr><td><code>~/dragend_server_linux</code></td><td>the unpacked package with <code>einrichten.sh</code> (setup), <code>status.sh</code> and <code>sicherung.sh</code> (backup)</td></tr>
+    <tr><td><code>~/dragend-town</code></td><td>the bot with <code>town_bot.json</code> (token) and <code>town.db</code> (players)</td></tr>
+    <tr><td><code>/opt/netplay-server</code></td><td>the netplay server with <code>netplay-server.ini</code> (key) and <code>data</code> (certificate)</td></tr>
+    <tr><td><code>~/dragend-sicherung</code></td><td>the last ten backups</td></tr>
+    <tr><td><code>~/dragend_server_linux/umzug-erledigt-…</code></td><td>the files taken over from the old PC. Once everything runs you can delete the folder.</td></tr>
+  </table>
+  <h3>Security</h3>
+  <ul>
+    <li>Don't pass on token, netplay key or backups. Only players get the netplay key.</li>
+    <li>The netplay server writes its key to the log at start. So never post its logs in public.</li>
+    <li>Bot and netplay server do not run as administrator (root). Only the service in question can read its files with secrets.</li>
+    <li>On a fresh setup the server does not hand out games (<code>games=off</code>). When moving, your previous setting stays.</li>
+  </ul>
+  <p class="klein">Netplay server: misternetplay v0.8 by vivitheblackmage, GPL-3.0, unmodified, source code:
+  <a href="https://github.com/vivitheblackmage/misternetplay">github.com/vivitheblackmage/misternetplay</a>.
+  Tailscale: <a href="https://tailscale.com/docs/reference/tailscale-cli/funnel">Funnel</a>,
+  <a href="https://tailscale.com/docs/features/access-control/key-expiry">Key expiry</a>,
+  <a href="https://tailscale.com/docs/concepts/machine-names">Machine names</a>.</p>
+</section>
+</body>
+</html>
