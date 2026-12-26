@@ -16347,3 +16347,16 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   Sprachen) und `netplay_raeume` (Deutsch) der Schluss.
 - `test_speicherplatz.py` stellt fuer Test 5 auf Deutsch, denn die Vorgabe
   ohne Sprachdatei ist Englisch.
+
+## Nachtrag Build 463: Blaettern haelt am Rand
+
+- `nav_anwenden()`: weiter als ein Eintrag (Seite, Reihe) wird am Anfang und
+  Ende begrenzt. Vorher `% laenge`: bei 20 Kategorien und 15 je Seite ging
+  "rechts" 0, 15, 10, 5, 0 und nie zu "System".
+- NEU der Schalter `reihe`: hoch/runter im Raster und in der Kachelwand halten
+  in der ersten und letzten Reihe, die Spalte bleibt. `NAV_FLAECHE` nennt die
+  beiden Ansichten an einer Stelle.
+- GEAENDERT in `test_scrolltempo_sprung.py`: die Gegenprobe "laeuft es herum"
+  mit fuenf Spalten erwartet jetzt den letzten Eintrag. Ebenso Test 5 in
+  `test_bench_tastendruck.py` fuer Weiten ueber eins.
+- PRUEFUNG: `test_blaettern_ende_463.py`, auch durch die echte Hauptschleife.

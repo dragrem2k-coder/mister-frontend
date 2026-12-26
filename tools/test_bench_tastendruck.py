@@ -315,8 +315,11 @@ if NAV is not None:
                         # tut nav_anwenden(), wenn gestaute_schritte()
                         # n-1 meldet. Hier von Hand, weil kein Puffer
                         # beteiligt sein soll.
-                        c.item_i = (start + weite * n
-                                    * (-1 if act == "up" else 1)) % gesamt
+                        ziel = start + weite * n * (
+                            -1 if act == "up" else 1)
+                        # Build 463: weiter als ein Eintrag haelt am Rand
+                        c.item_i = (ziel % gesamt if weite == 1 else
+                                    max(0, min(gesamt - 1, ziel)))
                         if a.item_i != c.item_i:
                             _schief.append((gesamt, weite, n, act, start,
                                             a.item_i, c.item_i))

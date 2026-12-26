@@ -461,7 +461,7 @@ geprüft, ohne echten Netzwerkverkehr zu erzeugen.
 | Eingabe                          | Funktion |
 |-------------------------------------|----------|
 | Hoch/Runter                        | Einzelne Position navigieren (beschleunigt beim Halten: 1->2->4->10) |
-| Links/Rechts                       | Seitenweise blättern (wächst beim Halten: 1->2->3->5 Bildschirmseiten) |
+| Links/Rechts                       | Seitenweise blättern, hält am Anfang und Ende der Liste an (beim Halten nach kurzer Zeit zwei Seiten je Schritt) |
 | Enter/A                            | Kategorie/Ordner öffnen bzw. Spiel/Script starten |
 | ESC/B                              | Eine Ordner-/Menüebene zurück; im Hauptmenü: Beenden-Bestätigung |
 | Ein Buchstabe (Tastatur, A-Z)      | Direktsprung zum nächsten Eintrag mit diesem Anfangsbuchstaben |
@@ -3335,6 +3335,12 @@ nebeneinander - also geht man mit links/rechts einen weiter.
 Hoch/runter sind dort nicht tot: sie blättern eine Seite weiter, also
 genau das, was in der Liste links/rechts tun. Die Kachelwand ist eine
 Fläche wie das Raster, das Dashboard eine Liste wie die Liste.
+
+**Am Rand der Liste** (seit Build 463): Ein Schritt um einen Eintrag läuft
+herum, vom letzten geht es zum ersten und umgekehrt. Eine ganze Seite hält
+dagegen am ersten und letzten Eintrag an. Im Raster und in der Kachelwand
+bleiben hoch/runter in der ersten und letzten Reihe stehen, in derselben
+Spalte.
 
 **Auch Ebenen aus lauter Ordnern** eines Systems folgen seit Build 444
 der eingestellten Ansicht – jeder Ordner hat jetzt ein Bild mit seinem

@@ -13,6 +13,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.4 — noch nicht veröffentlicht
 
+- **Seitenweises Blättern hält am Anfang und am Ende der Liste an.** Bisher
+  sprang es über das Ende hinweg an eine Stelle weiter vorn. Dabei wurden
+  Einträge übersprungen, und in der Kategorienliste ging es scheinbar rückwärts
+  oder an „System“ vorbei. Das gilt für alle Ansichten, im Raster und in der
+  Kachelwand auch für hoch/runter. Schritt für Schritt geht es weiter herum:
+  vom ersten Eintrag mit „hoch“ zum letzten.
 - **„Was macht das?“ jetzt auch auf Englisch.** Steht Dragend auf Englisch,
   erscheinen die Erklärungen zu allen Punkten des Systemmenüs auf Englisch,
   mit Vorgabe und Hinweisen. Bisher gab es sie nur auf Deutsch. Auf der Röhre

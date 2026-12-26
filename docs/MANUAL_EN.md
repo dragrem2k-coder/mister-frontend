@@ -416,7 +416,7 @@ real network traffic.
 | Input                            | Function |
 |-------------------------------------|----------|
 | Up/Down                            | Navigate one position (accelerates when held: 1->2->4->10) |
-| Left/Right                         | Page through (grows when held: 1->2->3->5 screen pages) |
+| Left/Right                         | Page through, stops at the start and end of the list (when held, two pages per step after a moment) |
 | Enter/A                            | Open category/folder or launch game/script |
 | ESC/B                              | Back one folder/menu level; in the main menu: quit confirmation |
 | A single letter (keyboard, A-Z)    | Jump directly to the next entry with that initial letter |
@@ -2957,6 +2957,11 @@ left/right is what moves you one along. Up/down are not dead there:
 they page one further, which is exactly what left/right do in the
 list. The tile wall is a surface like the grid, the dashboard a list
 like the list.
+
+**At the edge of the list** (since build 463): a step of one entry wraps
+around, from the last to the first and the other way round. A whole page
+stops at the first and the last entry instead. In the grid and the tile
+wall, up/down stay in the first and the last row, in the same column.
 
 **Levels made of folders only** follow the chosen view for a system since
 build 444 – every folder now has a picture with its name. In the list

@@ -199,8 +199,8 @@ try:
           f.item_i == 9, f.item_i)
     f.item_i = 17
     f.nav_anwenden("down", items, 5)
-    check("GEGENPROBE: ohne Weite laeuft es herum wie bisher",
-          f.item_i == 2, f.item_i)
+    check("GEGENPROBE: weiter als ein Eintrag haelt am Ende (Build 463)",
+          f.item_i == 19, f.item_i)
     class Alt:
         def gestaute_schritte(self, act, maximal=None):
             return 0

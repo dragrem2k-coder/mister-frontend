@@ -1839,6 +1839,10 @@ class VorarbeitFaden(object):
                     self._cv.notify_all()
 
 
+# Ansichten als Flaeche: hoch/runter wechselt die Reihe (nav_schritte)
+NAV_FLAECHE = ("raster", "kachelwand")
+
+
 class Frontend:
     """
     Seit v1.8 zweiseitig:
@@ -37113,13 +37117,13 @@ class Frontend:
         Kategorien liegen untereinander, dort ist der Rueckfall genau
         richtig. Es einzutragen, nur damit es erwaehnt ist, waere
         eine Zeile, die nichts tut."""
-        if ansicht in ("raster", "kachelwand"):
+        if ansicht in NAV_FLAECHE:
             return max(1, getattr(self, spalten_merker, 1)), move_step
         if ansicht in ("galerie", "karussell", "coverflow"):
             return page_step, move_step
         return move_step, page_step
 
-    def nav_anwenden(self, act, items, weite, zusammen=True):
+    def nav_anwenden(self, act, items, weite, zusammen=True, reihe=False):
         """EINEN Navigationsschritt anwenden - und gestaute mitnehmen.
 
         HERAUSGELOEST (Build 308), und zwar aus genau einem Grund: der
@@ -37145,6 +37149,18 @@ class Frontend:
         Geraet: ohne diesen Schalter waere "Build 307 wirkt" eine
         Behauptung, mit ihm sind es zwei Zahlen nebeneinander.
 
+        AM ENDE DER LISTE (Build 463). NUTZER: "kurz bevor man das Ende
+        erreicht, landet man ploetzlich wieder am Anfang der Liste (mit
+        einem gewissen Versatz), wodurch die letzten Eintraege einfach
+        uebersprungen werden". Bis dahin lief jeder Schritt herum, auch
+        eine ganze Seite. Bei 20 Kategorien und 15 je Seite ging "rechts"
+        damit von 0 auf 15, 10, 5 und wieder 0: scheinbar rueckwaerts,
+        und an "System" immer vorbei. Seitdem:
+            ein Eintrag weit    laeuft herum, wie immer
+            weiter              haelt am ersten und letzten Eintrag an
+            reihe=True          (Raster, Kachelwand: hoch/runter) bleibt in
+                                der ersten und letzten Reihe, Spalte gleich
+
         Rueckgabe: wieviele Druecker dieser eine Schritt abgedeckt hat.
         """
         # Build 336: die Weite einer Wiederholung auf Stufe 3x/4x (siehe
@@ -37166,6 +37182,12 @@ class Frontend:
 
         def neu(idx, laenge):
             ziel = idx + schritt
+            if weite > 1:
+                if reihe and not 0 <= ziel < laenge:
+                    ziel = idx % weite
+                    if not rueck:
+                        ziel += (laenge - 1) // weite * weite
+                return max(0, min(laenge - 1, ziel))
             # Build 336: ein Sprung ueber mehrere Zeilen haelt am Ende
             # der Liste an, statt irgendwo am Anfang zu landen. Erst
             # der naechste Schritt (vom letzten Eintrag aus) laeuft wie
@@ -38426,7 +38448,12 @@ class Frontend:
                                else kat_links_rechts) if self.page == 0
                               else (hoch_runter if _hoch_runter
                                     else links_rechts))
-                    self.nav_anwenden(act, items, _weite)
+                    _ansicht = (self.aktuelle_ansicht_haupt()
+                                if self.page == 0
+                                else self.aktuelle_ansicht())
+                    self.nav_anwenden(
+                        act, items, _weite,
+                        reihe=_hoch_runter and _ansicht in NAV_FLAECHE)
                 elif act in ("list_start", "list_end"):
                     # NEUES FEATURE (Build 114, aus IDEEN_Bedienbarkeit
                     # Punkt 3): an den Anfang / ans Ende. Bei 3500

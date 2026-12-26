@@ -13,6 +13,11 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.4 — not released yet
 
+- **Paging stops at the start and the end of the list.** It used to jump past
+  the end to somewhere near the start. Entries were skipped, and in the list of
+  categories it seemed to go backwards or to miss "System". This covers all
+  views, in the grid and the tile wall also up/down. Single steps still wrap
+  around: from the first entry, "up" takes you to the last.
 - **"What does this do?" now in English too.** With Dragend set to English, the
   explanations for every item of the system menu appear in English, with the
   default and notes. They used to be in German only. On a CRT the last line of

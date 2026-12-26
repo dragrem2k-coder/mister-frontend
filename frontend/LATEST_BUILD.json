@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-462",
-  "summary": "„Was macht das?“ im Systemmenü jetzt auch auf Englisch: Steht Dragend auf Englisch, erscheinen alle Erklärungen mit Vorgabe und Hinweisen auf Englisch.",
-  "details": "BUILD 462. Die englischen Texte ziehen aus tools/system_erklaert_en.py nach fe/system_texte_en.py; fe/system_texte.py wählt mit in_sprache() nach der Menüsprache. Fehlt einer, erscheint der deutsche mit Hinweis. Test: test_erklaerung_englisch_462.py."
+  "build_id": "2026-11-28-463",
+  "summary": "Seitenweises Blättern hält jetzt am Anfang und Ende der Liste an, statt darüber hinwegzuspringen. In allen Ansichten, auch in der Kategorienliste. Einzelschritte laufen weiter herum.",
+  "details": "BUILD 463. nav_anwenden(): weiter als ein Eintrag wird am Rand begrenzt statt modulo gerechnet. Mit reihe=True (Raster, Kachelwand, hoch/runter) bleibt die Spalte gleich. Gemeldet von einem Nutzer. Test: test_blaettern_ende_463.py."
 }
