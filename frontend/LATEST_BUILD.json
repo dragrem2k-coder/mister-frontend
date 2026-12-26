@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-460",
-  "summary": "Nach dem Einschalten ist das Menü früher da: Dragend sieht nicht mehr für jedes Kategoriebild einzeln auf der Karte nach. Beim Herunterfahren startet Dragend nicht mehr noch einmal.",
-  "details": "BUILD 460. Der Aufbau meldet dem Logo-Lader alle Kategoriebilder, die im Speicher fehlen, ohne auf der Karte nachzusehen (2,7 s im Protokoll). frontend_boot.sh erkennt user-startup.sh stop/restart und rcK. Test: test_start_460.py."
+  "build_id": "2026-11-28-461",
+  "summary": "Die Spieleliste ist beim Start sofort da: Dragend zeigt die gemerkte Liste und prüft nebenher, ob sich etwas geändert hat. Fehlt ein Laufwerk noch, wartet es wie bisher. Das Dashboard blättert etwas leichter.",
+  "details": "BUILD 461. scan_games_vorladen() gibt die gemerkte Liste heraus, bevor der Fingerabdruck gebildet ist (1,56 s im Protokoll); _vorlauf_nachher() liest Änderungen in Ruhe nach. Dashboard: Liste in einem Zug. Tests: test_gemerkte_liste_461.py, test_dashboard_461.py."
 }

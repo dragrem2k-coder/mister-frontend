@@ -3384,7 +3384,13 @@ class Frontend:
             self._romwacht.merken(self._beobachtete_ordner(),
                                   SCAN.letzter_abdruck())
         self._aufr_faellig = True        # Build 442: _aufraeum_tick()
-        self._rom_melder_starten()
+        # Build 461: wird die Liste beim Start noch geprueft, sind die
+        # Ordner kalt - das Anmelden kostete dann, was gerade gespart
+        # wurde. Es kommt, sobald die Pruefung fertig ist.
+        self._vorlauf_offen = (_beim_start
+                               and SCAN.vorlauf_laeuft())
+        if not self._vorlauf_offen:
+            self._rom_melder_starten()
         if hasattr(self, "_t_letzte_marke"):
             self._startmarke("davon ROM-Waechter angemeldet")
             # BUILD 303: und daneben, was der Vorlauf davon getragen
@@ -10951,6 +10957,9 @@ class Frontend:
         weiter auf den naechsten sicheren Moment gewartet - sonst
         koennten die NAS-Spiele fuer den Rest der Sitzung stumm
         verschwinden, nur weil das Zeitfenster ungluecklich lag."""
+        if self._vorlauf_offen:
+            self._vorlauf_nachher()
+            return
         if self._late_mount_rescan_done:
             return
         now = time.monotonic()
@@ -11023,6 +11032,30 @@ class Frontend:
         LOG("_maybe_rescan_for_late_mount: ziehe Spieleliste automatisch nach")
         self._late_mount_rescan_done = True
         self._rebuild_categories_preserving_selection(force_rescan=True)
+
+    _vorlauf_offen = False           # Build 461
+
+    def _vorlauf_nachher(self):
+        """BUILD 461: beim Start stand die gemerkte Spieleliste da, bevor
+        geprueft war, ob sie noch stimmt (siehe scan_games_vorladen()). Ist
+        die Pruefung fertig: den ROM-Waechter anmelden, und hat sich etwas
+        geaendert, die Liste nachlesen - auf der Hauptseite und in Ruhe,
+        wie bei einem Laufwerk, das spaeter dazukommt."""
+        passt = SCAN.vorlauf_geprueft()
+        if passt is None and SCAN.vorlauf_laeuft():
+            return
+        if self._nav_active():
+            return
+        if SCAN.vorlauf_veraltet():
+            if self.page != 0 or self.confirm_quit or self._search_mode:
+                return
+            self._vorlauf_offen = False
+            LOG("Spieleliste hat sich seit dem letzten Mal geaendert - "
+                "lese die geaenderten Systeme nach")
+            self._rebuild_categories_preserving_selection()
+            return
+        self._vorlauf_offen = False
+        self._rom_melder_starten()
 
     def _maybe_retry_clock(self):
         """Periodisch (aus draw(), gleiches Muster wie _maybe_retry_ra())
@@ -15616,15 +15649,25 @@ class Frontend:
             return False
         if self.cat_i >= len(self.cats):
             self.cat_i = 0
-        if stil == "kachelwand":
-            self._draw_cats_kachelwand(message, flip)
-        elif stil == "dashboard":
-            self._draw_cats_dashboard(message, flip)
-        elif stil == "karussell":
-            self._draw_cats_karussell(message, flip)
-        else:
-            return False
+        self._kat_zug = None
+        self._kat_zug = self._kat_zaehlwerk()
+        try:
+            if stil == "kachelwand":
+                self._draw_cats_kachelwand(message, flip)
+            elif stil == "dashboard":
+                self._draw_cats_dashboard(message, flip)
+            elif stil == "karussell":
+                self._draw_cats_karussell(message, flip)
+            else:
+                return False
+        finally:
+            self._kat_zug = None
         return True
+
+    # Build 461: die Zahlen fuer die Dauer EINES Zeichenschritts. Das
+    # Dashboard fragt bis zu 40mal danach, und jedes Mal wurde geprueft, ob
+    # sich eine Kategorie geaendert hat.
+    _kat_zug = None
 
     def _kat_zaehlwerk(self):
         """Die Eintragszahl JEDER Kategorie - in einem Zug gezaehlt.
@@ -15662,6 +15705,8 @@ class Frontend:
         sie werden hier nicht gezaehlt (siehe _kat_favoriten()), und
         eine Signatur, die auf etwas reagiert, das sie gar nicht
         betrifft, wirft den Zaehler grundlos weg."""
+        if self._kat_zug is not None:
+            return self._kat_zug
         sig = (len(self.cats), self.cats[0][0] if self.cats else "",
                versionen_buendeln())
         merk = getattr(self, "_kat_zahlen_cache", None)
@@ -16075,6 +16120,44 @@ class Frontend:
         fb.text(x + lw - 4 * s - zb, y + (zh - 2 * s - 8 * tn) // 2,
                 zahl, tn, C_DIM if not markiert else C_TEXT, grund)
 
+    def _dash_zeilen_zeichnen(self, geo, anzahl, markiert):
+        """BUILD 461: alle Zeilen der linken Spalte in einem Zug - wenn das
+        Fenster wandert, also bei jedem Schritt mit gehaltener Taste am
+        unteren Rand.
+
+        Dieselben Bildpunkte wie anzahl x _dash_zeile_zeichnen(), nur ohne
+        fuer jede der 18 Zeilen einzeln Hintergrund, Rechteck und zwei
+        Texte zu beauftragen und die Zaehlung jedes Mal neu zu holen.
+        tools/test_dashboard_461.py vergleicht beide Wege."""
+        fb = self.fb
+        s, tn = geo["s"], geo["tn"]
+        x, lw, zh = geo["ox"], geo["lw"], geo["zh"]
+        oben = geo["oben"]
+        self._restore_row_bg(x, oben, lw, zh * anzahl)
+        zahlen = self._kat_zaehlwerk()["zahlen"]
+        texte = []
+        for platz in range(anzahl):
+            i = self.cat_scroll + platz
+            y = oben + platz * zh
+            name, _node, syskey = self.cats[i]
+            if platz == markiert:
+                fb.rect_rounded(x, y, lw, zh - 2 * s, C_PANEL, 3 * s)
+                fb.rect(x, y, 2 * s, zh - 2 * s, accent_for(syskey))
+                grund, farbe, zfarbe = C_PANEL, C_TITLE, C_TEXT
+            else:
+                grund, farbe, zfarbe = C_BG, C_TEXT, C_DIM
+            zahl = "%d" % (zahlen[i] if i < len(zahlen) else 0)
+            zb = len(zahl) * 8 * tn
+            maxc = max(3, (lw - 12 * s - zb) // (8 * s))
+            texte.append((x + 6 * s, y + (zh - 10 * s) // 2,
+                          name if len(name) <= maxc
+                          else name[:max(1, maxc - 1)] + "~",
+                          s, farbe, grund))
+            texte.append((x + lw - 4 * s - zb,
+                          y + (zh - 2 * s - 8 * tn) // 2,
+                          zahl, tn, zfarbe, grund))
+        fb.texte(texte)
+
     def _dash_tafel_zeichnen(self, geo, schnell):
         """Die Tafel rechts: grosses Bild, Name, drei Zahlen, Balken."""
         fb = self.fb
@@ -16295,10 +16378,8 @@ class Frontend:
             self._dash_zeile_zeichnen(geo, platz_neu, self.cat_i, True, True)
         elif gewandert:
             self._flip_spuren = []
-            for platz in range(min(zeilen, gesamt - self.cat_scroll)):
-                self._dash_zeile_zeichnen(geo, platz,
-                                          self.cat_scroll + platz,
-                                          platz == platz_neu, True)
+            self._dash_zeilen_zeichnen(
+                geo, min(zeilen, gesamt - self.cat_scroll), platz_neu)
             self._kat_dash_fast_key = fast_key
             schnell = True
         else:

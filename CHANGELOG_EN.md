@@ -13,6 +13,14 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.4 — not released yet
 
+- **The game list is there at once when starting.** Dragend used to ask every
+  game folder whether anything had changed before showing the menu. Right after
+  power-on that took a good 1.5 seconds in one measurement. Now the remembered
+  list appears immediately and is checked in the background. If something has
+  changed, it is read as soon as you pause for a moment. If the USB drive or
+  the NAS is not there yet, Dragend waits as before.
+- **The dashboard scrolls a little more lightly.** When the list moves along
+  while you hold the button, it is drawn in one go instead of row by row.
 - **The menu appears sooner after power-on.** Before the first picture Dragend
   checked the card for every single category image. Right after power-on that
   took 2.7 seconds in one measurement. It now happens in the background.

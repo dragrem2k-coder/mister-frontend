@@ -1797,6 +1797,12 @@ already:
   `/media/fat/frontend/startliste.txt` which logos the main page needs; at
   the next power-on they are read while MiSTer is still starting. You can
   delete the file at any time, it is created again.
+- **Show first, check later** (since build 461): when starting, Dragend shows
+  the remembered game list right away and asks the game folders in the
+  background whether anything has changed. New games then turn up a moment
+  later, once you pause briefly on the main page. This only applies when all
+  drives are already there; if a USB drive or the NAS is still missing,
+  Dragend waits for it as before.
 - **MiSTer background: boot logo** (since build 372, third setting of
   the same item: MiSTer's own → Dragend → boot logo). At power-on MiSTer
   already shows **the selected boot logo** instead of a background:

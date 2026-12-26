@@ -16298,3 +16298,25 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Volle Testreihe: 318 Tests, alle gruen (test_netplay_town_426 und
   test_tempo_441 erst beim Wiederholen: beide haengen an der Uhr, und der
   Rechner war nebenher ausgelastet). Mutationen: mut460 10/10 rot.
+
+## Nachtrag Build 461: Erst die gemerkte Spieleliste, dann die Pruefung
+
+- GEMESSEN beim Nutzer nach dem Einschalten: "davon scan_games() 1564 ms",
+  trotz Vorlauf. Der Fingerabdruck fragt jeden moeglichen Systemordner nach
+  seiner Zeit, und davon steht dann noch nichts im Speicher.
+- JETZT gibt der Vorlauf (scan_games_vorladen()) die gemerkte Liste heraus,
+  BEVOR er den Fingerabdruck bildet. Der laeuft im selben Faden zu Ende.
+  Stimmt er nicht, liest _vorlauf_nachher() auf der Hauptseite in Ruhe nach.
+  Den ROM-Waechter meldet es erst danach an.
+- NICHT bei fehlendem Laufwerk, neuer SCAN_LOGIC_VERSION, umgelegtem Schalter
+  oder "neu einlesen": dann wie bisher (_gemerktes_brauchbar()). Wer sonst
+  einliest oder loescht, wartet auf die Pruefung (pruefung_abwarten()).
+- DASHBOARD: wandert das Fenster, zeichnet _dash_zeilen_zeichnen() alle Zeilen
+  in einem Zug, und die Eintragszahlen werden je Schritt einmal geholt. Auf
+  dem PC 1,2 statt 1,5 ms je solchem Schritt; auf dem MiSTer nicht gemessen.
+- PRUEFUNG: `test_gemerkte_liste_461.py` (echte Ordner, der Fingerabdruck an
+  einer Schranke), `test_dashboard_461.py` (84 Faelle Bildpunkt fuer
+  Bildpunkt gegen den alten Weg).
+- Volle Testreihe: 320 Tests, alle gruen (test_netplay_town_426 und
+  test_tempo_441 wieder erst allein, dort dreimal hintereinander: beide
+  haengen an der Uhr). Mutationen: mut461 17/17 rot.

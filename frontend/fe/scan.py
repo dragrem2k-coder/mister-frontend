@@ -527,6 +527,26 @@ def _abdruck_ordnung(e):
     return (e[0], e[1] is None, e[1])
 
 
+def _abdruck_schalter():
+    """Die Eintraege des Fingerabdrucks, die an keinem Ordner haengen:
+    Fassung des Einlesens und die Schalter, die es veraendern."""
+    raus = []
+    raus.append(("__scan_logic_version__", SCAN_LOGIC_VERSION))
+    # NEU: der Filterschalter gehoert in den Fingerabdruck. Die Filter
+    # wirken beim EINLESEN - ohne diesen Eintrag wuerde ein Umschalten
+    # erst beim naechsten ohnehin faelligen Neuscan sichtbar, und der
+    # Nutzer haette den Eindruck, der Schalter tue nichts.
+    raus.append(("__rom_filter__", 1 if rom_filter_enabled() else 0))
+    # Build 156: derselbe Grund - der Schalter formt den Baum beim
+    # Einlesen, nicht beim Anzeigen.
+    raus.append(("__einzelordner__", 1 if einzelordner_aufloesen() else 0))
+    # Build 259: derselbe Grund - das Buendeln formt den Baum beim
+    # EINLESEN, nicht beim Anzeigen. Ohne diesen Eintrag taete der
+    # Schalter bis zum naechsten ohnehin faelligen Neuscan nichts.
+    raus.append(("__multidisc__", 1 if multidisc_buendeln() else 0))
+    return raus
+
+
 def _games_signature():
     """Schneller Fingerabdruck der ROM-Ordner (ohne Tiefensuche):
     existierende Wurzeln + deren mtime. Aendert sich der Inhalt einer
@@ -685,19 +705,7 @@ def _games_signature():
     sig.sort(key=_abdruck_ordnung)
     global _LETZTE_SIGNATUR_MIT_NAS
     _LETZTE_SIGNATUR_MIT_NAS = any(e[0].startswith("nas:") for e in sig)
-    sig.append(("__scan_logic_version__", SCAN_LOGIC_VERSION))
-    # NEU: der Filterschalter gehoert in den Fingerabdruck. Die Filter
-    # wirken beim EINLESEN - ohne diesen Eintrag wuerde ein Umschalten
-    # erst beim naechsten ohnehin faelligen Neuscan sichtbar, und der
-    # Nutzer haette den Eindruck, der Schalter tue nichts.
-    sig.append(("__rom_filter__", 1 if rom_filter_enabled() else 0))
-    # Build 156: derselbe Grund - der Schalter formt den Baum beim
-    # Einlesen, nicht beim Anzeigen.
-    sig.append(("__einzelordner__", 1 if einzelordner_aufloesen() else 0))
-    # Build 259: derselbe Grund - das Buendeln formt den Baum beim
-    # EINLESEN, nicht beim Anzeigen. Ohne diesen Eintrag taete der
-    # Schalter bis zum naechsten ohnehin faelligen Neuscan nichts.
-    sig.append(("__multidisc__", 1 if multidisc_buendeln() else 0))
+    sig.extend(_abdruck_schalter())
     for sk in per_syskey:
         per_syskey[sk].sort(key=_abdruck_ordnung)
     _LETZTER_ABDRUCK[0] = per_syskey
@@ -1322,8 +1330,73 @@ def _wait_for_network_ready(max_wait=45.0, poll=0.5):
 # ihn warten musste, wird gemessen (vorladen_stand()) und steht im
 # Startprotokoll. Steht dort eine grosse Zahl, hat die Ueberlappung
 # nicht funktioniert - dann ist das zu sehen und nicht zu glauben.
+#
+# BUILD 461: ERST ZEIGEN, DANN PRUEFEN.
+#
+# Gemessen beim Nutzer nach dem Einschalten: "davon scan_games() 1564 ms",
+# trotz Vorlauf. Der Fingerabdruck fragt jeden moeglichen Systemordner auf
+# jedem Laufwerk nach seiner Zeit, und direkt nach dem Einschalten steht
+# davon nichts im Speicher. Die gemerkte Liste selbst ist schnell gelesen.
+#
+# Deshalb liest der Vorlauf jetzt ZUERST die Liste und gibt sie heraus. Der
+# Fingerabdruck laeuft im selben Faden weiter. Stimmt er (der Normalfall),
+# war sie richtig. Stimmt er nicht, wird in der naechsten Ruhe nachgelesen
+# (vorlauf_veraltet(), Frontend._vorlauf_nachher()) - nur die geaenderten
+# Systeme, wie sonst auch.
+#
+# NUR WENN ALLE LAUFWERKE DA SIND, die in der gemerkten Liste vorkommen
+# (_gemerktes_brauchbar()). Fehlt die USB-Platte oder das NAS noch, bleibt alles
+# wie vorher: warten, bis es klar ist. Sonst staende eine Liste da, deren
+# Spiele sich nicht starten lassen.
 _VORLADEN = {"faden": None, "ergebnis": None, "warten": 0.0,
-             "dauer": 0.0, "grund": "nicht angestossen"}
+             "dauer": 0.0, "grund": "nicht angestossen",
+             "gemerkt": None, "weiter": threading.Event()}
+# Der Faden, der noch prueft, waehrend die Liste schon benutzt wird
+_PRUEFUNG = {"faden": None, "sig": None, "passt": None}
+
+
+def _gemerktes_brauchbar(sig):
+    """Darf die gemerkte Liste schon vor der Pruefung gezeigt werden?
+
+    Nur mit derselben Fassung und denselben Schaltern - nach einem Update
+    oder einem umgelegten Filter waere sie sicher falsch - und nur, wenn es
+    zu jeder Art von Laufwerk darin gerade einen Spiele-Ordner gibt."""
+    if [tuple(e) for e in sig if e[0].startswith("__")] \
+            != _abdruck_schalter():
+        return False
+    netz = _netz_mountpunkte()
+    da = set(_ortskennung(base, netz) for base in fe.paths.GAMES_BASES
+             if os.path.isdir(base))
+    return all(art in da for art in ("usb:", "fat:", "nas:")
+               if _sig_expects(sig, art))
+
+
+def pruefung_abwarten():
+    """Laeuft die Pruefung noch, auf sie warten - bevor jemand anderes den
+    Fingerabdruck bildet oder die Liste aendert."""
+    faden = _PRUEFUNG["faden"]
+    if faden is not None:
+        faden.join()
+        _PRUEFUNG["faden"] = None
+
+
+def vorlauf_laeuft():
+    """Wird die beim Start gezeigte Liste gerade noch geprueft?"""
+    faden = _PRUEFUNG["faden"]
+    return faden is not None and faden.is_alive()
+
+
+def vorlauf_geprueft():
+    """None: nichts zu pruefen oder noch nicht fertig. True: die beim Start
+    gezeigte Liste stimmt. False: es hat sich etwas geaendert."""
+    return None if vorlauf_laeuft() else _PRUEFUNG["passt"]
+
+
+def vorlauf_veraltet():
+    """Gilt noch die beim Start gezeigte Liste, obwohl sie nicht stimmt?
+    (Der ROM-Waechter kann schneller gewesen sein.)"""
+    return (vorlauf_geprueft() is False
+            and _SPEICHER["sig"] == _PRUEFUNG["sig"])
 
 
 def scan_games_vorladen():
@@ -1333,19 +1406,34 @@ def scan_games_vorladen():
     nichts."""
     if _VORLADEN["faden"] is not None:
         return
-    _VORLADEN["ergebnis"] = None
+    _VORLADEN["ergebnis"] = _VORLADEN["gemerkt"] = None
     _VORLADEN["grund"] = "laeuft"
+    _VORLADEN["weiter"].clear()
+    _PRUEFUNG.update(faden=None, sig=None, passt=None)
 
     def _arbeit():
         t0 = time.monotonic()
         try:
+            cats = None
+            cached_sig, cached_per, data = _cache_kopf_lesen()
+            if (cached_sig is not None and cached_per
+                    and _gemerktes_brauchbar(cached_sig)):
+                cats = _cache_systeme_lesen(data)
+                _VORLADEN["gemerkt"] = (cached_sig, cached_per, cats)
+                _VORLADEN["weiter"].set()
+            t1 = time.monotonic()
             sig, _per = _games_signature()
-            cached_sig, _cper, data = _cache_kopf_lesen()
+            LOG("Vorlauf der Spieleliste: gemerkte Liste %.0f ms, "
+                "Fingerabdruck %.0f ms, %s"
+                % ((t1 - t0) * 1000.0, (time.monotonic() - t1) * 1000.0,
+                   "passt" if sig == cached_sig else "passt nicht"))
+            _PRUEFUNG["passt"] = cached_sig == sig
             if cached_sig != sig:
                 # DER LANGSAME WEG GEHOERT NICHT HIERHER - siehe oben.
                 _VORLADEN["grund"] = "Fingerabdruck passt nicht"
                 return
-            cats = _cache_systeme_lesen(data)
+            if cats is None:
+                cats = _cache_systeme_lesen(data)
             _VORLADEN["ergebnis"] = (sig, cats)
             _VORLADEN["grund"] = "aus dem Cache vorgeladen"
         except (OSError, ValueError, KeyError, IndexError, TypeError,
@@ -1356,6 +1444,7 @@ def scan_games_vorladen():
             _VORLADEN["grund"] = "abgebrochen (%s)" % type(e).__name__
         finally:
             _VORLADEN["dauer"] = time.monotonic() - t0
+            _VORLADEN["weiter"].set()
 
     faden = threading.Thread(target=_arbeit, name="scan-vorladen",
                              daemon=True)
@@ -1363,22 +1452,39 @@ def scan_games_vorladen():
     faden.start()
 
 
-def _vorgeladenes_holen():
+def _vorgeladenes_holen(gemerkt_reicht=False):
     """Auf den Vorlauf warten und sein Ergebnis nehmen (oder None).
 
     Gewartet wird AUCH, wenn das Ergebnis gar nicht gebraucht wird
     (force=True): _games_signature() schreibt eine Modulvariable, und
     zwei Schreiber zur gleichen Zeit sind eine Frage, die man sich
-    nicht stellen muss, wenn man einmal wartet."""
+    nicht stellen muss, wenn man einmal wartet.
+
+    gemerkt_reicht (Build 461): die gemerkte Liste nehmen, sobald sie da
+    ist, und den Fingerabdruck nebenher zu Ende bilden lassen."""
+    global _LETZTE_SIGNATUR_MIT_NAS
     faden = _VORLADEN["faden"]
     if faden is None:
         return None
     t0 = time.monotonic()
+    if gemerkt_reicht:
+        while faden.is_alive() and not _VORLADEN["weiter"].wait(0.05):
+            pass
+        if faden.is_alive() and _VORLADEN["gemerkt"] is not None:
+            sig, per, cats = _VORLADEN["gemerkt"]
+            _VORLADEN["warten"] = time.monotonic() - t0
+            _VORLADEN["grund"] = "gemerkte Liste, geprueft wird nebenher"
+            _VORLADEN["faden"] = _VORLADEN["gemerkt"] = None
+            _PRUEFUNG.update(faden=faden, sig=sig)
+            # was sonst _games_signature() hinterlaesst
+            _LETZTER_ABDRUCK[0] = per
+            _LETZTE_SIGNATUR_MIT_NAS = _sig_expects(sig, "nas:")
+            return sig, cats
     faden.join()
     _VORLADEN["warten"] = time.monotonic() - t0
     _VORLADEN["faden"] = None
     erg = _VORLADEN["ergebnis"]
-    _VORLADEN["ergebnis"] = None
+    _VORLADEN["ergebnis"] = _VORLADEN["gemerkt"] = None
     return erg
 
 
@@ -1459,7 +1565,8 @@ def _scan_games_innen(force=False, progress_cb=None, warte_cb=None,
     erzwingen = set(erzwingen or ())
     # BUILD 303: hat der Vorlauf waehrend der F9-Frist schon alles
     # erledigt, ist hier Schluss. Siehe scan_games_vorladen().
-    _vorgeladen = _vorgeladenes_holen() if not erzwingen else None
+    _vorgeladen = _vorgeladenes_holen(gemerkt_reicht=not force) \
+        if not erzwingen else None
     if _vorgeladen is not None and not force:
         _vsig, _vcats = _vorgeladen
         _grund, _dauer, _warten = vorladen_stand()
@@ -1838,6 +1945,7 @@ def scan_games(force=False, progress_cb=None, warte_cb=None,
                erzwingen=None):
     """ROM-Listen laden - siehe _scan_games_innen(); davor der Blick in
     den Speicher (Build 438, siehe oben)."""
+    pruefung_abwarten()
     if (not force and not erzwingen and _SPEICHER["cats"] is not None
             and _VORLADEN["faden"] is None):
         try:
@@ -1916,6 +2024,7 @@ def _ordnerzeit(pfad):
 
 def weg_vorbereiten(dateien, arcade=False):
     """Vor dem Loeschen: der Stand fuer weg_nachtragen() - oder None."""
+    pruefung_abwarten()
     if arcade:
         merker = _load_arcade_tree_cache()
         if not merker.get("node") or merker.get("path") is None \

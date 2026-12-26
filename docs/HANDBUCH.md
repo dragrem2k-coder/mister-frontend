@@ -3189,6 +3189,12 @@ Was Dragend tut, damit die Zeit kurz ist und schon nach Dragend aussieht:
   `/media/fat/frontend/startliste.txt`, welche Logos die Startseite braucht;
   sie werden beim nächsten Einschalten schon gelesen, während MiSTer
   hochfährt. Die Datei darf jederzeit weg, sie entsteht neu.
+- **Erst zeigen, dann prüfen** (seit Build 461): Dragend zeigt beim Start
+  gleich die gemerkte Spieleliste und fragt die Spieleordner nebenher, ob
+  sich etwas geändert hat. Neue Spiele tauchen dann einen Moment später auf,
+  sobald du auf der Hauptseite kurz nichts drückst. Das gilt nur, wenn alle
+  Laufwerke schon da sind; fehlt eine USB-Platte oder das NAS noch, wartet
+  Dragend wie bisher darauf.
 - **MiSTer-Hintergrund: Bootlogo** (seit Build 372, dritte Stellung
   desselben Punkts: MiSTers eigener → Dragend → Bootlogo). Statt des
   Hintergrunds zeigt MiSTer beim Einschalten schon **das gewählte

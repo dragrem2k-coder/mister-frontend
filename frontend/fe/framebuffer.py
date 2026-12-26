@@ -3091,6 +3091,15 @@ class Framebuffer:
             off = (y + i) * self.stride + xo
             ziel[off:off + w4] = row
 
+    def texte(self, zeilen):
+        """BUILD 461: mehrere Texte, dieselben Bildpunkte wie text() fuer
+        jeden einzeln. zeilen: (x, y, s, scale, fg, bg) - alle Angaben
+        noetig. Am Rand schneidet C nach derselben Regel ab wie text()."""
+        if self.auftrag_ausfuehrer is not None and self.text_viele(zeilen):
+            return
+        for x, y, s, k, f, b in zeilen:
+            self.text(x, y, s, k, f, b)
+
     # Obergrenze fuer text_window(): laengere Texte werden NICHT am Stueck
     # gecacht, sondern fallen auf das bisherige Verhalten zurueck (nur den
     # sichtbaren Ausschnitt rendern). Grosszuegig gewaehlt - echte

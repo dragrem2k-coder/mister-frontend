@@ -90,6 +90,8 @@ _vorladen_src = koerper(_src, "scan_games_vorladen")
 ERLAUBT = {
     "_games_signature", "_cache_kopf_lesen", "_cache_systeme_lesen",
     "monotonic", "Thread", "start", "type", "len",
+    # Build 461: die gemerkte Liste herausgeben, bevor geprueft ist
+    "_gemerktes_brauchbar", "set", "clear", "update", "LOG",
 }
 _gerufen = set()
 for knoten in ast.walk(ast.parse(_vorladen_src)):
@@ -238,6 +240,9 @@ try:
     # geprueft, was hier zaehlt - dass _vorgeladenes_holen() das
     # Abholen UMSCHLIESST und nicht daneben misst.
     class FadenAttrappe:
+        def is_alive(self):
+            return False                      # Build 461: Weg ueber join()
+
         def join(self):
             H.NOW[0] += 0.12                  # waehrend des Abholens
             S._VORLADEN["ergebnis"] = ("A", list(CATS))

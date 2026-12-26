@@ -13,6 +13,14 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.4 — noch nicht veröffentlicht
 
+- **Die Spieleliste ist beim Start sofort da.** Bisher fragte Dragend erst
+  jeden Spieleordner, ob sich etwas geändert hat, und zeigte dann das Menü.
+  Nach dem Einschalten dauerte das in einer Messung gut 1,5 Sekunden. Jetzt
+  erscheint gleich die gemerkte Liste, geprüft wird nebenher. Hat sich etwas
+  geändert, wird es nachgelesen, sobald du kurz nichts drückst. Fehlt die
+  USB-Platte oder das NAS noch, wartet Dragend wie bisher.
+- **Dashboard blättert etwas leichter.** Wandert die Liste beim Halten mit,
+  wird sie in einem Zug gezeichnet statt Zeile für Zeile.
 - **Menü nach dem Einschalten früher da.** Vor dem ersten Bild sah Dragend
   für jedes Kategoriebild einzeln auf der Karte nach. Direkt nach dem
   Einschalten kostete das in einer Messung 2,7 Sekunden. Das läuft jetzt
