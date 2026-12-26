@@ -29,7 +29,10 @@ FELDER JE EINTRAG (ein dict):
     vorgabe   wie es nach der Installation steht; None = eine Aktion
     marken    "sofort", "neustart", "netz", "hdmi", "bedingt"
     bedingt   nur bei der Marke "bedingt": wann der Punkt erscheint
+
+Die englischen Texte stehen in fe/system_texte_en.py (Build 462).
 """
+import sys
 
 GRUPPEN = [
     ("sys_group_ra", "RetroAchievements",
@@ -920,6 +923,20 @@ def erklaerung_zu(kind):
                 m.setdefault(k, (name, e))
         _NACH_KIND = m
     return _NACH_KIND.get(kind)
+
+
+def in_sprache(lang):
+    """Das Modul mit den Texten in dieser Sprache: dieses hier oder
+    fe/system_texte_en.py. Beide haben erklaerung_zu(), gruppe_zu() und
+    MARKEN. Die englischen werden erst beim ersten Aufruf geladen; geht das
+    nicht, bleibt es bei den deutschen (Build 462)."""
+    if lang == "en":
+        try:
+            import fe.system_texte_en as englisch
+            return englisch
+        except Exception:                                # noqa: BLE001
+            pass
+    return sys.modules[__name__]
 
 
 def gruppe_zu(schluessel):

@@ -157,7 +157,7 @@ gerade geht.
 
 - `Vorführung: Dragend in neun Kapiteln`
 - `Hilfe / Übersicht`
-- `Dragend v5.4 - Build 461`
+- `Dragend v5.4 - Build 462`
 - `Einrichtung erneut starten`
 - `Geheimnisse`
 - `Mitwirkende`
@@ -498,6 +498,7 @@ Quelltext selbst beschrieben ist.
 - **startbild** - Das Bootlogo, sofort (Build 450)
 - **startweg** - Der Startweg beim Einschalten: wie lange war MiSTers OSD zu sehen? (Build 362) NUTZERWUNSCH: "gibt es irgendeine Moeglichkeit, dass wenn ich den MiSTer starte, man nicht erst das normale OSD-Menue sieht, sondern unser Frontend ...
 - **system_texte** - Die Texte fuer "Das Systemmenue erklaert" (Build 357)
+- **system_texte_en** - Die englischen Texte fuer "Was macht das?" im Systemmenue (Build 462)
 - **town** - Dragend Town - Dragend schreibt in einen Discord-Kanal (Build 399)
 - **town_wertung** - Gemeinsame Wertungen ueber Dragend Town (Build 411)
 - **uhrfest** - Warten, das einen Uhrsprung uebersteht (Build 431)

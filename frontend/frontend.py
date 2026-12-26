@@ -27592,15 +27592,25 @@ class Frontend:
         hint = t("ra_bilanz_hinweis") if hint is None else hint
         sc = s - 1 if s > 1 else 1
         unten = H - oy - (self._hinweis_hoehe(hint, sc) if hint else 0)
-        for text, farbe in zeilen:
-            if not text:
+        zeilen = [(self._wrap_text(text, maxc) if text else None, farbe)
+                  for text, farbe in zeilen]
+        # Build 462: passt es nicht ganz, ruecken die Zeilen zusammen. Auf
+        # der Roehre fehlte sonst bei zwei Erklaerungen der Schluss.
+        n = sum(len(z) for z, _f in zeilen if z)
+        platz = unten - y - 10 * s - 6 * s * sum(
+            1 for z, _f in zeilen if z is None)
+        hoch = 11
+        while hoch > 9 and (n - 1) * hoch * s > platz:
+            hoch -= 1
+        for umbrochen, farbe in zeilen:
+            if umbrochen is None:
                 y += 6 * s
                 continue
-            for z in self._wrap_text(text, maxc):
+            for z in umbrochen:
                 if y + 10 * s > unten:
                     break
                 fb.text(ox, y, z, s, farbe, C_BG)
-                y += 11 * s
+                y += hoch * s
         if hint:
             self._hinweis_unten(hint, sc)
         fb.flip()
@@ -28925,7 +28935,11 @@ class Frontend:
     def _erklaerung_zum_eintrag(self, markiert):
         """Die Erklaerung zum markierten Punkt im Systemmenue (Build 369):
         (Titel, Zeilen) oder None. Fuer Aktionen der Eintrag aus
-        fe/system_texte.py, fuer die Gruppenordner deren Einleitung."""
+        fe/system_texte.py, fuer die Gruppenordner deren Einleitung.
+
+        Steht Dragend auf Englisch, kommen die Texte aus
+        fe/system_texte_en.py (Build 462). Fehlt dort einer, dann der
+        deutsche mit einem Hinweis."""
         if not markiert or len(markiert) < 2:
             return None
         kind = markiert[1]
@@ -28934,28 +28948,36 @@ class Frontend:
                 return None
         except (IndexError, TypeError):
             return None
+        texte = SYSTEXTE.in_sprache(current_lang())
         if kind == "folder":
             if getattr(self, "nav_path", None):
                 return None
             arg = markiert[2] if len(markiert) > 2 else None
             for s_, _name, _intro, _e in SYSTEXTE.GRUPPEN:
                 if t(s_) == arg:
-                    g = SYSTEXTE.gruppe_zu(s_)
+                    g = texte.gruppe_zu(s_) or SYSTEXTE.gruppe_zu(s_)
                     return (g[0], [g[1]]) if g else None
             return None
-        treffer = SYSTEXTE.erklaerung_zu(kind)
+        treffer = texte.erklaerung_zu(kind)
+        nur_deutsch = False
+        if not treffer:
+            texte = SYSTEXTE
+            treffer = texte.erklaerung_zu(kind)
+            nur_deutsch = bool(t("erkl_nur_de"))
         if not treffer:
             return None
         _gruppe, e = treffer
         zeilen = [e["text"]]
         if e.get("vorgabe"):
             zeilen.append(t("erkl_vorgabe", e["vorgabe"]))
-        marken = [SYSTEXTE.MARKEN[m][0] for m in e.get("marken", ())
-                  if m in SYSTEXTE.MARKEN]
+        marken = [texte.MARKEN[m][0] for m in e.get("marken", ())
+                  if m in texte.MARKEN]
         if marken:
             zeilen.append(" - ".join(marken))
         if e.get("bedingt"):
             zeilen.append(t("erkl_bedingt", e["bedingt"]))
+        if nur_deutsch:
+            zeilen.append(t("erkl_nur_de"))
         return e["titel"], zeilen
 
     def erklaerung_zeigen(self):
@@ -28967,10 +28989,8 @@ class Frontend:
         if not erkl:
             return False
         titel, zeilen = erkl
-        inhalt = [(z, C_TEXT) for z in zeilen]
-        if t("erkl_nur_de"):
-            inhalt.append(("", None))
-            inhalt.append((t("erkl_nur_de"), C_DIM))
+        inhalt = [(z, C_TEXT if z != t("erkl_nur_de") else C_DIM)
+                  for z in zeilen]
         self._textseite(titel, inhalt)
         self.inp.read_action(timeout=60.0)
         self._force_full_redraw = True

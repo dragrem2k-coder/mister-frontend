@@ -151,7 +151,7 @@ in question.
 
 - `Presentation: Dragend in nine chapters`
 - `Help / Overview`
-- `Dragend v5.4 - Build 461`
+- `Dragend v5.4 - Build 462`
 - `Run setup wizard again`
 - `Secrets`
 - `Credits`
@@ -489,6 +489,7 @@ listed here, by the name of the module in the source code.
 - **startbild** - The boot logo, right away (build 450)
 - **startweg** - The way from power-on to Dragend: how long was MiSTer's OSD visible? (build 362)
 - **system_texte** - The texts for "The system menu explained" (build 357)
+- **system_texte_en** - The English texts for "What does this do?" in the system menu (build 462)
 - **town** - Dragend Town - Dragend writes to a Discord channel (build 399)
 - **town_wertung** - Shared ratings through Dragend Town (build 411)
 - **uhrfest** - Waiting that survives a jump of the clock (build 431)

@@ -13,6 +13,10 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.4 — not released yet
 
+- **"What does this do?" now in English too.** With Dragend set to English, the
+  explanations for every item of the system menu appear in English, with the
+  default and notes. They used to be in German only. On a CRT the last line of
+  two explanations was cut off; that is fixed too.
 - **All PDF guides now in English too.** New are the system menu explained, the
   feature list, Dragend Town for hosts and players, the server on Linux, SNES
   tracker and SMW hacks, and the hints for the secret codes. Both READMEs have

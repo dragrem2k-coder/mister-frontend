@@ -3016,10 +3016,10 @@ right here:
   developer – see below)
 - **What does this do?** (in the system menu, since build 369 – at the
   top): shows the explanation of the marked item from
-  `docs/Dragend_System_erklaert.pdf`, with its default and notes; on a
-  group folder (e.g. *Maintenance*) the group's introduction. On the
-  screen the texts are in German only; in English they are in
-  `docs/Dragend_System_explained_EN.pdf`.
+  `docs/Dragend_System_explained_EN.pdf`, with its default and notes; on
+  a group folder (e.g. *Maintenance*) the group's introduction. Since
+  build 462 in English when Dragend is set to English, otherwise in
+  German.
 
 **Similar games (build 412).** Without network, from the same game data
 as the filter: Dragend looks for up to **20** games in the same system

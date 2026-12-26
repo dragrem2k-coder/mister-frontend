@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-461",
-  "summary": "Die Spieleliste ist beim Start sofort da: Dragend zeigt die gemerkte Liste und prüft nebenher, ob sich etwas geändert hat. Fehlt ein Laufwerk noch, wartet es wie bisher. Das Dashboard blättert etwas leichter.",
-  "details": "BUILD 461. scan_games_vorladen() gibt die gemerkte Liste heraus, bevor der Fingerabdruck gebildet ist (1,56 s im Protokoll); _vorlauf_nachher() liest Änderungen in Ruhe nach. Dashboard: Liste in einem Zug. Tests: test_gemerkte_liste_461.py, test_dashboard_461.py."
+  "build_id": "2026-11-28-462",
+  "summary": "„Was macht das?“ im Systemmenü jetzt auch auf Englisch: Steht Dragend auf Englisch, erscheinen alle Erklärungen mit Vorgabe und Hinweisen auf Englisch.",
+  "details": "BUILD 462. Die englischen Texte ziehen aus tools/system_erklaert_en.py nach fe/system_texte_en.py; fe/system_texte.py wählt mit in_sprache() nach der Menüsprache. Fehlt einer, erscheint der deutsche mit Hinweis. Test: test_erklaerung_englisch_462.py."
 }

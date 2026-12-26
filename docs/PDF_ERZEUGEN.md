@@ -82,7 +82,8 @@ python3 tools/system_pdf_erzeugen.py --pdf   # das Systemmenü, beide Sprachen
 python3 tools/pdf_en_erzeugen.py             # die übrigen sechs
 ```
 
-Die Übersetzungen stehen in `tools/system_erklaert_en.py` (Systemmenü) und
+Die Übersetzungen stehen in `frontend/fe/system_texte_en.py` (Systemmenü, seit
+Build 462 auch im Menü selbst zu sehen) und
 `tools/liste_erzeugen_en.py` (Module, Aktionen). Ein neuer Menüpunkt oder ein
 neues Modul ohne englischen Text macht `tools/test_doku_englisch.py` rot. Der
 Test vergleicht auch den Aufbau und die Befehle der Town- und

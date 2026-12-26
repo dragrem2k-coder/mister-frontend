@@ -13,6 +13,10 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.4 — noch nicht veröffentlicht
 
+- **„Was macht das?“ jetzt auch auf Englisch.** Steht Dragend auf Englisch,
+  erscheinen die Erklärungen zu allen Punkten des Systemmenüs auf Englisch,
+  mit Vorgabe und Hinweisen. Bisher gab es sie nur auf Deutsch. Auf der Röhre
+  fehlte bei zwei Erklärungen die letzte Zeile, auch das ist behoben.
 - **Alle PDF-Anleitungen jetzt auch auf Englisch.** Neu sind das erklärte
   Systemmenü, die Funktionsliste, Dragend Town für Betreiber und Mitspieler,
   der Server unter Linux, SNES-Tracker und SMW-Hacks und die Hinweise zu den

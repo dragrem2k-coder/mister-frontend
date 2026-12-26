@@ -204,6 +204,9 @@ try:
     fe.page = 1
     fe.cat_i = sys_i[0]
     fe.nav_path = []
+    # Seit Build 462 folgen die Texte der Sprache; Englisch prueft
+    # test_erklaerung_englisch_462.py
+    TR.CURRENT_LANG = "de"
     e = fe._erklaerung_zum_eintrag(("Speicherplatz", "speicherplatz", None))
     check("zu einer Aktion: Titel und Text aus der System-PDF",
           e and e[0] == "Speicherplatz" and e[1][0]
@@ -245,8 +248,8 @@ try:
     fe._display_items = lambda: [("x", "gibtsnicht", None)]
     check("... und ohne Erklaerung: nichts gezeigt",
           fe.erklaerung_zeigen() is False and len(gezeigt) == 1)
-    check("Texte in beiden Sprachen (Erklaerung selbst nur deutsch, "
-          "darauf weist die englische Seite hin)",
+    check("Texte in beiden Sprachen (der Hinweis 'nur auf Deutsch' nur "
+          "auf Englisch)",
           all(TR.TRANSLATIONS[k].get("de") and TR.TRANSLATIONS[k].get("en")
               for k in ("ctx_erklaerung", "erkl_vorgabe", "erkl_bedingt"))
           and TR.TRANSLATIONS["erkl_nur_de"]["de"] == ""

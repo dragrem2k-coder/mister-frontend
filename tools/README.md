@@ -16332,3 +16332,18 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - BERICHTIGT in der Funktionsliste: das Kontextmenue oeffnet sich mit X am Pad
   oder F1, dort stand Y.
 - PRUEFUNG: `test_doku_englisch.py`. Am Frontend selbst ist nichts geaendert.
+
+## Nachtrag Build 462: „Was macht das?“ auf Englisch
+
+- NEU `fe/system_texte_en.py`: die englischen Texte aus
+  `tools/system_erklaert_en.py`, das sie jetzt nur noch durchreicht (wie
+  `system_erklaert.py` seit Build 369). `fe/system_texte.py` waehlt mit
+  `in_sprache()`, geladen werden sie erst beim ersten Aufruf.
+- FEHLT eine Uebersetzung oder das Modul, erscheint der deutsche Text mit dem
+  Hinweis `erkl_nur_de`. Wer einen Menuepunkt anlegt, traegt ihn in beide
+  Dateien ein, sonst werden `test_doku_englisch.py` und der neue Test rot.
+- `_textseite()`: passt der Text nicht, ruecken die Zeilen von 11 auf 10 oder
+  9 Punkte zusammen. Auf 320x240 fehlte bei `town_wertungen_an` (beide
+  Sprachen) und `netplay_raeume` (Deutsch) der Schluss.
+- `test_speicherplatz.py` stellt fuer Test 5 auf Deutsch, denn die Vorgabe
+  ohne Sprachdatei ist Englisch.

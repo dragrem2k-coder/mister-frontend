@@ -3386,7 +3386,8 @@ dieser Stelle gerade geht:
 - **Was macht das?** (im Systemmenü, seit Build 369 – ganz oben): zeigt
   zum markierten Punkt die Erklärung aus `docs/Dragend_System_erklaert.pdf`
   mit Vorgabe und Hinweisen; auf einem Gruppenordner (etwa *Wartung*)
-  die Einleitung der Gruppe. Die Texte gibt es nur auf Deutsch.
+  die Einleitung der Gruppe. Steht Dragend auf Englisch, erscheinen die
+  Texte seit Build 462 auf Englisch.
 
 **Ähnliche Spiele (Build 412).** Ohne Netz, aus denselben Spieldaten wie
 der Filter: Dragend sucht im selben System bis zu **20** Spiele, die dem

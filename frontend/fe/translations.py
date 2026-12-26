@@ -3066,7 +3066,7 @@ TRANSLATIONS = {
     "ctx_erklaerung": {"en": "What does this do?", "de": "Was macht das?"},
     "erkl_vorgabe": {"en": "Default: %s", "de": "Vorgabe: %s"},
     "erkl_bedingt": {"en": "Shown: %s", "de": "Erscheint: %s"},
-    "erkl_nur_de": {"en": "(explanations are in German only)",
+    "erkl_nur_de": {"en": "(this explanation is in German only)",
                     "de": ""},
     "sys_fehlerbericht": {"en": "Report a bug (create error report)",
                           "de": "Fehler melden (Bericht erstellen)"},
