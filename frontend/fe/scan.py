@@ -481,6 +481,22 @@ def scan_cores(skip_dir=None, force=False, melden=None):
     return cats
 
 
+def core_ordner_stand():
+    """Name und Zeit aller _*-Ordner (Build 464) - daran sieht man, ob
+    scan_cores() etwas anderes liefern wuerde als beim letzten Mal. Eine
+    Datei oder den Merker eines Zuletzt-gespielt-Skripts anlegen oder
+    loeschen aendert die Zeit ihres Ordners. None: nicht lesbar.
+    Aenderungen tief im Arcade-Baum sieht man hier nicht, der gehoert
+    aber auch nicht ins Systemmenue."""
+    try:
+        with os.scandir(BASE) as es:
+            return tuple(sorted(
+                (e.name, e.stat().st_mtime_ns) for e in es
+                if e.name.startswith("_") and e.is_dir()))
+    except OSError:
+        return None
+
+
 # Build 408: wofuer scan_cores() zuletzt seine Zeit brauchte (Sekunden).
 CORES_ZEITEN = {"arcade": 0.0, "uebrige": 0.0, "ordner": 0}
 

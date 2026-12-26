@@ -151,7 +151,7 @@ in question.
 
 - `Presentation: Dragend in nine chapters`
 - `Help / Overview`
-- `Dragend v5.4 - Build 463`
+- `Dragend v5.4 - Build 464`
 - `Run setup wizard again`
 - `Secrets`
 - `Credits`
@@ -332,6 +332,7 @@ rm      /media/fat/frontend/<name>     # delete = switch off
 - `profile`
 - `pulse_effect_disabled`
 - `raster_klein`
+- `raster_vorbau_aus`
 - `rechteck_flip_aus`
 - `rom_filter`
 - `romwacht_aus`

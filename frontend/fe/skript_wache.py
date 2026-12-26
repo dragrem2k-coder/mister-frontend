@@ -32,6 +32,8 @@ DIE REGEL: ein Skript laeuft, wenn es einen Prozess gibt,
     was Dragend selbst startet, zeigt Dragend selbst an).
 
 Nur gelesen: /proc/<pid>/stat und /proc/<pid>/cmdline.
+
+BUILD 464: SkriptWache liest nur noch, was seit dem vorigen Blick neu ist.
 """
 import os
 import time
@@ -39,6 +41,7 @@ import time
 SKRIPT_MARKE = "/Scripts/"
 MISTER_NAMEN = ("MiSTer",)          # comm beginnt so: MiSTer, MiSTer_RA ...
 TAKT = 1.0                          # Sekunden zwischen zwei Blicken
+ALLES_NEU = 30                      # jeder wievielte Blick alles neu liest
 
 
 def _stat(proc, pid):
@@ -82,6 +85,11 @@ def laufende_skripte(proc="/proc", eigene=None):
         s = _stat(proc, p)
         if s is not None:
             baum[int(p)] = s
+    return aus_baum(proc, eigene, baum)
+
+
+def aus_baum(proc, eigene, baum):
+    """Dasselbe aus schon gelesenen Prozessen: {Nummer: (Name, Vater)}."""
     mister = {pid for pid, (comm, _pp) in baum.items()
               if comm.startswith(MISTER_NAMEN)}
     if not mister:
@@ -132,6 +140,9 @@ class SkriptWache(object):
         self.uhr = uhr
         self.laufend = []
         self._zuletzt = None
+        self._baum = {}             # was beim vorigen Blick lief
+        self._jung = ()             # davon beim vorigen Blick neu
+        self._blicke = 0
 
     def pruefen(self, sofort=False):
         """True, wenn gerade ein MiSTer-Skript laeuft."""
@@ -140,7 +151,38 @@ class SkriptWache(object):
                 or jetzt - self._zuletzt >= self.takt:
             self._zuletzt = jetzt
             try:
-                self.laufend = laufende_skripte(self.proc)
+                self.laufend = self._blick()
             except Exception:                            # noqa: BLE001
-                self.laufend = []
+                self.laufend, self._baum = [], {}
         return bool(self.laufend)
+
+    def _blick(self):
+        """BUILD 464: NUR DIE NEUEN PROZESSE ANSEHEN. Alle zu lesen kostete
+        am Geraet 44 ms am Stueck, je Sekunde einmal, im Hauptfaden: im
+        Leerlauf mehr als ein Drittel von Dragends Rechenzeit, beim
+        Blaettern ein Ruckler. Ein Skript bringt immer eine neue Nummer
+        mit, und die Nummern allein zu holen kostet 1,2 ms.
+
+        Die Neuen vom vorigen Blick werden noch einmal gelesen: zwischen
+        fork() und exec() traegt ein Prozess noch den Namen seines Vaters.
+        Nummern werden wiederverwendet, deshalb liest jeder ALLES_NEU-te
+        Blick alles neu. Laeuft ein Skript, wird jedes Mal voll gelesen."""
+        self._blicke += 1
+        jetzt = {int(p) for p in os.listdir(self.proc) if p.isdigit()}
+        alt = self._baum
+        neu = jetzt.difference(alt)
+        voll = bool(self.laufend) or self._blicke % ALLES_NEU == 0
+        if voll:
+            alt = {}
+        elif not neu and not self._jung:
+            for p in [p for p in alt if p not in jetzt]:
+                del alt[p]
+            return []
+        baum = {p: s for p, s in alt.items() if p in jetzt}
+        for p in jetzt if voll else neu.union(
+                p for p in self._jung if p in jetzt):
+            s = _stat(self.proc, str(p))
+            if s is not None:
+                baum[p] = s
+        self._baum, self._jung = baum, neu
+        return aus_baum(self.proc, os.getpid(), baum)

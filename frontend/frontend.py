@@ -338,7 +338,7 @@ from fe.settings import (
     toggle_curated_only, toggle_dragend_logo, screen_mirror_enabled,
     toggle_screen_mirror, toggle_stream_overlay,
     fast_scroll_enabled, toggle_fast_scroll,
-    rechteck_flip_enabled,
+    rechteck_flip_enabled, raster_vorbau_enabled,
     flaechen_c_enabled,
     cover_sofort_enabled, toggle_cover_sofort, artbox_aufschub_aus,
     arbeitskopien_enabled, toggle_arbeitskopien,
@@ -1530,6 +1530,29 @@ def schrift_anwenden(fb):
     return fb.schrift_setzen(tabelle)
 
 
+class _RasterKopf(object):
+    """Build 464, siehe Frontend._raster_kopf_jetzt(). Die Liste wird
+    festgehalten, nicht nur ihre Nummer - sonst koennte eine neue zufaellig
+    dieselbe tragen. Eine eigene Klasse und kein Tupel: das Dragend-OSD
+    schickt einfache Werte an die Roehre, und die Liste ist gross."""
+    __slots__ = ("liste", "werte", "geo", "syskey")
+
+    def __init__(self, liste, werte, geo=None, syskey=None):
+        self.liste, self.werte = liste, werte
+        self.geo, self.syskey = geo, syskey
+
+
+class _RasterVorbau(object):
+    """Build 464: die naechste Rasterseite, schon gemalt - in einem eigenen
+    Puffer im Raster des Bildschirms. Siehe Frontend._raster_vorbauen().
+    Auch das eine eigene Klasse, damit niemand sie verschickt."""
+    __slots__ = ("puffer", "schl", "gen", "stand", "fertig")
+
+    def __init__(self, puffer):
+        self.puffer, self.fertig = puffer, set()
+        self.schl = self.gen = self.stand = None
+
+
 def _sammle_kopie(fb, vorlage, rechtecke):
     """Build 445: Hintergrund ueber den Sammler des Framebuffers, wenn er
     einen hat (die Attrappen einiger Tests haben keinen)."""
@@ -1620,6 +1643,7 @@ from fe.scan import (
     _scan_games_disk, _sig_expects_usb, _wait_for_network_ready, _wait_for_usb_stable,
     letzter_scan_hatte_nas, ordner_sind_dazugekommen,
     _wrap_flat, network_wait_enabled, save_network_wait, scan_cores,
+    core_ordner_stand,
     scan_games, scan_games_vorladen, vorladen_stand,
 )
 
@@ -3259,6 +3283,7 @@ class Frontend:
         cores_subcats = []
         # Build 336: Fortschritt beim (seltenen) echten Einlesen des
         # Arcade-Ordners - siehe _draw_arcade_einlesen().
+        stand = core_ordner_stand()         # vor dem Lesen
         self._arcade_einlesen_seit = time.monotonic()
         self._arcade_einlesen_bilder = 0
         self._arcade_einlesen_zuletzt = 0.0
@@ -3270,7 +3295,25 @@ class Frontend:
                 continue
             else:
                 top_level.append((n, it, sk))
+        self._cores_gemerkt = (stand, cores_subcats)
         return top_level, cores_subcats
+
+    # Build 464: die Core-Unterordner des Systemmenues vom letzten Lesen,
+    # dazu core_ordner_stand() von davor.
+    _cores_gemerkt = None
+
+    def _cores_fuers_systemmenue(self):
+        """Dieselben Unterordner wie _partition_core_cats(), aber ohne sie
+        neu zu lesen, solange sich keiner der Ordner geaendert hat.
+
+        Vorher las JEDER Umschalter im Systemmenue alle Core-Ordner samt
+        Arcade-Baum neu, am Geraet rund 300 ms - und warf das meiste davon
+        weg."""
+        g = self._cores_gemerkt
+        if g is not None and g[0] is not None \
+                and g[0] == core_ordner_stand():
+            return g[1]
+        return self._partition_core_cats(find_marked_recent_dir())[1]
 
     def _favoriten_vereinen(self, eigene, mister):
         """UNSERE Favoriten und MiSTers eigene zu EINER Liste (Build 214).
@@ -4048,7 +4091,7 @@ class Frontend:
         uebersetzten, immer gleichen) Namen \"System\" gefunden."""
         for i, (name, node, sk) in enumerate(self.cats):
             if sk is None and name == "System":
-                _top, cores_subcats = self._partition_core_cats(find_marked_recent_dir())
+                cores_subcats = self._cores_fuers_systemmenue()
                 self.cats[i] = (name, system_items(
                     self.music.enabled, self.music.source,
                     rainwave.station_name(self.music.radio.sid) if self.music.radio else "",
@@ -9037,7 +9080,10 @@ class Frontend:
             for i in range(0, n, schritt):
                 e = eintraege[i]
                 try:
-                    sk = e[2][2]
+                    # Build 464: ueber _item_syskey(). Bei Arcade ist e[2]
+                    # der Pfad der .mra, e[2][2] war also ein Buchstabe
+                    # daraus - gewaermt wurde das System "e", nie ARCADE.
+                    sk = self._item_syskey(e, self.cats[self.cat_i][2])
                 except (IndexError, TypeError):
                     continue
                 if sk and sk not in gesehen:
@@ -14078,7 +14124,15 @@ class Frontend:
         alt = getattr(self, "_raster_markiert", None)
 
         baender = None
-        if schnell and alt is not None and 0 <= alt < proseite:
+        # BUILD 464: DER SEITENWECHSEL OHNE VOLLBILD, wie auf der
+        # Hauptseite seit Build 328 - siehe _raster_seite_neu().
+        gewandert = (not schnell and self._raster_seite_gewechselt(
+            fast_key, items, total))
+        if gewandert:
+            baender = self._raster_seite_neu(geo, proseite, ende, platz_neu,
+                                             items, syskey)
+            self._raster_fast_key = fast_key
+        elif schnell and alt is not None and 0 <= alt < proseite:
             # Nur die beiden betroffenen Kacheln.
             baender = []
             # Build 215: ab hier mitschreiben, welche Flaechen
@@ -14102,6 +14156,9 @@ class Frontend:
                 self._kachel_zeichnen(geo, platz, self.scroll + platz, items,
                                       syskey, platz == platz_neu, False)
             self._raster_fast_key = fast_key
+            self._raster_kopf_stand = self._raster_kopf_jetzt(items, total)
+            self._raster_kopf_stand.geo = geo
+            self._raster_kopf_stand.syskey = syskey
         self._raster_fast_gen = fb.full_redraw_gen
         self._raster_markiert = platz_neu
         self._force_full_redraw = False
@@ -14146,6 +14203,233 @@ class Frontend:
                     self._baender_flippen(baender, geo, L)
             else:
                 fb.flip(skip_vsync=self._vsync_ueberspringen(None))
+
+    # Was beim letzten vollen Aufbau oben stand, siehe _raster_kopf_jetzt()
+    _raster_kopf_stand = None
+
+    def _raster_kopf_jetzt(self, items, total):
+        """Wovon Kopfzeile und Grund abhaengen (Build 464): die Liste
+        selbst, Sprache, Filter, Farben, Hintergrundbild, Kachelgroesse.
+        Aendert sich davon etwas, gibt es beim Seitenwechsel den vollen
+        Aufbau."""
+        return _RasterKopf(items, (
+            self.cats[self.cat_i][0], t("entries", total),
+            FILTER.beschriftung(self._filter, t), accent_for(None),
+            C_TITLE, C_DIM, self.fb.bg_key(C_BG), self._raster_gross_an()))
+
+    def _raster_seite_gewechselt(self, neu_key, items, total):
+        """Hat sich gegenueber dem vorigen Bild NUR die Seite geaendert
+        (Build 464)? In fast_key steht sie an Stelle 5. Sonst gelten die
+        Bedingungen des schnellen Pfads, dazu eine unveraenderte
+        Kopfzeile. Im Zweifel nein, dann wird voll aufgebaut."""
+        alt_key = getattr(self, "_raster_fast_key", None)
+        if (alt_key is None or alt_key[:5] != neu_key[:5]
+                or alt_key[6:] != neu_key[6:]
+                or self._search_mode or self._force_full_redraw
+                or getattr(self, "_raster_fast_gen", -1)
+                != self.fb.full_redraw_gen
+                or self._overlay_active() or not rechteck_flip_enabled()):
+            return False
+        stand = self._raster_kopf_stand
+        return (stand is not None and stand.liste is items
+                and stand.werte == self._raster_kopf_jetzt(items,
+                                                           total).werte)
+
+    def _raster_seite_neu(self, geo, proseite, ende, platz_neu, items,
+                          syskey):
+        """Die naechste Rasterseite OHNE Vollbild (Build 464).
+
+        GEMESSEN am 26.12.2026 (1080p, Taste gehalten): ein Schritt in der
+        Seite 22 ms, ein Seitenwechsel 75 ms. Weil die Wiederholung sich
+        nach dem teuren Schritt richtet (_repeat_floor() in fe/input.py),
+        wartete Dragend nach jedem billigen. Der Wechsel loeschte den
+        ganzen Schirm und schickte 8,3 MB hinaus, geaendert hat sich nur
+        der Block der Kacheln.
+
+        EIN RECHTECK FUER ALLE KACHELN, nicht eines je Kachel: ihre Felder
+        stossen ohne Luecke aneinander (der Rand der Markierung ist halb so
+        breit wie der Abstand). Kurze Zeilen kosten im Bildspeicher je Byte
+        etwa doppelt so viel wie lange. Geraeumt wird alles, bevor die
+        erste Kachel gezeichnet wird; was gleich unter einem Cover liegt,
+        laesst c/dragend.c dabei aus (Build 445). Leere Plaetze der letzten
+        Seite bleiben geraeumt."""
+        self._flip_spuren = []
+        block = self._raster_block(geo, proseite)
+        fertig = self._raster_vorbau_holen(block)
+        # Uebernommen? Dann steht auf den Plaetzen, die noch fehlen, womoeglich
+        # eine Kachel von frueher - die raeumen ihr Feld selbst.
+        raeumen = fertig is not None
+        if not raeumen:
+            fertig = ()
+            self._restore_row_bg(*block)
+        for platz in range(ende - self.scroll):
+            if platz in fertig and platz != platz_neu:
+                continue
+            self._kachel_zeichnen(geo, platz, self.scroll + platz, items,
+                                  syskey, platz == platz_neu, raeumen)
+        # Nur der Block muss auf den Schirm, nicht noch einmal jede Kachel
+        self._flip_spuren = [block]
+        return [block]
+
+    def _raster_block(self, geo, proseite):
+        """Das Rechteck um alle Kachelfelder einer Rasterseite."""
+        x0, y0, _b, _h = self._kachel_feld(geo, 0)
+        x1, y1, b, h = self._kachel_feld(geo, proseite - 1)
+        return (x0, y0, x1 + b - x0, y1 + h - y0)
+
+    # ---- BUILD 464: DIE NAECHSTE RASTERSEITE IN DEN PAUSEN MALEN -------
+    #
+    # Beim Halten einer Taste wechseln sich am Geraet Schritte von 20 ms
+    # (Markierung) und 65 ms (Seitenwechsel) ab, und die Wiederholung
+    # richtet sich nach dem teuren. Dazwischen tat Dragend nichts. Diese
+    # Pausen malen jetzt Kachel fuer Kachel die naechste Seite in einen
+    # eigenen Puffer; der Wechsel kopiert sie nur noch.
+    #
+    # NUR WAS SCHON IM ARBEITSSPEICHER LIEGT. Laden bleibt beim Faden, der
+    # Rest wird beim Wechsel gemalt wie bisher. OHNE MARKIERUNG: welche
+    # Kachel sie traegt, steht erst beim Wechsel fest.
+    #
+    # DER TAKT REGELT SICH SELBST: vor der naechsten Wiederholung ist
+    # Schluss. Bleibt etwas uebrig, dauert der Wechsel laenger, die
+    # Wiederholung wird langsamer, und die Pausen reichen wieder.
+    _raster_vorbau = None
+    _raster_kachel_dauer = 0.004        # wird nachgefuehrt
+    RASTER_VORBAU_ZEIT = 0.4            # so lange nach der letzten Eingabe
+    RASTER_VORBAU_TAKT = 0.008          # so oft sieht er solange nach
+
+    def _raster_vorbau_ziel(self):
+        """(Schluessel, erster Eintrag) der Seite, die in Laufrichtung als
+        naechste kommt - None, wenn hier nichts vorzubereiten ist."""
+        stand = self._raster_kopf_stand
+        key = getattr(self, "_raster_fast_key", None)
+        if (self.page != 1 or stand is None or stand.geo is None
+                or key is None or self._search_mode
+                or self._force_full_redraw
+                or getattr(self, "_raster_fast_gen", -1)
+                != self.fb.full_redraw_gen
+                or key[:2] != (self.cat_i, tuple(self.nav_path))
+                or self._overlay_active() or not rechteck_flip_enabled()
+                or not raster_vorbau_enabled()):
+            return None
+        pro = max(1, key[6] * key[7])
+        ziel = key[5] + (pro if getattr(self, "_last_scroll_dir", 1) >= 0
+                         else -pro)
+        if not 0 <= ziel < key[2]:
+            return None
+        return key[:5] + (ziel,) + key[6:], ziel
+
+    def _raster_vorbau_gilt(self, schl):
+        v = self._raster_vorbau
+        return (v is not None and v.schl == schl
+                and v.gen == self.fb.full_redraw_gen
+                and v.stand is self._raster_kopf_stand)
+
+    def _raster_vorbau_offen(self):
+        """Lohnt es sich, gleich wieder nachzusehen? Nur kurz nach einer
+        Eingabe, damit fehlende Cover keine Dauerlast werden."""
+        if time.monotonic() - self._last_input_time > self.RASTER_VORBAU_ZEIT:
+            return False
+        z = self._raster_vorbau_ziel()
+        if z is None:
+            return False
+        if not self._raster_vorbau_gilt(z[0]):
+            return True
+        pro = z[0][6] * z[0][7]
+        return len(self._raster_vorbau.fertig) < min(pro, z[0][2] - z[1])
+
+    def _raster_kachel_bereit(self, item, syskey, bw, bh):
+        """Kann die Kachel gemalt werden, ohne etwas zu laden? Dieselben
+        Fragen wie in _ansicht_cover() und _ersatz_bild()."""
+        lookup = item[2] if item[1] == "folder" else item[0]
+        pfad = self.cover_quelle(self._item_syskey(item, syskey), lookup)
+        was = ERSATZ.art_fuer(item)
+        if not pfad or (was and sicher_ohne_cover(pfad)):
+            # Kein Cover: das Ersatzbild wird je Groesse einmal geladen und
+            # gemerkt. Kommt es erst spaeter, bliebe die Kachel leer.
+            return not self._ersatz_bild(item, bw, bh)[1]
+        return ART.im_ram(pfad, bw, bh)
+
+    def _raster_vorbauen(self):
+        """Eine Pause lang malen. Rueckgabe: so viele Kacheln kamen dazu."""
+        z = self._raster_vorbau_ziel()
+        if z is None or getattr(ART, "_deferred_something", False) \
+                and getattr(self.inp, "held", None) is None:
+            return 0                    # die sichtbare Seite geht vor
+        schl, ziel = z
+        fb, stand = self.fb, self._raster_kopf_stand
+        geo, items = stand.geo, stand.liste
+        pro = schl[6] * schl[7]
+        self._lader_einsammeln()
+        v = self._raster_vorbau
+        ganz, neu = False, not self._raster_vorbau_gilt(schl)
+        if neu:
+            if v is None or len(v.puffer) != fb.size:
+                v = _RasterVorbau(bytearray(fb.size))
+            self._raster_vorbau = None
+            # Blieb alles ausser der Seite gleich, raeumt jede Kachel ihr
+            # Feld selbst: den ganzen Block am Stueck zu leeren dauert am
+            # Geraet 13 bis 25 ms. Eine halbe letzte Seite raeumt ganz.
+            ganz = (v.gen != fb.full_redraw_gen or v.stand is not stand
+                    or schl[2] - ziel < pro)
+            v.schl, v.gen, v.stand = schl, fb.full_redraw_gen, stand
+            v.fertig = set()
+        dazu = 0
+        spuren, self._flip_spuren = self._flip_spuren, None
+        alt, alt_mv = fb.buf, fb._mv_buf
+        try:
+            fb.buf, fb._mv_buf = v.puffer, None
+            if ganz:
+                self._restore_row_bg(*self._raster_block(geo, pro))
+                fb.auftraege_raus()
+            for platz in range(min(pro, schl[2] - ziel)):
+                if platz in v.fertig:
+                    continue
+                item = items[ziel + platz]
+                if not self._raster_kachel_bereit(
+                        item, stand.syskey, geo["cov_b"], geo["cov_h"]):
+                    continue
+                held = getattr(self.inp, "held", None)
+                t0 = time.monotonic()
+                if (held is not None
+                        and t0 + self._raster_kachel_dauer > held[2]) \
+                        or self.inp.eingabe_anstehend():
+                    break
+                self._kachel_zeichnen(geo, platz, ziel + platz, items,
+                                      stand.syskey, False, not ganz)
+                fb.auftraege_raus()
+                v.fertig.add(platz)
+                dazu += 1
+                d = time.monotonic() - t0
+                self._raster_kachel_dauer += (
+                    min(d, 0.03) - self._raster_kachel_dauer) * 0.3
+            self._raster_vorbau = v
+        except Exception as e:                           # noqa: BLE001
+            # Der Wechsel malt dann eben selbst
+            self._raster_vorbau = None
+            LOG("Rasterseite vorbereiten: %s: %s" % (type(e).__name__, e))
+        finally:
+            fb.buf, fb._mv_buf = alt, alt_mv
+            self._flip_spuren = spuren
+        return dazu
+
+    def _raster_vorbau_holen(self, block):
+        """Die vorbereitete Seite in den Puffer kopieren. Rueckgabe: die
+        fertigen Plaetze - None, wenn nichts Passendes da ist."""
+        v, key = self._raster_vorbau, self._raster_fast_key
+        if v is None or not v.fertig or key is None:
+            return None
+        if not self._raster_vorbau_gilt(key[:5] + (self.scroll,) + key[6:]):
+            return None
+        fb = self.fb
+        if not (_sammle_kopie(fb, v.puffer, (block,))
+                or _c_rechtecke_kopieren(v.puffer, fb.buf, fb.stride,
+                                         fb.height, fb.size, (block,))):
+            x, y, b, h = block
+            for zeile in range(max(0, y), min(fb.height, y + h)):
+                o = zeile * fb.stride + max(0, x) * 4
+                n = (min(fb.width, x + b) - max(0, x)) * 4
+                fb.buf[o:o + n] = v.puffer[o:o + n]
+        return v.fertig
 
     def _raster_kopf(self, L, items, total):
         """Kopfzeile fuer die Kachelansichten - derselbe Text wie bei
@@ -15014,6 +15298,17 @@ class Frontend:
         laeuft = getattr(lader, "in_arbeit", None)
         sofort, spaeter = [], []
         self._vk_sofort = 0
+        # BUILD 464: im Raster fragt jeder Schritt derselben Seite nach
+        # derselben Nachbarseite. Lag die schon ganz im Arbeitsspeicher,
+        # ist hier nichts mehr zu tun - bis zur naechsten Seite, zum
+        # Richtungswechsel oder zu einer Pause (dann ist merk neu).
+        ort = None
+        if ansicht == "raster":
+            ort = (self.item_i // max(1, self.items_visible),
+                   getattr(self, "_last_scroll_dir", 1) >= 0)
+            if merk.get("liegt_bereit") == ort:
+                self._vk_vorher = self.item_i
+                return []
         ziele = self._kachel_ziele(ansicht, n, L)
         self._vk_vorher = self.item_i
         for nr, (idx, bb, hh) in enumerate(ziele):
@@ -15024,7 +15319,9 @@ class Frontend:
                         items[idx], syskey, ("fest", bb, hh, s))
                 except Exception:                        # noqa: BLE001
                     pk = None
-                if not (pk and pk[0]):
+                # Build 464: was sicher kein Cover hat, wird auch nicht
+                # bestellt - der Zeichenweg fragt es ebenfalls nicht an.
+                if not (pk and pk[0]) or sicher_ohne_cover(pk[0]):
                     pk = None
                 e = merk[(idx, bb, hh)] = [pk, None]
             pk = e[0]
@@ -15044,6 +15341,8 @@ class Frontend:
             if pk not in sofort and pk not in spaeter:
                 (sofort if nr < self._vk_sofort else spaeter).append(pk)
         auftraege = self._kachel_reihenfolge(sofort, spaeter)
+        if ort is not None and not auftraege and laeuft is None:
+            merk["liegt_bereit"] = ort
         if auftraege:
             lader.start()
             lader.uebergeben(auftraege, eilig=self._scroll_serie_aktiv())
@@ -17874,10 +18173,22 @@ class Frontend:
                 if getattr(self, "verwaltung", None) is not None:
                     candidates.append(0.5)
                 timeout = min(candidates)
+            # Build 464: die naechste Rasterseite in der Pause malen
+            _vorbau = self._raster_vorbau_offen()
+            if _vorbau:
+                timeout = self.RASTER_VORBAU_TAKT if timeout is None \
+                    else min(timeout, self.RASTER_VORBAU_TAKT)
             act = self.inp.read_action(timeout=timeout)
+            if act is None and _vorbau:
+                self._raster_vorbauen()
+                if getattr(self.inp, "held", None) is not None:
+                    # Alles andere im Leerlauf wartet, bis losgelassen ist
+                    # oder die Seite steht
+                    continue
             # Build 398: ein Skript aus MiSTers OSD laeuft (Update All
             # ...) - nicht zeichnen, nicht einlesen, Tasten freigeben.
-            if act is None and self._skript_laeuft():
+            # Build 464: nicht mitten im Blaettern - siehe _skript_faellig().
+            if act is None and self._skript_faellig():
                 self._skript_pause()
                 continue
             if act is None and getattr(self, "_fern_auftrag", None):
@@ -18433,6 +18744,10 @@ class Frontend:
                 if ((not self._prefetched_done or _umgedreht)
                         and self.page in (0, 1)
                         and not any_dialog
+                        # Build 464: nicht zwischen zwei Schritten einer
+                        # gehaltenen Taste - der naechste Schritt wirft das
+                        # Ergebnis ohnehin weg.
+                        and getattr(self.inp, "held", None) is None
                         and time.monotonic() - self._last_input_time >= PREWARM_SETTLE):
                     self._prefetched_done = True
                     self._prewarm_dir = _richtung
@@ -33957,6 +34272,24 @@ class Frontend:
             return w.pruefen(sofort=sofort)
         except Exception:                                # noqa: BLE001
             return False
+
+    # So lange darf eine gehaltene Taste den Blick nach einem
+    # MiSTer-Skript hoechstens aufschieben (Sekunden).
+    SKRIPT_AUFSCHUB = 5.0
+
+    def _skript_faellig(self):
+        """Build 464: _skript_laeuft(), aber nicht zwischen zwei
+        Schritten einer gehaltenen Taste. Der Blick geht durch alle
+        Prozesse und kostet am Geraet rund 35 ms am Stueck, je Sekunde
+        einmal - mitten im Blaettern ist das ein Ruckler. Wer in Dragend
+        blaettert, startet nicht zugleich ein Skript im OSD. Nach
+        SKRIPT_AUFSCHUB wird trotzdem nachgesehen."""
+        letzter = getattr(getattr(self, "_skriptwache", None), "_zuletzt",
+                          None)
+        if (letzter is not None and self._scroll_serie_aktiv()
+                and time.monotonic() - letzter < self.SKRIPT_AUFSCHUB):
+            return False
+        return self._skript_laeuft()
 
     # Wie oft waehrend eines MiSTer-Skripts nachgesehen wird, ob es fertig
     # ist (Sekunden).

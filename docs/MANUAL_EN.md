@@ -2963,6 +2963,12 @@ around, from the last to the first and the other way round. A whole page
 stops at the first and the last entry instead. In the grid and the tile
 wall, up/down stay in the first and the last row, in the same column.
 
+**Grid: the next page is prepared** (since build 464). In the pauses
+between two steps Dragend already paints the next page in memory, but only
+with covers that are loaded. A key press always comes first. If it causes
+trouble, this empty file turns it off:
+`touch /media/fat/frontend/raster_vorbau_aus`
+
 **Levels made of folders only** follow the chosen view for a system since
 build 444 – every folder now has a picture with its name. In the list
 view there is still just the list, with no picture beside it. Scripts and

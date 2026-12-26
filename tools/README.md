@@ -16360,3 +16360,25 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   mit fuenf Spalten erwartet jetzt den letzten Eintrag. Ebenso Test 5 in
   `test_bench_tastendruck.py` fuer Weiten ueber eins.
 - PRUEFUNG: `test_blaettern_ende_463.py`, auch durch die echte Hauptschleife.
+
+## Nachtrag Build 464: Raster ohne Vollbild, naechste Seite in den Pausen
+
+- `_raster_seite_neu()`: beim Seitenwechsel im Raster geht nur der Block der
+  Kacheln auf den Schirm. Bei anderer Liste, Sprache, Farbe oder Groesse, bei
+  Suche und Hinweisbox bleibt der volle Aufbau.
+- NEU `_raster_vorbauen()`: malt in den Pausen die naechste Seite Kachel fuer
+  Kachel in einen eigenen Puffer (8 MB auf HDMI, erst im Raster angelegt) und
+  laedt dabei nichts. Vor der naechsten Wiederholung und bei jeder Taste ist
+  Schluss. Schalter: `raster_vorbau_aus`.
+- `skript_wache.py` liest nur neue Prozesse, jeden 30. Blick alles. Beim Halten
+  wartet der Blick hoechstens fuenf Sekunden (`_skript_faellig()`).
+- BERICHTIGT `_warmlauf_systeme()`: nahm bei Arcade den dritten Buchstaben des
+  Pfads als System.
+- `_cores_fuers_systemmenue()`: liest die Core-Ordner nur neu, wenn sich Name
+  oder Zeit eines `_*`-Ordners aendert (`core_ordner_stand()` in `fe/scan.py`).
+- Kleiner: laufende Summe der geschuetzten Bilder in `fe/art.py`, `LOG()`
+  schreibt Bytes, zwei Schalter ueber den Zwischenspeicher.
+- PRUEFSTAND `_rasterseite.py`, PRUEFUNGEN `test_rasterseite_464.py`,
+  `test_rastervorbau_464.py`, `test_python_tempo_464.py`.
+- WER AM GERAET MISST: `frontend.py` kommt nicht ueber `import`, sondern ueber
+  `dragend_frontend.code_holen()`. Ein Ersatzmodul im Suchpfad wirkt nicht.

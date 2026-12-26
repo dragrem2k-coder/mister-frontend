@@ -3993,6 +3993,29 @@ class ArtCache:
         self.scaled_bytes = summe
         return frei
 
+    # Build 464: die Bytes der geschuetzten Bilder laufen mit. Vorher wurde
+    # bei vollem Speicher fuer JEDES neue Bild die ganze Liste durchgezaehlt.
+    # _schutz_stand sagt, wofuer die Summe gilt: passt er nicht mehr, wird
+    # einmal neu gezaehlt.
+    _schutz_stand = None
+    _schutz_bytes = 0
+
+    def _schutz_fuehren(self, key, neu):
+        """Die Summe auf den Stand bringen, nachdem key angehaengt ist.
+        Steht ein Bild doppelt in der Liste (dann ist sie laenger als der
+        Vorrat), wird wie frueher jedes Mal gezaehlt."""
+        o = self.scaled_order
+        s = self._schutz_stand
+        if (len(o) != len(self.scaled) or s is None or s[0] is not o
+                or s[1] != len(o) - 1
+                or s[2:] != (self.logo_schutz, SYSART_BASE,
+                             SYSART_FOTO_BASE)):
+            self._schutz_bytes = sum(
+                len(self.scaled[k][2]) for k in o
+                if k in self.scaled and self._logo_geschuetzt(k))
+        elif self._logo_geschuetzt(key):
+            self._schutz_bytes += neu
+
     def _scaled_cache_put(self, key, result):
         if not hasattr(self, "scaled"):
             self.scaled = {}
@@ -4001,7 +4024,7 @@ class ArtCache:
         self.scaled[key] = result
         self.scaled_order.append(key)
         self.scaled_bytes = getattr(self, "scaled_bytes", 0) + len(result[2])
-        geschuetzt_bytes = None                  # Build 440: erst bei Bedarf
+        self._schutz_fuehren(key, len(result[2]))
         while (len(self.scaled_order) > self.SCALED_MIN
                and self.scaled_bytes > self.SCALED_BUDGET):
             # GEAENDERT (Build 141, Nutzer-Rueckmeldung: "wenn man
@@ -4030,14 +4053,7 @@ class ArtCache:
             # Build 440: geschuetzt ist nur, was _logo_geschuetzt() sagt,
             # und auch das nur bis LOGO_SCHUTZ_MAX - darueber geht das
             # aelteste geschuetzte Bild zuerst.
-            if geschuetzt_bytes is None:
-                geschuetzt_bytes = 0
-                for _k in self.scaled_order:
-                    if self._logo_geschuetzt(_k):
-                        _e = self.scaled.get(_k)
-                        if _e is not None:
-                            geschuetzt_bytes += len(_e[2])
-            logos_zuerst = geschuetzt_bytes > self.LOGO_SCHUTZ_MAX
+            logos_zuerst = self._schutz_bytes > self.LOGO_SCHUTZ_MAX
             old = None
             for _i, _k in enumerate(self.scaled_order):
                 if self._logo_geschuetzt(_k) == logos_zuerst:
@@ -4046,7 +4062,7 @@ class ArtCache:
             if old is not None and logos_zuerst:
                 _e = self.scaled.get(old)
                 if _e is not None:
-                    geschuetzt_bytes -= len(_e[2])
+                    self._schutz_bytes -= len(_e[2])
             if old is None:
                 # Nur noch Logos drin - dann lieber das Budget
                 # ueberschreiten als das wegwerfen, was gleich wieder
@@ -4058,6 +4074,9 @@ class ArtCache:
             alt = self.scaled.pop(old, None)
             if alt is not None:
                 self.scaled_bytes -= len(alt[2])
+        self._schutz_stand = (self.scaled_order, len(self.scaled_order),
+                              self.logo_schutz, SYSART_BASE,
+                              SYSART_FOTO_BASE)
 
     def im_ram(self, path, max_w, max_h):
         """Liegt das Bild in dieser Kastengroesse schon im
@@ -5429,7 +5448,9 @@ def _art_path_in(base_dir, syskey, rom_basename, erben=True):
         # gewinnt.
         fn = idx.get(vergleichsname_gemerkt(rom_basename))
     if fn:
-        return os.path.join(base_dir, syskey, fn)
+        # Build 464: zusammengesetzt statt os.path.join(). Das laeuft je
+        # Kachel mehrmals, am Geraet rund 0,3 ms je Aufruf.
+        return base_dir + os.sep + syskey + os.sep + fn
     # NEU (Build 115): erst wenn es bei UNS nichts gibt, wird in der
     # fremden Datenbank nachgesehen. Diese Reihenfolge ist der ganze
     # Sicherheitsgurt der Aenderung - eigenes Artwork behaelt immer
@@ -5499,8 +5520,10 @@ def sicher_ohne_cover(pfad):
         return True
     if not pfad.endswith(".art"):
         return False
-    ordner, datei = os.path.split(pfad)
-    basis, syskey = os.path.split(ordner)
+    # Build 464: rpartition() statt os.path.split(), aus demselben Grund
+    # wie in _art_path_in().
+    ordner, _s, datei = pfad.rpartition(os.sep)
+    basis, _s, syskey = ordner.rpartition(os.sep)
     if basis not in (ART_BASE, ART_HD):
         return False
     return datei[:-4] not in _art_index(basis, syskey)

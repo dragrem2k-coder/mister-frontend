@@ -13,6 +13,19 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.4 — noch nicht veröffentlicht
 
+- **Das Raster blättert beim Halten schneller.** Die nächste Seite wird jetzt
+  in den kurzen Pausen zwischen zwei Schritten vorbereitet, und beim Wechsel
+  baut Dragend nicht mehr das ganze Bild neu auf. In einer Messung kam ein
+  Schritt im Schnitt nach 77 statt 93 Millisekunden. Cover, die noch nicht
+  geladen sind, brauchen wie bisher einen Moment.
+- **Weniger kleine Hänger.** Einmal je Sekunde sieht Dragend nach, ob ein
+  MiSTer-Skript läuft. Das dauerte rund 40 Millisekunden, jetzt sind es etwa 4,
+  und beim schnellen Blättern wartet es.
+- **Arcade-Cover werden vorbereitet wie die anderen.** Durch einen Fehler blieb
+  Arcade dabei bisher außen vor.
+- **Umschalter im Systemmenü reagieren schneller.** Bisher las Dragend dabei
+  jedes Mal alle Core-Ordner neu ein, jetzt nur, wenn sich dort etwas geändert
+  hat.
 - **Seitenweises Blättern hält am Anfang und am Ende der Liste an.** Bisher
   sprang es über das Ende hinweg an eine Stelle weiter vorn. Dabei wurden
   Einträge übersprungen, und in der Kategorienliste ging es scheinbar rückwärts

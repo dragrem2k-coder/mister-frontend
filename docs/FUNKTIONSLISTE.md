@@ -157,7 +157,7 @@ gerade geht.
 
 - `Vorführung: Dragend in neun Kapiteln`
 - `Hilfe / Übersicht`
-- `Dragend v5.4 - Build 463`
+- `Dragend v5.4 - Build 464`
 - `Einrichtung erneut starten`
 - `Geheimnisse`
 - `Mitwirkende`
@@ -340,6 +340,7 @@ rm      /media/fat/frontend/<name>     # loeschen = ausschalten
 - `profile`
 - `pulse_effect_disabled`
 - `raster_klein`
+- `raster_vorbau_aus`
 - `rechteck_flip_aus`
 - `rom_filter`
 - `romwacht_aus`

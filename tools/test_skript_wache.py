@@ -125,9 +125,9 @@ try:
     uhr = [0.0]
     w = SKW.SkriptWache(p0, takt=1.0, uhr=lambda: uhr[0])
     blicke = []
-    _ls = SKW.laufende_skripte
-    SKW.laufende_skripte = lambda proc, *a: blicke.append(proc) or _ls(
-        proc, eigene=400)
+    _ab = SKW.aus_baum          # Build 464: die Wache merkt sich Prozesse
+    SKW.aus_baum = lambda proc, _e, baum: blicke.append(proc) or _ab(
+        proc, 400, baum)
     try:
         check("erster Blick: nichts", w.pruefen() is False)
         w.proc = p1
@@ -141,7 +141,7 @@ try:
         check("'sofort': schaut sofort", w.pruefen(sofort=True) is False
               and len(blicke) == 3)
     finally:
-        SKW.laufende_skripte = _ls
+        SKW.aus_baum = _ab
 
     # -----------------------------------------------------------------
     print()

@@ -13,6 +13,18 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.4 — not released yet
 
+- **The grid pages faster while you hold a direction.** The next page is now
+  prepared in the short pauses between two steps, and changing the page no
+  longer redraws the whole picture. In one measurement a step took 77 instead
+  of 93 milliseconds on average. Covers that are not loaded yet still take a
+  moment.
+- **Fewer small hitches.** Once a second Dragend checks whether a MiSTer script
+  is running. That took about 40 milliseconds, now it is about 4, and it waits
+  while you scroll fast.
+- **Arcade covers are prepared like the others.** Because of a mistake Arcade
+  was left out until now.
+- **Toggles in the system menu respond faster.** Dragend used to read all core
+  folders again each time, now only if something has changed there.
 - **Paging stops at the start and the end of the list.** It used to jump past
   the end to somewhere near the start. Entries were skipped, and in the list of
   categories it seemed to go backwards or to miss "System". This covers all

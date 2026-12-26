@@ -237,7 +237,9 @@ def toggle_eq_effect():
 TRACK_MARQUEE_DISABLED_FLAG = "/media/fat/frontend/track_marquee_disabled"
 
 def track_marquee_enabled():
-    return not os.path.exists(TRACK_MARQUEE_DISABLED_FLAG)
+    # Build 464: ueber den Zwischenspeicher, das lief je Durchlauf
+    return not _hole(("track_marquee", TRACK_MARQUEE_DISABLED_FLAG),
+                     lambda: os.path.exists(TRACK_MARQUEE_DISABLED_FLAG))
 
 @_nach_aenderung
 def toggle_track_marquee():
@@ -625,8 +627,11 @@ CRT_CONFIRM_TIMEOUT = 20   # s ohne jede Eingabe nach einem Wechsel IN den
                           # dunklen Fernseher zu warten.
 
 def crt_pending_confirm():
-    return os.path.exists(CRT_PENDING_CONFIRM_FILE)
+    # Build 464: ueber den Zwischenspeicher, das lief je Durchlauf
+    return _hole(("crt_pending", CRT_PENDING_CONFIRM_FILE),
+                 lambda: os.path.exists(CRT_PENDING_CONFIRM_FILE))
 
+@_nach_aenderung
 def mark_crt_pending_confirm():
     try:
         os.makedirs(os.path.dirname(CRT_PENDING_CONFIRM_FILE), exist_ok=True)
@@ -634,6 +639,7 @@ def mark_crt_pending_confirm():
     except OSError:
         pass
 
+@_nach_aenderung
 def clear_crt_pending_confirm():
     try:
         os.remove(CRT_PENDING_CONFIRM_FILE)
@@ -1076,6 +1082,20 @@ def rechteck_flip_enabled():
     gegen die Build 212 angetreten ist."""
     return not _hole(("rechteck_flip_aus", RECHTECK_FLIP_AUS_FLAG),
                      lambda: os.path.exists(RECHTECK_FLIP_AUS_FLAG))
+
+# Build 464: die naechste Rasterseite in den Pausen malen. Ab Werk an, diese
+# leere Datei schaltet es aus:
+#
+#     touch /media/fat/frontend/raster_vorbau_aus
+RASTER_VORBAU_AUS_FLAG = "/media/fat/frontend/raster_vorbau_aus"
+
+
+def raster_vorbau_enabled():
+    """Die naechste Rasterseite vorbereiten? Ueber den Zwischenspeicher wie
+    rechteck_flip_enabled()."""
+    return not _hole(("raster_vorbau_aus", RASTER_VORBAU_AUS_FLAG),
+                     lambda: os.path.exists(RASTER_VORBAU_AUS_FLAG))
+
 
 def arbeitskopien_enabled():
     """Sollen beim Vorbereiten JPEG-Arbeitskopien entstehen?

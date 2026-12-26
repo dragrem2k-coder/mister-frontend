@@ -3342,6 +3342,12 @@ dagegen am ersten und letzten Eintrag an. Im Raster und in der Kachelwand
 bleiben hoch/runter in der ersten und letzten Reihe stehen, in derselben
 Spalte.
 
+**Raster: die nächste Seite wird vorbereitet** (seit Build 464). In den
+Pausen zwischen zwei Schritten malt Dragend die nächste Seite schon in den
+Arbeitsspeicher, aber nur mit Covern, die dort liegen. Eine Taste geht immer
+vor. Falls das bei dir stört, schaltet diese leere Datei es ab:
+`touch /media/fat/frontend/raster_vorbau_aus`
+
 **Auch Ebenen aus lauter Ordnern** eines Systems folgen seit Build 444
 der eingestellten Ansicht – jeder Ordner hat jetzt ein Bild mit seinem
 Namen. In der Listenansicht steht dort weiter nur die Liste, ohne Bild

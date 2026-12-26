@@ -48,7 +48,10 @@ def LOG(msg):
         _log_call_count += 1
         if _log_call_count % 50 == 0:
             _trim_log_if_needed()
-        with open(LOGFILE, "a") as f:
-            f.write("%s  %s\n" % (time.strftime("%H:%M:%S"), msg))
+        # Build 464: in Bytes. Der Textweg fragt bei jedem Oeffnen nach der
+        # Spracheinstellung, das war am Geraet die Haelfte der Zeit.
+        with open(LOGFILE, "ab", 0) as f:
+            f.write(("%s  %s\n" % (time.strftime("%H:%M:%S"), msg))
+                    .encode("utf-8", "replace"))
     except OSError:
         pass
