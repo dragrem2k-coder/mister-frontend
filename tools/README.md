@@ -16435,3 +16435,24 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   mit: erst am Knoten selbst, sonst an `_category_match_key()`.
 - PRUEFUNG: `test_vorfuehrung_anleitung_466.py`,
   `test_vorfuehrung_plaetze_466.py`.
+
+## Nachtrag Build 467: das Dragend-OSD als Beta
+
+- NEU im Repo `dragend_osd/`: das Paket, wie es auf der Karte liegt, dazu
+  `Scripts/` mit seinen sechs Skripten. Sie liegen NICHT unter `Scripts/` im
+  Repo: von dort kopiert jeder Installer alles, auch der alte, der beim ersten
+  Update noch laeuft.
+- NEU `fe/osd_paket.py`: `frage`, `anwenden`, `verwalten`, `entfernen`. Die
+  Installer rufen es aus dem NEUEN Paket, je Aufruf mit `|| true`.
+- `osd_wahl` im Frontend-Ordner: "skript" heisst nicht wieder fragen, "osd" ist
+  ein Auftrag und nach dem Einrichten weg. Ob das OSD da ist, sagt nur der
+  Ordner. Wer ihn von Hand loescht, bekommt es nicht ungefragt zurueck.
+- KOPIEREN: erst alles nach `dragend_osd/neu`, vergleichen, `starter --probe`
+  und `ld-linux --list` fuer das Hauptprogramm, dann umbenennen. Schalter und
+  Messwerte im Ordner bleiben.
+- FASSUNG: `version.txt` nennt Beta und Basis (`$VER` im Hauptprogramm). Bei
+  einer neuen Fassung auch die Fusszeile in Hauptprogramm und Patch, die
+  Kopfzeile von `LIESMICH.txt` und `README.txt`. Der Test vergleicht alles.
+- `.gitattributes`: `*.rbf`, `*.so`, `MiSTer` und `starter` sind binaer,
+  `*.patch` bleibt Byte fuer Byte.
+- PRUEFUNG: `test_osd_beta_467.py`, mit `kurz` ohne den Offline-Installer.

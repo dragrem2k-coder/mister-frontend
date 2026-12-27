@@ -151,7 +151,7 @@ in question.
 
 - `Presentation: Dragend in nine chapters`
 - `Help / Overview`
-- `Dragend v5.4 - Build 466`
+- `Dragend v5.4 - Build 467`
 - `Run setup wizard again`
 - `Secrets`
 - `Credits`

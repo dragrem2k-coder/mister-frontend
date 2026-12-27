@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.4 — noch nicht veröffentlicht
 
+- **Neu als Beta: das Dragend-OSD.** Dragend ersetzt damit das Menü des MiSTer:
+  Nach dem Einschalten kommt gleich Dragend, das MiSTer-Menü hat Dragends
+  Aussehen, und auf Wunsch laufen HDMI und Röhre gleichzeitig. Der Installer
+  fragt danach, Vorgabe bleibt die normale Variante. Wer Dragend schon hat:
+  *Scripts → Frontend_OSD_Beta*, dasselbe Skript entfernt es auch wieder. Das
+  Original bleibt auf der Karte und springt ein, wenn etwas schiefgeht. Es ist
+  neu und auf wenigen Geräten geprüft (Handbuch, Abschnitt 3b).
 - **Die Vorführung läuft jetzt auch ohne Tastatur durch.** Bisher blieb sie
   in Kapitel 3 bis zu einer Viertelstunde in der Anleitung stehen, wenn am
   MiSTer keine Tastatur steckte. Jetzt blättert sie dort und geht weiter, und

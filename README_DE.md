@@ -192,6 +192,25 @@ wie vorher. Es wird nichts am System verändert, kein Kernel, kein Image.
 Ohne Internet am MiSTer, per SSH, oder von Hand: siehe
 [Installation & Update (PDF)](docs/Installation_und_Update.pdf).
 
+### Dragend-OSD (Beta): Dragend statt des MiSTer-Menüs
+
+Der Installer fragt beim ersten Mal, wie Dragend laufen soll:
+
+- **Normal** (Vorgabe): Dragend startet über dem MiSTer-Menü, wie bisher.
+- **Dragend-OSD (Beta):** Dragend ersetzt das Menü. Nach dem Einschalten kommt
+  gleich Dragend, das MiSTer-Menü hat Dragends Aussehen, und auf Wunsch laufen
+  **HDMI und Röhre gleichzeitig**, jede in eigener Auflösung.
+
+Schon installiert? Dann **Scripts → Frontend_OSD_Beta**. Dasselbe Skript
+entfernt es auch wieder, danach ist alles wie vorher.
+
+> **Es ist eine Beta:** neu und auf wenigen Geräten geprüft. `MiSTer` und
+> `menu.rbf` bleiben unverändert auf der Karte. Kommt das Dragend-OSD einmal
+> nicht hoch, startet beim nächsten Mal von selbst das Original. Notfall am PC:
+> den Ordner `dragend_osd` auf der SD-Karte löschen.
+
+Mehr dazu im [Handbuch, Abschnitt 3b](docs/HANDBUCH.md#3b-dragend-osd-beta-build-467).
+
 ### Zusatzprogramm für Windows: Dragend PC
 
 **[Dragend-PC.exe herunterladen](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.4)** – Dragend PC hat ein **eigenes
@@ -577,6 +596,7 @@ genau die Angaben, die sonst jedes Mal nachgefragt werden müssen.
 | `frontend/` | Das Programm. `frontend.py` plus das Paket `fe/` |
 | `frontend/c/` | Das optionale C-Modul samt Bauanleitung |
 | `Scripts/` | Installer, Deinstaller, Boxart-Download |
+| `dragend_osd/` | Das Dragend-OSD (Beta): Hauptprogramm, `menu.rbf`, Skripte und alle Änderungen am Quelltext |
 | `pc_tools/` | Dragend PC, das Zusatzprogramm für Windows (fertig unter *Releases*) |
 | `town_bot/` | Der Discord-Bot für Dragend Town (nur für den Server-Admin; als `Dragend-Town-Bot.exe` von Hand unter *Actions* gebaut) |
 | `tools/` | Tests und Diagnosewerkzeuge |

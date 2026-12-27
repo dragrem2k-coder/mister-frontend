@@ -25,6 +25,7 @@
 #     ./Frontend_Install_Offline.sh --yes                # Autostart an, Overlay aus
 #     ./Frontend_Install_Offline.sh --yes --stream       # zusaetzlich Overlay an
 #     ./Frontend_Install_Offline.sh --yes --no-autostart # ohne Autostart
+#     ./Frontend_Install_Offline.sh --yes --osd          # mit dem Dragend-OSD (Beta)
 #
 # Eine IP-Adresse wird NICHT gebraucht - das Skript laeuft auf dem
 # MiSTer selbst und arbeitet nur mit lokalen Pfaden. Die IP fuer OBS
@@ -107,6 +108,7 @@ SRC="$(_find_src)" || SRC=""
 
 WANT_AUTOSTART=1
 WANT_STREAM=0
+WANT_OSD=0
 ASSUME_YES=0
 
 for arg in "$@"; do
@@ -116,8 +118,9 @@ for arg in "$@"; do
         --no-stream)     WANT_STREAM=0 ;;
         --autostart)     WANT_AUTOSTART=1 ;;
         --no-autostart)  WANT_AUTOSTART=0 ;;
+        --osd)           WANT_OSD=1 ;;
         --help|-h)
-            sed -n '2,42p' "$0" | sed 's/^# \{0,1\}//'
+            sed -n '2,43p' "$0" | sed 's/^# \{0,1\}//'
             exit 0 ;;
         *) echo "Unbekannte Option: $arg (--help fuer Hilfe)"; exit 1 ;;
     esac
@@ -244,6 +247,18 @@ if [ -f "$FRONTEND_DIR/frontend.py" ] && [ -f "$SRC/frontend/fe/rueckfall.py" ] 
     python3 "$SRC/frontend/fe/rueckfall.py" vor-update \
         --frontend "$FRONTEND_DIR" --scripts "$SCRIPTS_DIR" \
         --quelle "$SRC" --nur-eigene || echo "Hinweis: Sicherung nicht vollstaendig - Installation geht weiter."
+fi
+
+# --- Build 467: Dragend normal oder als Dragend-OSD (Beta)? ---
+# Gefragt wird nur, wer sich noch nicht entschieden hat. Vorgabe ist die
+# normale Variante, sie gilt auch, wenn eine Minute lang keine Taste kommt.
+# Alles Weitere macht fe/osd_paket.py aus dem NEUEN Paket. Klappt etwas
+# nicht, geht die Installation von Dragend trotzdem weiter.
+OSD_PAKET="$SRC/frontend/fe/osd_paket.py"
+if [ "$WANT_OSD" -eq 1 ]; then
+    mkdir -p "$FRONTEND_DIR" && echo osd > "$FRONTEND_DIR/osd_wahl"
+elif [ "$ASSUME_YES" -eq 0 ] && [ -f "$OSD_PAKET" ] && command -v python3 >/dev/null 2>&1; then
+    python3 "$OSD_PAKET" frage --quelle "$SRC" --wurzel "$MISTER_ROOT" || true
 fi
 
 # ------------------------------------------------------------
@@ -570,6 +585,12 @@ if [ "$WANT_AUTOSTART" -eq 1 ]; then
 else
     say "  Uebersprungen (kein Autostart gewuenscht)."
     say "  Manuell starten: OSD -> Scripts -> Frontend_Start"
+fi
+
+# --- Build 467: das Dragend-OSD einrichten oder aktualisieren ---
+# Nur wenn es gewaehlt wurde oder schon da ist, sonst passiert hier nichts.
+if [ -f "$OSD_PAKET" ] && command -v python3 >/dev/null 2>&1; then
+    python3 "$OSD_PAKET" anwenden --quelle "$SRC" --wurzel "$MISTER_ROOT" || true
 fi
 
 # --- Reste des alten F4-Schnellstarts entfernen ---

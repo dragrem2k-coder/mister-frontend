@@ -62,6 +62,23 @@ if [ -f "$LOCKFILE" ]; then
 fi
 rm -f /tmp/frontend.log
 
+# --- Build 467: das Dragend-OSD (Beta), falls eingerichtet ---
+# Vor dem Loeschen der Programmdateien: das Modul liegt darin. Laeuft der
+# MiSTer gerade mit dem Dragend-OSD, muss er am Ende neu starten.
+OSD_LIEF=0
+if [ -d /media/fat/dragend_osd ]; then
+    if [ -f "$FRONTEND_DIR/fe/osd_paket.py" ] && command -v python3 >/dev/null 2>&1; then
+        python3 "$FRONTEND_DIR/fe/osd_paket.py" entfernen --wurzel "/media/fat"
+        [ "$?" = "11" ] && OSD_LIEF=1
+    else
+        echo "Das Dragend-OSD bleibt: fe/osd_paket.py fehlt. Von Hand:"
+        echo "den Ordner /media/fat/dragend_osd loeschen und neu starten."
+        echo "The Dragend OSD stays: delete the folder /media/fat/dragend_osd"
+        echo "by hand and restart."
+    fi
+    rm -f "$FRONTEND_DIR/osd_wahl"
+fi
+
 # --- Autostart-Eintrag entfernen (nur die eine Zeile, Rest bleibt) ---
 if [ -f "$STARTUP_FILE" ] && grep -q "frontend_boot.sh" "$STARTUP_FILE"; then
     grep -v "frontend_boot.sh" "$STARTUP_FILE" > "$STARTUP_FILE.tmp" 2>/dev/null
@@ -122,6 +139,7 @@ fi
 for s in Frontend_Start.sh Frontend_Update.sh Frontend_Boxart_Download.sh \
          Frontend_Gameinfo_Download.sh Frontend_Stream_Toggle.sh \
          Frontend_Rueckfall.sh Frontend_Netplay_Einrichten.sh \
+         Frontend_OSD_Beta.sh \
          start_frontend.sh update_frontend.sh boxart_download.sh \
          gameinfo_download.sh stream_toggle.sh; do
     rm -f "$SCRIPTS_DIR/$s"
@@ -154,4 +172,12 @@ else
 fi
 
 echo ""
+if [ "$OSD_LIEF" = "1" ]; then
+    echo "Fertig. Der MiSTer startet jetzt neu, dann ist das normale Menue da."
+    echo "Done. The MiSTer restarts now and shows the normal menu."
+    sleep 3
+    sync
+    reboot
+    exit 0
+fi
 echo "Fertig. MiSTer zeigt beim naechsten Neustart wieder das normale Menue."

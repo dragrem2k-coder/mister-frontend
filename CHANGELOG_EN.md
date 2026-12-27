@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.4 — not released yet
 
+- **New as a beta: the Dragend OSD.** With it Dragend replaces the menu of the
+  MiSTer: after power-on you are in Dragend right away, the MiSTer menu looks
+  like Dragend, and HDMI and a CRT can run at the same time if you like. The
+  installer asks about it, the normal variant stays the default. If you already
+  have Dragend: *Scripts → Frontend_OSD_Beta*, the same script removes it again.
+  The original stays on the card and takes over if something goes wrong. It is
+  new and tested on few devices (manual, section 3b).
 - **The presentation now runs through without a keyboard too.** Until now it
   stayed in the manual in chapter 3 for up to a quarter of an hour when no
   keyboard was connected to the MiSTer. Now it turns the pages there and moves

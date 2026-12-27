@@ -135,6 +135,7 @@ history to read up on (`CHANGELOG.md`).
 1. Package contents
 2. Requirements
 3. Installation step by step
+   - 3b. Dragend OSD (beta, Build 467)
 4. Usage
 5. Setting up background music
    - 5b. Internet radio (Rainwave)
@@ -232,6 +233,8 @@ history to read up on (`CHANGELOG.md`).
 | Scripts/Frontend_Install_Offline.sh | /media/fat/Scripts/          | Installation without internet access (from this package) |
 | Scripts/Frontend_Uninstall.sh   | /media/fat/Scripts/              | Remove everything cleanly, optionally keep your own data |
 | Scripts/Frontend_Install.sh     | /media/fat/Scripts/              | Install/update directly from the MiSTer menu (Option A) |
+| Scripts/Frontend_OSD_Beta.sh    | /media/fat/Scripts/              | Set up or remove the Dragend OSD (beta), see section 3b |
+| dragend_osd/                    | /media/fat/dragend_osd/          | The Dragend OSD (beta), only if you choose it |
 | Scripts/Frontend_Start.sh       | /media/fat/Scripts/              | Start the frontend manually from the MiSTer OSD |
 | Scripts/Frontend_Update.sh      | /media/fat/Scripts/              | Restart cleanly after a file update (1 command instead of several) |
 | Scripts/Frontend_Boxart_Download.sh | /media/fat/Scripts/          | Start the boxart download from the OSD/frontend |
@@ -365,6 +368,74 @@ themselves. Asks whether your own boxart/music/settings should be kept
 (`./Scripts/Frontend_Uninstall.sh --yes` for "remove everything" without
 prompts, `./Scripts/Frontend_Uninstall.sh --keep-data` for "remove only
 program files" without prompts).
+
+## 3b. Dragend OSD (beta, Build 467)
+
+Dragend comes in two variants. **Normal** starts it on top of the MiSTer menu,
+as before. With the **Dragend OSD** it replaces that menu:
+
+- After power-on you are in Dragend right away.
+- The MiSTer menu (F12 or the menu button) looks like Dragend and has the same
+  entries as the original. During a game the picture behind it keeps running.
+- **HDMI and a CRT at the same time:** each in its own resolution and with its
+  own layout. Off by default, see below.
+
+**This is a beta.** It is new and tested on few devices. The original stays on
+the card: `/media/fat/MiSTer` and `/media/fat/menu.rbf` are not changed.
+
+### Setting it up
+
+- **New installation:** the installer script asks you. Up/down and Enter, or the
+  number. If no button is pressed for a minute, "Normal" is used.
+- **Dragend is already there:** *Scripts → Frontend_OSD_Beta*. The installer runs
+  once for this and needs the internet.
+- **Without internet:** `Frontend_Install_Offline.sh` asks as well, with `--yes`
+  use `--osd`.
+
+Before setting it up, the script checks that the program runs on your device and
+that there is enough space. Otherwise the normal variant stays. Updates come with
+every Dragend update, your switches are kept.
+
+### Switches
+
+| Where | What |
+|---|---|
+| *System → Options* | "Dragend OSD" (until the next power-off), "Dragend OSD at power-on", "Skip the original menu" |
+| *System → Display & sound → Menu video* | HDMI, HDMI + CRT or CRT only |
+| *below that* | "Sharper CRT (640)", "Soft fades on the CRT", "Fade in covers" |
+
+"Skip the original menu" is off by default. It adds a block to `MiSTer.ini` (with
+a backup), then Dragend's logo appears right away at power-on. "What does this
+do?" in the context menu explains every entry. Everything else is on the card in
+`dragend_osd/README.txt`.
+
+### Back to the original
+
+| What you want | How |
+|---|---|
+| Just for now | Set *System → Options → Dragend OSD* to OFF |
+| No longer at power-on | Set *System → Options → Dragend OSD at power-on* to OFF |
+| Remove it completely | *Scripts → Frontend_OSD_Beta* |
+| Emergency | Delete the folder `dragend_osd` on the SD card, on a PC |
+
+If the Dragend OSD fails to start once, the original starts by itself the next
+time. After the third failure in a row it switches itself off.
+`Frontend_Uninstall.sh` removes it as well.
+
+### If your MiSTer is newer
+
+Update All renews the main program of the MiSTer, but not the one in the Dragend
+OSD. If yours is newer, Dragend tells you once, and the line "Dragend OSD" says
+"MiSTer is newer". It keeps working, only new MiSTer features are missing until a
+new Dragend OSD is released.
+
+### Known
+
+- Quitting Dragend takes up to nine seconds.
+- Netplay rooms open, but the room list in Dragend stays empty. Join inside the
+  core: *OSD → Netplay → Join*.
+- With Direct Video, a rotated OSD and in "Video processing" the normal OSD
+  appears.
 
 ## 4. Usage
 

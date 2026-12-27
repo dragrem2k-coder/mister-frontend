@@ -1,0 +1,144 @@
+DRAGEND-OSD - BETA 1                                  (English: README.txt)
+
+Dragend ersetzt das Menue des MiSTer: Nach dem Einschalten kommt gleich
+Dragend, das MiSTer-Menue hat Dragends Aussehen, und auf Wunsch laufen HDMI
+und Roehre gleichzeitig. Alle Menuepunkte sind die des Originals.
+
+Es ist eine BETA: neu und auf wenigen Geraeten geprueft. Das Original bleibt
+auf der Karte und springt ein, wenn etwas schiefgeht.
+
+EINRICHTEN
+  Scripts > Frontend_Install fragt danach. Wer Dragend schon hat:
+  Scripts > Frontend_OSD_Beta. Der MiSTer startet danach neu.
+  Updates kommen mit jedem Dragend-Update. Deine Schalter bleiben.
+
+ZURUECK ZUM ORIGINAL
+  - Nur fuer jetzt: System > Optionen > Dragend-OSD auf AUS, oder
+    Scripts > Dragend_OSD_Test.
+  - Beim Einschalten nicht mehr: System > Optionen > Dragend-OSD beim
+    Einschalten auf AUS, oder Scripts > Dragend_OSD_Autostart.
+  - Ganz entfernen: Scripts > Frontend_OSD_Beta. Dragend selbst, deine Spiele
+    und Einstellungen bleiben.
+  - NOTFALL, am PC: auf der SD-Karte den Ordner dragend_osd loeschen. Danach
+    startet der MiSTer wie immer. Was in user-startup.sh und in der
+    MiSTer.ini noch steht, stoert nicht.
+
+DIE SKRIPTE (die ersten vier: jedes schaltet beim ersten Start ein, beim
+naechsten aus)
+  Dragend_OSD_Test         bis zum naechsten Ausschalten umschalten
+  Dragend_OSD_Autostart    beim Einschalten gleich in Dragend starten. Beim
+                           Einrichten schon eingeschaltet.
+  Dragend_OSD_Sofort       dabei das normale Menue ganz ueberspringen. Ab
+                           Werk aus, siehe SOFORTSTART.
+  Dragend_OSD_Roehre       Dragends eigenes Bild auf der Roehre dazuschalten.
+                           Ab Werk aus, dann bremst es HDMI nicht.
+  Dragend_OSD_Bench        misst Dragend unter dem OSD, siehe BENCH
+  Dragend_OSD_Vorfuehrung  zeigt Dragends Vorfuehrung
+
+DIE SCHALTER IM MENUE
+  System > Optionen, ganz oben: Dragend-OSD, beim Einschalten, Original-Menue
+  ueberspringen.
+  System > Anzeige & Sound > Menue-Video: wo Dragend erscheint.
+      HDMI         nur dort
+      HDMI + CRT   zwei Bilder, jedes in eigener Aufloesung
+      Nur CRT      Dragends CRT-Modus mit 320x240, der MiSTer startet dafuer
+                   neu. Kommt danach 20 Sekunden keine Taste, geht es von
+                   selbst zurueck auf HDMI.
+  Darunter, wenn sie etwas bewirken: Roehre schaerfer (640), Roehre blendet
+  weich, Cover weich einblenden.
+  Was ein Punkt macht, steht im Kontextmenue unter "Was macht das?".
+
+DAS MISTER-MENUE
+  F12, die Menue-Taste am Pad oder in Dragend System > "MiSTer-OSD oeffnen".
+  Es liegt als Tafel ueber Dragend und beginnt mit den Einstellungen. Links:
+  Lautstaerke und INI, rechts: die Kerne. B, Esc oder F12 geht eine Ebene
+  zurueck. Nach fuenf Minuten ohne Taste schliesst es selbst.
+
+AUTOSTART
+  Eine Zeile in /media/fat/linux/user-startup.sh, die alte Datei liegt daneben
+  als user-startup.sh.dragend_osd_sicherung. Beim Einschalten erscheint kurz
+  das normale Menue, dann wird umgeschaltet.
+  Kommt es einmal nicht hoch, startet beim naechsten Mal das Original. Nach
+  dem dritten Fehler hintereinander ist der Autostart aus. Wer in den ersten
+  20 Sekunden wieder ausschaltet, bekommt beim naechsten Mal ebenfalls einmal
+  das Original.
+
+SOFORTSTART (ab Werk aus)
+  Schaltet man ihn ein, kommt ans Ende der MiSTer.ini:
+      [MENU]
+      ; Dragend-OSD: ohne das Original-Menue starten. ...
+      main=dragend_osd/start/MiSTer
+  Das ist eine normale Funktion des MiSTer. Beim Einschalten erscheint dann
+  gleich Dragends Logo. AUS nimmt genau diesen Block wieder heraus. Die alte
+  Datei liegt daneben als MiSTer.ini.dragend_osd_sicherung.
+  Klappt ein Start nicht, startet das Original, spaetestens beim naechsten
+  Einschalten.
+
+ROEHRE UND HDMI ZUGLEICH
+  Die Roehre haengt am analogen Ausgang. In der MiSTer.ini darf fuer das Menue
+  nicht vga_scaler=1 stehen. HDMI fuehrt, die Roehre folgt kurz danach. Wenige
+  Seiten erscheinen dort nur als verkleinertes HDMI-Bild. Dafuer liegt eine
+  eigene menu.rbf in diesem Ordner, das Original bleibt unberuehrt.
+
+NETPLAY
+  Netplay-Cores bekommen von selbst das Netplay-Programm, wenn netplay_on
+  einmal ausgefuehrt wurde. Der Core startet dafuer ein zweites Mal. Die Liste
+  offener Raeume in Dragend bleibt leer. Beitreten geht im Core: OSD > Netplay
+  > Join.
+
+NEUERES MISTER-PROGRAMM
+  Update All erneuert das Hauptprogramm des MiSTer, nicht das im Dragend-OSD.
+  Ist deines neuer, sagt Dragend das einmal, und unter System > Optionen steht
+  es an der Zeile Dragend-OSD. Es laeuft weiter, nur Neuerungen des MiSTer
+  fehlen bis zum naechsten Dragend-OSD.
+
+WANN DAS NORMALE OSD ERSCHEINT
+  - auf einem Roehrenfernseher am analogen Ausgang und bei Direct Video
+  - bei gedrehtem OSD
+  - wenn ein Kern keinen Bildspeicher zeigen kann
+  - bei "Video processing", damit man Filter gleich am echten Bild sieht
+  - bei kurzen Meldungen waehrend des Spiels
+  - nach dem Verlassen eines Kerns mit eigenem Hauptprogramm (MiSTer_RA)
+
+BENCH
+  Dragend_OSD_Bench.sh startet Dragend neu, danach misst es von allein. Bitte
+  nichts druecken, jede Taste bricht ab.
+    Teil 1  Dragends eigener Bench, nur HDMI, rund acht Minuten. Ergebnis in
+            /tmp/dragend_bench.txt, nach dem Ausschalten ist es weg.
+    Teil 2  was die Roehre HDMI kostet, nur wenn sie dazugeschaltet ist, rund
+            sieben Minuten. Ergebnis in dragend_osd/bench_beide.txt.
+  Zusaetze: "hdmi" nur Teil 1, "roehre" nur Teil 2, "kurz" Teil 2 nur mit den
+  eingestellten Ansichten.
+
+EINZELNES ABSCHALTEN
+  Leere Datei in diesem Ordner anlegen und Dragend neu starten:
+    effekte_aus       Zeitmaschine und Zufalls-Zock wie im normalen Dragend
+    netplay_aus       Netplay-Cores nicht umschalten
+    flott_aus         in Listen nicht zuerst den Balken bewegen
+    weich_aus         Cover auf HDMI nicht weich einblenden
+    blende_aus        Roehre blendet nicht weich
+    crt_320           Roehre mit 320 statt 640 Punkten
+    ohne_vorladen     beim Einschalten nichts vorladen
+    ohne_pause        das Hauptprogramm macht keine Pausen
+    f9_warten         beim Einschalten auf die Antwort des Menues warten
+    speicher_langsam  der alte, langsamere Weg zum Bild der Roehre
+    standbild         hinter dem Menue im Spiel ein stehendes Bild
+
+WAS NICHT VERAENDERT WIRD
+  /media/fat/MiSTer, /media/fat/menu.rbf und die Dateien von Dragend. Die
+  MiSTer.ini nur, wenn man den Sofortstart einschaltet oder "Nur CRT" waehlt.
+
+FEHLER MELDEN
+  Diese drei Dateien vor dem Ausschalten holen, danach sind sie weg:
+  /tmp/dragend_osd.log  /tmp/dragend_zwei.log  /tmp/dragend_osd_wechsel.log
+
+LIZENZ
+  GPL-3.0-or-later, auf Grundlage von Main_MiSTer (MiSTer-devel), Stand
+  5aed6c8 "Release 20261203". Alle Aenderungen stehen in
+  quelltext/dragend_osd.patch, der Starter in quelltext/starter.c, die
+  Bibliothek in quelltext/zwei.c. Gebaut wird mit quelltext/uebersetzen.sh und
+  quelltext/linken.sh. Original:
+  https://github.com/MiSTer-devel/Main_MiSTer
+  Die menu.rbf ist gebaut aus Menu_MiSTer (Release 20261203,
+  GPL-2.0-or-later) mit quelltext/menu_rbf.patch. Original:
+  https://github.com/MiSTer-devel/Menu_MiSTer

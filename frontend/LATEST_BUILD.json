@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-466",
-  "summary": "Die Vorführung läuft auch ohne Tastatur durch, bisher blieb sie bis zu einer Viertelstunde in der Anleitung stehen. Außerdem zeigt sie die Gruppen des Systemmenüs wieder zuverlässig.",
-  "details": "BUILD 466. _auf_konsole() liess ohne Tastatur den Puls weg, damit fragte niemand das Drehbuch der Vorfuehrung. Neu: _drehbuch_puls() legt die Tasten per TIOCSTI in die Konsole des Betrachters und beendet ihn am Ende der Station (Kennzeichen drehbuch in fe/demo.py, mitlesen in fe/vorfuehrung.py). _nachruecken(): die gemerkten Kategorieplaetze wandern mit, wenn der RA-Erfolgsjaeger dazukommt. Tests: test_vorfuehrung_anleitung_466.py, test_vorfuehrung_plaetze_466.py."
+  "build_id": "2026-11-28-467",
+  "summary": "Neu als Beta: das Dragend-OSD ersetzt das MiSTer-Menü und zeigt HDMI und Röhre gleichzeitig. Einrichten und wieder entfernen: Scripts, Frontend_OSD_Beta. Ohne deine Wahl bleibt alles, wie es ist.",
+  "details": "BUILD 467. Das Dragend-OSD (Beta 1) liegt in dragend_osd/. fe/osd_paket.py: Frage im Installer, Einrichten, Update, Entfernen, Vergleich der Hauptprogramme. Aufrufe in allen drei Installern und in Frontend_Uninstall.sh, neu Scripts/Frontend_OSD_Beta.sh. Test: test_osd_beta_467.py."
 }

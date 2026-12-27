@@ -141,6 +141,7 @@ Nachlesen (`CHANGELOG.md`).
 1. Paketinhalt
 2. Voraussetzungen
 3. Installation Schritt für Schritt
+   - 3b. Dragend-OSD (Beta, Build 467)
 4. Bedienung
 5. Hintergrundmusik einrichten
    - 5b. Internetradio (Rainwave)
@@ -238,6 +239,8 @@ Nachlesen (`CHANGELOG.md`).
 | Scripts/Frontend_Install_Offline.sh | /media/fat/Scripts/          | Installation ohne Internetzugang (aus diesem Paket) |
 | Scripts/Frontend_Uninstall.sh   | /media/fat/Scripts/              | Alles wieder sauber entfernen, eigene Daten optional behalten |
 | Scripts/Frontend_Install.sh     | /media/fat/Scripts/              | Installation/Update direkt aus dem MiSTer-Menü (Option A) |
+| Scripts/Frontend_OSD_Beta.sh    | /media/fat/Scripts/              | Das Dragend-OSD (Beta) einrichten oder entfernen, siehe Abschnitt 3b |
+| dragend_osd/                    | /media/fat/dragend_osd/          | Das Dragend-OSD (Beta), nur wenn man es wählt |
 | Scripts/Frontend_Start.sh       | /media/fat/Scripts/              | Frontend manuell aus dem MiSTer-OSD starten |
 | Scripts/Frontend_Update.sh      | /media/fat/Scripts/              | Nach einem Datei-Update sauber neu starten (1 statt mehrerer Befehle) |
 | Scripts/Frontend_Boxart_Download.sh | /media/fat/Scripts/          | Boxart-Download aus OSD/Frontend starten |
@@ -393,6 +396,76 @@ selbst. Fragt nach, ob eigene Boxart/Musik/Einstellungen erhalten
 bleiben sollen (`./Scripts/Frontend_Uninstall.sh --yes` für "alles weg" ohne
 Rückfrage, `./Scripts/Frontend_Uninstall.sh --keep-data` für "nur Programmdateien weg"
 ohne Rückfrage).
+
+## 3b. Dragend-OSD (Beta, Build 467)
+
+Dragend gibt es in zwei Varianten. **Normal** startet es über dem Menü des
+MiSTer, wie bisher. Mit dem **Dragend-OSD** ersetzt es dieses Menü:
+
+- Nach dem Einschalten kommt gleich Dragend.
+- Das MiSTer-Menü (F12 oder die Menü-Taste) erscheint im Aussehen von Dragend,
+  mit denselben Punkten wie im Original. Im Spiel läuft das Bild dahinter
+  weiter.
+- **HDMI und Röhre gleichzeitig:** jede in eigener Auflösung und mit eigenem
+  Aufbau. Ab Werk aus, siehe unten.
+
+**Es ist eine Beta.** Sie ist neu und auf wenigen Geräten geprüft. Das Original
+bleibt auf der Karte: `/media/fat/MiSTer` und `/media/fat/menu.rbf` werden nicht
+verändert.
+
+### Einrichten
+
+- **Neu installiert:** Das Installer-Skript fragt danach. Hoch/Runter und
+  Enter, oder die Ziffer. Kommt eine Minute lang keine Taste, gilt „Normal“.
+- **Dragend ist schon da:** *Scripts → Frontend_OSD_Beta*. Dafür läuft die
+  Installation einmal durch, sie braucht Internet.
+- **Ohne Internet:** `Frontend_Install_Offline.sh` fragt ebenso, mit `--yes`
+  geht es über `--osd`.
+
+Vor dem Einrichten prüft das Skript, ob das Programm auf dem Gerät läuft und
+genug Platz ist. Sonst bleibt es bei der normalen Variante. Updates kommen mit
+jedem Dragend-Update, die Schalter bleiben.
+
+### Schalter
+
+| Wo | Was |
+|---|---|
+| *System → Optionen* | „Dragend-OSD“ (bis zum nächsten Ausschalten), „Dragend-OSD beim Einschalten“, „Original-Menü überspringen“ |
+| *System → Anzeige & Sound → Menü-Video* | HDMI, HDMI + CRT oder nur CRT |
+| *darunter* | „Röhre schärfer (640)“, „Röhre blendet weich“, „Cover weich einblenden“ |
+
+„Original-Menü überspringen“ ist ab Werk aus. Es trägt einen Block in die
+`MiSTer.ini` ein (mit Sicherung), dann erscheint beim Einschalten gleich
+Dragends Logo. Was ein Punkt macht, steht im Kontextmenü unter „Was macht das?“.
+Alles Weitere steht auf der Karte in `dragend_osd/LIESMICH.txt`.
+
+### Zurück zum Original
+
+| Was du willst | Wie |
+|---|---|
+| Nur für jetzt | *System → Optionen → Dragend-OSD* auf AUS |
+| Beim Einschalten nicht mehr | *System → Optionen → Dragend-OSD beim Einschalten* auf AUS |
+| Ganz entfernen | *Scripts → Frontend_OSD_Beta* |
+| Notfall | Am PC den Ordner `dragend_osd` auf der SD-Karte löschen |
+
+Kommt das Dragend-OSD einmal nicht hoch, startet beim nächsten Mal von selbst
+das Original. Nach dem dritten Fehler hintereinander schaltet es sich ab.
+`Frontend_Uninstall.sh` entfernt es mit.
+
+### Wenn dein MiSTer neuer ist
+
+Update All erneuert das Hauptprogramm des MiSTer, aber nicht das im Dragend-OSD.
+Ist deines neuer, sagt Dragend das einmal, und an der Zeile „Dragend-OSD“ steht
+„MiSTer ist neuer“. Es läuft weiter, nur Neuerungen des MiSTer fehlen darin, bis
+ein neues Dragend-OSD kommt.
+
+### Bekannt
+
+- Beim Beenden von Dragend vergehen bis zu neun Sekunden.
+- Netplay-Räume gehen auf, die Raumliste in Dragend bleibt aber leer. Beitreten
+  geht im Core: *OSD → Netplay → Join*.
+- Bei Direct Video, gedrehtem OSD und in „Video processing“ erscheint das
+  normale OSD.
 
 ## 4. Bedienung
 

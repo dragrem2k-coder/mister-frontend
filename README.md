@@ -193,6 +193,25 @@ was. Nothing in the system is modified, no kernel, no image.
 No internet on the MiSTer, or prefer SSH or a manual install? See
 [Installation & Update (PDF, English)](docs/Installation_and_Update_EN.pdf).
 
+### Dragend OSD (beta): Dragend instead of the MiSTer menu
+
+The first time, the installer asks how Dragend should run:
+
+- **Normal** (default): Dragend starts on top of the MiSTer menu, as before.
+- **Dragend OSD (beta):** Dragend replaces the menu. After power-on you are in
+  Dragend right away, the MiSTer menu looks like Dragend, and **HDMI and a CRT
+  can run at the same time**, each in its own resolution.
+
+Already installed? Run **Scripts → Frontend_OSD_Beta**. The same script removes
+it again, and everything is as it was.
+
+> **This is a beta:** new and tested on few devices. `MiSTer` and `menu.rbf`
+> stay on the card unchanged. If the Dragend OSD fails to start once, the
+> original starts by itself the next time. Emergency exit on a PC: delete the
+> folder `dragend_osd` on the SD card.
+
+More in the [manual, section 3b](docs/MANUAL_EN.md#3b-dragend-osd-beta-build-467).
+
 ### Add-on program for Windows: Dragend PC
 
 **[Download Dragend-PC.exe](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.4)** – Dragend PC has its **own release**
@@ -572,6 +591,7 @@ taken on — exactly what otherwise has to be asked for every time.
 | `frontend/` | The program. `frontend.py` plus the `fe/` package |
 | `frontend/c/` | The optional C module and how to build it |
 | `Scripts/` | Installer, uninstaller, cover art download |
+| `dragend_osd/` | The Dragend OSD (beta): main program, `menu.rbf`, scripts and all source changes |
 | `pc_tools/` | Dragend PC, the add-on program for Windows (ready-made under *Releases*) |
 | `town_bot/` | The Discord bot for Dragend Town (for the server admin only; built by hand as `Dragend-Town-Bot.exe` under *Actions*) |
 | `tools/` | Tests and diagnostics |

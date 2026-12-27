@@ -245,6 +245,16 @@ if [ -f "$FRONTEND_DIR/frontend.py" ] && [ -f "$SRC_DIR/frontend/fe/rueckfall.py
         --quelle "$SRC_DIR" --nur-eigene || echo "Hinweis: Sicherung nicht vollstaendig - Installation geht weiter."
 fi
 
+# --- Build 467: Dragend normal oder als Dragend-OSD (Beta)? ---
+# Gefragt wird nur, wer sich noch nicht entschieden hat. Vorgabe ist die
+# normale Variante, sie gilt auch, wenn eine Minute lang keine Taste kommt.
+# Alles Weitere macht fe/osd_paket.py aus dem NEUEN Paket. Klappt etwas
+# nicht, geht die Installation von Dragend trotzdem weiter.
+OSD_PAKET="$SRC_DIR/frontend/fe/osd_paket.py"
+if [ -f "$OSD_PAKET" ] && command -v python3 >/dev/null 2>&1; then
+    python3 "$OSD_PAKET" frage --quelle "$SRC_DIR" --wurzel "/media/fat" < /dev/null || true
+fi
+
 # --- Installieren ---
 echo "Installiere nach $FRONTEND_DIR und $SCRIPTS_DIR..."
 mkdir -p "$FRONTEND_DIR" "$SCRIPTS_DIR" "$FRONTEND_DIR/music"
@@ -437,6 +447,12 @@ if [ -f "$STARTUP_FILE" ] && grep -qF "frontend_boot.sh" "$STARTUP_FILE"; then
 else
     echo "$STARTUP_LINE" >> "$STARTUP_FILE"
     echo "Autostart eingerichtet."
+fi
+
+# --- Build 467: das Dragend-OSD einrichten oder aktualisieren ---
+# Nur wenn es gewaehlt wurde oder schon da ist, sonst passiert hier nichts.
+if [ -f "$OSD_PAKET" ] && command -v python3 >/dev/null 2>&1; then
+    python3 "$OSD_PAKET" anwenden --quelle "$SRC_DIR" --wurzel "/media/fat" < /dev/null || true
 fi
 
 # --- Reste des alten F4-Schnellstarts entfernen ---

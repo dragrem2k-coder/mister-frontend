@@ -1,0 +1,2940 @@
+diff --git a/dragend_osd.cpp b/dragend_osd.cpp
+new file mode 100644
+index 0000000..47097a3
+--- /dev/null
++++ b/dragend_osd.cpp
+@@ -0,0 +1,2014 @@
++/*
++Dragend-OSD - Teil des Testprojekts "OSD durch Dragend ersetzen".
++
++This file is part of a modified Main_MiSTer.
++SPDX-License-Identifier: GPL-3.0-or-later
++
++Idee: menu.cpp bleibt, wie es ist. osd.cpp schreibt jede Zeile zusaetzlich
++roh (ohne Umkehrung und Raster) in dosd_roh/dosd_art. Hier wird daraus ein
++Bild im Aussehen von Dragend: das abgedunkelte, weiterlaufende Spielbild,
++darauf eine Tafel. Gezeigt wird es ueber den Bildspeicher des Scalers.
++
++Alles, was nicht geht (Kern ohne Bildspeicher, Direct Video, gedrehtes
++OSD), faellt auf das normale OSD zurueck. Kurze Meldungen (Info) nimmt
++immer das normale OSD, damit das Spiel weiter zu sehen ist.
++*/
++
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <strings.h>
++#include <stdarg.h>
++#include <time.h>
++#include <sys/stat.h>
++#include <sys/wait.h>
++#include <dirent.h>
++#include <sys/resource.h>
++#include <sys/syscall.h>
++#include <sys/socket.h>
++#include <sys/un.h>
++#include <stddef.h>
++#include <fcntl.h>
++#include <unistd.h>
++#include <pthread.h>
++#include <sched.h>
++
++#ifdef __ARM_NEON
++#include <arm_neon.h>
++#endif
++
++#include "dragend_osd.h"
++#include "osd.h"
++#include "charrom.h"
++#include "input.h"
++#include "shmem.h"
++#include "scaler.h"
++#include "cfg.h"
++#include "fpga_io.h"
++#include "spi.h"
++#include "user_io.h"
++#include "video.h"
++#include "menu.h"
++#include "miniz.h"
++
++#define PROTOKOLL "/tmp/dragend_osd.log"
++// liegt diese Datei da, steht das Spielbild hinter dem Menue still
++#define STANDBILD "/media/fat/dragend_osd/standbild"
++
++// Farben wie in Dragend (frontend.py)
++#define F_TAFEL   0x101218
++#define F_KOPF    0x1C202C
++#define F_RAND    0x384058
++#define F_AKZENT  0x4285F4
++#define F_TEXT    0xDCE0E8
++#define F_MATT    0x787E8C
++#define F_WEISS   0xFFFFFF
++#define F_HELL    0xB4CCFA
++
++#define TITEL_BR  22      // Spalten 0-21 sind der senkrechte Titel
++#define TEXT_BR   (256 - TITEL_BR)
++#define MAX_B     1920
++#define MAX_H     1080
++#define ROHWORTE  4096
++
++uint8_t dosd_roh[256 * 32];
++uint8_t dosd_art[256 * 32];
++
++static char titel[64];
++static int  mehr = 0, t_mehr = 0; // 1: oben, 2: unten gibt es noch Zeilen
++static int  will = 0;       // Menue ist offen und soll hier erscheinen
++static int  zeigt = 0;      // unser Bild ist auf dem Schirm
++static int  ruhe = 0;
++static int  geliehen = 0;   // bei den Videoeinstellungen zeigt HDMI das normale OSD
++static uint32_t offen = 0;  // Zeilen, die noch gezeichnet werden muessen
++
++static dosd_lage lage;
++static uint32_t *hinten = 0; // abgedunkelter Hintergrund
++static uint32_t *bild = 0;   // fertiges Bild
++static size_t platz = 0;
++static volatile uint32_t *ziel = 0;
++static uint32_t ziel_adr = 0;
++static size_t ziel_gr = 0;
++
++// Einteilung der Tafel
++static int fak, tx, ty, tb, th;        // Faktor, Tafel
++static int kopf, zh, inx, iny, zeilen; // Kopfhoehe, Zeilenhoehe, Textanfang
++static int fuss;
++static char t_titel[64];
++
++static void protokoll(const char *f, ...)
++{
++	struct stat st;
++	if (!stat(PROTOKOLL, &st) && st.st_size > 65536) return;
++	FILE *fp = fopen(PROTOKOLL, "at");
++	if (!fp) return;
++	va_list a;
++	va_start(a, f);
++	vfprintf(fp, f, a);
++	va_end(a);
++	fputc('\n', fp);
++	fclose(fp);
++}
++
++static double jetzt()
++{
++	struct timespec t;
++	clock_gettime(CLOCK_MONOTONIC, &t);
++	return t.tv_sec * 1000.0 + t.tv_nsec / 1000000.0;
++}
++
++// ---------------------------------------------------------------------
++// Speicher des FPGA: ungepuffert, also in grossen Stuecken anfassen.
++// Nur auf Wortgrenzen, sonst gibt es dort einen Bus-Fehler.
++// ---------------------------------------------------------------------
++static void *karte(uint32_t adr, size_t gr)
++{
++	// eigene Zugriffe zaehlen nicht als "der Kern benutzt das selbst"
++	const int vorher = shmem_dosd_belegt;
++	void *p = shmem_map(adr, gr);
++	shmem_dosd_belegt = vorher;
++	return p;
++}
++
++static void lies_worte(uint32_t *nach, const volatile uint32_t *von, int n)
++{
++#ifdef __ARM_NEON
++	while (n >= 16)
++	{
++		asm volatile("vldmia %0!, {d16-d23}\n vstmia %1!, {d16-d23}\n"
++			: "+r"(von), "+r"(nach) : : "memory",
++			"d16", "d17", "d18", "d19", "d20", "d21", "d22", "d23");
++		n -= 16;
++	}
++#endif
++	while (n-- > 0) *nach++ = *von++;
++}
++
++static void schreib_worte(volatile uint32_t *nach, const uint32_t *von, int n)
++{
++#ifdef __ARM_NEON
++	while (n >= 16)
++	{
++		asm volatile("vldmia %0!, {d16-d23}\n vstmia %1!, {d16-d23}\n"
++			: "+r"(von), "+r"(nach) : : "memory",
++			"d16", "d17", "d18", "d19", "d20", "d21", "d22", "d23");
++		n -= 16;
++	}
++#endif
++	while (n-- > 0) *nach++ = *von++;
++}
++
++// ---------------------------------------------------------------------
++// Hintergrund
++// ---------------------------------------------------------------------
++static inline uint32_t dunkel(uint32_t p)
++{
++	// knapp die Haelfte: 3/8 der Helligkeit, ohne Multiplikation
++	return ((p >> 2) & 0x3F3F3F) + ((p >> 3) & 0x1F1F1F);
++}
++
++struct quelle
++{
++	uint32_t adresse;   // Anfang des Bildes
++	int b, h, zeile;    // Groesse, Bytes je Zeile
++	int art;            // 1: BGRX 32, 2: RGBX 32, 3: RGB 24, 4: BGR 24, 5/6: 565, 7/8: 1555
++	int zb, zh;         // Groesse auf dem Schirm (Verhaeltnis)
++};
++
++// Der Scaler legt das Spielbild fortlaufend im Speicher ab, auch waehrend
++// er unser Bild zeigt. Vor jedem Bild steht ein Kopf mit Groesse und Zaehler.
++static int kopf_lesen(const uint32_t *w, uint32_t adresse, uint32_t grenze, quelle *q)
++{
++	const uint8_t *k = (const uint8_t*)w;
++	if (k[0] != 1 || k[1] != 1) return 0;
++
++	q->adresse = adresse + ((k[2] & 15) << 8 | k[3]);
++	q->b = (k[6] & 15) << 8 | k[7];
++	q->h = (k[8] & 15) << 8 | k[9];
++	q->zeile = k[10] << 8 | k[11];
++	q->zb = (k[12] & 15) << 8 | k[13];
++	q->zh = (k[14] & 15) << 8 | k[15];
++	q->art = 3;
++	if (q->b < 16 || q->h < 16 || q->b > 2048 || q->h > 2048 || q->zeile < q->b * 3) return 0;
++	if ((q->adresse - adresse) + (uint32_t)q->zeile * q->h > grenze) return 0;
++	return 1;
++}
++
++static int quelle_spiel(quelle *q)
++{
++	static volatile uint32_t *kopfz = 0;
++	if (!kopfz) kopfz = (volatile uint32_t*)karte(MISTER_SCALER_BASEADDR, 4096);
++	if (!kopfz) return 0;
++	uint32_t w[4];
++	lies_worte(w, kopfz, 4);
++	return kopf_lesen(w, MISTER_SCALER_BASEADDR, MISTER_SCALER_BUFFERSIZE, q);
++}
++
++// Manche Kerne (gedrehte Automaten) zeigen selbst einen Bildspeicher.
++// Rueckgabe: 0 nein, 1 ja und lesbar, -1 ja, aber nicht lesbar
++static int quelle_kern(quelle *q)
++{
++	uint16_t w[8];
++	spi_uio_cmd_cont(UIO_GET_FB_PAR);
++	for (int i = 0; i < 8; i++) w[i] = spi_w(0);
++	DisableIO();
++
++	if (!(w[2] & 0x40)) return 0;
++
++	const int rxb = w[2] & 0x10;
++	switch (w[2] & 0xF)
++	{
++	case 0x6: q->art = rxb ? 1 : 2; break;
++	case 0x5: q->art = rxb ? 4 : 3; break;
++	case 0x4: q->art = rxb ? 6 : 5; break;
++	case 0xC: q->art = rxb ? 8 : 7; break;
++	default: return -1;
++	}
++
++	q->b = w[3] & 0xFFF;
++	q->h = w[4] & 0xFFF;
++	q->adresse = w[5] | ((uint32_t)w[6] << 16);
++	q->zeile = w[7] & 0x3FFF;
++
++	const int bpp = (q->art <= 2) ? 4 : (q->art <= 4) ? 3 : 2;
++	if (!q->zeile) q->zeile = (q->b * bpp + 15) & ~15;
++	if (q->b < 16 || q->h < 16 || q->zeile < q->b * bpp) return -1;
++	if (q->adresse < 0x20000000 || q->adresse >= 0x40000000 ||
++		q->adresse + (uint32_t)q->zeile * q->h > 0x40000000) return -1;
++
++	const int ax = w[0] & 0xFFF, ay = w[1] & 0xFFF;
++	if (w[0] & 0x1000) { q->zb = ax; q->zh = ay; }
++	else if (ax && ay)
++	{
++		q->zh = lage.hdmi_h;
++		q->zb = lage.hdmi_h * ax / ay;
++		if (q->zb > lage.hdmi_b) { q->zb = lage.hdmi_b; q->zh = lage.hdmi_b * ay / ax; }
++	}
++	else { q->zb = lage.hdmi_b; q->zh = lage.hdmi_h; }
++	return 1;
++}
++
++static void hintergrund_leer()
++{
++	const int W = lage.breite, H = lage.hoehe;
++	for (int y = 0; y < H; y++)
++	{
++		const int v = 8 + 14 * y / H;
++		const uint32_t f = (v * 2 / 3) << 16 | (v * 3 / 4) << 8 | v;
++		uint32_t *z = hinten + y * W;
++		for (int x = 0; x < W; x++) z[x] = f;
++	}
++}
++
++// Eine Zeile der Quelle, schon abgedunkelt. "k" nimmt q->b Punkte auf.
++static void zeile_holen(const quelle *q, const volatile uint8_t *m, int qy, uint32_t *k, uint32_t *roh)
++{
++	const int bpp = (q->art <= 2) ? 4 : (q->art <= 4) ? 3 : 2;
++	const uint32_t ab = (q->adresse & 4095) + (uint32_t)qy * q->zeile;
++	int worte = ((ab & 3) + q->b * bpp + 3) / 4;
++	if (worte > ROHWORTE) worte = ROHWORTE;
++	lies_worte(roh, (const volatile uint32_t*)(m + (ab & ~3u)), worte);
++	const uint8_t *p = (const uint8_t*)roh + (ab & 3);
++	const int b = q->b;
++	int x = 0;
++
++	switch (q->art)
++	{
++	case 1:
++		for (; x < b; x++) k[x] = dunkel(((const uint32_t*)p)[x]);
++		break;
++	case 2:
++		for (; x < b; x++, p += 4) k[x] = dunkel(p[0] << 16 | p[1] << 8 | p[2]);
++		break;
++	case 3:
++#ifdef __ARM_NEON
++		for (; x + 8 <= b; x += 8, p += 24)
++		{
++			const uint8x8x3_t f = vld3_u8(p);
++			uint8x8x4_t z;
++			z.val[0] = vsra_n_u8(vshr_n_u8(f.val[2], 2), f.val[2], 3);
++			z.val[1] = vsra_n_u8(vshr_n_u8(f.val[1], 2), f.val[1], 3);
++			z.val[2] = vsra_n_u8(vshr_n_u8(f.val[0], 2), f.val[0], 3);
++			z.val[3] = vdup_n_u8(0);
++			vst4_u8((uint8_t*)(k + x), z);
++		}
++#endif
++		for (; x < b; x++, p += 3) k[x] = dunkel(p[0] << 16 | p[1] << 8 | p[2]);
++		break;
++	case 4:
++		for (; x < b; x++, p += 3) k[x] = dunkel(p[2] << 16 | p[1] << 8 | p[0]);
++		break;
++	default:
++		for (; x < b; x++, p += 2)
++		{
++			const uint32_t v = p[0] | p[1] << 8;
++			uint32_t o, g, u; // oben, Mitte, unten
++			if (q->art <= 6) { o = (v >> 11) << 3; g = ((v >> 5) & 63) << 2; u = (v & 31) << 3; }
++			else { o = ((v >> 10) & 31) << 3; g = ((v >> 5) & 31) << 3; u = (v & 31) << 3; }
++			// ohne Tausch liegt Rot unten, wie bei 24 und 32 Bit
++			k[x] = dunkel((q->art & 1) ? (u << 16 | g << 8 | o) : (o << 16 | g << 8 | u));
++		}
++	}
++}
++
++// Groesse und Ort des Spielbilds in unserem Bild, mittig wie beim Scaler
++struct platzierung { int x, y, b, h; };
++
++static platzierung platzieren(const quelle *q)
++{
++	const int W = lage.breite, H = lage.hoehe;
++	platzierung p;
++	p.b = lage.hdmi_b ? q->zb * W / lage.hdmi_b : W;
++	p.h = lage.hdmi_h ? q->zh * H / lage.hdmi_h : H;
++	if (p.b < 16 || p.h < 16) { p.h = H; p.b = H * 4 / 3; }
++	if (p.b > W) p.b = W;
++	if (p.h > H) p.h = H;
++	p.x = (W - p.b) / 2;
++	p.y = (H - p.h) / 2;
++	return p;
++}
++
++static quelle erste_quelle;       // woraus das erste Bild kam
++static platzierung erste_platz;
++static int erste_art = 0;         // 0 nichts, 1 Scaler, 2 Bildspeicher des Kerns, 3 Hauptmenue
++
++static int hintergrund_holen()
++{
++	const int W = lage.breite, H = lage.hoehe;
++	quelle q = {};
++	erste_art = 0;
++
++	if (lage.hinten)
++	{
++		q.adresse = lage.hinten;
++		q.b = lage.hinten_b;
++		q.h = lage.hinten_h;
++		q.zeile = q.b * 4;
++		q.art = 1;
++		q.zb = lage.hdmi_b;
++		q.zh = lage.hdmi_h;
++		erste_art = 3;
++	}
++	else
++	{
++		int k = quelle_kern(&q);
++		if (k > 0) erste_art = 2;
++		if (!k)
++		{
++			k = quelle_spiel(&q);
++			if (k > 0) erste_art = 1;
++		}
++		if (k <= 0) { erste_art = 0; hintergrund_leer(); return 0; }
++	}
++
++	const platzierung pl = platzieren(&q);
++	const uint32_t seite = q.adresse & ~4095u;
++	const size_t gr = (q.adresse - seite) + (size_t)q.zeile * q.h + 4;
++	volatile uint8_t *m = (volatile uint8_t*)karte(seite, gr);
++	if (!m) { erste_art = 0; hintergrund_leer(); return 0; }
++
++	static uint32_t roh[ROHWORTE + 8], k[4096 + 8];
++	static uint16_t xk[MAX_B];
++	for (int x = 0; x < pl.b; x++) xk[x] = (uint32_t)x * q.b / pl.b;
++
++	memset(hinten, 0, (size_t)W * H * 4);
++	int vor = -1;
++	for (int y = 0; y < pl.h; y++)
++	{
++		uint32_t *z = hinten + (pl.y + y) * W + pl.x;
++		const int qy = (uint32_t)y * q.h / pl.h;
++		if (qy == vor) { memcpy(z, z - W, pl.b * 4); continue; }
++		vor = qy;
++		zeile_holen(&q, m, qy, k, roh);
++		for (int x = 0; x < pl.b; x++) z[x] = k[xk[x]];
++	}
++
++	shmem_unmap((void*)m, gr);
++	erste_quelle = q;
++	erste_platz = pl;
++	return q.b << 16 | q.h;
++}
++
++// ---------------------------------------------------------------------
++// Zeichnen (immer in "bild", also in normalen Speicher)
++// ---------------------------------------------------------------------
++static void flaeche(int x, int y, int b, int h, uint32_t f, int rund = 0)
++{
++	if (rund * 2 > h) rund = h / 2;
++	for (int j = 0; j < h; j++)
++	{
++		int ein = 0;
++		const int r = (j < rund) ? rund - 1 - j : (j >= h - rund) ? j - (h - rund) : -1;
++		if (r >= 0) while ((rund - ein) * (rund - ein) + r * r > rund * rund && ein < rund) ein++;
++
++		const int yy = y + j;
++		if (yy < 0 || yy >= lage.hoehe) continue;
++		int x0 = x + ein, x1 = x + b - ein;
++		if (x0 < 0) x0 = 0;
++		if (x1 > lage.breite) x1 = lage.breite;
++		uint32_t *z = bild + yy * lage.breite;
++		for (int i = x0; i < x1; i++) z[i] = f;
++	}
++}
++
++// eine Bildspalte (8 Punkte, oben ist Bit 0)
++static void spalte(int x, int y, uint8_t bits, int f, uint32_t farbe)
++{
++	for (int j = 0; j < 8; j++)
++	{
++		if (!((bits >> j) & 1)) continue;
++		for (int a = 0; a < f; a++)
++		{
++			const int yy = y + j * f + a;
++			if (yy < 0 || yy >= lage.hoehe) continue;
++			uint32_t *z = bild + yy * lage.breite;
++			for (int i = 0; i < f; i++) if (x + i >= 0 && x + i < lage.breite) z[x + i] = farbe;
++		}
++	}
++}
++
++static int text(int x, int y, const char *s, int f, uint32_t farbe)
++{
++	for (; *s; s++)
++	{
++		const uint8_t *g = charfont[(uint8_t)*s];
++		for (int i = 0; i < 8; i++, x += f) spalte(x, y, g[i], f, farbe);
++	}
++	return x;
++}
++
++static void raus(int y0, int y1)
++{
++	if (!ziel) return;
++	if (y0 < 0) y0 = 0;
++	if (y1 > lage.hoehe) y1 = lage.hoehe;
++	// nur das Innere der Tafel: daneben schreibt der Hintergrund
++	int x0 = tx + 2, x1 = tx + tb - 2;
++	if (x0 < 0) x0 = 0;
++	if (x1 > lage.breite) x1 = lage.breite;
++	for (int y = y0; y < y1; y++)
++	{
++		const int ab = y * lage.breite + x0;
++		schreib_worte(ziel + ab, bild + ab, x1 - x0);
++	}
++}
++
++static void einteilen()
++{
++	const int W = lage.breite, H = lage.hoehe;
++	zeilen = OsdGetSize();
++	if (zeilen < 1) zeilen = 1;
++	if (zeilen > 16) zeilen = 16;
++
++	// So gross wie moeglich, aber ein Rand vom Spiel bleibt sichtbar. Der
++	// Faktor richtet sich immer nach 16 Zeilen: kurze und lange Menues
++	// haben so dieselbe Schrift.
++	fak = (H >= 1000) ? 4 : (H >= 700) ? 3 : 2;
++	while (fak > 1 && (TEXT_BR * fak + 24 > W || (16 * 8 + 24) * fak > H)) fak--;
++
++	kopf = 14 * fak;
++	fuss = 14 * fak;
++	int luft = (H * 96 / 100 - kopf - fuss) / 16 - 8 * fak;
++	if (luft > 2 * fak) luft = 2 * fak;
++	if (luft < 0) luft = 0;
++	zh = 8 * fak + luft;
++
++	int rand = 6 * fak;
++	if (TEXT_BR * fak + 2 * rand > W) rand = (W - TEXT_BR * fak) / 2;
++	tb = TEXT_BR * fak + 2 * rand;
++	th = kopf + zeilen * zh + fuss;
++	tx = (W - tb) / 2;
++	ty = (H - th) / 2;
++	inx = tx + rand;
++	iny = ty + kopf + 2 * fak;
++}
++
++static void kopf_malen()
++{
++	flaeche(tx + 2, ty + 2, tb - 4, kopf - 2, F_KOPF, 3 * fak);
++	flaeche(tx + 2, ty + kopf - 4 * fak, tb - 4, 4 * fak, F_KOPF);
++	flaeche(tx + 2, ty + kopf - (fak + 1) / 2, tb - 4, (fak + 1) / 2, F_AKZENT);
++
++	const int y = ty + (kopf - 8 * fak) / 2;
++	flaeche(inx, y, fak, 8 * fak, F_AKZENT);
++
++	// Titel links, Kern rechts. Der Titel hat Vorrang.
++	int platz_z = TEXT_BR / 8 - 1;
++	char t[40];
++	snprintf(t, sizeof(t), "%.*s", platz_z, titel);
++	int n = strlen(t);
++	while (n && t[n - 1] == ' ') t[--n] = 0;
++	const char *a = t;
++	while (*a == ' ') a++;
++	text(inx + 5 * fak, y, a, fak, F_WEISS);
++
++	if (!is_menu())
++	{
++		const char *k = user_io_get_core_name();
++		const int kn = strlen(k);
++		if (kn && kn + (int)strlen(a) + 2 <= platz_z && strcasecmp(k, a))
++			text(inx + (TEXT_BR - kn * 8) * fak, y, k, fak, F_MATT);
++	}
++	snprintf(t_titel, sizeof(t_titel), "%s", titel);
++}
++
++// Text einer Zeile. x/y: linke obere Ecke, br: Spalten
++static void spalten_malen(int zeile, int x, int y, int im_balken)
++{
++	const uint8_t *roh = dosd_roh + zeile * 256;
++	const uint8_t *art = dosd_art + zeile * 256;
++	for (int i = TITEL_BR; i < 256; i++)
++	{
++		const int a = art[i];
++		const int inv = (a & DOSD_INVERS) != 0;
++		uint32_t f;
++		if (a & DOSD_GEGEN) f = F_TAFEL;
++		else if (inv || im_balken) f = (a & DOSD_MATT) ? F_HELL : F_WEISS;
++		else f = (a & DOSD_MATT) ? F_MATT : F_TEXT;
++		if (roh[i]) spalte(x + (i - TITEL_BR) * fak, y, roh[i], fak, f);
++	}
++}
++
++static void balken(int zeile, int y)
++{
++	const uint8_t *art = dosd_art + zeile * 256;
++	const int by = y - (zh - 8 * fak) / 2, bh = zh;
++
++	for (int i = TITEL_BR; i < 256;)
++	{
++		if (!(art[i] & (DOSD_INVERS | DOSD_GEGEN))) { i++; continue; }
++		const int was = art[i] & (DOSD_INVERS | DOSD_GEGEN);
++		int e = i;
++		while (e < 256 && (art[e] & (DOSD_INVERS | DOSD_GEGEN)) == was) e++;
++
++		int x0 = inx + (i - TITEL_BR) * fak, x1 = inx + (e - TITEL_BR) * fak;
++		if (was == DOSD_INVERS)
++		{
++			// bis an den Rand der Tafel, wenn die ganze Zeile gewaehlt ist
++			if (i == TITEL_BR) x0 -= 2 * fak;
++			if (e == 256) x1 += 2 * fak;
++			flaeche(x0, by, x1 - x0, bh, F_AKZENT, 2 * fak);
++		}
++		else flaeche(x0, by, x1 - x0, bh, (was & DOSD_INVERS) ? F_WEISS : F_TEXT);
++		i = e;
++	}
++}
++
++static int ist_bild(int z)
++{
++	return z >= 0 && z < zeilen && (dosd_art[z * 256 + 128] & DOSD_BILD);
++}
++
++// Zeichnet Zeile z neu. Teile eines Bildes gehoeren luekenlos zusammen,
++// deshalb dort immer den ganzen Block. Rueckgabe: letzte gezeichnete Zeile
++static int zeile_malen(int z, int *y0, int *y1)
++{
++	int a = z, e = z;
++	if (ist_bild(z))
++	{
++		while (ist_bild(a - 1)) a--;
++		while (ist_bild(e + 1)) e++;
++	}
++
++	const int luft = zh - 8 * fak;
++	*y0 = iny + a * zh - luft / 2;
++	*y1 = *y0 + (e - a + 1) * zh;
++	flaeche(tx + 2, *y0, tb - 4, *y1 - *y0, F_TAFEL);
++
++	if (ist_bild(z))
++	{
++		const int n = e - a + 1;
++		int y = iny + a * zh + (n * zh - luft - n * 8 * fak) / 2;
++		for (int i = a; i <= e; i++, y += 8 * fak) spalten_malen(i, inx, y, 0);
++	}
++	else
++	{
++		const int y = iny + z * zh;
++		balken(z, y);
++		spalten_malen(z, inx, y, 0);
++	}
++	return e;
++}
++
++static void fuss_malen()
++{
++	const int y = ty + th - fuss + 4 * fak;
++	flaeche(inx - 2 * fak, y, TEXT_BR * fak + 4 * fak, 8 * fak, F_TAFEL);
++	// Pfeile links: es geht nach oben oder unten weiter
++	for (int k = 0; k < 2; k++)
++	{
++		if (!(mehr & (1 << k))) continue;
++		for (int j = 0; j < 4; j++)
++		{
++			const int b = k ? 7 - 2 * j : 1 + 2 * j;
++			flaeche(inx + (k * 10 + (8 - b) / 2) * fak, y + (2 + j) * fak, b * fak, fak, F_AKZENT);
++		}
++	}
++	t_mehr = mehr;
++
++	if (is_menu())
++	{
++		// Zeile 17: Datum, Uhrzeit, Netzwerk. Dort steht alles umgekehrt.
++		const uint8_t *roh = dosd_roh + 17 * 256;
++		// Links steht nur "MiSTer", das passt hier nicht mehr hin.
++		for (int i = 56; i < 256; i++)
++			if (roh[i]) spalte(inx + (i - TITEL_BR) * fak, y, roh[i], fak, F_MATT);
++	}
++	else
++	{
++		const char *s = "Dragend OSD-Beta 01";
++		int f = fak > 1 ? fak - 1 : 1;
++		text(inx + TEXT_BR * fak - (int)strlen(s) * 8 * f, y + (8 * (fak - f)) / 2, s, f, F_RAND);
++	}
++}
++
++static void alles_malen()
++{
++	memcpy(bild, hinten, (size_t)lage.breite * lage.hoehe * 4);
++	einteilen();
++	flaeche(tx - 1, ty - 1, tb + 2, th + 2, F_RAND, 4 * fak);
++	flaeche(tx + 1, ty + 1, tb - 2, th - 2, F_TAFEL, 4 * fak - 2);
++	kopf_malen();
++	int y0, y1;
++	for (int i = 0; i < zeilen; i++) i = zeile_malen(i, &y0, &y1);
++	fuss_malen();
++}
++
++// ---------------------------------------------------------------------
++// Laufendes Spielbild
++//
++// Ein eigener Faden auf Kern 0. Das Hauptprogramm laeuft auf Kern 1 und
++// merkt davon nichts: Pad, CD-Zugriffe und Spielstaende warten nicht auf uns.
++// Geschrieben wird nur neben der Tafel und nur, was sich geaendert hat.
++// ---------------------------------------------------------------------
++#define SPIEL_GR   0x1800000   // drei Puffer zu je 2 oder 8 MB
++#define KOPIE_MAX  (1024 * 1024)
++
++static pthread_mutex_t sperre = PTHREAD_MUTEX_INITIALIZER;
++static pthread_cond_t  weck = PTHREAD_COND_INITIALIZER;
++static int faden_da = 0;
++static int live = 0;               // alles hier nur mit der Sperre anfassen
++static unsigned lauf_nr = 0;
++static int live_drehung = -1;      // -1: erst noch feststellen
++static quelle live_q;              // fester Bildspeicher (art 2)
++static int live_art = 0;
++static uint32_t *kopie = 0;        // letztes Spielbild, abgedunkelt
++static int live_bilder = 0;
++static double live_ms = 0, live_seit = 0;
++
++struct faden_lage { dosd_lage l; int tx, ty, tb, th, rund; };
++static faden_lage fl;
++
++static const uint32_t puffer_ab[5] = { 0, 0x200000, 0x400000, 0x800000, 0x1000000 };
++
++// Welcher Puffer ist fertig? Der Zaehler im Kopf steigt mit jedem Bild. Der
++// Puffer mit dem hoechsten Stand wird gerade gefuellt, der davor ist ganz.
++// Rueckgabe: Nummer des Bildes (0-7) oder -1, wenn nichts Neues da ist
++static int fertiges_bild(const volatile uint8_t *m, quelle *q, int zuletzt, int *alt, double *wann)
++{
++	const double t = jetzt();
++	uint32_t w[5][4];
++	int z[5], n = 0, einer = -1;
++	for (int i = 0; i < 5; i++)
++	{
++		lies_worte(w[i], (const volatile uint32_t*)(m + puffer_ab[i]), 4);
++		const uint8_t *k = (const uint8_t*)w[i];
++		z[i] = (k[0] == 1 && k[1] == 1) ? k[5] >> 5 : -1;
++		if (alt[i] != -2 && z[i] != alt[i]) wann[i] = t;
++		alt[i] = z[i];
++		if (z[i] < 0 || t - wann[i] > 250) z[i] = -1;
++		else { n++; einer = i; }
++	}
++	if (!n) return -1;
++
++	int g = einer;
++	if (n > 1)
++	{
++		// Der juengste liegt vor allen anderen (der Zaehler laeuft bis 7 um).
++		// Bei Halbbildern steigt er je Puffer um zwei, also nach Abstand
++		// ordnen und nicht nach "genau eins weniger" suchen.
++		int neu = -1, best = 8;
++		for (int i = 0; i < 5; i++)
++		{
++			if (z[i] < 0) continue;
++			int weit = 0;
++			for (int j = 0; j < 5; j++) if (z[j] >= 0 && ((z[i] - z[j]) & 7) > weit) weit = (z[i] - z[j]) & 7;
++			if (weit < best) { best = weit; neu = i; }
++		}
++		best = 8;
++		g = -1;
++		for (int j = 0; j < 5; j++)
++		{
++			if (j == neu || z[j] < 0) continue;
++			const int ab = (z[neu] - z[j]) & 7;
++			if (ab < best) { best = ab; g = j; }
++		}
++		if (g < 0) return -1;
++	}
++	if (z[g] == zuletzt) return -1;
++	const uint32_t grenze = (g == 1 || g == 2) ? 0x200000 : 0x800000;
++	if (!kopf_lesen(w[g], MISTER_SCALER_BASEADDR + puffer_ab[g], grenze, q)) return -1;
++	return z[g];
++}
++
++// Ort eines Punkts der Quelle fuer die vier Lagen (0, 90, 180, 270 Grad)
++static inline void quellpunkt(int d, const quelle *q, const platzierung *p, int x, int y, int *sx, int *sy)
++{
++	switch (d)
++	{
++	case 0: *sx = x * q->b / p->b; *sy = y * q->h / p->h; break;
++	case 1: *sx = y * q->b / p->h; *sy = q->h - 1 - x * q->h / p->b; break;
++	case 2: *sx = q->b - 1 - x * q->b / p->b; *sy = q->h - 1 - y * q->h / p->h; break;
++	default: *sx = q->b - 1 - y * q->b / p->h; *sy = x * q->h / p->b; break;
++	}
++}
++
++// Gedrehte Automaten: der Kern zeigt sein eigenes gedrehtes Bild, der Scaler
++// hat nur das ungedrehte. Welche Drehung passt, sagt der Vergleich mit dem
++// ersten Bild. Passt keine eindeutig, kommt das Bild aus dem Speicher des Kerns.
++static int drehung_finden(const quelle *q, const uint32_t *k, const platzierung *p)
++{
++	long f[4] = {};
++	const int N = 40;
++	for (int j = 0; j < N; j++) for (int i = 0; i < N; i++)
++	{
++		const int x = (2 * i + 1) * p->b / (2 * N), y = (2 * j + 1) * p->h / (2 * N);
++		const uint32_t a = hinten[(p->y + y) * fl.l.breite + p->x + x];
++		for (int d = 0; d < 4; d++)
++		{
++			int sx, sy;
++			quellpunkt(d, q, p, x, y, &sx, &sy);
++			const uint32_t b = k[sy * q->b + sx];
++			for (int s = 0; s < 24; s += 8) f[d] += abs((int)((a >> s) & 255) - (int)((b >> s) & 255));
++		}
++	}
++	int g = 0;
++	for (int d = 1; d < 4; d++) if (f[d] < f[g]) g = d;
++	for (int d = 0; d < 4; d++) if (d != g && f[d] < f[g] * 3 / 2 + N * N) return -1;
++	return (f[g] < (long)N * N * 3 * 16) ? g : -1;
++}
++
++// Wo beginnt und endet die Tafel in dieser Bildzeile? Rund wie gemalt.
++static void tafel_spalten(int y, int *x0, int *x1)
++{
++	const int j = y - (fl.ty - 1), h = fl.th + 2, rund = fl.rund;
++	if (j < 0 || j >= h) { *x0 = *x1 = 0; return; }
++	const int r = (j < rund) ? rund - 1 - j : (j >= h - rund) ? j - (h - rund) : -1;
++	int ein = 0;
++	if (r >= 0) while ((rund - ein) * (rund - ein) + r * r > rund * rund && ein < rund) ein++;
++	*x0 = fl.tx - 1 + ein;
++	*x1 = fl.tx + fl.tb + 1 - ein;
++}
++
++static void zeile_zeigen(int y, int x0, int x1)
++{
++	int t0, t1;
++	tafel_spalten(y, &t0, &t1);
++	const int ab = y * fl.l.breite;
++	if (t1 <= t0 || t1 <= x0 || t0 >= x1)
++	{
++		schreib_worte(ziel + ab + x0, hinten + ab + x0, x1 - x0);
++		return;
++	}
++	if (t0 > x0) schreib_worte(ziel + ab + x0, hinten + ab + x0, t0 - x0);
++	if (t1 < x1) schreib_worte(ziel + ab + t1, hinten + ab + t1, x1 - t1);
++}
++
++static void *faden(void *)
++{
++	cpu_set_t set;
++	CPU_ZERO(&set);
++	CPU_SET(0, &set);
++	sched_setaffinity(0, sizeof(set), &set);
++	setpriority(PRIO_PROCESS, syscall(SYS_gettid), 10);
++
++	static uint32_t roh[ROHWORTE + 8], zeile[4096 + 8];
++	static uint16_t xk[MAX_B];
++	static uint32_t xo[MAX_B];
++	const volatile uint8_t *spiel = 0, *fest = 0;
++	size_t fest_gr = 0;
++	unsigned nr = 0;
++	int zuletzt = -1, alt[5], erstes = 1;
++	double wann[5];
++	quelle qv = {};
++	platzierung pl = {};
++
++	pthread_mutex_lock(&sperre);
++	while (1)
++	{
++		while (!live) pthread_cond_wait(&weck, &sperre);
++		if (nr != lauf_nr)
++		{
++			nr = lauf_nr;
++			zuletzt = -1;
++			erstes = 1;
++			for (int i = 0; i < 5; i++) { alt[i] = -2; wann[i] = -1000000; }
++			memset(&qv, 0, sizeof(qv));
++			if (fest) { shmem_unmap((void*)fest, fest_gr); fest = 0; }
++		}
++		const int art = live_art;
++		const quelle qf = live_q;
++		pthread_mutex_unlock(&sperre);
++
++		const double t0 = jetzt();
++		quelle q = qf;
++		const volatile uint8_t *m = 0;
++		int neu = -1;
++		if (art == 1)
++		{
++			if (!spiel) spiel = (const volatile uint8_t*)karte(MISTER_SCALER_BASEADDR, SPIEL_GR);
++			if (spiel) neu = fertiges_bild(spiel, &q, zuletzt, alt, wann);
++			if (neu >= 0) m = spiel + ((q.adresse - MISTER_SCALER_BASEADDR) & ~4095u);
++		}
++		else
++		{
++			if (!fest)
++			{
++				fest_gr = (q.adresse & 4095) + (size_t)q.zeile * q.h + 4;
++				fest = (const volatile uint8_t*)karte(q.adresse & ~4095u, fest_gr);
++			}
++			m = fest;
++			neu = 0;
++		}
++		if (m && (q.b * q.h > KOPIE_MAX || q.b > 4096)) m = 0;
++		if (m && !kopie) kopie = (uint32_t*)malloc(KOPIE_MAX * 4);
++
++		if (!m || !kopie)
++		{
++			usleep(3000);
++			pthread_mutex_lock(&sperre);
++			continue;
++		}
++		zuletzt = neu;
++
++		// Bildgroesse geaendert: alles neu einteilen
++		int voll = erstes;
++		if (q.b != qv.b || q.h != qv.h || q.zb != qv.zb || q.zh != qv.zh) voll = 1;
++
++		pthread_mutex_lock(&sperre);
++		int weiter = live && nr == lauf_nr;
++		int d = live_drehung;
++		if (weiter && voll)
++		{
++			const platzierung vorher = pl;
++			pl = (d == 0 && live_art == 1) ? platzieren(&q) : erste_platz;
++			if (!erstes && d == 0 && (pl.b != vorher.b || pl.h != vorher.h))
++			{
++				memset(hinten, 0, (size_t)fl.l.breite * fl.l.hoehe * 4);
++				for (int y = 0; y < fl.l.hoehe; y++) zeile_zeigen(y, 0, fl.l.breite);
++			}
++			for (int x = 0; x < pl.b; x++) xk[x] = (uint32_t)x * q.b / pl.b;
++		}
++		qv = q;
++		pthread_mutex_unlock(&sperre);
++
++		int gemalt = 0;
++		if (weiter && d == 0)
++		{
++			// Zeile fuer Zeile, unveraenderte Zeilen kosten nur das Lesen
++			int vor = -1, anders = 0;
++			for (int y = 0; y < pl.h && weiter; y++)
++			{
++				const int qy = (uint32_t)y * q.h / pl.h;
++				if (qy != vor)
++				{
++					vor = qy;
++					zeile_holen(&q, m, qy, zeile, roh);
++					uint32_t *k = kopie + qy * q.b;
++					anders = voll || memcmp(k, zeile, q.b * 4);
++					if (anders) memcpy(k, zeile, q.b * 4);
++				}
++				if (!anders) continue;
++				gemalt = 1;
++				pthread_mutex_lock(&sperre);
++				weiter = live && nr == lauf_nr;
++				if (weiter)
++				{
++					uint32_t *z = hinten + (pl.y + y) * fl.l.breite + pl.x;
++					const uint32_t *k = kopie + qy * q.b;
++					for (int x = 0; x < pl.b; x++) z[x] = k[xk[x]];
++					zeile_zeigen(pl.y + y, pl.x, pl.x + pl.b);
++				}
++				pthread_mutex_unlock(&sperre);
++			}
++		}
++		else if (weiter)
++		{
++			int anders = voll;
++			for (int y = 0; y < q.h; y++)
++			{
++				zeile_holen(&q, m, y, zeile, roh);
++				uint32_t *k = kopie + y * q.b;
++				if (!anders && memcmp(k, zeile, q.b * 4)) anders = 1;
++				if (anders) memcpy(k, zeile, q.b * 4);
++			}
++			if (d < 0)
++			{
++				pthread_mutex_lock(&sperre);
++				weiter = live && nr == lauf_nr;
++				if (weiter)
++				{
++					d = live_drehung = drehung_finden(&q, kopie, &pl);
++					if (d < 0)
++					{
++						// kein gemeinsames Bild: dann direkt aus dem
++						// Bildspeicher des Kerns lesen
++						live_art = 2;
++						live_drehung = 0;
++					}
++					protokoll("    Bild des Kerns: %s %d", d < 0 ? "eigener Speicher" : "Drehung", d < 0 ? 0 : d * 90);
++				}
++				if (d <= 0)
++				{
++					// mit der neuen Einteilung von vorn
++					if (weiter) lauf_nr++;
++					continue;
++				}
++				pthread_mutex_unlock(&sperre);
++			}
++			if (weiter && anders)
++			{
++				gemalt = 1;
++				for (int x = 0; x < pl.b; x++)
++				{
++					int sx, sy;
++					quellpunkt(d, &q, &pl, x, 0, &sx, &sy);
++					xo[x] = (d == 2) ? sx : (uint32_t)sy * q.b;
++				}
++				for (int y = 0; y < pl.h && weiter; y++)
++				{
++					int sx, sy;
++					quellpunkt(d, &q, &pl, 0, y, &sx, &sy);
++					const uint32_t *k = kopie + ((d == 2) ? sy * q.b : sx);
++					pthread_mutex_lock(&sperre);
++					weiter = live && nr == lauf_nr;
++					if (weiter)
++					{
++						uint32_t *z = hinten + (pl.y + y) * fl.l.breite + pl.x;
++						for (int x = 0; x < pl.b; x++) z[x] = k[xo[x]];
++						zeile_zeigen(pl.y + y, pl.x, pl.x + pl.b);
++					}
++					pthread_mutex_unlock(&sperre);
++				}
++			}
++		}
++		erstes = 0;
++
++		// hoechstens 30 Bilder je Sekunde und nie mehr als die halbe Zeit
++		const double dauer = jetzt() - t0;
++		double pause = 33.0 - dauer;
++		if (pause < dauer) pause = dauer;
++		if (pause < 2) pause = 2;
++		if (pause > 200) pause = 200;
++		pthread_mutex_lock(&sperre);
++		if (gemalt && nr == lauf_nr) { live_bilder++; live_ms += dauer; }
++		pthread_mutex_unlock(&sperre);
++		usleep((useconds_t)(pause * 1000));
++		pthread_mutex_lock(&sperre);
++	}
++	return 0;
++}
++
++static void lage_merken()
++{
++	fl.l = lage;
++	fl.tx = tx; fl.ty = ty; fl.tb = tb; fl.th = th;
++	fl.rund = 4 * fak;
++	if (fl.rund * 2 > th + 2) fl.rund = (th + 2) / 2;
++}
++
++static void live_start()
++{
++	if (lage.hinten || !erste_art || erste_art == 3) return;
++	if (!access(STANDBILD, F_OK)) return;
++
++	if (!faden_da)
++	{
++		pthread_t t;
++		if (pthread_create(&t, 0, faden, 0)) return;
++		pthread_detach(t);
++		faden_da = 1;
++	}
++
++	pthread_mutex_lock(&sperre);
++	lage_merken();
++	live_q = erste_quelle;
++	live_art = 1;
++	live_drehung = 0;
++	if (erste_art == 2)
++	{
++		// Bildspeicher des Kerns: laeuft daneben auch ein Bild durch den
++		// Scaler, nehmen wir das und stellen die Drehung fest.
++		quelle q = {};
++		if (quelle_spiel(&q)) live_drehung = -1;
++		else live_art = 2;
++	}
++	lauf_nr++;
++	live_bilder = 0;
++	live_ms = 0;
++	live_seit = jetzt();
++	live = 1;
++	pthread_cond_signal(&weck);
++	pthread_mutex_unlock(&sperre);
++}
++
++// Danach schreibt der Faden garantiert nichts mehr.
++static void live_stopp()
++{
++	if (!faden_da) return;
++	pthread_mutex_lock(&sperre);
++	const int lief = live_seit > 0;
++	const int n = live_bilder;
++	const double s = (jetzt() - live_seit) / 1000, ms = live_ms;
++	live = 0;
++	live_seit = 0;
++	pthread_mutex_unlock(&sperre);
++	if (lief && s > 0.5) protokoll("[%s] zu: %d Bilder in %.1f s (%.1f je Sekunde), je Bild %.1f ms",
++		user_io_get_core_name(), n, s, n / s, n ? ms / n : 0.0);
++}
++
++// ---------------------------------------------------------------------
++// Steuerung
++// ---------------------------------------------------------------------
++void dosd_titel(const char *s)
++{
++	snprintf(titel, sizeof(titel), "%s", s ? s : "");
++}
++
++void dosd_mehr(int zeile, int ja)
++{
++	const int w = (zeile == 0) ? 1 : (zeile == OsdGetSize() - 1) ? 2 : 0;
++	if (ja) mehr |= w; else mehr &= ~w;
++}
++
++int dosd_will() { return will; }
++int dosd_zeigt() { return zeigt; }
++void dosd_neu()
++{
++	live_stopp();
++	zeigt = 0;
++}
++
++static int ueber = 0;       // das Menue liegt ueber Dragends Bild
++static int ueber_hg = 0;    // "hinten" haelt Dragends Bild schon fest
++
++int dosd_ueber() { return ueber; }
++
++void dosd_bild_weg()
++{
++	live_stopp();
++	if (zeigt)
++	{
++		video_dosd_schalten(0, 0);
++		zeigt = 0;
++	}
++}
++
++static const char *grund_nein()
++{
++	if (OsdGetRotation(true)) return "OSD ist gedreht";
++	if (OsdTarget() != OSD_ALL) return "Meldung nur fuer einen Ausgang";
++	if (shmem_dosd_belegt) return "Kern nutzt den Speicher selbst";
++	if (video_fb_state()) return "Konsole oder Skript ist zu sehen";
++	dosd_lage l;
++	if (!video_dosd_lage(&l)) return "Ausgang nicht geeignet (Direct Video oder zu klein)";
++	if (!video_dosd_schalten(-1, 0)) return "Kern kann keinen Bildspeicher zeigen";
++	return 0;
++}
++
++int dosd_an(unsigned char modus)
++{
++	if (!(modus & DISABLE_KEYBOARD))
++	{
++		// kurze Meldung: das Spiel laeuft weiter und soll zu sehen sein
++		dosd_aus();
++		return 0;
++	}
++	if (will) return !geliehen;
++
++	const char *g = grund_nein();
++	static const char *letzter = 0;
++	if (g)
++	{
++		if (g != letzter) protokoll("[%s] normales OSD: %s", user_io_get_core_name(), g);
++		letzter = g;
++		return 0;
++	}
++	letzter = 0;
++	will = 1;
++	ruhe = 0;
++	geliehen = 0;
++	return 1;
++}
++
++void dosd_aus()
++{
++	will = 0;
++	ruhe = 0;
++	geliehen = 0;
++	dosd_bild_weg();
++}
++
++void dosd_ruhe(int an)
++{
++	ruhe = an;
++	if (an) dosd_bild_weg();
++}
++
++static int speicher()
++{
++	const size_t n = (size_t)lage.breite * lage.hoehe * 4;
++	if (n > platz)
++	{
++		ueber_hg = 0;
++		free(hinten);
++		free(bild);
++		hinten = (uint32_t*)malloc(n);
++		bild = (uint32_t*)malloc(n);
++		platz = (hinten && bild) ? n : 0;
++		if (!platz) return 0;
++	}
++	if (!ziel || ziel_adr != lage.adresse || ziel_gr < n)
++	{
++		if (ziel) shmem_unmap((void*)ziel, ziel_gr);
++		ziel_adr = lage.adresse;
++		ziel_gr = (n + 4095) & ~(size_t)4095;
++		ziel = (volatile uint32_t*)karte(ziel_adr, ziel_gr);
++		if (!ziel) { ziel_gr = 0; return 0; }
++	}
++	return 1;
++}
++
++// ---------------------------------------------------------------------
++// Eigene menu.rbf und das zweite Bild auf der Roehre
++//
++// Der Kern unterscheidet sich vom Original nur darin, dass Statusbit 9 den
++// analogen Ausgang auf einen eigenen Bildspeicher (0x23800000) legt. Den
++// fuellt Dragend (zweitbild.py) und meldet sich mit einer Datei.
++// ---------------------------------------------------------------------
++#define KERN_EIGEN  "/media/fat/dragend_osd/menu.rbf"
++#define KERN_MARKE  "/tmp/dragend_kern"
++#define CRT_FLAGGE  "/tmp/dragend_crt"
++#define CRT_SPEICHER 0x23800000     // steht so in der eigenen menu.rbf
++#define CRT_GROESSE  (640 * 240 * 4)
++#define CRT_AN      "/media/fat/dragend_osd/crt_an"
++#define DIREKT      "/tmp/dragend_direkt"
++#define SPERRE      "/tmp/frontend.lock"
++
++// Nur wer die Roehre dazugeschaltet hat, braucht den eigenen Kern. Ohne
++// ihn bleibt der vorhandene geladen, und das HDMI-Bild geht nicht kurz weg.
++static int roehre_an()
++{
++	return !access(CRT_AN, F_OK) && !access(KERN_EIGEN, R_OK);
++}
++
++const char *dosd_kern(const char *pfad)
++{
++	const char *n = strrchr(pfad, '/');
++	n = n ? n + 1 : pfad;
++	if (!strcasecmp(n, "menu.rbf") && roehre_an())
++	{
++		FILE *fp = fopen(KERN_MARKE, "wt");
++		if (fp) fclose(fp);
++		return KERN_EIGEN;
++	}
++	unlink(KERN_MARKE);
++	return pfad;
++}
++
++static void tor_auf();
++
++// "wechsel.sh frueh" startet Dragend, sobald alles da ist, was beim letzten
++// Einschalten da war (Laufwerke, Netzwerkfreigaben, Ton). Laeuft nebenher;
++// ein zweiter Aufruf nach dem Laden der eigenen menu.rbf tut nichts mehr.
++#define WECHSEL "/media/fat/dragend_osd/wechsel.sh"
++
++static void frueh_starten()
++{
++	if (access(WECHSEL, R_OK)) return;
++	const pid_t kind = fork();
++	if (kind < 0) return;
++	if (kind)
++	{
++		waitpid(kind, 0, 0);
++		return;
++	}
++	setsid();
++	if (fork()) _exit(0);
++	// Dieses Programm haengt auf Kern 1 fest, Dragend soll beide nutzen
++	cpu_set_t alle;
++	CPU_ZERO(&alle);
++	CPU_SET(0, &alle);
++	CPU_SET(1, &alle);
++	sched_setaffinity(0, sizeof(alle), &alle);
++	const int null = open("/dev/null", O_RDWR);
++	const int aus = open("/tmp/dragend_osd_wechsel.log", O_WRONLY | O_CREAT | O_APPEND, 0644);
++	if (null >= 0) dup2(null, 0);
++	if (aus >= 0) { dup2(aus, 1); dup2(aus, 2); }
++	for (int i = 3; i < 256; i++) close(i);
++	execl("/bin/bash", "bash", WECHSEL, "frueh", NULL);
++	_exit(1);
++}
++
++static double hochzeit()
++{
++	double h = 1e9;
++	FILE *fp = fopen("/proc/uptime", "rt");
++	if (!fp) return h;
++	if (fscanf(fp, "%lf", &h) != 1) h = 1e9;
++	fclose(fp);
++	return h;
++}
++
++// Soll beim Einschalten von selbst ein Kern starten? Zu diesem Zeitpunkt ist
++// die MiSTer.ini noch nicht gelesen. Im Zweifel ja.
++static int bootcore_gewuenscht()
++{
++	char z[512];
++	int ja = 0;
++	FILE *fp = fopen("/media/fat/MiSTer.ini", "rt");
++	if (!fp) return 0;
++	while (!ja && fgets(z, sizeof(z), fp))
++	{
++		char *p = z;
++		while (*p == ' ' || *p == '\t') p++;
++		if (strncasecmp(p, "bootcore", 8)) continue;
++		p += 8;
++		while (*p == ' ' || *p == '\t') p++;
++		if (*p++ != '=') continue;
++		while (*p == ' ' || *p == '\t') p++;
++		ja = *p && *p != ';' && *p != '\r' && *p != '\n';
++	}
++	fclose(fp);
++	return ja;
++}
++
++// Ganz am Anfang des Einschaltens (Test 14). Bisher richtete sich das
++// Hauptprogramm mit der menu.rbf ein, die schon lief, rund zwei Sekunden lang,
++// lud dann die eigene und machte alles noch einmal. Fuer die erste Runde gab
++// es nichts zu sehen. Jetzt kommt die eigene menu.rbf sofort.
++void dosd_vorab()
++{
++	const double hoch = hochzeit();
++	if (hoch > 30 || access(DIREKT, F_OK) || bootcore_gewuenscht()) return;
++	frueh_starten();
++	if (!roehre_an() || !access(KERN_MARKE, F_OK)) return;
++	protokoll("[MENU] %.1f s nach dem Einschalten: gleich die eigene menu.rbf", hoch);
++	fpga_load_rbf("menu.rbf");
++}
++
++void dosd_kern_start()
++{
++	tor_auf();
++	if (!is_menu()) return;
++	const double hoch = hochzeit();
++	protokoll("[MENU] Hauptprogramm bereit, %.1f s nach dem Einschalten", hoch);
++	// Beim Einschalten nicht erst warten, bis Linux ganz fertig ist
++	if (hoch < 30 && !cfg.bootcore[0] && !access(DIREKT, F_OK) && access("/tmp/dragend_frueh", F_OK)) frueh_starten();
++	if (!roehre_an()) return;
++	if (!access(KERN_MARKE, F_OK))
++	{
++		protokoll("[MENU] eigene menu.rbf laeuft (vga_scaler=%d direct_video=%d forced_scandoubler=%d menu_pal=%d fb_terminal=%d)",
++			cfg.vga_scaler, cfg.direct_video, cfg.forced_scandoubler, cfg.menu_pal, cfg.fb_terminal);
++		return;
++	}
++	protokoll("[MENU] lade eigene menu.rbf");
++	fpga_load_rbf("menu.rbf");
++}
++
++// ---------------------------------------------------------------------
++// Gleich in Dragend, ohne den Umweg ueber das Menue
++//
++// Bisher zeigt das Hauptprogramm erst sein Menue, und Dragend schaltet es
++// mit einem eingespeisten F9 auf sein Bild. Hier druecken wir dieses F9
++// selbst, sofort nach dem Start. Das F9 von Dragend kommt spaeter trotzdem
++// noch und wuerde wieder ausschalten - es wird deshalb kurz ueberhoert.
++// ---------------------------------------------------------------------
++// Dragend braucht beim Einschalten ein paar Sekunden. Bis es sein Bild fuer
++// die Roehre liefert, bleibt sie schwarz, statt HDMI verkleinert zu zeigen.
++static void crt_schwarz()
++{
++	// Mit vga_scaler ("Nur CRT") zeigt die Roehre dasselbe Bild wie HDMI
++	if (cfg.vga_scaler || !roehre_an() || access(KERN_MARKE, F_OK) || !access(CRT_FLAGGE, F_OK)) return;
++	const int merk = shmem_dosd_belegt;
++	uint32_t *p = (uint32_t*)shmem_map(CRT_SPEICHER, CRT_GROESSE);
++	shmem_dosd_belegt = merk;
++	if (!p) return;
++	for (int i = 0; i < CRT_GROESSE / 4; i++) ((volatile uint32_t*)p)[i] = 0;
++	shmem_unmap(p, CRT_GROESSE);
++	FILE *fp = fopen(CRT_FLAGGE, "wt");
++	if (fp) fclose(fp);
++}
++
++static void crt_runde(int gleich);
++
++static int dragend_lebt()
++{
++	char pfad[64], zeile[512];
++	int pid = 0;
++	FILE *fp = fopen(SPERRE, "rt");
++	if (!fp) return 0;
++	if (fscanf(fp, "%d", &pid) != 1) pid = 0;
++	fclose(fp);
++	if (pid <= 1) return 0;
++	snprintf(pfad, sizeof(pfad), "/proc/%d/cmdline", pid);
++	fp = fopen(pfad, "rb");
++	if (!fp) return 0;
++	const size_t n = fread(zeile, 1, sizeof(zeile) - 1, fp);
++	fclose(fp);
++	zeile[n] = 0;
++	for (size_t i = 0; i < n; i++) if (!zeile[i]) zeile[i] = ' ';
++	return strstr(zeile, "frontend.py") != NULL;
++}
++
++// Skripte und Anleitungen startet Dragend auf einer eigenen Konsole (tty3).
++// Schaltet hier jemand auf tty1, sieht man nur noch Schwarz, und die Tasten
++// kommen nicht mehr beim Skript an. Genau das passierte, wenn ein Skript das
++// Hauptprogramm neu startet.
++int dosd_fremde_konsole()
++{
++	return is_menu() && video_vt_vorn(0) >= 3 && dragend_lebt();
++}
++
++static double konsole_neu = 0;          // dann den Text noch einmal zeigen
++
++// Dragends Bootlogo gleich beim Einschalten. Dragend legt es fertig gerechnet
++// ab (fe/startbild.py): Kennung, eine Zeile JSON, dann gepackte Bildpunkte.
++// Es malt dasselbe Bild spaeter an dieselbe Stelle, man sieht den Uebergang
++// also nicht. Passt etwas nicht, bleibt der Schirm schwarz.
++#define LOGO      "/media/fat/frontend/startbild.bin"
++#define LOGO_WAHL "/media/fat/frontend/boot_logo_wahl"
++#define LOGO_AUS  "/media/fat/frontend/dragend_logo_disabled"
++
++static int logo_zahl(const char *kopf, const char *name)
++{
++	const char *p = strstr(kopf, name);
++	int v = -1;
++	if (!p || sscanf(p + strlen(name), " %d", &v) != 1) return -1;
++	return v;
++}
++
++static uint8_t *logo_lesen(int W, int H, int *x, int *y, int *b, int *h)
++{
++	FILE *f = fopen(LOGO, "rb");
++	if (!f) return 0;
++	char kopf[4200] = "", wahl[80] = "", soll[100];
++	uint8_t *gepackt = 0, *pix = 0;
++	long rest = 0;
++
++	if (fgets(kopf, sizeof(kopf), f) && !strcmp(kopf, "DRGSTB1\n") &&
++		fgets(kopf, sizeof(kopf), f) && strchr(kopf, '\n'))
++	{
++		const long ab = ftell(f);
++		fseek(f, 0, SEEK_END);
++		rest = ftell(f) - ab;
++		fseek(f, ab, SEEK_SET);
++
++		// gilt nur fuer die Logo-Wahl, zu der es gemacht wurde
++		FILE *w = fopen(LOGO_WAHL, "rt");
++		if (w)
++		{
++			wahl[fread(wahl, 1, 64, w)] = 0;
++			fclose(w);
++			while (wahl[0] && strchr(" \t\r\n", wahl[0])) memmove(wahl, wahl + 1, strlen(wahl));
++			while (wahl[0] && strchr(" \t\r\n", wahl[strlen(wahl) - 1])) wahl[strlen(wahl) - 1] = 0;
++			for (char *p = wahl; *p; p++) if (*p >= 'A' && *p <= 'Z') *p += 32;
++		}
++		else if (!access(LOGO_AUS, F_OK)) strcpy(wahl, "aus");
++		snprintf(soll, sizeof(soll), "\"wahl\": \"%s\"", wahl);
++
++		*x = logo_zahl(kopf, "\"x\":");
++		*y = logo_zahl(kopf, "\"y\":");
++		*b = logo_zahl(kopf, "\"w\":");
++		*h = logo_zahl(kopf, "\"h\":");
++		if (logo_zahl(kopf, "\"W\":") == W && logo_zahl(kopf, "\"H\":") == H && strstr(kopf, soll) &&
++			*x >= 0 && *y >= 0 && *b > 0 && *h > 0 && *b <= W - *x && *h <= H - *y &&
++			rest > 0 && rest < 16 * 1024 * 1024)
++		{
++			mz_ulong n = (mz_ulong)*b * *h * 4;
++			const mz_ulong erwartet = n;
++			gepackt = (uint8_t*)malloc(rest);
++			pix = (uint8_t*)malloc(n);
++			if (!gepackt || !pix || fread(gepackt, 1, rest, f) != (size_t)rest ||
++				mz_uncompress(pix, &n, gepackt, rest) != MZ_OK || n != erwartet)
++			{
++				free(pix);
++				pix = 0;
++			}
++			free(gepackt);
++		}
++	}
++	fclose(f);
++	return pix;
++}
++
++static int logo_steht = 0;
++
++static void logo_zeigen()
++{
++	uint32_t adr;
++	int W, H, x = 0, y = 0, b = 0, h = 0;
++	if (!video_dosd_konsole(&adr, &W, &H)) return;
++	const double t = jetzt();
++	uint8_t *pix = logo_lesen(W, H, &x, &y, &b, &h);
++
++	video_vt_grafik(1);                 // sonst schreibt die Konsole darueber
++	logo_steht = 1;
++	const size_t gr = (size_t)W * H * 4;
++	volatile uint32_t *z = (volatile uint32_t*)karte(adr, gr);
++	uint32_t *zeile = (uint32_t*)malloc(W * 4);
++	if (z && zeile)
++	{
++		for (int i = 0; i < H; i++)
++		{
++			memset(zeile, 0, W * 4);
++			if (pix && i >= y && i < y + h) memcpy(zeile + x, pix + (size_t)(i - y) * b * 4, b * 4);
++			schreib_worte(z + (size_t)i * W, zeile, W);
++		}
++	}
++	if (z) shmem_unmap((void*)z, gr);
++	free(zeile);
++	protokoll("[MENU] %s nach %.0f ms (%dx%d)", pix ? "Bootlogo steht" : "kein Bootlogo, schwarz", jetzt() - t, W, H);
++	free(pix);
++}
++
++// Es geht ins Menue, ohne dass Dragend da ist: die Konsole wieder freigeben
++static void logo_weg()
++{
++	if (logo_steht && !dragend_lebt()) video_vt_grafik(0);
++	logo_steht = 0;
++}
++
++// Noch frueher als dosd_anfang(): sobald der Bildausgang eingestellt ist.
++// Der Hintergrund des Menues wird dann gar nicht erst gemalt - den saehe
++// niemand, und er kostet eine halbe Sekunde.
++static int frueh_steht = 0;
++
++int dosd_frueh_bild()
++{
++	uint32_t adr;
++	int b, h;
++	if (!is_menu() || !cfg.fb_terminal || cfg.bootcore[0]) return 0;
++	if (access(DIREKT, F_OK) && !dragend_lebt()) return 0;
++	// gleich kommt noch die eigene menu.rbf, dann erst
++	if (roehre_an() && access(KERN_MARKE, F_OK)) return 0;
++	if (dosd_fremde_konsole() || !video_dosd_konsole(&adr, &b, &h)) return 0;
++
++	const double hoch = hochzeit();
++	if (!dragend_lebt()) logo_zeigen();
++	crt_schwarz();
++	crt_runde(1);
++	video_dosd_ohne_bg();
++	video_chvt(1);
++	video_fb_enable(1);
++	if (!video_fb_state())
++	{
++		logo_weg();
++		return 0;
++	}
++	frueh_steht = 1;
++	if (hoch < 60) protokoll("[MENU] Dragends Bild an, %.1f s nach dem Einschalten", hochzeit());
++	return 1;
++}
++
++static uint32_t dosd_anfang(uint32_t c)
++{
++	static int zustand = 0;             // 1: selbst umgeschaltet, 2: fertig
++	static double seit = 0, naechstes = 0;
++	if (zustand == 2 || !is_menu()) return c;
++	const double t = jetzt();
++
++	if (!zustand)
++	{
++		zustand = 2;
++		// c: jemand drueckt schon etwas, dann soll er das Menue bekommen
++		if (c || !cfg.fb_terminal || cfg.bootcore[0]) return c;
++		if (access(DIREKT, F_OK) && !dragend_lebt()) return c;
++		zustand = 1;
++		seit = t;
++		naechstes = t + 1000;
++		if (frueh_steht && video_fb_state())
++		{
++			menu_dosd_anfang();
++			return c;
++		}
++		if (dosd_fremde_konsole())
++		{
++			protokoll("[MENU] Dragend hat ein Skript offen, seine Konsole bleibt vorn");
++			konsole_neu = t + 700;
++		}
++		else
++		{
++			protokoll("[MENU] gleich auf Dragends Bild");
++			if (!dragend_lebt()) logo_zeigen();
++		}
++		crt_schwarz();
++		crt_runde(1);
++		return KEY_F9;
++	}
++
++	if (!video_fb_state())              // von Hand ins Menue (F12)
++	{
++		zustand = 2;
++		logo_weg();
++		return c;
++	}
++	if (t - seit > 60000)
++	{
++		zustand = 2;
++		if (dragend_lebt()) return c;
++		unlink(DIREKT);
++		logo_weg();
++		protokoll("[MENU] eine Minute kein Dragend, also das Menue");
++		return KEY_F12 | UPSTROKE;
++	}
++	if (c == KEY_F9 && t - seit < 15000) return 0;
++	if (!c && t >= naechstes)
++	{
++		naechstes = t + 1000;
++		if (access(DIREKT, F_OK) && !dragend_lebt())
++		{
++			zustand = 2;
++			logo_weg();
++			protokoll("[MENU] Dragend kommt nicht, also das Menue");
++			return KEY_F12 | UPSTROKE;
++		}
++	}
++	return c;
++}
++
++// ---------------------------------------------------------------------
++// Der direkte Draht zu Dragend
++//
++// Bisher ging alles ueber eingespeiste Tasten: F9 zeigt Dragend, F12 das
++// Menue. Eine Taste kann verloren gehen, F9 schaltet beim zweiten Mal wieder
++// zurueck, und niemand erfaehrt, ob es geklappt hat. Hier sagt Dragend, was
++// es will, und bekommt eine Antwort. Jede Nachricht ist "<nummer> <wort>".
++//
++//   stand   -> menue | bild | ueber | skript | kern
++//   bild    zeige Dragend                 -> ja | nein
++//   menue   zeige das normale Menue       -> ja | nein
++//   auf     das Menue als Tafel ueber Dragend -> ja | nein
++//   zu      Tafel weg                     -> ja
++//
++// Geht die Tafel zu, kommt von selbst "0 zu", "0 zu skript" (in Dragends
++// Bildspeicher stand inzwischen etwas anderes) oder "0 menue".
++// ---------------------------------------------------------------------
++#define TOR "/tmp/dragend_osd.sock"
++
++static int tor = -1;
++static struct sockaddr_un ueber_wer;    // wer die Tafel geoeffnet hat
++static socklen_t ueber_wer_l = 0;
++static int ueber_skript = 0;            // ein Skript hatte den Schirm
++static int ueber_vt = 1;                // welche Konsole dahinter liegt
++static double ueber_seit = 0, ueber_blick = 0, ruhig_seit = 0;
++static double zu_seit = -1e9;
++static uint32_t zu_taste = 0;           // damit wurde zugemacht, sie ist noch unten
++static uint32_t gedrueckt = 0;          // Taste, deren Druck wir gesehen haben
++
++static void tor_auf()
++{
++	if (tor >= 0) return;
++	struct sockaddr_un a;
++	memset(&a, 0, sizeof(a));
++	a.sun_family = AF_UNIX;
++	strcpy(a.sun_path, TOR);
++	unlink(TOR);
++	tor = socket(AF_UNIX, SOCK_DGRAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
++	if (tor < 0) return;
++	if (bind(tor, (struct sockaddr*)&a, sizeof(a)))
++	{
++		close(tor);
++		tor = -1;
++		protokoll("kein direkter Draht zu Dragend, es bleibt bei F9 und F12");
++	}
++}
++
++static void sag(const struct sockaddr_un *wer, socklen_t l, int nr, const char *was)
++{
++	if (tor < 0 || l <= offsetof(struct sockaddr_un, sun_path)) return;
++	char s[80];
++	const int n = snprintf(s, sizeof(s), "%d %s", nr, was);
++	sendto(tor, s, n, MSG_NOSIGNAL, (const struct sockaddr*)wer, l);
++}
++
++static int skript_laeuft() { return video_fb_state() && video_chvt(0) == 2; }
++
++static void ueber_auf(const struct sockaddr_un *wer, socklen_t l)
++{
++	ueber_wer = *wer;
++	ueber_wer_l = l;
++	ueber = 1;
++	ueber_hg = 0;
++	ueber_skript = 0;
++	ueber_vt = dosd_fremde_konsole() ? video_vt_vorn(0) : 1;
++	ueber_seit = ueber_blick = ruhig_seit = jetzt();
++	gedrueckt = 0;
++	video_dosd_ueber();
++	menu_dosd_anfang();
++}
++
++// Zurueck zu Dragend. Sein Bild steht noch im Speicher, das Umschalten ist
++// also sofort zu sehen.
++void dosd_ueber_zu()
++{
++	if (!ueber) return;
++	if (video_vt_vorn(0) != ueber_vt || video_chvt(0) == 2) video_chvt(ueber_vt);
++	if (!video_fb_state()) video_fb_enable(1);
++	ueber = 0;
++	ueber_hg = 0;
++	OsdDisable();
++	menu_dosd_anfang();
++	zu_seit = jetzt();
++	zu_taste = gedrueckt;
++	protokoll("[MENU] Tafel zu nach %.1f s%s", (zu_seit - ueber_seit) / 1000, ueber_skript ? ", mit Skript" : "");
++	sag(&ueber_wer, ueber_wer_l, 0, ueber_skript ? "zu skript" : "zu");
++}
++
++// Es geht nicht als Tafel weiter: ab jetzt das ganz normale Menue
++void dosd_ueber_abbruch()
++{
++	if (!ueber) return;
++	ueber = 0;
++	ueber_hg = 0;
++	protokoll("[MENU] Tafel abgebrochen, normales Menue");
++	sag(&ueber_wer, ueber_wer_l, 0, "menue");
++}
++
++static void ins_menue()
++{
++	dosd_ueber_abbruch();
++	video_menu_bg(user_io_status_get("[3:1]"));
++	video_fb_enable(0);
++	menu_dosd_anfang();
++}
++
++static void befehle()
++{
++	static double fehlt_seit = 0;
++	const double t = jetzt();
++	if (tor < 0)
++	{
++		if (t - fehlt_seit < 5000) return;
++		fehlt_seit = t;
++		tor_auf();
++		if (tor < 0) return;
++	}
++
++	char s[80];
++	struct sockaddr_un wer;
++	socklen_t l = sizeof(wer);
++	memset(&wer, 0, sizeof(wer));
++	const ssize_t n = recvfrom(tor, s, sizeof(s) - 1, 0, (struct sockaddr*)&wer, &l);
++	if (n <= 0) return;
++	s[n] = 0;
++	int nr = 0;
++	char wort[16] = "";
++	if (sscanf(s, "%d %15s", &nr, wort) != 2) return;
++
++	if (!strcmp(wort, "stand"))
++	{
++		sag(&wer, l, nr, !is_menu() ? "kern" : skript_laeuft() ? "skript" : video_fb_state() ? "bild" : ueber ? "ueber" : "menue");
++		return;
++	}
++	if (!is_menu())
++	{
++		sag(&wer, l, nr, "nein kern");
++		return;
++	}
++	if (!strcmp(wort, "zu"))
++	{
++		if (ueber && !skript_laeuft()) dosd_ueber_zu();
++		sag(&wer, l, nr, ueber ? "nein skript" : "ja");
++		return;
++	}
++	if (skript_laeuft())
++	{
++		sag(&wer, l, nr, "nein skript");
++		return;
++	}
++	if (!cfg.fb_terminal)
++	{
++		sag(&wer, l, nr, "nein fb_terminal");
++		return;
++	}
++	if (!strcmp(wort, "auf"))
++	{
++		// nur wenn Dragend auch zu sehen ist
++		if (ueber) { sag(&wer, l, nr, "ja"); return; }
++		if (!video_fb_state()) { sag(&wer, l, nr, "nein bild"); return; }
++		sag(&wer, l, nr, "ja");
++		ueber_auf(&wer, l);
++		return;
++	}
++	if (!strcmp(wort, "bild"))
++	{
++		if (ueber) dosd_ueber_zu();
++		if (!video_fb_state())
++		{
++			crt_runde(1);   // die Roehre zuerst, sonst blitzt dort HDMI auf
++			menu_dosd_bild();
++		}
++		sag(&wer, l, nr, video_fb_state() ? "ja" : "nein");
++	}
++	else if (!strcmp(wort, "menue"))
++	{
++		if (ueber || video_fb_state()) ins_menue();
++		sag(&wer, l, nr, video_fb_state() ? "nein" : "ja");
++	}
++	else sag(&wer, l, nr, "nein unbekannt");
++}
++
++// Solange die Tafel offen ist. Rueckgabe: die Taste, die das Menue bekommt
++static uint32_t ueber_runde(uint32_t c)
++{
++	const double t = jetzt();
++
++	if (video_fb_state())
++	{
++		if (video_chvt(0) == 2) { ueber_skript = 1; ruhig_seit = t; return c; }
++		// F9 auf der Tastatur hat Dragend schon geholt
++		dosd_ueber_zu();
++		return 0;
++	}
++
++	// Die Taste, mit der geoeffnet wurde, wird erst jetzt losgelassen: das
++	// gehoert nicht zu diesem Menue
++	if (c & UPSTROKE)
++	{
++		if ((c & ~UPSTROKE) != gedrueckt) c = 0;
++		gedrueckt = 0;
++	}
++	else if (c) gedrueckt = c;
++
++	if (c || !menu_allow_cfg_switch()) ruhig_seit = t;
++	if (t - ruhig_seit > 300000)
++	{
++		protokoll("[MENU] fuenf Minuten keine Taste");
++		dosd_ueber_zu();
++		return 0;
++	}
++
++	if (t - ueber_blick > 1000)
++	{
++		ueber_blick = t;
++		if (!dragend_lebt())
++		{
++			protokoll("[MENU] Dragend ist nicht mehr da");
++			ins_menue();
++		}
++	}
++	return c;
++}
++
++static int in_datei(const char *pfad, const char *was)
++{
++	char z[512];
++	int da = 0;
++	FILE *fp = fopen(pfad, "rt");
++	if (!fp) return 0;
++	while (!da && fgets(z, sizeof(z), fp)) da = strstr(z, was) != NULL;
++	fclose(fp);
++	return da;
++}
++
++static int eingabegeraete()
++{
++	int n = 0;
++	DIR *d = opendir("/dev/input");
++	if (!d) return 0;
++	while (struct dirent *e = readdir(d)) n += !strncmp(e->d_name, "event", 5);
++	closedir(d);
++	return n;
++}
++
++// Nur beim Einschalten und nur fuers Protokoll: ab wann ist was da? Daran
++// haengt, wie frueh Dragend starten kann.
++static void einschalten_messen()
++{
++	static double naechstes = 0, ende = 0;
++	static int fertig = 0, geraete = 0;
++	static const char *namen[] = { "Bildspeicher", "Python", "Laufwerk unter /media/usb", "Netzwerk", "Uhrzeit", "Dragend", "USB-Platte erkannt" };
++	const double t = jetzt();
++	if (t < naechstes || ende < 0) return;
++	const double h = hochzeit();
++	if (!ende) ende = h < 30 ? 45 : -1;
++	if (h > ende) ende = -1;
++	if (ende < 0) return;
++	naechstes = t + 100;
++
++	const int da[] = {
++		!access("/dev/fb0", F_OK), !access("/usr/bin/python3", F_OK), in_datei("/proc/mounts", " /media/usb"),
++		in_datei("/proc/net/route", "\t00000000\t"), time(0) > 1700000000, dragend_lebt(), !access("/sys/block/sda", F_OK) };
++	for (int i = 0; i < 7; i++) if (da[i] && !(fertig & (1 << i)))
++	{
++		fertig |= 1 << i;
++		protokoll("Einschalten %4.1f s: %s", h, namen[i]);
++	}
++	const int n = eingabegeraete();
++	if (n != geraete) protokoll("Einschalten %4.1f s: %d Eingabegeraete", h, n);
++	geraete = n;
++}
++
++uint32_t dosd_taste(uint32_t c)
++{
++	befehle();
++	einschalten_messen();
++	if (konsole_neu && jetzt() > konsole_neu)
++	{
++		konsole_neu = 0;
++		if (dosd_fremde_konsole() && video_fb_state()) video_vt_neu();
++	}
++	if (ueber) return ueber_runde(c);
++	// das Loslassen der Taste, mit der die Tafel zugemacht wurde
++	if (c && jetzt() - zu_seit < 1500)
++	{
++		if (c == (zu_taste | UPSTROKE)) zu_taste = 0;
++		return 0;
++	}
++	if (zu_taste && c == (zu_taste | UPSTROKE) && jetzt() - zu_seit < 15000)
++	{
++		zu_taste = 0;
++		return 0;
++	}
++	if (c == (KEY_F12 | UPSTROKE) && video_fb_state() && dosd_fremde_konsole())
++	{
++		// waehrend eines Skripts von Dragend: auch dann nur als Tafel, damit
++		// es danach wieder zu sehen ist
++		struct sockaddr_un niemand;
++		memset(&niemand, 0, sizeof(niemand));
++		ueber_auf(&niemand, 0);
++		return 0;
++	}
++	return dosd_anfang(c);
++}
++
++// Das Hauptprogramm dreht sich sonst ohne Pause im Kreis und belegt damit
++// einen der beiden Prozessorkerne ganz. Im Spiel muss das so sein, hinter
++// Dragends Bild nicht: da reicht es, ein paar hundertmal je Sekunde nach
++// Tasten und Befehlen zu sehen. Der Rest gehoert dann Dragend.
++#define OHNE_PAUSE "/media/fat/dragend_osd/ohne_pause"
++
++void dosd_pause()
++{
++	static int aus = -1;
++	static double seit = 0, cpu = 0;
++	static int gemeldet = 0;
++
++	if (aus < 0) aus = !access(OHNE_PAUSE, F_OK);
++	if (aus || ueber || !video_fb_state() || !is_menu())
++	{
++		seit = 0;
++		return;
++	}
++	usleep(2000);
++
++	if (gemeldet) return;
++	struct rusage r;
++	const double t = jetzt();
++	if (seit && t - seit < 20000) return;
++	getrusage(RUSAGE_THREAD, &r);
++	const double c = (r.ru_utime.tv_sec + r.ru_stime.tv_sec) * 1000.0 + (r.ru_utime.tv_usec + r.ru_stime.tv_usec) / 1000.0;
++	if (seit)
++	{
++		gemeldet = 1;
++		protokoll("[MENU] Pausen: hinter Dragend braucht das Hauptprogramm %.0f %% eines Kerns", (c - cpu) * 100 / (t - seit));
++	}
++	seit = t;
++	cpu = c;
++}
++
++int dosd_crt_da()
++{
++	return is_menu() && !access(KERN_MARKE, F_OK) && !access(CRT_FLAGGE, F_OK);
++}
++
++// Roehre auf Dragends zweites Bild, solange Dragend zu sehen ist.
++// gleich: noch vor dem Umschalten von HDMI, sonst blitzt dessen Bild kurz auf
++static void crt_runde(int gleich)
++{
++	static int ist = -1;
++	static double naechstes = 0;
++	const double t = jetzt();
++	if (!gleich && t < naechstes) return;
++	naechstes = t + 200;
++
++	// auch hinter der Tafel bleibt Dragend stehen, das normale OSD liegt dort
++	// darueber. Ein Skript dagegen schreibt nur in den Speicher fuer HDMI.
++	const int soll = (gleich || ueber || video_fb_state()) && !(video_fb_state() && video_chvt(0) == 2) && dosd_crt_da();
++	if (soll == ist) return;
++	if (ist >= 0 || soll) protokoll("[MENU] Roehre: %s", soll ? "Dragends zweites Bild" : "wie im Original");
++	ist = soll;
++	user_io_status_set("[9]", soll);
++	if (soll && !will)
++	{
++		// der Hinweis "MiSTer.ini aendern" vom Umschalten stand noch darueber
++		EnableOsd_on(OSD_VGA);
++		spi_osd_cmd(0x40);
++		EnableOsd_on(OSD_ALL);
++	}
++}
++
++int dosd_runde(uint32_t geaendert)
++{
++	if (is_menu()) crt_runde(0);
++	if (!will) return 0;
++	if (ruhe) { offen |= geaendert; return 0; }
++
++	if (video_fb_state())
++	{
++		// Konsole oder Dragend ist dazwischen gekommen
++		live_stopp();
++		will = 0;
++		zeigt = 0;
++		return 1;
++	}
++
++	// Filter, Gamma und Schattenmaske soll man sofort am echten Bild sehen
++	if (menu_video_einstellung())
++	{
++		offen = 0;
++		if (geliehen) return 0;
++		geliehen = 1;
++		dosd_bild_weg();
++		return 1;
++	}
++	if (geliehen)
++	{
++		geliehen = 0;
++		return 2;
++	}
++
++	if (!zeigt)
++	{
++		const double t0 = jetzt();
++		if (!video_dosd_lage(&lage) || lage.breite > MAX_B || lage.hoehe > MAX_H || !speicher())
++		{
++			protokoll("[%s] normales OSD: kein Speicher oder Ausgang", user_io_get_core_name());
++			will = 0;
++			return 1;
++		}
++		// Ueber Dragend nur einmal: nach einem Skript steht in seinem
++		// Speicher dessen Ausgabe
++		int q = lage.hinten_b << 16 | lage.hinten_h;
++		static int hg_b = 0, hg_h = 0;
++		if (!ueber || !ueber_hg || hg_b != lage.breite || hg_h != lage.hoehe) q = hintergrund_holen();
++		ueber_hg = ueber;
++		hg_b = lage.breite;
++		hg_h = lage.hoehe;
++		const double t1 = jetzt();
++		alles_malen();
++		const double t2 = jetzt();
++		schreib_worte(ziel, bild, lage.breite * lage.hoehe);
++		const double t3 = jetzt();
++		if (!video_dosd_schalten(1, &lage))
++		{
++			protokoll("[%s] normales OSD: Umschalten ging nicht", user_io_get_core_name());
++			will = 0;
++			return 1;
++		}
++		zeigt = 1;
++		offen = 0;
++		protokoll("[%s] auf: Bild %dx%d, Hintergrund %dx%d, holen %.1f malen %.1f schreiben %.1f ms",
++			user_io_get_core_name(), lage.breite, lage.hoehe, q >> 16, q & 0xFFFF, t1 - t0, t2 - t1, t3 - t2);
++		live_start();
++		return 0;
++	}
++
++	geaendert |= offen;
++	offen = 0;
++
++	int soll = OsdGetSize();
++	if (soll > 16) soll = 16;
++	if (soll != zeilen)
++	{
++		// die Tafel wird groesser oder kleiner, solange wartet der Hintergrund
++		pthread_mutex_lock(&sperre);
++		alles_malen();
++		schreib_worte(ziel, bild, lage.breite * lage.hoehe);
++		lage_merken();
++		pthread_mutex_unlock(&sperre);
++		return 0;
++	}
++
++	if (strcmp(titel, t_titel))
++	{
++		kopf_malen();
++		raus(ty, ty + kopf);
++	}
++
++	for (int i = 0; i < zeilen; i++)
++	{
++		if (!(geaendert & (1u << i))) continue;
++		int y0, y1;
++		i = zeile_malen(i, &y0, &y1);
++		raus(y0, y1);
++	}
++
++	if (mehr != t_mehr || (is_menu() && (geaendert & (1u << 17))))
++	{
++		fuss_malen();
++		raus(ty + th - fuss + 4 * fak, ty + th - 2 * fak);
++	}
++	return 0;
++}
+diff --git a/dragend_osd.h b/dragend_osd.h
+new file mode 100644
+index 0000000..74f58f3
+--- /dev/null
++++ b/dragend_osd.h
+@@ -0,0 +1,66 @@
++#ifndef DRAGEND_OSD_H
++#define DRAGEND_OSD_H
++
++#include <inttypes.h>
++
++// Dragend-OSD: zeichnet den Inhalt des MiSTer-OSD auf HDMI selbst.
++// Das Menue (menu.cpp) bleibt unveraendert, es liefert nur die Zeilen.
++
++// Merkmale je Bildspalte
++#define DOSD_INVERS 1   // Auswahlbalken
++#define DOSD_MATT   2   // gesperrte Zeile
++#define DOSD_GEGEN  4   // einzelnes Zeichen umgekehrt
++#define DOSD_BILD   8   // Teil eines Bildes, kein Text
++
++extern uint8_t dosd_roh[256 * 32];
++extern uint8_t dosd_art[256 * 32];
++
++void dosd_titel(const char *s);
++void dosd_mehr(int zeile, int ja);  // oben oder unten geht es weiter
++
++int  dosd_an(unsigned char modus);  // 1: HDMI uebernimmt Dragend
++void dosd_aus();
++void dosd_ruhe(int an);             // Bildschirmschoner des Hauptmenues
++int  dosd_will();
++int  dosd_zeigt();
++void dosd_neu();                    // Bildspeicher wurde umgestellt
++void dosd_bild_weg();               // Hintergrund des Menues wird neu gemalt
++
++// Einmal je Schleifenrunde.
++// 1: bitte das normale OSD zeigen, 2: auf HDMI wieder ausblenden
++int  dosd_runde(uint32_t geaendert);
++
++// Eigene menu.rbf: liefert den Pfad, der wirklich zu laden ist
++const char *dosd_kern(const char *pfad);
++int  dosd_crt_da();                 // Dragend liefert ein eigenes Bild fuer die Roehre
++uint32_t dosd_taste(uint32_t c);   // die Taste, die das Menue bekommt
++
++// Das Menue liegt als Tafel ueber Dragend, statt es abzuloesen
++int  dosd_ueber();
++int  dosd_fremde_konsole();         // Dragend laesst dort gerade etwas laufen
++void dosd_ueber_zu();               // zurueck zu Dragend (oberste Ebene verlassen)
++void dosd_ueber_abbruch();          // neuer Bildmodus: ganz normales Menue
++void dosd_pause();                  // dem anderen Programm Platz machen
++void dosd_vorab();                  // beim Einschalten, vor allem anderen
++int  dosd_frueh_bild();             // 1: Dragends Bild steht schon
++void dosd_kern_start();             // nach dem Start: ist der eigene Kern schon da?
++
++// in video.cpp
++struct dosd_lage
++{
++	int breite, hoehe;        // Groesse des eigenen Bildes
++	uint32_t adresse;         // wohin es im Speicher kommt
++	uint32_t hinten;          // Hintergrund des Hauptmenues (0: Spielbild)
++	int hinten_b, hinten_h;
++	int hdmi_b, hdmi_h;
++};
++int  video_dosd_lage(dosd_lage *l); // 0: auf diesem Ausgang nicht moeglich
++int  video_dosd_schalten(int an, const dosd_lage *l);
++void video_dosd_ohne_bg();          // Hintergrund erst malen, wenn ihn jemand sieht
++void video_dosd_ueber();            // Menuezustand annehmen, das Bild bleibt stehen
++
++// in menu.cpp
++void menu_dosd_anfang();            // Menue von vorn, beim naechsten Durchlauf
++void menu_dosd_bild();              // Dragend zeigen
++
++#endif
+diff --git a/fpga_io.cpp b/fpga_io.cpp
+index c291bb7..2b04654 100644
+--- a/fpga_io.cpp
++++ b/fpga_io.cpp
+@@ -15,6 +15,7 @@
+ #include "osd.h"
+ #include "menu.h"
+ #include "shmem.h"
++#include "dragend_osd.h"
+ #include "offload.h"
+ 
+ #include "fpga_base_addr_ac5.h"
+@@ -445,7 +446,7 @@ int fpga_load_rbf(const char *name, const char *cfg, const char *xml)
+ 	if(name[0] == '/') strcpy(path, name);
+ 	else sprintf(path, "%s/%s", !strcasecmp(name, menu) ? getStorageDir(0) : getRootDir(), name);
+ 
+-	int rbf = open(path, O_RDONLY);
++	int rbf = open(dosd_kern(path), O_RDONLY); // Dragend: eigene menu.rbf, falls vorhanden
+ 	if (rbf < 0)
+ 	{
+ 		char error[4096];
+@@ -654,7 +655,9 @@ void app_restart(const char *path, const char *xml, const char *exe)
+ 		setsid();
+ 		pid_t grandchild = fork();
+ 		if (grandchild > 0) _exit(0);
+-		if (grandchild == 0) execl(appname, appname, path, xml, NULL);
++		// Nach aussen bleibt der gewohnte Name: Dragend und andere suchen
++		// das laufende Hauptprogramm unter /media/fat/MiSTer.
++		if (grandchild == 0) execl(appname, exe ? appname : "/media/fat/MiSTer", path, xml, NULL);
+ 	}
+ 
+ 	printf("Something went wrong. Rebooting...\n");
+diff --git a/main.cpp b/main.cpp
+index f1eaf82..e3d07a6 100644
+--- a/main.cpp
++++ b/main.cpp
+@@ -34,6 +34,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ #include "scheduler.h"
+ #include "osd.h"
+ #include "offload.h"
++#include "dragend_osd.h"
+ 
+ const char *version = "$VER:" VDATE;
+ 
+@@ -70,7 +71,9 @@ int main(int argc, char *argv[])
+ 	}
+ 
+ 	FindStorage();
++	if (argc < 2 || !argv[1][0]) dosd_vorab(); // Dragend: beim Einschalten gleich den eigenen Kern
+ 	user_io_init((argc > 1) ? argv[1] : "",(argc > 2) ? argv[2] : NULL);
++	dosd_kern_start();
+ 
+ #ifdef USE_SCHEDULER
+ 	scheduler_init();
+diff --git a/menu.cpp b/menu.cpp
+index a97e9e7..f8d55bf 100644
+--- a/menu.cpp
++++ b/menu.cpp
+@@ -48,6 +48,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ 
+ #include "file_io.h"
+ #include "osd.h"
++#include "dragend_osd.h"
+ #include "hardware.h"
+ #include "menu.h"
+ #include "user_io.h"
+@@ -259,6 +260,7 @@ enum MENU
+ };
+ 
+ static uint32_t menustate = MENU_NONE1;
++static int dosd_menusub = 0;    // Dragend-OSD: Zeile im Systemmenue
+ 
+ static uint8_t mt32pi_rom = 0;
+ static uint8_t mt32pi_soundfont = 0;
+@@ -987,7 +989,8 @@ const char* get_rbf_name_bootcore(char *str)
+ 
+ static void vga_nag()
+ {
+-	if (video_fb_state() && !(cfg.fb_terminal == 2 && !cfg.vga_scaler && !cfg.direct_video))
++	// Dragend: hat die Roehre ihr eigenes Bild, ist der Hinweis falsch
++	if (video_fb_state() && !dosd_crt_da() && !(cfg.fb_terminal == 2 && !cfg.vga_scaler && !cfg.direct_video))
+ 	{
+ 		EnableOsd_on(OSD_VGA);
+ 		OsdSetSize(16);
+@@ -1497,9 +1500,10 @@ void HandleUI(void)
+ 		break;
+ 	}
+ 
++	c = dosd_taste(c); // Dragend: beim Start gleich auf sein Bild
+ 	if (c && cfg.bootcore[0] != '\0') cfg.bootcore[0] = '\0';
+ 
+-	if (!select_ini && is_menu() && cfg.osd_timeout >= 5)
++	if (!select_ini && is_menu() && cfg.osd_timeout >= 5 && !dosd_ueber())
+ 	{
+ 		static int menu_visible = 1;
+ 		static unsigned long timeout = 0;
+@@ -1611,7 +1615,7 @@ void HandleUI(void)
+ 		case KEY_F9:
+ 			if ((is_menu() || ((get_key_mod() & (LALT | RALT)) && (get_key_mod() & (LCTRL | RCTRL))) || has_fb_terminal) && cfg.fb_terminal)
+ 			{
+-				video_chvt(1);
++				if (!dosd_fremde_konsole()) video_chvt(1);
+ 				video_fb_enable(!video_fb_state());
+ 				if (video_fb_state())
+ 				{
+@@ -1859,6 +1863,12 @@ void HandleUI(void)
+ 				{
+ 					menustate = MENU_SELECT_INI1;
+ 				}
++				else if (is_menu() && dosd_ueber())
++				{
++					// Dragend hat die Spiele selbst: gleich die Einstellungen
++					menusub = dosd_menusub;
++					menustate = MENU_SYSTEM1;
++				}
+ 				else if (is_menu())
+ 				{
+ 					menusub = MENU_SYSTEM_SUB_EXIT;
+@@ -8219,7 +8229,7 @@ void HandleUI(void)
+ 		parentstate = menustate;
+ 
+ 		m = 0;
+-		OsdSetTitle("System Settings", OSD_ARROW_LEFT);
++		OsdSetTitle("System Settings", OSD_ARROW_LEFT | (dosd_ueber() ? OSD_ARROW_RIGHT : 0));
+ 		menumask = (1 << (MENU_SYSTEM_SUB_EXIT + 1)) - 1;
+ 
+ 		OsdWrite(m++);
+@@ -8288,7 +8298,14 @@ void HandleUI(void)
+ 		break;
+ 
+ 	case MENU_SYSTEM2:
+-		if (menu)
++		if (dosd_ueber() && (menu || (select && menusub == MENU_SYSTEM_SUB_EXIT)))
++		{
++			dosd_menusub = MENU_SYSTEM_SUB_EXIT;
++			dosd_ueber_zu();
++			break;
++		}
++		if (select) dosd_menusub = menusub;
++		if (menu || (right && dosd_ueber()))
+ 		{
+ 			SelectFile("", 0, SCANO_CORES, MENU_CORE_FILE_SELECTED1, MENU_SYSTEM1);
+ 			break;
+@@ -9484,6 +9501,44 @@ void MenuHide()
+ 	HandleUI();
+ }
+ 
++// Dragend-OSD: das Menue liegt ueber Dragend
++void menu_dosd_anfang()
++{
++	menustate = MENU_NONE1;
++	dosd_menusub = MENU_SYSTEM_SUB_EXIT;
++	menu_key = 0;
++	hold_cnt = 0;
++}
++
++// dasselbe wie die Taste F9, aber nur in eine Richtung
++void menu_dosd_bild()
++{
++	if (!dosd_fremde_konsole()) video_chvt(1);
++	video_fb_enable(1);
++	if (!video_fb_state()) return;
++	menu_dosd_anfang();
++}
++
++// Dragend-OSD: ist gerade ein Menue offen, dessen Wirkung man am Bild sieht?
++int menu_video_einstellung()
++{
++	switch (menustate)
++	{
++	case MENU_VIDEOPROC1:
++	case MENU_VIDEOPROC2:
++	case MENU_COEFF_FILE_SELECTED:
++	case MENU_GAMMA_FILE_SELECTED:
++	case MENU_SMASK_FILE_SELECTED:
++	case MENU_PRESET_FILE_SELECTED:
++		return 1;
++	case MENU_FILE_SELECT1:
++	case MENU_FILE_SELECT2:
++		return fs_MenuSelect == MENU_COEFF_FILE_SELECTED || fs_MenuSelect == MENU_GAMMA_FILE_SELECTED ||
++			fs_MenuSelect == MENU_SMASK_FILE_SELECTED || fs_MenuSelect == MENU_PRESET_FILE_SELECTED;
++	}
++	return 0;
++}
++
+ int menu_present()
+ {
+ 	return (menustate != MENU_NONE1) && (menustate != MENU_NONE2);
+diff --git a/menu.h b/menu.h
+index e478f1d..18196c7 100644
+--- a/menu.h
++++ b/menu.h
+@@ -26,5 +26,6 @@ void StoreIdx_S(int idx, const char *path);
+ const char *GetIdx_S(int idx);
+ 
+ int menu_present();
++int menu_video_einstellung(); // Dragend-OSD: Filter, Gamma, Schattenmaske
+ 
+ #endif
+diff --git a/osd.cpp b/osd.cpp
+index 636b614..0af21bb 100644
+--- a/osd.cpp
++++ b/osd.cpp
+@@ -49,6 +49,7 @@ as rotated copies of the first 128 entries.  -- AMR
+ #include "profiling.h"
+ 
+ #include "support.h"
++#include "dragend_osd.h"
+ 
+ #define OSDLINELEN       256       // single line length in bytes
+ #define OSD_CMD_WRITE    0x20      // OSD write video data command
+@@ -78,6 +79,9 @@ static uint8_t osdbuf[256 * 32];
+ static int  osdbufpos = 0;
+ static int  osdset = 0;
+ 
++// Dragend-OSD: jede Spalte zusaetzlich roh und mit Merkmal ablegen
++#define OSDPUT(wert, roh, art) do { dosd_roh[osdbufpos] = (roh); dosd_art[osdbufpos] = (art); osdbuf[osdbufpos++] = (wert); } while(0)
++
+ char framebuffer[16][256];
+ static void framebuffer_clear()
+ {
+@@ -156,6 +160,7 @@ void OsdSetTitle(const char *s, int a)
+ {
+ 	// Compose the title, condensing character gaps
+ 	arrow = a;
++	dosd_titel(s);
+ 	int zeros = 0;
+ 	uint i = 0, j = 0;
+ 	uint outp = 0;
+@@ -258,6 +263,7 @@ void OsdWriteOffset(unsigned char n, const char *s, unsigned char invert, unsign
+ 		linelimit -= 22;
+ 
+ 	if (n && n < OsdGetSize() - 1) leftchar = 0;
++	dosd_mehr(n, leftchar != 0);
+ 
+ 	if (stipple) {
+ 		stipplemask = 0x55;
+@@ -301,18 +307,18 @@ void OsdWriteOffset(unsigned char n, const char *s, unsigned char invert, unsign
+ 		{	// Draw initial arrow
+ 			unsigned char b;
+ 
+-			osdbuf[osdbufpos++] = xormask;
+-			osdbuf[osdbufpos++] = xormask;
+-			osdbuf[osdbufpos++] = xormask;
++			OSDPUT(xormask, 0, xormask ? DOSD_INVERS : 0);
++			OSDPUT(xormask, 0, xormask ? DOSD_INVERS : 0);
++			OSDPUT(xormask, 0, xormask ? DOSD_INVERS : 0);
+ 			p = &charfont[0x10][0];
+-			for (b = 0; b<8; b++) osdbuf[osdbufpos++] = (*p++ << offset) ^ xormask;
++			for (b = 0; b<8; b++) { unsigned char r = *p++ << offset; OSDPUT(r ^ xormask, r, xormask ? DOSD_INVERS : 0); }
+ 			p = &charfont[0x14][0];
+-			for (b = 0; b<8; b++) osdbuf[osdbufpos++] = (*p++ << offset) ^ xormask;
+-			osdbuf[osdbufpos++] = xormask;
+-			osdbuf[osdbufpos++] = xormask;
+-			osdbuf[osdbufpos++] = xormask;
+-			osdbuf[osdbufpos++] = xormask;
+-			osdbuf[osdbufpos++] = xormask;
++			for (b = 0; b<8; b++) { unsigned char r = *p++ << offset; OSDPUT(r ^ xormask, r, xormask ? DOSD_INVERS : 0); }
++			OSDPUT(xormask, 0, xormask ? DOSD_INVERS : 0);
++			OSDPUT(xormask, 0, xormask ? DOSD_INVERS : 0);
++			OSDPUT(xormask, 0, xormask ? DOSD_INVERS : 0);
++			OSDPUT(xormask, 0, xormask ? DOSD_INVERS : 0);
++			OSDPUT(xormask, 0, xormask ? DOSD_INVERS : 0);
+ 
+ 			i += 24;
+ 			arrowmask &= ~OSD_ARROW_LEFT;
+@@ -349,7 +355,9 @@ void OsdWriteOffset(unsigned char n, const char *s, unsigned char invert, unsign
+ 				p = &charfont[b][0];
+ 				for (c = 0; c<8; c++) {
+ 					char bg = usebg ? framebuffer[n][i+c-22] : 0;
+-					osdbuf[osdbufpos++] = (((*p++ << offset)&stipplemask) ^ xormask ^ xorchar) | bg;
++					unsigned char r = *p++ << offset;
++					OSDPUT(((r & stipplemask) ^ xormask ^ xorchar) | bg, r | bg,
++						(xormask ? DOSD_INVERS : 0) | (xorchar ? DOSD_GEGEN : 0) | (stipple ? DOSD_MATT : 0));
+ 					stipplemask ^= stipple;
+ 				}
+ 				i += 8;
+@@ -360,22 +368,22 @@ void OsdWriteOffset(unsigned char n, const char *s, unsigned char invert, unsign
+ 	for (; i < linelimit; i++) // clear end of line
+ 	{
+ 		char bg = usebg ? framebuffer[n][i-22] : 0;
+-		osdbuf[osdbufpos++] = xormask | bg;
++		OSDPUT(xormask | bg, bg, xormask ? DOSD_INVERS : 0);
+ 	}
+ 
+ 	if (n == (osd_size-1) && (arrowmask & OSD_ARROW_RIGHT))
+ 	{	// Draw final arrow if needed
+ 		unsigned char c;
+-		osdbuf[osdbufpos++] = xormask;
+-		osdbuf[osdbufpos++] = xormask;
+-		osdbuf[osdbufpos++] = xormask;
++		OSDPUT(xormask, 0, xormask ? DOSD_INVERS : 0);
++		OSDPUT(xormask, 0, xormask ? DOSD_INVERS : 0);
++		OSDPUT(xormask, 0, xormask ? DOSD_INVERS : 0);
+ 		p = &charfont[0x15][0];
+-		for (c = 0; c<8; c++) osdbuf[osdbufpos++] = (*p++ << offset) ^ xormask;
++		for (c = 0; c<8; c++) { unsigned char r = *p++ << offset; OSDPUT(r ^ xormask, r, xormask ? DOSD_INVERS : 0); }
+ 		p = &charfont[0x11][0];
+-		for (c = 0; c<8; c++) osdbuf[osdbufpos++] = (*p++ << offset) ^ xormask;
+-		osdbuf[osdbufpos++] = xormask;
+-		osdbuf[osdbufpos++] = xormask;
+-		osdbuf[osdbufpos++] = xormask;
++		for (c = 0; c<8; c++) { unsigned char r = *p++ << offset; OSDPUT(r ^ xormask, r, xormask ? DOSD_INVERS : 0); }
++		OSDPUT(xormask, 0, xormask ? DOSD_INVERS : 0);
++		OSDPUT(xormask, 0, xormask ? DOSD_INVERS : 0);
++		OSDPUT(xormask, 0, xormask ? DOSD_INVERS : 0);
+ 		i += 22;
+ 	}
+ }
+@@ -385,7 +393,11 @@ void OsdShiftDown(unsigned char n)
+ 	osd_start(n);
+ 
+ 	osdbufpos += 22;
+-	for (int i = 22; i < 256; i++) osdbuf[osdbufpos++] <<= 1;
++	for (int i = 22; i < 256; i++)
++	{
++		dosd_roh[osdbufpos] <<= 1;
++		osdbuf[osdbufpos++] <<= 1;
++	}
+ }
+ 
+ 
+@@ -415,7 +427,8 @@ void OsdDrawLogo(int row)
+ 			bytes--;
+ 		}
+ 
+-		osdbuf[osdbufpos++] = bt | *bg++;
++		unsigned char r = bt | *bg++;
++		OSDPUT(r, r, DOSD_BILD);
+ 		++i;
+ 	}
+ }
+@@ -437,7 +450,8 @@ void OsdDrawBitmapRow(unsigned char n, const unsigned char *cols, int width)
+ 	const int left = (area - width) / 2;
+ 	for (int x = 0; x < area; x++)
+ 	{
+-		osdbuf[osdbufpos++] = (x >= left && x < left + width) ? cols[x - left] : 0;
++		unsigned char r = (x >= left && x < left + width) ? cols[x - left] : 0;
++		OSDPUT(r, r, DOSD_BILD);
+ 	}
+ }
+ 
+@@ -517,6 +531,8 @@ void OsdClear(void)
+ {
+ 	osdset = -1;
+ 	memset(osdbuf, 0, 16 * 256);
++	memset(dosd_roh, 0, 16 * 256);
++	memset(dosd_art, 0, 16 * 256);
+ }
+ 
+ int OsdGetRotation(bool scaled)
+@@ -547,17 +563,37 @@ static void osd_enable(uint8_t cmd, uint16_t x, uint16_t y, uint16_t width, uint
+ 	EnableOsd_on(target);
+ }
+ 
++static unsigned char dosd_modus = 0;
++
++// Das normale OSD nur auf HDMI aus. Der analoge Ausgang behaelt es, und
++// darueber erfaehrt der Kern auch, dass das Menue offen ist (Pause).
++static void hdmi_osd_aus()
++{
++	EnableOsd_on(OSD_HDMI);
++	spi_osd_cmd(OSD_CMD_DISABLE);
++	EnableOsd_on(OSD_ALL);
++}
++
+ // enable displaying of OSD
+ void OsdEnable(unsigned char mode)
+ {
+ 	user_io_osd_key_enable(mode & DISABLE_KEYBOARD);
+ 	mode &= (DISABLE_KEYBOARD | OSD_MSG);
++	dosd_modus = mode;
++	if (dosd_an(mode))
++	{
++		EnableOsd_on(OSD_VGA);
++		osd_enable(OSD_CMD_ENABLE | mode, 0, 0, 0, 0);
++		hdmi_osd_aus();
++		return;
++	}
+ 	osd_enable(OSD_CMD_ENABLE | mode, 0, 0, 0, 0);
+ }
+ 
+ void InfoEnable(int x, int y, int width, int height)
+ {
+ 	user_io_osd_key_enable(0);
++	dosd_aus();
+ 	osd_enable(OSD_CMD_ENABLE | OSD_INFO, x, y, width, height);
+ }
+ 
+@@ -565,6 +601,7 @@ void InfoEnable(int x, int y, int width, int height)
+ void OsdDisable()
+ {
+ 	user_io_osd_key_enable(0);
++	dosd_aus();
+ 	spi_osd_cmd(OSD_CMD_DISABLE);
+ }
+ 
+@@ -574,9 +611,15 @@ void OsdMenuCtl(int en)
+ 	{
+ 		spi_osd_cmd(OSD_CMD_WRITE | 8);
+ 		spi_osd_cmd(OSD_CMD_ENABLE);
++		if (dosd_will())
++		{
++			dosd_ruhe(0);
++			hdmi_osd_aus();
++		}
+ 	}
+ 	else
+ 	{
++		if (dosd_will()) dosd_ruhe(1);
+ 		spi_osd_cmd(OSD_CMD_DISABLE);
+ 	}
+ }
+@@ -603,28 +646,28 @@ static void print_line(unsigned char line, const char *hdr, const char *text, un
+ 	{
+ 		width -= 8;
+ 		p = charfont[(uint)(*hdr++)];
+-		for (int i = 0; i < 8; i++) osdbuf[osdbufpos++] = *p++ ^ invert;
++		for (int i = 0; i < 8; i++) { unsigned char r = *p++; OSDPUT(r ^ invert, r, invert ? DOSD_INVERS : 0); }
+ 	}
+ 
+ 	if (offset)
+ 	{
+ 		width -= 8 - offset;
+ 		p = &charfont[(uint)(*text++)][offset];
+-		for (; offset < 8; offset++) osdbuf[osdbufpos++] = *p++ ^ invert;
++		for (; offset < 8; offset++) { unsigned char r = *p++; OSDPUT(r ^ invert, r, invert ? DOSD_INVERS : 0); }
+ 	}
+ 
+ 	while (width > 8)
+ 	{
+ 		unsigned char b;
+ 		p = &charfont[(uint)(*text++)][0];
+-		for (b = 0; b < 8; b++) osdbuf[osdbufpos++] = *p++ ^ invert;
++		for (b = 0; b < 8; b++) { unsigned char r = *p++; OSDPUT(r ^ invert, r, invert ? DOSD_INVERS : 0); }
+ 		width -= 8;
+ 	}
+ 
+ 	if (width)
+ 	{
+ 		p = &charfont[(uint)(*text++)][0];
+-		while (width--) osdbuf[osdbufpos++] = *p++ ^ invert;
++		while (width--) { unsigned char r = *p++; OSDPUT(r ^ invert, r, invert ? DOSD_INVERS : 0); }
+ 	}
+ }
+ 
+@@ -713,5 +756,12 @@ void OsdUpdate()
+ 		}
+ 	}
+ 
++	// geht es im eigenen Aussehen nicht, uebernimmt wieder das normale OSD
++	switch (dosd_runde(osdset))
++	{
++	case 1: osd_enable(OSD_CMD_ENABLE | dosd_modus, 0, 0, 0, 0); break;
++	case 2: hdmi_osd_aus(); break;
++	}
++
+ 	osdset = 0;
+ }
+diff --git a/scheduler.cpp b/scheduler.cpp
+index d52bd41..96ed660 100644
+--- a/scheduler.cpp
++++ b/scheduler.cpp
+@@ -9,6 +9,7 @@
+ #include "osd.h"
+ #include "profiling.h"
+ #include "video.h"
++#include "dragend_osd.h"
+ 
+ static cothread_t co_scheduler = nullptr;
+ static cothread_t co_poll = nullptr;
+@@ -50,6 +51,7 @@ static void scheduler_co_ui(void)
+ 			HandleUI();
+ 			OsdUpdate();
+ 		}
++		dosd_pause();
+ 
+ 		scheduler_yield();
+ 	}
+diff --git a/shmem.cpp b/shmem.cpp
+index ec6acaa..bfbd15b 100644
+--- a/shmem.cpp
++++ b/shmem.cpp
+@@ -15,8 +15,15 @@
+ 
+ static int memfd = -1;
+ 
++// Dragend-OSD: benutzt ein Kern den Speicher, in dem unser Bild liegen
++// wuerde (etwa SNES mit einer grossen MSU-Datei), bleibt es beim normalen OSD.
++int shmem_dosd_belegt = 0;
++
+ void *shmem_map(uint32_t address, uint32_t size)
+ {
++	if (address != DOSD_FB_ALLE && address != DOSD_FB_BILD &&
++		address < DOSD_FB_ENDE && (uint64_t)address + size > DOSD_FB_BILD) shmem_dosd_belegt = 1;
++
+ 	if (memfd < 0)
+ 	{
+ 		memfd = open("/dev/mem", O_RDWR | O_SYNC | O_CLOEXEC);
+diff --git a/shmem.h b/shmem.h
+index 865bc1b..5d5f55c 100644
+--- a/shmem.h
++++ b/shmem.h
+@@ -9,5 +9,10 @@ int shmem_unmap(void* map, uint32_t size);
+ int shmem_put(uint32_t address, uint32_t size, void *buf);
+ int shmem_get(uint32_t address, uint32_t size, void *buf);
+ 
++#define DOSD_FB_ALLE 0x22000000u                       // alle drei Bildspeicher
++#define DOSD_FB_BILD (DOSD_FB_ALLE + 2*1920*1080*4)    // der dritte
++#define DOSD_FB_ENDE (DOSD_FB_ALLE + 3*1920*1080*4)
++extern int shmem_dosd_belegt;
++
+ #define fpga_mem(x) (0x20000000 | ((x) & 0x1FFFFFFF))
+ #endif
+diff --git a/user_io.cpp b/user_io.cpp
+index 1bc6f1b..95e86aa 100644
+--- a/user_io.cpp
++++ b/user_io.cpp
+@@ -42,6 +42,7 @@
+ #include "frame_timer.h"
+ #include "scaler.h"
+ #include "support.h"
++#include "dragend_osd.h"
+ 
+ sd_service_t sd_service = nullptr;
+ void (*core_poll)() = nullptr;
+@@ -1391,7 +1392,10 @@ void user_io_init(const char *path, const char *xml)
+ 	}
+ 
+ 	const char *main = getFullPath(cfg.main);
+-	if (strcasecmp(main, getappname()) && FileExists(main))
++	// Dieses Testprogramm ist selbst "MiSTer". Nur wenn die MiSTer.ini fuer
++	// einen Kern ausdruecklich ein anderes Programm nennt, wird gewechselt.
++	// Der eigene Starter (dragend_osd/start) fuehrt nur wieder hierher.
++	if (strcasecmp(cfg.main, "MiSTer") && strncasecmp(cfg.main, "dragend_osd/", 12) && strcasecmp(main, getappname()) && FileExists(main))
+ 	{
+ 		printf("Current exec is %s, core requires exec %s\n", getappname(), main);
+ 		app_restart(path, xml, main);
+@@ -1495,7 +1499,9 @@ void user_io_init(const char *path, const char *xml)
+ 			else if (is_menu())
+ 			{
+ 				user_io_status_set("[4]", (cfg.menu_pal) ? 1 : 0);
+-				if (cfg.fb_terminal) video_menu_bg(user_io_status_get("[3:1]"));
++				// Dragend: kommt gleich sein Bild, muss dieses hier nicht erst gemalt werden
++				if (cfg.fb_terminal && dosd_frueh_bild()) {}
++				else if (cfg.fb_terminal) video_menu_bg(user_io_status_get("[3:1]"));
+ 				else user_io_status_set("[3:1]", 0);
+ 			}
+ 			else
+diff --git a/video.cpp b/video.cpp
+index 809193c..283e17b 100644
+--- a/video.cpp
++++ b/video.cpp
+@@ -6,6 +6,7 @@
+ #include <errno.h>
+ #include <sys/ioctl.h>
+ #include <linux/vt.h>
++#include <linux/kd.h>
+ #include <fcntl.h>
+ #include <sys/stat.h>
+ #include <sys/types.h>
+@@ -28,6 +29,7 @@
+ #include "profiling.h"
+ #include "offload.h"
+ #include "hdmi_cec.h"
++#include "dragend_osd.h"
+ 
+ #include "support.h"
+ #include "support/arcade/mra_loader.h"
+@@ -83,6 +85,7 @@ static int brd_x = 0;
+ static int brd_y = 0;
+ 
+ static int menu_bg = 0;
++static int menu_bg_fehlt = 0; // Dragend: noch nicht gemalt, das kommt beim ersten Bedarf
+ static int menu_bgn = 0;
+ 
+ VideoInfo current_video_info;
+@@ -2901,7 +2904,9 @@ static bool get_video_info(bool force, VideoInfo *video_info)
+ 
+ 	static uint8_t fb_crc = 0;
+ 	uint8_t crc = spi_uio_cmd_cont(UIO_GET_FB_PAR);
+-	if (is_minimig() || fb_crc != crc || force || res_changed)
++	// Solange das Dragend-OSD zu sehen ist, meldet der Kern unseren
++	// Bildspeicher. Das ist kein neuer Bildmodus.
++	if (!dosd_zeigt()) if (is_minimig() || fb_crc != crc || force || res_changed)
+ 	{
+ 		fb_changed |= (fb_crc != crc);
+ 		fb_crc = crc;
+@@ -3582,10 +3587,140 @@ static void fb_write_module_params()
+ 	});
+ }
+ 
++// Dragend-OSD: Groesse und Ort des eigenen Bildes
++int video_dosd_lage(dosd_lage *l)
++{
++	if (!fb_base || video_is_direct()) return 0;
++
++	const int b = v_cur.item[1];
++	const int h = v_cur.item[5] / (v_cur.param.pr ? 2 : 1);
++	if (b < 512 || h < 384) return 0;
++
++	// halbe Aufloesung: ein Viertel der Punkte, und die Schrift bleibt scharf
++	const int t = (b >= 1024 && h >= 700) ? 2 : 1;
++	l->breite = b / t;
++	l->hoehe = h / t;
++	l->hdmi_b = v_cur.item[1];
++	l->hdmi_h = v_cur.item[5];
++	if (l->breite * l->hoehe > FB_SIZE) return 0;
++
++	l->hinten = 0;
++	int n = 2;
++	if (dosd_ueber())
++	{
++		// dahinter steht Dragend in seinem Bildspeicher
++		if (menu_bg && menu_bgn == 2) n = 1;
++		l->hinten = FB_ADDR + 4096;
++		l->hinten_b = con_width;
++		l->hinten_h = con_height;
++	}
++	else if (is_menu() && menu_bg)
++	{
++		// im Hauptmenue ist einer der beiden Hintergruende gerade frei
++		n = (menu_bgn == 1) ? 2 : 1;
++		l->hinten = FB_ADDR + (FB_SIZE * 4 * menu_bgn);
++		l->hinten_b = fb_width;
++		l->hinten_h = fb_height;
++	}
++	l->adresse = FB_ADDR + (FB_SIZE * 4 * n);
++	return 1;
++}
++
++// an: 1 eigenes Bild zeigen, 0 wieder das vorherige, -1 nur fragen, ob es geht
++int video_dosd_schalten(int an, const dosd_lage *l)
++{
++	int res = spi_uio_cmd_cont(UIO_SET_FBUF);
++	if (res && an >= 0)
++	{
++		uint32_t adr = 0;
++		int b = 0, h = 0;
++		if (an)
++		{
++			adr = l->adresse;
++			b = l->breite;
++			h = l->hoehe;
++		}
++		else if (dosd_ueber())
++		{
++			adr = FB_ADDR + 4096;
++			b = con_width;
++			h = con_height;
++		}
++		else if (is_menu() && menu_bg)
++		{
++			adr = FB_ADDR + (FB_SIZE * 4 * menu_bgn);
++			b = fb_width;
++			h = fb_height;
++		}
++
++		if (adr)
++		{
++			spi_w((uint16_t)(FB_EN | FB_FMT_RxB | FB_FMT_8888));
++			spi_w((uint16_t)adr);
++			spi_w(adr >> 16);
++			spi_w(b);
++			spi_w(h);
++			spi_w(0);
++			spi_w(v_cur.item[1] - 1);
++			spi_w(0);
++			spi_w(v_cur.item[5] - 1);
++			spi_w(b * 4);
++		}
++		else spi_w(0);
++	}
++	DisableIO();
++	return res;
++}
++
++// Das Menue uebernimmt Tasten und Zustand, auf dem Schirm bleibt aber
++// Dragends Bild stehen, bis die Tafel darueber fertig ist.
++void video_dosd_ueber()
++{
++	if (menu_bg)
++	{
++		fb_enabled = 1;
++		fb_num = menu_bgn ? menu_bgn : 1;
++	}
++	else
++	{
++		fb_enabled = 0;
++		fb_num = 0;
++	}
++	input_switch(1);
++	user_io_status_set("[8:5]", 0);
++}
++
+ void video_fb_enable(int enable, int n)
+ {
+ 	PROFILE_FUNCTION();
+ 
++	if (dosd_ueber() && !enable)
++	{
++		// nach einem Skript zurueck zur Tafel, nicht zum Hintergrund
++		if (video_fb_state()) video_dosd_ueber();
++		else input_switch(1);
++		return;
++	}
++
++	if (menu_bg_fehlt && !enable && is_menu())
++	{
++		// ruft am Ende wieder hierher
++		video_menu_bg(user_io_status_get("[3:1]"));
++		return;
++	}
++
++	if (dosd_zeigt())
++	{
++		// "Konsole aus", waehrend unser Menue zu sehen ist: da ist nichts
++		// umzuschalten, und das Bild soll dabei nicht flackern
++		if (!enable && !video_fb_state())
++		{
++			input_switch(1);
++			return;
++		}
++		dosd_neu();
++	}
++
+ 	if (fb_base)
+ 	{
+ 		int res = spi_uio_cmd_cont(UIO_SET_FBUF);
+@@ -3667,6 +3802,8 @@ int video_fb_state()
+ static void video_fb_config()
+ {
+ 	PROFILE_FUNCTION();
++	dosd_ueber_abbruch();
++	dosd_bild_weg();
+ 
+ 	int fb_scale = cfg.fb_size;
+ 
+@@ -4006,7 +4143,18 @@ void video_menu_bg(int n, int idle)
+ 	static Imlib_Image curtain = 0;
+ 
+ 	static int cached_idle = 0;
++	if (dosd_ueber())
++	{
++		// hinter der Tafel steht Dragend, nicht dieser Hintergrund
++		if (n >= 0) menu_bg = n;
++		return;
++	}
+ 	bg_has_picture = 0;
++	if (menu_bg_fehlt && n < 0) menu_bg = user_io_status_get("[3:1]");
++	menu_bg_fehlt = 0;
++
++	// gleich wird in den Speicher gemalt, aus dem gerade gezeigt wird
++	dosd_bild_weg();
+ 
+ 	if (n < 0)
+ 	{
+@@ -4279,6 +4427,56 @@ int video_bg_has_picture()
+ 	return bg_has_picture;
+ }
+ 
++// Welche Textkonsole liegt gerade vorn, und zeigt sie Text?
++int video_vt_vorn(int *text)
++{
++	int fd = open("/dev/tty0", O_RDONLY | O_CLOEXEC);
++	if (fd < 0) return 0;
++	struct vt_stat vs = {};
++	int art = KD_TEXT;
++	if (ioctl(fd, VT_GETSTATE, &vs)) vs.v_active = 0;
++	if (text) *text = ioctl(fd, KDGETMODE, &art) || art == KD_TEXT;
++	close(fd);
++	return vs.v_active;
++}
++
++// Der Hintergrund des Menues ist noch nicht gemalt
++void video_dosd_ohne_bg()
++{
++	menu_bg_fehlt = 1;
++}
++
++// Dragends Bildspeicher: Ort und Groesse (4 Bytes je Punkt, ohne Luecken)
++int video_dosd_konsole(uint32_t *adresse, int *b, int *h)
++{
++	if (!fb_base || !con_width || !con_height) return 0;
++	*adresse = FB_ADDR + 4096;
++	*b = con_width;
++	*h = con_height;
++	return 1;
++}
++
++// Im Grafikmodus schreibt die Konsole nicht in den Bildspeicher
++void video_vt_grafik(int an)
++{
++	int fd = open("/dev/tty1", O_RDWR | O_CLOEXEC | O_NOCTTY);
++	if (fd < 0) return;
++	if (ioctl(fd, KDSETMODE, an ? KD_GRAPHICS : KD_TEXT)) printf("KDSETMODE geht nicht\n");
++	close(fd);
++}
++
++// Nach einem Neustart ist der Bildspeicher leer, den Text kennt die Konsole
++// aber noch. Grafikmodus an und aus: dann schreibt sie alles neu hin.
++void video_vt_neu()
++{
++	int text = 0;
++	if (!video_vt_vorn(&text) || !text) return;
++	int fd = open("/dev/tty0", O_RDONLY | O_CLOEXEC);
++	if (fd < 0) return;
++	if (!ioctl(fd, KDSETMODE, KD_GRAPHICS)) ioctl(fd, KDSETMODE, KD_TEXT);
++	close(fd);
++}
++
+ int video_chvt(int num)
+ {
+ 	static int cur_vt = 0;
+@@ -4288,8 +4486,17 @@ int video_chvt(int num)
+ 		int fd;
+ 		if ((fd = open("/dev/tty0", O_RDONLY | O_CLOEXEC)) >= 0)
+ 		{
++			// Dragend haelt seine Konsole im Grafikmodus. Von dort laesst
++			// der Kernel keinen Wechsel zu, und VT_WAITACTIVE wartete ewig.
++			int art = -1;
++			struct vt_stat vs = {};
++			if (!ioctl(fd, VT_GETSTATE, &vs) && vs.v_active != cur_vt && (ioctl(fd, KDGETMODE, &art) || art != KD_TEXT)) ioctl(fd, KDSETMODE, KD_TEXT);
++
+ 			if (ioctl(fd, VT_ACTIVATE, cur_vt)) printf("ioctl VT_ACTIVATE fails\n");
+-			if (ioctl(fd, VT_WAITACTIVE, cur_vt)) printf("ioctl VT_WAITACTIVE fails\n");
++			// hoechstens eine Sekunde, statt ohne Ende wie VT_WAITACTIVE
++			int i = 0;
++			while (i < 100 && !ioctl(fd, VT_GETSTATE, &vs) && vs.v_active != cur_vt) { usleep(10000); i++; }
++			if (vs.v_active != cur_vt) printf("Konsole %d kommt nicht nach vorn\n", cur_vt);
+ 			close(fd);
+ 		}
+ 	}
+diff --git a/video.h b/video.h
+index 987dfbc..1b3b83c 100644
+--- a/video.h
++++ b/video.h
+@@ -71,6 +71,10 @@ int video_fb_state();
+ void video_menu_bg(int n, int idle = 0);
+ int video_bg_has_picture();
+ int video_chvt(int num);
++int video_vt_vorn(int *text);  // Dragend-OSD
++void video_vt_neu();
++int video_dosd_konsole(uint32_t *adresse, int *b, int *h);
++void video_vt_grafik(int an);
+ void video_cmd(char *cmd);
+ void video_mode_cmd(char *cmd);
+ 
