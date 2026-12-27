@@ -16409,3 +16409,29 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   `system_items()`), `test_hauptseite_stil.py` (gezaehlt wird in
   `_knoten_zahl()`) und `test_gc_messung.py` (wie `main()` vor dem Bench).
 - PRUEFUNG: `test_start_465.py`.
+
+## Nachtrag Build 466: die Vorfuehrung ohne Tastatur
+
+- GEFUNDEN am Geraet, MiSTer ohne Tastatur: Kapitel 3 oeffnete die Anleitung
+  und blieb darin, bis `ANLEITUNG_MAX_SEK` (15 Minuten) um war.
+- URSACHE: `_auf_konsole()` laesst ohne Tastatur den Puls weg, denn in ein Pad
+  kann es keine Blaettertasten einspeisen. Fuer einen Menschen ist das richtig,
+  dessen Pad uebersetzt MiSTer. Die Vorfuehrung drueckt aber nichts am Pad, und
+  nur der Puls fragt ihr Drehbuch.
+- NEU `_drehbuch_puls()`: legt die Tasten mit TIOCSTI in die Konsole des
+  Betrachters und beendet ihn am Ende der Station. Gilt nur, wenn `fe.inp` ein
+  Drehbuch ist (`drehbuch = True` an `DEMO._Hand`) und keine Tastatur da ist.
+- ZWEITER FUND: `Ablauf.read_action(timeout=0)` sah nie nach dem echten Pad,
+  eine Taste brach in der Anleitung also nicht ab. Mit `mitlesen` geht es.
+- NUR OHNE TASTATUR: `_anleitung_pult()` speist in die Tastatur ein, und die
+  eigenen Tasten kaemen dort als echte zurueck. Mit Tastatur bleibt es deshalb,
+  wie es war.
+- Unter dem Dragend-OSD macht `vorfuehr.py` seit Test 23 dasselbe. Beides
+  zusammen vertraegt sich.
+- DRITTER FUND, im selben Lauf: alle acht Gruppen des Systemmenues wurden
+  uebersprungen. Rund 70 s nach dem Start kommt der RA-Erfolgsjaeger dazu,
+  "System" rueckt eine Stelle weiter, und `_kat` kannte nur den alten Platz.
+  `_nachruecken()` nimmt vor jedem Schritt und am Ende alle gemerkten Plaetze
+  mit: erst am Knoten selbst, sonst an `_category_match_key()`.
+- PRUEFUNG: `test_vorfuehrung_anleitung_466.py`,
+  `test_vorfuehrung_plaetze_466.py`.

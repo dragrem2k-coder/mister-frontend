@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-465",
-  "summary": "Nach dem Einschalten ist das Menü früher da: Dragend zeigt zuerst die Hauptseite und baut das Systemmenü gleich danach. In einer Messung sparte das rund 0,6 Sekunden.",
-  "details": "BUILD 465. Start: Systemmenue erst nach dem ersten Menuebild (SpaeterKnoten in fe/scan.py, _system_nachziehen, Schalter systemmenue_spaeter_aus), seine Core-Ordner ohne Arcade-Baum. hoechstes_level() statt voller Levelrechnung. _folder_items() liest den Ordner einmal, _frisch() kopiert schneller. Test: test_start_465.py."
+  "build_id": "2026-11-28-466",
+  "summary": "Die Vorführung läuft auch ohne Tastatur durch, bisher blieb sie bis zu einer Viertelstunde in der Anleitung stehen. Außerdem zeigt sie die Gruppen des Systemmenüs wieder zuverlässig.",
+  "details": "BUILD 466. _auf_konsole() liess ohne Tastatur den Puls weg, damit fragte niemand das Drehbuch der Vorfuehrung. Neu: _drehbuch_puls() legt die Tasten per TIOCSTI in die Konsole des Betrachters und beendet ihn am Ende der Station (Kennzeichen drehbuch in fe/demo.py, mitlesen in fe/vorfuehrung.py). _nachruecken(): die gemerkten Kategorieplaetze wandern mit, wenn der RA-Erfolgsjaeger dazukommt. Tests: test_vorfuehrung_anleitung_466.py, test_vorfuehrung_plaetze_466.py."
 }

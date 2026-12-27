@@ -985,6 +985,11 @@ class Ablauf(DEMO._Hand):
     Anleitungs-Betrachter fragt so, alle 0,05 s), bekaeme nie eine.
     Hier steht der Zeitpunkt fest."""
 
+    # Bei timeout=0 auch nach dem echten Pad sehen (Build 466). Ab Werk
+    # nicht: speist _anleitung_pult() Tasten in eine Tastatur ein, kaemen
+    # sie hier als echte zurueck und braechen die Vorfuehrung ab.
+    mitlesen = False
+
     def __init__(self, echt, schritte, pause, ende, erster=None):
         DEMO._Hand.__init__(self, echt, schritte, pause, ende)
         self._naechste = time.monotonic() + (
@@ -1004,7 +1009,8 @@ class Ablauf(DEMO._Hand):
                 self._i += 1
                 self._naechste = jetzt + self._pause
                 return akt
-            if frist is not None and jetzt >= frist:
+            if frist is not None and jetzt >= frist and not (
+                    self.mitlesen and self._echt is not None):
                 return None
             if self._echt is not None:
                 warte = TAKT if frist is None else max(
@@ -1063,6 +1069,7 @@ class Vorfuehrung(object):
         self._liste_kat = None       # Build 420: SNES oder Mega Drive
         self._wahl = None            # Build 420: (Kategorie, Pfad, Spiel)
         self._eingabe_kaputt = False
+        self._kats = []              # Build 466: siehe _nachruecken()
 
     # --- Hilfen -------------------------------------------------------
     def _log(self, text):
@@ -2438,10 +2445,46 @@ class Vorfuehrung(object):
             return 0
         return i
 
+    def _nachruecken(self, merk):
+        """Hat sich die Hauptseite geaendert, die gemerkten Plaetze
+        mitnehmen (Build 466).
+
+        Gleich nach dem Start setzt das Frontend im Hintergrund den
+        RA-Erfolgsjaeger ein. "System" rueckt dann eine Stelle weiter, und
+        am alten Platz fand die Vorfuehrung keine einzige Gruppe des
+        Systemmenues mehr: alle acht Stationen fielen still aus."""
+        fe = self.fe
+        neu = list(fe.cats)
+        alt, self._kats = self._kats, neu
+        if [id(e[1]) for e in alt] == [id(e[1]) for e in neu]:
+            return
+        wohin = dict((id(e[1]), i) for i, e in enumerate(neu))
+        namen = dict((fe._category_match_key(e), i)
+                     for i, e in reversed(list(enumerate(neu))))
+
+        def platz(i):
+            if i is None or not 0 <= i < len(alt):
+                return None
+            j = wohin.get(id(alt[i][1]))
+            return j if j is not None \
+                else namen.get(fe._category_match_key(alt[i]))
+
+        self._kat = tuple(platz(i) for i in self._kat)
+        for feld in ("_liste_kat", "_wahl"):
+            wert = getattr(self, feld)
+            if wert is not None:
+                i = platz(wert[0])
+                setattr(self, feld,
+                        None if i is None else (i,) + tuple(wert[1:]))
+        i = platz(merk.get("cat_i"))
+        if i is not None:
+            merk["cat_i"] = i
+
     def lauf(self):
         fe = self.fe
         if getattr(fe, "fb", None) is None:
             return False
+        self._kats = list(fe.cats)
         try:
             self._liste_kat = liste_kategorie(fe, self.BENCH)
             kat_i, kat_n, _nm = self._liste_kat
@@ -2475,6 +2518,10 @@ class Vorfuehrung(object):
         try:
             while 0 <= i < len(schritte):
                 st = schritte[i]
+                try:
+                    self._nachruecken(merk)
+                except Exception as e:                   # noqa: BLE001
+                    self._log("Plaetze: %s" % e)
                 if st.art == "seite":
                     akt = self._seite_zeigen(st)
                 else:
@@ -2499,6 +2546,10 @@ class Vorfuehrung(object):
             return True
         finally:
             self._schema_anwenden(None)
+            try:
+                self._nachruecken(merk)
+            except Exception as e:                       # noqa: BLE001
+                self._log("Plaetze: %s" % e)
             unberuehrt.__exit__(None, None, None)
             for feld, wert in merk.items():
                 try:

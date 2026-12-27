@@ -25151,7 +25151,10 @@ class Frontend:
                 LOG("_auf_konsole: kein eindeutiges Tastatur-Geraet zum "
                     "Einspeisen (%s) - das Pad bleibt bei MiSTer"
                     % (ziel.name if ziel is not None else "kein Geraet"))
-                puls = None
+                # Build 466: drueckt die Vorfuehrung, uebersetzt MiSTer
+                # nichts. Ohne Puls bliebe der Betrachter stehen.
+                puls = (self._drehbuch_puls(tty)
+                        if getattr(self.inp, "drehbuch", False) else None)
         if musik_weiter:
             puls = self._puls_mit_musik(puls)
         if puls is None:
@@ -25378,6 +25381,44 @@ class Frontend:
                 > self.ANLEITUNG_RAUS_FRIST):
             return True
         return False
+
+    # Was eine Linux-Konsole fuer dieselben Tasten liefert (Build 466).
+    ANLEITUNG_ZEICHEN = {
+        "up": b"\033[A", "down": b"\033[B",
+        "left": b"\033[5~", "right": b"\033[6~",
+        "ok": b"\r", "filter": b"\t",
+    }
+
+    def _drehbuch_puls(self, tty):
+        """Der Puls fuer die Vorfuehrung ohne Tastatur (Build 466).
+
+        _anleitung_pult() speist in eine Tastatur ein. Steckt keine, fiel
+        der Puls weg, und niemand fragte mehr das Drehbuch: Kapitel 3 der
+        Vorfuehrung blieb in der Anleitung stehen, bis ANLEITUNG_MAX_SEK
+        um war. Hier kommen die Tasten direkt in die Konsole des
+        Betrachters, und am Ende der Station wird er beendet. Kommen sie
+        nicht an, steht die Seite still, aber die Station endet trotzdem.
+        Eine echte Taste bricht ab, wie ueberall in der Vorfuehrung.
+        """
+        self.inp.mitlesen = True
+        offen = [tty is not None]
+
+        def _puls(proc):
+            act = self.inp.read_action(timeout=0)
+            if act in self.ANLEITUNG_RAUS:
+                return True
+            zeichen = self.ANLEITUNG_ZEICHEN.get(act)
+            if zeichen and offen[0]:
+                try:
+                    for i in range(len(zeichen)):
+                        fcntl.ioctl(tty.fileno(), termios.TIOCSTI,
+                                    zeichen[i:i + 1])
+                except (OSError, ValueError) as e:
+                    offen[0] = False
+                    LOG("Anleitung: Tasten der Vorfuehrung kommen nicht "
+                        "an (%s)" % e)
+            return False
+        return _puls
 
     # DIE TEXTKONSOLE WAEHREND EINES BILDPROGRAMMS STILLEGEN
     # (Build 266).

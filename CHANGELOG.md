@@ -13,6 +13,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.4 — noch nicht veröffentlicht
 
+- **Die Vorführung läuft jetzt auch ohne Tastatur durch.** Bisher blieb sie
+  in Kapitel 3 bis zu einer Viertelstunde in der Anleitung stehen, wenn am
+  MiSTer keine Tastatur steckte. Jetzt blättert sie dort und geht weiter, und
+  jede Taste am Pad bricht auch dort ab. Außerdem zeigt sie die Gruppen des
+  Systemmenüs wieder: Kam kurz nach dem Start der RA-Erfolgsjäger dazu, ließ
+  sie alle aus.
 - **Nach dem Einschalten ist das Menü früher da.** Dragend zeigt jetzt zuerst
   die Hauptseite und stellt das Systemmenü gleich danach zusammen. Auch die
   gemerkte Spieleliste und die Core-Ordner sind schneller gelesen. In einer

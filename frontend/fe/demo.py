@@ -526,6 +526,10 @@ class _Hand:
     waere genau die Sorte Nachbau, die uns in Build 260 eingeholt hat.
     """
 
+    # Daran erkennt _auf_konsole(), dass gerade ein Drehbuch die Tasten
+    # drueckt und kein Mensch (Build 466).
+    drehbuch = True
+
     def __init__(self, echt, schritte, pause, ende):
         self._echt = echt
         self._schritte = tuple(schritte or ())

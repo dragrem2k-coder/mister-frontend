@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.4 — not released yet
 
+- **The presentation now runs through without a keyboard too.** Until now it
+  stayed in the manual in chapter 3 for up to a quarter of an hour when no
+  keyboard was connected to the MiSTer. Now it turns the pages there and moves
+  on, and any button on the pad stops it there as well. It also shows the
+  groups of the system menu again: when the RA achievement hunter appeared
+  shortly after the start, it skipped all of them.
 - **The menu is there sooner after power-on.** Dragend now shows the main page
   first and puts the system menu together right after that. The remembered game
   list and the core folders are read faster too. In one measurement the menu
