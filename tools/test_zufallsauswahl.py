@@ -92,6 +92,8 @@ ZA.vergessen()
 def optionen_items():
     sysm = MENU.system_items(False, "local", "")
     for _n, node in sysm["folders"].items():
+        if node.get("suche"):            # Build 468: alles noch einmal
+            continue
         kinds = [k for _l, k, _a in node["items"]]
         if "ziehung_spannung" in kinds:
             return node["items"]
@@ -104,9 +106,9 @@ print("Test 2: Systemmenue")
 # ---------------------------------------------------------------------------
 its = optionen_items()
 kinds = [k for _l, k, _a in its]
-check("unter Optionen, direkt nach der Ziehung",
+check("unter Attract & Zufall, direkt vor der Ziehung",
       "zufall_systeme" in kinds and kinds.index("zufall_systeme")
-      == kinds.index("ziehung_spannung") + 1)
+      == kinds.index("ziehung_spannung") - 1)
 label = [l for l, k, _a in its if k == "zufall_systeme"]
 check("Beschriftung: alle", label == [fm.t("sys_zz_systeme",
                                            fm.t("zz_alle_kurz"))], label)

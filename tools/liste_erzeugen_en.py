@@ -98,7 +98,7 @@ MODULE = {
         "(build 142)",
     "game_state": "Stored state of your games: completed, recently played, "
         "favourites, the core last used for each game",
-    "gimmick": "The gimmick under System -> Maintenance: Invade-a-Load on the "
+    "gimmick": "The gimmick under System -> Info: Invade-a-Load on the "
         "C64 core (build 329)",
     "hauptseite": "Arrange the main page yourself - order and visibility of "
         "the categories (build 250)",
@@ -202,12 +202,16 @@ MODULE = {
         "folder, query and change the running core",
     "log": "Logging",
     "menu": "Builds the 'System' category with its subfolders",
+    "menue_ordnung": "Which entry of the system menu belongs to which group, "
+        "and \"Find a setting\" (build 468)",
     "mister_system": "Close to MiSTer: update_all and the storage watcher "
         "(build 213)",
     "nachladen": "Fetch finished thumbnails from the card into memory",
     "naming": "Names for the scan: remove bracket tags, region and duplicate "
         "keys, detection of junk, Japan-only and boot files, friendly folder "
         "names",
+    "osd_paket": "Set up, update and remove the Dragend OSD (beta, build "
+        "467)",
     "paths": "The folders where games are looked for",
     "prewarm_worker": "Worker process that prepares covers (build 102)",
     "ra_core": "Detection of RA cores (sage2050's \"MiSTer_RetroAchievements\" "

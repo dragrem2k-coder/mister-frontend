@@ -166,7 +166,7 @@ a{color:var(--blau);text-decoration:none}
     <li><b class="t">The MiSTer has internet</b>
       By network cable or Wi-Fi. Without a connection every game starts normally – it just isn't announced.</li>
     <li><b class="t">Switch on the browser management</b>
-      On the TV: <span class="pfad">System → Maintenance → Browser management</span>.
+      On the TV: <span class="pfad">System → Network & stream → Browser management</span>.
       The address is shown there too, e.g. <code>http://192.168.178.20:8090</code>. Open it on a PC or phone on the same Wi-Fi.</li>
     <li><b class="t">A Discord server</b>
       For the setup you need admin rights on the server. Players only have to be members.</li>
@@ -174,7 +174,7 @@ a{color:var(--blau);text-decoration:none}
   <div class="kasten info"><b class="k">Good to know</b>
   Nobody types the webhook address or the keys with a pad. Setup always happens in the browser
   (tab <b>Town</b>), and afterwards everything is switched from the TV under
-  <span class="pfad">System → Dragend Town (Discord)</span>.</div>
+  <span class="pfad">System → Dragend Town</span>.</div>
   <div class="kasten tipp"><b class="k">Bot in English</b>
   The bot writes to the channel in German by default. Put <code>"sprache": "en"</code> into <code>town_bot.json</code>
   (or start it with <code>--sprache en</code>), and the board, announcements and lists are in English. The command names,
@@ -215,7 +215,7 @@ a{color:var(--blau);text-decoration:none}
   <span class="wer alle">EVERY PLAYER</span>
   <ol class="schritte">
     <li><b class="t">Open the browser management</b>
-      In the browser, open the address from <span class="pfad">System → Maintenance → Browser management</span>
+      In the browser, open the address from <span class="pfad">System → Network & stream → Browser management</span>
       (e.g. <code>http://192.168.178.20:8090</code>). If you have set a PIN, enter it.</li>
     <li><b class="t">Tab “Town”</b>
       Click <b>Town</b> at the top.</li>
@@ -228,13 +228,13 @@ a{color:var(--blau);text-decoration:none}
         <tr><th>Box</th><th>What happens</th></tr>
         <tr><td>Post “now playing”</td><td>When a game starts: “🎮 nickname is playing game (system)”. The same game at most every 15 minutes.</td></tr>
         <tr><td>Post RA achievements</td><td>Every new RetroAchievements achievement with its points. Needs an RA account set up in Dragend.</td></tr>
-        <tr><td>Netplay search in the context menu</td><td>Adds <b>“Look for netplay partner (Discord)”</b> to the context menu of every game.</td></tr>
+        <tr><td>Netplay search in context menu</td><td>Adds <b>“Look for netplay partner (Discord)”</b> to the context menu of every game.</td></tr>
       </table></li>
     <li><b class="t">Save, then test message</b>
       “Test from Dragend …” appears in the channel. If that works, everything is ready.</li>
   </ol>
   <div class="kasten info"><b class="k">Afterwards on the TV</b>
-  The switches can be changed at any time under <span class="pfad">System → Dragend Town (Discord)</span>.
+  The switches can be changed at any time under <span class="pfad">System → Dragend Town</span>.
   As long as nothing is set up, it only shows a hint on how to do it.</div>
 </section>
 
@@ -353,7 +353,7 @@ In Discord als Dragend Town#1234 - auf 1 Server(n).</pre>
       Enter <code>/anmelden</code> in any channel of the server (with a nickname if you like).
       The answer is visible <b>only to you</b>: <b>Town-Server</b> and <b>Schlüssel</b> (the key).</li>
     <li><b class="t">Open the browser management, tab “Town”</b>
-      As in chapter 4: address from <span class="pfad">System → Maintenance → Browser management</span>, <b>Town</b> at the top.</li>
+      As in chapter 4: address from <span class="pfad">System → Network & stream → Browser management</span>, <b>Town</b> at the top.</li>
     <li><b class="t">Fill in the “Town bot” part</b>
       Paste <b>Town server</b> (e.g. <code>https://your-pc.tail1234.ts.net</code> or, on the home network,
       <code>192.168.178.30:8091</code>) and <b>Key</b>.</li>
@@ -387,12 +387,12 @@ In Discord als Dragend Town#1234 - auf 1 Server(n).</pre>
     <tr><td>Send test message / Not set up</td><td>Checks the connection. If nothing is set up: a pointer to the browser.</td></tr>
     <tr><td>Post “now playing”: ON/OFF</td><td rowspan="3">The switches from the browser. They only appear once the town is set up.</td></tr>
     <tr><td>Post RA achievements: ON/OFF</td></tr>
-    <tr><td>Netplay search in the context menu: ON/OFF</td></tr>
-    <tr><td>Board: who is on the MiSTer <span class="marke-s m2">BOT</span></td><td>Who is playing right now, plus play time and RA achievements of the week. Refreshes every 30 s, any button: back.</td></tr>
+    <tr><td>Netplay search in context menu: ON/OFF</td></tr>
+    <tr><td>Who is on the MiSTer <span class="marke-s m2">BOT</span></td><td>Who is playing right now, plus play time and RA achievements of the week. Refreshes every 30 s, any button: back.</td></tr>
     <tr><td>Show me on the board: ON/OFF <span class="marke-s m2">BOT</span></td><td>See chapter 7.</td></tr>
-    <tr><td>Town window: history &amp; messages <span class="marke-s m2">BOT</span></td><td>The channel on the TV: read, write with a keyboard or send a quick message with the pad. Also in the context menu (X / F1).</td></tr>
+    <tr><td>History &amp; messages <span class="marke-s m2">BOT</span></td><td>The channel on the TV: read, write with a keyboard or send a quick message with the pad. Also in the context menu (X / F1).</td></tr>
     <tr><td>Post: friend messages <span class="marke-s m2">BOT</span></td><td>Messages from player to player: reply, delete, block. New ones show as an envelope with a number on the main page.</td></tr>
-    <tr><td>Receive friend messages / Also as Discord direct message <span class="marke-s m2">BOT</span></td><td>The switches for that.</td></tr>
+    <tr><td>Receive messages / Also as Discord message <span class="marke-s m2">BOT</span></td><td>The switches for that.</td></tr>
   </table>
   <h3>Looking for a netplay partner</h3>
   <p>Highlight a game in the list → open the context menu (<b>X</b> on the pad or <b>F1</b>) →
@@ -581,7 +581,7 @@ https://your-pc.tail1234.ts.net/
     <tr><td>The address has changed (PC renamed)</td><td><code>/town-adresse</code> with the new one; players just enter the new Town server, the key stays.</td></tr>
   </table>
   <div class="kasten info"><b class="k">Error report</b>
-  If something is stuck on the MiSTer: <span class="pfad">System → Maintenance → Report a bug</span>. Webhook address and key
+  If something is stuck on the MiSTer: <span class="pfad">System → Backup & help → Report a bug</span>. Webhook address and key
   are blacked out in it – the report can be sent safely.</div>
 </section>
 

@@ -94,10 +94,10 @@ gruppen = MENU.system_items()["folders"]
 check("jede Gruppe des Rundgangs gibt es im Systemmenue (de)",
       all(t(g) in gruppen for g in V.MENUE_RUNDGANG),
       [g for g in V.MENUE_RUNDGANG if t(g) not in gruppen])
-zusammen = set(V.MENUE_RUNDGANG) | {"sys_group_display", "sys_group_town"}
+zusammen = set(V.MENUE_RUNDGANG) | {"sys_group_look", "sys_group_town"}
 check("zusammen mit Kapitel 4 und 7: jede Gruppe des Systemmenues",
       all(any(t(g) == name for g in zusammen) for name in gruppen
-          if name not in ("Cores", "Scripts")), sorted(gruppen))
+          if name not in ("Cores", "Scripts", t("sys_suche"))), sorted(gruppen))
 v._kat = (None, V.DEMO._system_kategorie(f))
 for name in ["menue_" + g[10:] for g in V.MENUE_RUNDGANG]:
     sta = [s_ for s_ in st if s_.name == name][0]
@@ -262,8 +262,8 @@ print("Test 6: Texte und Doku")
 import fe.translations as TR                             # noqa: E402
 qt = open(TR.__file__, encoding="utf-8").read()
 check("Menuepunkt: neun Kapitel",
-      "Vorführung: Dragend in neun Kapiteln" in qt
-      and "Presentation: Dragend in nine chapters" in qt)
+      # Build 468: im Menue steht nur noch "Vorführung"
+      '"sys_vorfuehrung": {"en": "Presentation", "de": "Vorführung"}' in qt)
 for name in ("HANDBUCH.md", "MANUAL_EN.md"):
     d = open(os.path.join(REPO, "docs", name), encoding="utf-8").read()
     check("%s: Build 427, Kapitel 7 und 8" % name,

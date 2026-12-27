@@ -85,7 +85,8 @@ def _menue_eintraege(**kw):
         if not isinstance(n, dict):
             continue
         raus.extend(n.get("items") or ())
-        rest.extend((n.get("folders") or {}).values())
+        rest.extend(k for k in (n.get("folders") or {}).values()
+                    if not k.get("suche"))      # Build 468
     return raus
 
 

@@ -108,7 +108,7 @@ def version_von(pfad):
 
 
 def fassung(ordner):
-    """("Beta 1", "261203") aus version.txt, sonst ("?", None)"""
+    """("Beta 2", "261203") aus version.txt, sonst ("?", None)"""
     try:
         with open(os.path.join(ordner, "version.txt"), encoding="utf-8") as f:
             z = f.read().split("\n")

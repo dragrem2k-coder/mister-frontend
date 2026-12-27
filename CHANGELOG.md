@@ -13,6 +13,27 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.4 — noch nicht veröffentlicht
 
+- **Das Systemmenü ist neu geordnet.** Statt acht Gruppen, von denen drei
+  über zwanzig Zeilen lang waren, gibt es jetzt 15 mit klaren Namen, etwa
+  *Aussehen*, *Bild & Röhre*, *Cover & Spieldaten*, *Spiele & Cores* und
+  *Sicherung & Hilfe*. Keine ist länger als zwölf Zeilen, Seltenes steht
+  darin unter *Erweitert*. *MiSTer-OSD öffnen*, *MiSTer neu starten* und
+  *Dragend beenden* stehen direkt unter *System*. Entfallen ist nichts, und
+  jede Einstellung behält ihren Wert.
+- **Neu: „Einstellung suchen“.** Der oberste Ordner im Systemmenü fragt nach
+  ein paar Buchstaben und zeigt die passenden Einstellungen mit ihrer Gruppe.
+  Gefunden wird auch, was nur in der Erklärung steht: „wlan“ führt zu
+  *Netzwerk & Bluetooth*. Die Treffer lassen sich gleich dort schalten.
+- **Kürzere Zeilen.** Die Zeilen nennen nur noch den Punkt und seinen Stand,
+  ohne „-> einschalten“ dahinter. Auf der Röhre passen dadurch mehr davon ganz
+  ins Bild. Was erst nach einem Neustart wirkt, sagt eine Meldung beim
+  Umschalten.
+- **Farbschema wechseln:** Auf HDMI blieb der Hintergrund bis zum nächsten
+  Bild in der alten Farbe stehen. Jetzt wechselt alles auf einmal.
+- **Suche mit dem Pad auf der Röhre:** Die Laufschrift langer Zeilen malt
+  nicht mehr über den Buchstabenwähler.
+- **Dragend-OSD, Beta 2.** Seine Schalter stehen jetzt unter *Start &
+  Updates*, die für das Bild unter *Bild & Röhre*.
 - **Neu als Beta: das Dragend-OSD.** Dragend ersetzt damit das Menü des MiSTer:
   Nach dem Einschalten kommt gleich Dragend, das MiSTer-Menü hat Dragends
   Aussehen, und auf Wunsch laufen HDMI und Röhre gleichzeitig. Der Installer

@@ -52,7 +52,7 @@ def _menge(n):
 
 def _zaehlen(node, tiefe=0):
     """Eintraege eines Kategoriebaums zaehlen, Ordner mitgerechnet."""
-    if tiefe > 12 or not isinstance(node, dict):
+    if tiefe > 12 or not isinstance(node, dict) or node.get("suche"):
         return 0
     n = len(node.get("items", ()) or ())
     for unter in (node.get("folders", {}) or {}).values():
@@ -191,9 +191,11 @@ def _einstellungen(b, MENU):
     n = [0]
 
     def _zeig(knoten, tiefe=0):
-        if tiefe > 4 or not isinstance(knoten, dict):
+        if tiefe > 4 or not isinstance(knoten, dict) or knoten.get("suche"):
             return
-        for name, unter in sorted((knoten.get("folders", {}) or {}).items()):
+        for name, unter in (knoten.get("folders", {}) or {}).items():
+            if unter.get("suche"):       # dieselben Punkte noch einmal
+                continue
             b("")
             b("   " + "  " * tiefe + "[ %s ]" % name)
             _zeig(unter, tiefe + 1)

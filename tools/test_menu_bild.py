@@ -272,14 +272,19 @@ try:
     # -------------------------------------------------------------------
     frisch()
     gruppen = MENU.system_items()["folders"]
-    arten = [kk for g in gruppen.values() for _l, kk, _a in g["items"]]
+    arten = [kk for g in gruppen.values()
+             if not g.get("suche")
+             for k in [g] + list(g["folders"].values()) for _l, kk, _a in k["items"]]
     check("der Menuepunkt steht direkt nach dem Boot-Logo",
           "menu_bild" in arten
           and arten.index("menu_bild") == arten.index("dragend_logo") + 1)
 
     def beschriftung():
         for g in MENU.system_items()["folders"].values():
-            for l, kk, _a in g["items"]:
+            if g.get("suche"):
+                continue
+            for l, kk, _a in [e for k in [g] + list(g["folders"].values())
+                              for e in k["items"]]:
                 if kk == "menu_bild":
                     return l
     check("Beschriftung ohne Bild: MiSTers eigener",

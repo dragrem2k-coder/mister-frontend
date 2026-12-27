@@ -325,6 +325,8 @@ print("Test 9: die beiden Nachlade-Punkte stehen im Menue")
 def alle_eintraege(node):
     raus = list(node.get("items", []))
     for sub in node.get("folders", {}).values():
+        if sub.get("suche"):             # Build 468: alles noch einmal
+            continue
         raus.extend(alle_eintraege(sub))
     return raus
 

@@ -72,8 +72,7 @@ TRANSLATIONS = {
                             "de": "Spiel abgeschlossen - alle Erfolge!"},
     "ra_bilanz_hinweis": {"en": "Any button: continue",
                           "de": "Beliebige Taste: weiter"},
-    "sys_ra_profil": {"en": "RA profile (points, rank, recent)",
-                      "de": "RA-Profil (Punkte, Rang, zuletzt)"},
+    "sys_ra_profil": {"en": "RA profile", "de": "RA-Profil"},
     "ra_profil_titel": {"en": "RA PROFILE: %s", "de": "RA-PROFIL: %s"},
     "ra_profil_punkte": {"en": "%d points", "de": "%d Punkte"},
     "ra_profil_softcore": {"en": "Softcore points: %d",
@@ -257,10 +256,9 @@ TRANSLATIONS = {
     "diary_today": {"en": "Today", "de": "Heute"},
     "diary_yesterday": {"en": "Yesterday", "de": "Gestern"},
     "sys_diary_action": {"en": "Game diary", "de": "Spieltagebuch"},
-    "sys_help_action": {"en": "Help / Overview", "de": "Hilfe / Übersicht"},
+    "sys_help_action": {"en": "Help / overview", "de": "Hilfe / Übersicht"},
     # Build 345: die Vorfuehrung (fe/vorfuehrung.py).
-    "sys_vorfuehrung": {"en": "Presentation: Dragend in nine chapters",
-                        "de": "Vorführung: Dragend in neun Kapiteln"},
+    "sys_vorfuehrung": {"en": "Presentation", "de": "Vorführung"},
     "boot_default_title": {"en": "MISTER FRONTEND", "de": "MISTER FRONTEND"},
     "help_title": {"en": "HELP / OVERVIEW", "de": "HILFE / UEBERSICHT"},
     "help_section_nav": {"en": "Navigation", "de": "Navigation"},
@@ -358,12 +356,13 @@ TRANSLATIONS = {
     # NEU (Build 88): die beiden Nachlade-Punkte gab es bis dahin nur im
     # Ersteinrichtungs-Assistenten - entsprechend wusste auch niemand,
     # dass man sie spaeter noch braucht.
-    "help_system_downloads_key": {"en": "Maintenance", "de": "Wartung"},
+    "help_system_downloads_key": {"en": "Find a setting",
+                                  "de": "Einstellung suchen"},
     "help_system_downloads_desc":
-        {"en": "Download box art and game info later on, rescan the game list, "
-               "open the MiSTer OSD",
-         "de": "Boxarts und Spieledaten nachträglich laden, Spieleliste neu "
-               "einlesen, MiSTer-OSD öffnen"},
+        {"en": "First folder in the system menu: type a few letters, "
+               "for example to download covers or rescan the game list",
+         "de": "Oberster Ordner im Systemmenü: ein paar Buchstaben tippen, "
+               "zum Beispiel für Cover nachladen oder neu einlesen"},
     "help_section_playing": {"en": "While playing", "de": "Während des Spielens"},
     # KORRIGIERT (Build 88, Nutzer-Rueckmeldung: "die Hilfe muss eh
     # ueberarbeitet werden, da stehen Sachen drin die sind nicht mehr
@@ -402,8 +401,7 @@ TRANSLATIONS = {
         # Classic-Modus nehmen die Schultertasten (fe/osd_belegung.py).
         {"en": "L+R+Start+Select works with every pad, even while MiSTer "
                "locks it. Pads in PlayStation Classic mode use L+R+L2+R2 - "
-               "set under System > Input & language > Back to frontend on "
-               "the pad.",
+               "set under System > Input & language > Exit on the pad.",
          "de": "L+R+Start+Select geht mit jedem Pad, auch wenn MiSTer es "
                "sperrt. Pads im PlayStation-Classic-Modus nehmen L+R+L2+R2 "
                "- einstellbar unter System → Eingabe & Sprache → Ausstieg am "
@@ -437,7 +435,7 @@ TRANSLATIONS = {
     "sys_year_review_action": {"en": "Year in review", "de": "Jahresrückblick"},
     "sys_secrets_action": {"en": "Secrets", "de": "Geheimnisse"},
     "sys_credits_action": {"en": "Credits", "de": "Mitwirkende"},
-    "sys_crt_test_action": {"en": "CRT test pattern", "de": "CRT-Testbild"},
+    "sys_crt_test_action": {"en": "CRT test pattern", "de": "Röhren-Testbild"},
     "ra_showcase_title": {"en": "RA ACHIEVEMENTS - %s", "de": "RA-ERFOLGE - %s"},
     "ra_showcase_loading": {"en": "Loading achievements ...",
                             "de": "Erfolge werden geladen ..."},
@@ -452,16 +450,19 @@ TRANSLATIONS = {
     "sys_milestones_action": {"en": "My achievements", "de": "Meine Erfolge"},
     "sys_ra_setup": {"en": "RetroAchievements: not set up",
                      "de": "RetroAchievements: nicht eingerichtet"},
-    "sys_ra_configured": {"en": "RetroAchievements: %s (reload)",
-                          "de": "RetroAchievements: %s (neu laden)"},
+    "sys_ra_configured": {
+        "en": "RetroAchievements: %s",
+        "de": "RetroAchievements: %s"},
     # NEU (Nutzerwunsch: RetroAchievements aus dem System-Menue heraus
     # an-/ausschalten koennen, ohne die Zugangsdaten per SSH loeschen zu
     # muessen) - gleiches "AN -> ausschalten"/"AUS -> einschalten"-Muster
     # wie die uebrigen Ein/Aus-Menuepunkte (siehe z.B. sys_fast_scroll_on).
-    "sys_ra_toggle_on": {"en": "RetroAchievements: ON -> turn off (progress/badges/lists pause, RA-capable cores still launch normally)",
-                         "de": "RetroAchievements: AN -> ausschalten (Fortschritt/Abzeichen/Listen pausieren, RA-fähige Cores starten weiterhin normal)"},
-    "sys_ra_toggle_off": {"en": "RetroAchievements: OFF -> turn on",
-                          "de": "RetroAchievements: AUS -> einschalten"},
+    "sys_ra_toggle_on": {
+        "en": "Show achievements: ON",
+        "de": "Erfolge anzeigen: AN"},
+    "sys_ra_toggle_off": {
+        "en": "Show achievements: OFF",
+        "de": "Erfolge anzeigen: AUS"},
 
     # NEU (Build 95, Nutzerwunsch: "Sute hat eine neue Main MiSTer
     # gebaut, die hat nun RA Settings - koennen wir das mit ins Frontend
@@ -482,22 +483,17 @@ TRANSLATIONS = {
     # als feste Zahl im Quelltext. Der Zusatz nennt ausdruecklich die
     # Roehre - auf HDMI braucht das praktisch niemand.
     "sys_overscan_x": {
-        "en": "Side margin: %d %% -> next (for CRTs that cut off "
-              "left/right)",
-        "de": "Rand seitlich: %d %% -> weiter (für Röhren, die links/"
-              "rechts abschneiden)"},
+        "en": "Side margin: %d %%",
+        "de": "Rand seitlich: %d %%"},
     "sys_overscan_y": {
-        "en": "Top/bottom margin: %d %% -> next (for CRTs that cut off "
-              "top/bottom)",
-        "de": "Rand oben/unten: %d %% -> weiter (für Röhren, die oben/"
-              "unten abschneiden)"},
+        "en": "Top/bottom margin: %d %%",
+        "de": "Rand oben/unten: %d %%"},
     "ra_on": {"en": "ON", "de": "AN"},
     "ra_off": {"en": "OFF", "de": "AUS"},
-    "sys_ra_settings": {"en": "Popups & display (MiSTer RA settings)",
-                        "de": "Popups & Anzeige (MiSTer-RA-Einstellungen)"},
+    "sys_ra_settings": {"en": "Popups & display", "de": "Popups & Anzeige"},
     "sys_ra_settings_missing": {
-        "en": "Popups & display: RA not set up in MiSTer itself",
-        "de": "Popups & Anzeige: RA in MiSTer selbst nicht eingerichtet"},
+        "en": "Popups & display: not set up",
+        "de": "Popups & Anzeige: nicht eingerichtet"},
     "ra_set_title": {"en": "RETROACHIEVEMENTS - POPUPS",
                      "de": "RETROACHIEVEMENTS - POPUPS"},
     "ra_set_group_popups": {"en": "Popups", "de": "Popups"},
@@ -505,20 +501,22 @@ TRANSLATIONS = {
     # Build 397: nur, wenn das RA-Programm die Schluessel kennt
     "ra_set_group_extra": {"en": "Sound & mode", "de": "Ton & Modus"},
     # --- Build 399: Dragend Town (Discord) ---
-    "sys_group_town": {"en": "Dragend Town (Discord)",
-                       "de": "Dragend Town (Discord)"},
+    "sys_group_town": {"en": "Dragend Town", "de": "Dragend Town"},
     "sys_town_einrichten": {
-        "en": "Not set up - set up in the browser (Town tab)",
-        "de": "Nicht eingerichtet - im Browser einrichten (Reiter Town)"},
+        "en": "Set up: in the browser",
+        "de": "Einrichten: im Browser"},
     "sys_town_test": {"en": "Send test message (as %s)",
                       "de": "Testnachricht senden (als %s)"},
     # Build 400: Dragend Town mit dem Town-Bot
-    "sys_town_tafel": {"en": "Board: who is on the MiSTer",
-                       "de": "Tafel: wer ist am MiSTer"},
-    "sys_town_tafel_an": {"en": "Show me on the board: ON -> turn off",
-                          "de": "Mich auf der Tafel zeigen: AN -> ausschalten"},
-    "sys_town_tafel_aus": {"en": "Show me on the board: OFF -> turn on",
-                           "de": "Mich auf der Tafel zeigen: AUS -> einschalten"},
+    "sys_town_tafel": {
+        "en": "Who is on the MiSTer",
+        "de": "Wer ist am MiSTer"},
+    "sys_town_tafel_an": {
+        "en": "Show me on the board: ON",
+        "de": "Mich auf der Tafel zeigen: AN"},
+    "sys_town_tafel_aus": {
+        "en": "Show me on the board: OFF",
+        "de": "Mich auf der Tafel zeigen: AUS"},
     "town_tafel_titel": {"en": "Dragend Town - board",
                          "de": "Dragend Town - Tafel"},
     "town_tafel_holt": {"en": "Asking the Town bot ...",
@@ -572,30 +570,39 @@ TRANSLATIONS = {
                        "de": "%s sucht Mitspieler: %s"},
     # Build 405: Town-Fenster und Freundesnachrichten
     "town_post_neu_zeile": {"en": "Post: %d", "de": "Post: %d"},
-    "sys_town_fenster": {"en": "Town window: history & messages",
-                         "de": "Town-Fenster: Verlauf & Nachrichten"},
-    "sys_town_post_kurz": {"en": "Post: friend messages",
-                           "de": "Post: Freundesnachrichten"},
-    "sys_town_post_an": {"en": "Receive friend messages: ON -> turn off",
-                         "de": "Freundesnachrichten empfangen: AN -> ausschalten"},
-    "sys_town_post_aus": {"en": "Receive friend messages: OFF -> turn on",
-                          "de": "Freundesnachrichten empfangen: AUS -> einschalten"},
-    "sys_town_dm_an": {"en": "Also as Discord direct message: ON -> turn off",
-                       "de": "Auch als Discord-Direktnachricht: AN -> ausschalten"},
-    "sys_town_dm_aus": {"en": "Also as Discord direct message: OFF -> turn on",
-                        "de": "Auch als Discord-Direktnachricht: AUS -> einschalten"},
+    "sys_town_fenster": {
+        "en": "History & messages",
+        "de": "Verlauf & Nachrichten"},
+    "sys_town_post_kurz": {"en": "Post", "de": "Post"},
+    "sys_town_post_an": {
+        "en": "Receive messages: ON",
+        "de": "Nachrichten empfangen: AN"},
+    "sys_town_post_aus": {
+        "en": "Receive messages: OFF",
+        "de": "Nachrichten empfangen: AUS"},
+    "sys_town_dm_an": {
+        "en": "Also as Discord message: ON",
+        "de": "Auch als Discord-Nachricht: AN"},
+    "sys_town_dm_aus": {
+        "en": "Also as Discord message: OFF",
+        "de": "Auch als Discord-Nachricht: AUS"},
     # Build 411: gemeinsame Wertungen ueber Dragend Town
-    "sys_town_wertungen_an": {"en": "Share my ratings with the town: ON -> turn off",
-                              "de": "Wertungen mit der Town teilen: AN -> ausschalten"},
-    "sys_town_wertungen_aus": {"en": "Share my ratings with the town: OFF -> turn on",
-                               "de": "Wertungen mit der Town teilen: AUS -> einschalten"},
-    "sys_town_vergleich": {"en": "Compare tastes with a player",
-                           "de": "Geschmack mit Mitspieler vergleichen"},
+    "sys_town_wertungen_an": {
+        "en": "Share my ratings: ON",
+        "de": "Wertungen teilen: AN"},
+    "sys_town_wertungen_aus": {
+        "en": "Share my ratings: OFF",
+        "de": "Wertungen teilen: AUS"},
+    "sys_town_vergleich": {
+        "en": "Compare tastes",
+        "de": "Geschmack vergleichen"},
     # Build 413: Town-Ticker und Retro-Quiz des Tages
-    "sys_town_ticker_an": {"en": "Town ticker on the main page: ON -> turn off",
-                           "de": "Town-Ticker auf der Hauptseite: AN -> ausschalten"},
-    "sys_town_ticker_aus": {"en": "Town ticker on the main page: OFF -> turn on",
-                            "de": "Town-Ticker auf der Hauptseite: AUS -> einschalten"},
+    "sys_town_ticker_an": {
+        "en": "Ticker on the main page: ON",
+        "de": "Ticker auf der Hauptseite: AN"},
+    "sys_town_ticker_aus": {
+        "en": "Ticker on the main page: OFF",
+        "de": "Ticker auf der Hauptseite: AUS"},
     "sys_town_quiz": {"en": "Retro quiz of the day", "de": "Retro-Quiz des Tages"},
     "town_ticker_marke": {"en": "TOWN", "de": "TOWN"},
     "town_f_quiz": {"en": "%s: %s", "de": "%s: %s"},
@@ -610,7 +617,7 @@ TRANSLATIONS = {
     "quiz_baut": {"en": "Picking today's questions ...",
                   "de": "Die Fragen von heute werden ausgesucht ..."},
     "quiz_zu_wenig": {"en": "Not enough game data for a quiz. The questions come from developer, year and genre of your games - with game info downloaded (System menu: Download game info) there are plenty.",
-                      "de": "Zu wenige Spieldaten für ein Quiz. Die Fragen kommen aus Entwickler, Jahr und Gattung deiner Spiele - mit nachgeladenen Spieledaten (Systemmenü: Spieledaten nachladen) gibt es genug."},
+                      "de": "Zu wenige Spieldaten für ein Quiz. Die Fragen kommen aus Entwickler, Jahr und Gattung deiner Spiele - mit nachgeladenen Spieldaten (Systemmenü: Spieldaten nachladen) gibt es genug."},
     "quiz_f_entwickler": {"en": "Who developed %s?", "de": "Wer hat %s entwickelt?"},
     "quiz_f_jahr": {"en": "In which year was %s released?",
                     "de": "In welchem Jahr erschien %s?"},
@@ -728,8 +735,8 @@ TRANSLATIONS = {
     "town_zu_schnell": {"en": "Not so fast - try again in a few seconds.",
                         "de": "Nicht so schnell - in ein paar Sekunden noch einmal."},
     "town_post_titel": {"en": "Post", "de": "Post"},
-    "town_post_aus": {"en": "Friend messages are off. Switch them on under System -> Dragend Town -> Receive friend messages - then others can write to you, and you to them.",
-                      "de": "Freundesnachrichten sind aus. Einschalten unter System -> Dragend Town -> Freundesnachrichten empfangen - dann können dir andere schreiben und du ihnen."},
+    "town_post_aus": {"en": "Friend messages are off. Switch them on under System -> Dragend Town -> Advanced -> Receive messages - then others can write to you, and you to them.",
+                      "de": "Freundesnachrichten sind aus. Einschalten unter System -> Dragend Town -> Erweitert -> Nachrichten empfangen - dann können dir andere schreiben und du ihnen."},
     "town_post_schreiben": {"en": "+ Write a new message ...",
                             "de": "+ Neue Nachricht schreiben ..."},
     "town_post_blockierte": {"en": "Blocked players ...", "de": "Blockierte Spieler ..."},
@@ -771,18 +778,24 @@ TRANSLATIONS = {
                             "de": "Der Town-Bot kennt den Schlüssel nicht - in Discord /anmelden und den neuen Schlüssel eintragen."},
     "town_bot_gesperrt": {"en": "Too many failed attempts - wait a minute.",
                           "de": "Zu viele Fehlversuche - eine Minute warten."},
-    "sys_town_spielt_an": {"en": "Post \"now playing\": ON -> turn off",
-                           "de": "\"Spielt gerade\" melden: AN -> ausschalten"},
-    "sys_town_spielt_aus": {"en": "Post \"now playing\": OFF -> turn on",
-                            "de": "\"Spielt gerade\" melden: AUS -> einschalten"},
-    "sys_town_erfolge_an": {"en": "Post RA achievements: ON -> turn off",
-                            "de": "RA-Erfolge melden: AN -> ausschalten"},
-    "sys_town_erfolge_aus": {"en": "Post RA achievements: OFF -> turn on",
-                             "de": "RA-Erfolge melden: AUS -> einschalten"},
-    "sys_town_netplay_an": {"en": "Netplay search in the context menu: ON -> turn off",
-                            "de": "Netplay-Suche im Kontextmenü: AN -> ausschalten"},
-    "sys_town_netplay_aus": {"en": "Netplay search in the context menu: OFF -> turn on",
-                             "de": "Netplay-Suche im Kontextmenü: AUS -> einschalten"},
+    "sys_town_spielt_an": {
+        "en": "Post \"now playing\": ON",
+        "de": "\"Spielt gerade\" melden: AN"},
+    "sys_town_spielt_aus": {
+        "en": "Post \"now playing\": OFF",
+        "de": "\"Spielt gerade\" melden: AUS"},
+    "sys_town_erfolge_an": {
+        "en": "Post RA achievements: ON",
+        "de": "RA-Erfolge melden: AN"},
+    "sys_town_erfolge_aus": {
+        "en": "Post RA achievements: OFF",
+        "de": "RA-Erfolge melden: AUS"},
+    "sys_town_netplay_an": {
+        "en": "Netplay search in context menu: ON",
+        "de": "Netplay-Suche im Kontextmenü: AN"},
+    "sys_town_netplay_aus": {
+        "en": "Netplay search in context menu: OFF",
+        "de": "Netplay-Suche im Kontextmenü: AUS"},
     "town_spielt": {"en": "🎮 **%s** is playing %s (%s)",
                     "de": "🎮 **%s** spielt %s (%s)"},
     "town_erfolg": {"en": "🏆 **%s**: %s (+%d) - %s",
@@ -918,8 +931,8 @@ TRANSLATIONS = {
     "zufallszock_option_back": {"en": "Back", "de": "Zurück"},
     # NEU (Build 145): den Rechenauftrag an einen PC abgeben.
     "sys_thumb_auftrag_action": {
-        "en": "Write thumbnail job for PC",
-        "de": "Miniaturen-Auftrag für PC schreiben"},
+        "en": "Thumbnail job for the PC",
+        "de": "Miniaturen-Auftrag für den PC"},
     "thumb_auftrag_done": {
         "en": "Job written: %d thumbnails. Now run the PC tool.",
         "de": "Auftrag geschrieben: %d Miniaturen. Jetzt das PC-Programm starten."},
@@ -998,27 +1011,51 @@ TRANSLATIONS = {
     "ersatz_ordner":   {"en": "Folder", "de": "Ordner"},
     "no_artwork_1":    {"en": "no",      "de": "kein"},
     "no_artwork_2":    {"en": "artwork", "de": "Artwork"},
+    # Build 468: das Systemmenue neu geordnet (fe/menue_ordnung.py)
+    "sys_group_look": {"en": "Appearance", "de": "Aussehen"},
+    "sys_group_lists": {
+        "en": "Lists & main page",
+        "de": "Listen & Hauptseite"},
+    "sys_group_picture": {"en": "Picture & CRT", "de": "Bild & Röhre"},
+    "sys_group_sound": {"en": "Music & sound", "de": "Musik & Ton"},
+    "sys_group_covers": {
+        "en": "Covers & game data",
+        "de": "Cover & Spieldaten"},
+    "sys_group_games": {"en": "Games & cores", "de": "Spiele & Cores"},
+    "sys_group_attract": {"en": "Attract & random", "de": "Attract & Zufall"},
+    "sys_group_net": {"en": "Network & stream", "de": "Netzwerk & Stream"},
+    "sys_group_start": {"en": "Start & updates", "de": "Start & Updates"},
+    "sys_group_help": {"en": "Backup & help", "de": "Sicherung & Hilfe"},
+    "sys_mehr": {"en": "Advanced", "de": "Erweitert"},
+    "sys_mehr_wertungen": {
+        "en": "Rating settings",
+        "de": "Wertungen einstellen"},
+    "sys_direkt": {"en": "Directly under System", "de": "Direkt unter System"},
+    "sys_suche": {"en": "Find a setting", "de": "Einstellung suchen"},
+    "sys_suche_nichts": {"en": "Nothing found", "de": "Nichts gefunden"},
+    "sys_nach_neustart": {
+        "en": "Takes effect after the next restart",
+        "de": "Wirkt nach dem nächsten Neustart"},
+    "sys_spiegel_hinweis": {
+        "en": "Takes effect after the next restart, needs the stream overlay",
+        "de": "Wirkt nach dem nächsten Neustart, braucht das Stream-Overlay"},
     "sys_group_ra": {"en": "RetroAchievements", "de": "RetroAchievements"},
     "sys_group_stats": {"en": "Statistics & achievements", "de": "Statistiken & Erfolge"},
-    "sys_group_display": {"en": "Display & sound", "de": "Anzeige & Sound"},
-    "sys_group_behavior": {"en": "Options", "de": "Optionen"},
     "sys_group_input": {"en": "Input & language", "de": "Eingabe & Sprache"},
     "sys_group_info": {"en": "Info", "de": "Info"},
-    "sys_group_maintenance": {"en": "Maintenance", "de": "Wartung"},
     # Build 329: das Gimmick unter Wartung (siehe fe/gimmick.py).
-    "sys_invade_a_load": {"en": "Gimmick: Invade-a-Load (C64)",
-                          "de": "Gimmick: Invade-a-Load (C64)"},
+    "sys_invade_a_load": {
+        "en": "Invade-a-Load (C64)",
+        "de": "Invade-a-Load (C64)"},
     "gimmick_fehlt": {"en": "Invade-a-Load or the C64 core is missing",
                       "de": "Invade-a-Load oder der C64-Core fehlt"},
     "gimmick_kaputt": {"en": "Invade-a-Load: file cannot be read",
                        "de": "Invade-a-Load: Datei nicht lesbar"},
     # Build 330: die Computer (siehe fe/computer.py).
-    "sys_computer_check": {"en": "Computer check (C64, Amiga, CPC, DOS)",
-                           "de": "Computer-Check (C64, Amiga, CPC, DOS)"},
+    "sys_computer_check": {"en": "Computer check", "de": "Computer-Check"},
     "computer_check_titel": {"en": "Computer check", "de": "Computer-Check"},
     # Build 359: die Arcade-Pruefung (siehe fe/arcade.py).
-    "sys_arcade_check": {"en": "Arcade check (core, ROMs, checksums)",
-                         "de": "Arcade-Prüfung (Core, ROMs, Prüfsummen)"},
+    "sys_arcade_check": {"en": "Arcade check", "de": "Arcade-Prüfung"},
     "ctx_arcade_pruefen": {"en": "Check arcade game",
                            "de": "Arcade-Spiel prüfen"},
     "arcade_check_titel": {"en": "Arcade check", "de": "Arcade-Prüfung"},
@@ -1166,50 +1203,52 @@ TRANSLATIONS = {
                          "de": "Dafür braucht es eine Tastatur am MiSTer."},
     "hinweis_tasten": {"en": "OK: start   ESC: back",
                        "de": "OK: starten   ESC: zurück"},
-    "sys_osd":         {"en": "Open MiSTer OSD (Settings/Buttons)",
-                        "de": "MiSTer-OSD öffnen (Settings/Buttons)"},
-    "sys_video_crt":   {"en": "Menu video: CRT -> switch to HDMI",
-                        "de": "Menü-Video: CRT -> auf HDMI wechseln"},
-    "sys_video_hdmi":  {"en": "Menu video: HDMI -> switch to CRT",
-                        "de": "Menü-Video: HDMI -> auf CRT wechseln"},
-    "sys_video_suffix":{"en": " (reboot)", "de": " (Neustart)"},
+    "sys_osd": {"en": "Open MiSTer OSD", "de": "MiSTer-OSD öffnen"},
+    "sys_video_crt": {
+        "en": "Menu video: CRT (reboot)",
+        "de": "Menü-Video: CRT (Neustart)"},
+    "sys_video_hdmi": {
+        "en": "Menu video: HDMI (reboot)",
+        "de": "Menü-Video: HDMI (Neustart)"},
     # NEUES FEATURE (CRT-Sicherheitsnetz, siehe mark_crt_pending_confirm()
     # in fe/settings.py): kurz genug gehalten, um auch auf CRT (320px
     # Breite) sicher in eine Zeile zu passen.
     "crt_pending_notice": {"en": "CRT active - else HDMI in %ds",
                            "de": "CRT aktiv - sonst HDMI in %ds"},
-    "sys_music_on":    {"en": "Music: On -> turn off", "de": "Musik: an -> ausschalten"},
-    "sys_music_off":   {"en": "Music: Off -> turn on", "de": "Musik: aus -> einschalten"},
+    "sys_music_on": {"en": "Music: ON", "de": "Musik: AN"},
+    "sys_music_off": {"en": "Music: OFF", "de": "Musik: AUS"},
     "sys_music_source": {"en": "Music source: %s", "de": "Musik-Quelle: %s"},
-    "sys_volume": {"en": "Volume: %d%%", "de": "Lautstärke: %d%%"},
-    "sys_language":    {"en": "Language: English -> switch to German",
-                        "de": "Sprache: Deutsch -> auf Englisch wechseln"},
+    "sys_volume": {"en": "Volume: %d %%", "de": "Lautstärke: %d %%"},
+    "sys_language": {"en": "Language: English", "de": "Sprache: Deutsch"},
     "sys_configure_buttons": {"en": "Configure buttons",
                               "de": "Tastenbelegung anpassen"},
-    "sys_reset_buttons":     {"en": "Reset to default buttons",
-                              "de": "Auf Standardbelegung zurücksetzen"},
-    "sys_curated_on":  {"en": "Curated list (DB-matched only): ON -> turn off",
-                        "de": "Kuratierte Liste (nur DB-Treffer): AN -> ausschalten"},
-    "sys_curated_off": {"en": "Curated list (DB-matched only): OFF -> turn on",
-                        "de": "Kuratierte Liste (nur DB-Treffer): AUS -> einschalten"},
-    "sys_attract_on":  {"en": "Attract mode (screensaver): ON -> turn off",
-                        "de": "Attract-Modus (Bildschirmschoner): AN -> ausschalten"},
-    "sys_attract_off": {"en": "Attract mode (screensaver): OFF -> turn on",
-                        "de": "Attract-Modus (Bildschirmschoner): AUS -> einschalten"},
-    "sys_attract_delay": {"en": "Attract mode delay: %s -> next",
-                          "de": "Attract-Modus Verzögerung: %s -> nächste"},
+    "sys_reset_buttons": {
+        "en": "Restore default buttons",
+        "de": "Standardbelegung zurückholen"},
+    "sys_curated_on": {
+        "en": "Known games only (database): ON",
+        "de": "Nur bekannte Spiele (Datenbank): AN"},
+    "sys_curated_off": {
+        "en": "Known games only (database): OFF",
+        "de": "Nur bekannte Spiele (Datenbank): AUS"},
+    "sys_attract_on": {"en": "Attract mode: ON", "de": "Attract-Modus: AN"},
+    "sys_attract_off": {"en": "Attract mode: OFF", "de": "Attract-Modus: AUS"},
+    "sys_attract_delay": {
+        "en": "Attract starts after: %s",
+        "de": "Attract startet nach: %s"},
     # Build 419: Attract-Modus mit Gameplay.
-    "sys_attract_art": {"en": "Attract mode shows: %s -> next",
-                        "de": "Attract-Modus zeigt: %s -> weiter"},
+    "sys_attract_art": {"en": "Attract shows: %s", "de": "Attract zeigt: %s"},
     "attract_art_cover": {"en": "covers only", "de": "nur Cover"},
     "attract_art_wechsel": {"en": "covers + gameplay",
                             "de": "Cover + Gameplay"},
     "attract_art_gameplay": {"en": "gameplay only", "de": "nur Gameplay"},
-    "sys_attract_spielzeit": {"en": "Attract gameplay per game: %s -> next",
-                              "de": "Attract-Gameplay je Spiel: %s -> weiter"},
+    "sys_attract_spielzeit": {
+        "en": "Gameplay per game: %s",
+        "de": "Gameplay je Spiel: %s"},
     # Build 426: Netplay mit dem Pad einrichten (Zugang vom Town-Bot)
-    "sys_netplay_einrichten": {"en": "Set up netplay (from the town)",
-                               "de": "Netplay einrichten (von der Town)"},
+    "sys_netplay_einrichten": {
+        "en": "Set up netplay",
+        "de": "Netplay einrichten"},
     "ne_titel": {"en": "SET UP NETPLAY", "de": "NETPLAY EINRICHTEN"},
     "ne_frage_town": {"en": "Asking the Town bot for address and key ...",
                       "de": "Frage den Town-Bot nach Adresse und Schlüssel ..."},
@@ -1275,12 +1314,13 @@ TRANSLATIONS = {
     "np_zustand_nicht_bereit": {"en": "The MiSTer has not fetched any rooms yet (only in its main menu, a few seconds after a start). Try again in a moment.",
                                 "de": "Der MiSTer hat noch keine Räume geholt (nur in seinem Hauptmenü, ein paar Sekunden nach dem Start). Gleich noch einmal versuchen."},
     # Build 421: welche Systeme der Attract-Modus zeigt
-    "sys_attract_systeme": {"en": "Attract mode: systems: %s",
-                            "de": "Attract-Modus: Systeme: %s"},
+    "sys_attract_systeme": {
+        "en": "Attract systems: %s",
+        "de": "Attract-Systeme: %s"},
     "as_titel": {"en": "ATTRACT MODE: SYSTEMS",
                  "de": "ATTRACT-MODUS: SYSTEME"},
-    "as_gespeichert": {"en": "Attract mode: systems saved.",
-                       "de": "Attract-Modus: Systeme gespeichert."},
+    "as_gespeichert": {"en": "Attract systems saved.",
+                       "de": "Attract-Systeme gespeichert."},
     "as_keins_alle": {"en": "No system chosen - the attract mode shows all systems again.",
                       "de": "Kein System gewählt - der Attract-Modus zeigt wieder alle."},
     # NEU (Build 246): Dauer der Ziehung in Zufalls-Zock. Steht bei
@@ -1296,10 +1336,12 @@ TRANSLATIONS = {
         "en": "Takes effect at the next read of the game list",
         "de": "Wirkt beim n\u00e4chsten Einlesen der Spieleliste"},
     # Build 360: Regionen und Versionen unter einem Titel.
-    "sys_versionen_an": {"en": "One entry per title (regions, versions): ON",
-                         "de": "Ein Eintrag je Titel (Regionen, Versionen): AN"},
-    "sys_versionen_aus": {"en": "One entry per title (regions, versions): OFF",
-                          "de": "Ein Eintrag je Titel (Regionen, Versionen): AUS"},
+    "sys_versionen_an": {
+        "en": "One entry per title: ON",
+        "de": "Ein Eintrag je Titel: AN"},
+    "sys_versionen_aus": {
+        "en": "One entry per title: OFF",
+        "de": "Ein Eintrag je Titel: AUS"},
     "versionen_hinweis_an": {
         "en": "Versions bundled - context menu: Choose version",
         "de": "Versionen gebündelt - Kontextmenü: Version wählen"},
@@ -1325,11 +1367,11 @@ TRANSLATIONS = {
         "en": "ROMs re-read (%s)",
         "de": "ROMs nachgelesen (%s)"},
     "sys_romwacht_auto_an": {
-        "en": "Re-read ROM changes automatically: ON",
-        "de": "ROM-\u00c4nderungen automatisch nachlesen: AN"},
+        "en": "Re-read changes automatically: ON",
+        "de": "Änderungen automatisch nachlesen: AN"},
     "sys_romwacht_auto_aus": {
-        "en": "Re-read ROM changes automatically: OFF",
-        "de": "ROM-\u00c4nderungen automatisch nachlesen: AUS"},
+        "en": "Re-read changes automatically: OFF",
+        "de": "Änderungen automatisch nachlesen: AUS"},
     # Build 257: die Tastenlegende unten rechts.
     "legende_a": {"en": "A", "de": "A"},
     "legende_b": {"en": "B", "de": "B"},
@@ -1398,11 +1440,11 @@ TRANSLATIONS = {
         "de": "Gerade ist kein Favorit startbar"},
     "ctx_hauptseite": {"en": "Hide this category",
                        "de": "Diese Kategorie ausblenden"},
-    "sys_scroll_tempo": {"en": "Scroll speed: %s -> next",
-                         "de": "Scrollgeschwindigkeit: %s -> nächste"},
+    "sys_scroll_tempo": {"en": "Scroll speed: %s", "de": "Scrolltempo: %s"},
     # Build 342: die Weihnachts-Deko (fe/weihnachten.py).
-    "sys_weihnachten": {"en": "Christmas decoration: %s -> next",
-                        "de": "Weihnachts-Deko: %s -> nächste"},
+    "sys_weihnachten": {
+        "en": "Christmas decoration: %s",
+        "de": "Weihnachts-Deko: %s"},
     "weihnachten_auto": {"en": "automatic (Dec 1 - Jan 6)",
                          "de": "automatisch (1.12. - 6.1.)"},
     "weihnachten_an": {"en": "always on", "de": "immer an"},
@@ -1419,8 +1461,9 @@ TRANSLATIONS = {
                              "de": "Spielzahl am Ordner: AN"},
     "sys_ordner_zahlen_aus": {"en": "Game count on folders: OFF",
                               "de": "Spielzahl am Ordner: AUS"},
-    "sys_versteckt": {"en": "Hidden entries (%d) -> show",
-                      "de": "Ausgeblendete Einträge (%d) -> zeigen"},
+    "sys_versteckt": {
+        "en": "Hidden entries: %d",
+        "de": "Ausgeblendete Einträge: %d"},
     "versteckt_titel": {"en": "Hidden entries",
                         "de": "Ausgeblendete Einträge"},
     "versteckt_leer": {"en": "Nothing is hidden",
@@ -1430,30 +1473,35 @@ TRANSLATIONS = {
     "versteckt_zurueck": {"en": "Back", "de": "Zurück"},
     "versteckt_system": {"en": "%s (whole system)",
                          "de": "%s (ganzes System)"},
-    "sys_ziehung_spannung": {"en": "Draw suspense: %s -> next",
-                             "de": "Ziehung Spannung: %s -> nächste"},
+    "sys_ziehung_spannung": {
+        "en": "Draw suspense: %s",
+        "de": "Ziehung Spannung: %s"},
     "sys_ziehung_aus": {"en": "off", "de": "aus"},
-    "sys_theme": {"en": "Color theme: %s -> next",
-                  "de": "Farbschema: %s -> nächstes"},
-    "sys_timezone": {"en": "Timezone: %s -> next",
-                      "de": "Zeitzone: %s -> nächste"},
-    "sys_network_wait_off": {"en": "Wait for NAS/network at boot: OFF -> turn on",
-                             "de": "Beim Start auf NAS/Netzwerk warten: AUS -> einschalten"},
-    "sys_network_wait_on": {"en": "Wait for NAS/network at boot: ON -> turn off",
-                            "de": "Beim Start auf NAS/Netzwerk warten: AN -> ausschalten"},
+    "sys_theme": {"en": "Color theme: %s", "de": "Farbschema: %s"},
+    "sys_timezone": {"en": "Timezone: %s", "de": "Zeitzone: %s"},
+    "sys_network_wait_off": {
+        "en": "Wait for NAS: OFF",
+        "de": "Auf NAS warten: AUS"},
+    "sys_network_wait_on": {
+        "en": "Wait for NAS: ON",
+        "de": "Auf NAS warten: AN"},
     "sys_network_wait_auto_hint": {"en": "(auto-detected)",
                                    "de": "(automatisch erkannt)"},
-    "sys_swap_ok_back_off": {"en": "Swap Confirm/Cancel: OFF -> turn on",
-                             "de": "Bestätigen/Abbrechen vertauschen: AUS -> einschalten"},
-    "sys_swap_ok_back_on": {"en": "Swap Confirm/Cancel: ON -> turn off",
-                            "de": "Bestätigen/Abbrechen vertauschen: AN -> ausschalten"},
+    "sys_swap_ok_back_off": {
+        "en": "Swap confirm/cancel: OFF",
+        "de": "Bestätigen/Abbrechen tauschen: AUS"},
+    "sys_swap_ok_back_on": {
+        "en": "Swap confirm/cancel: ON",
+        "de": "Bestätigen/Abbrechen tauschen: AN"},
     # Build 396: die Pad-Kombination zurueck ins Frontend
-    "sys_pad_ausstieg": {"en": "Back to frontend on the pad: %s -> next",
-                         "de": "Ausstieg am Pad: %s -> weiter"},
+    "sys_pad_ausstieg": {
+        "en": "Exit on the pad: %s",
+        "de": "Ausstieg am Pad: %s"},
     "sys_pad_ausstieg_auto": {"en": "automatic", "de": "automatisch"},
     # Build 434: Pad-Tasten wie im OSD ("Define joypad buttons")
-    "sys_pad_wie_osd": {"en": "Pad buttons as in the OSD: %s -> next",
-                        "de": "Pad-Tasten wie im OSD: %s -> weiter"},
+    "sys_pad_wie_osd": {
+        "en": "Pad buttons as in the OSD: %s",
+        "de": "Pad-Tasten wie im OSD: %s"},
     "sys_pad_wie_osd_auto_an": {"en": "automatic (on)",
                                 "de": "automatisch (an)"},
     "sys_pad_wie_osd_auto_aus": {"en": "automatic (off)",
@@ -1463,15 +1511,14 @@ TRANSLATIONS = {
     "sys_pad_ausstieg_lrss": {"en": "L+R+Select+Start",
                               "de": "L+R+Select+Start"},
     "sys_pad_ausstieg_schultern": {"en": "L+R+L2+R2", "de": "L+R+L2+R2"},
-    "sys_sfx_on": {"en": "Navigation sounds: ON -> turn off",
-                   "de": "Navigations-Soundeffekte: AN -> ausschalten"},
-    "sys_sfx_off": {"en": "Navigation sounds: OFF -> turn on",
-                    "de": "Navigations-Soundeffekte: AUS -> einschalten"},
+    "sys_sfx_on": {"en": "Navigation sounds: ON", "de": "Navigationstöne: AN"},
+    "sys_sfx_off": {
+        "en": "Navigation sounds: OFF",
+        "de": "Navigationstöne: AUS"},
     # Build 326: das Bootlogo zum Aussuchen (siehe BOOT_LOGO_WAHLEN in
     # fe/settings.py). Die beiden Zeilen darueber bleiben fuer aeltere
     # Uebersetzungsdateien stehen, das Menue benutzt sie nicht mehr.
-    "sys_boot_logo": {"en": "Boot logo: %s -> next",
-                      "de": "Boot-Logo: %s -> weiter"},
+    "sys_boot_logo": {"en": "Boot logo: %s", "de": "Boot-Logo: %s"},
     "sys_boot_logo_zufall": {"en": "random", "de": "Zufall"},
     "sys_boot_logo_neutral": {"en": "plain", "de": "neutral"},
     # Build 362: MiSTers eigenes Hintergrundbild (das hinter dem OSD,
@@ -1523,41 +1570,31 @@ TRANSLATIONS = {
     # niemanden, der das Menue bedient; wichtig ist, was der Schalter
     # bewirkt und dass eigenes Artwork Vorrang behaelt.
     "sys_fremdquellen_on": {
-        "en": "Foreign artwork/data: ON -> turn off (fills gaps from the "
-              "MiSTer docs database, never replaces your own)",
-        "de": "Fremdes Artwork/Daten: AN -> ausschalten (füllt Lücken aus der "
-              "MiSTer-docs-Datenbank, ersetzt nie eigenes)"},
+        "en": "Foreign artwork: ON",
+        "de": "Fremdes Artwork: AN"},
     "sys_fremdquellen_off": {
-        "en": "Foreign artwork/data: OFF -> turn on (covers and game data "
-              "from /media/fat/docs, if installed)",
-        "de": "Fremdes Artwork/Daten: AUS -> einschalten (Cover und Spieledaten "
-              "aus /media/fat/docs, falls vorhanden)"},
+        "en": "Foreign artwork: OFF",
+        "de": "Fremdes Artwork: AUS"},
     # BUILD 298: geerbte Cover. Der Text nennt den Hack-Fall, weil
     # genau der der Anlass war - und er sagt, dass es eine ANNAHME ist
     # und kein Fund. Wer in der Galerie eine Wand aus demselben Bild
     # sieht, soll am Menuepunkt ablesen koennen, woher das kommt.
     "sys_cover_basis_an": {
-        "en": "Inherit cover from the base game: ON -> turn off (hacks "
-              "without their own cover show the original's)",
-        "de": "Cover vom Basis-Spiel erben: AN -> ausschalten (Hacks ohne "
-              "eigenes Cover zeigen das des Originals)"},
+        "en": "Cover from the base game: ON",
+        "de": "Cover vom Basis-Spiel: AN"},
     "sys_cover_basis_aus": {
-        "en": "Inherit cover from the base game: OFF -> turn on (e.g. all "
-              "SMW hacks show the Super Mario World cover)",
-        "de": "Cover vom Basis-Spiel erben: AUS -> einschalten (z. B. alle "
-              "SMW-Hacks zeigen das Cover von Super Mario World)"},
+        "en": "Cover from the base game: OFF",
+        "de": "Cover vom Basis-Spiel: AUS"},
     # NEU (Build 122): Ansicht der Spieleliste. Der Menuepunkt zeigt,
     # was gerade eingestellt ist, und schaltet eine Stufe weiter - genau
     # wie der Bildrand darueber. Die Taste steht mit im Text, sonst
     # findet sie niemand.
     "sys_ansicht": {
-        "en": "Game list view: %s -> next (F10, or Select+Y on the pad, "
-              "switches live)",
-        "de": "Ansicht Spieleliste: %s -> weiter (F10, am Pad Select+Y, "
-              "schaltet sofort um)"},
+        "en": "Game list view: %s",
+        "de": "Ansicht Spieleliste: %s"},
     "sys_ansicht_haupt": {
-        "en": "Main page view: %s -> next (F10 on the main page)",
-        "de": "Ansicht Hauptseite: %s -> weiter (F10 auf der Hauptseite)"},
+        "en": "Main page view: %s",
+        "de": "Ansicht Hauptseite: %s"},
     "ansicht_umgeschaltet": {"en": "View: %s", "de": "Ansicht: %s"},
     "ansicht_nur_spieleliste": {
         "en": "No covers here - the view stays a list",
@@ -1565,15 +1602,11 @@ TRANSLATIONS = {
     # NEUES FEATURE (Build 142): Listenfilter, siehe fe/filter.py.
     # NEUES FEATURE (Build 143): JPEG-Arbeitskopien beim Vorbereiten.
     "sys_arbeitskopien_on": {
-        "en": "JPEG working copies: ON -> turn off (created while "
-              "preparing thumbnails, makes PNG covers ~5x faster)",
-        "de": "JPEG-Arbeitskopien: AN -> ausschalten (entstehen beim "
-              "Miniaturen-Vorbereiten, machen PNG-Cover ~5x schneller)"},
+        "en": "JPEG working copies: ON",
+        "de": "JPEG-Arbeitskopien: AN"},
     "sys_arbeitskopien_off": {
-        "en": "JPEG working copies: OFF -> turn on (writes a .jpg next "
-              "to each PNG cover while preparing thumbnails)",
-        "de": "JPEG-Arbeitskopien: AUS -> einschalten (legt beim "
-              "Miniaturen-Vorbereiten je PNG-Cover eine .jpg daneben)"},
+        "en": "JPEG working copies: OFF",
+        "de": "JPEG-Arbeitskopien: AUS"},
     "filter_titel": {"en": "FILTER", "de": "FILTER"},
     "filter_merken": {"en": "Save as category",
                       "de": "Als Kategorie merken"},
@@ -1606,18 +1639,22 @@ TRANSLATIONS = {
     "ansicht_liste":   {"en": "list",    "de": "Liste"},
     "ansicht_raster":  {"en": "grid",    "de": "Raster"},
     "ansicht_galerie": {"en": "gallery", "de": "Galerie"},
-    "sys_fast_scroll_on": {"en": "Fast scroll: ON -> turn off (may cause brief tearing while scrolling)",
-                           "de": "Schnelles Scrollen: AN -> ausschalten (kann beim Scrollen kurz Bildrisse verursachen)"},
-    "sys_fast_scroll_off": {"en": "Fast scroll: OFF -> turn on (trades a small tearing risk for less scroll delay)",
-                            "de": "Schnelles Scrollen: AUS -> einschalten (etwas Bildriss-Risiko gegen kürzere Scroll-Verzögerung)"},
+    "sys_fast_scroll_on": {
+        "en": "Fast scroll: ON",
+        "de": "Schnelles Scrollen: AN"},
+    "sys_fast_scroll_off": {
+        "en": "Fast scroll: OFF",
+        "de": "Schnelles Scrollen: AUS"},
     # NEUES FEATURE (Build 138, Nutzerwunsch: "ich haette gerne mal
     # ausprobiert, ob wir in der Listenansicht das Cover sofort anzeigen
     # lassen"). Die Beschriftung nennt bewusst den Preis mit: waehrend
     # des Scrollens wird mehr gezeichnet.
-    "sys_cover_sofort_on": {"en": "Cover while scrolling: ON -> turn off (list shows the cover only once you stop)",
-                            "de": "Cover beim Scrollen: AN -> ausschalten (Liste zeigt das Cover erst im Stillstand)"},
-    "sys_cover_sofort_off": {"en": "Cover while scrolling: OFF -> turn on (list shows the cover right away, like the gallery)",
-                             "de": "Cover beim Scrollen: AUS -> einschalten (Liste zeigt das Cover sofort, wie die Galerie)"},
+    "sys_cover_sofort_on": {
+        "en": "Cover while scrolling: ON",
+        "de": "Cover beim Scrollen: AN"},
+    "sys_cover_sofort_off": {
+        "en": "Cover while scrolling: OFF",
+        "de": "Cover beim Scrollen: AUS"},
     # NEUES FEATURE (Nutzerwunsch: Schalter fuer die Framebuffer-Groesse):
     # drei Stufen statt AN/AUS, deshalb keine on/off-Paare wie sonst -
     # jede Zeile nennt den AKTUELLEN Wert und wohin der naechste
@@ -1626,14 +1663,14 @@ TRANSLATIONS = {
     # ohne diesen Hinweis wirkt ein "es aendert sich ja nichts" wie ein
     # Fehler.
     "sys_fb_size_full": {
-        "en": "Menu resolution: full -> switch to half (faster HDMI, softer picture, needs restart)",
-        "de": "Menü-Auflösung: voll -> auf halb stellen (schnelleres HDMI, weicheres Bild, nach Neustart)"},
+        "en": "Menu resolution: full",
+        "de": "Menü-Auflösung: voll"},
     "sys_fb_size_half": {
-        "en": "Menu resolution: half -> switch to quarter (fastest, clearly blockier, needs restart)",
-        "de": "Menü-Auflösung: halb -> auf viertel stellen (am schnellsten, deutlich klotziger, nach Neustart)"},
+        "en": "Menu resolution: half",
+        "de": "Menü-Auflösung: halb"},
     "sys_fb_size_quarter": {
-        "en": "Menu resolution: quarter -> back to full (original sharpness, needs restart)",
-        "de": "Menü-Auflösung: viertel -> zurück auf voll (ursprüngliche Schärfe, nach Neustart)"},
+        "en": "Menu resolution: quarter",
+        "de": "Menü-Auflösung: viertel"},
     "sys_fb_size_changed": {
         "en": "Menu resolution changed - takes effect after the next restart. At a smaller size, covers are scaled down: the first view of each cover takes a moment, after that it comes from the cache.",
         "de": "Menü-Auflösung geändert - wirkt nach dem nächsten Neustart. Bei kleinerer Größe werden Cover verkleinert: das erste Betrachten dauert je Cover kurz, danach kommt es aus dem Zwischenspeicher."},
@@ -1646,12 +1683,8 @@ TRANSLATIONS = {
     # Autostart-Zeile liest MiSTer nur beim Booten, ein laufendes
     # Frontend merkt von der Umschaltung nichts - ohne den Hinweis
     # wirkt genau das wie ein Fehler.
-    "sys_autostart_on": {
-        "en": "Autostart: ON -> turn off (frontend no longer starts on boot)",
-        "de": "Autostart: AN -> ausschalten (Frontend startet dann nicht mehr beim Booten)"},
-    "sys_autostart_off": {
-        "en": "Autostart: OFF -> turn on (frontend starts with the MiSTer)",
-        "de": "Autostart: AUS -> einschalten (Frontend startet zusammen mit dem MiSTer)"},
+    "sys_autostart_on": {"en": "Autostart: ON", "de": "Autostart: AN"},
+    "sys_autostart_off": {"en": "Autostart: OFF", "de": "Autostart: AUS"},
     "sys_autostart_enabled": {
         "en": "Autostart on - the frontend starts from the next boot onwards.",
         "de": "Autostart an - das Frontend startet ab dem nächsten Neustart wieder mit."},
@@ -1667,11 +1700,11 @@ TRANSLATIONS = {
     # niemandem, welche Dateien dann fehlen. Genau diese Unsichtbarkeit
     # war das eigentliche Problem.
     "sys_rom_filter_on": {
-        "en": "Hide beta/proto/demo and Japan-only: ON -> turn off (then every ROM in your folders shows up)",
-        "de": "Beta/Proto/Demo und Nur-Japan ausblenden: AN -> ausschalten (dann erscheint jede ROM aus deinen Ordnern)"},
+        "en": "Hide beta, demo, Japan-only: ON",
+        "de": "Beta, Demo, Nur-Japan ausblenden: AN"},
     "sys_rom_filter_off": {
-        "en": "Hide beta/proto/demo and Japan-only: OFF -> turn on (tidier list, but files disappear)",
-        "de": "Beta/Proto/Demo und Nur-Japan ausblenden: AUS -> einschalten (aufgeräumtere Liste, dafür fehlen Dateien)"},
+        "en": "Hide beta, demo, Japan-only: OFF",
+        "de": "Beta, Demo, Nur-Japan ausblenden: AUS"},
     "sys_rom_filter_changed": {
         "en": "Filter changed - reading the game list again now.",
         "de": "Filter geändert - die Spieleliste wird jetzt neu eingelesen."},
@@ -1683,8 +1716,8 @@ TRANSLATIONS = {
     # ausdruecklich, WO die Datei liegt - wer die Farben feiner
     # einstellen will, bearbeitet sie direkt, bis der Editor da ist.
     "sys_theme_eigen_speichern": {
-        "en": "Save current colours as your own scheme",
-        "de": "Aktuelle Farben als eigenes Schema speichern"},
+        "en": "Save colours as your own scheme",
+        "de": "Farben als eigenes Schema speichern"},
     "sys_theme_eigen_gespeichert": {
         "en": "Saved as your own scheme and activated. The colours are "
               "in frontend/theme_eigen.json.",
@@ -1751,13 +1784,11 @@ TRANSLATIONS = {
               "der Tastatur druecken - eingespeiste Tasten erreichen "
               "MiSTer auf diesem Geraet nicht."},
     "sys_scharf_on": {
-        "en": "Shrink covers: sharp (pixel look) -> soft (averaged)",
-        "de": "Cover verkleinern: scharf (Pixel-Look) -> weich (gemittelt)"},
+        "en": "Shrink covers: sharp",
+        "de": "Cover verkleinern: scharf"},
     "sys_scharf_off": {
-        "en": "Shrink covers: soft (averaged) -> sharp (pixel look, "
-              "often better on a CRT)",
-        "de": "Cover verkleinern: weich (gemittelt) -> scharf "
-              "(Pixel-Look, auf der Roehre oft besser)"},
+        "en": "Shrink covers: soft",
+        "de": "Cover verkleinern: weich"},
     "sys_scharf_changed": {
         "en": "Changed. Thumbnails are recomputed as you browse - the "
               "old ones stay, so switching back is instant.",
@@ -1790,17 +1821,9 @@ TRANSLATIONS = {
         "en": "Shadow mask: %s",
         "de": "Lochmaske: %s"},
     "sys_maske_aus": {"en": "off", "de": "aus"},
-    "sys_maske_keine": {"en": "none chosen", "de": "keine gewaehlt"},
-    "sys_fein_an": {
-        "en": "Fine details: ON -> switch off (scrollbar, accent bars, "
-              "divider)",
-        "de": "Feinheiten: AN -> ausschalten (Scrollbalken, "
-              "Akzentbalken, Trennlinie)"},
-    "sys_fein_aus": {
-        "en": "Fine details: OFF -> switch on (scrollbar, accent bars, "
-              "divider)",
-        "de": "Feinheiten: AUS -> einschalten (Scrollbalken, "
-              "Akzentbalken, Trennlinie)"},
+    "sys_maske_keine": {"en": "none chosen", "de": "keine gewählt"},
+    "sys_fein_an": {"en": "Fine details: ON", "de": "Feinheiten: AN"},
+    "sys_fein_aus": {"en": "Fine details: OFF", "de": "Feinheiten: AUS"},
     "sys_fein_changed": {
         "en": "Fine details switched. They are drawn with the page, not "
               "with every scroll step.",
@@ -1808,7 +1831,7 @@ TRANSLATIONS = {
               "gezeichnet, nicht bei jedem Scrollschritt."},
     "sys_hg": {"en": "Background: %s", "de": "Hintergrundbild: %s"},
     "sys_hg_aus": {"en": "off", "de": "aus"},
-    "sys_hg_keiner": {"en": "none chosen", "de": "keines gewaehlt"},
+    "sys_hg_keiner": {"en": "none chosen", "de": "keines gewählt"},
     "hg_titel": {"en": "Background image", "de": "Hintergrundbild"},
     "hg_keiner": {"en": "none (plain colour)",
                   "de": "keines (einfarbig)"},
@@ -1913,10 +1936,10 @@ TRANSLATIONS = {
     # Build 251: gezielter Nachscan nach einer Speicher-Aenderung.
     "sys_nachscan": {
         "en": "Rescan only what changed (%s: %s)",
-        "de": "Nur das Geaenderte nachlesen (%s: %s)"},
+        "de": "Nur Geändertes nachlesen (%s: %s)"},
     "sys_nachscan_rom": {
         "en": "Rescan only what changed (%s)",
-        "de": "Nur das Ge\u00e4nderte nachlesen (%s)"},
+        "de": "Nur Geändertes nachlesen (%s)"},
     "nachscan_laeuft": {"en": "Rescanning what changed ...",
                         "de": "Lese das Geaenderte nach ..."},
     "nachscan_fertig": {"en": "Rescan done.",
@@ -1929,8 +1952,8 @@ TRANSLATIONS = {
         "en": "Zaparoo (NFC tags): %s",
         "de": "Zaparoo (NFC-Tags): %s"},
     "sys_zaparoo_fehlt": {
-        "en": "Zaparoo (NFC tags) is not installed",
-        "de": "Zaparoo (NFC-Tags) ist nicht installiert"},
+        "en": "Zaparoo (NFC tags): not installed",
+        "de": "Zaparoo (NFC-Tags): nicht installiert"},
     "zaparoo_titel": {"en": "Zaparoo (NFC tags)",
                       "de": "Zaparoo (NFC-Tags)"},
     "zaparoo_installiert": {"en": "Script found.",
@@ -1975,8 +1998,8 @@ TRANSLATIONS = {
         "en": "ESC: back.",
         "de": "ESC: zurueck."},
     "sys_hauptseite": {
-        "en": "Home page: order and hide categories",
-        "de": "Hauptseite: Kategorien sortieren und ausblenden"},
+        "en": "Order and hide categories",
+        "de": "Kategorien sortieren und ausblenden"},
     "hauptseite_titel": {"en": "Home page", "de": "Hauptseite"},
     "hauptseite_an": {"en": "shown", "de": "an"},
     "hauptseite_aus": {"en": "hidden", "de": "aus"},
@@ -1999,8 +2022,8 @@ TRANSLATIONS = {
         "de": "Hier gibt es noch nichts zu ordnen - die Spieleliste ist "
               "nicht eingelesen."},
     "sys_cores": {
-        "en": "Cores: choose a version per system",
-        "de": "Cores: Fassung je System waehlen"},
+        "en": "Choose the core per system",
+        "de": "Core je System wählen"},
     "cores_titel": {"en": "Cores", "de": "Cores"},
     # Build 318: der Coverflow ist eine eigene ANSICHT geworden -
     # der Name steht deshalb bei den Ansichten und nicht mehr bei
@@ -2092,9 +2115,7 @@ TRANSLATIONS = {
     # Build 309: die Core-Uebersicht. Siehe
     # core_uebersicht_bildschirm() in frontend.py - was dort NICHT
     # steht ("Update verfuegbar"), steht auch hier nicht.
-    "sys_core_uebersicht": {
-        "en": "Core overview (what is installed, how old)",
-        "de": "Core-Uebersicht (was liegt drauf, wie alt)"},
+    "sys_core_uebersicht": {"en": "Core overview", "de": "Core-Übersicht"},
     "coreueb_titel": {"en": "Core overview", "de": "Core-Uebersicht"},
     "coreueb_bestand": {
         "en": "%d cores on the card",
@@ -2120,14 +2141,10 @@ TRANSLATIONS = {
               "nichts darueber, was es im Netz gibt."},
     "heute": {"en": "today", "de": "heute"},
     "vor_tagen": {"en": "%d days ago", "de": "vor %d Tagen"},
-    "sys_update_all": {
-        "en": "Run update_all (cores and firmware)",
-        "de": "update_all ausfuehren (Cores und Firmware)"},
+    "sys_update_all": {"en": "Run update_all", "de": "update_all ausführen"},
     "sys_update_all_fehlt": {
-        "en": "update_all is not installed - get it from the MiSTer "
-              "project and put it in Scripts/",
-        "de": "update_all ist nicht installiert - beim MiSTer-Projekt "
-              "holen und nach Scripts/ legen"},
+        "en": "update_all: not installed",
+        "de": "update_all: nicht installiert"},
     "sys_update_all_lauf": {
         "en": "update_all, last run: %s",
         "de": "update_all, letzter Lauf: %s"},
@@ -2153,11 +2170,11 @@ TRANSLATIONS = {
     "cores_gespeichert": {"en": "Core selection saved.",
                           "de": "Core-Auswahl gespeichert."},
     "sys_einzelordner_on": {
-        "en": "Folders with a single game: shown as the game -> keep them as folders",
-        "de": "Ordner mit nur einem Spiel: als Spiel anzeigen -> als Ordner belassen"},
+        "en": "Folders with one game: as a game",
+        "de": "Ordner mit einem Spiel: als Spiel"},
     "sys_einzelordner_off": {
-        "en": "Folders with a single game: kept as folders -> show as the game (cover and grid/gallery work then)",
-        "de": "Ordner mit nur einem Spiel: als Ordner belassen -> als Spiel anzeigen (dann gibt es dort Cover, Raster und Galerie)"},
+        "en": "Folders with one game: as a folder",
+        "de": "Ordner mit einem Spiel: als Ordner"},
     "sys_einzelordner_changed": {
         "en": "Changed - reading the game list again now.",
         "de": "Geändert - die Spieleliste wird jetzt neu eingelesen."},
@@ -2172,10 +2189,10 @@ TRANSLATIONS = {
                           "de": "Verwaltung im Browser: AN – %s"},
     "sys_verwaltung_aus": {"en": "Browser management: OFF",
                            "de": "Verwaltung im Browser: AUS"},
-    "sys_verwaltung_pin": {"en": "Browser PIN: %s (select: off)",
-                           "de": "Browser-PIN: %s (wählen: aus)"},
-    "sys_verwaltung_pin_aus": {"en": "Browser PIN: OFF (select: new PIN)",
-                               "de": "Browser-PIN: AUS (wählen: neue PIN)"},
+    "sys_verwaltung_pin": {"en": "Browser PIN: %s", "de": "Browser-PIN: %s"},
+    "sys_verwaltung_pin_aus": {
+        "en": "Browser PIN: OFF",
+        "de": "Browser-PIN: AUS"},
     "vw_adresse": {"en": "Browser management: %s",
                    "de": "Verwaltung im Browser: %s"},
     "vw_port_belegt": {"en": "Port %d is in use - browser management not started.",
@@ -2220,18 +2237,19 @@ TRANSLATIONS = {
     "sys_ladebild_aus": {"en": "Loading screen: OFF",
                          "de": "Ladebildschirm: AUS"},
     # --- Build 378: NES/SNES ueber den RA-Core (fe/ra_umgehung.py) ---
-    "sys_ra_umgehung_an": {"en": "NES/SNES via RA core (stopgap): AUTO",
-                           "de": "NES/SNES über RA-Core (Notlösung): AUTOMATISCH"},
-    "sys_ra_umgehung_aus": {"en": "NES/SNES via RA core (stopgap): OFF",
-                            "de": "NES/SNES über RA-Core (Notlösung): AUS"},
+    "sys_ra_umgehung_an": {
+        "en": "NES/SNES via RA core: AUTO",
+        "de": "NES/SNES über RA-Core: AUTOMATISCH"},
+    "sys_ra_umgehung_aus": {
+        "en": "NES/SNES via RA core: OFF",
+        "de": "NES/SNES über RA-Core: AUS"},
     "pl_ra_umgehung_t": {"en": "NES/SNES start via the RA core",
                          "de": "NES/SNES starten über den RA-Core"},
     "pl_ra_umgehung": {
-        "en": "The stopgap \"NES/SNES via RA core\" is on (MiSTer main program version %s). Since build 385 it is no longer needed: the frontend now writes the slot number the new main program expects, and NES and SNES load with the normal core again. Switch it OFF in System > Options.",
-        "de": "Die Notlösung „NES/SNES über RA-Core“ ist an (MiSTer-Hauptprogramm Fassung %s). Seit Build 385 braucht es sie nicht mehr: das Frontend schreibt jetzt die Ladenummer, die das neue Hauptprogramm verlangt, und NES und SNES laden wieder mit dem normalen Core. Unter System → Optionen auf AUS stellen."},
+        "en": "The stopgap \"NES/SNES via RA core\" is on (MiSTer main program version %s). Since build 385 it is no longer needed: the frontend now writes the slot number the new main program expects, and NES and SNES load with the normal core again. Switch it OFF in System > Games & cores > Advanced.",
+        "de": "Die Notlösung „NES/SNES über RA-Core“ ist an (MiSTer-Hauptprogramm Fassung %s). Seit Build 385 braucht es sie nicht mehr: das Frontend schreibt jetzt die Ladenummer, die das neue Hauptprogramm verlangt, und NES und SNES laden wieder mit dem normalen Core. Unter System → Spiele & Cores → Erweitert auf AUS stellen."},
     # --- Build 377: Erste Hilfe (fe/problemloeser.py) ---
-    "sys_erste_hilfe": {"en": "First aid: is everything in the right place?",
-                        "de": "Erste Hilfe: liegt alles am richtigen Platz?"},
+    "sys_erste_hilfe": {"en": "First aid", "de": "Erste Hilfe"},
     "eh_titel": {"en": "First aid", "de": "Erste Hilfe"},
     "eh_pruefe": {"en": "Checking drives, games and covers ...",
                   "de": "Laufwerke, Spiele und Cover werden geprüft ..."},
@@ -2254,27 +2272,27 @@ TRANSLATIONS = {
     "pl_fremd_t": {"en": "Games in the wrong place: %s",
                    "de": "Spiele am falschen Ort: %s"},
     "pl_fremd": {
-        "en": "There are games in %s: %s. MiSTer does not look there - only in %s. How to fix it: on your PC rename the folder \"%s\" to \"games\" (if \"games\" already exists, move the sub-folders into it). Then System > Maintenance > Rescan game list.",
-        "de": "In %s liegen Spiele: %s. MiSTer sucht dort nicht – nur in %s. So geht es: am PC den Ordner „%s“ in „games“ umbenennen (gibt es „games“ schon, die Unterordner hineinschieben). Danach System → Wartung → Spieleliste neu einlesen."},
+        "en": "There are games in %s: %s. MiSTer does not look there - only in %s. How to fix it: on your PC rename the folder \"%s\" to \"games\" (if \"games\" already exists, move the sub-folders into it). Then System > Games & cores > Rescan game list.",
+        "de": "In %s liegen Spiele: %s. MiSTer sucht dort nicht – nur in %s. So geht es: am PC den Ordner „%s“ in „games“ umbenennen (gibt es „games“ schon, die Unterordner hineinschieben). Danach System → Spiele & Cores → Spieleliste neu einlesen."},
     "pl_name_t": {"en": "Folder named wrongly: %s",
                   "de": "Ordner falsch benannt: %s"},
     "pl_name": {
-        "en": "%s contains %d games, but is not named the way MiSTer expects. The right name is \"%s\". Rename the folder on your PC, then System > Maintenance > Rescan game list.",
-        "de": "%s enthält %d Spiele, heißt aber nicht so, wie MiSTer es erwartet. Richtig ist „%s“. Benenne den Ordner am PC um, dann System → Wartung → Spieleliste neu einlesen."},
+        "en": "%s contains %d games, but is not named the way MiSTer expects. The right name is \"%s\". Rename the folder on your PC, then System > Games & cores > Rescan game list.",
+        "de": "%s enthält %d Spiele, heißt aber nicht so, wie MiSTer es erwartet. Richtig ist „%s“. Benenne den Ordner am PC um, dann System → Spiele & Cores → Spieleliste neu einlesen."},
     # --- Build 382: SMW-Hacks und Zelda-Randomizer ---
     "pl_unter_t": {"en": "Folder in the wrong place: %s",
                    "de": "Ordner am falschen Platz: %s"},
     "pl_unter": {
-        "en": "Nobody looks in %s (games: %d). The right place is %s - on your PC move the folder into SNES and name it \"%s\". Then System > Maintenance > Rescan game list.",
-        "de": "Im Ordner %s (Spiele: %d) sucht niemand. Richtig ist %s – am PC den Ordner nach SNES schieben und „%s“ nennen. Danach System → Wartung → Spieleliste neu einlesen."},
+        "en": "Nobody looks in %s (games: %d). The right place is %s - on your PC move the folder into SNES and name it \"%s\". Then System > Games & cores > Rescan game list.",
+        "de": "Im Ordner %s (Spiele: %d) sucht niemand. Richtig ist %s – am PC den Ordner nach SNES schieben und „%s“ nennen. Danach System → Spiele & Cores → Spieleliste neu einlesen."},
     "pl_unter_name": {
-        "en": "The games in %s (%d) show up in the normal SNES list instead of their own category, because the folder must be %s. On your PC rename it to \"%s\", then System > Maintenance > Rescan game list.",
-        "de": "Die Spiele in %s (%d) stehen in der normalen SNES-Liste statt in ihrer eigenen Kategorie, denn der Ordner muss %s heißen. Am PC in „%s“ umbenennen, dann System → Wartung → Spieleliste neu einlesen."},
+        "en": "The games in %s (%d) show up in the normal SNES list instead of their own category, because the folder must be %s. On your PC rename it to \"%s\", then System > Games & cores > Rescan game list.",
+        "de": "Die Spiele in %s (%d) stehen in der normalen SNES-Liste statt in ihrer eigenen Kategorie, denn der Ordner muss %s heißen. Am PC in „%s“ umbenennen, dann System → Spiele & Cores → Spieleliste neu einlesen."},
     "pl_rando_t": {"en": "Zelda randomizer outside ZELDA_MSU",
                    "de": "Zelda-Randomizer außerhalb von ZELDA_MSU"},
     "pl_rando": {
-        "en": "In %s there are Zelda randomizer ROMs (%d, e.g. \"%s\"). The SNES ALTTP Tracker category only shows what is in %s - move them there on your PC, then System > Maintenance > Rescan game list.",
-        "de": "In %s liegen Zelda-Randomizer-ROMs (%d, z. B. „%s“). Die Kategorie SNES ALTTP Tracker zeigt nur, was in %s liegt – am PC dorthin verschieben, dann System → Wartung → Spieleliste neu einlesen."},
+        "en": "In %s there are Zelda randomizer ROMs (%d, e.g. \"%s\"). The SNES ALTTP Tracker category only shows what is in %s - move them there on your PC, then System > Games & cores > Rescan game list.",
+        "de": "In %s liegen Zelda-Randomizer-ROMs (%d, z. B. „%s“). Die Kategorie SNES ALTTP Tracker zeigt nur, was in %s liegt – am PC dorthin verschieben, dann System → Spiele & Cores → Spieleliste neu einlesen."},
     "pl_arcade_t": {"en": "Arcade: the ROMs are missing",
                     "de": "Arcade: die ROMs fehlen"},
     "pl_arcade": {
@@ -2282,8 +2300,8 @@ TRANSLATIONS = {
         "de": "Es gibt %d Arcade-Spiele (_Arcade), aber keinen Ordner games/mame für ihre ROMs. Am einfachsten: Update All starten und dort in den Einstellungen die Arcade-ROMs einschalten."},
     "pl_cover_t": {"en": "No covers", "de": "Keine Cover"},
     "pl_cover": {
-        "en": "There are no covers for %s. Box art, screenshots and manuals are best taken from Update All (Settings > Extra Content) - they land exactly where the frontend looks. Then: System > Maintenance > Rescan game list.",
-        "de": "Für %s sind keine Cover da. Boxarts, Screenshots und Anleitungen bekommst du am besten über Update All (Settings → Extra Content) – sie liegen genau dort, wo das Frontend sucht. Danach: System → Wartung → Spieleliste neu einlesen."},
+        "en": "There are no covers for %s. Box art, screenshots and manuals are best taken from Update All (Settings > Extra Content) - they land exactly where the frontend looks. Then: System > Games & cores > Rescan game list.",
+        "de": "Für %s sind keine Cover da. Boxarts, Screenshots und Anleitungen bekommst du am besten über Update All (Settings → Extra Content) – sie liegen genau dort, wo das Frontend sucht. Danach: System → Spiele & Cores → Spieleliste neu einlesen."},
     "pl_cover_wenig_t": {"en": "Few covers", "de": "Wenige Cover"},
     "pl_cover_wenig": {
         "en": "For %s fewer than half of the games have a cover. More are best taken from Update All (Settings > Extra Content).",
@@ -2296,8 +2314,8 @@ TRANSLATIONS = {
         "en": "Only %s has %d MB left. Save states and downloads need space - delete on your PC what you no longer need.",
         "de": "Auf %s sind nur noch %d MB frei. Spielstände und Downloads brauchen Platz – lösche am PC, was du nicht mehr brauchst."},
     "skripte_kaputt": {
-        "en": "%d programs in Scripts are damaged. System > Maintenance > First aid says which ones and what to do.",
-        "de": "%d Programme in Scripts sind beschädigt. System → Wartung → Erste Hilfe sagt, welche und was zu tun ist."},
+        "en": "%d programs in Scripts are damaged. System > Backup & help > First aid says which ones and what to do.",
+        "de": "%d Programme in Scripts sind beschädigt. System → Sicherung & Hilfe → Erste Hilfe sagt, welche und was zu tun ist."},
     "pl_skripte_t": {"en": "Damaged programs in Scripts", "de": "Beschädigte Programme in Scripts"},
     "pl_skripte": {
         "en": "%s: these programs no longer start. The cause was a bug in Dragend's installer (fixed in build 456), sorry! Please download them again from their projects, e.g. mrext or Zaparoo, and copy them to Scripts.",
@@ -2319,7 +2337,7 @@ TRANSLATIONS = {
         "en": "On \"%s\" the MiSTer OSD opens with buttons that are part of L+R+Select+Start (your setting under Define joypad buttons). So that the OSD stays closed, the frontend takes %s on this pad - hold it for one second during a game. If you prefer all four buttons: set the OSD to \"hold a button\" in Define joypad buttons.",
         "de": "Bei „%s“ öffnet sich MiSTers OSD mit Tasten, die in L+R+Select+Start stecken (deine Einstellung unter Define joypad buttons). Damit das OSD zu bleibt, nimmt das Frontend an diesem Pad %s – im Spiel eine Sekunde halten. Lieber alle vier Tasten? Dann im OSD unter Define joypad buttons das OSD auf „Taste halten“ legen."},
     "pl_ausstieg_art": {
-        "en": "On \"%s\" the frontend takes %s to leave a game (hold briefly). Pads like this one (PlayStation Classic mode) often catch Select combinations themselves and reconnect - so the frontend uses the shoulder buttons. Change it under System > Input & language > Back to frontend on the pad.",
+        "en": "On \"%s\" the frontend takes %s to leave a game (hold briefly). Pads like this one (PlayStation Classic mode) often catch Select combinations themselves and reconnect - so the frontend uses the shoulder buttons. Change it under System > Input & language > Exit on the pad.",
         "de": "An „%s“ führt %s aus dem Spiel zurück (kurz halten). Pads wie dieses (PlayStation-Classic-Modus) fangen Select-Kombinationen oft selbst ab und melden sich neu an – deshalb nimmt das Frontend die Schultertasten. Umstellen unter System → Eingabe & Sprache → Ausstieg am Pad."},
     "pl_ausstieg_gewaehlt": {
         "en": "On \"%s\" %s leads back from a game (your setting under System > Input & language).",
@@ -2328,7 +2346,7 @@ TRANSLATIONS = {
     "ua_tipp": {
         "en": "Tip: box art, screenshots and manuals are best taken from Update All (Settings > Extra Content) - they land exactly where the frontend looks.",
         "de": "Tipp: Boxarts, Screenshots und Anleitungen bekommst du am besten über Update All (Settings → Extra Content) – sie liegen genau dort, wo das Frontend sucht."},
-    "ua_boxart_titel": {"en": "Load box art", "de": "Boxarts nachladen"},
+    "ua_boxart_titel": {"en": "Load box art", "de": "Cover nachladen"},
     "ua_jetzt": {"en": "Load here now (console, you wait)",
                  "de": "Jetzt hier laden (Konsole, du wartest)"},
     # Build 435: Cover im Hintergrund (fe/cover_laden.py)
@@ -2385,8 +2403,9 @@ TRANSLATIONS = {
         "en": "Categories without covers: best fetched from Update All (Settings > Extra Content).",
         "de": "Kategorien ohne Cover: am besten über Update All holen (Settings → Extra Content)."},
     # --- Build 376: Miniaturen pruefen, je Kategorie ---
-    "sys_thumb_pruefen_action": {"en": "Check thumbnails (per category)",
-                                 "de": "Miniaturen prüfen (je Kategorie)"},
+    "sys_thumb_pruefen_action": {
+        "en": "Check thumbnails",
+        "de": "Miniaturen prüfen"},
     "mp_titel": {"en": "Thumbnails - %s", "de": "Miniaturen - %s"},
     "mp_stand": {"en": "Stored: %d of at most %d files, %.1f GB",
                  "de": "Gespeichert: %d von höchstens %d Dateien, %.1f GB"},
@@ -2406,8 +2425,8 @@ TRANSLATIONS = {
     "mp_hinweis": {"en": "A prepare missing  Up/Down scroll  B back",
                    "de": "A Fehlende vorbereiten  Hoch/Runter blättern  B zurück"},
     "sys_thumb_prewarm_action": {
-        "en": "Prepare cover thumbnails (one-off, takes a few minutes)",
-        "de": "Miniaturen vorbereiten (einmalig, dauert einige Minuten)"},
+        "en": "Prepare thumbnails",
+        "de": "Miniaturen vorbereiten"},
     "thumb_prewarm": {"en": "Preparing cover thumbnails",
                       "de": "Miniaturen werden vorbereitet"},
     # NEU (Build 82): das Zusammenstellen der Liste kann bei mehreren
@@ -2435,26 +2454,30 @@ TRANSLATIONS = {
                               "de": "Keine Spiele gefunden - nichts vorzubereiten."},
     "thumb_prewarm_failed": {"en": "Could not determine the cover size - nothing prepared.",
                              "de": "Cover-Größe nicht ermittelbar - nichts vorbereitet."},
-    "sys_pulse_on": {"en": "Selection glow: ON -> turn off (static highlight instead of animation)",
-                     "de": "Markierungs-Schimmer: AN -> ausschalten (feste statt animierte Hervorhebung)"},
-    "sys_pulse_off": {"en": "Selection glow: OFF -> turn on",
-                      "de": "Markierungs-Schimmer: AUS -> einschalten"},
-    "sys_eq_on": {"en": "Equalizer bars: ON -> turn off (test if this helps HDMI scrolling)",
-                 "de": "Equalizer-Balken: AN -> ausschalten (testen ob es beim HDMI-Scrollen hilft)"},
-    "sys_eq_off": {"en": "Equalizer bars: OFF -> turn on",
-                  "de": "Equalizer-Balken: AUS -> einschalten"},
-    "sys_track_marquee_on": {"en": "Music title scroll: ON -> turn off (static instead of scrolling)",
-                             "de": "Musik-Titel-Laufschrift: AN -> ausschalten (fest statt scrollend)"},
-    "sys_track_marquee_off": {"en": "Music title scroll: OFF -> turn on",
-                              "de": "Musik-Titel-Laufschrift: AUS -> einschalten"},
-    "sys_stream_on": {"en": "Stream overlay: ON -> turn off (takes effect after restart)",
-                      "de": "Stream-Overlay: AN -> ausschalten (wirkt nach Neustart)"},
-    "sys_stream_off": {"en": "Stream overlay: OFF -> turn on (takes effect after restart)",
-                       "de": "Stream-Overlay: AUS -> einschalten (wirkt nach Neustart)"},
-    "sys_screen_mirror_on": {"en": "Screen mirror: ON -> turn off (needs stream overlay, takes effect after restart)",
-                             "de": "Bildschirmspiegel: AN -> ausschalten (braucht Stream-Overlay, wirkt nach Neustart)"},
-    "sys_screen_mirror_off": {"en": "Screen mirror: OFF -> turn on (needs stream overlay, takes effect after restart)",
-                              "de": "Bildschirmspiegel: AUS -> einschalten (braucht Stream-Overlay, wirkt nach Neustart)"},
+    "sys_pulse_on": {
+        "en": "Selection glow: ON",
+        "de": "Markierungs-Schimmer: AN"},
+    "sys_pulse_off": {
+        "en": "Selection glow: OFF",
+        "de": "Markierungs-Schimmer: AUS"},
+    "sys_eq_on": {"en": "Equalizer bars: ON", "de": "Equalizer-Balken: AN"},
+    "sys_eq_off": {"en": "Equalizer bars: OFF", "de": "Equalizer-Balken: AUS"},
+    "sys_track_marquee_on": {
+        "en": "Scrolling music title: ON",
+        "de": "Musiktitel als Laufschrift: AN"},
+    "sys_track_marquee_off": {
+        "en": "Scrolling music title: OFF",
+        "de": "Musiktitel als Laufschrift: AUS"},
+    "sys_stream_on": {"en": "Stream overlay: ON", "de": "Stream-Overlay: AN"},
+    "sys_stream_off": {
+        "en": "Stream overlay: OFF",
+        "de": "Stream-Overlay: AUS"},
+    "sys_screen_mirror_on": {
+        "en": "Screen mirror: ON",
+        "de": "Bildschirmspiegel: AN"},
+    "sys_screen_mirror_off": {
+        "en": "Screen mirror: OFF",
+        "de": "Bildschirmspiegel: AUS"},
     "search_prompt": {"en": "Search: ", "de": "Suche: "},
     # Build 88: Bedienhilfe unter dem Buchstabenwaehler (Suche per Pad).
     # Bewusst kurz - auf CRT steht dafuer eine einzige schmale Zeile zur
@@ -2467,12 +2490,15 @@ TRANSLATIONS = {
                     "de": "Select halten + A = Suche, + X = RA-Schaukasten"},
     "select_hint_kurz": {"en": "Select+A: search  Select+X: RA",
                          "de": "Select+A: Suche  Select+X: RA"},
-    "sys_update_on": {"en": "Check for updates: ON -> turn off",
-                      "de": "Auf Updates prüfen: AN -> ausschalten"},
-    "sys_update_off": {"en": "Check for updates: OFF -> turn on",
-                       "de": "Auf Updates prüfen: AUS -> einschalten"},
-    "sys_update_available": {"en": "Update available: v%s! -> turn check off",
-                             "de": "Update verfügbar: v%s! -> Prüfung ausschalten"},
+    "sys_update_on": {
+        "en": "Check for updates: ON",
+        "de": "Auf Updates prüfen: AN"},
+    "sys_update_off": {
+        "en": "Check for updates: OFF",
+        "de": "Auf Updates prüfen: AUS"},
+    "sys_update_available": {
+        "en": "Update available: v%s",
+        "de": "Update verfügbar: v%s"},
     "build_available_popup": {"en": "GitHub: %s", "de": "Neu: %s"},
     "on_this_day_popup": {"en": "%d years ago today, you first started %s",
                           "de": "Vor %d Jahren hast du an diesem Tag zum ersten Mal %s gestartet"},
@@ -2514,12 +2540,11 @@ TRANSLATIONS = {
     # Die Beschriftung nennt bewusst, dass es dauert und Netz braucht -
     # beides sieht man dem Menuepunkt sonst nicht an.
     # Build 91: Miniaturen-Zwischenspeicher von Hand leeren.
-    "sys_thumb_clear": {"en": "Clear thumbnail cache (CRT / HDMI)",
-                        "de": "Miniaturen-Zwischenspeicher leeren (CRT / HDMI)"},
+    "sys_thumb_clear": {"en": "Clear thumbnails", "de": "Miniaturen leeren"},
     "choice_hint_plain": {"en": "Up/Down: choose   OK: confirm   ESC: back",
                           "de": "Hoch/Runter: wählen   OK: bestätigen   ESC: zurück"},
-    "thumb_clear_title": {"en": "Clear thumbnail cache",
-                          "de": "Miniaturen-Zwischenspeicher leeren"},
+    "thumb_clear_title": {"en": "Clear thumbnails",
+                          "de": "Miniaturen leeren"},
     "thumb_clear_sd": {"en": "CRT (SD): %s files, %s",
                        "de": "CRT (SD): %s Dateien, %s"},
     "thumb_clear_hd": {"en": "HDMI (HD): %s files, %s",
@@ -2531,8 +2556,7 @@ TRANSLATIONS = {
     "thumb_clear_empty": {"en": "Nothing to clear",
                           "de": "Da war nichts zu leeren"},
     # Build 437: ROM-Ordner finden (fe/rom_orte.py)
-    "sys_rom_suche": {"en": "Find ROM folders (other names or places)",
-                      "de": "ROM-Ordner suchen (andere Namen oder Orte)"},
+    "sys_rom_suche": {"en": "Find ROM folders", "de": "ROM-Ordner suchen"},
     "rs_titel": {"en": "Find ROM folders", "de": "ROM-Ordner suchen"},
     "rs_neu_suchen": {"en": "Search again", "de": "Neu suchen"},
     "rs_vergessen": {"en": "Forget the saved folders",
@@ -2560,14 +2584,12 @@ TRANSLATIONS = {
     "rs_aufhoeren": {"en": "Stop asking", "de": "Nicht weiter fragen"},
     "rs_fertig": {"en": "%d ROM folder(s) added - nothing was moved.",
                   "de": "%d ROM-Ordner übernommen - verschoben wurde nichts."},
-    "sys_boxart_download":
-        {"en": "Download box art (needs network, takes a while)",
-         "de": "Boxarts nachladen (braucht Netz, dauert etwas)"},
-    "sys_gameinfo_download":
-        {"en": "Download game info (needs network, takes a while)",
-         "de": "Spieledaten nachladen (braucht Netz, dauert etwas)"},
+    "sys_boxart_download": {"en": "Download covers", "de": "Cover nachladen"},
+    "sys_gameinfo_download": {
+        "en": "Download game info",
+        "de": "Spieldaten nachladen"},
     "sys_reboot":      {"en": "Restart MiSTer",   "de": "MiSTer neu starten"},
-    "sys_quit":        {"en": "Quit frontend",    "de": "Frontend beenden"},
+    "sys_quit": {"en": "Quit Dragend", "de": "Dragend beenden"},
     "remap_prompt":    {"en": "Press a button for: %s",
                         "de": "Taste drücken für: %s"},
     "remap_action_up":     {"en": "Up",     "de": "Hoch"},
@@ -2598,8 +2620,9 @@ TRANSLATIONS = {
                               "de": "Nach dem Spielen fragen: AN"},
     "sys_wertung_fragen_aus": {"en": "Ask after playing: OFF",
                                "de": "Nach dem Spielen fragen: AUS"},
-    "sys_wertung_fragen_ab": {"en": "Ask after: %d minutes of play",
-                              "de": "Fragen ab: %d Minuten Spielzeit"},
+    "sys_wertung_fragen_ab": {
+        "en": "Ask after: %d minutes",
+        "de": "Fragen ab: %d Minuten"},
     "sys_wertung_liste_an": {"en": "Rating in lists: ON",
                              "de": "Wertung in Listen: AN"},
     "sys_wertung_liste_aus": {"en": "Rating in lists: OFF",
@@ -2672,8 +2695,9 @@ TRANSLATIONS = {
                              "de": "Monatsheft: AUS"},
     "sys_wertung_monatsheft": {"en": "Read the monthly issue",
                                "de": "Monatsheft ansehen"},
-    "sys_wertung_csv": {"en": "Save test archive as CSV",
-                        "de": "Testarchiv als CSV speichern"},
+    "sys_wertung_csv": {
+        "en": "Save test archive (CSV)",
+        "de": "Testarchiv speichern (CSV)"},
     "wertung_fazit": {"en": "Verdict", "de": "Kurzfazit"},
     "wertung_zweit": {"en": "Second opinion", "de": "Zweitmeinung"},
     "wertung_zweit_fazit": {"en": "Its verdict", "de": "Ihr Fazit"},
@@ -2718,10 +2742,12 @@ TRANSLATIONS = {
     "csv_erste_wertung": {"en": "First rated", "de": "Erste Wertung"},
     "csv_spielzeit_h": {"en": "Play time (h)", "de": "Spielzeit (h)"},
     # --- Build 350: Heft-Tests von kultboy.com (fe/kultboy.py) ---
-    "sys_kultboy_an": {"en": "Magazine reviews from kultboy.com: ON",
-                       "de": "Heft-Tests von kultboy.com: AN"},
-    "sys_kultboy_aus": {"en": "Magazine reviews from kultboy.com: OFF",
-                        "de": "Heft-Tests von kultboy.com: AUS"},
+    "sys_kultboy_an": {
+        "en": "Magazine reviews (Kultboy): ON",
+        "de": "Heft-Tests (Kultboy): AN"},
+    "sys_kultboy_aus": {
+        "en": "Magazine reviews (Kultboy): OFF",
+        "de": "Heft-Tests (Kultboy): AUS"},
     "ctx_kultboy": {"en": "Magazine reviews (Kultboy)",
                     "de": "Heft-Tests (Kultboy)"},
     "kb_titel": {"en": "MAGAZINE REVIEWS", "de": "HEFT-TESTS"},
@@ -2778,16 +2804,15 @@ TRANSLATIONS = {
     "zm_hinweis": {"en": "Left/Right 1 year  Up/Down 10 years  A travel  B cancel",
                    "de": "Links/Rechts 1 Jahr  Hoch/Runter 10 Jahre  A reisen  B abbrechen"},
     "zm_keine": {"en": "None of your games has a known year yet - the time machine needs game info (System menu: Download game info).",
-                 "de": "Noch keines deiner Spiele hat ein bekanntes Jahr - die Zeitmaschine braucht Spieledaten (Systemmenü: Spieledaten nachladen)."},
+                 "de": "Noch keines deiner Spiele hat ein bekanntes Jahr - die Zeitmaschine braucht Spieledaten (Systemmenü: Spieldaten nachladen)."},
     "zm_gegenwart": {"en": "Back in the present.",
                      "de": "Zurück in der Gegenwart."},
-    "sys_zm_an": {"en": "Time machine on the main page: ON",
-                  "de": "Zeitmaschine auf der Hauptseite: AN"},
-    "sys_zm_aus": {"en": "Time machine on the main page: OFF",
-                   "de": "Zeitmaschine auf der Hauptseite: AUS"},
+    "sys_zm_an": {"en": "Time machine: ON", "de": "Zeitmaschine: AN"},
+    "sys_zm_aus": {"en": "Time machine: OFF", "de": "Zeitmaschine: AUS"},
     # --- Build 354: Zufalls-Zock nur aus gewaehlten Systemen ---
-    "sys_zz_systeme": {"en": "Zufalls-Zock: systems: %s",
-                       "de": "Zufalls-Zock: Systeme: %s"},
+    "sys_zz_systeme": {
+        "en": "Zufalls-Zock systems: %s",
+        "de": "Zufalls-Zock-Systeme: %s"},
     "zz_alle_kurz": {"en": "all", "de": "alle"},
     "zz_titel": {"en": "ZUFALLS-ZOCK: SYSTEMS", "de": "ZUFALLS-ZOCK: SYSTEME"},
     "zz_alle_an": {"en": "All systems on", "de": "Alle Systeme an"},
@@ -2796,17 +2821,19 @@ TRANSLATIONS = {
                   "de": "%d von %d Systemen an, %d Spiele im Topf"},
     "zz_hinweis": {"en": "A/Left/Right on/off  B save",
                    "de": "A/Links/Rechts an/aus  B speichern"},
-    "zz_gespeichert": {"en": "Zufalls-Zock: systems saved.",
-                       "de": "Zufalls-Zock: Systeme gespeichert."},
+    "zz_gespeichert": {"en": "Zufalls-Zock systems saved.",
+                       "de": "Zufalls-Zock-Systeme gespeichert."},
     "zz_keins_alle": {"en": "No system chosen - Zufalls-Zock draws from all systems again.",
                       "de": "Kein System gewählt - der Zufalls-Zock zieht wieder aus allen."},
-    "zz_keine_spiele": {"en": "No games in the chosen systems - change them under System > Options > Zufalls-Zock: systems.",
-                        "de": "In den gewählten Systemen gibt es keine Spiele - Auswahl unter System > Optionen > Zufalls-Zock: Systeme."},
+    "zz_keine_spiele": {"en": "No games in the chosen systems - change them under System > Attract & random > Zufalls-Zock systems.",
+                        "de": "In den gewählten Systemen gibt es keine Spiele - Auswahl unter System > Attract & Zufall > Zufalls-Zock-Systeme."},
     # --- Build 352: der Reise-Effekt (fe/reiseeffekt.py) ---
-    "sys_zm_effekt_an": {"en": "Time travel effect (flash, vortex, sound): ON",
-                         "de": "Reise-Effekt (Blitz, Wirbel, Sound): AN"},
-    "sys_zm_effekt_aus": {"en": "Time travel effect (flash, vortex, sound): OFF",
-                          "de": "Reise-Effekt (Blitz, Wirbel, Sound): AUS"},
+    "sys_zm_effekt_an": {
+        "en": "Time travel effect: ON",
+        "de": "Reise-Effekt: AN"},
+    "sys_zm_effekt_aus": {
+        "en": "Time travel effect: OFF",
+        "de": "Reise-Effekt: AUS"},
     # --- Build 356: Sicherung & Umzug (fe/sicherung.py), Fehler melden
     # (fe/fehlerbericht.py) ---
     "sys_sicherung": {"en": "Backup & move to a new card",
@@ -2818,12 +2845,15 @@ TRANSLATIONS = {
     "sys_aufraeumen": {"en": "Clean up (covers without a game)",
                        "de": "Aufräumen (Cover ohne Spiel)"},
     # Build 451: Spiele loeschen (fe/rom_loeschen.py)
-    "sys_rom_loeschen_an": {"en": "Delete games: ALLOWED -> forbid",
-                            "de": "Spiele löschen: ERLAUBT -> verbieten"},
-    "sys_rom_loeschen_aus": {"en": "Delete games: OFF -> allow",
-                             "de": "Spiele löschen: AUS -> erlauben"},
-    "sys_rom_papierkorb": {"en": "Game bin: %d games, %s",
-                           "de": "Spiele-Papierkorb: %d Spiele, %s"},
+    "sys_rom_loeschen_an": {
+        "en": "Delete games: ALLOWED",
+        "de": "Spiele löschen: ERLAUBT"},
+    "sys_rom_loeschen_aus": {
+        "en": "Delete games: OFF",
+        "de": "Spiele löschen: AUS"},
+    "sys_rom_papierkorb": {
+        "en": "Game bin: %d games, %s",
+        "de": "Papierkorb: %d Spiele, %s"},
     "ctx_rom_loeschen": {"en": "Delete game ...", "de": "Spiel löschen ..."},
     "rl_an_titel": {"en": "Allow deleting games?",
                     "de": "Spiele löschen erlauben?"},
@@ -2843,8 +2873,8 @@ TRANSLATIONS = {
     "rl_zip_bleibt_immer": {"en": "%s stays, to be on the safe side.",
                             "de": "%s bleibt zur Sicherheit liegen."},
     "rl_korb_erklaerung": {
-        "en": "Save games stay. Space is freed only when you empty the bin (System -> Maintenance).",
-        "de": "Spielstände bleiben. Platz wird erst frei, wenn du den Papierkorb leerst (System -> Wartung)."},
+        "en": "Save games stay. Space is freed only when you empty the bin (System -> Games & cores).",
+        "de": "Spielstände bleiben. Platz wird erst frei, wenn du den Papierkorb leerst (System -> Spiele & Cores)."},
     "rl_update_all": {
         "en": "Update All may download arcade games again.",
         "de": "Update All lädt Arcade-Spiele unter Umständen wieder herunter."},
@@ -3068,8 +3098,7 @@ TRANSLATIONS = {
     "erkl_bedingt": {"en": "Shown: %s", "de": "Erscheint: %s"},
     "erkl_nur_de": {"en": "(this explanation is in German only)",
                     "de": ""},
-    "sys_fehlerbericht": {"en": "Report a bug (create error report)",
-                          "de": "Fehler melden (Bericht erstellen)"},
+    "sys_fehlerbericht": {"en": "Report a bug", "de": "Fehler melden"},
     "sich_titel": {"en": "BACKUP & MOVE", "de": "SICHERUNG & UMZUG"},
     "sich_jetzt": {"en": "Back up now", "de": "Jetzt sichern"},
     "sich_eintrag": {"en": "Restore %s  (%d files)",

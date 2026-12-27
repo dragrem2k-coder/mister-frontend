@@ -131,10 +131,12 @@ TOWN_FENSTER_TASTEN = ("up", "up", "up", "down", "down", "down")
 NETPLAY_TASTEN = ("down", "down", "up", "up")
 BLAETTERN_TASTEN = ("down", "down", "down", "up", "up", "up")
 # Die Gruppen des Systemmenues, die Kapitel 8 der Reihe nach oeffnet
-# ("Anzeige & Sound" zeigt Kapitel 4, "Dragend Town" Kapitel 7).
-MENUE_RUNDGANG = ("sys_group_ra", "sys_group_stats", "sys_group_behavior",
-                  "sys_group_input", "sys_group_info",
-                  "sys_group_maintenance")
+# ("Aussehen" zeigt Kapitel 4, "Dragend Town" Kapitel 7).
+MENUE_RUNDGANG = ("sys_group_lists", "sys_group_picture", "sys_group_sound",
+                  "sys_group_covers", "sys_group_games", "sys_group_attract",
+                  "sys_group_input", "sys_group_net", "sys_group_start",
+                  "sys_group_help", "sys_group_ra", "sys_group_stats",
+                  "sys_group_info")
 # Das Jahr, in das die Zeitmaschine reist (das naechste mit Spielen).
 ZEITREISE_JAHR = 1991
 
@@ -277,7 +279,7 @@ def einstellungen_gruppiert(MENU):
         return raus
 
     def lauf(knoten, tiefe=0):
-        if tiefe > 4 or not isinstance(knoten, dict):
+        if tiefe > 4 or not isinstance(knoten, dict) or knoten.get("suche"):
             return
         for unter in (knoten.get("folders", {}) or {}).values():
             lauf(unter, tiefe + 1)
@@ -1305,8 +1307,8 @@ class Vorfuehrung(object):
                 if kind in nach_kind:
                     bl.append(("t", "  " + wert_aus_beschriftung(
                         nach_kind[kind])))
-        return Seite(4, _t("EINSTELLUNGEN IN SECHS GRUPPEN",
-                           "SETTINGS IN SIX GROUPS"), bl)
+        return Seite(4, _t("EINSTELLUNGEN IM ÜBERBLICK",
+                           "SETTINGS AT A GLANCE"), bl)
 
     def seite_tempo(self):
         messung = self.messung or []
@@ -1566,7 +1568,7 @@ class Vorfuehrung(object):
              ("attract", "attract_art", "attract_delay",
               "attract_systeme")),
             (("DEINE BIBLIOTHEK", "YOUR LIBRARY"),
-             ("Cover und Spieledaten nachladen, ein Eintrag je Titel mit "
+             ("Cover und Spieldaten nachladen, ein Eintrag je Titel mit "
               "Versionswahl, Mehr-Disc-Spiele, der ROM-Wächter für neue "
               "Spiele, die Arcade-Prüfung und ähnliche Spiele.",
               "Download covers and game data, one entry per title with a "
@@ -2304,7 +2306,7 @@ class Vorfuehrung(object):
             Schritt(4, L, "liste_galerie", 5 * d,
                     ausfuehren=self._demo_station("liste_galerie")),
             Schritt(4, L, "einst_anzeige", 8 * d,
-                    ausfuehren=self._demo_station("einst:sys_group_display"),
+                    ausfuehren=self._demo_station("einst:sys_group_look"),
                     ansage=ansage("DAS SYSTEMMENÜ", "THE SYSTEM MENU",
                                   "Jeder Punkt zeigt seinen Wert - OK "
                                   "schaltet weiter.", "Every entry shows its "
@@ -2364,7 +2366,7 @@ class Vorfuehrung(object):
             # Build 427: Kapitel 8 - alles, was Dragend kann
             Schritt(8, S_, "alles", 22 * d, bauen=self.seite_alles),
         ] + [
-            Schritt(8, L, "menue_" + gruppe[10:], 5 * d,
+            Schritt(8, L, "menue_" + gruppe[10:], 3 * d,
                     ausfuehren=self._demo_station("einst:" + gruppe),
                     ansage=(ansage("DAS GANZE SYSTEMMENÜ",
                                    "THE WHOLE SYSTEM MENU",

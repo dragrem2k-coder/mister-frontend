@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Drei Schalter unter System > Optionen, dazu unter System > Anzeige & Sound
+"""Drei Schalter unter System > Start & Updates, dazu unter System > Bild & Röhre
 die Wahl, wo Dragend erscheint, und drei fuers Aussehen. Teil des Testprojekts.
 
 An Dragends Dateien wird nichts geaendert: beim Laden von fe/menu.py wird
@@ -317,9 +317,22 @@ def hinweis(fe):
 
 
 def einfuegen(knoten):
-    """Die Zeilen nach vorn in den Ordner "Optionen", und die Zeile
-    "Menue-Video" neu beschriftet."""
+    """Unsere Zeilen an ihren Platz, und die Zeile "Menue-Video" neu
+    beschriftet. Wohin sie gehoeren, steht seit Build 468 bei Dragend
+    (fe/menue_ordnung.py)."""
     import fe.translations as TR
+    try:
+        import fe.menue_ordnung as O
+    except ImportError:
+        return einfuegen_467(knoten, TR)
+    neu = zeilen() + aussehen()
+    if video_geht():
+        neu.append((t("video") % t(video_stand()), VIDEO, None))
+    O.einordnen(knoten, neu, TR.t)
+
+
+def einfuegen_467(knoten, TR):
+    """Mit einem zurueckgeholten Dragend vor 468: vorn in "Optionen"."""
     geht = video_geht()
     for ordner in knoten.get("folders", {}).values():
         alt = [e for e in ordner.get("items", ()) if e[1] not in DATEIEN]
@@ -600,7 +613,7 @@ class NachLaden(importlib.abc.MetaPathFinder):
             echt(modul)
             try:
                 alt = modul.erklaerung_zu
-                eigene = {k: ("Optionen", e) for e in self.texte
+                eigene = {k: ("Dragend-OSD", e) for e in self.texte
                           for k in e["kinds"]}
                 modul.erklaerung_zu = lambda kind: (
                     None if kind == VIDEO and not video_geht()

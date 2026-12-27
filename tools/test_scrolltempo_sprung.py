@@ -71,7 +71,7 @@ try:
     check("aufsteigend sortiert (Umlauf im Menue)",
           list(SE.SCROLL_TEMPO_STUFEN) == sorted(SE.SCROLL_TEMPO_STUFEN))
     check("Beschriftung", fm.t("sys_scroll_tempo", "4x")
-          == "Scrollgeschwindigkeit: 4x -> nächste")
+          == "Scrolltempo: 4x")
 
     # -----------------------------------------------------------------------
     print()

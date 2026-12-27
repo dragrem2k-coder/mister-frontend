@@ -293,10 +293,11 @@ try:
     print("Test 7: Menue, Texte, Steckbrief, Sicherung")
     # -------------------------------------------------------------------
     gruppen_m = MENU.system_items()["folders"]
-    arten = [kk for g in gruppen_m.values() for _l, kk, _a in g["items"]]
-    check("Schalter direkt nach den mehrteiligen Spielen",
+    arten = [kk for g in gruppen_m.values()
+             if not g.get("suche") for _l, kk, _a in g["items"]]
+    check("Schalter direkt vor den mehrteiligen Spielen",
           "versionen" in arten
-          and arten.index("versionen") == arten.index("multidisc") + 1)
+          and arten.index("versionen") == arten.index("multidisc") - 1)
     for key in ("sys_versionen_an", "sys_versionen_aus",
                 "versionen_hinweis_an", "versionen_hinweis_aus",
                 "ctx_version", "version_titel", "info_versionen",

@@ -367,7 +367,7 @@ def _arcade_folder_tree(path, melden=None, _stand=None):
 # dass sich "organized" selbst oder _Arcade/ selbst aendert) aendert
 # unter Linux NICHT die Mtime des Elternordners - wird dadurch nicht
 # automatisch erkannt, genau wie bei allen anderen Systemen auch. Ein
-# manueller Rescan (System -> Wartung -> "Spieleliste neu einlesen",
+# manueller Rescan (System -> Spiele & Cores -> "Spieleliste neu einlesen",
 # force=True) erzwingt in dem Fall wie gewohnt einen vollstaendigen
 # Neuaufbau.
 ARCADE_TREE_CACHE = "/media/fat/frontend/arcade_tree_cache.pkl"
@@ -515,7 +515,7 @@ CORES_ZEITEN = {"arcade": 0.0, "uebrige": 0.0, "ordner": 0}
 # JUNK_TAGS), nicht aber die Dateien selbst, bleibt die Ordner-mtime
 # UNVERAENDERT - der alte, noch mit der alten Logik erzeugte
 # Cache-Eintrag wurde dadurch munter weiterverwendet, obwohl der Code
-# laengst repariert war. Nur ein manueller Rescan (System -> Wartung)
+# laengst repariert war. Nur ein manueller Rescan (System -> Spiele & Cores)
 # half bisher, JEDE zukuenftige Filter-Logik-Aenderung haette denselben
 # Effekt gehabt. Fix: eine eigene Versionsnummer, die bei jeder
 # Aenderung an der FILTER-/DEDUPE-Logik selbst (nicht bei jedem Code-
@@ -2241,6 +2241,8 @@ def _count_tree_items(node):
     (Sammlungen/RA-Erfolgsjaeger haben wenige Dutzend Eintraege) - fuer
     die grossen ROM-Kategorien waere das zu teuer, dort zaehlen wir
     bewusst nicht."""
+    if node.get("suche"):        # Build 468: dieselben Punkte noch einmal
+        return 0
     total = len(node.get("items", ()))
     for sub in node.get("folders", {}).values():
         total += _count_tree_items(sub)

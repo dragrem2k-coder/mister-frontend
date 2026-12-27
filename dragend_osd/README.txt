@@ -1,4 +1,4 @@
-DRAGEND OSD - BETA 1                                (Deutsch: LIESMICH.txt)
+DRAGEND OSD - BETA 2                                (Deutsch: LIESMICH.txt)
 
 Dragend replaces the menu of the MiSTer: after power-on you are in Dragend
 right away, the MiSTer menu looks like Dragend, and HDMI and a CRT can run at
@@ -13,10 +13,10 @@ SETTING IT UP
   Updates come with every Dragend update. Your switches are kept.
 
 BACK TO THE ORIGINAL
-  - Just for now: set System > Options > Dragend OSD to OFF, or run
+  - Just for now: set System > Start & updates > Dragend OSD to OFF, or run
     Scripts > Dragend_OSD_Test.
-  - No longer at power-on: set System > Options > Dragend OSD at power-on to
-    OFF, or run Scripts > Dragend_OSD_Autostart.
+  - No longer at power-on: set System > Start & updates > Dragend OSD at
+    power-on to OFF, or run Scripts > Dragend_OSD_Autostart.
   - Remove it completely: Scripts > Frontend_OSD_Beta. Dragend itself, your
     games and settings stay.
   - EMERGENCY, on a PC: delete the folder dragend_osd on the SD card. After
@@ -35,9 +35,8 @@ THE SCRIPTS (the first four switch on when run once and off the next time)
   Dragend_OSD_Vorfuehrung  shows Dragend's presentation
 
 THE SWITCHES IN THE MENU
-  System > Options, at the top: Dragend OSD, at power-on, skip the original
-  menu.
-  System > Display & sound > Menu video: where Dragend appears.
+  System > Start & updates: Dragend OSD, at power-on, skip the original menu.
+  System > Picture & CRT > Menu video: where Dragend appears.
       HDMI         only there
       HDMI + CRT   two pictures, each in its own resolution
       CRT only     Dragend's CRT mode with 320x240, the MiSTer restarts for
@@ -84,9 +83,9 @@ NETPLAY
 
 NEWER MISTER PROGRAM
   Update All renews the main program of the MiSTer, not the one in the Dragend
-  OSD. If yours is newer, Dragend tells you once, and System > Options shows it
-  in the line Dragend OSD. It keeps working, only new MiSTer features are
-  missing until the next Dragend OSD.
+  OSD. If yours is newer, Dragend tells you once, and System > Start &
+  updates shows it in the line Dragend OSD. It keeps working, only new MiSTer
+  features are missing until the next Dragend OSD.
 
 WHEN THE NORMAL OSD APPEARS
   - on a CRT at the analogue output and with Direct Video

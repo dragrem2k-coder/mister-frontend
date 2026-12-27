@@ -92,7 +92,7 @@ is on the card. Three runs:
 The three runs agree within **2 %**.
 
 578×770 is the cover column box at 1080p, 176×235 a grid tile.
-"Nearest" is sharp downscaling for CRTs (*System → Display & Sound*) —
+"Nearest" is sharp downscaling for CRTs (*System → Covers & game data → Advanced*) —
 4.3 times cheaper than smooth averaging for the large box, 11 times for
 the tile.
 

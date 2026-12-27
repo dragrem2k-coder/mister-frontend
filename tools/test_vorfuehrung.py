@@ -74,7 +74,7 @@ print("Test 1: jede Aktion in genau einer Gruppe")
 MENU_Q = open(os.path.join(_REPO, "frontend", "fe", "menu.py"),
               encoding="utf-8").read()
 _i = MENU_Q.index("    ra_items")
-_j = MENU_Q.index("\n    }\n", MENU_Q.index("    groups = {"))
+_j = MENU_Q.index("ORDNUNG.baum(")
 aktionen = set(re.findall(r'"([a-z0-9_]+)",\s*None\)', MENU_Q[_i:_j]))
 aktionen |= {"nachscan", "core_neu"}          # entstehen erst zur Laufzeit
 check("Aktionen gefunden", len(aktionen) > 80, len(aktionen))
@@ -101,6 +101,8 @@ gr = V.einstellungen_gruppiert(M)
 def zaehle(k, t=0):
     n = 0
     for u in (k.get("folders") or {}).values():
+        if u.get("suche"):               # Build 468: alles noch einmal
+            continue
         n += zaehle(u, t + 1)
     return n + sum(1 for e in k.get("items", ()) if isinstance(e[1], str))
 

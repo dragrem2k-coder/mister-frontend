@@ -117,8 +117,8 @@ def boot_logo_datei(wahl=None, zufall=None):
 
 @_nach_aenderung
 def boot_logo_weiter():
-    """Zur naechsten Wahl schalten (Menuepunkt System -> Anzeige &
-    Sound). Liefert die neue Wahl."""
+    """Zur naechsten Wahl schalten (Menuepunkt System ->
+    Aussehen). Liefert die neue Wahl."""
     alt = boot_logo_wahl()
     i = BOOT_LOGO_WAHLEN.index(alt) if alt in BOOT_LOGO_WAHLEN else -1
     neu = BOOT_LOGO_WAHLEN[(i + 1) % len(BOOT_LOGO_WAHLEN)]

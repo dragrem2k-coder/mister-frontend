@@ -98,7 +98,7 @@ check("Englisch: alle %d Aktionen" % len(kinds), not falsch, falsch[:5])
 check("ohne den Hinweis 'nur auf Deutsch'",
       not any(TR.t("erkl_nur_de") in zeig(k)[1] for k in kinds))
 check("ein Beispiel im Wortlaut", zeig("ra_toggle") == (
-    "RetroAchievements: on/off",
+    "Show achievements",
     ["Pauses progress, badges and RA lists in Dragend. Games with an "
      "RA-capable core still start as usual.", "Default: ON"]
     + [" - ".join(EN.MARKEN[m][0] for m in ST.erklaerung_zu(
@@ -145,7 +145,7 @@ check("der Hinweis gedimmt, der Text nicht",
       [f == fm.C_DIM for _z, f in gezeigt[-1][1]]
       == [False] * (len(gezeigt[-1][1]) - 1) + [True], gezeigt[-1])
 check("die anderen bleiben englisch", zeig("ra_toggle")[0]
-      == "RetroAchievements: on/off")
+      == "Show achievements")
 sprache("de")
 check("auf Deutsch ohne Hinweis", zeig("speicherplatz")[1][-1]
       != TR.TRANSLATIONS["erkl_nur_de"]["en"])

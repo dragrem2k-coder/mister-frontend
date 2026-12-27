@@ -6,7 +6,7 @@ Miniaturen auf dem PC rechnen – seit 1.3 auch in einem Durchgang mit dem
 Laden der fehlenden Cover –, Cover-Ordner zuordnen und hochladen, ROMs
 (auch ganze Ordner mit Unterordnern) aufs MiSTer laden, Statistik. Findet
 den MiSTer im Heimnetz von selbst. Verbindet sich über die *Verwaltung im
-Browser* des Frontends (am MiSTer: System → Wartung → Verwaltung im
+Browser* des Frontends (am MiSTer: System → Netzwerk & Stream → Verwaltung im
 Browser) – kein SSH, kein Passwort. Anleitung: Handbuch Abschnitt 13k.
 
 | Datei | Zweck |
@@ -49,7 +49,7 @@ Dieses Werkzeug nimmt dem MiSTer genau diesen Teil ab.
 ## In drei Schritten
 
 **1. Auf dem MiSTer:**
-System → Verhalten → **„Miniaturen-Auftrag für PC schreiben"**
+System → Cover & Spieldaten → Erweitert → **„Miniaturen-Auftrag für den PC schreiben"**
 
 Das Frontend schreibt `/media/fat/frontend/miniatur_auftrag.json` und
 meldet, wie viele Miniaturen darin stehen. Gerechnet wird dabei nichts.

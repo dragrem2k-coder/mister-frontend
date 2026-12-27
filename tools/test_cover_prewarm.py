@@ -367,8 +367,14 @@ for schluessel in ("sys_thumb_prewarm_action", "thumb_prewarm",
           bool(eintrag) and "de" in eintrag and "en" in eintrag)
 # Der Menuepunkt kann Minuten dauern - das MUSS dranstehen, sonst
 # waehlt ihn jemand aus und denkt, das Frontend haengt.
-de = tabelle.get("sys_thumb_prewarm_action", {}).get("de", "").lower()
-check("der Menuepunkt nennt die Dauer", "minuten" in de or "dauert" in de, de)
+# (Build 468: die Zeile ist kurz, es steht in der Erklaerung dazu.)
+import fe.system_texte as _ST                            # noqa: E402
+import fe.system_texte_en as _EN                         # noqa: E402
+de = _ST.erklaerung_zu("thumb_prewarm")[1]["text"].lower()
+en = _EN.erklaerung_zu("thumb_prewarm")[1]["text"].lower()
+check("die Erklaerung nennt die Dauer",
+      ("minute" in de or "dauer" in de or "stunde" in de)
+      and ("minute" in en or "hour" in en), (de, en))
 # Und der Abbruch-Hinweis muss sagen, dass nichts verlorengeht.
 de_ab = tabelle.get("thumb_prewarm_cancel", {}).get("de", "").lower()
 check("der Abbruch-Hinweis beruhigt ueber das schon Gerechnete",

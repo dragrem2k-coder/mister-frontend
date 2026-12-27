@@ -661,7 +661,7 @@ try:
     r = installer("--osd")
     aus = r.stdout.decode("utf-8", "replace")
     check("mit --osd wird es versucht, und auf dem PC sauber abgelehnt",
-          r.returncode == 0 and "Beta 1" in aus
+          r.returncode == 0 and name in aus
           and not os.path.exists(os.path.join(fat, "dragend_osd")),
           aus[-600:])
 

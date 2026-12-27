@@ -69,7 +69,11 @@ def ra_zusatz():
 
 import fe.menu as MENU                                   # noqa: E402
 import fe.input as INP                                    # noqa: E402
+import fe.translations as _TR                            # noqa: E402
 from fe.translations import TRANSLATIONS as TEXTE                         # noqa: E402
+# Build 468: immer deutsch, egal welche Sprache auf diesem Rechner gerade
+# eingestellt ist (Tests legen sie in /media/fat/frontend ab)
+_TR.CURRENT_LANG = "de"
 
 _FRONTEND_PY = io.open(os.path.join(_FE, "frontend.py"),
                        encoding="utf-8").read()
@@ -104,8 +108,14 @@ def systemmenue():
     baum = MENU.system_items(music_enabled=True, music_source="mp3")
     gruppen = []
     for name, knoten in baum["folders"].items():
-        eintraege = [eintrag[0] for eintrag in (knoten.get("items") or ())]
-        gruppen.append((name, eintraege))
+        if knoten.get("suche"):      # Build 468: dieselben Punkte noch einmal
+            continue
+        gruppen.append((name, [e[0] for e in (knoten.get("items") or ())]))
+        for unter, k in (knoten.get("folders") or {}).items():
+            gruppen.append(("%s → %s" % (name, unter),
+                            [e[0] for e in (k.get("items") or ())]))
+    from fe.translations import t
+    gruppen.append((t("sys_direkt"), [e[0] for e in baum["items"]]))
     return gruppen
 
 

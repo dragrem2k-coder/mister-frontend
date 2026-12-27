@@ -93,7 +93,7 @@ Die drei Läufe liegen innerhalb von **2 %** beieinander.
 
 578×770 ist der Kasten der Boxart-Spalte auf 1080p, 176×235 eine
 Rasterkachel. „Nearest" ist das scharfe Verkleinern für Röhren
-(*System → Anzeige & Sound*) — am großen Kasten 4,3-mal, an der Kachel
+(*System → Cover & Spieldaten → Erweitert*) — am großen Kasten 4,3-mal, an der Kachel
 11-mal billiger als das weiche Mitteln.
 
 | Miniatur-Cache (Lauf 3) | |

@@ -243,7 +243,8 @@ while _rest:
     if not isinstance(_n, dict):
         continue
     _alle.extend(_n.get("items") or ())
-    _rest.extend((_n.get("folders") or {}).values())
+    _rest.extend(k for k in (_n.get("folders") or {}).values()
+                     if not k.get("suche"))     # Build 468
 _treffer = [e for e in _alle if len(e) > 1 and e[1] == "zaparoo"]
 check("der Menuepunkt steht im Systemmenue", len(_treffer) == 1,
       "%d von %d Eintraegen" % (len(_treffer), len(_alle)))

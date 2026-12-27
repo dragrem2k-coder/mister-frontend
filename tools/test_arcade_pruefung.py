@@ -389,11 +389,11 @@ try:
     finally:
         f.inp.read_action = _ra
         AR.BERICHT_FILE = _bericht
-    wartung = MENU.system_items()["folders"][fm.t("sys_group_maintenance")]
+    wartung = MENU.system_items()["folders"][fm.t("sys_group_games")]
     arten = [k for _l, k, _a in wartung["items"]]
-    check("System -> Wartung: direkt nach dem Computer-Check",
+    check("System -> Spiele & Cores: direkt vor dem Computer-Check",
           "arcade_check" in arten
-          and arten.index("arcade_check") == arten.index("computer_check") + 1,
+          and arten.index("arcade_check") == arten.index("computer_check") - 1,
           arten)
     q = open(fm.__file__, encoding="utf-8").read()
     check("beide Wege fangen einen Fehler ab",

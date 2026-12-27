@@ -97,14 +97,16 @@ check("Vorgabe AUS", KB.an() is False)
 def stats_kinds():
     sysm = MENU.system_items(False, "local", "")
     for _n, node in sysm["folders"].items():
+        if node.get("suche"):            # Build 468: alles noch einmal
+            continue
         kinds = [k for _l, k, _a in node["items"]]
-        if "diary" in kinds:
+        if "kultboy_an" in kinds:
             return kinds, node["items"]
     return [], []
 
 
 kinds, items = stats_kinds()
-check("Schalter im Systemmenue (Statistiken & Erfolge)",
+check("Schalter im Systemmenue (Cover & Spieldaten)",
       "kultboy_an" in kinds and fm.t("sys_kultboy_aus")
       in [l for l, _k, _a in items])
 fe = H.make_frontend(page=1)

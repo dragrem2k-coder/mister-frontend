@@ -400,8 +400,8 @@ every Dragend update, your switches are kept.
 
 | Where | What |
 |---|---|
-| *System → Options* | "Dragend OSD" (until the next power-off), "Dragend OSD at power-on", "Skip the original menu" |
-| *System → Display & sound → Menu video* | HDMI, HDMI + CRT or CRT only |
+| *System → Start & updates* | "Dragend OSD" (until the next power-off), "Dragend OSD at power-on", "Skip the original menu" |
+| *System → Picture & CRT → Menu video* | HDMI, HDMI + CRT or CRT only |
 | *below that* | "Sharper CRT (640)", "Soft fades on the CRT", "Fade in covers" |
 
 "Skip the original menu" is off by default. It adds a block to `MiSTer.ini` (with
@@ -413,8 +413,8 @@ do?" in the context menu explains every entry. Everything else is on the card in
 
 | What you want | How |
 |---|---|
-| Just for now | Set *System → Options → Dragend OSD* to OFF |
-| No longer at power-on | Set *System → Options → Dragend OSD at power-on* to OFF |
+| Just for now | Set *System → Start & updates → Dragend OSD* to OFF |
+| No longer at power-on | Set *System → Start & updates → Dragend OSD at power-on* to OFF |
 | Remove it completely | *Scripts → Frontend_OSD_Beta* |
 | Emergency | Delete the folder `dragend_osd` on the SD card, on a PC |
 
@@ -444,12 +444,36 @@ Arcade, Scripts, System) as a large list; Enter/A opens a category on
 page 2, where the game list is on the left and, for game systems, a wide
 boxart+info column is on the right.
 
-**The "System" category is divided into 8 thematic groups**
-(RetroAchievements, Dragend Town, Statistics & Achievements, Display & Sound, Options,
-Input & Language, Info, Maintenance) - just like with your own ROM
-subfolders, click in once, then select the desired setting. All the
-individual functions further down in this README ("System menu -> ...")
-are therefore one click deeper than before, but otherwise unchanged.
+**Since build 468 the "System" category is divided into 15 groups**, each
+with at most twelve lines - just like with your own ROM subfolders, click
+in once, then select the desired setting. What you rarely need is in the
+group under **Advanced** (at the bottom). Directly under *System*, without
+a folder, are **Open MiSTer OSD**, **Restart MiSTer** and **Quit
+Dragend**.
+
+| Group | Contains, among other things |
+|---|---|
+| Appearance | Colour scheme, background, font, fine details, glow, time machine, Christmas decoration, loading screen, boot logo |
+| Lists & main page | Views, order and hide categories, folders and favourites first, one entry per title, scroll speed, button legend; the filters in *Advanced* |
+| Picture & CRT | Menu video (HDMI/CRT), margins, CRT test pattern, menu resolution |
+| Music & sound | Music, music source, volume, navigation sounds, scrolling title, equalizer |
+| Covers & game data | Download covers and game info, prepare and check thumbnails, foreign artwork, magazine reviews; clear thumbnails and the PC job in *Advanced* |
+| Games & cores | Rescan the game list, find ROM folders, ROM watch, choose the core per system, core overview, arcade check, computer check, delete games; Zaparoo in *Advanced* |
+| Attract & random | Attract mode with delay, content and systems, Zufalls-Zock systems, draw suspense |
+| Input & language | Language, button assistant, swap confirm/cancel, controller test, exit on the pad |
+| Network & stream | Network & Bluetooth, browser management, browser PIN, stream overlay, screen mirror |
+| Start & updates | Autostart, wait for NAS, timezone, updates, bring back the previous version, setup wizard, with the beta the Dragend OSD |
+| Backup & help | First aid, backup & move, game saves, storage overview, clean up, report a bug, redraw display |
+| RetroAchievements | RA on/off, account, popups & display |
+| Dragend Town | Board, post, quiz, netplay rooms, what gets posted |
+| Statistics & achievements | Trophy room, year in review, game diary, top 10 lists, milestones, ratings |
+| Info | Help/overview, presentation, version and build, credits, secrets, Invade-a-Load |
+
+**Find a setting (since build 468):** the topmost folder in the system
+menu. It asks for a few letters - on the pad with the letter picker, on
+the keyboard just type - and shows every setting that matches, with its
+group in brackets. It also finds what is only mentioned in the
+explanation. The hits can be changed right there.
 
 **"Continue Playing" at the very top of the main menu** (if present):
 specifically suggests the game you last started but haven't yet marked as
@@ -565,7 +589,7 @@ five channels (Game, OCReMix, Covers, Chiptune, All). It runs via the
 same `mpg123` as MP3 playback, so it needs no additional software - just
 an internet connection.
 
-**Switching:** In the System menu under **Display & Sound -> "Music source"**.
+**Switching:** In the System menu under **Music & sound -> "Music source"**.
 The entry cycles in turn: MP3 (local files) -> Radio: Game -> OCReMix ->
 Covers -> Chiptune -> All -> back to MP3. The chosen setting persists
 across restarts.
@@ -632,7 +656,7 @@ images. Anything that is not an image is not written but passed on to
 the next stage.
 
 **Foreign artwork and game data from the device** can be turned off
-under *System -> Display & sound -> "Foreign artwork/data"*. The default
+under *System -> Covers & game data -> "Foreign artwork"*. The default
 is **on**: the source only fills gaps and never replaces your own
 artwork.
 
@@ -656,11 +680,11 @@ version the entries may be labelled slightly differently. Why these:
   description** (`gameinfo.tsv`).
 - **Update All keeps them up to date** – every run adds what is new.
 
-Whatever is still missing afterwards, *System → Maintenance →
-"Download box art"* fetches; anything Update All already delivered is
+Whatever is still missing afterwards, *System → Covers & game data →
+"Download covers"* fetches; anything Update All already delivered is
 recognised and not downloaded again.
 
-**In the background (since build 435).** *Download box art* and the box
+**In the background (since build 435).** *Download covers* and the box
 art step of the setup assistant first offer **"Load in the background"**.
 The download then runs at the lowest priority next to the frontend; you
 can keep scrolling and playing. Covers appear bit by bit, and a message
@@ -684,7 +708,7 @@ to be copied, renamed or converted: if the cover is there, it is shown
 
 **This is an option, not a requirement.** If you don't use Update All,
 simply download the covers as described above via *System →
-Maintenance → "Download boxart"* — the result is the same. And if you
+Covers & game data → "Download covers"* — the result is the same. And if you
 have both, there is no conflict: your own artwork always wins, the
 database only fills gaps.
 
@@ -707,12 +731,12 @@ later it is there.**
 **One limit belongs with that:** what gets detected is a file being
 *added, removed or renamed*. If an existing file is replaced in place
 by a better one with the **same name**, the folder's modification time
-does not change — then use *System → Maintenance → "Re-read game
+does not change — then use *System → Games & cores → "Rescan game
 list"* or restart.
 
 ### "Prepare thumbnails" — what it does and when it is worth it
 
-Found under *System → Maintenance → "Prepare thumbnails"*.
+Found under *System → Covers & game data → "Prepare thumbnails"*.
 
 **In the background (since build 436).** The item first offers **"In
 the background"**: the frontend stays usable, thumbnails are made at the
@@ -751,7 +775,7 @@ and a wish for smooth browsing, let it run once overnight.
 would be seven thumbnails per cover — with a large collection the run
 would sit at the cache limit (150,000 files) and end up evicting what
 it computed at the start. So the run includes the coverflow **only if
-it is the configured view** (*System → Display & Sound → "Game list view"*)
+it is the configured view** (*System → Lists & main page → "Game list view"*)
 **or has been used in a category since the last start** (since build
 322 — before, only the default counted). If you never use it, it costs
 no space. Independently of that, since build 319 the frontend prepares
@@ -773,7 +797,7 @@ both are fixed:
   thumbnails" counts beforehand how many your collection needs, and the
   limit grows with it (plus 15 % headroom, at most 600,000).
 
-**Check thumbnails (since build 376).** *System → Options → "Check
+**Check thumbnails (since build 376).** *System → Covers & game data → "Check
 thumbnails (per category)"* shows, for the current mode, how many
 covers each category has and whether their thumbnails are already on
 the card – green "all ready", red "… missing", grey "no covers". The
@@ -793,8 +817,7 @@ Before, the picture seemed to stand still in this phase.
 on the MiSTer*, then *Start* – a PC, tablet or phone computes the
 missing thumbnails and stores them on the MiSTer. See 13j.
 
-The cache can be cleared under *System → Maintenance → "Clear
-thumbnail cache"* — separately for CRT and HDMI.
+The cache can be cleared under *System → Covers & game data → Advanced → "Clear thumbnails"* — separately for CRT and HDMI.
 **If you use both CRT and HDMI, run both lines** - without the `hd` run,
 the frontend on HDMI simply upscales the small covers intended for the
 tube (looks pixelated). With `hd`, both sizes exist side by side (`art/`
@@ -847,7 +870,7 @@ structure:
   USA/Europe. Applies uniformly to the frontend scan AND all three
   boxart/info tools.
 
-Additionally optional in the System menu: **"Curated list (DB-matched
+Additionally optional in the System menu: **"Known games only (DB-matched
 only)"** shows only games with a match in the libretro database - like
 the XML database per system used to be in Hyperspin. If a system has no
 metadata loaded at all, it is NOT filtered (no risk of an empty list).
@@ -941,7 +964,7 @@ either on the CRT or on HDMI (games themselves still run on both outputs
 simultaneously, independent of the menu).
 
 **Safety net against "no signal":** If you switch from HDMI to CRT via
-System -> Display & sound while no CRT is actually connected, the
+System -> Picture & CRT while no CRT is actually connected, the
 TV/monitor stays black after the automatic reboot - and since real CRT
 detection isn't technically possible on the MiSTer, you'd be locked out
 without physical access to the hardware. That's why the frontend shows a
@@ -1006,15 +1029,15 @@ with the C part disabled) the old path with the hard edge takes over
 automatically — the image is then the one from build 298.
 
 If that's too busy for you: the pulsing highlight and the equalizer bars
-can each be turned off individually via System -> Display & sound (handy
+can each be turned off individually via System -> Appearance and Music & sound (handy
 e.g. for testing whether that helps HDMI scrolling). The glow effect and
 drop shadow stay code-only for now - let me know if you'd like a menu
 switch for those too.
 
 ## 8d. Attract mode / screensaver
 
-After 90 seconds without input (adjustable under *System -> Options
--> "Attract delay"*, from 30 seconds to 15 minutes), a random game automatically appears
+After 90 seconds without input (adjustable under *System -> Attract & random
+-> "Attract starts after"*, from 30 seconds to 15 minutes), a random game automatically appears
 full-screen with cover, title and system name - then changes every 6
 seconds (avoiding repeats as long as more than one game is present). Any
 key exits attract mode immediately and takes you back exactly to where
@@ -1038,8 +1061,8 @@ game shown (with the same core question as the random start),
 **Left/Right** switches the system (systems without a single cover are
 skipped). Any other button just wakes it up as before.
 
-**Since build 419 with gameplay too.** Under *System → Options →
-"Attract mode shows"* you choose:
+**Since build 419 with gameplay too.** Under *System → Attract & random →
+"Attract shows"* you choose:
 
 | Setting | What happens |
 |---|---|
@@ -1047,7 +1070,7 @@ skipped). Any other button just wakes it up as before.
 | **covers + gameplay** | 30 seconds of covers, then the game shown runs (or another one if this one can't), then covers again … |
 | **gameplay only** | one game after the other, with the cover briefly in between |
 
-How long a game runs is set right below: *"Attract gameplay per game"*,
+How long a game runs is set right below: *"Gameplay per game"*,
 30 seconds to 3 minutes (default: 1 minute; the item only appears when
 gameplay is chosen). Good to know:
 
@@ -1077,8 +1100,7 @@ gameplay is chosen). Good to know:
 - If a game fails to start three times in a row, the attract mode stays
   with the covers for this round.
 
-**Since build 421: which systems.** Under *System → Options → "Attract
-mode: systems"* you turn each system on or off – for example only SNES
+**Since build 421: which systems.** Under *System → Attract & random → "Attract systems"* you turn each system on or off – for example only SNES
 and NES. This applies to covers and gameplay alike; arcade is in the list
 too (arcade games only run as gameplay). Controls as with Zufalls-Zock:
 up/down selects, A or left/right toggles, at the top "All systems
@@ -1178,7 +1200,7 @@ The frontend looks for ROMs in the usual folders per system –
 the USB drives and the network drive. If a folder has another name
 ("Super Nintendo", "SFC", "Sega Genesis") or sits elsewhere (e.g.
 `/media/usb0/ROMs/snes` or `/media/fat/Retro/Nintendo/SNES`),
-**System → Maintenance → "Find ROM folders"** finds it:
+**System → Games & cores → "Find ROM folders"** finds it:
 
 - recognised **by its name** (case, spaces and dashes do not matter) or
   **by the files** in it (at least three with an extension only one
@@ -1246,7 +1268,7 @@ background music.
 
 **Volume without stutter (since build 420).** The volume is baked into
 the tones themselves (the player has no volume control). Up to build 419
-every press on *Display & sound → Volume* deleted all tones and
+every press on *Music & sound → Volume* deleted all tones and
 recalculated them sample by sample – seconds on the MiSTer, during which
 the frontend briefly hung. Now they are calculated once per start and
 afterwards only rescaled; from the second press on that takes a few
@@ -1255,7 +1277,7 @@ milliseconds, and no tone is ever missing meanwhile.
 ## 8h-2. Random Pick: the draw with sound (Build 246)
 
 *Random Pick — draw a game* can take its time instead of answering at
-once. Under *Options*: **Draw suspense** — off, or 1 to 5 seconds.
+once. Under *Attract & random*: **Draw suspense** — off, or 1 to 5 seconds.
 
 While it draws, the titles run past like a wheel and a sound plays with
 them; the covers of the candidates are shown. Any key cancels, and
@@ -1281,8 +1303,8 @@ python3 /media/fat/frontend/sound_probe.py
 
 ### Which systems it draws from (Build 354)
 
-In the System menu under *Options*, right below the draw suspense:
-**"Zufalls-Zock: systems: all"**. It lists every system that has games,
+In the System menu under *Attract & random*, right above the draw suspense:
+**"Zufalls-Zock systems: all"**. It lists every system that has games,
 with their number – **A** or **Left/Right** switches one on or off, at
 the top there are "All systems on" and "All systems off", **B** saves.
 At the bottom you see how many games are then in the pot.
@@ -1303,7 +1325,7 @@ title wraps, and the cover ends above the hint.
 
 ## 8h-3. Arranging the main page yourself (Build 250)
 
-System menu, under *Options*: **"Main page: sort and hide categories"**.
+System menu, under *Lists & main page*: **"Order and hide categories"**.
 
 You get a list of all categories in their current order:
 
@@ -1392,7 +1414,7 @@ project**, not part of Dragend: it reads NFC tags on the MiSTer and
 starts whatever game is written on them. Put the card down, the game
 runs.
 
-The system menu entry under *Options* names the state — **not
+The system menu entry under *Games & cores → Advanced* names the state — **not
 installed**, **service not registered**, **not running** or **running** —
 so you do not have to go in to find out whether it is ready.
 
@@ -1513,8 +1535,7 @@ the same cover path, and the thumbnail is computed per path — so once
 for the whole folder instead of not at all. Before, every entry cost
 three futile file accesses.
 
-**To switch off:** *System → Display & sound → "Inherit cover from the
-base game"*, right below the foreign sources. Off means placeholders,
+**To switch off:** *System → Covers & game data → "Cover from the base game"*, right below the foreign sources. Off means placeholders,
 as before.
 
 To switch it off: `touch /media/fat/frontend/gamelist_aus` — no update
@@ -1535,7 +1556,7 @@ frontend checks in its idle moment, whenever you are not pressing
 anything, **every 4 seconds** (every 20 until build 360) – that is
 needed for network shares: Linux does not report what a PC copies
 onto the NAS. If something did, a message
-appears, and the system menu under *Maintenance* then offers **"Rescan
+appears, and the system menu under *Games & cores* then offers **"Rescan
 only what changed (SNES)"** — the same entry the storage watch uses.
 
 **And since build 296 it re-reads by itself.** Until then you had to
@@ -1568,8 +1589,8 @@ its own reason:
 copy ends (card, USB), on a network share about **6–10 seconds**. Only
 the changed system is re-read.
 
-**Switchable** in the system menu under *Maintenance*, right below the
-watch: **"Re-read ROM changes automatically: ON/OFF"**. The entry only
+**Switchable** in the system menu under *Games & cores → Advanced*:
+**"Re-read changes automatically: ON/OFF"**. The entry only
 appears while the watch itself is on.
 
 ### Why it used not to be automatic
@@ -1613,7 +1634,7 @@ background thread of its own: over USB or a NAS one check can take half
 a second, and everything else stood still that long before - visible as
 the Christmas snow pausing every few seconds. If
 you want to avoid even that (a very slow USB drive, a network share
-that spins down), switch it off under *Maintenance → Watch for ROM
+that spins down), switch it off under *Games & cores → Watch for ROM
 changes*.
 
 **Update All from the MiSTer OSD (since build 398).** If you start a
@@ -1660,12 +1681,12 @@ the scheme as `dragend_farbschema.json`, **Import** loads such a file
 back into the form – to swap with friends. It is stored in the same file
 as on the TV, `/media/fat/frontend/theme_eigen.json`.
 
-Under *Display & Sound*, directly below the colour-scheme line, there are
-two more entries:
+Under *Appearance* there are two more entries for the colour scheme (the
+first one in *Advanced*):
 
 | Entry | Action | What it does |
 |---|---|---|
-| Save current colours as your own scheme | `theme_eigen_speichern` | Takes the active scheme as a basis and makes one of your own from it |
+| Save colours as your own scheme | `theme_eigen_speichern` | Takes the active scheme as a basis and makes one of your own from it |
 | Edit your own colour scheme | `theme_eigen_bearbeiten` | Opens the editor |
 
 In the editor you change the colours **while the frontend runs** and see
@@ -1681,7 +1702,7 @@ colour. *Save and activate* stores it.
 The frontend reads the `.pf` character sets from **`/media/fat/font`** —
 the same ones MiSTer's OSD uses — and can draw in one of them.
 
-- Entry *Font* (action `schrift`) under *Display & Sound*.
+- Entry *Font* (action `schrift`) under *Appearance*.
 - Three choices: **own** (the frontend's built-in font), **like the
   MiSTer OSD** (whichever MiSTer is using) or a specific file.
 - The picker shows a **sample line** (`0O 1lI 8B 5S Gg Qq 123 ABC abc`) —
@@ -1698,7 +1719,7 @@ the same ones MiSTer's OSD uses — and can draw in one of them.
 MiSTer's own `.png` masks can be laid over the frontend's picture as a
 grid — the same look the cores reproduce on a tube.
 
-- Entry *Shadow mask* (action `masken`) under *Display & Sound*.
+- Entry *Shadow mask* (action `masken`) under *Appearance → Advanced*.
 - Read from **`/media/fat/Shadow_Masks`**, plus the **MiSTer presets**
   from `/media/fat/Presets` as an entry of their own ("MiSTer presets
   (recommendations)") — exactly the selection MiSTer itself recommends.
@@ -1716,8 +1737,8 @@ Your own images behind the list — not to be confused with the system
 backgrounds from section 7, which have been gone since Build 87.
 
 - Put images into **`/media/fat/frontend/backgrounds`** (PNG or JPEG).
-- Entry *Background image* (action `hintergrund`) under *Display &
-  Sound*: pick one, cycle through all of them, or *off*.
+- Entry *Background image* (action `hintergrund`) under
+  *Appearance*: pick one, cycle through all of them, or *off*.
 - The image is **dimmed and cropped** so the text on top stays readable;
   with several present they are cycled.
 - **It costs nothing while drawing.** The background lives in the shadow
@@ -1746,13 +1767,14 @@ stay in the frontend's own file.
 
 ## 8z. Cores: choosing a build and updating
 
-Two entries under *Options*:
+These entries are under *Games & cores* (`update_all` under *Start &
+updates*, the RA core under *Advanced*):
 
 | Entry | Action | What it does |
 |---|---|---|
-| Core overview (what is installed, how old) | `core_uebersicht` | A **read-only page listing every** installed core: folder, name, build and age in days. **OK** switches the sorting (age / name / folder), left/right pages. Anything older than a year is highlighted. The date comes from the file name on **your** card — the page deliberately says **nothing** about what is available online |
-| Cores: choose the build per system | `cores` | If several builds of a core are on the card, you pick per system which one is launched — with left/right. "automatic" takes the newest. If the chosen file is missing because `update_all` cleared it away, the line says so and the choice falls back to automatic. **Since build 312 the page lists every system**, and the **filter button** (F6 / Select+L2) cycles *all*, *several builds* and *without core*. A gap reads "no core on the card"; systems with a RetroAchievements build are marked **[RA]** |
-| NES/SNES via RA core (stopgap): AUTO/OFF | `ra_umgehung` | **Since build 378, default OFF from build 385.** Starts the NES/SNES standard and netplay core via the RA core. Not needed since build 385 – the cause was the index in the launch file (section 13h) |
+| Core overview | `core_uebersicht` | A **read-only page listing every** installed core: folder, name, build and age in days. **OK** switches the sorting (age / name / folder), left/right pages. Anything older than a year is highlighted. The date comes from the file name on **your** card — the page deliberately says **nothing** about what is available online |
+| Choose the core per system | `cores` | If several builds of a core are on the card, you pick per system which one is launched — with left/right. "automatic" takes the newest. If the chosen file is missing because `update_all` cleared it away, the line says so and the choice falls back to automatic. **Since build 312 the page lists every system**, and the **filter button** (F6 / Select+L2) cycles *all*, *several builds* and *without core*. A gap reads "no core on the card"; systems with a RetroAchievements build are marked **[RA]** |
+| NES/SNES via RA core: AUTO/OFF | `ra_umgehung` | **Since build 378, default OFF from build 385.** Starts the NES/SNES standard and netplay core via the RA core. Not needed since build 385 – the cause was the index in the launch file (section 13h) |
 | Run update_all (cores and firmware) | `update_all` | Launches the **existing** script — nothing is reimplemented. The label names the last run ("23 days ago") so that "do I need this now?" can be answered without looking. If `update_all` is not installed, the line says that |
 
 **A network query "are there core updates?" is deliberately absent.**
@@ -1775,7 +1797,7 @@ is in **section 8h-7**.
 
 ## 8q. Autostart on/off
 
-System menu, under *Options*: **Autostart: ON/OFF**. On means the
+System menu, under *Start & updates*: **Autostart: ON/OFF**. On means the
 frontend starts together with the MiSTer; off means it does not, and you
 start it from the OSD under *Scripts*.
 
@@ -1846,7 +1868,7 @@ already:
   card. Only the first start through the fast start after power-on is
   kept - since build 363 a bench (started directly) no longer overwrites
   it; in build 362 it did when it ran within the first two minutes.
-- **MiSTer background: Dragend** (System -> Display & sound). The
+- **MiSTer background: Dragend** (System -> Appearance -> Advanced). The
   picture behind MiSTer's OSD in Dragend style - almost black, the logo
   at the bottom right, where neither the OSD nor MiSTer's own logo sit.
   It writes `/media/fat/menu.png`, **but only if there is no
@@ -1933,7 +1955,8 @@ number, plus graphics, sound and so on if you like. Everything can be
 **switched off** – and after an update it starts **off**.
 
 **Switching it on:** System → Statistics & achievements → press
-`Ratings: OFF`. A new installation asks once in the setup assistant.
+`Ratings: OFF` (everything else about ratings is in the *Rating settings*
+folder there). A new installation asks once in the setup assistant.
 While it is OFF, nothing of this shows: no question after playing, no
 percentages in the list, no test archive, no "Rate..." menu entry, and
 the ratings file is not even read. Ratings you gave are kept.
@@ -2004,7 +2027,7 @@ tested, re-tested, hits, the lemon and your charts (the five best up to
 the end of that month). Left/Right moves between issues, B goes back.
 Switch it off with `Monthly issue: ON/OFF`.
 
-**CSV export (Build 347):** `Save test archive as CSV` writes
+**CSV export (Build 347):** `Save test archive (CSV)` writes
 `/media/fat/frontend/bewertungen.csv` – semicolon separated, UTF-8 with
 BOM so Excel shows accented characters correctly. One row per game:
 system, game, all percentages, difficulty, players, verdict, second
@@ -2021,8 +2044,8 @@ View the reviews of a game from old German games magazines – magazine,
 issue, rating and the **scanned magazine page** – straight from
 [kultboy.com](https://www.kultboy.com).
 
-**Switching it on:** System → Statistics & achievements → press
-`Magazine reviews from kultboy.com: OFF`. Default is OFF. The MiSTer
+**Switching it on:** System → Covers & game data → press
+`Magazine reviews (Kultboy): OFF`. Default is OFF. The MiSTer
 needs an internet connection.
 
 **How it works:** open the context menu in the game list (X on the pad,
@@ -2100,8 +2123,7 @@ music is turned down meanwhile. It takes a good six seconds; **any
 button skips** the rest and stops the sound. The smooth vortex is
 computed by the C module (`libdragend.so` version 9 or later); without
 the C module Dragend shows a tunnel of coloured rings instead. Switch it
-off: System → Statistics & achievements → `Time travel effect (flash,
-vortex, sound): ON` (default ON; marker file when off:
+off: System → Appearance → `Time travel effect: ON` (default ON; marker file when off:
 `/media/fat/frontend/zeitreise_effekt_aus`). The trip then goes straight
 to the year.
 
@@ -2128,9 +2150,9 @@ trip then simply reads everything again.
 category with a single entry – no reading, no computing, and the memory
 file is only loaded on the first trip. Nothing goes to the network.
 
-**Hiding it:** like any category (System → Options → "Main page: sort and
-hide categories"), or switch it off completely: System → Statistics &
-achievements → `Time machine on the main page: ON` (default ON; marker
+**Hiding it:** like any category (System → Lists & main page → "Order and
+hide categories"), or switch it off completely: System → Appearance →
+`Time machine: ON` (default ON; marker
 file when off: `/media/fat/frontend/zeitmaschine_aus`).
 
 **Badges (Build 353):** the time machine and the test archive have their
@@ -2200,7 +2222,7 @@ the numbers of your collection.
 
 ### Gimmick: Invade-a-Load (since build 329)
 
-Under System → Maintenance the frontend can start **Invade-a-Load** —
+Under System → Info the frontend can start **Invade-a-Load** —
 the C64 tape loader from 1987 in which you play Space Invaders while the
 actual game loads (program Richard Aplin, music Rob Hubbard).
 
@@ -2253,7 +2275,7 @@ AmigaVision's own menu.
 not start by themselves. OK starts, ESC does not. Typing needs a
 keyboard on the MiSTer.
 
-**Computer check** under System → Maintenance shows, per computer, what
+**Computer check** under System → Games & cores shows, per computer, what
 is there and what is missing: the core, the games folder, the
 AmigaVision installation with its list and `shared/`, the ao486 boot
 ROMs (`boot0.rom`, `boot1.rom` in `games/AO486/`) and how many 0MHz
@@ -2272,7 +2294,7 @@ nothing is unpacked. Result per game: **Should start**, **May start**
 (a part is there but with another checksum – another version of the ROM
 set) or **Will not start like this**, with the reason. **Not checked:**
 the md5 of the assembled ROM. One game: context menu (X on the pad, F1)
-→ **Check arcade game**. All games: System → Maintenance → **Arcade
+→ **Check arcade game**. All games: System → Games & cores → **Arcade
 check**, with progress (Back cancels); the details go to
 `/media/fat/frontend/arcade_pruefung.txt`. The check **changes
 nothing** on the card apart from that report.
@@ -2551,7 +2573,7 @@ players, with pictures).
 
 ### Town window and friend messages (since build 405, bot 1.5)
 
-**The Town window** – *System → Dragend Town → Town window* or in the context
+**The Town window** – *System → Dragend Town → History & messages* or in the context
 menu (X on the pad, F1) on the main page and in every list: the history like
 the Discord channel, newest at the bottom – who plays what, achievements,
 netplay searches and messages, also those straight from Discord. Refreshes
@@ -2571,7 +2593,7 @@ stays a text list.
 
 **Post: friend messages** – messages from player to player.
 
-1. *System → Dragend Town →* switch on **Receive friend messages** (or in
+1. *System → Dragend Town → Advanced →* switch on **Receive messages** (or in
    the browser, Town tab). Only then can others write to you and you to them.
 2. Open *Post* (or **Y** in the Town window): **Write a new message** → pick
    the recipient (a * means: online right now) → keyboard or quick message.
@@ -2581,7 +2603,7 @@ stays a text list.
    "Post: 1"). It takes about 20 seconds at most. Opening
    the post marks everything as read. Pick a message: **Reply**, **Delete**
    or **block** the sender. Under *Blocked players* you unblock someone.
-4. **Also as Discord direct message** (switch, only with friend messages
+4. **Also as Discord message** (switch, only with friend messages
    ON): every new friend message also arrives as a direct message from the
    bot – handy when you are not at the MiSTer.
 
@@ -2661,8 +2683,8 @@ Where it shows up:
   else rated the game). Left the town rating in big with the stamp,
   right every tester with score, meter, verdict and single scores – you
   in the accent colour. On a CRT as a text page.
-- **Compare tastes:** *System → Dragend Town → Compare tastes with a
-  player* (`town_vergleich`). Pick a player: how many games you both
+- **Compare tastes:** *System → Dragend Town → Compare
+  tastes* (`town_vergleich`). Pick a player: how many games you both
   rated, how similar your taste is (100 % = always the same score), the
   three biggest disagreements and what they like that is in your
   collection and you have not rated yet.
@@ -2935,7 +2957,7 @@ small thank-you, not a secret like the developer room from section 8n.
 ## 8r. Views
 
 The **game list** has four views, the **main page** six. Each on its
-own switch (*System -> Display & Sound*), and both also on **F10**
+own switch (*System -> Lists & main page*), and both also on **F10**
 (**Select+Y** on the pad).
 
 ### The game list
@@ -2964,8 +2986,8 @@ slower, not jerky.
 
 ### The main page has six views
 
-Since build 316 all six sit on **one** switch — *System -> Display &
-Sound -> "Main page view"*, or **F10** (**Select+Y** on the pad):
+Since build 316 all six sit on **one** switch — *System -> Lists &
+main page -> "Main page view"*, or **F10** (**Select+Y** on the pad):
 
 | View | Look |
 |---|---|
@@ -3009,7 +3031,7 @@ grid and gallery stay on the badges entirely.
 **There are two ways to switch, and they deliberately do different
 things:**
 
-- The **menu** under *System -> Display & sound* -> "Game list view" and
+- The **menu** under *System -> Lists & main page* -> "Game list view" and
   "Main page view" sets the **default** - it applies everywhere and
   after the next start.
 - **F10** (or **Select+Y** on the pad) switches **only what you are
@@ -3050,7 +3072,7 @@ build 444 – every folder now has a picture with its name. In the list
 view there is still just the list, with no picture beside it. Scripts and
 the system menu always stay a list.
 
-> **Tip:** After switching, run *System -> Options -> "Prepare
+> **Tip:** After switching, run *System -> Covers & game data -> "Prepare
 > thumbnails"* - each view needs the images in a different size. The
 > menu item prepares list, grid and gallery in one go (and the
 > coverflow if it is the configured view or has been used since the
@@ -3076,7 +3098,7 @@ the system menu always stay a list.
 > PNGs.
 >
 > **Card space:** budget about 0.3-0.8 MB per cover. If that gets too
-> much, *System -> Maintenance -> "Clear cache"* removes all of it
+> much, *System -> Covers & game data -> Advanced -> "Clear thumbnails"* removes all of it
 > again; the only thing lost is computing time.
 
 ---
@@ -3104,7 +3126,7 @@ right here:
 - **What does this do?** (in the system menu, since build 369 – at the
   top): shows the explanation of the marked item from
   `docs/Dragend_System_explained_EN.pdf`, with its default and notes; on
-  a group folder (e.g. *Maintenance*) the group's introduction. Since
+  a group folder (e.g. *Appearance*) the group's introduction. Since
   build 462 in English when Dragend is set to English, otherwise in
   German.
 
@@ -3200,8 +3222,8 @@ the pad.
 
 ## 8r-3. Four small things about the list (Build 256)
 
-All four live in the system menu under *Display & Sound*, right below
-the two view settings.
+All four live in the system menu under *Lists & main page*; the margins are
+under *Picture & CRT*.
 
 **Scroll speed** — 0.5x to 4x. The value is a **factor**, not a fixed
 number of steps: since Build 93 the frontend measures how long a frame
@@ -3348,7 +3370,7 @@ resolution it disappears by itself when things get tight.
 bottom, the legend goes away for as long as the message is there — and
 comes back on its own afterwards.
 
-Switch it off in the system menu under *Display & Sound → Button
+Switch it off in the system menu under *Lists & main page → Button
 legend*. On by default: it is there for the people who do not yet know
 which button does what.
 
@@ -3381,7 +3403,7 @@ From **December 1 to January 6** the frontend decorates itself:
   <img src="../screenshots/preview_18_weihnachten.png" width="560" alt="Main page with the Christmas decoration">
 </p>
 
-Set it in the system menu under *Display & Sound → Christmas
+Set it in the system menu under *Appearance → Christmas
 decoration*: **automatic (Dec 1 - Jan 6)** (default), **always on** or
 **off**. The setting is stored in `/media/fat/frontend/weihnachten`.
 
@@ -3420,7 +3442,7 @@ Everything is drawn and generated by Dragend itself – no picture, logo or
 sound of a real console. Cartridge and CD therefore only carry the system
 name and Dragend's system colour.
 
-**Setting:** *System → Display & sound → Loading screen*: **ON** (default) –
+**Setting:** *System → Appearance → Loading screen*: **ON** (default) –
 picture and sound; **PICTURE ONLY** – no sound; **OFF** – starts as before.
 Stored in `/media/fat/frontend/ladebild`.
 
@@ -3494,7 +3516,7 @@ the core handles that through MiSTer's own OSD. One tip from the
 forum that helps: with the parts in the same folder, the MegaCD core
 does not have to reload the BIOS when switching.
 
-Switch it off under *Maintenance → Bundle multi-disc games*. The
+Switch it off under *Lists & main page → Bundle multi-disc games*. The
 setting is part of the game list's fingerprint, so it takes effect at
 the next read.
 
@@ -3666,11 +3688,11 @@ Three deliberate decisions:
   the text appears once you stop.
 
 It can be switched off with the same toggle as the foreign artwork:
-*System → Display & sound → "Foreign artwork/data"*.
+*System → Covers & game data → "Foreign artwork"*.
 
 ## 8u. Covers while scrolling (since Build 138)
 
-*System → Display & sound → "Cover while scrolling"*, default **off**.
+*System → Lists & main page → Advanced → "Cover while scrolling"*, default **off**.
 
 In list view the cover column is skipped while you scroll and only
 drawn once you stop — that dates back to a time when a cover could cost
@@ -3935,7 +3957,7 @@ unaffected and keep their own switches.
 **Setup:**
 1. Turn on - two equivalent ways:
    - **Directly in the frontend menu** (new, no SSH needed): System ->
-     Display & Sound -> "Stream overlay: OFF -> turn on". Takes effect
+     Network & stream -> "Stream overlay: OFF -> turn on". Takes effect
      after a frontend restart, same as the SSH way (the web server is
      only set up at startup) - the menu label says so explicitly.
    - Via SSH:
@@ -3992,7 +4014,7 @@ noticeably burden the already weak MiSTer CPU (measured: up to 830ms
 per frame, 57% slowdown of a concurrently running thread), while
 being unused there anyway since you already see the screen directly.
 
-**Setup:** its own menu entry under System -> Display & Sound
+**Setup:** its own menu entry under System -> Network & stream
 ("Screen mirror"), requires the stream overlay (12) as a prerequisite
 - the menu label points this out. Add it in OBS as an additional
 browser source with the address `http://<MiSTer-IP>:8080/mirror`,
@@ -4026,7 +4048,7 @@ affected or delayed by it.
 
 ## 13. Troubleshooting
 
-**Report a bug (since build 356).** **System → Maintenance → Report a
+**Report a bug (since build 356).** **System → Backup & help → Report a
 bug** packs everything needed to track a problem down into one file:
 `/media/fat/frontend/fehlerbericht/Dragend_Fehlerbericht_<date>.zip`.
 It holds `info.txt` (build, Python, kernel, memory, free space, drives,
@@ -4092,7 +4114,7 @@ browsing while watching, "FERTIG" therefore takes longer.
 How:
 create the file (e.g. over the network share or `touch
 /media/fat/frontend/ruckel_protokoll`), restart Dragend, use it normally
-for a while – where it stutters –, then *System → Maintenance → Report a
+for a while – where it stutters –, then *System → Backup & help → Report a
 bug* and send the report. Delete the file again afterwards.
 
 - **The key-mapping assistant freezes while configuring "Open OSD" / the
@@ -4192,7 +4214,7 @@ cause is:
 
 ## 13c. Backup & move (since build 356)
 
-**System → Maintenance → Backup & move to a new card** → **Back up now**
+**System → Backup & help → Backup & move to a new card** → **Back up now**
 saves everything Dragend remembers about you – ratings, favorites,
 collections, play times, bookmarks, saved filters, hidden entries and all
 settings – into one ZIP file:
@@ -4241,7 +4263,7 @@ have to remember it:
 
 ## 13d. Bring back the previous version (since build 357)
 
-If a new build does not run well, **System → Maintenance → "Bring back
+If a new build does not run well, **System → Start & updates → "Bring back
 the previous version"** restores the previous one: the top line shows
 the installed build, below it every saved version. Pick one, press
 **A**, then **A** again to confirm (B cancels). The MiSTer restarts
@@ -4277,7 +4299,7 @@ once more takes you back to the new state.
 *Backup & move* (13c) backs up what Dragend remembers – your **game
 saves**, however, belong to MiSTer itself, in `/media/fat/saves/` and
 `/media/fat/savestates/`. They are the one thing you cannot download
-again. **System → Maintenance → Back up game saves** copies them to a USB
+again. **System → Backup & help → Back up game saves** copies them to a USB
 stick, a USB drive or your NAS:
 
 - **Back up now** – the first time, Dragend asks **where to** (every
@@ -4314,7 +4336,7 @@ The setting is stored in `/media/fat/frontend/spielstaende.json`.
 
 ## 13f. Storage (since build 369)
 
-**System → Maintenance → Storage** shows every drive at the top – the
+**System → Backup & help → Storage overview** shows every drive at the top – the
 card (SD), USB drives and mounted NAS shares – with free and total space
 and a bar. With less than a tenth free it is shown in red: **almost
 full!**
@@ -4335,7 +4357,7 @@ Of course nothing new reaches the card at such a moment – making space
 helps.
 
 **Clean up (since build 442).** When you deleted games, their covers and
-thumbnails used to stay. **System → Maintenance → Clean up** finds them
+thumbnails used to stay. **System → Backup & help → Clean up** finds them
 and shows number and size per system. **OK** sets or clears the tick,
 **Right** shows the names, the top row cleans up after asking.
 
@@ -4359,13 +4381,13 @@ Nothing is deleted by itself. When games have gone, Dragend says so once
 in the status line.
 
 **Delete games (since build 451).** Off by default. Allow it once under
-**System → Maintenance → Delete games**, then **X** on a game offers
+**System → Games & cores → Delete games**, then **X** on a game offers
 **Delete game …** – for consoles, computers and arcade.
 
 - You first see which files it is and how big they are. If there are
   several versions, you choose: only this one or all of them.
 - **It goes to a bin first**, on the same drive (`dragend_papierkorb`).
-  Under **System → Maintenance → Game bin** you bring it back or delete it
+  Under **System → Games & cores → Game bin** you bring it back or delete it
   for good. Only emptying the bin frees the space.
 - **Save games always stay.** All discs, the tracks of a `.cue` and the
   music of MSU-1 games belong to the game.
@@ -4384,7 +4406,7 @@ in the status line.
 
 ## 13g. First aid (since build 377)
 
-**System → Maintenance → First aid** is for anyone who doesn't know what
+**System → Backup & help → First aid** is for anyone who doesn't know what
 is wrong. The frontend checks and shows a list, worst first: red
 **[PROBLEM]**, yellow **[TIP]**, green **[OK]**. **A** shows for each
 point what to do, **B** goes back. **Nothing is changed** – no file is
@@ -4443,7 +4465,7 @@ reboots. The OSD and the **RA core** (its own main program `MiSTer_RA`)
 are not affected, nor are other systems. **Since build 378 the frontend works around it
 itself:** if you choose the standard or netplay core for NES or SNES, it
 starts the game via the RA core (log `write_mgl: UMGEHUNG ...`). This
-applies while *System → Options → NES/SNES via RA core (stopgap)* is
+applies while *System → Games & cores → Advanced → NES/SNES via RA core* is
 **AUTO** (the default up to build 384, OFF since build 385), an RA core is on the card and the main program
 carries a version from 261202 (`$VER:` in the program; if it cannot be
 read, it counts as affected). Once MiSTer has fixed it, switch the option
@@ -4509,7 +4531,7 @@ receivers catch Select combinations themselves: an 8BitDo receiver in
 PlayStation Classic mode disconnects and reconnects on L + R + Select
 (with or without Start) – at that moment the pad does not exist for the
 MiSTer, no combination with Select can arrive. So *System → Input &
-language* has the item **"Back to frontend on the pad"**:
+language* has the item **"Exit on the pad"**:
 
 - **automatic** (default): pads in PlayStation Classic mode use **L + R +
   L2 + R2** (all four shoulder buttons, hold briefly), all other pads
@@ -4537,7 +4559,7 @@ Rueckkehr`).
 
 ## 13i. Network & Bluetooth (since build 386)
 
-**System → Maintenance → Network & Bluetooth** shows the state at a
+**System → Network & stream → Network & Bluetooth** shows the state at a
 glance:
 
 - per LAN port: connected or not, with IP address,
@@ -4567,7 +4589,7 @@ a key or a pad button. This applies to every script you start from Dragend.
 ## 13j. Browser management (since build 387)
 
 A page for PC, tablet or phone in your home network – nothing to install.
-Switch it on under **System → Maintenance → Browser management** (default
+Switch it on under **System → Network & stream → Browser management** (default
 OFF); the line then shows the address, e.g. `http://192.168.178.160:8090`.
 It is also shown under *Network & Bluetooth*.
 
@@ -4692,7 +4714,7 @@ installation. Windows may warn on the first start ("unknown publisher"):
 `pc_tools` folder run `python3 dragend_pc.py` (plus `pip install pillow
 tkinterdnd2`), on Windows `starten_pc.bat`.
 
-**Connecting:** switch on *System → Maintenance → Browser management* at
+**Connecting:** switch on *System → Network & stream → Browser management* at
 the MiSTer. In the program press **Search** – it finds the MiSTer in the
 home network by itself (first under the name "MiSTer", then in this PC's
 network) – or enter the address and **Connect**. If a browser PIN is set
@@ -4709,7 +4731,7 @@ loses nothing.
 *Thumbnails* page the button **Fetch covers and compute thumbnails**. The
 PC
 1. looks for games without a cover in all systems – the same ones
-   *Download box art* on the MiSTer would fetch (no betas, hacks or
+   *Download covers* on the MiSTer would fetch (no betas, hacks or
    Japan-only versions, the best region per game),
 2. fetches the covers itself, from the same source
    (thumbnails.libretro.com, GitHub as fallback) with the same matching
@@ -4795,7 +4817,7 @@ Only the address, the language and (if set) the PIN are stored, in
 - The ROM search goes arbitrarily deep. For speed, however, Dragend only
   checks for changes in the topmost folder level per system and in folders
   you have opened. If you only changed something deep in a subfolder, run
-  *System → Maintenance → Rescan game list* once.
+  *System → Games & cores → Rescan game list* once.
 - Arcade shows info from the MRA files; boxart also works (see section 6,
   mister_boxart.py loads it automatically).
 - Menu visible on only one video output at a time (a technical limit of
@@ -4823,7 +4845,7 @@ The frontend is normally started without options (autostart, or
 |---|---|
 | `--show` | Says **what is installed, how it is configured and how fast it runs** — as a file in `/tmp/dragend_show.txt` and on the console; since build 345 the **presentation** (see `--demo`) then runs on screen, with the numbers just measured. The fastest way to report a state without hunting over SSH |
 | `--bench` | A **fixed, repeatable measurement** across all drawing paths; report on screen and in `/tmp/dragend_bench.txt`. Since build 308 the bench **presses keys itself** (section M): 5 to 8 taps up/down, alternating, through the very same input path a real pad uses — so what happens during fast tapping is on record. Since build 319 it measures **every view** (six on the main page, four in the game list) and reports, next to the mean, the **median, the slowest step and the number of full-screen flips** per view — so a single hitch no longer vanishes in the average. Since build 320 section L lists every input device **by name** (including skipped motion sensors), section N measures **garbage collection** and section O the **list view with covers while the key is held** — before versus now. Since build 321 section P measures the **preparation work after startup** (how long a press falling into it waits at most), and section L counts how often the kernel **dropped** input. Since build 323 section Q measures **scrolling through the main page** when the window moves along. Since build 343: section R measures **opening the largest category**, section S **returning from a game** and section T **memory** (after startup, peak, while a game runs). The frontend measures every real return itself and keeps the last 20 in `/media/fat/frontend/rueckkehr_zeiten.json`; the log has one `RUECKKEHR:` line per return. Since build 344 the work after a game runs inside the pause, the first picture is drawn during the F9 delay, the frontend frees most of the cover memory when a game starts (log line `SPIEL:`), and section P breaks down its longest chunk (filesystem versus Python, the slowest calls). Since build 356 section P lists under 2c **every access outside the SD card** (USB, network) across all systems, with the five slowest. Since build 358 section U measures the **game list while the window moves along** (key held past the edge of the list) – with full-screen copies and MB per step. Since build 359 section V measures **grid, gallery and cover flow with and without reading ahead** (memory empty, key held), section B measures without it, and section S shows returns since build 359 separately – music and overlay now come after the first picture. Since build 360 section V prepares the thumbnails for the comparison itself and states how many are on the card. Since build 371 section W measures the **Christmas snow**: one snow frame and a button press with snow lying. Since build 408 section A separates remembering the drives and ROM folders, the game list and registering with the ROM watcher, and lists the Arcade tree and the other _ folders separately under **CORE-ORDNER**. Since build 445 section X compares the drawing step of every view done **piece by piece** (as before) and **in one go** (as now); sections J and K still measure piece by piece, to split it up. Since build 446 part 4 of section P measures the preparation work once more with the **second processor core** – built anew and from what was remembered. Since build 448 section U really holds the key down (the earlier measurement is in the column "einzeln"). Since build 450 section A also shows the **breakdown of the last start from power-on** (since build 452 including the parts up to the first menu picture) – the other start times come from the bench run itself, with a warm cache. The bench itself deliberately touches **nothing** on the SD card |
-| `--demo` | **The presentation** (since build 345, before that four minutes of stations without explanation): Dragend in **nine chapters** (until build 426: seven) — welcome, your game collection, **a game from the list and back** (since build 367: through the SNES list down to Super Mario World – since build 368 also when it sits in a subfolder; the presentation then opens the folder just like with the pad –, the game for 25 seconds (until build 373: 12) – then back on its own, play time and achievements are not counted –, the manual with page turning, the magazine review if its Kultboy page is already known, and a trip with the time machine if it is prepared; if any of it is missing, that part is skipped and no other game is ever started), design and settings, how fast is Dragend?, your Dragend, the result. Every chapter has designed pages in the colours of your scheme (progress bar "5 / 9") plus the **real frontend** live: main page and game list in their views, search, context menu, Zufalls-Zock, the colour schemes one after another, the system menu, help, trophy room, milestones, top 10, year in review and diary. Chapter 5 **measures** every view visibly and shows as bars how many lines per second arrive while a button is held — measured, not rated. The settings are shown in six groups (appearance, navigation, game library, performance, controls, system) with their current values, the colour schemes as small sample screens. Controls: **right/A** next, **left/B** back, **up/down** scroll, **Select** restart, **hold B for a second** or **Esc** ends; without a key everything runs by itself, the first key switches to manual. Also without SSH: **System → Info → Presentation**. Afterwards everything is as before; colour scheme and views are only shown, never saved. **Since build 420:** the game list stations and the measurement run through **SNES or Mega Drive** (random, otherwise the longest list as before); chapter 3 starts a **random SNES game** instead of Super Mario World – preferring one with a manual, a known Kultboy review and your own rating –, then manual, magazine review and new **your own review** (the rating box of the game or of your best rating; the presentation only scrolls and closes with B, nothing is saved); chapter 6 ends with **Dragend Town**: the Town menu and – with the Town bot – board and Town window (view only, nothing is sent). **Since build 427: nine chapters.** New **chapter 7 – Playing together: Town and netplay**: a page with what Town and netplay can do and how things stand for you (Town set up? netplay installed, on, how many rooms open? how do you set it up?), then Town menu, board, Town window and the **netplay rooms** live (if something is missing, the screen says what). New **chapter 8 – Everything Dragend can do**: an overview with your real values (RetroAchievements, attract mode, library, magazines and ratings, streaming, backup and care, secrets, management in the browser and Dragend PC), then **every group of the system menu** live (RetroAchievements, statistics, options, input & language, info, maintenance), **first aid, disk space, network & Bluetooth, secrets** and the **CRT test pattern**. View only there too: the presentation scrolls up and down and closes with B, it never presses A – nothing is joined, set up or saved; “Set up netplay” is only on the page. The result (chapter 9) also names Town and netplay. **Since build 466** it also runs through without a keyboard connected; before that it stayed in the manual in chapter 3. If a category appears halfway through, it still finds the groups of the system menu. |
+| `--demo` | **The presentation** (since build 345, before that four minutes of stations without explanation): Dragend in **nine chapters** (until build 426: seven) — welcome, your game collection, **a game from the list and back** (since build 367: through the SNES list down to Super Mario World – since build 368 also when it sits in a subfolder; the presentation then opens the folder just like with the pad –, the game for 25 seconds (until build 373: 12) – then back on its own, play time and achievements are not counted –, the manual with page turning, the magazine review if its Kultboy page is already known, and a trip with the time machine if it is prepared; if any of it is missing, that part is skipped and no other game is ever started), design and settings, how fast is Dragend?, your Dragend, the result. Every chapter has designed pages in the colours of your scheme (progress bar "5 / 9") plus the **real frontend** live: main page and game list in their views, search, context menu, Zufalls-Zock, the colour schemes one after another, the system menu, help, trophy room, milestones, top 10, year in review and diary. Chapter 5 **measures** every view visibly and shows as bars how many lines per second arrive while a button is held — measured, not rated. The settings are shown in six groups (appearance, navigation, game library, performance, controls, system) with their current values, the colour schemes as small sample screens. Controls: **right/A** next, **left/B** back, **up/down** scroll, **Select** restart, **hold B for a second** or **Esc** ends; without a key everything runs by itself, the first key switches to manual. Also without SSH: **System → Info → Presentation**. Afterwards everything is as before; colour scheme and views are only shown, never saved. **Since build 420:** the game list stations and the measurement run through **SNES or Mega Drive** (random, otherwise the longest list as before); chapter 3 starts a **random SNES game** instead of Super Mario World – preferring one with a manual, a known Kultboy review and your own rating –, then manual, magazine review and new **your own review** (the rating box of the game or of your best rating; the presentation only scrolls and closes with B, nothing is saved); chapter 6 ends with **Dragend Town**: the Town menu and – with the Town bot – board and Town window (view only, nothing is sent). **Since build 427: nine chapters.** New **chapter 7 – Playing together: Town and netplay**: a page with what Town and netplay can do and how things stand for you (Town set up? netplay installed, on, how many rooms open? how do you set it up?), then Town menu, board, Town window and the **netplay rooms** live (if something is missing, the screen says what). New **chapter 8 – Everything Dragend can do**: an overview with your real values (RetroAchievements, attract mode, library, magazines and ratings, streaming, backup and care, secrets, management in the browser and Dragend PC), then **every group of the system menu** live (all groups except Appearance and Dragend Town, which appear in chapters 4 and 7), **first aid, disk space, network & Bluetooth, secrets** and the **CRT test pattern**. View only there too: the presentation scrolls up and down and closes with B, it never presses A – nothing is joined, set up or saved; “Set up netplay” is only on the page. The result (chapter 9) also names Town and netplay. **Since build 466** it also runs through without a keyboard connected; before that it stayed in the manual in chapter 3. If a category appears halfway through, it still finds the groups of the system menu. |
 | `--help` | This list. The check runs **before** everything else: a typo gets you three lines and nothing more — no half start, no lock left behind |
 
 There is also a switch without an option: if the file
@@ -4855,12 +4877,164 @@ as they appear in the menu. The *Action* column names the internal
 identifier; it is useful when reporting something ("with `masken` it
 does …") and it does not change with the language.
 
+### Appearance
+
+| Entry | Action |
+|---|---|
+| Colour scheme | `theme` |
+| Edit your own colour scheme | `theme_eigen_bearbeiten` |
+| Background image | `hintergrund` |
+| Font | `schrift` |
+| Fine details: ON/OFF (scrollbar, accent bars, divider) | `feinheiten` |
+| Selection shimmer: ON/OFF | `pulse_effect` |
+| Time machine: ON/OFF | `zeitmaschine_an` |
+| Time travel effect: ON/OFF (flash, vortex, sound) | `zeitreise_effekt_an` |
+| Christmas decoration: automatic / always on / off | `weihnachten` |
+| Loading screen: ON / PICTURE ONLY / OFF (since build 383, section 8r-7) | `ladebild` |
+| *Advanced →* Save colours as your own scheme | `theme_eigen_speichern` |
+| *Advanced →* Boot logo: Dragend / Cirdan / random / plain (cycles since build 326) | `dragend_logo` |
+| *Advanced →* MiSTer background: Dragend / boot logo / MiSTer's own / your picture (since build 362, boot logo since build 372, from the next start) | `menu_bild` |
+| *Advanced →* Shadow mask | `masken` |
+
+### Lists & main page
+
+| Entry | Action |
+|---|---|
+| Game list view (list / grid / gallery / coverflow) | `ansicht` |
+| Main page view | `ansicht_haupt` |
+| Order and hide categories | `hauptseite` |
+| Show hidden entries | `versteckt` |
+| Folders: first / after the games | `ordner_zuerst` |
+| Favourites first: ON/OFF | `favoriten_zuerst` |
+| One entry per title: ON/OFF (regions and versions together, since build 360) | `versionen` |
+| Bundle multi-disc games: ON/OFF | `multidisc` |
+| Scroll speed (0.5x to 4x) | `scroll_tempo` |
+| Button legend: ON/OFF | `tastenlegende` |
+| *Advanced →* Game count on folders: ON/OFF | `ordner_zahlen` |
+| *Advanced →* Folders with one game: as a game / as a folder | `einzelordner` |
+| *Advanced →* Known games only (database): ON/OFF | `curated` |
+| *Advanced →* Hide beta, demo, Japan-only: ON/OFF | `rom_filter` |
+| *Advanced →* Covers while scrolling: ON/OFF | `cover_sofort` |
+| *Advanced →* Fast scrolling: ON/OFF | `fast_scroll` |
+
+### Picture & CRT
+
+| Entry | Action |
+|---|---|
+| Menu video: CRT / HDMI (restart) | `crtmenu` |
+| Side / top-bottom margin | `overscan_x`, `overscan_y` |
+| CRT test pattern | `crt_test` |
+| Menu resolution: full / half / quarter (HDMI only) | `fb_size` |
+
+### Music & sound
+
+| Entry | Action |
+|---|---|
+| Music: on/off, source, volume | `music`, `music_source`, `volume` |
+| Navigation sounds: ON/OFF | `sfx` |
+| Scrolling music title: ON/OFF | `track_marquee` |
+| Equalizer bars: ON/OFF | `eq_effect` |
+
+### Covers & game data
+
+| Entry | Action |
+|---|---|
+| Download covers (needs network) | `boxart_download` |
+| Download game info (needs network) | `gameinfo_download` |
+| Prepare thumbnails (once) | `thumb_prewarm` |
+| Check thumbnails (per category) | `thumb_pruefen` |
+| Foreign artwork: ON/OFF | `fremdquellen` |
+| Cover from the base game: ON/OFF | `cover_basis` |
+| Magazine reviews (Kultboy): ON/OFF | `kultboy_an` |
+| *Advanced →* Cover downscaling: sharp / smooth | `scharf_verkleinern` |
+| *Advanced →* JPEG working copies: ON/OFF | `arbeitskopien` |
+| *Advanced →* Thumbnail job for the PC | `thumb_auftrag` |
+| *Advanced →* Clear thumbnails (CRT / HDMI) | `thumb_clear` |
+
+### Games & cores
+
+| Entry | Action |
+|---|---|
+| Rescan only what changed — only after a storage change | `nachscan` |
+| Rescan game list | `rescan` |
+| Find ROM folders (other names or places, since build 437) | `rom_suche` |
+| Watch for ROM changes: ON/OFF | `romwacht` |
+| Choose the core per system | `cores` |
+| Core overview (what is installed, how old) | `core_uebersicht` |
+| Core updates: what's new (N) — only when a report exists | `core_neu` |
+| Arcade check: core, ROM files and checksums of all arcade games, report in `frontend/arcade_pruefung.txt` (since build 359) | `arcade_check` |
+| Computer check (C64, Amiga, CPC, DOS): what is there and what is missing (since build 330) | `computer_check` |
+| Delete games: OFF/ALLOWED (since build 451, section 13f) | `rom_loeschen_an` |
+| Game bin: N games, size (since build 451, appears with the switch or when something is in it) | `rom_papierkorb` |
+| *Advanced →* Re-read changes automatically: ON/OFF | `romwacht_auto` |
+| *Advanced →* NES/SNES via RA core: AUTO/OFF | `ra_umgehung` |
+| *Advanced →* Zaparoo (NFC tags) | `zaparoo` |
+
+### Attract & random
+
+| Entry | Action |
+|---|---|
+| Attract mode: ON/OFF, attract starts after | `attract`, `attract_delay` |
+| Attract shows: covers only / covers + gameplay / gameplay only; gameplay per game — only with gameplay | `attract_art`, `attract_spielzeit` |
+| Attract systems (each on/off) | `attract_systeme` |
+| Zufalls-Zock systems (each on/off) | `zufall_systeme` |
+| Draw suspense (Random Pick with sound) | `ziehung_spannung` |
+
+### Input & language
+
+| Entry | Action |
+|---|---|
+| Language: German / English | `language` |
+| Configure key mapping | `remap` |
+| Restore default buttons | `remap_reset` |
+| Controller test: shows every pressed button (since build 335) | `padtest` |
+| Pad buttons as in the OSD: automatic / ON / OFF (since build 434) | `pad_wie_osd` |
+| Swap confirm/cancel: ON/OFF | `swap_ok_back` |
+| Exit on the pad: automatic / L+R+Select+Start / L+R+L2+R2 (since build 396) | `pad_ausstieg` |
+
+### Network & stream
+
+| Entry | Action |
+|---|---|
+| Network & Bluetooth (since build 386, section 13i) | `netzwerk` |
+| Browser management: ON – address / OFF (since build 387, section 13j) | `verwaltung` |
+| Browser PIN: four digits / OFF (since build 387) | `verwaltung_pin` |
+| Stream overlay: ON/OFF (restart) | `stream_overlay` |
+| Screen mirror: ON/OFF (restart) | `screen_mirror` |
+
+### Start & updates
+
+| Entry | Action |
+|---|---|
+| Autostart: ON/OFF | `autostart` |
+| Wait for NAS: ON/OFF | `network_wait` |
+| Time zone | `timezone` |
+| Check for updates: ON/OFF | `update_check` |
+| update_all: last run (cores and firmware) | `update_all` |
+| Bring back the previous version (since build 357, section 13d) | `rueckfall` |
+| Run setup again | `setup_wizard` |
+
+With the beta, the switches of the Dragend OSD are at the top here, its
+picture switches under *Picture & CRT*.
+
+### Backup & help
+
+| Entry | Action |
+|---|---|
+| First aid: is everything in the right place? (since build 377, section 13g) | `erste_hilfe` |
+| Backup & move: back up and restore, automatically every week and before updates (since build 356/357, section 13c) | `sicherung` |
+| Back up game saves: `saves/` and `savestates/` to USB or NAS, optionally every week, restore one at a time (since build 369, section 13e) | `spielstaende` |
+| Storage: free space on card, USB and NAS, space per system (since build 369, section 13f) | `speicherplatz` |
+| Clean up: covers and thumbnails without a game, with a bin (since build 442, section 13f) | `aufraeumen` |
+| Report a bug: report as ZIP, blacked out (since build 356, section 13) | `fehlerbericht` |
+| Redraw the display | `redraw` |
+
 ### RetroAchievements
 
 | Entry | Action |
 |---|---|
 | RetroAchievements: configured as … (reload) / *not configured* | `ra_status`, `ra_setup` |
-| RetroAchievements: ON/OFF | `ra_toggle` |
+| Show achievements: ON/OFF | `ra_toggle` |
 | RA profile (points, rank, recent) - since build 327 | `ra_profil` |
 | Popups & display (MiSTer RA settings) | `ra_settings` |
 
@@ -4884,21 +5058,21 @@ own achievement popup or start box does not exist in the RA program yet.
 | Entry | Action |
 |---|---|
 | Send test message (as …) / *Set up: in the browser* | `town_test` |
-| Post "now playing": ON/OFF | `town_spielt` |
-| Post RA achievements: ON/OFF | `town_erfolge` |
-| Netplay search in the context menu: ON/OFF | `town_netplay_an` |
-| Board: who is on the MiSTer (since build 400, with Town bot) | `town_tafel` |
-| Show me on the board: ON/OFF (since build 400, with Town bot) | `town_tafel_an` |
-| Town window: history & messages (since build 405, with Town bot) | `town_fenster` |
-| Post: friend messages (since build 405, with Town bot) | `town_post` |
-| Receive friend messages: ON/OFF (since build 405) | `town_post_an` |
-| Also as Discord direct message: ON/OFF (since build 405, only with friend messages ON) | `town_dm_an` |
-| Share my ratings with the town: ON/OFF (since build 411, with Town bot 1.7 or newer) | `town_wertungen_an` |
-| Compare tastes with a player (since build 411, only when sharing) | `town_vergleich` |
+| History & messages (since build 405, with Town bot) | `town_fenster` |
+| Post (since build 405, with Town bot) | `town_post` |
+| Who is on the MiSTer (since build 400, with Town bot) | `town_tafel` |
 | Retro quiz of the day (since build 413, also without the town) | `town_quiz` |
+| Compare tastes (since build 411, only when sharing) | `town_vergleich` |
 | Netplay rooms: N open (since build 424, only with netplay cores, also without the town) | `netplay_raeume` |
 | Set up netplay (from the town) (since build 426, with Town bot 2.1 or newer) | `netplay_einrichten` |
-| Town ticker on the main page: ON/OFF (since build 413, with Town bot) | `town_ticker_an` |
+| *Advanced →* Post "now playing": ON/OFF | `town_spielt` |
+| *Advanced →* Post RA achievements: ON/OFF | `town_erfolge` |
+| *Advanced →* Netplay search in context menu: ON/OFF | `town_netplay_an` |
+| *Advanced →* Show me on the board: ON/OFF (since build 400, with Town bot) | `town_tafel_an` |
+| *Advanced →* Ticker on the main page: ON/OFF (since build 413, with Town bot) | `town_ticker_an` |
+| *Advanced →* Receive messages: ON/OFF (since build 405) | `town_post_an` |
+| *Advanced →* Also as Discord message: ON/OFF (since build 405, only with friend messages ON) | `town_dm_an` |
+| *Advanced →* Share my ratings: ON/OFF (since build 411, with Town bot 1.7 or newer) | `town_wertungen_an` |
 
 The three switches only appear once Town is set up in the browser (see
 8l-2), the two board entries only with the Town bot (8l-3).
@@ -4914,143 +5088,34 @@ The three switches only appear once Town is set up in the browser (see
 | Year in review | `year_review` |
 | Game diary | `diary` |
 | Ratings: ON/OFF | `wertungen` |
-| Ask after playing: ON/OFF | `wertung_fragen` |
-| Ask after: 5/10/20 minutes of play | `wertung_fragen_ab` |
-| Rating in lists: ON/OFF | `wertung_liste` |
-| Rating categories: all / fun only | `wertung_kategorien` |
-| Rating stamps: ON/OFF | `wertung_stempel` |
-| Second opinion: ON/OFF | `wertung_zweit` |
-| Monthly issue: ON/OFF | `wertung_heft` |
 | Read the monthly issue | `wertung_monatsheft` |
-| Save test archive as CSV | `wertung_csv` |
-| Magazine reviews from kultboy.com: ON/OFF | `kultboy_an` |
-| Time machine on the main page: ON/OFF | `zeitmaschine_an` |
-| Time travel effect (flash, vortex, sound): ON/OFF | `zeitreise_effekt_an` |
-
-### Display & Sound
-
-| Entry | Action |
-|---|---|
-| Menu video: CRT / HDMI (restart) | `crtmenu` |
-| Colour scheme | `theme` |
-| Save current colours as your own scheme | `theme_eigen_speichern` |
-| Edit your own colour scheme | `theme_eigen_bearbeiten` |
-| Navigation sound effects: ON/OFF | `sfx` |
-| Boot logo: Dragend / Cirdan / random / plain (cycles since build 326) | `dragend_logo` |
-| MiSTer background: Dragend / boot logo / MiSTer's own / your picture (since build 362, boot logo since build 372, from the next start) | `menu_bild` |
-| Fast scrolling: ON/OFF | `fast_scroll` |
-| Covers while scrolling: ON/OFF | `cover_sofort` |
-| Cover downscaling: sharp / smooth | `scharf_verkleinern` |
-| Font | `schrift` |
-| Fine details: ON/OFF (scrollbar, accent bars, divider) | `feinheiten` |
-| Background image | `hintergrund` |
-| Shadow mask | `masken` |
-| Game list view (list / grid / gallery / coverflow) | `ansicht` |
-| Main page view | `ansicht_haupt` |
-| Scroll speed (0.5x to 4x) | `scroll_tempo` |
-| Button legend: ON/OFF | `tastenlegende` |
-| Watch for ROM changes: ON/OFF | `romwacht` |
-| Re-read ROM changes automatically: ON/OFF | `romwacht_auto` |
-| Bundle multi-disc games: ON/OFF | `multidisc` |
-| One entry per title (regions, versions): ON/OFF (since build 360) | `versionen` |
-| Folders: first / after the games | `ordner_zuerst` |
-| Favourites first: ON/OFF | `favoriten_zuerst` |
-| Game count on folders: ON/OFF | `ordner_zahlen` |
-| Show hidden entries | `versteckt` |
-| Side / top-bottom margin | `overscan_x`, `overscan_y` |
-| Foreign artwork/data: ON/OFF | `fremdquellen` |
-| Inherit cover from the base game: ON/OFF | `cover_basis` |
-| Menu resolution: full / half / quarter (HDMI only) | `fb_size` |
-| Selection shimmer: ON/OFF | `pulse_effect` |
-| Equalizer bars: ON/OFF | `eq_effect` |
-| Christmas decoration: automatic / always on / off | `weihnachten` |
-| Loading screen: ON / PICTURE ONLY / OFF (since build 383, section 8r-7) | `ladebild` |
-| Music title marquee: ON/OFF | `track_marquee` |
-| Stream overlay: ON/OFF (restart) | `stream_overlay` |
-| Screen mirror: ON/OFF (restart) | `screen_mirror` |
-| Music: on/off, source, volume | `music`, `music_source`, `volume` |
-
-### Options
-
-| Entry | Action |
-|---|---|
-| CRT test pattern | `crt_test` |
-| Prepare thumbnails (once) | `thumb_prewarm` |
-| Check thumbnails (per category) | `thumb_pruefen` |
-| Write a thumbnail job for the PC | `thumb_auftrag` |
-| Curated list (database hits only): ON/OFF | `curated` |
-| Hide beta/proto/demo and Japan-only: ON/OFF | `rom_filter` |
-| Folders with a single game: as a game / as a folder | `einzelordner` |
-| Main page: sort and hide categories | `hauptseite` |
-| Zaparoo (NFC tags) | `zaparoo` |
-| Core updates: what's new (N) — only when a report exists | `core_neu` |
-| Cores: choose the build per system | `cores` |
-| NES/SNES via RA core (stopgap): AUTO/OFF | `ra_umgehung` |
-| Core overview (what is installed, how old) | `core_uebersicht` |
-| Run update_all (cores and firmware) | `update_all` |
-| Re-read only what changed — only after a storage change | `nachscan` |
-| Attract mode (screensaver): ON/OFF, delay | `attract`, `attract_delay` |
-| Attract mode shows: covers only / covers + gameplay / gameplay only; gameplay per game — only with gameplay | `attract_art`, `attract_spielzeit` |
-| Attract mode: systems (each system on/off) | `attract_systeme` |
-| Draw suspense (Random Pick with sound) | `ziehung_spannung` |
-| Zufalls-Zock: systems | `zufall_systeme` |
-| Time zone | `timezone` |
-| Wait for NAS/network at startup: ON/OFF | `network_wait` |
-| Autostart: ON/OFF | `autostart` |
-
-### Input & language
-
-| Entry | Action |
-|---|---|
-| Language: German / English | `language` |
-| Configure key mapping | `remap` |
-| Reset to default mapping | `remap_reset` |
-| Pad buttons as in the OSD: automatic / ON / OFF (since build 434) | `pad_wie_osd` |
-| Swap confirm/cancel: ON/OFF | `swap_ok_back` |
-| Back to frontend on the pad: automatic / L+R+Select+Start / L+R+L2+R2 (since build 396) | `pad_ausstieg` |
-| Controller test: shows every pressed button (since build 335) | `padtest` |
+| *Rating settings →* Ask after playing: ON/OFF | `wertung_fragen` |
+| *Rating settings →* Ask after: 5/10/20 minutes of play | `wertung_fragen_ab` |
+| *Rating settings →* Rating in lists: ON/OFF | `wertung_liste` |
+| *Rating settings →* Rating categories: all / fun only | `wertung_kategorien` |
+| *Rating settings →* Rating stamps: ON/OFF | `wertung_stempel` |
+| *Rating settings →* Second opinion: ON/OFF | `wertung_zweit` |
+| *Rating settings →* Monthly issue: ON/OFF | `wertung_heft` |
+| *Rating settings →* Save test archive (CSV) | `wertung_csv` |
 
 ### Info
 
 | Entry | Action |
 |---|---|
-| Presentation: Dragend in nine chapters | `vorfuehrung` |
 | Help / overview | `help` |
+| Presentation: Dragend in nine chapters | `vorfuehrung` |
 | Dragend v… - Build … (since build 449): what is on the card and what is new | `version` |
-| Run setup again | `setup_wizard` |
 | Secrets | `secrets` |
 | Contributors | `credits` |
-| Check for updates: ON/OFF | `update_check` |
+| Invade-a-Load (C64) - only if the file and the C64 core are there (since build 329) | `invade_a_load` |
 
-### Maintenance
+### Directly under System
 
 | Entry | Action |
 |---|---|
-| Open the MiSTer OSD (settings/buttons) | `osd` |
-| Rescan game list | `rescan` |
-| Clear the thumbnail cache (CRT / HDMI) | `thumb_clear` |
-| JPEG working copies: ON/OFF | `arbeitskopien` |
-| Find ROM folders (other names or places, since build 437) | `rom_suche` |
-| Download box art (needs network) | `boxart_download` |
-| Download game data (needs network) | `gameinfo_download` |
-| Redraw the display | `redraw` |
-| Gimmick: Invade-a-Load (C64) - only when the file and the C64 core are present (since build 329) | `invade_a_load` |
-| Computer check (C64, Amiga, CPC, DOS): what is there and what is missing (since build 330) | `computer_check` |
-| Arcade check: core, ROM files and checksums of all arcade games, report in `frontend/arcade_pruefung.txt` (since build 359) | `arcade_check` |
-| Backup & move: back up and restore, automatically every week and before updates (since build 356/357, section 13c) | `sicherung` |
-| Back up game saves: `saves/` and `savestates/` to USB or NAS, optionally every week, restore one at a time (since build 369, section 13e) | `spielstaende` |
-| Storage: free space on card, USB and NAS, space per system (since build 369, section 13f) | `speicherplatz` |
-| Clean up: covers and thumbnails without a game, with a bin (since build 442, section 13f) | `aufraeumen` |
-| Delete games: OFF/ALLOWED (since build 451, section 13f) | `rom_loeschen_an` |
-| Game bin: N games, size (since build 451, shown with the switch on or when something is in it) | `rom_papierkorb` |
-| First aid: is everything in the right place? (since build 377, section 13g) | `erste_hilfe` |
-| Network & Bluetooth (since build 386, section 13i) | `netzwerk` |
-| Browser management: ON – address / OFF (since build 387, section 13j) | `verwaltung` |
-| Browser PIN: four digits / OFF (since build 387) | `verwaltung_pin` |
-| Bring back the previous version (since build 357, section 13d) | `rueckfall` |
-| Report a bug: report as ZIP, blacked out (since build 356, section 13) | `fehlerbericht` |
+| Open MiSTer OSD | `osd` |
 | Reboot the MiSTer | `reboot` |
-| Quit the frontend | `quit` |
+| Quit Dragend | `quit` |
 
 Some entries appear **only under conditions**, and that is deliberate:
 `fb_size` only on HDMI (in CRT mode the framebuffer is 320×240 anyway),

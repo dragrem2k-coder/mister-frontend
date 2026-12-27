@@ -112,14 +112,16 @@ check("Vorgabe AN", ZM.an() is True and not os.path.exists(ZM.AUS_FLAG))
 def stats_items():
     sysm = MENU.system_items(False, "local", "")
     for _n, node in sysm["folders"].items():
+        if node.get("suche"):            # Build 468: alles noch einmal
+            continue
         kinds = [k for _l, k, _a in node["items"]]
-        if "diary" in kinds:
+        if "zeitmaschine_an" in kinds:
             return node["items"]
     return []
 
 
 its = stats_items()
-check("Schalter im Systemmenue (Statistiken & Erfolge)",
+check("Schalter im Systemmenue (Aussehen)",
       ("zeitmaschine_an" in [k for _l, k, _a in its])
       and fm.t("sys_zm_an") in [l for l, _k, _a in its])
 fe = H.make_frontend(page=0)

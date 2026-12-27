@@ -26,7 +26,7 @@ rechts Kacheln. CustomTkinter fuer Knoepfe/Rahmen, ttk.Treeview fuer die
 langen Listen, tk.Canvas fuer Balken und Wertungskaesten.
 
 Verbindung: die Verwaltung im Browser des Frontends (am MiSTer unter
-System -> Wartung einschalten), Port 8090, PIN auf Wunsch. Kein SSH,
+System -> Netzwerk & Stream einschalten), Port 8090, PIN auf Wunsch. Kein SSH,
 kein Root-Passwort.
 
 Starten:  python3 dragend_pc.py      (Python 3.8+, Pillow, customtkinter
@@ -72,14 +72,14 @@ TEXTE = {
         "verbinden": "Verbinden", "verbunden": "● verbunden",
         "getrennt": "○ nicht verbunden",
         "sucht": "sucht … %d/%d", "keiner": "Kein MiSTer gefunden.\n\n"
-        "Ist am MiSTer die Verwaltung eingeschaltet?\nSystem → Wartung → "
+        "Ist am MiSTer die Verwaltung eingeschaltet?\nSystem → Netzwerk & Stream → "
         "Verwaltung im Browser",
         "mehrere": "Mehrere gefunden – welcher?", "pin_titel": "PIN",
         "pin_text": "PIN eingeben (steht am Fernseher unter System → "
-        "Wartung → Browser-PIN):",
+        "Netzwerk & Stream → Browser-PIN):",
         "gesperrt": "Zu viele falsche PINs – bitte eine Minute warten.",
         "nicht_erreichbar": "Der MiSTer antwortet nicht.\n\n%s\n\nIst die "
-        "Verwaltung eingeschaltet (System → Wartung → Verwaltung im "
+        "Verwaltung eingeschaltet (System → Netzwerk & Stream → Verwaltung im Browser im "
         "Browser)?",
         "n_mini": "Miniaturen", "n_cover": "Cover", "n_rom": "ROMs",
         "n_stat": "Statistik", "n_wert": "Bewertungen",
@@ -99,7 +99,7 @@ TEXTE = {
         "mi_nichts": "Im Auftrag fehlt nichts mehr.",
         "ko_titel": "Alles in einem Durchgang",
         "ko_text": "Holt die fehlenden Cover selbst (dieselbe Quelle wie "
-        "„Boxarts nachladen“ am MiSTer), legt sie als JPEG ab, lässt den "
+        "„Cover nachladen“ am MiSTer), legt sie als JPEG ab, lässt den "
         "Auftrag erstellen und rechnet gleich die Miniaturen – der MiSTer "
         "rechnet nichts. Braucht Dragend ab Build 417.",
         "ko_start": "Cover laden und Miniaturen rechnen",
@@ -190,13 +190,13 @@ TEXTE = {
         "getrennt": "○ not connected",
         "sucht": "searching … %d/%d", "keiner": "No MiSTer found.\n\n"
         "Is the browser management switched on at the MiSTer?\nSystem → "
-        "Maintenance → Browser management",
+        "Network & stream → Browser management",
         "mehrere": "Several found – which one?", "pin_titel": "PIN",
         "pin_text": "Enter the PIN (shown on the TV under System → "
-        "Maintenance → Browser PIN):",
+        "Network & stream → Browser PIN):",
         "gesperrt": "Too many wrong PINs – please wait a minute.",
         "nicht_erreichbar": "The MiSTer does not answer.\n\n%s\n\nIs the "
-        "browser management switched on (System → Maintenance → Browser "
+        "browser management switched on (System → Network & stream → Browser "
         "management)?",
         "n_mini": "Thumbnails", "n_cover": "Covers", "n_rom": "ROMs",
         "n_stat": "Statistics", "n_wert": "Ratings",
@@ -216,7 +216,7 @@ TEXTE = {
         "mi_nichts": "Nothing is missing in the job any more.",
         "ko_titel": "Everything in one run",
         "ko_text": "Fetches the missing covers itself (same source as "
-        "\u201cDownload box art\u201d on the MiSTer), stores them as JPEG, has "
+        "\u201cDownload covers\u201d on the MiSTer), stores them as JPEG, has "
         "the job created and computes the thumbnails right away – the "
         "MiSTer computes nothing. Needs Dragend build 417 or newer.",
         "ko_start": "Fetch covers and compute thumbnails",

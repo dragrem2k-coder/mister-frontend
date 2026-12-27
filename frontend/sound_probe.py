@@ -110,8 +110,8 @@ def main():
     if zieh == "aus":
         sagen()
         sagen("DAS IST DIE URSACHE: die Spannungsphase steht auf 'aus',")
-        sagen("und damit gibt es auch keinen Ton. System -> Verhalten &")
-        sagen("Optionen -> 'Ziehung Spannung'.")
+        sagen("und damit gibt es auch keinen Ton. System ->")
+        sagen("Attract & Zufall -> 'Ziehung Spannung'.")
         return 1
 
     # --- 5. wer belegt die Soundkarte? ---------------------------

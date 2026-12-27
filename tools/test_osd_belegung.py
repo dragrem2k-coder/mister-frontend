@@ -695,7 +695,7 @@ try:
           and "self.inp.pad_ausstieg_neu()" in fq.split(
               'elif kind == "pad_ausstieg":')[1][:600]
           and _t("sys_pad_ausstieg", _t("sys_pad_ausstieg_schultern"))
-          == "Ausstieg am Pad: L+R+L2+R2 -> weiter")
+          == "Ausstieg am Pad: L+R+L2+R2")
     bef = PL.befunde([], _t, wurzel_liste=[], fat=TMP, tracker=False,
                      ausstiege=[("Sony Pad", "L + R + L2 + R2", "art"),
                                 ("Xbox Pad", "L + R + L2 + R2",

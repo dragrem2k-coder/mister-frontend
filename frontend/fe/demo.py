@@ -94,16 +94,20 @@ LISTE_MIN_EINTRAEGE = 8
 #
 # (schluessel der Gruppe, Titel, Erklaerung, Gewicht)
 EINSTELLUNGEN = (
-    ("sys_group_display", "Anzeige & Sound",
-     "Thema, Schrift, Lochmaske, Hintergrundbild, Ansicht, Overscan.", 1.6),
-    ("sys_group_behavior", "Optionen",
-     "CRT-Test, Miniaturen vorbereiten, Cores, Filter, Autostart.", 1.4),
+    ("sys_group_look", "Aussehen",
+     "Farbschema, Schrift, Hintergrundbild, Effekte, Zeitmaschine.", 1.2),
+    ("sys_group_lists", "Listen & Hauptseite",
+     "Ansichten, Reihenfolge, Favoriten, Scrolltempo.", 1.0),
+    ("sys_group_covers", "Cover & Spieldaten",
+     "Cover und Spieldaten nachladen, Miniaturen vorbereiten.", 1.0),
+    ("sys_group_games", "Spiele & Cores",
+     "Neu einlesen, ROM-Ordner suchen, Cores waehlen, Arcade pruefen.", 1.0),
     ("sys_group_stats", "Statistiken & Erfolge",
      "Spielzeit, Meilensteine, Pokalregal, Jahresrueckblick, Tagebuch.", 1.0),
     ("sys_group_input", "Eingabe & Sprache",
-     "Tasten belegen, Sprache, OK/Zurueck tauschen.", 1.0),
-    ("sys_group_maintenance", "Wartung",
-     "Neu einlesen, Zwischenspeicher, Boxarts und Spieldaten nachladen.", 1.2),
+     "Tasten belegen, Sprache, OK/Zurueck tauschen.", 0.5),
+    ("sys_group_help", "Sicherung & Hilfe",
+     "Erste Hilfe, Sicherung, Spielstaende, Speicherplatz.", 0.5),
 )
 
 # DIE GEWICHTE SIND NEU VERTEILT (Build 240), genau wie gewuenscht:
@@ -746,8 +750,8 @@ def _gruppe_finden(fe, sys_i, schluessel):
     Uebersetzungsschluessel - oder "".
 
     UEBER DEN SCHLUESSEL UND NICHT UEBER DEN DEUTSCHEN TEXT: der
-    Ordner heisst auf Englisch "Display & sound" und auf Deutsch
-    "Anzeige & Sound". Ein fest eingetragener Text waere auf der
+    Ordner heisst auf Englisch "Appearance" und auf Deutsch
+    "Aussehen". Ein fest eingetragener Text waere auf der
     jeweils anderen Sprache tot, und die Station fiele still aus -
     ohne dass jemand den Zusammenhang zur Spracheinstellung sieht.
 

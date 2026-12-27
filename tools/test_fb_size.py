@@ -82,6 +82,8 @@ def menu_entries():
         for item in node.get("items", []):
             out.append((item[0], item[1]))
         for sub in node.get("folders", {}).values():
+            if sub.get("suche"):         # Build 468: alles noch einmal
+                continue
             walk(sub)
 
     walk(M.system_items())
@@ -174,9 +176,11 @@ for val in (0, 2, 4):
     labels[val] = [l for l, k in menu_entries() if k == "fb_size"][0]
 check("jede Stufe hat eine eigene Beschriftung",
       len(set(labels.values())) == 3)
-check("die Beschriftung nennt jeweils den Neustart-Hinweis",
-      all(("Neustart" in v) or ("restart" in v) for v in labels.values()),
-      " / ".join(labels.values()))
+import fe.translations as TR              # noqa: E402
+check("die Meldung nach dem Umschalten nennt den Neustart (Build 468: "
+      "nicht mehr die Zeile)",
+      "Neustart" in TR.TRANSLATIONS["sys_fb_size_changed"]["de"]
+      and "restart" in TR.TRANSLATIONS["sys_fb_size_changed"]["en"])
 S.set_fb_size(0)
 
 write_ini(ORIG)          # enthaelt [Menu] -> CRT-Modus aktiv

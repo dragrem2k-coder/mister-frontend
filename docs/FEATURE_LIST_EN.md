@@ -36,17 +36,157 @@ The entries are in the order in which they appear in the menu.
 Texts with `->` say what pressing them does; texts with numbers or
 names show the current state and move on to the next.
 
+### Appearance (10 entries)
+
+- `Color theme: Dark (default)`
+- `Edit your own colour scheme`
+- `Background: none chosen`
+- `Font: Dragend's own`
+- `Fine details: ON`
+- `Selection glow: ON`
+- `Time machine: ON`
+- `Time travel effect: ON`
+- `Christmas decoration: automatic (Dec 1 - Jan 6)`
+- `Loading screen: ON`
+
+### Appearance → Advanced (4 entries)
+
+- `Save colours as your own scheme`
+- `Boot logo: Dragend`
+- `MiSTer background: MiSTer's own`
+- `Shadow mask: none chosen`
+
+### Lists & main page (10 entries)
+
+- `Game list view: list`
+- `Main page view: list`
+- `Order and hide categories`
+- `Hidden entries: 0`
+- `Folders: first`
+- `Favourites first: OFF`
+- `One entry per title: ON`
+- `Bundle multi-disc games: ON`
+- `Scroll speed: 1x`
+- `Button legend: ON`
+
+### Lists & main page → Advanced (6 entries)
+
+- `Game count on folders: ON`
+- `Folders with one game: as a game`
+- `Known games only (database): OFF`
+- `Hide beta, demo, Japan-only: OFF`
+- `Cover while scrolling: OFF`
+- `Fast scroll: OFF`
+
+### Picture & CRT (5 entries)
+
+- `Menu video: HDMI (reboot)`
+- `Side margin: 7 %`
+- `Top/bottom margin: 5 %`
+- `CRT test pattern`
+- `Menu resolution: full`
+
+### Music & sound (6 entries)
+
+- `Music: ON`
+- `Music source: MP3`
+- `Volume: 100 %`
+- `Navigation sounds: ON`
+- `Scrolling music title: ON`
+- `Equalizer bars: ON`
+
+### Covers & game data (7 entries)
+
+- `Download covers`
+- `Download game info`
+- `Prepare thumbnails`
+- `Check thumbnails`
+- `Foreign artwork: ON`
+- `Cover from the base game: ON`
+- `Magazine reviews (Kultboy): OFF`
+
+### Covers & game data → Advanced (4 entries)
+
+- `Shrink covers: soft`
+- `JPEG working copies: OFF`
+- `Thumbnail job for the PC`
+- `Clear thumbnails`
+
+### Games & cores (8 entries)
+
+- `Rescan game list`
+- `Find ROM folders`
+- `Watch for ROM changes: ON`
+- `Choose the core per system`
+- `Core overview`
+- `Arcade check`
+- `Computer check`
+- `Delete games: OFF`
+
+### Games & cores → Advanced (3 entries)
+
+- `Re-read changes automatically: ON`
+- `NES/SNES via RA core: OFF`
+- `Zaparoo (NFC tags): not installed`
+
+### Attract & random (6 entries)
+
+- `Attract mode: ON`
+- `Attract starts after: 1.5min`
+- `Attract shows: covers only`
+- `Attract systems: all`
+- `Zufalls-Zock systems: all`
+- `Draw suspense: 2.0s`
+
+### Input & language (7 entries)
+
+- `Language: English`
+- `Configure buttons`
+- `Restore default buttons`
+- `Controller test`
+- `Pad buttons as in the OSD: automatic (on)`
+- `Swap confirm/cancel: OFF`
+- `Exit on the pad: automatic`
+
+### Network & stream (5 entries)
+
+- `Network & Bluetooth`
+- `Browser management: OFF`
+- `Browser PIN: OFF`
+- `Stream overlay: OFF`
+- `Screen mirror: OFF`
+
+### Start & updates (7 entries)
+
+- `Autostart: OFF`
+- `Wait for NAS: OFF (auto-detected)`
+- `Timezone: UTC+1 (MiSTer)`
+- `Check for updates: ON`
+- `update_all: not installed`
+- `Bring back the previous version`
+- `Run setup wizard again`
+
+### Backup & help (7 entries)
+
+- `First aid`
+- `Backup & move to a new card`
+- `Back up game saves`
+- `Storage overview`
+- `Clean up (covers without a game)`
+- `Report a bug`
+- `Redraw display`
+
 ### RetroAchievements (2 entries)
 
 - `RetroAchievements: not set up`
-- `Popups & display: RA not set up in MiSTer itself`
+- `Popups & display: not set up`
 
 If RetroAchievements is set up, these are added:
 
-- `RetroAchievements: <user name> (reload)`
-- `RetroAchievements: ON -> turn off (progress/badges/lists pause, RA-capable cores still launch normally)`
-- `RA profile (points, rank, recent)`
-- `Popups & display (MiSTer RA settings)`
+- `RetroAchievements: <user name>`
+- `Show achievements: ON`
+- `RA profile`
+- `Popups & display`
 
 And in **MiSTer itself** (not in the frontend) user name
 and password must be in
@@ -54,12 +194,12 @@ and password must be in
 file but never creates it, and at most changes the one line
 in question.
 
-### Dragend Town (Discord) (2 entries)
+### Dragend Town (2 entries)
 
-- `Not set up - set up in the browser (Town tab)`
+- `Set up: in the browser`
 - `Retro quiz of the day`
 
-### Statistics & achievements (10 entries)
+### Statistics & achievements (7 entries)
 
 - `Top 10: most played`
 - `Top 10: most launched`
@@ -68,124 +208,20 @@ in question.
 - `Year in review`
 - `Game diary`
 - `Ratings: OFF`
-- `Magazine reviews from kultboy.com: OFF`
-- `Time machine on the main page: ON`
-- `Time travel effect (flash, vortex, sound): ON`
 
-### Display & sound (37 entries)
+### Info (5 entries)
 
-- `Menu video: HDMI -> switch to CRT (reboot)`
-- `Color theme: Dark (default) -> next`
-- `Save current colours as your own scheme`
-- `Edit your own colour scheme`
-- `Navigation sounds: ON -> turn off`
-- `Boot logo: Dragend -> next`
-- `MiSTer background: MiSTer's own`
-- `Fast scroll: OFF -> turn on (trades a small tearing risk for less scroll delay)`
-- `Cover while scrolling: OFF -> turn on (list shows the cover right away, like the gallery)`
-- `Shrink covers: soft (averaged) -> sharp (pixel look, often better on a CRT)`
-- `Font: Dragend's own`
-- `Fine details: ON -> switch off (scrollbar, accent bars, divider)`
-- `Background: none chosen`
-- `Shadow mask: none chosen`
-- `Game list view: list -> next (F10, or Select+Y on the pad, switches live)`
-- `Main page view: list -> next (F10 on the main page)`
-- `Scroll speed: 1x -> next`
-- `Folders: first`
-- `Favourites first: OFF`
-- `Game count on folders: ON`
-- `Button legend: ON`
-- `Hidden entries (0) -> show`
-- `Side margin: 7 % -> next (for CRTs that cut off left/right)`
-- `Top/bottom margin: 5 % -> next (for CRTs that cut off top/bottom)`
-- `Foreign artwork/data: ON -> turn off (fills gaps from the MiSTer docs database, never replaces your own)`
-- `Inherit cover from the base game: ON -> turn off (hacks without their own cover show the original's)`
-- `Menu resolution: full -> switch to half (faster HDMI, softer picture, needs restart)`
-- `Selection glow: ON -> turn off (static highlight instead of animation)`
-- `Christmas decoration: automatic (Dec 1 - Jan 6) -> next`
-- `Loading screen: ON`
-- `Equalizer bars: ON -> turn off (test if this helps HDMI scrolling)`
-- `Music title scroll: ON -> turn off (static instead of scrolling)`
-- `Stream overlay: OFF -> turn on (takes effect after restart)`
-- `Screen mirror: OFF -> turn on (needs stream overlay, takes effect after restart)`
-- `Music: On -> turn off`
-- `Music source: MP3`
-- `Volume: 100%`
-
-### Options (22 entries)
-
-- `CRT test pattern`
-- `Prepare cover thumbnails (one-off, takes a few minutes)`
-- `Check thumbnails (per category)`
-- `Write thumbnail job for PC`
-- `Curated list (DB-matched only): OFF -> turn on`
-- `Hide beta/proto/demo and Japan-only: OFF -> turn on (tidier list, but files disappear)`
-- `Folders with a single game: shown as the game -> keep them as folders`
-- `Home page: order and hide categories`
-- `Zaparoo (NFC tags) is not installed`
-- `Cores: choose a version per system`
-- `Core overview (what is installed, how old)`
-- `NES/SNES via RA core (stopgap): OFF`
-- `update_all is not installed - get it from the MiSTer project and put it in Scripts/`
-- `Attract mode (screensaver): ON -> turn off`
-- `Attract mode delay: 1.5min -> next`
-- `Attract mode shows: covers only -> next`
-- `Attract mode: systems: all`
-- `Draw suspense: 2.0s -> next`
-- `Zufalls-Zock: systems: all`
-- `Timezone: UTC -> next`
-- `Wait for NAS/network at boot: OFF -> turn on (auto-detected)`
-- `Autostart: OFF -> turn on (frontend starts with the MiSTer)`
-
-### Input & language (7 entries)
-
-- `Language: English -> switch to German`
-- `Configure buttons`
-- `Reset to default buttons`
-- `Pad buttons as in the OSD: automatic (on) -> next`
-- `Swap Confirm/Cancel: OFF -> turn on`
-- `Back to frontend on the pad: automatic -> next`
-- `Controller test`
-
-### Info (7 entries)
-
-- `Presentation: Dragend in nine chapters`
-- `Help / Overview`
-- `Dragend v5.4 - Build 467`
-- `Run setup wizard again`
+- `Help / overview`
+- `Presentation`
+- `Dragend v5.4 - Build 468`
 - `Secrets`
 - `Credits`
-- `Check for updates: ON -> turn off`
 
-### Maintenance (27 entries)
+### Directly under System (3 entries)
 
-- `Open MiSTer OSD (Settings/Buttons)`
-- `First aid: is everything in the right place?`
-- `Network & Bluetooth`
-- `Browser management: OFF`
-- `Browser PIN: OFF (select: new PIN)`
-- `Watch for ROM changes: ON`
-- `Re-read ROM changes automatically: ON`
-- `Bundle multi-disc games: ON`
-- `One entry per title (regions, versions): ON`
-- `Rescan game list`
-- `Clear thumbnail cache (CRT / HDMI)`
-- `JPEG working copies: OFF -> turn on (writes a .jpg next to each PNG cover while preparing thumbnails)`
-- `Find ROM folders (other names or places)`
-- `Download box art (needs network, takes a while)`
-- `Download game info (needs network, takes a while)`
-- `Redraw display`
-- `Computer check (C64, Amiga, CPC, DOS)`
-- `Arcade check (core, ROMs, checksums)`
-- `Backup & move to a new card`
-- `Back up game saves`
-- `Storage overview`
-- `Clean up (covers without a game)`
-- `Delete games: OFF -> allow`
-- `Bring back the previous version`
-- `Report a bug (create error report)`
+- `Open MiSTer OSD`
 - `Restart MiSTer`
-- `Quit frontend`
+- `Quit Dragend`
 
 ### Plus three groups that depend on the device
 
@@ -410,14 +446,14 @@ Overview*. This is what it says:
 - **F6 (keyboard), Select+X (pad)** - RA achievement showcase for the selected game
 - **F7 (keyboard only)** - Toggle completed status
 - **F8 / L2** - Toggle favorite
+- **Find a setting** - First folder in the system menu: type a few letters, for example to download covers or rescan the game list
 - **Letter key (keyboard)** - Jump to next entry with that letter
-- **Maintenance** - Download box art and game info later on, rescan the game list, open the MiSTer OSD
 - **OK / A** - Select, enter category/folder
 - **R2 (pad)** - Switch picture: cover, screenshot, title screen (only what exists)
 - **RA Achievement Hunter** - Open achievements in your library
 - **Secrets** - Hidden things to discover for yourself
 - **Select (pad)** - Shows the combos; held down it is the modifier for Select+A, Select+X and Select+L/R (B goes back)
-- **Start+Select+L+R (pad, hold briefly)** - L+R+Start+Select works with every pad, even while MiSTer locks it. Pads in PlayStation Classic mode use L+R+L2+R2 - set under System > Input & language > Back to frontend on the pad.
+- **Start+Select+L+R (pad, hold briefly)** - L+R+Start+Select works with every pad, even while MiSTer locks it. Pads in PlayStation Classic mode use L+R+L2+R2 - set under System > Input & language > Exit on the pad.
 - **Statistics & achievements** - Top-10 lists, trophy room, year in review, diary
 - **Y (pad) / F5 (keyboard)** - Next music track (menu only)
 
@@ -445,7 +481,7 @@ listed here, by the name of the module in the source code.
 - **fehlerbericht** - Report a bug (build 356)
 - **filter** - List filter by genre, year, number of players and developer (build 142)
 - **game_state** - Stored state of your games: completed, recently played, favourites, the core last used for each game
-- **gimmick** - The gimmick under System -> Maintenance: Invade-a-Load on the C64 core (build 329)
+- **gimmick** - The gimmick under System -> Info: Invade-a-Load on the C64 core (build 329)
 - **hauptseite** - Arrange the main page yourself - order and visibility of the categories (build 250)
 - **hintergrund** - Your own background picture instead of a plain colour (build 235)
 - **index_helfer** - Name indexes on the second CPU core - the frontend side (build 446)
@@ -454,6 +490,7 @@ listed here, by the name of the module in the source code.
 - **ladebild** - Loading screens for each system (build 383)
 - **masken** - MiSTer's own shadow masks - read, not supplied (build 226)
 - **menu_bild** - MiSTer's background picture in the Dragend look (build 362)
+- **menue_ordnung** - Which entry of the system menu belongs to which group, and "Find a setting" (build 468)
 - **messwerte** - Measurements from real use (build 343)
 - **miniaturen_hg** - Prepare thumbnails in the background (build 436)
 - **miniaturen_jpg** - Convert old thumbnails to JPG once (build 439)
@@ -465,6 +502,7 @@ listed here, by the name of the module in the source code.
 - **netzstatus** - Network & Bluetooth: the state at a glance (build 386)
 - **obs_websocket** - Small OBS WebSocket v5 client, built for exactly one purpose: switching a scene
 - **osd_belegung** - Read the pad layout from MiSTer's OSD ("Define joypad buttons") (build 395)
+- **osd_paket** - Set up, update and remove the Dragend OSD (beta, build 467)
 - **padtest** - The controller test under System -> Input & language (build 335)
 - **playtime** - Play time tracking, diary, year in review, milestones
 - **prewarm** - Compute cover thumbnails in advance while idle

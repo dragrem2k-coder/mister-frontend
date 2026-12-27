@@ -81,7 +81,7 @@ alles Weitere im [Changelog](CHANGELOG.md):
 - **Pads und OSD:** Pads folgen der OSD-Belegung, L+R+Start+Select führt
   mit jedem Pad zurück (wahlweise L+R+L2+R2), kein Hängen im OSD ohne
   Tastatur, **Update All aus dem OSD** (Dragend wartet), Netzwerk &
-  Bluetooth unter System → Wartung.
+  Bluetooth unter System → Netzwerk & Stream.
 - **RetroAchievements:** Ton und Hardcore-Modus, NES und SNES über den
   RA-Core; **Arcade** mit einer Zeile je Spiel, ein **Ladebildschirm je
   System**, die Hauptseite zählt Spiele statt Dateien.
@@ -102,7 +102,7 @@ Zeilen — alles Weitere im [Changelog](CHANGELOG.md):
 - **Deine Daten in Sicherheit:** **Spielstände sichern** auf USB oder
   NAS (auf Wunsch jede Woche, einzeln zurückspielen mit Rückfrage),
   **Sicherung & Umzug** für alle Einstellungen, **Vorige Version
-  zurückholen** und **Fehler melden** — alles unter System → Wartung.
+  zurückholen** und **Fehler melden** — unter System → Sicherung & Hilfe und Start & Updates.
 - **Schneller ins Frontend:** das MiSTer-Menü ist beim Einschalten nur
   noch etwa **2 Sekunden** zu sehen (vorher 3,7), der Weg zurück aus dem
   Spiel ist kürzer, und das Hängenbleiben im OSD danach ist behoben.
@@ -220,7 +220,7 @@ Release** (*Dragend PC pc-v1.4*), getrennt von Dragend selbst: unter
 Miniaturen auf dem PC rechnen (aus Stunden werden Minuten), einen ganzen
 Cover-Ordner draufziehen und zuordnen lassen, ROMs – auch ganze Ordner
 mit Unterordnern – aufs MiSTer laden, Statistik. Es findet den MiSTer im
-Heimnetz von selbst; am MiSTer dafür *System → Wartung → Verwaltung im
+Heimnetz von selbst; am MiSTer dafür *System → Netzwerk & Stream → Verwaltung im
 Browser* einschalten. Kein SSH, kein Passwort. Anleitung: Handbuch 13k.
 
 ### Empfohlen: Boxarts, Screenshots und Anleitungen über Update All
@@ -241,8 +241,7 @@ findet:
   **Beschreibungen**.
 
 Die Dateinamen passen zu den MiSTer-Sammlungen, und Update All hält sie
-aktuell. Was dann noch fehlt, holt *System → Wartung → Boxarts
-nachladen* aus dem Netz – Gefundenes wird nicht noch einmal geladen.
+aktuell. Was dann noch fehlt, holt *System → Cover & Spieldaten → Cover nachladen* aus dem Netz – Gefundenes wird nicht noch einmal geladen.
 Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
 
 ---

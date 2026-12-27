@@ -36,6 +36,8 @@ _REPO = os.path.dirname(_HIER)
 sys.path.insert(0, _HIER)
 import system_erklaert as SE                             # noqa: E402
 import system_erklaert_en as SE_EN                       # noqa: E402
+import fe.menue_ordnung as ORDNUNG                       # noqa: E402
+from fe.translations import TRANSLATIONS                 # noqa: E402
 
 HTML_DATEI = os.path.join(_REPO, "docs", "Dragend_System_erklaert.html")
 PDF_DATEI = os.path.join(_REPO, "docs", "Dragend_System_erklaert.pdf")
@@ -250,6 +252,15 @@ def _marken(eintrag, S=De):
 
 def karte(gruppe, eintraege, i, S=De):
     x = eintraege[i]
+    # Build 468: was im Unterordner steht, zeigt auch der kleine Bildschirm dort
+    schluessel, tief = ORDNUNG.platz(x["kinds"][0])
+    if schluessel:
+        eintraege = [y for y in eintraege
+                     if ORDNUNG.platz(y["kinds"][0])[1] == tief]
+        i = eintraege.index(x)
+    if tief:
+        gruppe = "%s → %s" % (gruppe, TRANSLATIONS[
+            ORDNUNG.MEHR.get(schluessel, "sys_mehr")][S.lang])
     bed = ""
     if "bedingt" in x.get("marken", ()):
         bed = '<p class="bed">%s</p>' % (S.erscheint % e(x["bedingt"]))
@@ -293,7 +304,8 @@ def html_bauen(S=De):
         bl += [karte(name, eintraege, i, S) for i in range(len(eintraege))]
         teile.append('<section class="gruppe" data-name="%s" data-pfad="%s" '
                      'data-schluessel="%s">%s</section>'
-                     % (e(name), e("System → " + name), e(schluessel),
+                     % (e(name), e("System → " + name if schluessel != "sys_direkt"
+                                  else "System"), e(schluessel),
                         "".join(bl)))
     geraet = ['<p class="gruppe-intro">%s</p>' % S.geraet_intro]
     for name, text in S.vom_geraet:

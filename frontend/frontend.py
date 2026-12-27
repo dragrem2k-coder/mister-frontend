@@ -318,8 +318,8 @@ BOOTANIM_PLAYED_MARKER = "/tmp/frontend_bootanim_played"
 # Effekt wie vorher). Liegt als vorbereitete .art-Datei bei (siehe
 # frontend/boot_logo/), wird NUR gezeigt, wenn KEIN eigenes Boot-
 # Animation-Verzeichnis (BOOTANIM_DIR) existiert - genau wie beim
-# bisherigen D-Pad-Symbol auch. Per Menuepunkt (System -> Anzeige &
-# Sound) abschaltbar - dann erscheint wieder das alte, neutrale
+# bisherigen D-Pad-Symbol auch. Per Menuepunkt (System ->
+# Aussehen) abschaltbar - dann erscheint wieder das alte, neutrale
 # D-Pad-Symbol statt des personalisierten Logos (fuer alle, die das
 # nicht wollen, z.B. Mitwirkende mit eigenem Namen
 # an der Sache).
@@ -411,7 +411,7 @@ from fe.naming import (
 
 from fe.systems import GAME_SYSTEMS, OPTIONAL_GAME_SYSTEMS, system_display_name
 import fe.cores as CORES
-# Build 329: das Gimmick unter System -> Wartung (Invade-a-Load).
+# Build 329: das Gimmick unter System -> Info (Invade-a-Load).
 import fe.gimmick as GIMMICK
 import fe.computer as COMPUTER
 import fe.arcade as ARCADE
@@ -1625,6 +1625,7 @@ import fe.ladebild as LB                               # Build 383
 import fe.netzstatus as NETZ                           # Build 386
 import fe.verwaltung as VW                             # Build 387
 import fe.system_texte as SYSTEXTE
+import fe.menue_ordnung as EINST_ORDNUNG        # Build 468
 import fe.corestand as CSTAND
 import fe.zaparoo as ZAP
 from fe.prewarm import (PREWARMER, Doppelkern,
@@ -1695,7 +1696,8 @@ from fe.translations import alle_fassungen as TR_alle_fassungen
 from fe.menu import system_items, FRONTEND_VERSION
 from fe.update_check import version_text, lokaler_build   # Build 449
 from fe.search import (jump_to_letter, treffer_suchen,
-                       treffer_ab, treffer_davor, treffer_rang)
+                       treffer_ab, treffer_davor, treffer_rang,
+                       _normalize_for_search)
 # FRONTEND
 # ----------------------------------------------------------------------------
 
@@ -3761,7 +3763,7 @@ class Frontend:
         (etwa der Erfolgsjaeger, sobald die RA-Daten im Hintergrund
         angekommen sind, oder "Weiterspielen"), rutscht "System" um eins
         nach hinten - und dieselbe Zahl zeigt auf die Kategorie davor,
-        Zufalls-Zock. nav_path ("Anzeige & Sound") gibt es dort nicht,
+        Zufalls-Zock. nav_path ("Musik & Ton") gibt es dort nicht,
         also 0 Eintraege. Jeder Schalter im Systemmenue, der neu
         aufbaut (Musik, Lautstaerke, Sprache, ...), konnte das.
 
@@ -4565,6 +4567,8 @@ class Frontend:
                     spiele, gruppen = node["items"], {}
             cached = (list(node.get("oben") or ()) + folder_entries
                       + spiele)
+            if node.get("ordner_unten"):     # Build 468: "Erweitert"
+                cached = spiele + folder_entries
             node["_display_items_cache"] = cached
             node["_display_items_stand"] = _stand
             node["_versionen"] = gruppen
@@ -4572,7 +4576,10 @@ class Frontend:
         # Aus demselben Grund wie der Filter darunter NACH dem
         # Knoten-Cache und in einem eigenen Merker - es sind
         # Anzeigezustaende, und der Knoten-Cache gehoert dem Baum.
-        cached = self._liste_anpassen(cached)
+        cached = self._liste_anpassen(cached, node)
+        # Build 468: "Einstellung suchen" zeigt nur die Treffer
+        if node.get("suche"):
+            return self._einst_treffer(cached)
         # NEU (Build 142): der Listenfilter. Bewusst NACH dem
         # Knoten-Cache und in einen EIGENEN Merker - der Knoten-Cache
         # gehoert dem Baum und ueberlebt Kategoriewechsel, der Filter
@@ -4778,7 +4785,7 @@ class Frontend:
             if markiert is not None:
                 eintraege.append((t("ctx_verstecken"), "verstecken"))
             if self._rom_loeschbar(markiert):
-                # Build 451: nur mit eingeschaltetem Schalter (Wartung).
+                # Build 451: nur mit eingeschaltetem Schalter (Spiele & Cores).
                 eintraege.append((t("ctx_rom_loeschen"), "rom_loeschen"))
             eintraege.append((t("ctx_suche"), "search"))
             eintraege.append((t("ctx_filter"), "filter"))
@@ -5330,7 +5337,61 @@ class Frontend:
         return t("ctx_versteckt_ok",
                  name[:-1] if name.endswith("/") else name)
 
-    def _liste_anpassen(self, basis):
+    # ------------------------------------------------------------------
+    # BUILD 468: "EINSTELLUNG SUCHEN" - ein Ordner mit allen Punkten des
+    # Systemmenues (fe/menue_ordnung.py). Beim Oeffnen geht die Suche auf,
+    # stehen bleiben nur die Treffer. Gemerkt wird nur der Text: die Liste
+    # rechnet sich daraus jeder selbst, auch das zweite Bild auf der Roehre.
+    # ------------------------------------------------------------------
+    _einst_text = ""
+    _einst_merk = None
+
+    def _einst_suche_offen(self):
+        return bool(self.page == 1 and self.nav_path and self.cats
+                    and self.cats[self.cat_i][0] == "System"
+                    and self._current_node().get("suche"))
+
+    def _einst_treffer(self, alle):
+        text = self._einst_text
+        if not text.strip():
+            return alle
+        merk = self._einst_merk
+        if merk is None or merk[0] is not alle or merk[1] != text:
+            texte = SYSTEXTE.in_sprache(current_lang())
+            liste = EINST_ORDNUNG.suchen(
+                alle, text, _normalize_for_search,
+                lambda k: texte.erklaerung_zu(k) or SYSTEXTE.erklaerung_zu(k))
+            # Eine Liste und kein Tupel: Tupel schickt das Dragend-OSD dem
+            # Roehrenprozess, und der rechnet sich das selbst.
+            merk = self._einst_merk = [alle, text, liste or [
+                (t("sys_suche_nichts"), "einst_nichts", None)]]
+        return merk[2]
+
+    def _einst_filtern(self, text):
+        """Den Suchtext uebernehmen, die Auswahl auf den ersten Treffer."""
+        self._einst_text = text
+        treffer = self._display_items()
+        self._such_treffer = list(range(len(treffer))) \
+            if text.strip() and treffer[0][1] != "einst_nichts" else []
+        self.item_i = self.scroll = 0
+        self.marquee_reset()
+
+    def _suche_anfangen(self, waehler):
+        """In den Suchmodus gehen (/, Select+A oder "Einstellung suchen")."""
+        self._search_mode = True
+        self._search_query = ""
+        self._such_treffer = []
+        # NEU (Build 88): "search_pad" kommt ausschliesslich aus der
+        # Kombination Select+A am Pad (siehe SELECT_COMBOS in fe/input.py).
+        # Nur dann erscheint der Buchstabenwaehler - mit Tastatur tippt man
+        # einfach los, da waere das Raster nur im Weg.
+        self._search_picker = waehler
+        self._picker_i = 0
+        if self._einst_suche_offen():
+            self._einst_filtern("")
+        self._search_start_i = self.cat_i if self.page == 0 else self.item_i
+
+    def _liste_anpassen(self, basis, knoten=None):
         """Die drei Anzeige-Einstellungen aus Build 256 auf die fertig
         sortierte Liste eines Knotens anwenden: ausgeblendete Eintraege
         raus, Ordner nach hinten, Favoriten nach vorn.
@@ -5352,7 +5413,9 @@ class Frontend:
         jede Aenderung sofort zu sehen, ohne dass irgendwo eine
         Invalidierung vergessen werden kann."""
         aus_an = not VERSTECKT.leer()
-        ordner_hinten = not ordner_zuerst()
+        # Das Systemmenue hat seine eigene Reihenfolge (Build 468)
+        ordner_hinten = not ordner_zuerst() and not (
+            knoten and knoten.get("fest"))
         favs_vorn = favoriten_zuerst() and bool(
             getattr(self, "_favorites_set", None))
         if not (aus_an or ordner_hinten or favs_vorn):
@@ -10100,6 +10163,13 @@ class Frontend:
         rand = 5 * s
         oben = unter_y + 4 * s
         verfuegbar_b = W - 2 * ox - 2 * rand
+        # Build 468: Beim Suchen einer Einstellung zaehlen die Treffer.
+        # Auf der Roehre bleibt deshalb die erste Zeile frei, auf HDMI
+        # steht das Raster rechts daneben.
+        treffer = self._einst_suche_offen()
+        schmal = verfuegbar_b < 12 * 34 * s
+        if treffer and schmal:
+            oben += 38 * s
         verfuegbar_h = (H - oy) - oben - 2 * rand
         feld_b = min(34 * s, verfuegbar_b // spalten)
         # Platz fuer die Hinweiszeile gleich mit einrechnen, sonst muesste
@@ -10118,7 +10188,8 @@ class Frontend:
         raster_h = len(zeilen) * feld_h
         platte_b = raster_b + 2 * rand
         platte_h = raster_h + hinweis_h + 2 * rand
-        px = (W - platte_b) // 2
+        px = W - ox - platte_b if treffer and not schmal \
+            else (W - platte_b) // 2
         # Senkrecht mittig in den Platz UNTER dem Suchbalken - auf HDMI
         # klebte die Platte sonst oben in der Kopfzeile.
         py = oben + max(0, ((H - oy) - oben - platte_h) // 2)
@@ -12626,6 +12697,8 @@ class Frontend:
                 or self.cats[self.cat_i][0] != "System":
             return False
         knoten = self._current_node()
+        if knoten.get("suche"):              # dort steht die Gruppe dahinter
+            return False
         for i, e in enumerate(knoten["items"]):
             if e[1] == "netplay_raeume":
                 break
@@ -17231,7 +17304,7 @@ class Frontend:
         full = v["items"][idx][0]
         item_kind = v["items"][idx][1]
         # Nutzerwunsch: der abschliessende "/" bei Ordner-Eintraegen
-        # (z.B. "Anzeige & Sound/") sieht in der Liste unschoen aus -
+        # (z.B. "Musik & Ton/") sieht in der Liste unschoen aus -
         # NUR hier fuers Zeichnen entfernt (lokale Kopie von full,
         # NICHT der zugrundeliegende Wert in v["items"]/_display_items()
         # selbst) - das Stream-Overlay (stream_state()) und der
@@ -17429,6 +17502,10 @@ class Frontend:
     def marquee_needed(self):
         v = getattr(self, "view", None)
         if not v or self.page != 1 or not v["items"]:
+            return False
+        # Build 468: Der Buchstabenwaehler steht vor der Liste. Auf der
+        # Roehre malte die Zeile sonst alle 0,18 s quer darueber.
+        if self._search_mode and self._search_picker:
             return False
         # Die Laufschrift gehoert zur Listenzeile. In Raster und
         # Galerie gibt es die nicht.
@@ -20809,7 +20886,7 @@ class Frontend:
         return pads
 
     def boxart_nachladen(self):
-        """System -> Wartung -> Boxarts nachladen: erst der Tipp zu Update
+        """System -> Cover & Spieldaten -> Cover nachladen: erst der Tipp zu Update
         All, dann auf Wunsch das Skript. True, wenn es im Vordergrund lief
         (dann liest der Aufrufer die Liste neu ein).
 
@@ -20877,7 +20954,7 @@ class Frontend:
         self.page = 0
 
     def rom_ordner_suchen(self, aus_einrichtung=False):
-        """BUILD 437 - System -> Wartung -> "ROM-Ordner suchen" und der
+        """BUILD 437 - System -> Spiele & Cores -> "ROM-Ordner suchen" und der
         Schluss der Einrichtung: Ordner finden, die anders heissen oder
         woanders liegen (fe/rom_orte.py), jeden einzeln bestaetigen
         lassen, speichern, einlesen. Verschoben wird NICHTS.
@@ -20952,7 +21029,7 @@ class Frontend:
         return len(neu)
 
     def miniaturen_vorbereiten_wahl(self):
-        """BUILD 436 - System -> Wartung -> "Miniaturen vorbereiten".
+        """BUILD 436 - System -> Cover & Spieldaten -> "Miniaturen vorbereiten".
 
         Zuerst "im Hintergrund" (fe/miniaturen_hg.py): das Frontend
         bleibt bedienbar, gerechnet wird mit niedrigster Prioritaet,
@@ -21466,7 +21543,7 @@ class Frontend:
     BTPAIR_HUELLE = "/tmp/dragend_btpair.sh"
 
     def netzwerk_bildschirm(self):
-        """System -> Wartung -> Netzwerk & Bluetooth (Build 386). Zeigt
+        """System -> Netzwerk & Stream -> Netzwerk & Bluetooth (Build 386). Zeigt
         den Stand (fe/netzstatus.py) und startet MiSTers eigene Werkzeuge:
         wifi.sh und btpair, beide auf der Konsole wie jedes Script. B
         geht zurueck. Liefert, was zuletzt gestartet wurde (fuer Tests):
@@ -21518,7 +21595,7 @@ class Frontend:
                 self.run_script(self.BTPAIR_HUELLE)
 
     def erste_hilfe_bildschirm(self):
-        """System -> Wartung -> Erste Hilfe (Build 377). Sieht nach,
+        """System -> Sicherung & Hilfe -> Erste Hilfe (Build 377). Sieht nach,
         aendert nichts; A zeigt zu einem Befund, was zu tun ist."""
         fb = self.fb
         W, H = fb.width, fb.height
@@ -21621,7 +21698,7 @@ class Frontend:
         return zeilen
 
     def miniaturen_pruefen_bildschirm(self):
-        """System -> Optionen -> Miniaturen pruefen (Build 376)."""
+        """System -> Cover & Spieldaten -> Miniaturen pruefen (Build 376)."""
         fb = self.fb
         W, H = fb.width, fb.height
         s = _skala(W, H)
@@ -23652,7 +23729,7 @@ class Frontend:
 
     def computer_check_bildschirm(self, ergebnis=None, titel=None,
                                   fuss=None):
-        """Build 330, System -> Wartung: je Computer, was da ist und was
+        """Build 330, System -> Spiele & Cores: je Computer, was da ist und was
         fehlt (fe/computer.py, computer_check()). OK-Zeilen gruen, fehlende
         rot, reine Auskunft grau - auf der Roehre umgebrochen statt
         abgeschnitten.
@@ -23725,7 +23802,7 @@ class Frontend:
         return erg
 
     def arcade_alle_bildschirm(self, pruefung=None):
-        """Build 359, System -> Wartung: jedes Arcade-Spiel pruefen.
+        """Build 359, System -> Spiele & Cores: jedes Arcade-Spiel pruefen.
 
         Laeuft im Hauptfaden mit einer Fortschrittsanzeige - es ist eine
         Aktion, die man bewusst startet und abwartet, und Zurueck bricht
@@ -25709,7 +25786,7 @@ class Frontend:
         Der Nutzerwunsch war ein "Ziehungssound, der abgespielt wird
         bis die Spiele erscheinen". Das Erscheinen dauert aber fast
         nichts - deshalb gibt es hier eine Spannungsphase, deren Dauer
-        in den Einstellungen steht (System -> Verhalten & Optionen).
+        in den Einstellungen steht (System -> Attract & Zufall).
         0 ms heisst: gar keine Phase, kein Sound, und alles verhaelt
         sich wie vor Build 246.
 
@@ -25906,8 +25983,8 @@ class Frontend:
         # Ziehen/Anzeige/Start darunter bleiben unveraendert.
         played_set, _ = zufallszock_load_played()
         pool = self._attract_games_pool()
-        # Build 354: nur die Systeme, die unter System -> Optionen ->
-        # "Zufalls-Zock: Systeme" gewaehlt sind (Vorgabe: alle).
+        # Build 354: nur die Systeme, die unter System -> Attract & Zufall ->
+        # "Zufalls-Zock-Systeme" gewaehlt sind (Vorgabe: alle).
         if pool and ZA.laden():
             pool = ZA.filtern(pool)
             if not pool:
@@ -26595,7 +26672,7 @@ class Frontend:
         # ab, aber gar nicht erst hineinlaufen zu koennen ist besser.
         #
         # Die Umschaltung bleibt vollstaendig erhalten - unter
-        # System -> Optionen -> Anzeige & Sound, dort wo sie hingehoert:
+        # System -> Bild & Roehre, dort wo sie hingehoert:
         # bei jemandem, der das Frontend bereits laufen sieht.
         total = 8   # Build 346: + Wertungen
 
@@ -28023,7 +28100,7 @@ class Frontend:
         fb.flip()
 
     def fehlerbericht_erstellen(self):
-        """System -> Wartung -> Fehler melden (Build 356,
+        """System -> Sicherung & Hilfe -> Fehler melden (Build 356,
         fe/fehlerbericht.py): Protokoll, Absturzprotokoll und den letzten
         Bench geschwaerzt in eine ZIP-Datei auf der Karte, und zeigen,
         wo sie liegt. -> Pfad oder None."""
@@ -28058,7 +28135,7 @@ class Frontend:
         return pfad
 
     def sicherung_bildschirm(self):
-        """System -> Wartung -> Sicherung & Umzug (Build 356,
+        """System -> Sicherung & Hilfe -> Sicherung & Umzug (Build 356,
         fe/sicherung.py).
 
             Zeile 0          Jetzt sichern
@@ -28225,7 +28302,7 @@ class Frontend:
         return t("spst_ziel_weg", ziel)
 
     def spielstaende_bildschirm(self):
-        """System -> Wartung -> Spielstaende sichern (Build 369,
+        """System -> Sicherung & Hilfe -> Spielstaende sichern (Build 369,
         fe/spielstaende.py).
 
             Jetzt sichern                 (ohne Ziel: erst waehlen)
@@ -28423,7 +28500,7 @@ class Frontend:
         return faden
 
     def speicherplatz_bildschirm(self):
-        """System -> Wartung -> Speicherplatz (Build 369,
+        """System -> Sicherung & Hilfe -> Speicherplatz (Build 369,
         fe/speicherplatz.py). Die Laufwerke sofort, die Systeme werden im
         Hintergrund gezaehlt und erscheinen, sobald sie da sind; wer
         zurueckgeht, haelt das Zaehlen an."""
@@ -28704,7 +28781,7 @@ class Frontend:
         return sk
 
     def aufraeumen_bildschirm(self):
-        """System -> Wartung -> Aufraeumen (Build 442)."""
+        """System -> Sicherung & Hilfe -> Aufraeumen (Build 442)."""
         basen = (ART_HD, ART_BASE)
         self.inp._cancel_repeat()
         meldung = None
@@ -29082,7 +29159,7 @@ class Frontend:
         self.marquee_reset()
 
     def rom_papierkorb_bildschirm(self):
-        """System -> Wartung -> ROM-Papierkorb (Build 451)."""
+        """System -> Spiele & Cores -> Papierkorb (Build 451)."""
         meldung = None
         while True:
             if meldung:
@@ -29405,7 +29482,7 @@ class Frontend:
         return True
 
     def rueckfall_bildschirm(self):
-        """System -> Wartung -> Vorige Version zurueckholen (Build 357,
+        """System -> Start & Updates -> Vorige Version zurueckholen (Build 357,
         fe/rueckfall.py).
 
             Kopf         Installiert: Build ...
@@ -37185,7 +37262,7 @@ class Frontend:
         Symbol - nur auf ein echtes Bild angewendet statt auf simple
         Rechtecke (siehe Framebuffer._scale_brightness()). Wird NUR
         aufgerufen, wenn ein Logo gewaehlt ist (boot_logo_wahl(), Menuepunkt
-        System -> Anzeige & Sound) UND die Logo-Datei tatsaechlich
+        System -> Aussehen) UND die Logo-Datei tatsaechlich
         existiert - beide Bedingungen bereits vom Aufrufer geprueft
         (_draw_default_boot_icon() bleibt als Rueckfall bestehen, falls
         eine der beiden nicht zutrifft)."""
@@ -37421,7 +37498,7 @@ class Frontend:
             # Menue zu springen (siehe _draw_default_boot_icon()).
             # NEU: bevorzugt das Dragend-Logo (eigener Flacker-Effekt,
             # siehe _draw_dragend_logo_boot()) - abschaltbar ueber
-            # System -> Anzeige & Sound, faellt dann auf das alte,
+            # System -> Aussehen, faellt dann auf das alte,
             # neutrale D-Pad-Symbol zurueck.
             # Build 326: welches Logo, steht in boot_logo_datei()
             # (fe/settings.py) - Dragend, Cirdan, Zufall oder
@@ -38241,6 +38318,9 @@ class Frontend:
                         gebraucht - sie zweimal zu ermitteln waere bei
                         12.605 Eintraegen die teuerste Stelle im
                         Suchpfad."""
+                        if self._einst_suche_offen():
+                            self._einst_filtern(anfrage)
+                            return
                         self._such_treffer = treffer_suchen(names, anfrage)
                         ziel = treffer_ab(self._such_treffer, ab) \
                             if anfrage else ab
@@ -38268,6 +38348,8 @@ class Frontend:
                             if self.page == 0:
                                 self.cat_i = self._search_start_i
                             else:
+                                if self._einst_suche_offen():
+                                    self._einst_filtern("")
                                 self.item_i = self._search_start_i
                             self.draw()
                             continue
@@ -38290,6 +38372,12 @@ class Frontend:
                         self.draw()
                         continue
 
+                    if act is not None and self._einst_suche_offen() and (
+                            act == "search_backspace"
+                            or act.startswith("letter:")):
+                        # Build 468: Wer tippt, braucht das Raster nicht,
+                        # es stuende nur vor den Treffern.
+                        self._search_picker = False
                     if act == "search_backspace":
                         self._search_query = self._search_query[:-1]
                         _springen(self._search_query, self._search_start_i)
@@ -38333,6 +38421,8 @@ class Frontend:
                         if self.page == 0:
                             self.cat_i = self._search_start_i
                         else:
+                            if self._einst_suche_offen():
+                                self._einst_filtern("")
                             self.item_i = self._search_start_i
                         self.draw()
                         continue
@@ -38344,17 +38434,7 @@ class Frontend:
                         self._search_mode = False
                         self._search_picker = False
                 elif act in ("search", "search_pad"):
-                    self._search_mode = True
-                    self._search_query = ""
-                    self._such_treffer = []
-                    # NEU (Build 88): "search_pad" kommt ausschliesslich
-                    # aus der Kombination Select+A am Pad (siehe
-                    # SELECT_COMBOS in fe/input.py). Nur dann erscheint
-                    # der Buchstabenwaehler - mit Tastatur tippt man
-                    # einfach los, da waere das Raster nur im Weg.
-                    self._search_picker = (act == "search_pad")
-                    self._picker_i = 0
-                    self._search_start_i = self.cat_i if self.page == 0 else self.item_i
+                    self._suche_anfangen(act == "search_pad")
                     self.draw()
                     continue
 
@@ -38812,7 +38892,7 @@ class Frontend:
                     # Ansicht der Spieleliste live um. Gilt nur fuer
                     # DIESE Kategorie und wird NICHT gespeichert - wer
                     # sie dauerhaft moechte, stellt sie im Menue unter
-                    # "Anzeige & Sound" ein. Genau diese Trennung war
+                    # "Listen & Hauptseite" ein. Genau diese Trennung war
                     # der Wunsch: ein Schalter im Menue, dazu eine Taste
                     # zum Ausprobieren.
                     move_streak = page_streak = 0
@@ -39156,6 +39236,9 @@ class Frontend:
                             self.item_i = 0
                             self.scroll = 0
                             self.marquee_reset()
+                            if self._einst_suche_offen():
+                                # Mit Waehler: tippen geht trotzdem
+                                self._suche_anfangen(True)
                         elif kind == "core":
                             # Build 379: Arcade mit mehreren Fassungen -
                             # erst fragen, welche.
@@ -39864,6 +39947,10 @@ class Frontend:
                             self._refresh_system_category()
                             self.fb._rowcache.clear()
                             self.fb._rectcache.clear()
+                            # Build 468: Auf HDMI blieb der Hintergrund
+                            # sonst in der alten Farbe stehen.
+                            self.fb.mark_full_redraw()
+                            self._force_full_redraw = True
                         elif kind == "feinheiten":
                             # Build 236. Wirkt sofort: der Schalter
                             # steht als Modulvariable da und wird hier
@@ -40428,13 +40515,13 @@ class Frontend:
                             # Freigabe-Datei (siehe fe/settings.py), der
                             # StreamServer selbst wird weiterhin nur
                             # beim Frontend-Start aufgebaut (self.stream
-                            # in __init__) - Menue-Beschriftung weist
-                            # deshalb ausdruecklich auf "wirkt nach
-                            # Neustart" hin, kein stiller Unterschied
-                            # zum bisherigen externen Scripts/
-                            # Frontend_Stream_Toggle.sh.
+                            # in __init__) - deshalb sagt eine Meldung,
+                            # dass es erst nach einem Neustart wirkt
+                            # (bis Build 467 stand das in der Zeile).
                             toggle_stream_overlay()
                             self._refresh_system_category()
+                            self.draw(message=t("sys_nach_neustart"))
+                            continue
                         elif kind == "screen_mirror":
                             # NEUES FEATURE (Nutzerwunsch: "CRT und HDMI
                             # koennen nicht gleichzeitig laufen - waere
@@ -40449,6 +40536,8 @@ class Frontend:
                             # Overlay selbst, erst nach einem Neustart.
                             toggle_screen_mirror()
                             self._refresh_system_category()
+                            self.draw(message=t("sys_spiegel_hinweis"))
+                            continue
                         elif kind == "update_check":
                             toggle_update_check()
                             self._refresh_system_category()
@@ -40652,7 +40741,7 @@ class Frontend:
             # bestaetige kommt der schwarze bildschirm mit dem
             # blinkenden _ dann kann ich druecken was ich will nix
             # passiert mehr" - waehrend derselbe Beschluss ueber System
-            # -> Wartung sauber ins OSD zurueckfuehrt.
+            # direkt sauber ins OSD zurueckfuehrt.
             #
             # Beide Wege setzen confirm_quit und verlassen die Schleife
             # ueber DASSELBE break. Im Beenden-Code koennen sie sich

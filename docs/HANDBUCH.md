@@ -430,8 +430,8 @@ jedem Dragend-Update, die Schalter bleiben.
 
 | Wo | Was |
 |---|---|
-| *System → Optionen* | „Dragend-OSD“ (bis zum nächsten Ausschalten), „Dragend-OSD beim Einschalten“, „Original-Menü überspringen“ |
-| *System → Anzeige & Sound → Menü-Video* | HDMI, HDMI + CRT oder nur CRT |
+| *System → Start & Updates* | „Dragend-OSD“ (bis zum nächsten Ausschalten), „Dragend-OSD beim Einschalten“, „Original-Menü überspringen“ |
+| *System → Bild & Röhre → Menü-Video* | HDMI, HDMI + CRT oder nur CRT |
 | *darunter* | „Röhre schärfer (640)“, „Röhre blendet weich“, „Cover weich einblenden“ |
 
 „Original-Menü überspringen“ ist ab Werk aus. Es trägt einen Block in die
@@ -443,8 +443,8 @@ Alles Weitere steht auf der Karte in `dragend_osd/LIESMICH.txt`.
 
 | Was du willst | Wie |
 |---|---|
-| Nur für jetzt | *System → Optionen → Dragend-OSD* auf AUS |
-| Beim Einschalten nicht mehr | *System → Optionen → Dragend-OSD beim Einschalten* auf AUS |
+| Nur für jetzt | *System → Start & Updates → Dragend-OSD* auf AUS |
+| Beim Einschalten nicht mehr | *System → Start & Updates → Dragend-OSD beim Einschalten* auf AUS |
 | Ganz entfernen | *Scripts → Frontend_OSD_Beta* |
 | Notfall | Am PC den Ordner `dragend_osd` auf der SD-Karte löschen |
 
@@ -474,27 +474,42 @@ Arcade, Zufalls-Zock, System) als große Liste; Enter/A öffnet eine
 Kategorie auf Seite 2, wo links die Spieleliste steht und rechts bei
 Spiele-Systemen eine breite Boxart+Info-Spalte.
 
-**Die "System"-Kategorie ist in 8 thematische Gruppen unterteilt**
-(RetroAchievements, Dragend Town, Statistiken & Erfolge, Anzeige & Sound, Optionen,
-Eingabe & Sprache, Info, Wartung) - genau wie bei eigenen ROM-
-Unterordnern einmal reinklicken, dann die gewünschte Einstellung
-auswählen. Alle einzelnen Funktionen weiter unten in dieser README
-("System-Menü -> ...") sind dadurch einen Klick tiefer als früher,
-sonst unverändert. Dazu kommen im Betrieb noch die Ordner **Cores** und
-**Scripts**.
+**Die "System"-Kategorie ist seit Build 468 in 15 Gruppen unterteilt**,
+jede mit höchstens zwölf Zeilen - genau wie bei eigenen ROM-Unterordnern
+einmal reinklicken, dann die gewünschte Einstellung auswählen. Was man
+selten braucht, steht in der Gruppe unter **Erweitert** (ganz unten).
+Direkt unter *System*, ohne Ordner, stehen **MiSTer-OSD öffnen**,
+**MiSTer neu starten** und **Dragend beenden**. Dazu kommen im Betrieb
+noch die Ordner **Cores** und **Scripts**.
+
+**Einstellung suchen (seit Build 468):** der oberste Ordner im
+Systemmenü. Er fragt nach ein paar Buchstaben - am Pad mit dem
+Buchstabenwähler, an der Tastatur einfach tippen - und zeigt alle
+Einstellungen, die dazu passen, mit ihrer Gruppe in Klammern. Gefunden
+wird auch, was nur in der Erklärung steht ("Lautstärke" findet "Musik",
+"wlan" findet "Netzwerk & Bluetooth"). Umlaute dürfen als ae, oe, ue
+getippt werden. Die Treffer lassen sich dort direkt schalten.
 
 **Was in welcher Gruppe steckt** - die Übersicht, weil einzelne Punkte
 weiter unten erklärt werden, aber nirgends beisammenstehen:
 
 | Gruppe | Enthält unter anderem |
 |---|---|
+| Aussehen | Farbschema, Hintergrundbild, Schrift, Feinheiten, Schimmer, Zeitmaschine, Weihnachts-Deko, Ladebildschirm, Boot-Logo |
+| Listen & Hauptseite | Ansichten, Kategorien sortieren und ausblenden, Ordner und Favoriten zuerst, ein Eintrag je Titel, Scrolltempo, Tastenlegende; in *Erweitert* die Filter |
+| Bild & Röhre | Menü-Video (HDMI/CRT), **Bildrand** (Build 113), Röhren-Testbild, Menü-Auflösung |
+| Musik & Ton | Musik, **Musik-Quelle** (eigene MP3s oder Internetradio), Lautstärke, Navigationstöne, Laufschrift, Equalizer |
+| Cover & Spieldaten | **Cover nachladen**, **Spieldaten nachladen**, Miniaturen vorbereiten und prüfen, fremdes Artwork, Heft-Tests; in *Erweitert* Miniaturen leeren und der PC-Auftrag |
+| Spiele & Cores | Spieleliste neu einlesen, ROM-Ordner suchen, ROM-Wächter, Core je System wählen, Core-Übersicht, **Arcade-Prüfung** (Abschnitt 8k), **Computer-Check**, Spiele löschen; in *Erweitert* Zaparoo |
+| Attract & Zufall | **Attract-Modus** mit Wartezeit, Inhalt und Systemen, Zufalls-Zock-Systeme, Ziehung Spannung |
+| Eingabe & Sprache | Sprache, Tastenbelegungs-Assistent, A/B tauschen, **Controller-Test**, Ausstieg am Pad |
+| Netzwerk & Stream | Netzwerk & Bluetooth, **Verwaltung im Browser**, Browser-PIN, Stream-Overlay, Bildschirmspiegel |
+| Start & Updates | Autostart, auf NAS warten, Zeitzone, Updates, **Vorige Version zurückholen** (13d), Einrichtung erneut starten, mit der Beta das Dragend-OSD |
+| Sicherung & Hilfe | Erste Hilfe, **Sicherung & Umzug** (13c), **Spielstände sichern** (13e), **Speicherplatz** (13f), Aufräumen, **Fehler melden** (13), Anzeige neu aufbauen |
 | RetroAchievements | RA an/aus, Anmeldedaten, *Popups & Anzeige* (die MiSTer-eigenen RA-Einstellungen, Build 95) |
-| Statistiken & Erfolge | Trophäenraum, Jahresrückblick, Spieltagebuch, Top-10-Listen, Meilensteine |
-| Anzeige & Sound | Theme, Menü-Auflösung, Lautstärke, **Musik-Quelle** (eigene MP3s oder Internetradio), **Bildrand X/Y** (Build 113), Ansicht Spieleliste/Hauptseite, schnelles Scrollen, Boot-Logo, Laufschrift |
-| Optionen | Autostart, **ROM-Filter**, **Attract-Verzögerung**, Miniaturen vorbereiten |
-| Eingabe & Sprache | Sprache, Tastenbelegungs-Assistent, A/B tauschen, **Controller-Test** |
-| Info | Hilfe/Übersicht, Version und Build, Einrichtung erneut starten, Auf Updates prüfen, Mitwirkende, Geheimnisse |
-| Wartung | **Boxarts nachladen**, **Spieledaten nachladen**, Miniaturen-Zwischenspeicher leeren (CRT/HDMI), Anzeige neu aufbauen, MiSTer neu starten, als Gimmick **Invade-a-Load** auf dem C64-Core, der **Computer-Check** (siehe unten), die **Arcade-Prüfung** (Abschnitt 8k), **Sicherung & Umzug**, **Spielstände sichern**, **Speicherplatz**, **Vorige Version zurückholen** und **Fehler melden** (Abschnitt 13c, 13e, 13f, 13d und 13) |
+| Dragend Town | Tafel, Post, Quiz, Netplay-Räume, was gemeldet wird |
+| Statistiken & Erfolge | Trophäenraum, Jahresrückblick, Spieltagebuch, Top-10-Listen, Meilensteine, Wertungen |
+| Info | Hilfe/Übersicht, Vorführung, Version und Build, Mitwirkende, Geheimnisse, als Gimmick **Invade-a-Load** auf dem C64-Core |
 
 **"Weiterspielen" ganz oben im Hauptmenü** (falls vorhanden): schlägt
 gezielt das Spiel vor, das du zuletzt gestartet, aber noch nicht als
@@ -615,7 +630,7 @@ Videospielmusik - mit fünf Kanälen (*Game*, *OCReMix*, *Covers*,
 MP3-Wiedergabe, braucht also **keine zusätzliche Software** - nur eine
 Internetverbindung.
 
-**Umschalten:** im Systemmenü unter **Anzeige & Sound -> „Musikquelle"**.
+**Umschalten:** im Systemmenü unter **Musik & Ton -> „Musik-Quelle"**.
 Der Eintrag schaltet der Reihe nach weiter: MP3 (eigene Dateien) ->
 Radio: Game -> OCReMix -> Covers -> Chiptune -> All -> zurück zu MP3.
 Die Wahl bleibt über Neustarts erhalten.
@@ -636,8 +651,7 @@ kostenloser Dienst - wir hören hier nur passiv zu (anonym, ohne Konto).
 
 ## 6. Boxart und Spielinfos laden
 
-**Im Hintergrund (seit Build 435).** *System → Wartung → „Boxarts
-nachladen“* und der Boxart-Schritt der Einrichtung bieten zuerst **„Im
+**Im Hintergrund (seit Build 435).** *System → Cover & Spieldaten → „Cover nachladen“* und der Boxart-Schritt der Einrichtung bieten zuerst **„Im
 Hintergrund laden“** an. Der Download läuft dann mit niedrigster
 Priorität neben dem Frontend, du kannst weiter blättern und spielen. Die
 Cover erscheinen nach und nach, am Ende kommt eine Meldung („Cover
@@ -649,7 +663,7 @@ Vorhandenes wird übersprungen. „Jetzt hier laden“ ist der bisherige Weg
 über die Konsole.
 
 Direkt auf dem MiSTer, kein PC nötig (bequemer geht es über
-*System -> Wartung -> "Boxarts nachladen"*, oder über den
+*System -> Cover & Spieldaten -> "Cover nachladen"*, oder über den
 Scripts-Ordner im System-Menü):
 ```bash
 python3 /media/fat/frontend/mister_boxart.py            # Cover, CRT-Groesse
@@ -677,7 +691,7 @@ Gattung, Jahr, Spielerzahl und seit Build 414 auch **Entwickler,
 Publisher und Spielreihe**. Der Entwickler steht dann in der Info-Zeile
 (wenn keine gamelist.xml einen Hersteller nennt) und hilft dem Filter,
 „Ähnliche Spiele“ und dem Retro-Quiz. Wer schon einmal geladen hat,
-startet *Spieledaten nachladen* einfach noch einmal: die alten
+startet *Spieldaten nachladen* einfach noch einmal: die alten
 Datenbanken liegen im Zwischenspeicher, nur die drei neuen werden
 geholt. Ist die SD-Karte voll, bleibt die alte Datei ganz und der
 Lauf sagt, welche Systeme nicht gespeichert wurden; eine dabei
@@ -701,7 +715,7 @@ Dateityp. Was kein Bild ist, wird nicht geschrieben, sondern an die
 nächste Stufe weitergereicht.
 
 **Fremdes Artwork und Spieldaten vom Gerät** lassen sich unter
-*System -> Anzeige & Sound -> "Fremdes Artwork/Daten"* ausschalten.
+*System -> Cover & Spieldaten -> "Fremdes Artwork"* ausschalten.
 Standard ist **an**: die Quelle füllt nur Lücken und ersetzt nie
 eigenes Artwork.
 
@@ -726,7 +740,7 @@ gerade diese:
   Beschreibung** (`gameinfo.tsv`).
 - **Update All hält sie aktuell** – bei jedem Lauf kommt Neues dazu.
 
-Was danach noch fehlt, lädt *System → Wartung → „Boxarts nachladen"*
+Was danach noch fehlt, lädt *System → Cover & Spieldaten → „Cover nachladen"*
 nach; was Update All schon geliefert hat, wird dabei erkannt und nicht
 noch einmal geladen.
 
@@ -744,7 +758,7 @@ dort, wird es angezeigt (Stufe 1 der Liste oben).
 
 **Das ist eine Möglichkeit, keine Voraussetzung.** Wer Update All nicht
 nutzt oder nicht nutzen will, lädt die Cover einfach wie oben
-beschrieben über *System → Wartung → „Boxarts nachladen"* — das
+beschrieben über *System → Cover & Spieldaten → „Cover nachladen"* — das
 Ergebnis ist dasselbe. Und wer beides hat, bekommt keinen Konflikt:
 eigenes Artwork hat immer Vorrang, die Datenbank füllt nur Lücken.
 
@@ -768,12 +782,12 @@ Sekunden ist es da.**
 **Eine Grenze gehört dazu:** erkannt wird, wenn eine Datei *dazukommt,
 verschwindet oder umbenannt wird*. Wird eine vorhandene Datei an Ort
 und Stelle durch eine bessere **gleichen Namens** ersetzt, ändert sich
-die Änderungszeit des Ordners nicht — dann hilft *System → Wartung →
+die Änderungszeit des Ordners nicht — dann hilft *System → Spiele & Cores →
 „Spieleliste neu einlesen"* oder ein Neustart.
 
 ### „Miniaturen vorbereiten" — was es tut und wann es sich lohnt
 
-Zu finden unter *System → Wartung → „Miniaturen vorbereiten"*.
+Zu finden unter *System → Cover & Spieldaten → „Miniaturen vorbereiten"*.
 
 **Im Hintergrund (seit Build 436).** Der Punkt bietet zuerst **„Im
 Hintergrund“** an: Das Frontend bleibt bedienbar, die Miniaturen
@@ -817,7 +831,7 @@ das sieben Miniaturen je Cover — bei einer großen Sammlung läge der
 Lauf damit an der Grenze des Zwischenspeichers (150.000 Dateien) und
 würde am Ende verdrängen, was er am Anfang gerechnet hat. Deshalb
 nimmt der Lauf den Coverflow **nur mit, wenn er als Ansicht
-eingestellt ist** (*System → Anzeige & Sound → „Ansicht Spieleliste"*)
+eingestellt ist** (*System → Listen & Hauptseite → „Ansicht Spieleliste"*)
 **oder seit dem letzten Start in einer Kategorie benutzt wurde** (seit
 Build 322 — vorher zählte nur die Vorgabe). Wer ihn nie benutzt, zahlt
 dafür also keinen Platz. Unabhängig davon bereitet das Frontend seit
@@ -842,7 +856,7 @@ neu gemacht wurden, und beide sind behoben:
   Sammlung braucht, und die Grenze wächst mit (plus 15 % Luft, höchstens
   600.000).
 
-**Miniaturen prüfen (seit Build 376).** Unter *System → Optionen →
+**Miniaturen prüfen (seit Build 376).** Unter *System → Cover & Spieldaten →
 „Miniaturen prüfen (je Kategorie)“* steht für den aktuellen Modus je
 Kategorie, wie viele Cover es gibt und ob ihre Miniaturen schon auf der
 Karte liegen – grün „alle fertig“, rot „… fehlen“, grau „keine Cover“.
@@ -864,8 +878,8 @@ Phase scheinbar still.
 Tablet oder Handy rechnen die fehlenden Miniaturen und legen sie auf
 dem MiSTer ab. Siehe 13j.
 
-Leeren lässt sich der Zwischenspeicher unter *System → Wartung →
-„Miniaturen-Zwischenspeicher leeren"* — getrennt für CRT und HDMI.
+Leeren lässt sich der Zwischenspeicher unter *System → Cover & Spieldaten → Erweitert →
+„Miniaturen leeren"* — getrennt für CRT und HDMI.
 
 **Einmalig empfehlenswert: der Lauf mit `neu`.** Beim Erzeugen der Cover
 wurde früher schlicht jede zweite oder dritte Bildzeile weggeworfen -
@@ -903,7 +917,7 @@ für das Raster. Auch bei voller Menü-Auflösung.
 
 Das ist der Grund, warum *„Miniaturen vorbereiten"* Zeit braucht und
 warum Build 128/129 so viel Arbeit hineingesteckt haben. Die
-**Menü-Auflösung** selbst findest du unter *System -> Anzeige & Sound*;
+**Menü-Auflösung** selbst findest du unter *System -> Bild & Röhre*;
 sie hilft hier übrigens kaum, weil die Rechenzeit an der **Quelle**
 hängt und nicht am Ziel.
 
@@ -993,7 +1007,7 @@ Ordnerstruktur anzutasten:
   Gilt für den Frontend-Scan UND alle drei Boxart-/Info-Tools
   einheitlich.
 
-Zusätzlich optional im System-Menü: **"Curated list (DB-matched
+Zusätzlich optional im System-Menü: **"Known games only (DB-matched
 only)"** zeigt nur Spiele mit einem Treffer in der libretro-Datenbank
 - so wie früher bei Hyperspin die XML-Datenbank pro System. Hat ein
 System noch gar keine Metadaten geladen, wird es NICHT gefiltert
@@ -1093,7 +1107,7 @@ entweder auf dem CRT oder auf HDMI sichtbar (Spiele selbst laufen
 weiterhin auf beiden Ausgängen gleichzeitig, unabhängig vom Menü).
 
 **Sicherheitsnetz gegen "kein Signal":** Schaltest du über System ->
-Anzeige & Sound von HDMI auf CRT um, obwohl gar kein CRT angeschlossen
+Bild & Röhre von HDMI auf CRT um, obwohl gar kein CRT angeschlossen
 ist, bleibt der Fernseher/Monitor nach dem automatischen Neustart
 schwarz - und ohne eigene CRT-Erkennung (auf dem MiSTer technisch
 nicht möglich) käme man ohne physischen Zugriff auf die Hardware da
@@ -1193,16 +1207,16 @@ abgeschaltetem C-Teil) fällt automatisch der alte Weg mit der harten
 Kante ein — das Bild ist dann das von Build 298.
 
 Falls dir das zu unruhig ist: die pulsierende Markierung und die
-Equalizer-Balken lassen sich jeweils einzeln über System -> Anzeige &
-Sound abschalten (z.B. praktisch, um zu testen, ob das beim
+Equalizer-Balken lassen sich jeweils einzeln über System ->
+Aussehen und Musik & Ton abschalten (z.B. praktisch, um zu testen, ob das beim
 HDMI-Scrollen etwas bringt). Glow-Effekt und Schlagschatten bleiben
 bewusst code-only - sag Bescheid, falls du dafür auch einen
 Menüschalter hättest.
 
 ## 8d. Attract-Modus / Bildschirmschoner
 
-Nach 90 Sekunden ohne Eingabe (einstellbar unter *System -> Optionen
--> "Attract-Verzögerung"*, von 30 Sekunden bis 15 Minuten) erscheint
+Nach 90 Sekunden ohne Eingabe (einstellbar unter *System -> Attract & Zufall
+-> "Attract startet nach"*, von 30 Sekunden bis 15 Minuten) erscheint
 automatisch ein zufälliges
 Spiel großflächig mit Cover, Titel und Systemname - wechselt danach
 alle 6 Sekunden weiter (vermeidet dabei Wiederholungen, solange mehr
@@ -1230,8 +1244,8 @@ Spiel (mit derselben Core-Frage wie der Zufallsstart), **Links/Rechts**
 wechselt das System (Systeme ohne ein einziges Cover werden
 übersprungen). Jede andere Taste weckt wie bisher nur auf.
 
-**Seit Build 419 auch mit Gameplay.** Unter *System → Optionen →
-„Attract-Modus zeigt“* wählst du:
+**Seit Build 419 auch mit Gameplay.** Unter *System → Attract & Zufall →
+„Attract zeigt“* wählst du:
 
 | Einstellung | Was passiert |
 |---|---|
@@ -1271,8 +1285,8 @@ wissen:
 - Startet ein Spiel dreimal hintereinander nicht, bleibt der
   Attract-Modus für diesen Durchgang bei den Covern.
 
-**Seit Build 421: welche Systeme.** Unter *System → Optionen →
-„Attract-Modus: Systeme“* schaltest du jedes System einzeln an oder aus –
+**Seit Build 421: welche Systeme.** Unter *System → Attract & Zufall →
+„Attract-Systeme“* schaltest du jedes System einzeln an oder aus –
 etwa nur SNES und NES. Das gilt für Cover und Gameplay gleichermaßen;
 Arcade steht mit in der Liste (Arcade-Spiele laufen nur im Gameplay).
 Bedienung wie beim Zufalls-Zock: hoch/runter wählt, A oder links/rechts
@@ -1376,7 +1390,7 @@ Das Frontend sucht ROMs in den üblichen Ordnern je System, also
 USB-Laufwerken und dem Netzlaufwerk. Heißt ein Ordner anders („Super
 Nintendo“, „SFC“, „Sega Genesis“) oder liegt er woanders (z. B.
 `/media/usb0/ROMs/snes` oder `/media/fat/Retro/Nintendo/SNES`), findet
-**System → Wartung → „ROM-Ordner suchen“** ihn:
+**System → Spiele & Cores → „ROM-Ordner suchen“** ihn:
 
 - erkannt **am Namen** (Groß-/Kleinschreibung, Leerzeichen und
   Bindestriche egal) oder **an den Dateien** darin (mindestens drei mit
@@ -1439,14 +1453,14 @@ Hintergrund/Text/Panel wechseln.
 
 ## 8h. Navigations-Soundeffekte
 
-Im System-Menü: "Navigations-Soundeffekte" schaltet kurze Klicktöne
+Im System-Menü: "Navigationstöne" schaltet kurze Klicktöne
 beim Bewegen/Bestätigen/Zurückgehen ein oder aus (Standard: AN). Die
 Töne werden beim ersten Start selbst erzeugt (keine Downloads nötig)
 und laufen parallel zur Hintergrundmusik.
 
 **Lautstärke ohne Hänger (seit Build 420).** Die Lautstärke steckt in den
 Tönen selbst (das Abspielprogramm hat keinen Regler). Bis Build 419
-wurden deshalb bei jedem Druck auf *Anzeige & Sound → Lautstärke* alle
+wurden deshalb bei jedem Druck auf *Musik & Ton → Lautstärke* alle
 Töne gelöscht und Wert für Wert neu gerechnet – auf dem MiSTer Sekunden,
 in denen das Frontend kurz hing. Jetzt werden sie einmal je Start
 gerechnet und danach nur noch umskaliert; ab dem zweiten Druck dauert
@@ -1454,7 +1468,7 @@ das wenige Millisekunden, und es fehlt dabei nie ein Ton.
 
 ## 8h-2. Zufalls-Zock: die Ziehung mit Ton (Build 246)
 
-Im System-Menü unter *Verhalten & Optionen*: **"Ziehung Spannung"**,
+Im System-Menü unter *Attract & Zufall*: **"Ziehung Spannung"**,
 Stufen `aus / 1,0s / 2,0s / 3,0s / 5,0s`, Standard **2,0s**.
 
 Drückt man in Zufalls-Zock auf *Neu ziehen* (oder betritt den
@@ -1492,7 +1506,7 @@ eigene MP3 unter diesem Namen dorthin. Fehlt die Datei, erzeugt das
 Frontend einen Ersatzklang (einen beschleunigenden Wirbel) — stumm
 bleibt die Ziehung nie.
 
-**Der Schalter "Navigations-Soundeffekte" redet NICHT mit** (korrigiert
+**Der Schalter "Navigationstöne" redet NICHT mit** (korrigiert
 in Build 247). In Build 246 hing der Ziehungssound zusätzlich daran —
 wer die Klicktöne beim Scrollen abgeschaltet hatte, hatte damit auch
 die Ziehung stumm, ohne dass irgendwo stand, woran es liegt. Es gibt
@@ -1514,8 +1528,8 @@ nichts, und genau das machte die Suche unnötig schwer.
 
 ### Aus welchen Systemen gezogen wird (Build 354)
 
-Im System-Menü unter *Optionen*, direkt unter der Ziehung:
-**„Zufalls-Zock: Systeme: alle"**. Dort steht jedes System, das Spiele
+Im System-Menü unter *Attract & Zufall*, direkt über der Ziehung:
+**„Zufalls-Zock-Systeme: alle"**. Dort steht jedes System, das Spiele
 hat, mit ihrer Zahl – **A** oder **Links/Rechts** schaltet es an oder
 aus, ganz oben gibt es „Alle Systeme an" und „Alle Systeme aus", **B**
 speichert. Unten steht, wie viele Spiele dann im Topf sind.
@@ -1538,8 +1552,8 @@ Hinweis.
 
 ## 8h-3. Die Hauptseite selbst einrichten (Build 250)
 
-Im System-Menü unter *Verhalten & Optionen*: **„Hauptseite: Kategorien
-sortieren und ausblenden"**.
+Im System-Menü unter *Listen & Hauptseite*: **„Kategorien sortieren
+und ausblenden"**.
 
 Du bekommst eine Liste aller Kategorien in ihrer jetzigen Reihenfolge.
 Bedienung:
@@ -1641,7 +1655,7 @@ zweite Quelle der Wahrheit für die wichtigsten Dateien auf der Karte.
 Projekt**, nicht Teil von Dragend: es liest am MiSTer NFC-Tags und
 startet das Spiel, das darauf steht. Kärtchen auflegen, Spiel läuft.
 
-Im System-Menü unter *Verhalten & Optionen* steht jetzt ein Punkt, der
+Im System-Menü unter *Spiele & Cores → Erweitert* steht ein Punkt, der
 den Stand nennt — **nicht installiert**, **Dienst nicht eingetragen**,
 **läuft nicht** oder **läuft**. Du musst also nicht erst hineingehen, um
 zu sehen, ob es bereit ist.
@@ -1686,7 +1700,7 @@ Diese Meldung ist jetzt **nicht mehr flüchtig**: im System-Menü
 erscheint danach ein zusätzlicher Punkt direkt über *„Spieleliste neu
 einlesen"* —
 
-> **Nur das Geänderte nachlesen (USB: +usb0)**
+> **Nur Geändertes nachlesen (USB: +usb0)**
 
 Der Unterschied ist groß. *„Spieleliste neu einlesen"* liest **alle**
 Systeme von der Karte; bei 30.000 Spielen sind das Minuten. Der neue
@@ -1768,8 +1782,7 @@ denselben Cover-Pfad, und die Miniatur wird je Pfad gerechnet — also
 einmal für den ganzen Ordner statt gar nicht. Vorher kostete jeder
 Eintrag drei vergebliche Dateizugriffe.
 
-**Abschalten:** *System → Anzeige & Sound → „Cover vom Basis-Spiel
-erben"*, direkt unter den Fremdquellen. Aus heißt: Platzhalter wie
+**Abschalten:** *System → Cover & Spieldaten → „Cover vom Basis-Spiel"*, direkt unter den Fremdquellen. Aus heißt: Platzhalter wie
 vorher.
 
 Abschalten, falls du sie nicht willst:
@@ -1801,8 +1814,8 @@ kostet das nichts. Zusätzlich sieht das Frontend im Ruhemoment, also
 wenn du gerade nichts drückst, **alle 4 Sekunden** nach (bis Build 360
 alle 20) – das braucht es für Netzlaufwerke: was am PC auf das NAS
 kopiert wird, meldet Linux nicht. Hat sich etwas geändert, erscheint eine
-Meldung, und im Systemmenü unter *Wartung* steht dann **„Nur das
-Geänderte nachlesen (SNES)"** — derselbe Punkt, den auch der
+Meldung, und im Systemmenü unter *Spiele & Cores* steht dann **„Nur
+Geändertes nachlesen (SNES)"** — derselbe Punkt, den auch der
 Speicher-Wächter benutzt.
 
 **Und seit Build 296 liest es auch von selbst nach.** Bis dahin musstest
@@ -1837,8 +1850,8 @@ mit eigenem Grund:
 des Kopierens in der Liste (Karte, USB), auf einem Netzlaufwerk etwa
 **6–10 Sekunden**. Nachgelesen wird nur das geänderte System.
 
-**Abschaltbar** im Systemmenü unter *Wartung* direkt unter dem
-Wächter: **„ROM-Änderungen automatisch nachlesen: AN/AUS"**. Der Punkt
+**Abschaltbar** im Systemmenü unter *Spiele & Cores → Erweitert*:
+**„Änderungen automatisch nachlesen: AN/AUS"**. Der Punkt
 erscheint nur, wenn der Wächter selbst an ist.
 
 ### Warum es früher nicht automatisch ging
@@ -1887,7 +1900,7 @@ Blick schon einmal eine halbe Sekunde, und so lange stand vorher alles
 andere still - zu sehen am Weihnachts-Schnee, der alle paar Sekunden
 kurz stockte. Wer
 auch das vermeiden will (sehr langsame USB-Platte, Netzlaufwerk im
-Standby), schaltet ihn im Systemmenü unter *Wartung → ROM-Wächter* ab.
+Standby), schaltet ihn im Systemmenü unter *Spiele & Cores → ROM-Wächter* ab.
 
 **Update All aus dem MiSTer-OSD (seit Build 398).** Startest du ein
 Skript aus dem MiSTer-Menü (*Scripts*, z. B. Update All), hält sich Dragend
@@ -1923,12 +1936,12 @@ vergleicht 18 Kombinationen bitgenau, `diag_lightpath.py` 34 weitere.
 
 ## 8g-2. Eigenes Farbschema: speichern und bearbeiten
 
-Unter *Anzeige & Sound* stehen direkt unter der Farbschema-Zeile zwei
-weitere Punkte:
+Unter *Aussehen* stehen zwei weitere Punkte zum Farbschema (der erste
+in *Erweitert*):
 
 | Menüpunkt | Aktion | Was er tut |
 |---|---|---|
-| Aktuelle Farben als eigenes Schema speichern | `theme_eigen_speichern` | Nimmt das gerade aktive Schema als Grundlage und legt daraus ein eigenes an |
+| Farben als eigenes Schema speichern | `theme_eigen_speichern` | Nimmt das gerade aktive Schema als Grundlage und legt daraus ein eigenes an |
 | Eigenes Farbschema bearbeiten | `theme_eigen_bearbeiten` | Öffnet den Editor |
 
 Im Editor änderst du die Farben **im laufenden Betrieb** und siehst die
@@ -1957,7 +1970,7 @@ dieselbe Datei wie am Fernseher, `/media/fat/frontend/theme_eigen.json`.
 Das Frontend liest die `.pf`-Zeichensätze aus **`/media/fat/font`** —
 dieselben, die MiSTers OSD benutzt — und kann in einer davon zeichnen.
 
-- Menüpunkt *Schrift* (Aktion `schrift`) unter *Anzeige & Sound*.
+- Menüpunkt *Schrift* (Aktion `schrift`) unter *Aussehen*.
 - Drei Möglichkeiten: **eigene** (die eingebaute Schrift des Frontends),
   **wie im MiSTer-OSD** (nimmt die, die MiSTer gerade benutzt) oder eine
   bestimmte Datei.
@@ -1978,7 +1991,7 @@ MiSTers eigene `.png`-Masken lassen sich als Gitter über das Bild des
 Frontends legen — derselbe Look, den die Cores auf einer Röhre
 nachbilden.
 
-- Menüpunkt *Lochmaske* (Aktion `masken`) unter *Anzeige & Sound*.
+- Menüpunkt *Lochmaske* (Aktion `masken`) unter *Aussehen → Erweitert*.
 - Gelesen wird aus **`/media/fat/Shadow_Masks`**, dazu die
   **MiSTer-Presets** aus `/media/fat/Presets` als eigener Eintrag
   („MiSTer-Presets (Empfehlungen)") — also genau die Auswahl, die MiSTer
@@ -2001,8 +2014,8 @@ gibt.
 
 - Bilder ablegen in **`/media/fat/frontend/backgrounds`** (PNG oder
   JPEG).
-- Menüpunkt *Hintergrundbild* (Aktion `hintergrund`) unter *Anzeige &
-  Sound*: eines auswählen, alle durchschalten oder *aus*.
+- Menüpunkt *Hintergrundbild* (Aktion `hintergrund`) unter
+  *Aussehen*: eines auswählen, alle durchschalten oder *aus*.
 - Das Bild wird **abgedunkelt und zugeschnitten**, damit die Schrift
   darauf lesbar bleibt; liegen mehrere vor, werden sie durchgeschaltet.
 - **Es kostet beim Zeichnen nichts.** Der Hintergrund steht im
@@ -2031,14 +2044,15 @@ einen Favoriten im OSD, ist er auch hier weg. Deine eigenen Favoriten
 
 ## 8z. Cores: Fassung wählen und aktualisieren
 
-Zwei Punkte unter *Optionen*:
+Diese Punkte stehen unter *Spiele & Cores* (`update_all` unter
+*Start & Updates*, der RA-Core unter *Erweitert*):
 
 | Menüpunkt | Aktion | Was er tut |
 |---|---|---|
-| Cores: Fassung je System wählen | `cores` | Liegen mehrere Fassungen eines Cores auf der Karte, wählst du hier je System die, die gestartet wird — mit links/rechts. „automatisch" nimmt die neueste. Fehlt die gewählte Datei, weil `update_all` sie weggeräumt hat, sagt die Zeile das und es wird automatisch gewählt. **Seit Build 312 zeigt die Seite alle Systeme**, und die **Filtertaste** (F6 / Select+L2) schaltet zwischen *alle*, *mehrere Fassungen* und *ohne Core* um. Eine Lücke heißt „kein Core auf der Karte"; hinter Systemen mit RetroAchievements-Fassung steht **[RA]** |
-| NES/SNES über RA-Core (Notlösung): AUTOMATISCH/AUS | `ra_umgehung` | **Seit Build 378, ab Build 385 Vorgabe AUS.** Startet Standard- und Netplay-Core von NES/SNES über den RA-Core. Seit Build 385 nicht mehr nötig – die Ursache war der index in der Startdatei (Abschnitt 13h) |
-| Core-Übersicht (was liegt drauf, wie alt) | `core_uebersicht` | Eine **Leseseite mit allen** installierten Cores: Ordner, Name, Fassung und Alter in Tagen. **OK** wechselt die Sortierung (Alter / Name / Ordner), links/rechts blättert seitenweise. Alles älter als ein Jahr ist farbig hervorgehoben. Das Datum kommt aus dem Dateinamen auf **deiner** Karte — die Seite sagt bewusst **nichts** darüber, was es im Netz gibt (siehe unten) |
-| update_all ausführen (Cores und Firmware) | `update_all` | Startet das **vorhandene** Skript — nachgebaut wird nichts. Die Beschriftung nennt den letzten Lauf („vor 23 Tagen"), damit die Frage „brauche ich das jetzt?" ohne Nachsehen zu beantworten ist. Ist `update_all` nicht installiert, sagt die Zeile das |
+| Core je System wählen | `cores` | Liegen mehrere Fassungen eines Cores auf der Karte, wählst du hier je System die, die gestartet wird — mit links/rechts. „automatisch" nimmt die neueste. Fehlt die gewählte Datei, weil `update_all` sie weggeräumt hat, sagt die Zeile das und es wird automatisch gewählt. **Seit Build 312 zeigt die Seite alle Systeme**, und die **Filtertaste** (F6 / Select+L2) schaltet zwischen *alle*, *mehrere Fassungen* und *ohne Core* um. Eine Lücke heißt „kein Core auf der Karte"; hinter Systemen mit RetroAchievements-Fassung steht **[RA]** |
+| NES/SNES über RA-Core: AUTOMATISCH/AUS | `ra_umgehung` | **Seit Build 378, ab Build 385 Vorgabe AUS.** Startet Standard- und Netplay-Core von NES/SNES über den RA-Core. Seit Build 385 nicht mehr nötig – die Ursache war der index in der Startdatei (Abschnitt 13h) |
+| Core-Übersicht | `core_uebersicht` | Eine **Leseseite mit allen** installierten Cores: Ordner, Name, Fassung und Alter in Tagen. **OK** wechselt die Sortierung (Alter / Name / Ordner), links/rechts blättert seitenweise. Alles älter als ein Jahr ist farbig hervorgehoben. Das Datum kommt aus dem Dateinamen auf **deiner** Karte — die Seite sagt bewusst **nichts** darüber, was es im Netz gibt (siehe unten) |
+| update_all | `update_all` | Startet das **vorhandene** Skript — nachgebaut wird nichts. Die Beschriftung nennt den letzten Lauf („vor 23 Tagen"), damit die Frage „brauche ich das jetzt?" ohne Nachsehen zu beantworten ist. Ist `update_all` nicht installiert, sagt die Zeile das |
 
 **Eine Netzabfrage „gibt es Core-Updates?" gibt es bewusst nicht.**
 Dafür müsste das Frontend die Datenbanken des MiSTer-Downloaders
@@ -2054,7 +2068,7 @@ Steckst du im Betrieb einen USB-Stick ein oder kommt ein Netzlaufwerk
 dazu, sagt das Frontend Bescheid und nennt die Art (USB / Netzlaufwerk /
 Karte). **Neu eingelesen wird nicht von selbst** — das dauert bei großen
 Sammlungen Minuten und bleibt deine Entscheidung. Danach steht der Punkt
-*Nur das Geänderte nachlesen* im Systemmenü, bis du ihn benutzt; was er
+*Nur Geändertes nachlesen* im Systemmenü, bis du ihn benutzt; was er
 genau tut, steht in **Abschnitt 8h-7**.
 
 ---
@@ -2081,6 +2095,7 @@ Hauptzahl, auf Wunsch dazu Grafik, Sound und Co. Alles ist
 **abschaltbar** – und nach einem Update erst einmal **aus**.
 
 **Einschalten:** System → Statistiken & Erfolge → `Wertungen: AUS`
+(alles Weitere zu den Wertungen steht dort im Ordner *Wertungen einstellen*)
 drücken. Bei einer neuen Installation fragt der Einrichtungs-Assistent
 einmal danach. Steht der Schalter auf AUS, ist von allem hier nichts zu
 sehen: keine Frage nach dem Spielen, keine Prozente in der Liste, kein
@@ -2156,7 +2171,7 @@ getestet, nachgetestet, Hits, die Gurke und deine Charts (die fünf
 besten bis zum Monatsende). Links/Rechts blättert zwischen den
 Ausgaben, B geht zurück. Abschaltbar mit `Monatsheft: AN/AUS`.
 
-**Export als CSV (Build 347):** `Testarchiv als CSV speichern` schreibt
+**Export als CSV (Build 347):** `Testarchiv speichern (CSV)` schreibt
 `/media/fat/frontend/bewertungen.csv` – Semikolon als Trenner und
 UTF-8 mit BOM, damit Excel die Umlaute richtig zeigt. Eine Zeile je
 Spiel: System, Spiel, alle Prozente, Schwierigkeit, Spieler, Fazit,
@@ -2173,8 +2188,8 @@ Zu einem Spiel die Tests aus den alten Magazinen ansehen – Heft,
 Ausgabe, Wertung und die **gescannte Heftseite** – direkt von
 [kultboy.com](https://www.kultboy.com).
 
-**Einschalten:** System → Statistiken & Erfolge → `Heft-Tests von
-kultboy.com: AUS` drücken. Vorgabe ist AUS. Der MiSTer braucht dafür eine
+**Einschalten:** System → Cover & Spieldaten → `Heft-Tests
+(Kultboy): AUS` drücken. Vorgabe ist AUS. Der MiSTer braucht dafür eine
 Internetverbindung.
 
 **So geht's:** In der Spieleliste das Kontextmenü öffnen (X am Pad, F1)
@@ -2251,8 +2266,7 @@ die Musik wird dabei leiser. Das dauert gut sechs Sekunden; **jede
 Taste überspringt** den Rest und beendet den Sound. Den weichen Wirbel
 rechnet das C-Modul (`libdragend.so` ab Fassung 9); ohne C-Modul zeigt
 Dragend stattdessen einen Tunnel aus farbigen Ringen. Abschalten:
-System → Statistiken & Erfolge → `Reise-Effekt (Blitz, Wirbel, Sound):
-AN` (Vorgabe AN; Merker beim Ausschalten:
+System → Aussehen → `Reise-Effekt: AN` (Vorgabe AN; Merker beim Ausschalten:
 `/media/fat/frontend/zeitreise_effekt_aus`). Dann geht die Reise ohne
 Umweg direkt ins Jahr.
 
@@ -2262,7 +2276,7 @@ nur eine Ebene hoch. Auch Ausschalten und ein Neu-Einlesen der Spiele
 (System → Spieleliste neu einlesen) beenden die Reise.
 
 **Woher die Jahre kommen:** aus den Spieledaten, die Dragend ohnehin hat
-(System → `Spieledaten nachladen`, eine eigene `gamelist.xml`, bei
+(System → Cover & Spieldaten → `Spieldaten nachladen`, eine eigene `gamelist.xml`, bei
 Arcade die `.mra`-Datei). Spiele ohne bekanntes Jahr fahren nicht mit –
 wie viele das sind, steht unter dem Drehrad. Hat noch kein Spiel ein
 Jahr, sagt die Zeitmaschine das, statt ein leeres Rad zu zeigen.
@@ -2281,9 +2295,9 @@ Kategorie mit einem einzigen Eintrag da – kein Lesen, kein Rechnen,
 auch der Merker wird erst bei der ersten Reise geladen. Ins Netz geht
 nichts.
 
-**Ausblenden:** wie jede Kategorie (System → Verhalten & Optionen →
-„Hauptseite: Kategorien sortieren und ausblenden“), oder ganz abschalten:
-System → Statistiken & Erfolge → `Zeitmaschine auf der Hauptseite: AN`
+**Ausblenden:** wie jede Kategorie (System → Listen & Hauptseite →
+„Kategorien sortieren und ausblenden“), oder ganz abschalten:
+System → Aussehen → `Zeitmaschine: AN`
 (Vorgabe AN; Merker beim Ausschalten:
 `/media/fat/frontend/zeitmaschine_aus`).
 
@@ -2361,7 +2375,7 @@ Internet zeigt es wenigstens die Zahlen deiner Sammlung.
 
 ### Gimmick: Invade-a-Load (seit Build 329)
 
-Unter System → Wartung kann das Frontend **Invade-a-Load** starten — den
+Unter System → Info kann das Frontend **Invade-a-Load** starten — den
 C64-Kassettenlader von 1987, in dem man Space Invaders spielt, während
 das eigentliche Spiel lädt (Programm Richard Aplin, Musik Rob Hubbard).
 
@@ -2437,7 +2451,7 @@ einem ZIP heraus einhängen. Fehlen die Abbilder einer MGL, zeigt das
 Frontend vor dem Start „Spieldateien fehlen" mit dem fehlenden Pfad
 (OK startet trotzdem, ESC nicht).
 
-**Computer-Check** unter System → Wartung zeigt je Computer, was da ist
+**Computer-Check** unter System → Spiele & Cores zeigt je Computer, was da ist
 und was fehlt: der Core, der Spieleordner, die AmigaVision-Installation,
 **seit Build 331** auch die Einstellungsdatei,
 den Kickstart und die Festplatten, die der Minimig beim Start wirklich
@@ -2474,7 +2488,7 @@ müsste jedes Teil entpackt werden.
 
 - **Ein Spiel:** Kontextmenü (X am Pad, F1) → **Arcade-Spiel prüfen** –
   nur bei Arcade-Spielen.
-- **Alle Spiele:** System → Wartung → **Arcade-Prüfung**. Mit
+- **Alle Spiele:** System → Spiele & Cores → **Arcade-Prüfung**. Mit
   Fortschritt, Zurück bricht ab. Danach die Zahlen und die Spiele mit
   Fehlern; alle Einzelheiten stehen in
   `/media/fat/frontend/arcade_pruefung.txt`.
@@ -2732,7 +2746,7 @@ Weitergeben an die Mitspieler, mit Bildern).
 
 ### Town-Fenster und Freundesnachrichten (seit Build 405, Bot 1.5)
 
-**Das Town-Fenster** – *System → Dragend Town → Town-Fenster* oder im
+**Das Town-Fenster** – *System → Dragend Town → Verlauf & Nachrichten* oder im
 Kontextmenü (X am Pad, F1) auf der Hauptseite und in jeder Liste: der Verlauf
 wie im Discord-Kanal, das Neueste unten – wer was spielt, Erfolge,
 Netplay-Suchen und Nachrichten, auch die direkt aus Discord. Alle 15 Sekunden
@@ -2752,7 +2766,7 @@ Post, unten die Eingabezeile. Auf der Röhre bleibt es bei der Textliste.
 
 **Post: Freundesnachrichten** – Nachrichten von Spieler zu Spieler.
 
-1. *System → Dragend Town →* **Freundesnachrichten empfangen** einschalten
+1. *System → Dragend Town → Erweitert →* **Nachrichten empfangen** einschalten
    (oder im Browser, Reiter Town). Erst dann können dir andere schreiben und
    du ihnen.
 2. *Post* öffnen (oder **Y** im Town-Fenster): **Neue Nachricht schreiben** →
@@ -2765,7 +2779,7 @@ Post, unten die Eingabezeile. Auf der Röhre bleibt es bei der Textliste.
    der Post gilt alles als gelesen. Eine Nachricht auswählen: **Antworten**,
    **Löschen** oder den Absender **blockieren**. Unter *Blockierte Spieler*
    gibt man jemanden wieder frei.
-4. **Auch als Discord-Direktnachricht** (Schalter, erst mit
+4. **Auch als Discord-Nachricht** (Schalter, erst mit
    Freundesnachrichten AN): jede neue Freundesnachricht kommt zusätzlich als
    Direktnachricht vom Bot – praktisch, wenn man gerade nicht am MiSTer ist.
 
@@ -2848,8 +2862,8 @@ Wo sie auftaucht:
   Stempel, rechts jeder Tester mit Prozent, Pegel, Kurzfazit und
   Einzelwerten – du selbst in der Akzentfarbe. Auf der Röhre als
   Textseite.
-- **Geschmack vergleichen:** *System → Dragend Town → Geschmack mit
-  Mitspieler vergleichen* (`town_vergleich`). Einen Mitspieler wählen:
+- **Geschmack vergleichen:** *System → Dragend Town → Geschmack
+  vergleichen* (`town_vergleich`). Einen Mitspieler wählen:
   wie viele Spiele ihr beide bewertet habt, wie gleich euer Geschmack ist
   (100 % = immer dieselbe Wertung), die drei größten Streitfälle und was
   er mag, das in deiner Sammlung steht und du noch nicht bewertet hast.
@@ -2920,7 +2934,7 @@ ins Town-Fenster („Anna: 1230 Punkte im Retro-Quiz (8/10)“); mit dem
 Town-Bot (ab **1.8**) steht am Ende die Tagesliste, und in Discord zeigt
 `/quiz` sie. Ohne Town spielst du nur für dich.
 
-Die Fragen brauchen Spieledaten (*System → Spieledaten nachladen* oder
+Die Fragen brauchen Spieledaten (*System → Cover & Spieldaten → Spieldaten nachladen* oder
 eine gamelist.xml); fehlen sie, sagt das Quiz es. Arcade-Spiele sind
 nicht dabei. Auf der Röhre steht das Quiz als schlichte Liste.
 
@@ -3121,7 +3135,7 @@ einfach ausprobieren.
 
 ## 8o. CRT-Testbild
 
-System-Menü -> "CRT-Testbild" - ein klassisches Servicemenü-Testbild
+System-Menü -> Bild & Röhre -> "Röhren-Testbild" - ein klassisches Servicemenü-Testbild
 wie bei echten Röhren-Monitoren: Geometrie-Rahmen am Bildrand, ein
 Raster zur Prüfung der Linearität, ein Zentrierkreuz und Farbbalken
 zum Farbabgleich. Nützlich beim Einstellen eines 15kHz-CRT-Setups
@@ -3135,7 +3149,7 @@ Entwicklerraum aus Abschnitt 8n.
 
 ## 8q. Autostart an/aus
 
-Ein Schalter unter System-Menü -> **Optionen**.
+Ein Schalter unter System-Menü -> **Start & Updates**.
 
 > **Entfallen mit Build 77:** hier stand daneben ein zweiter Schalter,
 > der F4 im MiSTer-OSD auf den Frontend-Start legte. Die Funktion hat
@@ -3239,7 +3253,7 @@ Was Dragend tut, damit die Zeit kurz ist und schon nach Dragend aussieht:
   Schnellstart nach dem Einschalten - seit Build 363 überschreibt ein
   Bench (direkt gestartet) die Messung nicht mehr; in Build 362 tat er
   das, wenn er in den ersten zwei Minuten lief.
-- **MiSTer-Hintergrund: Dragend** (System -> Anzeige & Sound). Das Bild
+- **MiSTer-Hintergrund: Dragend** (System -> Aussehen -> Erweitert). Das Bild
   hinter MiSTers OSD in Dragend-Optik - fast schwarz, das Logo unten
   rechts, wo weder das OSD noch MiSTers eigenes Logo liegen. Geschrieben
   wird `/media/fat/menu.png`, **aber nur, wenn es dort kein eigenes
@@ -3310,7 +3324,7 @@ die Wache sofort auf. Im Protokoll steht jede nachgeschobene Taste als
 ## 8r. Ansichten
 
 Die **Spieleliste** hat vier Ansichten, die **Hauptseite** sechs.
-Beide an je einem Schalter (*System -> Anzeige & Sound*), beide auch
+Beide an je einem Schalter (*System -> Listen & Hauptseite*), beide auch
 mit **F10** (am Pad **Select+Y**).
 
 ### Die Spieleliste
@@ -3342,7 +3356,7 @@ langsamer, nicht ruckelig.
 ### Die Hauptseite hat sechs Ansichten
 
 Seit Build 316 stehen alle sechs an **einem** Schalter — *System →
-Anzeige & Sound → „Ansicht Hauptseite"*, oder mit **F10** (am Pad
+Listen & Hauptseite → „Ansicht Hauptseite"*, oder mit **F10** (am Pad
 **Select+Y**):
 
 | Ansicht | Aussehen |
@@ -3389,7 +3403,7 @@ ganz bei den Abzeichen. Eigene Fotos legt
 **Umgeschaltet wird auf zwei Wegen, die absichtlich nicht dasselbe
 tun:**
 
-- **Menü** unter *System -> Anzeige & Sound* -> "Ansicht Spieleliste"
+- **Menü** unter *System -> Listen & Hauptseite* -> "Ansicht Spieleliste"
   bzw. "Ansicht Hauptseite". Das setzt die **Vorgabe** - sie gilt
   überall und beim nächsten Start.
 - **F10** (am Pad **Select+Y**) schaltet **nur das gerade Sichtbare**
@@ -3431,7 +3445,7 @@ der eingestellten Ansicht – jeder Ordner hat jetzt ein Bild mit seinem
 Namen. In der Listenansicht steht dort weiter nur die Liste, ohne Bild
 daneben. Skripte und das Systemmenü bleiben immer Liste.
 
-> **Tipp:** Nach dem Umschalten lohnt sich *System -> Optionen ->
+> **Tipp:** Nach dem Umschalten lohnt sich *System -> Cover & Spieldaten ->
 > "Miniaturen vorbereiten"* - die Bilder werden je Ansicht in einer
 > anderen Größe gebraucht. Der Menüpunkt rechnet Liste, Raster und
 > Galerie mit vor (den Coverflow dann, wenn er als Ansicht eingestellt
@@ -3448,7 +3462,7 @@ daneben. Skripte und das Systemmenü bleiben immer Liste.
 > aufgehört hat.
 >
 > **Platz auf der Karte:** rechne mit etwa 0,3–0,8 MB je Cover. Wird es
-> zu viel, leert *System -> Wartung -> "Zwischenspeicher leeren"* alles
+> zu viel, leert *System -> Cover & Spieldaten -> Erweitert -> "Miniaturen leeren"* alles
 > wieder; verloren geht dabei nur Rechenzeit.
 
 ---
@@ -3475,7 +3489,7 @@ dieser Stelle gerade geht:
   oder Entwickler – siehe unten)
 - **Was macht das?** (im Systemmenü, seit Build 369 – ganz oben): zeigt
   zum markierten Punkt die Erklärung aus `docs/Dragend_System_erklaert.pdf`
-  mit Vorgabe und Hinweisen; auf einem Gruppenordner (etwa *Wartung*)
+  mit Vorgabe und Hinweisen; auf einem Gruppenordner (etwa *Aussehen*)
   die Einleitung der Gruppe. Steht Dragend auf Englisch, erscheinen die
   Texte seit Build 462 auf Englisch.
 
@@ -3584,10 +3598,10 @@ Buchstaben einfach; der Eintrag ist für das Pad da.
 
 ## 8r-3. Vier Kleinigkeiten an der Liste (Build 256)
 
-Alle vier stehen im Systemmenü unter *Anzeige & Sound*, direkt unter
-den beiden Ansichten.
+Alle vier stehen im Systemmenü unter *Listen & Hauptseite*; der Bildrand steht
+unter *Bild & Röhre*.
 
-**Scrollgeschwindigkeit** — 0,5x bis 4x. Der Wert ist ein **Faktor**,
+**Scrolltempo** — 0,5x bis 4x. Der Wert ist ein **Faktor**,
 keine feste Schrittzahl: das Frontend misst seit Build 93 selbst, wie
 lange ein Bildaufbau dauert, und richtet die Wiederholrate danach.
 Langsamer geht deshalb immer. **Schneller geht nur bis zu dem, was
@@ -3706,7 +3720,7 @@ dem Bild, dort wäre es keine Übersicht.
 Im Kontextmenü: **Diesen Eintrag ausblenden**. Geht für einzelne
 Spiele und für ganze Ordner; auf der Hauptseite blendet derselbe
 Eintrag die ganze Kategorie aus (und schreibt dafür in dieselbe
-Einstellung wie *Hauptseite einrichten* — nicht in eine zweite).
+Einstellung wie *Kategorien sortieren und ausblenden* — nicht in eine zweite).
 
 **Auf der Karte wird nichts angefasst.** Ausblenden ist eine
 Anzeigesache, kein Löschen. Es entsteht genau eine Datei,
@@ -3744,7 +3758,7 @@ eng wird.
 verschwindet die Legende, solange die Meldung steht — und kommt danach
 von allein zurück.
 
-Abschalten im Systemmenü unter *Anzeige & Sound → Tastenlegende*.
+Abschalten im Systemmenü unter *Listen & Hauptseite → Tastenlegende*.
 Vorgabe an: sie ist für die da, die noch nicht wissen, welche Taste
 was tut.
 
@@ -3780,7 +3794,7 @@ selbst:
   <img src="../screenshots/preview_18_weihnachten.png" width="560" alt="Hauptseite mit Weihnachts-Deko">
 </p>
 
-Einstellen im Systemmenü unter *Anzeige & Sound → Weihnachts-Deko*:
+Einstellen im Systemmenü unter *Aussehen → Weihnachts-Deko*:
 **automatisch (1.12. – 6.1.)** (Vorgabe), **immer an** oder **aus**.
 Die Einstellung steht in `/media/fat/frontend/weihnachten`.
 
@@ -3819,7 +3833,7 @@ Alles ist selbst gezeichnet und selbst erzeugt – keine Grafik, kein Logo
 und kein Klang einer echten Konsole. Modul und CD tragen deshalb nur den
 Systemnamen und die Systemfarbe aus Dragend.
 
-**Einstellung:** *System → Anzeige & Sound → Ladebildschirm*: **AN** (Vorgabe) –
+**Einstellung:** *System → Aussehen → Ladebildschirm*: **AN** (Vorgabe) –
 Bild und Klang; **NUR BILD** – ohne Klang; **AUS** – startet wie bisher.
 Gespeichert in `/media/fat/frontend/ladebild`.
 
@@ -3898,7 +3912,8 @@ macht der Core über MiSTers eigenes OSD. Ein Tipp aus dem Forum, der
 dabei hilft: liegen die Teile im selben Ordner, muss die MegaCD-Core
 beim Wechsel das BIOS nicht neu laden.
 
-Abschalten im Systemmenü unter *Wartung → Mehrteilige Spiele bündeln*.
+Abschalten im Systemmenü unter *Listen & Hauptseite → Mehrteilige Spiele
+bündeln*.
 Die Einstellung steckt im Fingerabdruck der Spieleliste, wirkt also
 beim nächsten Einlesen.
 
@@ -4083,11 +4098,11 @@ Drei Dinge bewusst so:
   bleibst.
 
 Abschalten geht über denselben Schalter wie für das fremde Artwork:
-*System → Anzeige & Sound → „Fremdes Artwork/Daten"*.
+*System → Cover & Spieldaten → „Fremdes Artwork"*.
 
 ## 8u. Cover beim Scrollen (seit Build 138)
 
-*System → Anzeige & Sound → „Cover beim Scrollen"*, Standard **aus**.
+*System → Listen & Hauptseite → Erweitert → „Cover beim Scrollen"*, Standard **aus**.
 
 In der Listenansicht wird die Cover-Spalte während des Scrollens
 ausgelassen und erst gezeichnet, wenn du stehen bleibst — das stammt
@@ -4381,7 +4396,7 @@ eigenen Schalter.
 **Einrichtung:**
 1. Einschalten - zwei gleichwertige Wege:
    - **Direkt im Frontend-Menü** (neu, kein SSH nötig): System ->
-     Anzeige & Sound -> "Stream-Overlay: AUS -> einschalten". Wirkt
+     Netzwerk & Stream -> "Stream-Overlay: AUS -> einschalten". Wirkt
      wie beim SSH-Weg erst nach einem Neustart des Frontends (der
      Web-Server wird nur beim Start aufgebaut), die Menü-Beschriftung
      weist ausdrücklich darauf hin.
@@ -4446,7 +4461,7 @@ bis zu 830ms pro Bild, 57% Verlangsamung eines parallel laufenden
 Threads), obwohl es dort ohnehin ungenutzt bliebe, da man den
 Bildschirm dort schon direkt sieht.
 
-**Einrichtung:** eigener Menüpunkt unter System -> Anzeige & Sound
+**Einrichtung:** eigener Menüpunkt unter System -> Netzwerk & Stream
 ("Bildschirmspiegel"), braucht das Stream-Overlay (12) als
 Voraussetzung - Menü-Beschriftung weist darauf hin. In OBS als
 zusätzliche Browser-Quelle mit der Adresse
@@ -4480,7 +4495,7 @@ Rückkehr zum Menü selbst wird davon nie beeinträchtigt oder verzögert.
 
 ## 13. Fehlerbehebung
 
-**Fehler melden (seit Build 356).** Unter **System → Wartung → Fehler
+**Fehler melden (seit Build 356).** Unter **System → Sicherung & Hilfe → Fehler
 melden** packt Dragend alles, was man zur Fehlersuche braucht, in eine
 Datei: `/media/fat/frontend/fehlerbericht/Dragend_Fehlerbericht_<Datum>.zip`.
 Darin liegen `info.txt` (Build, Python, Kernel, Speicher, freier Platz,
@@ -4549,7 +4564,7 @@ wird: zwei Sekunden nach der letzten Taste laufen sie weiter. Wer beim
 Zusehen blättert, wartet also länger auf „FERTIG“. So
 geht's: Datei anlegen (z. B. per Netzwerkfreigabe oder `touch
 /media/fat/frontend/ruckel_protokoll`), Dragend neu starten, eine Weile
-normal bedienen – dort, wo es stockt –, dann *System → Wartung → Fehler
+normal bedienen – dort, wo es stockt –, dann *System → Sicherung & Hilfe → Fehler
 melden* und den Bericht schicken. Danach die Datei wieder löschen.
 
 - **Tastenbelegungs-Assistent friert beim Konfigurieren von "OSD
@@ -4667,7 +4682,7 @@ Klartext, woran es liegt:
 
 ## 13c. Sicherung & Umzug (seit Build 356)
 
-Unter **System → Wartung → Sicherung & Umzug** sicherst du mit
+Unter **System → Sicherung & Hilfe → Sicherung & Umzug** sicherst du mit
 **Jetzt sichern** alles, was Dragend sich über dich merkt – Wertungen,
 Favoriten, Sammlungen, Spielzeiten, Merker, gemerkte Filter,
 ausgeblendete Einträge und alle Einstellungen – in eine ZIP-Datei:
@@ -4719,7 +4734,7 @@ du nicht daran denken musst:
 
 ## 13d. Vorige Version zurückholen (seit Build 357)
 
-Läuft ein neuer Build nicht rund, holst du unter **System → Wartung →
+Läuft ein neuer Build nicht rund, holst du unter **System → Start & Updates →
 „Vorige Version zurückholen“** die vorige Fassung zurück: oben steht,
 welcher Build installiert ist, darunter jede gesicherte Fassung. Eine
 wählen, **A**, zur Bestätigung noch einmal **A** (B bricht ab). Danach
@@ -4757,7 +4772,7 @@ Stand.
 *Sicherung & Umzug* (13c) sichert, was Dragend sich merkt – deine
 **Spielstände** liegen aber bei MiSTer selbst, in `/media/fat/saves/`
 und `/media/fat/savestates/`. Ausgerechnet die lassen sich nicht neu
-laden. Unter **System → Wartung → Spielstände sichern** kopierst du sie
+laden. Unter **System → Sicherung & Hilfe → Spielstände sichern** kopierst du sie
 auf einen USB-Stick, eine USB-Platte oder dein NAS:
 
 - **Jetzt sichern** – beim ersten Mal fragt Dragend, **wohin** (alle
@@ -4797,7 +4812,7 @@ Die Einstellung steht in `/media/fat/frontend/spielstaende.json`.
 
 ## 13f. Speicherplatz (seit Build 369)
 
-**System → Wartung → Speicherplatz** zeigt oben jedes Laufwerk – die
+**System → Sicherung & Hilfe → Speicherplatz** zeigt oben jedes Laufwerk – die
 Karte (SD), USB-Laufwerke und eingebundene NAS – mit freiem und
 gesamtem Platz und einem Balken. Ist weniger als ein Zehntel frei, steht
 es rot da: **fast voll!**
@@ -4819,7 +4834,7 @@ plötzlich wieder auf der Vorgabe steht. Neues geht in so einem Moment
 natürlich trotzdem nicht auf die Karte – Platz schaffen hilft.
 
 **Aufräumen (seit Build 442).** Löschst du Spiele, blieben ihre Cover und
-Miniaturen bisher liegen. **System → Wartung → Aufräumen** sucht sie und
+Miniaturen bisher liegen. **System → Sicherung & Hilfe → Aufräumen** sucht sie und
 zeigt je System Anzahl und Größe. **OK** setzt oder nimmt den Haken,
 **Rechts** zeigt die Namen, die oberste Zeile räumt nach einer Rückfrage
 auf.
@@ -4844,13 +4859,13 @@ Von selbst wird nichts gelöscht. Sind Spiele verschwunden, sagt Dragend
 es einmal in der Statuszeile.
 
 **Spiele löschen (seit Build 451).** Vorgabe ist AUS. Unter **System →
-Wartung → Spiele löschen** erlaubst du es einmal, dann steht bei **X** auf
+Spiele & Cores → Spiele löschen** erlaubst du es einmal, dann steht bei **X** auf
 einem Spiel **Spiel löschen …** – bei Konsolen, Computern und Arcade.
 
 - Vorher siehst du, welche Dateien es sind und wie groß. Gibt es mehrere
   Fassungen, wählst du: nur diese oder alle.
 - **Es kommt erst in einen Papierkorb** auf demselben Laufwerk
-  (`dragend_papierkorb`). Unter **System → Wartung → Spiele-Papierkorb**
+  (`dragend_papierkorb`). Unter **System → Spiele & Cores → Papierkorb**
   holst du es zurück oder löschst es endgültig. Erst das Leeren macht den
   Platz frei.
 - **Spielstände bleiben immer.** Zu einem Spiel gehören alle Discs, die
@@ -4872,7 +4887,7 @@ einem Spiel **Spiel löschen …** – bei Konsolen, Computern und Arcade.
 
 ## 13g. Erste Hilfe (seit Build 377)
 
-**System → Wartung → Erste Hilfe** ist für alle, die nicht wissen, was
+**System → Sicherung & Hilfe → Erste Hilfe** ist für alle, die nicht wissen, was
 falsch ist. Das Frontend sieht nach und zeigt eine Liste, das Schlimmste
 zuerst: rot **[PROBLEM]**, gelb **[TIPP]**, grün **[OK]**. **A** zeigt zu
 jedem Punkt, was zu tun ist, **B** geht zurück. **Verändert wird nichts**
@@ -4897,7 +4912,7 @@ Gelesen wird flach und mit Deckel (zwei Ordnerebenen, höchstens 500
 Dateien je Ordner) – auch bei großen Sammlungen dauert das Sekunden. Das
 Ergebnis steht zusätzlich im Log (`ERSTE HILFE:`).
 
-**Update All im Frontend (seit Build 377):** *Boxarts nachladen* und
+**Update All im Frontend (seit Build 377):** *Cover nachladen* und
 Schritt 4 der Einrichtung nennen vorher den Tipp, Boxarts, Screenshots
 und Anleitungen am besten über Update All (Settings → Extra Content) zu
 holen; *Miniaturen prüfen* tut es, wenn eine Kategorie gar keine Cover
@@ -4930,7 +4945,7 @@ Hauptprogramm `MiSTer_RA`) sind nicht betroffen, andere Systeme auch
 nicht. **Seit Build 378 weicht das Frontend selbst aus:** Wählst du für
 NES oder SNES den Standard- oder den Netplay-Core, startet es das Spiel
 über den RA-Core (Log `write_mgl: UMGEHUNG ...`). Das greift, solange
-*System → Optionen → NES/SNES über RA-Core (Notlösung)* auf
+*System → Spiele & Cores → Erweitert → NES/SNES über RA-Core* auf
 **AUTOMATISCH** steht (bis Build 384 die Vorgabe, seit Build 385 AUS), ein RA-Core auf der Karte liegt und das
 Hauptprogramm eine Fassung ab 261202 trägt (`$VER:` im Programm; ist sie
 nicht zu lesen, gilt es als betroffen). Hat MiSTer den Fehler behoben,
@@ -4983,7 +4998,7 @@ ungewöhnlichen Achse liegt. Der Schalter dazu steht unter *System →
 Eingabe & Sprache*: **„Pad-Tasten wie im OSD“**:
 
 - **automatisch** (Vorgabe): an, außer du hast im Frontend schon selbst
-  eingegriffen, also „Bestätigen/Abbrechen vertauschen“ eingeschaltet oder
+  eingegriffen, also „Bestätigen/Abbrechen tauschen“ eingeschaltet oder
   mit *Tastenbelegung anpassen* eigene Pad-Tasten gespeichert. Dann
   bleibt es wie bisher, damit deine Einstellung nicht durcheinandergerät.
   Die Zeile zeigt, was gerade gilt: „automatisch (an)“ oder
@@ -5030,7 +5045,7 @@ manchen Erklärungen Fragezeichen.
 
 ## 13i. Netzwerk & Bluetooth (seit Build 386)
 
-**System → Wartung → Netzwerk & Bluetooth** zeigt den Stand auf einen
+**System → Netzwerk & Stream → Netzwerk & Bluetooth** zeigt den Stand auf einen
 Blick:
 
 - je LAN-Anschluss: verbunden oder nicht, mit IP-Adresse,
@@ -5061,7 +5076,7 @@ Dragend startest.
 ## 13j. Verwaltung im Browser (seit Build 387)
 
 Eine Seite für PC, Tablet oder Handy im Heimnetz – ohne etwas zu
-installieren. Einschalten unter **System → Wartung → Verwaltung im
+installieren. Einschalten unter **System → Netzwerk & Stream → Verwaltung im
 Browser** (Vorgabe AUS); die Zeile nennt dann die Adresse, z. B.
 `http://192.168.178.160:8090`. Die steht auch unter *Netzwerk &
 Bluetooth*.
@@ -5193,7 +5208,7 @@ Trotzdem ausführen*. Ohne EXE (auch Linux und Mac): im Ordner
 `pc_tools` `python3 dragend_pc.py` (dazu `pip install pillow
 tkinterdnd2`), unter Windows `starten_pc.bat`.
 
-**Verbinden:** am MiSTer *System → Wartung → Verwaltung im Browser*
+**Verbinden:** am MiSTer *System → Netzwerk & Stream → Verwaltung im Browser*
 einschalten. Im Programm **Suchen** – es findet den MiSTer im Heimnetz
 von selbst (zuerst unter dem Namen „MiSTer“, dann im Netz dieses PCs) –
 oder die Adresse eintragen und **Verbinden**. Ist am MiSTer eine
@@ -5211,7 +5226,7 @@ Symbol in der Taskleiste. **Anhalten** verliert nichts.
 Seite *Miniaturen* der Knopf **Cover laden und Miniaturen rechnen**. Der
 PC
 1. sucht in allen Systemen die Spiele ohne Cover – dieselben, für die
-   auch *Boxarts nachladen* am MiSTer laden würde (ohne Beta, Hacks und
+   auch *Cover nachladen* am MiSTer laden würde (ohne Beta, Hacks und
    rein japanische Fassungen, je Spiel die beste Region),
 2. holt die Cover selbst, aus derselben Quelle (thumbnails.libretro.com,
    Rückfall GitHub) und mit derselben Zuordnung wie der MiSTer,
@@ -5228,7 +5243,7 @@ Der MiSTer rechnet dabei nichts. Am Ende steht, wie viele Cover geladen
 wurden, wie viele es bei libretro nicht gibt, wie viel Platz das JPEG
 gespart hat und wie viele Miniaturen neu sind. Ein zweiter Lauf lädt nur
 noch, was inzwischen fehlt. **Am MiSTer selbst bleibt alles wie
-bisher:** *Boxarts nachladen* und *Miniaturen vorbereiten* gibt es
+bisher:** *Cover nachladen* und *Miniaturen vorbereiten* gibt es
 weiter, auch für alle ohne PC. Braucht Dragend ab Build 417 auf dem
 MiSTer – ein älteres sagt das Programm gleich. Gesucht wird in kurzen
 Teilen (seit Build 417 und Dragend PC 1.4), damit das Frontend am Fernseher dabei
@@ -5300,7 +5315,7 @@ Gespeichert werden nur Adresse, Sprache und (falls gesetzt) die PIN, in
 - Die ROM-Suche geht beliebig tief. Ob sich etwas geändert hat, prüft
   Dragend aus Tempogründen aber nur in der obersten Ordnerebene je System
   und in den Ordnern, die du geöffnet hast (Abschnitt 8h-9). Hast du nur
-  etwas tief in einem Unterordner geändert, dann einmal *System → Wartung →
+  etwas tief in einem Unterordner geändert, dann einmal *System → Spiele & Cores →
   Spieleliste neu einlesen*.
 - Arcade zeigt Infos aus den MRA-Dateien; Boxart geht ebenfalls (siehe
   Abschnitt 6, mister_boxart.py lädt sie automatisch mit).
@@ -5330,7 +5345,7 @@ Das Frontend wird normalerweise ohne Optionen gestartet (Autostart oder
 |---|---|
 | `--show` | Sagt, **was drin ist, wie es eingestellt ist und wie schnell es läuft** — als Datei in `/tmp/dragend_show.txt` und auf der Konsole; seit Build 345 läuft danach auf dem Bildschirm die **Vorführung** (siehe `--demo`), mit den eben gemessenen Zahlen. Der schnellste Weg, einen Zustand zu melden, ohne per SSH zu suchen |
 | `--bench` | Eine **feste, wiederholbare Messung** über alle Zeichenwege; Bericht auf dem Bildschirm und in `/tmp/dragend_bench.txt`. Seit Build 308 **drückt der Bench auch selbst** (Abschnitt M): 5 bis 8 Tastendrücke hoch/runter im Wechsel, über denselben Eingabeweg wie ein echtes Pad — damit steht schwarz auf weiß, was beim schnellen Tippen passiert. Seit Build 319 misst er **jede Ansicht** (sechs auf der Hauptseite, vier in der Spieleliste) und nennt je Ansicht neben dem Mittelwert auch **Median, langsamsten Schritt und die Zahl der Vollbild-Flips** — ein einzelner Hänger verschwindet damit nicht mehr im Durchschnitt. Seit Build 320 nennt Abschnitt L jedes Eingabegerät **beim Namen** (samt der übersprungenen Bewegungssensoren), Abschnitt N misst die **Speicherbereinigung** und Abschnitt O die **Listenansicht mit Cover bei gehaltener Taste** — vorher gegen jetzt. Seit Build 321 misst Abschnitt P die **Vorarbeit nach dem Start** (wie lange ein Druck hineinfallend höchstens wartet), und Abschnitt L zählt, wie oft der Kernel Eingaben **verworfen** hat. Seit Build 323 misst Abschnitt Q das **Durchblättern der Hauptseite**, wenn das Fenster mitwandert. Seit Build 343: Abschnitt R misst das **Öffnen der größten Kategorie**, Abschnitt S die **Rückkehr aus einem Spiel** und Abschnitt T den **Speicher** (nach dem Start, Spitze, während eines Spiels). Die Rückkehr misst das Frontend bei jedem echten Spiel selbst und merkt sich die letzten 20 in `/media/fat/frontend/rueckkehr_zeiten.json`; im Log steht je Rückkehr eine Zeile `RUECKKEHR:`. Seit Build 344 läuft die Nacharbeit nach dem Spiel in der Pause, das erste Bild entsteht während der F9-Frist, beim Spielstart gibt das Frontend den größten Teil des Cover-Speichers frei (Logzeile `SPIEL:`), und Abschnitt P schlüsselt seinen längsten Happen auf (Dateisystem gegen Python, die langsamsten Aufrufe). Seit Build 356 nennt Abschnitt P unter 2c **jeden Zugriff außerhalb der SD-Karte** (USB, Netz) über alle Systeme, mit den fünf langsamsten. Seit Build 358 misst Abschnitt U die **Spieleliste, wenn das Fenster mitwandert** (Taste über den Listenrand gehalten) – mit Vollbildern und MB je Schritt. Seit Build 359 misst Abschnitt V **Raster, Galerie und Coverflow mit und ohne Vorlesen** (Arbeitsspeicher leer, Taste gehalten), Abschnitt B misst dafür ohne Vorlesen, und Abschnitt S zeigt die Rückkehr seit Build 359 getrennt – Musik und Overlay kommen dort erst nach dem ersten Bild. Seit Build 360 rechnet Abschnitt V die Miniaturen für den Vergleich selbst und nennt, wie viele auf der Karte liegen. Seit Build 371 misst Abschnitt W den **Weihnachts-Schnee**: ein Schneebild und einen Tastendruck mit liegendem Schnee. Seit Build 408 trennt Abschnitt A das Merken der Laufwerke und ROM-Ordner, die Spieleliste und das Anmelden beim ROM-Wächter und nennt unter **CORE-ORDNER** den Arcade-Baum und die übrigen _-Ordner getrennt. Seit Build 445 vergleicht Abschnitt X für jede Ansicht den Zeichenschritt **einzeln** (wie früher) und **in einem Zug** (wie jetzt); die Abschnitte J und K messen zum Aufteilen weiter einzeln. Seit Build 446 misst Abschnitt P in Teil 4 die Vorarbeit noch einmal mit dem **zweiten Prozessorkern** – neu gebaut und aus dem Gemerkten. Seit Build 448 hält Abschnitt U die Taste wirklich gedrückt (die frühere Messung steht in der Spalte „einzeln“). Seit Build 450 zeigt Abschnitt A auch die **Aufteilung des letzten Starts vom Einschalten** (seit Build 452 auch die Teile bis zum ersten Menübild) – die übrigen Startzeiten stammen vom Bench-Start selbst, mit warmem Speicher. Der Bench selbst fasst bewusst **nichts** auf der SD-Karte an |
-| `--demo` | **Die Vorführung** (seit Build 345, vorher vier Minuten Stationen ohne Erklärung): Dragend in **neun Kapiteln** (bis Build 426: sieben) — Willkommen, deine Spielesammlung, **ein Spiel von der Liste und zurück** (seit Build 367: durch die SNES-Liste bis Super Mario World – seit Build 368 auch, wenn es in einem Unterordner liegt; die Vorführung geht dann wie mit dem Pad in den Ordner hinein –, das Spiel 25 Sekunden lang (bis Build 373: 12) – danach geht es von selbst zurück, Spielzeit und Erfolge werden dabei nicht gezählt –, die Anleitung mit Blättern, der Heft-Test, sofern seine Kultboy-Seite schon bekannt ist, und eine Reise mit der Zeitmaschine, sofern sie vorbereitet ist; fehlt etwas davon, wird dieser Teil übersprungen und nie ein anderes Spiel gestartet), Gestaltung und Einstellungen, wie schnell ist Dragend?, dein Dragend, das Ergebnis. Jedes Kapitel hat gestaltete Seiten in den Farben deines Schemas (Fortschrittsbalken „5 / 9“) und dazu das **echte Frontend** live: Hauptseite und Spieleliste in ihren Ansichten, Suche, Kontextmenü, Zufalls-Zock, die Farbschemata nacheinander, das Systemmenü, Hilfe, Trophäenraum, Meilensteine, Top 10, Jahresrückblick und Tagebuch. Kapitel 5 **misst** jede Ansicht sichtbar und zeigt als Balken, wie viele Zeilen je Sekunde beim Halten einer Taste kommen — gemessen, keine Bewertung. Die Einstellungen stehen in sechs Gruppen (Darstellung, Navigation, Spielebibliothek, Performance, Bedienung, System) mit ihren aktuellen Werten, die Farbschemata als kleine Beispieloberflächen. Bedienung: **rechts/A** weiter, **links/B** zurück, **hoch/runter** blättern, **Select** von vorn, **B eine Sekunde halten** oder **Esc** beendet; ohne Taste läuft alles von selbst, die erste Taste schaltet auf Handbetrieb. Auch ohne SSH: **System → Info → Vorführung**. Danach steht alles wie vorher; Farbschema und Ansichten werden nur gezeigt, nie gespeichert. **Seit Build 420:** die Spieleliste-Stationen und die Messung laufen durch **SNES oder Mega Drive** (zufällig, sonst wie bisher die längste Liste); in Kapitel 3 startet ein **zufälliges SNES-Spiel** statt Super Mario World – bevorzugt eins mit Anleitung, bekanntem Kultboy-Test und eigener Wertung –, danach Anleitung, Heft-Test und neu **dein eigener Test** (der Wertungskasten des Spiels oder deiner besten Wertung; die Vorführung blättert nur und schließt mit B, gespeichert wird nichts); Kapitel 6 zeigt am Ende **Dragend Town**: das Town-Menü und – mit Town-Bot – Tafel und Town-Fenster (nur ansehen, es wird nichts gesendet). **Seit Build 427: neun Kapitel.** Neu **Kapitel 7 – Zusammen spielen: Town und Netplay**: eine Seite mit dem, was Town und Netplay können, und wie es bei dir steht (Town eingerichtet? Netplay installiert, an, wie viele Räume offen? wie richtest du es ein?), dann Town-Menü, Tafel, Town-Fenster und die **Netplay-Räume** live (fehlt noch etwas, zeigt der Bildschirm, was). Neu **Kapitel 8 – Alles, was Dragend kann**: eine Übersicht mit deinen echten Werten (RetroAchievements, Attract-Modus, Bibliothek, Hefte und Wertungen, Streamen, Sicherung und Pflege, Geheimnisse, Verwaltung im Browser und Dragend PC), dann **jede Gruppe des Systemmenüs** live (RetroAchievements, Statistiken, Optionen, Eingabe & Sprache, Info, Wartung), **Erste Hilfe, Speicherplatz, Netzwerk & Bluetooth, Geheimnisse** und das **CRT-Testbild**. Auch dort nur ansehen: die Vorführung blättert hoch und runter und schließt mit B, sie drückt nie A – es wird nichts beigetreten, eingerichtet oder gespeichert; „Netplay einrichten“ steht nur auf der Seite. Das Ergebnis (Kapitel 9) nennt dazu Town und Netplay. **Seit Build 466** läuft sie auch ohne angeschlossene Tastatur durch; vorher blieb sie dann in Kapitel 3 in der Anleitung stehen. Kommt mittendrin eine Kategorie dazu, findet sie die Gruppen des Systemmenüs trotzdem. |
+| `--demo` | **Die Vorführung** (seit Build 345, vorher vier Minuten Stationen ohne Erklärung): Dragend in **neun Kapiteln** (bis Build 426: sieben) — Willkommen, deine Spielesammlung, **ein Spiel von der Liste und zurück** (seit Build 367: durch die SNES-Liste bis Super Mario World – seit Build 368 auch, wenn es in einem Unterordner liegt; die Vorführung geht dann wie mit dem Pad in den Ordner hinein –, das Spiel 25 Sekunden lang (bis Build 373: 12) – danach geht es von selbst zurück, Spielzeit und Erfolge werden dabei nicht gezählt –, die Anleitung mit Blättern, der Heft-Test, sofern seine Kultboy-Seite schon bekannt ist, und eine Reise mit der Zeitmaschine, sofern sie vorbereitet ist; fehlt etwas davon, wird dieser Teil übersprungen und nie ein anderes Spiel gestartet), Gestaltung und Einstellungen, wie schnell ist Dragend?, dein Dragend, das Ergebnis. Jedes Kapitel hat gestaltete Seiten in den Farben deines Schemas (Fortschrittsbalken „5 / 9“) und dazu das **echte Frontend** live: Hauptseite und Spieleliste in ihren Ansichten, Suche, Kontextmenü, Zufalls-Zock, die Farbschemata nacheinander, das Systemmenü, Hilfe, Trophäenraum, Meilensteine, Top 10, Jahresrückblick und Tagebuch. Kapitel 5 **misst** jede Ansicht sichtbar und zeigt als Balken, wie viele Zeilen je Sekunde beim Halten einer Taste kommen — gemessen, keine Bewertung. Die Einstellungen stehen in sechs Gruppen (Darstellung, Navigation, Spielebibliothek, Performance, Bedienung, System) mit ihren aktuellen Werten, die Farbschemata als kleine Beispieloberflächen. Bedienung: **rechts/A** weiter, **links/B** zurück, **hoch/runter** blättern, **Select** von vorn, **B eine Sekunde halten** oder **Esc** beendet; ohne Taste läuft alles von selbst, die erste Taste schaltet auf Handbetrieb. Auch ohne SSH: **System → Info → Vorführung**. Danach steht alles wie vorher; Farbschema und Ansichten werden nur gezeigt, nie gespeichert. **Seit Build 420:** die Spieleliste-Stationen und die Messung laufen durch **SNES oder Mega Drive** (zufällig, sonst wie bisher die längste Liste); in Kapitel 3 startet ein **zufälliges SNES-Spiel** statt Super Mario World – bevorzugt eins mit Anleitung, bekanntem Kultboy-Test und eigener Wertung –, danach Anleitung, Heft-Test und neu **dein eigener Test** (der Wertungskasten des Spiels oder deiner besten Wertung; die Vorführung blättert nur und schließt mit B, gespeichert wird nichts); Kapitel 6 zeigt am Ende **Dragend Town**: das Town-Menü und – mit Town-Bot – Tafel und Town-Fenster (nur ansehen, es wird nichts gesendet). **Seit Build 427: neun Kapitel.** Neu **Kapitel 7 – Zusammen spielen: Town und Netplay**: eine Seite mit dem, was Town und Netplay können, und wie es bei dir steht (Town eingerichtet? Netplay installiert, an, wie viele Räume offen? wie richtest du es ein?), dann Town-Menü, Tafel, Town-Fenster und die **Netplay-Räume** live (fehlt noch etwas, zeigt der Bildschirm, was). Neu **Kapitel 8 – Alles, was Dragend kann**: eine Übersicht mit deinen echten Werten (RetroAchievements, Attract-Modus, Bibliothek, Hefte und Wertungen, Streamen, Sicherung und Pflege, Geheimnisse, Verwaltung im Browser und Dragend PC), dann **jede Gruppe des Systemmenüs** live (alle Gruppen außer Aussehen und Dragend Town, die in den Kapiteln 4 und 7 vorkommen), **Erste Hilfe, Speicherplatz, Netzwerk & Bluetooth, Geheimnisse** und das **CRT-Testbild**. Auch dort nur ansehen: die Vorführung blättert hoch und runter und schließt mit B, sie drückt nie A – es wird nichts beigetreten, eingerichtet oder gespeichert; „Netplay einrichten“ steht nur auf der Seite. Das Ergebnis (Kapitel 9) nennt dazu Town und Netplay. **Seit Build 466** läuft sie auch ohne angeschlossene Tastatur durch; vorher blieb sie dann in Kapitel 3 in der Anleitung stehen. Kommt mittendrin eine Kategorie dazu, findet sie die Gruppen des Systemmenüs trotzdem. |
 | `--help` | Diese Liste. Die Prüfung steht **vor** allem anderen: wer sich vertippt, bekommt drei Zeilen und sonst nichts — kein halber Start, keine Sperre, die liegenbleibt |
 
 Zum Messen gibt es außerdem einen Schalter ohne Option: liegt die Datei
@@ -5362,12 +5377,164 @@ Gruppen, wie sie im Menü stehen. Die Spalte *Aktion* nennt den internen
 Namen; der ist nützlich, wenn du etwas melden willst („bei `masken`
 passiert …"), und er ändert sich nicht mit der Sprache.
 
+### Aussehen
+
+| Menüpunkt | Aktion |
+|---|---|
+| Farbschema | `theme` |
+| Eigenes Farbschema bearbeiten | `theme_eigen_bearbeiten` |
+| Hintergrundbild | `hintergrund` |
+| Schrift | `schrift` |
+| Feinheiten: AN/AUS (Scrollbalken, Akzentbalken, Trennlinie) | `feinheiten` |
+| Markierungs-Schimmer: AN/AUS | `pulse_effect` |
+| Zeitmaschine: AN/AUS | `zeitmaschine_an` |
+| Reise-Effekt: AN/AUS (Blitz, Wirbel, Ton) | `zeitreise_effekt_an` |
+| Weihnachts-Deko: automatisch / immer an / aus | `weihnachten` |
+| Ladebildschirm: AN / NUR BILD / AUS (seit Build 383, Abschnitt 8r-7) | `ladebild` |
+| *Erweitert →* Farben als eigenes Schema speichern | `theme_eigen_speichern` |
+| *Erweitert →* Boot-Logo: Dragend / Cirdan / Zufall / neutral (seit Build 326 zum Durchschalten) | `dragend_logo` |
+| *Erweitert →* MiSTer-Hintergrund: Dragend / Bootlogo / MiSTers eigener / dein Bild (seit Build 362, Bootlogo seit Build 372, ab dem nächsten Start) | `menu_bild` |
+| *Erweitert →* Lochmaske | `masken` |
+
+### Listen & Hauptseite
+
+| Menüpunkt | Aktion |
+|---|---|
+| Ansicht Spieleliste (Liste / Raster / Galerie / Coverflow) | `ansicht` |
+| Ansicht Hauptseite (Liste / Raster / Galerie / Kachelwand / Dashboard / Karussell) | `ansicht_haupt` |
+| Kategorien sortieren und ausblenden | `hauptseite` |
+| Ausgeblendete Einträge zeigen | `versteckt` |
+| Ordner: zuerst / hinter den Spielen | `ordner_zuerst` |
+| Favoriten zuerst: AN/AUS | `favoriten_zuerst` |
+| Ein Eintrag je Titel: AN/AUS (Regionen und Versionen zusammen, seit Build 360) | `versionen` |
+| Mehrteilige Spiele bündeln: AN/AUS | `multidisc` |
+| Scrolltempo (0,5x bis 4x) | `scroll_tempo` |
+| Tastenlegende: AN/AUS | `tastenlegende` |
+| *Erweitert →* Spielzahl am Ordner: AN/AUS | `ordner_zahlen` |
+| *Erweitert →* Ordner mit einem Spiel: als Spiel / als Ordner | `einzelordner` |
+| *Erweitert →* Nur bekannte Spiele (Datenbank): AN/AUS | `curated` |
+| *Erweitert →* Beta, Demo, Nur-Japan ausblenden: AN/AUS | `rom_filter` |
+| *Erweitert →* Cover beim Scrollen: AN/AUS | `cover_sofort` |
+| *Erweitert →* Schnelles Scrollen: AN/AUS | `fast_scroll` |
+
+### Bild & Röhre
+
+| Menüpunkt | Aktion |
+|---|---|
+| Menü-Video: CRT / HDMI (Neustart) | `crtmenu` |
+| Rand seitlich / oben-unten | `overscan_x`, `overscan_y` |
+| Röhren-Testbild | `crt_test` |
+| Menü-Auflösung: voll / halb / viertel (nur HDMI) | `fb_size` |
+
+### Musik & Ton
+
+| Menüpunkt | Aktion |
+|---|---|
+| Musik: an/aus, Quelle, Lautstärke | `music`, `music_source`, `volume` |
+| Navigationstöne: AN/AUS | `sfx` |
+| Musiktitel als Laufschrift: AN/AUS | `track_marquee` |
+| Equalizer-Balken: AN/AUS | `eq_effect` |
+
+### Cover & Spieldaten
+
+| Menüpunkt | Aktion |
+|---|---|
+| Cover nachladen (braucht Netz) | `boxart_download` |
+| Spieldaten nachladen (braucht Netz) | `gameinfo_download` |
+| Miniaturen vorbereiten (einmalig) | `thumb_prewarm` |
+| Miniaturen prüfen (je Kategorie) | `thumb_pruefen` |
+| Fremdes Artwork: AN/AUS | `fremdquellen` |
+| Cover vom Basis-Spiel: AN/AUS | `cover_basis` |
+| Heft-Tests (Kultboy): AN/AUS | `kultboy_an` |
+| *Erweitert →* Cover verkleinern: scharf / weich | `scharf_verkleinern` |
+| *Erweitert →* JPEG-Arbeitskopien: AN/AUS | `arbeitskopien` |
+| *Erweitert →* Miniaturen-Auftrag für den PC | `thumb_auftrag` |
+| *Erweitert →* Miniaturen leeren (CRT / HDMI) | `thumb_clear` |
+
+### Spiele & Cores
+
+| Menüpunkt | Aktion |
+|---|---|
+| Nur Geändertes nachlesen — nur nach einer Speicher-Änderung | `nachscan` |
+| Spieleliste neu einlesen | `rescan` |
+| ROM-Ordner suchen (andere Namen oder Orte, seit Build 437) | `rom_suche` |
+| ROM-Wächter: AN/AUS | `romwacht` |
+| Core je System wählen | `cores` |
+| Core-Übersicht (was liegt drauf, wie alt) | `core_uebersicht` |
+| Core-Updates: was ist neu (N) — nur wenn es einen Bericht gibt | `core_neu` |
+| Arcade-Prüfung: Core, ROM-Dateien und Prüfsummen aller Arcade-Spiele, Bericht in `frontend/arcade_pruefung.txt` (seit Build 359, Abschnitt 8k) | `arcade_check` |
+| Computer-Check (C64, Amiga, CPC, DOS): was da ist und was fehlt (seit Build 330) | `computer_check` |
+| Spiele löschen: AUS/ERLAUBT (seit Build 451, Abschnitt 13f) | `rom_loeschen_an` |
+| Papierkorb: N Spiele, Größe (seit Build 451, erscheint mit dem Schalter oder wenn etwas darin liegt) | `rom_papierkorb` |
+| *Erweitert →* Änderungen automatisch nachlesen: AN/AUS | `romwacht_auto` |
+| *Erweitert →* NES/SNES über RA-Core: AUTOMATISCH/AUS | `ra_umgehung` |
+| *Erweitert →* Zaparoo (NFC-Tags) | `zaparoo` |
+
+### Attract & Zufall
+
+| Menüpunkt | Aktion |
+|---|---|
+| Attract-Modus: AN/AUS, Attract startet nach | `attract`, `attract_delay` |
+| Attract zeigt: nur Cover / Cover + Gameplay / nur Gameplay; Gameplay je Spiel — nur bei Gameplay | `attract_art`, `attract_spielzeit` |
+| Attract-Systeme (je System an/aus) | `attract_systeme` |
+| Zufalls-Zock-Systeme (je System an/aus) | `zufall_systeme` |
+| Ziehung Spannung (Zufalls-Zock mit Ton) | `ziehung_spannung` |
+
+### Eingabe & Sprache
+
+| Menüpunkt | Aktion |
+|---|---|
+| Sprache: Deutsch / Englisch | `language` |
+| Tastenbelegung anpassen | `remap` |
+| Standardbelegung zurückholen | `remap_reset` |
+| Controller-Test: zeigt jede gedrückte Taste (seit Build 335) | `padtest` |
+| Pad-Tasten wie im OSD: automatisch / AN / AUS (seit Build 434) | `pad_wie_osd` |
+| Bestätigen/Abbrechen tauschen: AN/AUS | `swap_ok_back` |
+| Ausstieg am Pad: automatisch / L+R+Select+Start / L+R+L2+R2 (seit Build 396) | `pad_ausstieg` |
+
+### Netzwerk & Stream
+
+| Menüpunkt | Aktion |
+|---|---|
+| Netzwerk & Bluetooth (seit Build 386, Abschnitt 13i) | `netzwerk` |
+| Verwaltung im Browser: AN – Adresse / AUS (seit Build 387, Abschnitt 13j) | `verwaltung` |
+| Browser-PIN: vier Ziffern / AUS (seit Build 387) | `verwaltung_pin` |
+| Stream-Overlay: AN/AUS (Neustart) | `stream_overlay` |
+| Bildschirmspiegel: AN/AUS (Neustart) | `screen_mirror` |
+
+### Start & Updates
+
+| Menüpunkt | Aktion |
+|---|---|
+| Autostart: AN/AUS | `autostart` |
+| Auf NAS warten: AN/AUS | `network_wait` |
+| Zeitzone | `timezone` |
+| Auf Updates prüfen: AN/AUS | `update_check` |
+| update_all: letzter Lauf (Cores und Firmware) | `update_all` |
+| Vorige Version zurückholen (seit Build 357, Abschnitt 13d) | `rueckfall` |
+| Einrichtung erneut starten | `setup_wizard` |
+
+Mit der Beta stehen hier oben auch die Schalter des Dragend-OSD, die
+Bildschalter dazu unter *Bild & Röhre* (Abschnitt 3b).
+
+### Sicherung & Hilfe
+
+| Menüpunkt | Aktion |
+|---|---|
+| Erste Hilfe: liegt alles am richtigen Platz? (seit Build 377, Abschnitt 13g) | `erste_hilfe` |
+| Sicherung & Umzug: sichern und zurückspielen, automatisch jede Woche und vor Updates (seit Build 356/357, Abschnitt 13c) | `sicherung` |
+| Spielstände sichern: `saves/` und `savestates/` auf USB oder NAS, wahlweise jede Woche, einzeln zurückspielen (seit Build 369, Abschnitt 13e) | `spielstaende` |
+| Speicherplatz: frei auf Karte, USB und NAS, Platz je System (seit Build 369, Abschnitt 13f) | `speicherplatz` |
+| Aufräumen: Cover und Miniaturen ohne Spiel, mit Papierkorb (seit Build 442, Abschnitt 13f) | `aufraeumen` |
+| Fehler melden: Bericht als ZIP, geschwärzt (seit Build 356, Abschnitt 13) | `fehlerbericht` |
+| Anzeige neu aufbauen | `redraw` |
+
 ### RetroAchievements
 
 | Menüpunkt | Aktion |
 |---|---|
 | RetroAchievements: eingerichtet als … (neu laden) bzw. *nicht eingerichtet* | `ra_status`, `ra_setup` |
-| RetroAchievements: AN/AUS | `ra_toggle` |
+| Erfolge anzeigen: AN/AUS | `ra_toggle` |
 | RA-Profil (Punkte, Rang, zuletzt) - seit Build 327 | `ra_profil` |
 | Popups & Anzeige (MiSTer-RA-Einstellungen) | `ra_settings` |
 
@@ -5393,21 +5560,21 @@ RA-Programm bisher nicht.
 | Menüpunkt | Aktion |
 |---|---|
 | Testnachricht senden (als …) bzw. *Einrichten: im Browser* | `town_test` |
-| „Spielt gerade“ melden: AN/AUS | `town_spielt` |
-| RA-Erfolge melden: AN/AUS | `town_erfolge` |
-| Netplay-Suche im Kontextmenü: AN/AUS | `town_netplay_an` |
-| Tafel: wer ist am MiSTer (seit Build 400, mit Town-Bot) | `town_tafel` |
-| Mich auf der Tafel zeigen: AN/AUS (seit Build 400, mit Town-Bot) | `town_tafel_an` |
-| Town-Fenster: Verlauf & Nachrichten (seit Build 405, mit Town-Bot) | `town_fenster` |
-| Post: Freundesnachrichten (seit Build 405, mit Town-Bot) | `town_post` |
-| Freundesnachrichten empfangen: AN/AUS (seit Build 405) | `town_post_an` |
-| Auch als Discord-Direktnachricht: AN/AUS (seit Build 405, nur mit Freundesnachrichten AN) | `town_dm_an` |
-| Wertungen mit der Town teilen: AN/AUS (seit Build 411, mit Town-Bot ab 1.7) | `town_wertungen_an` |
-| Geschmack mit Mitspieler vergleichen (seit Build 411, nur beim Teilen) | `town_vergleich` |
+| Verlauf & Nachrichten (seit Build 405, mit Town-Bot) | `town_fenster` |
+| Post (seit Build 405, mit Town-Bot) | `town_post` |
+| Wer ist am MiSTer (seit Build 400, mit Town-Bot) | `town_tafel` |
 | Retro-Quiz des Tages (seit Build 413, auch ohne Town) | `town_quiz` |
+| Geschmack vergleichen (seit Build 411, nur beim Teilen) | `town_vergleich` |
 | Netplay-Räume: N offen (seit Build 424, nur mit Netplay-Cores, auch ohne Town) | `netplay_raeume` |
 | Netplay einrichten (von der Town) (seit Build 426, mit Town-Bot ab 2.1) | `netplay_einrichten` |
-| Town-Ticker auf der Hauptseite: AN/AUS (seit Build 413, mit Town-Bot) | `town_ticker_an` |
+| *Erweitert →* „Spielt gerade“ melden: AN/AUS | `town_spielt` |
+| *Erweitert →* RA-Erfolge melden: AN/AUS | `town_erfolge` |
+| *Erweitert →* Netplay-Suche im Kontextmenü: AN/AUS | `town_netplay_an` |
+| *Erweitert →* Mich auf der Tafel zeigen: AN/AUS (seit Build 400, mit Town-Bot) | `town_tafel_an` |
+| *Erweitert →* Ticker auf der Hauptseite: AN/AUS (seit Build 413, mit Town-Bot) | `town_ticker_an` |
+| *Erweitert →* Nachrichten empfangen: AN/AUS (seit Build 405) | `town_post_an` |
+| *Erweitert →* Auch als Discord-Nachricht: AN/AUS (seit Build 405, nur mit Freundesnachrichten AN) | `town_dm_an` |
+| *Erweitert →* Wertungen teilen: AN/AUS (seit Build 411, mit Town-Bot ab 1.7) | `town_wertungen_an` |
 
 Die drei Schalter erscheinen erst, wenn Town im Browser eingerichtet ist
 (siehe 8l-2), die beiden Tafel-Punkte nur mit dem Town-Bot (8l-3).
@@ -5423,143 +5590,34 @@ Die drei Schalter erscheinen erst, wenn Town im Browser eingerichtet ist
 | Jahresrückblick | `year_review` |
 | Spieltagebuch | `diary` |
 | Wertungen: AN/AUS | `wertungen` |
-| Nach dem Spielen fragen: AN/AUS | `wertung_fragen` |
-| Fragen ab: 5/10/20 Minuten Spielzeit | `wertung_fragen_ab` |
-| Wertung in Listen: AN/AUS | `wertung_liste` |
-| Wertungs-Kategorien: alle / nur Spielspaß | `wertung_kategorien` |
-| Wertungs-Stempel: AN/AUS | `wertung_stempel` |
-| Zweitmeinung: AN/AUS | `wertung_zweit` |
-| Monatsheft: AN/AUS | `wertung_heft` |
 | Monatsheft ansehen | `wertung_monatsheft` |
-| Testarchiv als CSV speichern | `wertung_csv` |
-| Heft-Tests von kultboy.com: AN/AUS | `kultboy_an` |
-| Zeitmaschine auf der Hauptseite: AN/AUS | `zeitmaschine_an` |
-| Reise-Effekt (Blitz, Wirbel, Sound): AN/AUS | `zeitreise_effekt_an` |
-
-### Anzeige & Sound
-
-| Menüpunkt | Aktion |
-|---|---|
-| Menü-Video: CRT / HDMI (Neustart) | `crtmenu` |
-| Farbschema | `theme` |
-| Aktuelle Farben als eigenes Schema speichern | `theme_eigen_speichern` |
-| Eigenes Farbschema bearbeiten | `theme_eigen_bearbeiten` |
-| Navigations-Soundeffekte: AN/AUS | `sfx` |
-| Boot-Logo: Dragend / Cirdan / Zufall / neutral (seit Build 326 zum Durchschalten) | `dragend_logo` |
-| MiSTer-Hintergrund: Dragend / Bootlogo / MiSTers eigener / dein Bild (seit Build 362, Bootlogo seit Build 372, ab dem nächsten Start) | `menu_bild` |
-| Schnelles Scrollen: AN/AUS | `fast_scroll` |
-| Cover beim Scrollen: AN/AUS | `cover_sofort` |
-| Cover verkleinern: scharf / weich | `scharf_verkleinern` |
-| Schrift | `schrift` |
-| Feinheiten: AN/AUS (Scrollbalken, Akzentbalken, Trennlinie) | `feinheiten` |
-| Hintergrundbild | `hintergrund` |
-| Lochmaske | `masken` |
-| Ansicht Spieleliste (Liste / Raster / Galerie / Coverflow) | `ansicht` |
-| Ansicht Hauptseite (Liste / Raster / Galerie / Kachelwand / Dashboard / Karussell) | `ansicht_haupt` |
-| Scrollgeschwindigkeit (0,5x bis 4x) | `scroll_tempo` |
-| Tastenlegende: AN/AUS | `tastenlegende` |
-| ROM-Wächter: AN/AUS | `romwacht` |
-| ROM-Änderungen automatisch nachlesen: AN/AUS | `romwacht_auto` |
-| Mehrteilige Spiele bündeln: AN/AUS | `multidisc` |
-| Ein Eintrag je Titel (Regionen, Versionen): AN/AUS (seit Build 360) | `versionen` |
-| Ordner: zuerst / hinter den Spielen | `ordner_zuerst` |
-| Favoriten zuerst: AN/AUS | `favoriten_zuerst` |
-| Spielzahl am Ordner: AN/AUS | `ordner_zahlen` |
-| Ausgeblendete Einträge zeigen | `versteckt` |
-| Rand seitlich / oben-unten | `overscan_x`, `overscan_y` |
-| Fremdes Artwork/Daten: AN/AUS | `fremdquellen` |
-| Cover vom Basis-Spiel erben: AN/AUS | `cover_basis` |
-| Menü-Auflösung: voll / halb / viertel (nur HDMI) | `fb_size` |
-| Markierungs-Schimmer: AN/AUS | `pulse_effect` |
-| Equalizer-Balken: AN/AUS | `eq_effect` |
-| Weihnachts-Deko: automatisch / immer an / aus | `weihnachten` |
-| Ladebildschirm: AN / NUR BILD / AUS (seit Build 383, Abschnitt 8r-7) | `ladebild` |
-| Musik-Titel-Laufschrift: AN/AUS | `track_marquee` |
-| Stream-Overlay: AN/AUS (Neustart) | `stream_overlay` |
-| Bildschirmspiegel: AN/AUS (Neustart) | `screen_mirror` |
-| Musik: an/aus, Quelle, Lautstärke | `music`, `music_source`, `volume` |
-
-### Optionen
-
-| Menüpunkt | Aktion |
-|---|---|
-| CRT-Testbild | `crt_test` |
-| Miniaturen vorbereiten (einmalig) | `thumb_prewarm` |
-| Miniaturen prüfen (je Kategorie) | `thumb_pruefen` |
-| Miniaturen-Auftrag für PC schreiben | `thumb_auftrag` |
-| Kuratierte Liste (nur DB-Treffer): AN/AUS | `curated` |
-| Beta/Proto/Demo und Nur-Japan ausblenden: AN/AUS | `rom_filter` |
-| Ordner mit nur einem Spiel: als Spiel / als Ordner | `einzelordner` |
-| Hauptseite: Kategorien sortieren und ausblenden | `hauptseite` |
-| Zaparoo (NFC-Tags) | `zaparoo` |
-| Core-Updates: was ist neu (N) — nur wenn es einen Bericht gibt | `core_neu` |
-| Cores: Fassung je System wählen | `cores` |
-| NES/SNES über RA-Core (Notlösung): AUTOMATISCH/AUS | `ra_umgehung` |
-| Core-Übersicht (was liegt drauf, wie alt) | `core_uebersicht` |
-| update_all ausführen (Cores und Firmware) | `update_all` |
-| Nur das Geänderte nachlesen — nur nach einer Speicher-Änderung | `nachscan` |
-| Attract-Modus (Bildschirmschoner): AN/AUS, Verzögerung | `attract`, `attract_delay` |
-| Attract-Modus zeigt: nur Cover / Cover + Gameplay / nur Gameplay; Gameplay je Spiel — nur bei Gameplay | `attract_art`, `attract_spielzeit` |
-| Attract-Modus: Systeme (je System an/aus) | `attract_systeme` |
-| Ziehung Spannung (Zufalls-Zock mit Ton) | `ziehung_spannung` |
-| Zufalls-Zock: Systeme | `zufall_systeme` |
-| Zeitzone | `timezone` |
-| Beim Start auf NAS/Netzwerk warten: AN/AUS | `network_wait` |
-| Autostart: AN/AUS | `autostart` |
-
-### Eingabe & Sprache
-
-| Menüpunkt | Aktion |
-|---|---|
-| Sprache: Deutsch / Englisch | `language` |
-| Tastenbelegung anpassen | `remap` |
-| Auf Standardbelegung zurücksetzen | `remap_reset` |
-| Pad-Tasten wie im OSD: automatisch / AN / AUS (seit Build 434) | `pad_wie_osd` |
-| Bestätigen/Abbrechen vertauschen: AN/AUS | `swap_ok_back` |
-| Ausstieg am Pad: automatisch / L+R+Select+Start / L+R+L2+R2 (seit Build 396) | `pad_ausstieg` |
-| Controller-Test: zeigt jede gedrückte Taste (seit Build 335) | `padtest` |
+| *Wertungen einstellen →* Nach dem Spielen fragen: AN/AUS | `wertung_fragen` |
+| *Wertungen einstellen →* Fragen ab: 5/10/20 Minuten Spielzeit | `wertung_fragen_ab` |
+| *Wertungen einstellen →* Wertung in Listen: AN/AUS | `wertung_liste` |
+| *Wertungen einstellen →* Wertungs-Kategorien: alle / nur Spielspaß | `wertung_kategorien` |
+| *Wertungen einstellen →* Wertungs-Stempel: AN/AUS | `wertung_stempel` |
+| *Wertungen einstellen →* Zweitmeinung: AN/AUS | `wertung_zweit` |
+| *Wertungen einstellen →* Monatsheft: AN/AUS | `wertung_heft` |
+| *Wertungen einstellen →* Testarchiv speichern (CSV) | `wertung_csv` |
 
 ### Info
 
 | Menüpunkt | Aktion |
 |---|---|
-| Vorführung: Dragend in neun Kapiteln | `vorfuehrung` |
 | Hilfe / Übersicht | `help` |
+| Vorführung: Dragend in neun Kapiteln | `vorfuehrung` |
 | Dragend v… - Build … (seit Build 449): was auf der Karte liegt und was neu ist | `version` |
-| Einrichtung erneut starten | `setup_wizard` |
 | Geheimnisse | `secrets` |
 | Mitwirkende | `credits` |
-| Auf Updates prüfen: AN/AUS | `update_check` |
+| Invade-a-Load (C64) - nur wenn Datei und C64-Core da sind (seit Build 329) | `invade_a_load` |
 
-### Wartung
+### Direkt unter System
 
 | Menüpunkt | Aktion |
 |---|---|
-| MiSTer-OSD öffnen (Settings/Buttons) | `osd` |
-| Spieleliste neu einlesen | `rescan` |
-| Miniaturen-Zwischenspeicher leeren (CRT / HDMI) | `thumb_clear` |
-| JPEG-Arbeitskopien: AN/AUS | `arbeitskopien` |
-| ROM-Ordner suchen (andere Namen oder Orte, seit Build 437) | `rom_suche` |
-| Boxarts nachladen (braucht Netz) | `boxart_download` |
-| Spieledaten nachladen (braucht Netz) | `gameinfo_download` |
-| Anzeige neu aufbauen | `redraw` |
-| Gimmick: Invade-a-Load (C64) - nur wenn Datei und C64-Core da sind (seit Build 329) | `invade_a_load` |
-| Computer-Check (C64, Amiga, CPC, DOS): was da ist und was fehlt (seit Build 330) | `computer_check` |
-| Arcade-Prüfung: Core, ROM-Dateien und Prüfsummen aller Arcade-Spiele, Bericht in `frontend/arcade_pruefung.txt` (seit Build 359, Abschnitt 8k) | `arcade_check` |
-| Sicherung & Umzug: sichern und zurückspielen, automatisch jede Woche und vor Updates (seit Build 356/357, Abschnitt 13c) | `sicherung` |
-| Spielstände sichern: `saves/` und `savestates/` auf USB oder NAS, wahlweise jede Woche, einzeln zurückspielen (seit Build 369, Abschnitt 13e) | `spielstaende` |
-| Speicherplatz: frei auf Karte, USB und NAS, Platz je System (seit Build 369, Abschnitt 13f) | `speicherplatz` |
-| Aufräumen: Cover und Miniaturen ohne Spiel, mit Papierkorb (seit Build 442, Abschnitt 13f) | `aufraeumen` |
-| Spiele löschen: AUS/ERLAUBT (seit Build 451, Abschnitt 13f) | `rom_loeschen_an` |
-| Spiele-Papierkorb: N Spiele, Größe (seit Build 451, erscheint mit dem Schalter oder wenn etwas darin liegt) | `rom_papierkorb` |
-| Erste Hilfe: liegt alles am richtigen Platz? (seit Build 377, Abschnitt 13g) | `erste_hilfe` |
-| Netzwerk & Bluetooth (seit Build 386, Abschnitt 13i) | `netzwerk` |
-| Verwaltung im Browser: AN – Adresse / AUS (seit Build 387, Abschnitt 13j) | `verwaltung` |
-| Browser-PIN: vier Ziffern / AUS (seit Build 387) | `verwaltung_pin` |
-| Vorige Version zurückholen (seit Build 357, Abschnitt 13d) | `rueckfall` |
-| Fehler melden: Bericht als ZIP, geschwärzt (seit Build 356, Abschnitt 13) | `fehlerbericht` |
+| MiSTer-OSD öffnen | `osd` |
 | MiSTer neu starten | `reboot` |
-| Frontend beenden | `quit` |
+| Dragend beenden | `quit` |
 
 Einige Punkte erscheinen **nur unter Bedingungen**, und das ist
 Absicht: `fb_size` nur auf HDMI (im CRT-Modus ist der Bildspeicher

@@ -40,18 +40,158 @@ erscheinen. Texte mit `->` sagen, was ein Druck darauf tut;
 Texte mit Zahlen oder Namen zeigen den aktuellen Stand und
 schalten weiter.
 
+### Aussehen (10 Eintraege)
+
+- `Farbschema: Dunkel (Standard)`
+- `Eigenes Farbschema bearbeiten`
+- `Hintergrundbild: keines gewählt`
+- `Schrift: eigene`
+- `Feinheiten: AN`
+- `Markierungs-Schimmer: AN`
+- `Zeitmaschine: AN`
+- `Reise-Effekt: AN`
+- `Weihnachts-Deko: automatisch (1.12. - 6.1.)`
+- `Ladebildschirm: AN`
+
+### Aussehen → Erweitert (4 Eintraege)
+
+- `Farben als eigenes Schema speichern`
+- `Boot-Logo: Dragend`
+- `MiSTer-Hintergrund: MiSTers eigener`
+- `Lochmaske: keine gewählt`
+
+### Listen & Hauptseite (10 Eintraege)
+
+- `Ansicht Spieleliste: Liste`
+- `Ansicht Hauptseite: Liste`
+- `Kategorien sortieren und ausblenden`
+- `Ausgeblendete Einträge: 0`
+- `Ordner: zuerst`
+- `Favoriten zuerst: AUS`
+- `Ein Eintrag je Titel: AN`
+- `Mehrteilige Spiele bündeln: AN`
+- `Scrolltempo: 1x`
+- `Tastenlegende: AN`
+
+### Listen & Hauptseite → Erweitert (6 Eintraege)
+
+- `Spielzahl am Ordner: AN`
+- `Ordner mit einem Spiel: als Spiel`
+- `Nur bekannte Spiele (Datenbank): AUS`
+- `Beta, Demo, Nur-Japan ausblenden: AUS`
+- `Cover beim Scrollen: AUS`
+- `Schnelles Scrollen: AUS`
+
+### Bild & Röhre (5 Eintraege)
+
+- `Menü-Video: HDMI (Neustart)`
+- `Rand seitlich: 7 %`
+- `Rand oben/unten: 5 %`
+- `Röhren-Testbild`
+- `Menü-Auflösung: voll`
+
+### Musik & Ton (6 Eintraege)
+
+- `Musik: AN`
+- `Musik-Quelle: MP3`
+- `Lautstärke: 100 %`
+- `Navigationstöne: AN`
+- `Musiktitel als Laufschrift: AN`
+- `Equalizer-Balken: AN`
+
+### Cover & Spieldaten (7 Eintraege)
+
+- `Cover nachladen`
+- `Spieldaten nachladen`
+- `Miniaturen vorbereiten`
+- `Miniaturen prüfen`
+- `Fremdes Artwork: AN`
+- `Cover vom Basis-Spiel: AN`
+- `Heft-Tests (Kultboy): AUS`
+
+### Cover & Spieldaten → Erweitert (4 Eintraege)
+
+- `Cover verkleinern: weich`
+- `JPEG-Arbeitskopien: AUS`
+- `Miniaturen-Auftrag für den PC`
+- `Miniaturen leeren`
+
+### Spiele & Cores (8 Eintraege)
+
+- `Spieleliste neu einlesen`
+- `ROM-Ordner suchen`
+- `ROM-Wächter: AN`
+- `Core je System wählen`
+- `Core-Übersicht`
+- `Arcade-Prüfung`
+- `Computer-Check`
+- `Spiele löschen: AUS`
+
+### Spiele & Cores → Erweitert (3 Eintraege)
+
+- `Änderungen automatisch nachlesen: AN`
+- `NES/SNES über RA-Core: AUS`
+- `Zaparoo (NFC-Tags): nicht installiert`
+
+### Attract & Zufall (6 Eintraege)
+
+- `Attract-Modus: AN`
+- `Attract startet nach: 1.5min`
+- `Attract zeigt: nur Cover`
+- `Attract-Systeme: alle`
+- `Zufalls-Zock-Systeme: alle`
+- `Ziehung Spannung: 2.0s`
+
+### Eingabe & Sprache (7 Eintraege)
+
+- `Sprache: Deutsch`
+- `Tastenbelegung anpassen`
+- `Standardbelegung zurückholen`
+- `Controller-Test`
+- `Pad-Tasten wie im OSD: automatisch (an)`
+- `Bestätigen/Abbrechen tauschen: AUS`
+- `Ausstieg am Pad: automatisch`
+
+### Netzwerk & Stream (5 Eintraege)
+
+- `Netzwerk & Bluetooth`
+- `Verwaltung im Browser: AUS`
+- `Browser-PIN: AUS`
+- `Stream-Overlay: AUS`
+- `Bildschirmspiegel: AUS`
+
+### Start & Updates (7 Eintraege)
+
+- `Autostart: AUS`
+- `Auf NAS warten: AUS (automatisch erkannt)`
+- `Zeitzone: UTC+1 (MiSTer)`
+- `Auf Updates prüfen: AN`
+- `update_all: nicht installiert`
+- `Vorige Version zurückholen`
+- `Einrichtung erneut starten`
+
+### Sicherung & Hilfe (7 Eintraege)
+
+- `Erste Hilfe`
+- `Sicherung & Umzug`
+- `Spielstände sichern`
+- `Speicherplatz`
+- `Aufräumen (Cover ohne Spiel)`
+- `Fehler melden`
+- `Anzeige neu aufbauen`
+
 ### RetroAchievements (2 Eintraege)
 
 - `RetroAchievements: nicht eingerichtet`
-- `Popups & Anzeige: RA in MiSTer selbst nicht eingerichtet`
+- `Popups & Anzeige: nicht eingerichtet`
 
 Ist RetroAchievements eingerichtet, stehen hier
 zusaetzlich:
 
-- `RetroAchievements: <Benutzername> (neu laden)`
-- `RetroAchievements: AN -> ausschalten (Fortschritt/Abzeichen/Listen pausieren, RA-fähige Cores starten weiterhin normal)`
-- `RA-Profil (Punkte, Rang, zuletzt)`
-- `Popups & Anzeige (MiSTer-RA-Einstellungen)`
+- `RetroAchievements: <Benutzername>`
+- `Erfolge anzeigen: AN`
+- `RA-Profil`
+- `Popups & Anzeige`
 
 Und in **MiSTer selbst** (nicht im Frontend) muessen
 Benutzername und Passwort in
@@ -60,12 +200,12 @@ Frontend liest diese Datei, legt sie aber nie an und
 aendert darin hoechstens die eine Zeile, um die es
 gerade geht.
 
-### Dragend Town (Discord) (2 Eintraege)
+### Dragend Town (2 Eintraege)
 
-- `Nicht eingerichtet - im Browser einrichten (Reiter Town)`
+- `Einrichten: im Browser`
 - `Retro-Quiz des Tages`
 
-### Statistiken & Erfolge (10 Eintraege)
+### Statistiken & Erfolge (7 Eintraege)
 
 - `Top 10: meistgespielt`
 - `Top 10: meistgestartet`
@@ -74,124 +214,20 @@ gerade geht.
 - `Jahresrückblick`
 - `Spieltagebuch`
 - `Wertungen: AUS`
-- `Heft-Tests von kultboy.com: AUS`
-- `Zeitmaschine auf der Hauptseite: AN`
-- `Reise-Effekt (Blitz, Wirbel, Sound): AN`
 
-### Anzeige & Sound (37 Eintraege)
+### Info (5 Eintraege)
 
-- `Menü-Video: HDMI -> auf CRT wechseln (Neustart)`
-- `Farbschema: Dunkel (Standard) -> nächstes`
-- `Aktuelle Farben als eigenes Schema speichern`
-- `Eigenes Farbschema bearbeiten`
-- `Navigations-Soundeffekte: AN -> ausschalten`
-- `Boot-Logo: Dragend -> weiter`
-- `MiSTer-Hintergrund: MiSTers eigener`
-- `Schnelles Scrollen: AUS -> einschalten (etwas Bildriss-Risiko gegen kürzere Scroll-Verzögerung)`
-- `Cover beim Scrollen: AUS -> einschalten (Liste zeigt das Cover sofort, wie die Galerie)`
-- `Cover verkleinern: weich (gemittelt) -> scharf (Pixel-Look, auf der Roehre oft besser)`
-- `Schrift: eigene`
-- `Feinheiten: AN -> ausschalten (Scrollbalken, Akzentbalken, Trennlinie)`
-- `Hintergrundbild: keines gewaehlt`
-- `Lochmaske: keine gewaehlt`
-- `Ansicht Spieleliste: Liste -> weiter (F10, am Pad Select+Y, schaltet sofort um)`
-- `Ansicht Hauptseite: Liste -> weiter (F10 auf der Hauptseite)`
-- `Scrollgeschwindigkeit: 1x -> nächste`
-- `Ordner: zuerst`
-- `Favoriten zuerst: AUS`
-- `Spielzahl am Ordner: AN`
-- `Tastenlegende: AN`
-- `Ausgeblendete Einträge (0) -> zeigen`
-- `Rand seitlich: 7 % -> weiter (für Röhren, die links/rechts abschneiden)`
-- `Rand oben/unten: 5 % -> weiter (für Röhren, die oben/unten abschneiden)`
-- `Fremdes Artwork/Daten: AN -> ausschalten (füllt Lücken aus der MiSTer-docs-Datenbank, ersetzt nie eigenes)`
-- `Cover vom Basis-Spiel erben: AN -> ausschalten (Hacks ohne eigenes Cover zeigen das des Originals)`
-- `Menü-Auflösung: voll -> auf halb stellen (schnelleres HDMI, weicheres Bild, nach Neustart)`
-- `Markierungs-Schimmer: AN -> ausschalten (feste statt animierte Hervorhebung)`
-- `Weihnachts-Deko: automatisch (1.12. - 6.1.) -> nächste`
-- `Ladebildschirm: AN`
-- `Equalizer-Balken: AN -> ausschalten (testen ob es beim HDMI-Scrollen hilft)`
-- `Musik-Titel-Laufschrift: AN -> ausschalten (fest statt scrollend)`
-- `Stream-Overlay: AUS -> einschalten (wirkt nach Neustart)`
-- `Bildschirmspiegel: AUS -> einschalten (braucht Stream-Overlay, wirkt nach Neustart)`
-- `Musik: an -> ausschalten`
-- `Musik-Quelle: MP3`
-- `Lautstärke: 100%`
-
-### Optionen (22 Eintraege)
-
-- `CRT-Testbild`
-- `Miniaturen vorbereiten (einmalig, dauert einige Minuten)`
-- `Miniaturen prüfen (je Kategorie)`
-- `Miniaturen-Auftrag für PC schreiben`
-- `Kuratierte Liste (nur DB-Treffer): AUS -> einschalten`
-- `Beta/Proto/Demo und Nur-Japan ausblenden: AUS -> einschalten (aufgeräumtere Liste, dafür fehlen Dateien)`
-- `Ordner mit nur einem Spiel: als Spiel anzeigen -> als Ordner belassen`
-- `Hauptseite: Kategorien sortieren und ausblenden`
-- `Zaparoo (NFC-Tags) ist nicht installiert`
-- `Cores: Fassung je System waehlen`
-- `Core-Uebersicht (was liegt drauf, wie alt)`
-- `NES/SNES über RA-Core (Notlösung): AUS`
-- `update_all ist nicht installiert - beim MiSTer-Projekt holen und nach Scripts/ legen`
-- `Attract-Modus (Bildschirmschoner): AN -> ausschalten`
-- `Attract-Modus Verzögerung: 1.5min -> nächste`
-- `Attract-Modus zeigt: nur Cover -> weiter`
-- `Attract-Modus: Systeme: alle`
-- `Ziehung Spannung: 2.0s -> nächste`
-- `Zufalls-Zock: Systeme: alle`
-- `Zeitzone: UTC -> nächste`
-- `Beim Start auf NAS/Netzwerk warten: AUS -> einschalten (automatisch erkannt)`
-- `Autostart: AUS -> einschalten (Frontend startet zusammen mit dem MiSTer)`
-
-### Eingabe & Sprache (7 Eintraege)
-
-- `Sprache: Deutsch -> auf Englisch wechseln`
-- `Tastenbelegung anpassen`
-- `Auf Standardbelegung zurücksetzen`
-- `Pad-Tasten wie im OSD: automatisch (an) -> weiter`
-- `Bestätigen/Abbrechen vertauschen: AUS -> einschalten`
-- `Ausstieg am Pad: automatisch -> weiter`
-- `Controller-Test`
-
-### Info (7 Eintraege)
-
-- `Vorführung: Dragend in neun Kapiteln`
 - `Hilfe / Übersicht`
-- `Dragend v5.4 - Build 467`
-- `Einrichtung erneut starten`
+- `Vorführung`
+- `Dragend v5.4 - Build 468`
 - `Geheimnisse`
 - `Mitwirkende`
-- `Auf Updates prüfen: AN -> ausschalten`
 
-### Wartung (27 Eintraege)
+### Direkt unter System (3 Eintraege)
 
-- `MiSTer-OSD öffnen (Settings/Buttons)`
-- `Erste Hilfe: liegt alles am richtigen Platz?`
-- `Netzwerk & Bluetooth`
-- `Verwaltung im Browser: AUS`
-- `Browser-PIN: AUS (wählen: neue PIN)`
-- `ROM-Wächter: AN`
-- `ROM-Änderungen automatisch nachlesen: AN`
-- `Mehrteilige Spiele bündeln: AN`
-- `Ein Eintrag je Titel (Regionen, Versionen): AN`
-- `Spieleliste neu einlesen`
-- `Miniaturen-Zwischenspeicher leeren (CRT / HDMI)`
-- `JPEG-Arbeitskopien: AUS -> einschalten (legt beim Miniaturen-Vorbereiten je PNG-Cover eine .jpg daneben)`
-- `ROM-Ordner suchen (andere Namen oder Orte)`
-- `Boxarts nachladen (braucht Netz, dauert etwas)`
-- `Spieledaten nachladen (braucht Netz, dauert etwas)`
-- `Anzeige neu aufbauen`
-- `Computer-Check (C64, Amiga, CPC, DOS)`
-- `Arcade-Prüfung (Core, ROMs, Prüfsummen)`
-- `Sicherung & Umzug`
-- `Spielstände sichern`
-- `Speicherplatz`
-- `Aufräumen (Cover ohne Spiel)`
-- `Spiele löschen: AUS -> erlauben`
-- `Vorige Version zurückholen`
-- `Fehler melden (Bericht erstellen)`
+- `MiSTer-OSD öffnen`
 - `MiSTer neu starten`
-- `Frontend beenden`
+- `Dragend beenden`
 
 ### Dazu drei Gruppen, die vom Geraet abhaengen
 
@@ -404,6 +440,7 @@ Das Frontend bringt seine eigene Hilfe mit, unter
 
 - **/ oder F2 (Tastatur), Select+A (Pad)** - Spieleliste durchsuchen, springt zum ersten Treffer. Hoch/runter blättert durch die Treffer, der Balken zählt sie mit (3/17). Vom Pad aus erscheint ein Buchstabenraster auf dem Bildschirm (A wählt, B zurück, das Feld OK beendet)
 - **Buchstabentaste (Tastatur)** - Springt zum nächsten Eintrag mit diesem Buchstaben
+- **Einstellung suchen** - Oberster Ordner im Systemmenü: ein paar Buchstaben tippen, zum Beispiel für Cover nachladen oder neu einlesen
 - **Esc (Tastatur, ca. 0,6s halten)** - Ebenfalls zurück ins Menü - Esc behält die Haltezeit, weil viele Spiele Esc selbst für ihr eigenes Pausenmenü benutzen
 - **F1 (Tastatur)** - Sofort zurück ins Menü
 - **F10 / Select+Y (Pad)** - Ansicht wechseln: Liste, Raster, Galerie, Coverflow (Hauptseite: sechs Ansichten)
@@ -424,7 +461,6 @@ Das Frontend bringt seine eigene Hilfe mit, unter
 - **Select (Pad)** - Zeigt die Kombinationen an; GEHALTEN ist Select der Umschalter für Select+A, Select+X und Select+L/R (zurück geht B)
 - **Start+Select+L+R (Pad, kurz halten)** - L+R+Start+Select geht mit jedem Pad, auch wenn MiSTer es sperrt. Pads im PlayStation-Classic-Modus nehmen L+R+L2+R2 - einstellbar unter System → Eingabe & Sprache → Ausstieg am Pad.
 - **Statistiken & Erfolge** - Top-10-Listen, Trophäenraum, Jahresrückblick, Spieltagebuch
-- **Wartung** - Boxarts und Spieledaten nachträglich laden, Spieleliste neu einlesen, MiSTer-OSD öffnen
 - **Weiterspielen** - Dein zuletzt offenes Spiel
 - **Y (Pad) / F5 (Tastatur)** - Nächster Musiktitel (nur im Menü)
 - **Zurück / B** - Eine Ebene zurück, ganz oben: Beenden-Dialog
@@ -454,7 +490,7 @@ Quelltext selbst beschrieben ist.
 - **fehlerbericht** - Fehler melden (Build 356)
 - **filter** - Listenfilter nach Genre, Jahr, Spielerzahl und Entwickler (Build 142)
 - **game_state** - Persistenter Spielstatus pro Nutzer: Durchgespielt-Markierung, "Zuletzt gespielt", Favoriten, zuletzt tatsaechlich verwendete Core- Wahl pro Spiel
-- **gimmick** - Das Gimmick unter System -> Wartung: Invade-a-Load auf dem C64-Core (Build 329)
+- **gimmick** - Das Gimmick unter System -> Info: Invade-a-Load auf dem C64-Core (Build 329)
 - **hauptseite** - Die Hauptseite selbst bestimmen - Reihenfolge und Sichtbarkeit der Kategorien (Build 250)
 - **hintergrund** - Ein eigenes Hintergrundbild statt der einfarbigen Flaeche (Build 235)
 - **index_helfer** - Namensverzeichnisse auf dem zweiten Kern - die Seite des Frontends (Build 446)
@@ -463,6 +499,7 @@ Quelltext selbst beschrieben ist.
 - **ladebild** - Ladebildschirme je System (Build 383)
 - **masken** - MiSTers eigene Shadow Masks - gelesen, nicht mitgeliefert (Build 226)
 - **menu_bild** - MiSTers Hintergrundbild in Dragend-Optik (Build 362)
+- **menue_ordnung** - Welcher Punkt des Systemmenues in welcher Gruppe steht (Build 468)
 - **messwerte** - Messwerte aus dem echten Betrieb (Build 343)
 - **miniaturen_hg** - Miniaturen im Hintergrund vorbereiten (Build 436)
 - **miniaturen_jpg** - Alte Miniaturen einmal auf JPG umstellen (Build 439)
@@ -474,6 +511,7 @@ Quelltext selbst beschrieben ist.
 - **netzstatus** - Netzwerk & Bluetooth: der Stand auf einen Blick (Build 386)
 - **obs_websocket** - Minimaler OBS-WebSocket-v5-Client (reine Python-Standardbibliothek, kein "websockets"-Paket verfuegbar auf dem MiSTer) - fuer genau
 - **osd_belegung** - Die Pad-Belegung aus MiSTers OSD ("Define joypad buttons") lesen - Build 395
+- **osd_paket** - Das Dragend-OSD (Beta) einrichten, aktualisieren und entfernen (Build 467)
 - **padtest** - Der Controller-Test unter System -> Eingabe & Sprache (Build 335)
 - **playtime** - Spielzeit-Tracking, Tagebuch, Jahresrueckblick, Meilensteine
 - **prewarm** - Cover-Miniaturen im Leerlauf vorberechnen

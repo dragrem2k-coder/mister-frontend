@@ -14,7 +14,7 @@ WAS DAZUGEHOERT
   - aus Zufalls-Zock wird Wichtel-Zock (UMLEITUNG in
     fe/translations.py),
   - von selbst vom 1. Dezember bis zum 6. Januar; unter System ->
-    Anzeige & Sound "automatisch / immer an / aus"
+    Aussehen "automatisch / immer an / aus"
     (load_weihnachten() in fe/settings.py).
 
 DAS RECHNEN OHNE PILLOW UND OHNE PUNKT-FUER-PUNKT-SCHLEIFE

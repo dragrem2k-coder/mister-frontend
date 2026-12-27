@@ -364,12 +364,11 @@ for k, v in _alt.items():
 print()
 print("Test 6: im Frontend")
 # ---------------------------------------------------------------------------
-wartung = MENU.system_items()["folders"][fm.t("sys_group_maintenance")]
-kinds = [k for _l, k, _a in wartung["items"]]
-check("Wartung: Sicherung und Fehler melden, vor dem Neustart",
+hilfe = MENU.system_items()["folders"][fm.t("sys_group_help")]
+kinds = [k for _l, k, _a in hilfe["items"]]
+check("Sicherung & Hilfe: Sicherung und Fehler melden",
       "sicherung" in kinds and "fehlerbericht" in kinds
-      and kinds.index("sicherung") < kinds.index("fehlerbericht")
-      < kinds.index("reboot"), kinds)
+      and kinds.index("sicherung") < kinds.index("fehlerbericht"), kinds)
 check("in der Vorfuehrung einer Gruppe zugeordnet",
       VF.gruppe_von("sicherung") and VF.gruppe_von("fehlerbericht"))
 fq = open(fm.__file__, encoding="utf-8").read()

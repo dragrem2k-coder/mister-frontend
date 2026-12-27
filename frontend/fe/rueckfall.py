@@ -27,7 +27,7 @@ WANN GESICHERT WIRD:
     Je Build eine ZIP-Datei in /media/fat/frontend/rueckfall/, die
     letzten BEHALTEN bleiben.
 
-ZURUECKHOLEN: aus dem Menue (System -> Wartung) oder - wenn die neue
+ZURUECKHOLEN: aus dem Menue (System -> Start & Updates) oder - wenn die neue
 Fassung gar nicht mehr startet - im MiSTer-Menue ueber
 Scripts -> Frontend_Rueckfall. Beide rufen zurueckholen() hier:
 erst alles lesen und pruefen, dann die jetzige Fassung sichern, dann

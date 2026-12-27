@@ -31,7 +31,7 @@ case "$1" in
 roehre|kurz)
     if [ "$ROEHRE" = 0 ]; then
         t "Die Roehre ist nicht dazugeschaltet. Bitte zuerst unter" "The CRT is not switched on. Please choose HDMI + CRT first"
-        t "System > Anzeige & Sound > Menue-Video auf HDMI + CRT stellen." "under System > Display & sound > Menu video."
+        t "System > Bild & Roehre > Menue-Video auf HDMI + CRT stellen." "under System > Picture & CRT > Menu video."
         sleep 4; exit 1
     fi
     WAS="bench"; ART=alles; [ "$1" = kurz ] && ART=kurz; EINS= ;;

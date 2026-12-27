@@ -215,19 +215,19 @@ try:
     check("mit Vorgabe", e and TR.t("erkl_vorgabe", "automatisch AUS")
           in e[1], e)
     g = fe._erklaerung_zum_eintrag(
-        (TR.t("sys_group_maintenance") + "/", "folder",
-         TR.t("sys_group_maintenance")))
+        (TR.t("sys_group_help") + "/", "folder",
+         TR.t("sys_group_help")))
     check("zu einer Gruppe: deren Einleitung",
-          g and g[1] == [ST.gruppe_zu("sys_group_maintenance")[1]], g)
+          g and g[1] == [ST.gruppe_zu("sys_group_help")[1]], g)
     check("eine unbekannte Aktion: nichts",
           fe._erklaerung_zum_eintrag(("x", "gibtsnicht", None)) is None)
     check("nichts markiert: nichts",
           fe._erklaerung_zum_eintrag(None) is None)
-    fe.nav_path = [TR.t("sys_group_maintenance")]
+    fe.nav_path = [TR.t("sys_group_help")]
     check("ein Ordner tiefer: keine Gruppen-Erklaerung",
           fe._erklaerung_zum_eintrag(
-              (TR.t("sys_group_maintenance") + "/", "folder",
-               TR.t("sys_group_maintenance"))) is None)
+              (TR.t("sys_group_help") + "/", "folder",
+               TR.t("sys_group_help"))) is None)
     fe.nav_path = []
     fe.cat_i = 0 if sys_i[0] != 0 else 1
     check("ausserhalb des Systemmenues: nichts (auch nicht fuer eine "

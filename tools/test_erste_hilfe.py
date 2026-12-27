@@ -340,10 +340,9 @@ for b_, h_ in ((320, 240), (1920, 1080)):
           (ok_, gezeigt))
 import fe.menu as M
 import fe.system_texte as ST
-mq = open(M.__file__, encoding="utf-8").read()
-wart = mq.split('t("sys_group_maintenance"): folder(')[1]
-check("Menuepunkt ganz oben in Wartung",
-      wart.index('"erste_hilfe"') < wart.index('"romwacht"'))
+_hilfe = M.system_items()["folders"][fm.t("sys_group_help")]["items"]
+check("Menuepunkt ganz oben in Sicherung & Hilfe",
+      _hilfe[0][1] == "erste_hilfe", _hilfe[0])
 e = ST.erklaerung_zu("erste_hilfe")
 check("Erklaerung 40-420 Zeichen", e and 40 <= len(e[1]["text"]) <= 420)
 q = open(H.FRONTEND_PY, encoding="utf-8").read()

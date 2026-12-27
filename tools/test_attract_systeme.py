@@ -232,6 +232,8 @@ print("Test 6: Menue, Handler, Texte")
 def optionen_items():
     sysm = MENU.system_items(False, "local", "")
     for _n, node in sysm["folders"].items():
+        if node.get("suche"):            # Build 468: alles noch einmal
+            continue
         kinds = [k for _l, k, _a in node["items"]]
         if "attract_delay" in kinds:
             return node["items"]

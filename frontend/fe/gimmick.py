@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Das Gimmick unter System -> Wartung: Invade-a-Load auf dem C64-Core
+Das Gimmick unter System -> Info: Invade-a-Load auf dem C64-Core
 (Build 329).
 
 NUTZERWUNSCH: "kann man dieses spiel im frontend starten? sollte als

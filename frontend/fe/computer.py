@@ -854,7 +854,7 @@ def _lesen(pfad):
 
 
 # ---------------------------------------------------------------------------
-# Der Computer-Check (System -> Wartung)
+# Der Computer-Check (System -> Spiele & Cores)
 # ---------------------------------------------------------------------------
 def _core(muster, ordner=None):
     o = ordner or COMPUTER_ORDNER

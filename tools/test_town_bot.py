@@ -946,7 +946,7 @@ for _q, _pdf, _muss in (
           "Message Content Intent", "Dragend_Town_Mitspieler.pdf")),
         ("town_mitspieler_source.html", "Dragend_Town_Mitspieler.pdf",
          ("/anmelden", "Verwaltung im Browser: AUS", "Town-Bot entfernen",
-          "Freundesnachrichten empfangen", "/abmelden",
+          "Nachrichten empfangen", "/abmelden",
           "kein verschlüsselter Messenger"))):
     with open(os.path.join(_DOCS, _q), encoding="utf-8") as _f:
         _h = _f.read()

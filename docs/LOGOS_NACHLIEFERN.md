@@ -101,8 +101,8 @@ dafür nicht.
 ## Gerätefotos statt Abzeichen (Build 314)
 
 Die drei neuen Hauptseiten — **Kachelwand**, **Dashboard** und
-**Karussell**, umschaltbar unter *System → Anzeige & Sound →
-„Hauptseite"* — holen ihr Kategoriebild **zuerst** aus
+**Karussell**, umschaltbar unter *System → Listen & Hauptseite →
+„Kategorien sortieren und ausblenden"* — holen ihr Kategoriebild **zuerst** aus
 
 ```
 /media/fat/frontend/sysart_foto/<Systemkey>.art

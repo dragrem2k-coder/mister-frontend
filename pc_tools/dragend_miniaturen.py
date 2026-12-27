@@ -7,7 +7,7 @@ Rechner und legt sie im Zwischenspeicher des MiSTer ab.
 
 ABLAUF
 ------
-1. Auf dem MiSTer: System -> Verhalten -> "Miniaturen-Auftrag für PC
+1. Auf dem MiSTer: System -> Cover & Spieldaten -> Erweitert -> "Miniaturen-Auftrag für den PC
    schreiben". Das Frontend legt dabei
    /media/fat/frontend/miniatur_auftrag.json an.
 2. Dieses Programm starten, IP des MiSTer eintragen, Start druecken.
@@ -139,8 +139,8 @@ class Lauf(object):
         except IOError:
             raise Abbruch(
                 "Keine Auftragsdatei auf dem MiSTer gefunden.\n\n"
-                "Bitte dort erst System -> Verhalten -> "
-                "\"Miniaturen-Auftrag für PC schreiben\" ausführen.")
+                "Bitte dort erst System -> Cover & Spieldaten -> "
+                "Erweitert -> \"Miniaturen-Auftrag für den PC\" ausführen.")
         if daten.get("algo") != KERN.THUMB_ALGO_VERSION:
             raise Abbruch(
                 "Das Frontend benutzt Verfahren %s, dieses Programm "

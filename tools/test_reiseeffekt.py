@@ -77,8 +77,10 @@ check("Vorgabe AN", RE.an() is True and not os.path.exists(RE.AUS_FLAG))
 def stats_items():
     sysm = MENU.system_items(False, "local", "")
     for _n, node in sysm["folders"].items():
+        if node.get("suche"):            # Build 468: alles noch einmal
+            continue
         kinds = [k for _l, k, _a in node["items"]]
-        if "diary" in kinds:
+        if "zeitmaschine_an" in kinds:
             return node["items"]
     return []
 

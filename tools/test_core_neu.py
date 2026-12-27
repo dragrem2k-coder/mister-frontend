@@ -295,7 +295,8 @@ try:
         if not isinstance(_n, dict):
             continue
         _alle.extend(_n.get("items") or ())
-        _rest.extend((_n.get("folders") or {}).values())
+        _rest.extend(k for k in (_n.get("folders") or {}).values()
+                     if not k.get("suche"))     # Build 468
     check("ohne Bericht steht der Punkt nicht im Menue",
           not [e for e in _alle if len(e) > 1 and e[1] == "core_neu"],
           "%d Eintraege durchsucht" % len(_alle))
@@ -311,7 +312,8 @@ try:
         if not isinstance(_n, dict):
             continue
         _alle.extend(_n.get("items") or ())
-        _rest.extend((_n.get("folders") or {}).values())
+        _rest.extend(k for k in (_n.get("folders") or {}).values()
+                     if not k.get("suche"))     # Build 468
     _treffer = [e for e in _alle if len(e) > 1 and e[1] == "core_neu"]
     check("mit Bericht steht er drin", len(_treffer) == 1, str(_treffer))
     check("und nennt die Zahl",

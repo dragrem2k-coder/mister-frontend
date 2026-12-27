@@ -20,36 +20,61 @@ import fe.system_texte as SE
 TITEL = "The system menu explained"
 
 GRUPPEN = {
-    "sys_group_ra": (
-        "RetroAchievements",
-        "Achievements from retroachievements.org: progress, profile and the "
-        "popups that MiSTer itself shows."),
-    "sys_group_town": (
-        "Dragend Town (Discord)",
-        "Dragend writes to a channel on the Dragend Discord server – only "
-        "what you switch on. It is set up in the browser (browser "
-        "management, tab “Town”)."),
-    "sys_group_stats": (
-        "Statistics & achievements",
-        "What Dragend keeps count of while you play – and your own ratings "
-        "in the style of a games magazine."),
-    "sys_group_display": (
-        "Display & sound",
-        "How Dragend looks and sounds – from the colour theme to the "
-        "music."),
-    "sys_group_behavior": (
-        "Options",
-        "What is in the list, how games are started and what happens in the "
-        "background."),
+    "sys_group_look": (
+        "Appearance",
+        "What Dragend looks like: colours, font, background and "
+        "effects."),
+    "sys_group_lists": (
+        "Lists & main page",
+        "What is in the lists, in which order, and how they move."),
+    "sys_group_picture": (
+        "Picture & CRT",
+        "The output to TV and CRT: which one, margins and test pattern."),
+    "sys_group_sound": (
+        "Music & sound",
+        "Everything you hear: music, volume and navigation sounds."),
+    "sys_group_covers": (
+        "Covers & game data",
+        "Pictures and texts for the games: download, prepare, check."),
+    "sys_group_games": (
+        "Games & cores",
+        "What is on the card and what it starts with."),
+    "sys_group_attract": (
+        "Attract & random",
+        "When nobody presses anything, and when you cannot decide."),
     "sys_group_input": (
         "Input & language",
         "Buttons, pads and the language of the interface."),
+    "sys_group_net": (
+        "Network & stream",
+        "The connection to the outside: Wi-Fi, browser management, "
+        "stream."),
+    "sys_group_start": (
+        "Start & updates",
+        "What happens at power-on, and how new versions get onto the "
+        "card."),
+    "sys_group_help": (
+        "Backup & help",
+        "So that nothing gets lost, and when something is stuck."),
+    "sys_group_ra": (
+        "RetroAchievements",
+        "Achievements from retroachievements.org: progress, profile and "
+        "the popups that MiSTer itself shows."),
+    "sys_group_town": (
+        "Dragend Town",
+        "Dragend writes to a channel on the Dragend Discord server – "
+        "only what you switch on. It is set up in the browser (browser "
+        "management, tab “Town”)."),
+    "sys_group_stats": (
+        "Statistics & achievements",
+        "What Dragend keeps count of while you play – and your own "
+        "ratings in the style of a games magazine."),
     "sys_group_info": (
         "Info",
         "Help, setup and a few things to discover."),
-    "sys_group_maintenance": (
-        "Maintenance",
-        "Reading in, downloading, backing up – and the emergency exits."),
+    "sys_direkt": (
+        "Directly under System",
+        "Without a folder, at the bottom of the system menu."),
 }
 
 TEXTE = {
@@ -62,7 +87,7 @@ TEXTE = {
         "/media/fat/frontend/retroachievements.cfg.",
         None, None),
     "ra_toggle": (
-        "RetroAchievements: on/off",
+        "Show achievements",
         "Pauses progress, badges and RA lists in Dragend. Games with an "
         "RA-capable core still start as usual.",
         "ON", "if an RA account is set up"),
@@ -128,13 +153,13 @@ TEXTE = {
         "in Dragend.",
         "OFF", "if the town is set up"),
     "town_netplay_an": (
-        "Netplay search in the context menu",
+        "Netplay search in context menu",
         "Adds “Look for netplay partner (Discord)” to the context menu of "
         "every game. It writes “<nickname> is looking for a netplay partner: "
         "<game>” to the channel – that is where you can make arrangements.",
         "OFF", "if the town is set up"),
     "town_tafel": (
-        "Board: who is on the MiSTer",
+        "Who is on the MiSTer",
         "Asks the Town bot who is on the MiSTer right now and what they are "
         "playing, plus the leaderboards of the week (play time and RA "
         "achievements). Refreshes every 30 seconds; any button goes back.",
@@ -146,14 +171,14 @@ TEXTE = {
         "the board at once.",
         "OFF", "with the Town bot"),
     "town_ticker_an": (
-        "Town ticker on the main page",
+        "Ticker on the main page",
         "The bottom of the main page shows what is going on in the town: who "
         "is playing what, achievements, ratings, quiz and messages – every 8 "
         "seconds the next message of the last 12 hours, not your own. Only "
         "from 640 pixels width (HDMI); fetched once a minute.",
         "OFF", "with the Town bot"),
     "town_fenster": (
-        "Town window",
+        "History & messages",
         "The history like in the Discord channel: who is playing what, "
         "achievements, netplay searches and messages – including those "
         "written directly in Discord. A or a letter on the keyboard writes "
@@ -161,24 +186,24 @@ TEXTE = {
         "Also in the context menu.",
         None, "with the Town bot"),
     "town_post": (
-        "Post: friend messages",
+        "Post",
         "Messages from player to player: read, reply, delete, block someone "
         "or unblock them again. New messages are shown at the bottom of the "
         "main page. The messages go through the Town bot – whoever runs it "
         "could read them.",
         None, "with the Town bot"),
     "town_post_an": (
-        "Receive friend messages",
+        "Receive messages",
         "Only when this is on can others write to you and you to them. "
         "Switching it off takes you off the list of recipients.",
         "OFF", "with the Town bot"),
     "town_dm_an": (
-        "Also as Discord direct message",
+        "Also as Discord message",
         "Also sends every friend message as a direct message in Discord – "
         "handy when you are not at the MiSTer.",
         "OFF", "if friend messages are on"),
     "town_wertungen_an": (
-        "Share my ratings with the town",
+        "Share my ratings",
         "Your ratings go to the Town bot, and you see those of the others: "
         "the town rating (average, from 2 ratings) on the info page, “Town "
         "opinions” in the context menu, the folder “Dragend Town” in the "
@@ -188,7 +213,7 @@ TEXTE = {
         "bot.",
         "OFF", "with the Town bot (1.7 or newer) and ratings switched on"),
     "town_vergleich": (
-        "Compare tastes with a player",
+        "Compare tastes",
         "Pick a player: how many games you have both rated, how similar your "
         "tastes are (100 % means: always the same rating), where you are "
         "furthest apart – and what they like that is in your collection and "
@@ -273,19 +298,19 @@ TEXTE = {
         "Opens the issues – left and right turn through the months.",
         None, "if ratings and the monthly issue are on"),
     "wertung_csv": (
-        "Save test archive as CSV",
+        "Save test archive (CSV)",
         "Writes all ratings as a table to "
         "/media/fat/frontend/bewertungen.csv – separated by semicolons and "
         "with special characters intact, so that Excel opens it directly.",
         None, "if ratings are on"),
     "kultboy_an": (
-        "Magazine reviews from kultboy.com",
+        "Magazine reviews (Kultboy)",
         "The context menu of a game shows the reviews from old German games "
         "magazines – magazine, issue, rating and the scanned page. The only "
         "thing stored is which Kultboy page belongs to which game.",
         "OFF", None),
     "zeitmaschine_an": (
-        "Time machine on the main page",
+        "Time machine",
         "The time machine category: pick a year and see the games of your "
         "collection that were released in exactly that year – with the "
         "ratings you gave them.",
@@ -309,7 +334,7 @@ TEXTE = {
         "systems stay.",
         "dark", None),
     "theme_eigen_speichern": (
-        "Save current colours as your own scheme",
+        "Save colours as your own scheme",
         "Takes the active scheme as the basis for your own and switches it "
         "on.",
         None, None),
@@ -430,13 +455,13 @@ TEXTE = {
         "CRTs that cut off top and bottom.",
         "5 %", None),
     "fremdquellen": (
-        "Foreign artwork/data",
+        "Foreign artwork",
         "Fills in missing covers and game data from the MiSTer database under "
         "/media/fat/docs (e.g. from Update All). Your own covers are never "
         "replaced.",
         "ON", None),
     "cover_basis": (
-        "Inherit cover from the base game",
+        "Cover from the base game",
         "Hacks without a cover of their own show that of the original – all "
         "Super Mario World hacks, for example, the cover of Super Mario "
         "World.",
@@ -472,7 +497,7 @@ TEXTE = {
         "Small animated bars next to the title of the music playing.",
         "ON", None),
     "track_marquee": (
-        "Music title scroll",
+        "Scrolling music title",
         "The title of the current song scrolls along; when off, it stands "
         "still.",
         "ON", None),
@@ -510,11 +535,12 @@ TEXTE = {
         "cross and colour bars. Any button goes back.",
         None, None),
     "thumb_prewarm": (
-        "Prepare cover thumbnails",
+        "Prepare thumbnails",
         "Computes all cover thumbnails once, so that scrolling is smooth "
         "everywhere afterwards. Since build 436 in the background by "
         "default: the frontend stays usable, and it pauses while you play. "
-        "Doing it right here is faster, but you have to wait.",
+        "Doing it right here is faster, but you have to wait: "
+            "minutes to hours, depending on the collection.",
         None, None),
     "thumb_pruefen": (
         "Check thumbnails",
@@ -524,30 +550,30 @@ TEXTE = {
         "are stored separately and are kept when you switch.",
         None, None),
     "thumb_auftrag": (
-        "Write thumbnail job for PC",
+        "Thumbnail job for the PC",
         "The same work, handed over to a PC: only writes the job file; the "
         "program pc_tools/dragend_miniaturen.py then does the computing on "
         "the PC.",
         None, None),
     "curated": (
-        "Curated list",
+        "Known games only (database)",
         "Only shows games that are found in the database. Hacks and unknown "
         "files disappear from the list.",
         "OFF", None),
     "rom_filter": (
-        "Hide beta/proto/demo and Japan-only",
+        "Hide beta, demo, Japan-only",
         "A tidier list without pre-release versions and purely Japanese "
         "releases. When off, every ROM from your folders appears. The list is "
         "read in again afterwards.",
         "OFF", None),
     "einzelordner": (
-        "Folders with a single game",
+        "Folders with one game",
         "If a folder contains just one game, it is shown as a game – with "
         "cover, grid and gallery – instead of a folder. The list is read in "
         "again afterwards.",
         "as a game", None),
     "hauptseite": (
-        "Home page: order and hide",
+        "Order and hide categories",
         "Sort and hide categories: left/right shows or hides, Enter picks up "
         "an entry and drops it somewhere else. “System” always stays visible "
         "and last.",
@@ -564,7 +590,7 @@ TEXTE = {
         "cores.",
         None, "if there is a report"),
     "cores": (
-        "Cores: choose a version per system",
+        "Choose the core per system",
         "If there are several versions of a core on the card, you choose for "
         "each system which one starts. “automatic” takes the newest. The "
         "filter button shows all, several versions or systems without a "
@@ -588,18 +614,18 @@ TEXTE = {
         "shows the last run; if update_all is missing, it says so.",
         None, None),
     "attract": (
-        "Attract mode (screensaver)",
+        "Attract mode",
         "After a while without input it shows games with their covers one "
         "after another. OK starts the one shown, left/right changes the "
         "system, any other button wakes it up.",
         "ON", None),
     "attract_delay": (
-        "Attract mode delay",
+        "Attract starts after",
         "How long without input until the screensaver starts – from 30 "
         "seconds to 15 minutes.",
         "1.5 minutes", None),
     "attract_art": (
-        "Attract mode shows",
+        "Attract shows",
         "Covers only (as before), covers and gameplay in turns (30 seconds of "
         "covers, then a game runs) or gameplay only. Only arcade games and "
         "cartridge consoles that start without BIOS and input are played. "
@@ -607,13 +633,13 @@ TEXTE = {
         "touched.",
         "covers only", None),
     "attract_spielzeit": (
-        "Attract gameplay per game",
+        "Gameplay per game",
         "How long a game runs in attract mode: 30 seconds to 3 minutes. Many "
         "games only show their own demo after 20 to 60 seconds – below that "
         "you often just see the title screen.",
         "1 minute", "if attract mode shows gameplay"),
     "attract_systeme": (
-        "Attract mode: systems",
+        "Attract systems",
         "Which systems attract mode shows – covers and gameplay. Each system "
         "can be on or off, for example just SNES and NES. If none is chosen, "
         "it shows all of them – including ones added later.",
@@ -625,7 +651,7 @@ TEXTE = {
         "it.",
         "2 seconds", None),
     "zufall_systeme": (
-        "Zufalls-Zock: systems",
+        "Zufalls-Zock systems",
         "Which systems Zufalls-Zock (the random game draw) picks from. If "
         "none is chosen, it picks from all of them – including ones added "
         "later.",
@@ -637,7 +663,7 @@ TEXTE = {
         "itself – MiSTer has no battery-backed clock.",
         "UTC", None),
     "network_wait": (
-        "Wait for NAS/network at boot",
+        "Wait for NAS",
         "At start, waits for the network and until the ROM folders stop "
         "changing – for ROMs on a NAS. If there is a network share in "
         "MiSTer's startup, Dragend switches this on by itself "
@@ -659,7 +685,7 @@ TEXTE = {
         "pad. Esc cancels without changing anything.",
         None, None),
     "remap_reset": (
-        "Reset to default buttons",
+        "Restore default buttons",
         "Sets all buttons back to the factory settings.",
         None, None),
     "pad_wie_osd": (
@@ -671,12 +697,12 @@ TEXTE = {
         "layout.",
         "automatic", None),
     "swap_ok_back": (
-        "Swap Confirm/Cancel",
+        "Swap confirm/cancel",
         "For pads where A and B are the other way round than expected – one "
         "switch instead of the whole button setup.",
         "OFF", None),
     "pad_ausstieg": (
-        "Back to frontend on the pad",
+        "Exit on the pad",
         "Which buttons lead from the game back to the frontend: "
         "L+R+Select+Start or L+R+L2+R2. With automatic, pads in PlayStation "
         "Classic mode use the shoulder buttons – their receiver signs in "
@@ -698,7 +724,7 @@ TEXTE = {
         "next/back. Afterwards everything is as before.",
         None, None),
     "help": (
-        "Help / Overview",
+        "Help / overview",
         "The buttons and features at a glance.",
         None, None),
     "version": (
@@ -765,7 +791,7 @@ TEXTE = {
         "seconds in quiet moments.",
         "ON", None),
     "romwacht_auto": (
-        "Re-read ROM changes automatically",
+        "Re-read changes automatically",
         "Reads a changed system in again by itself – 2 seconds after copying, "
         "even in the open list; you stay on the same game.",
         "ON", "if watching for ROM changes is on"),
@@ -775,7 +801,7 @@ TEXTE = {
         "start Dragend asks “Which disc?”.",
         "ON", None),
     "versionen": (
-        "One entry per title (regions, versions)",
+        "One entry per title",
         "If a game exists in several versions (USA, Europe, Rev 1 …), it "
         "appears once in the list. The others: context menu → Choose version "
         "– the chosen one starts and comes first next time. The same goes "
@@ -794,7 +820,7 @@ TEXTE = {
         "collections this takes a while.",
         None, None),
     "thumb_clear": (
-        "Clear thumbnail cache",
+        "Clear thumbnails",
         "Deletes the precomputed small covers, separately for CRT and HDMI. "
         "The original covers stay; the thumbnails are created again as you "
         "scroll.",
@@ -812,7 +838,7 @@ TEXTE = {
         "moved. Also runs at the end of the setup.",
         None, None),
     "boxart_download": (
-        "Download box art",
+        "Download covers",
         "Downloads missing covers: first what MiSTer already has (Update All, "
         "art packs), then from thumbnails.libretro.com. Best suited are box "
         "art, screenshots and manuals from Update All (Settings → Extra "
@@ -833,7 +859,7 @@ TEXTE = {
         "OSD.",
         None, None),
     "invade_a_load": (
-        "Gimmick: Invade-a-Load (C64)",
+        "Invade-a-Load (C64)",
         "The C64 tape loader of 1987 in which you play Space Invaders while "
         "the game loads. Not supplied.",
         None, "if the file and the C64 core are on the card"),
@@ -907,7 +933,7 @@ TEXTE = {
         "afterwards.",
         None, None),
     "quit": (
-        "Quit frontend",
+        "Quit Dragend",
         "Quits Dragend after a question and returns to the MiSTer menu.",
         None, None),
 }

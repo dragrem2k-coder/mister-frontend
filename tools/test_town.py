@@ -340,11 +340,15 @@ try:
           and town_gruppe()["items"][0][0] == fm.t("sys_town_einrichten"))
     TOWN.speichern({"webhook": HOOK, "name": "Dragrem"})
     g = town_gruppe()["items"]
+    # Build 468: die Schalter stehen in der Gruppe unter "Erweitert"
+    schalter = town_gruppe()["folders"][fm.t("sys_mehr")]["items"]
     check("eingerichtet: Test + drei Schalter (alle AUS)",
-          [e[1] for e in g] == ["town_test", "town_quiz", "town_spielt",
-                                "town_erfolge", "town_netplay_an"]
+          [e[1] for e in g] == ["town_test", "town_quiz"]
+          and [e[1] for e in schalter] == ["town_spielt", "town_erfolge",
+                                           "town_netplay_an"]
           and g[0][0] == fm.t("sys_town_test", "Dragrem")
-          and g[2][0] == fm.t("sys_town_spielt_aus"), [e[0] for e in g])
+          and schalter[0][0] == fm.t("sys_town_spielt_aus"),
+          [e[0] for e in g + schalter])
     check("die Gruppe steht direkt nach RetroAchievements", list(
         MENU.system_items()["folders"]).index(fm.t("sys_group_town"))
         == list(MENU.system_items()["folders"]).index(
@@ -593,11 +597,14 @@ try:
         f = H.make_frontend(page=1, titles=["Super Mario World"])
         f.town = TOWN.Town(sender=snd)
         g = town_gruppe()["items"]
+        schalter = town_gruppe()["folders"][fm.t("sys_mehr")]["items"]
         check("Systemmenue mit Bot: Tafel und Schalter dazu",
-              [e[1] for e in g][5:8] == ["town_tafel", "town_tafel_an",
-                                         "town_ticker_an"]
-              and g[6][0] == fm.t("sys_town_tafel_an")
-              and g[7][0] == fm.t("sys_town_ticker_aus"), [e[1] for e in g])
+              "town_tafel" in [e[1] for e in g]
+              and [e[1] for e in schalter][3:5] == ["town_tafel_an",
+                                                    "town_ticker_an"]
+              and schalter[3][0] == fm.t("sys_town_tafel_an")
+              and schalter[4][0] == fm.t("sys_town_ticker_aus"),
+              [e[1] for e in g + schalter])
         check("Testnachricht am Fernseher: verbunden als",
               f._town_test() == fm.t("town_bot_ok", "Dragrem"))
         # Build 404: die Testnachricht steht auch im Kanal
@@ -1039,14 +1046,17 @@ try:
         check("Systemmenue: Fenster, Post, Schalter - DM nur mit Post AN",
               # Build 426: "Netplay einrichten" steht mit Bot ganz unten
               [e[1] for e in g][-1] == "netplay_einrichten" and
-              [e[1] for e in g][-6:-1] == ["town_fenster", "town_post",
-                                         "town_post_an", "town_dm_an",
-                                         # Build 411
-                                         "town_wertungen_an"])
+              [e[1] for e in g][1:3] == ["town_fenster", "town_post"] and
+              [e[1] for e in town_gruppe()["folders"][
+                  fm.t("sys_mehr")]["items"]][-3:] == [
+                      "town_post_an", "town_dm_an",
+                      # Build 411
+                      "town_wertungen_an"])
         TOWN.speichern(dict(TOWN.laden(), post=False))
         check("Post AUS: kein DM-Schalter",
-              [e[1] for e in town_gruppe()["items"]][-3:]
-              == ["town_post_an", "town_wertungen_an", "netplay_einrichten"])
+              [e[1] for e in town_gruppe()["folders"][
+                  fm.t("sys_mehr")]["items"]][-2:]
+              == ["town_post_an", "town_wertungen_an"])
         TOWN.speichern(dict(TOWN.laden(), post=True))
         for i in range(40):
             b3daten.verlauf_dazu("nachricht", "X", "zeile %d" % i, 1.0)

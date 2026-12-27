@@ -81,7 +81,7 @@ everything else is in the [changelog](CHANGELOG_EN.md):
 - **Pads and OSD:** pads follow the OSD mapping, L+R+Start+Select returns
   with every pad (optionally L+R+L2+R2), no more getting stuck in the OSD
   without a keyboard, **Update All from the OSD** (Dragend waits), Network
-  & Bluetooth under System → Maintenance.
+  & Bluetooth under System → Network & stream.
 - **RetroAchievements:** sound and hardcore mode, NES and SNES through the
   RA core; **arcade** with one line per game, a **loading screen per
   system**, the main page counts games instead of files.
@@ -102,7 +102,7 @@ everything else is in the [changelog](CHANGELOG_EN.md):
 - **Your data kept safe:** **back up game saves** to USB or NAS
   (optionally every week, restore one at a time with a question),
   **backup & move** for all settings, **bring back the previous
-  version** and **report a bug** - all under System -> Maintenance.
+  version** and **report a bug** - under System -> Backup & help and Start & updates.
 - **Faster into the frontend:** at power-on the MiSTer menu now shows
   for only about **2 seconds** (was 3.7), the way back from a game is
   shorter, and getting stuck in the OSD afterwards is fixed.
@@ -221,7 +221,7 @@ the one with “pc-v” in its name. A single file, no installation.
 Compute thumbnails on the PC (hours become minutes), drop a whole cover
 folder and let it be matched, upload ROMs – whole folders with
 sub-folders too – to the MiSTer, statistics. It finds the MiSTer in the
-home network by itself; switch on *System → Maintenance → Browser
+home network by itself; switch on *System → Network & stream → Browser
 management* at the MiSTer. No SSH, no password. Guide: manual 13k.
 
 ### Recommended: box art, screenshots and manuals via Update All
@@ -241,8 +241,7 @@ on your Update All version. Everything lands under
   **descriptions**.
 
 The file names match the MiSTer collections, and Update All keeps them
-up to date. Whatever is still missing, *System → Maintenance → Download
-box art* fetches from the internet – anything already found is not
+up to date. Whatever is still missing, *System → Covers & game data → Download covers* fetches from the internet – anything already found is not
 downloaded again. Update All is not required: your own covers always
 win.
 

@@ -74,11 +74,11 @@ AUSGENOMMEN = {
 print("Test 1: die Aktionen aus dem Menue")
 # ---------------------------------------------------------------------------
 # Der Bereich, in dem die Gruppen gebaut werden: von display_items bis
-# zum Ende des groups-Literals. Davor stehen Hilfsfunktionen, danach die
+# zum Ende der Liste "eintraege" (bis Build 467: groups). Davor stehen Hilfsfunktionen, danach die
 # Bedienlogik - beide wuerden Namen beisteuern, die keine Menuepunkte
 # sind.
 _i = MENU.index("    ra_items")
-_j = MENU.index("\n    }\n", MENU.index("    groups = {"))
+_j = MENU.index("\n    ]\n", MENU.index("    eintraege = ra_items"))
 _bereich = MENU[_i:_j]
 aktionen = sorted(set(re.findall(r'"([a-z0-9_]+)",\s*None\)', _bereich)))
 check("es wurden ueberhaupt Aktionen gefunden", len(aktionen) > 40,

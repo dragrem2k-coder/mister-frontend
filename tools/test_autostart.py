@@ -277,8 +277,9 @@ menu_py = open(os.path.join(_FRONTEND_DIR, "fe", "menu.py"),
                encoding="utf-8").read()
 check('der Menuepunkt "autostart" ist eingetragen',
       '"autostart", None' in menu_py)
-check("er steht in der Gruppe Verhalten",
-      menu_py.index('sys_group_behavior') < menu_py.index('"autostart", None'))
+from fe.menue_ordnung import platz                             # noqa: E402
+check("er steht in der Gruppe Start & Updates",
+      platz("autostart") == ("sys_group_start", False))
 fe_py = open(os.path.join(_FRONTEND_DIR, "frontend.py"), encoding="utf-8").read()
 check("und wird in frontend.py behandelt", 'kind == "autostart"' in fe_py)
 

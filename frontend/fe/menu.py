@@ -65,6 +65,7 @@ import fe.ladebild as LB
 import fe.verwaltung as VW
 import fe.netzstatus as NETZ
 import fe.town as TOWN
+import fe.menue_ordnung as ORDNUNG          # Build 468
 import fe.rom_loeschen as _RL                # Build 451
 import fe.speicherplatz as _SPL
 
@@ -560,7 +561,7 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
     # HDMI-Werts. Der Punkt loest also genau das Problem, das es nur auf
     # HDMI gibt, und kann im CRT-Modus gar nicht erst falsch gesetzt werden.
     display_items = [
-        (video + t("sys_video_suffix"), "crtmenu", None),
+        (video, "crtmenu", None),
         (theme_label, "theme", None),
         # Build 171: aus dem gerade aktiven Schema ein eigenes machen.
         # Steht direkt unter der Farbschema-Zeile - dort sucht man es.
@@ -689,213 +690,205 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         town_items.append((t("sys_netplay_einrichten"), "netplay_einrichten",
                            None))
 
-    groups = {
-        t("sys_group_ra"): folder(*ra_items),
-        t("sys_group_town"): folder(*town_items),
-        t("sys_group_stats"): folder(
-            (t("top10_time_action"), "top10_time", None),
-            (t("top10_launches_action"), "top10_launches", None),
-            (t("sys_milestones_action"), "milestones", None),
-            (t("sys_trophy_action"), "trophy_room", None),
-            (t("sys_year_review_action"), "year_review", None),
-            (t("sys_diary_action"), "diary", None),
-            *_wertung_items(),
-            # Build 350: die Heft-Tests von kultboy.com (Vorgabe AUS).
-            (t("sys_kultboy_an") if KB.an() else t("sys_kultboy_aus"),
-             "kultboy_an", None),
-            # Build 351: die Zeitmaschine (Vorgabe AN).
-            (t("sys_zm_an") if ZM.an() else t("sys_zm_aus"),
-             "zeitmaschine_an", None),
-            # Build 352: Blitz, Wirbel und Sound beim Reisen (Vorgabe AN).
-            (t("sys_zm_effekt_an") if RE.an() else t("sys_zm_effekt_aus"),
-             "zeitreise_effekt_an", None),
-        ),
-        t("sys_group_display"): folder(*display_items),
-        t("sys_group_behavior"): folder(
-            (t("sys_crt_test_action"), "crt_test", None),
-            # NEU (Build 73): einmalig alle Cover-Miniaturen vorberechnen.
-            # Bewusst HIER unter "Verhalten" und nicht unter "Anzeige":
-            # es aendert nichts am Aussehen, sondern nur daran, wie
-            # schnell sich das Frontend anfuehlt.
-            (t("sys_thumb_prewarm_action"), "thumb_prewarm", None),
-            # Build 376: je Kategorie nachsehen, was fertig ist.
-            (t("sys_thumb_pruefen_action"), "thumb_pruefen", None),
-            # NEU (Build 145): dieselbe Arbeit, aber an einen PC
-            # abgegeben - schreibt nur die Auftragsdatei.
-            (t("sys_thumb_auftrag_action"), "thumb_auftrag", None),
-            (curated_label, "curated", None),
-            (rom_filter_label, "rom_filter", None),
-            # Direkt unter dem ROM-Filter: beide formen die Liste beim
-            # Einlesen, beide stossen danach einen Neuscan an. Wer den
-            # einen sucht, findet so den anderen gleich mit.
-            (einzelordner_label, "einzelordner", None),
-            # Build 174: Core-Fassung je System. Steht bei den
-            # Optionen, nicht bei der Anzeige - es geht ums Starten.
-            # Build 250: die Hauptseite einrichten. Steht bei den
-            # Optionen und nicht bei der Anzeige - es geht nicht
-            # darum, WIE die Kategorien aussehen, sondern WELCHE es
-            # gibt und in welcher Reihenfolge.
-            (t("sys_hauptseite"), "hauptseite", None),
-            # Build 251: NFC-Tags. Steht bei den Optionen neben der
-            # Core-Wahl, denn es geht ums Starten von Spielen.
-            (zaparoo_label, "zaparoo", None),
-            *_core_neu_eintraege,
-            (t("sys_cores"), "cores", None),
-            # Build 309: der volle Bestand mit Alter. Direkt unter der
-            # Core-Wahl, denn es ist dieselbe Frage von der anderen
-            # Seite: dort waehlt man eine Fassung, hier sieht man,
-            # welche man ueberhaupt hat und wie alt sie sind.
-            (t("sys_core_uebersicht"), "core_uebersicht", None),
-            # Build 378: NES/SNES ueber den RA-Core, solange das
-            # MiSTer-Hauptprogramm sie aus einer MGL nicht laedt.
-            (t("sys_ra_umgehung_an") if RAU.an()
-             else t("sys_ra_umgehung_aus"), "ra_umgehung", None),
-            # Build 213: update_all starten. Direkt neben der
-            # Core-Wahl, denn das ist derselbe Themenbereich - hier
-            # waehlt man eine Fassung, dort holt man neue. Die
-            # Beschriftung nennt den letzten Lauf, damit die
-            # Entscheidung "brauche ich das jetzt?" ohne Nachsehen
-            # moeglich ist; fehlt update_all, sagt sie das.
-            (update_all_label, "update_all", None),
-            # Build 250: was der letzte Lauf geaendert hat. Der
-            # Punkt erscheint nur, wenn es einen Bericht gibt - vor dem
-            # ersten update_all aus dem Menue gibt es nichts zu zeigen,
-            # und ein Punkt, der "nichts da" sagt, ist einer zu viel.
-            (attract_label, "attract", None),
-            (attract_delay_label, "attract_delay", None),
-            (attract_art_label, "attract_art", None),
-            *([(attract_zeit_label, "attract_spielzeit", None)]
-              if _attract_art != "cover" else []),
-            # Build 421: welche Systeme der Attract-Modus zeigt
-            (t("sys_attract_systeme",
-               t("zz_alle_kurz") if not _ATS.AUSWAHL.laden()
-               else len(_ATS.AUSWAHL.laden())), "attract_systeme", None),
-            (ziehung_label, "ziehung_spannung", None),
-            # Build 354: aus welchen Systemen der Zufalls-Zock zieht.
-            (t("sys_zz_systeme",
-               t("zz_alle_kurz") if not ZA.laden() else len(ZA.laden())),
-             "zufall_systeme", None),
-            (tz_label, "timezone", None),
-            (netwait_label, "network_wait", None),
-            (autostart_label, "autostart", None),
-        ),
-        t("sys_group_input"): folder(
-            (t("sys_language"), "language", None),
-            (t("sys_configure_buttons"), "remap", None),
-            (t("sys_reset_buttons"), "remap_reset", None),
-            # NEU (Nutzerwunsch: Bestaetigen/Abbrechen auf manchen Pads
-            # andersherum als vom Frontend angenommen - siehe
-            # save_swap_ok_back()/swap_ok_back_enabled() in fe/input.py):
-            # ein einziger Umschalter statt der kompletten Remap-
-            # Prozedur fuer genau diesen (haeufigsten) Einzelfall.
-            # Build 434: die Pad-Tasten so, wie sie im OSD liegen.
-            (pad_wie_osd_label, "pad_wie_osd", None),
-            (swap_ok_back_label, "swap_ok_back", None),
-            (pad_ausstieg_label, "pad_ausstieg", None),
-            # Build 335: zeigt jede gedrueckte Taste (fe/padtest.py).
-            (t("sys_padtest"), "padtest", None),
-        ),
-        t("sys_group_info"): folder(
-            # Build 345: die Vorfuehrung - Dragend in neun Kapiteln (427),
-            # mit Weiter/Zurueck (fe/vorfuehrung.py).
-            (t("sys_vorfuehrung"), "vorfuehrung", None),
-            (t("sys_help_action"), "help", None),
-            # Build 449: welcher Stand auf der Karte liegt
-            ("Dragend " + version_text(), "version", None),
-            (t("sys_setup_wizard"), "setup_wizard", None),
-            (t("sys_secrets_action"), "secrets", None),
-            (t("sys_credits_action"), "credits", None),
-            (update_label, "update_check", None),
-        ),
-        t("sys_group_maintenance"): folder(
-            (t("sys_osd"), "osd", None),
-            # Build 377: Erste Hilfe - sieht nach, aendert nichts
-            # (fe/problemloeser.py). Ganz oben: wer etwas sucht, weil
-            # etwas nicht geht, soll nicht lange suchen muessen.
-            (t("sys_erste_hilfe"), "erste_hilfe", None),
-            # Build 386: der Stand von LAN/WLAN/Bluetooth, und MiSTers
-            # eigene Werkzeuge (wifi.sh, btpair) von hier aus starten.
-            (t("sys_netzwerk"), "netzwerk", None),
-            # Build 387: die Verwaltung im Browser - Standard AUS. Die
-            # Beschriftung nennt die Adresse; die PIN steht darunter.
-            (_verwaltung_label(), "verwaltung", None),
-            (_verwaltung_pin_label(), "verwaltung_pin", None),
-            # Build 251: der gezielte Nachscan steht DIREKT ueber dem
-            # vollen Neueinlesen. Wer das eine sucht, findet das andere
-            # gleich mit - und sieht, dass es die schnellere Wahl gibt.
-            # Build 258: der Schalter steht beim Nachlesen und
-            # nicht bei den Anzeige-Punkten - es geht um das
-            # Einlesen der Spieleliste, nicht um das Aussehen.
-            (romwacht_label, "romwacht", None),
-            # NUR WENN DER WAECHTER AN IST: ein Schalter fuer das
-            # Nachlesen von Aenderungen, die niemand sucht, waere ein
-            # Menuepunkt ohne Wirkung - und ein Menuepunkt, der nichts
-            # tut, ist in diesem Projekt schon einmal als Fehler
-            # gemeldet worden (Build 284).
-            *([(romwacht_auto_label, "romwacht_auto", None)]
-              if romwacht_an() else []),
-            (multidisc_label, "multidisc", None),
-            # Build 360: Regionen und Versionen unter einem Titel.
-            (versionen_label, "versionen", None),
-            *_nachscan_eintraege,
-            (t("sys_rescan"), "rescan", None),
-            # NEU (Build 88, Nutzerwunsch: "Boxarts nachladen sowie
-            # Spieledaten nachladen ebenso machen"). Beide Skripte liefen
-            # bisher NUR im Ersteinrichtungs-Assistenten (Schritt 4 und
-            # 5). Wer spaeter nachladen wollte, musste entweder den
-            # ganzen Assistenten erneut durchlaufen oder das Frontend
-            # verlassen und das Skript im OSD starten. Der Code dafuer
-            # war die ganze Zeit da - er stand nur an einer Stelle, an
-            # die man im Alltag nicht kommt.
-            # NEU (Build 91, Nutzerwunsch: "vielleicht sollten wir noch
-            # einbauen, dass man per Hand den Cache fuer SD sowie HD
-            # unter System/Wartung einmal leeren kann"). Bis dahin ging
-            # das nur ueber SSH.
-            (t("sys_thumb_clear"), "thumb_clear", None),
-            # Build 143: die JPEG-Arbeitskopien. Steht direkt beim
-            # Miniatur-Zwischenspeicher, weil es genau dort wirkt -
-            # geschrieben wird waehrend "Miniaturen vorbereiten".
-            (arbeitskopien_label, "arbeitskopien", None),
-            # Build 437: ROM-Ordner, die anders heissen/woanders liegen
-            (t("sys_rom_suche"), "rom_suche", None),
-            (t("sys_boxart_download"), "boxart_download", None),
-            (t("sys_gameinfo_download"), "gameinfo_download", None),
-            (t("sys_redraw"), "redraw", None),
-            # Build 329: das Gimmick - nur, wenn die Datei und der
-            # C64-Core auf der Karte liegen (siehe fe/gimmick.py).
-            *([(t("sys_invade_a_load"), "invade_a_load", None)]
-              if GIMMICK.verfuegbar() else []),
-            # Build 330: was den Computern noch fehlt (fe/computer.py).
-            (t("sys_computer_check"), "computer_check", None),
-            # Build 359: startet jedes Arcade-Spiel? (fe/arcade.py)
-            (t("sys_arcade_check"), "arcade_check", None),
-            # Build 356: Sicherung & Umzug, Fehler melden
-            # (fe/sicherung.py, fe/fehlerbericht.py). Direkt vor dem
-            # Neustart: beides sind Dinge, die man tut, bevor man etwas
-            # Groesseres tut.
-            (t("sys_sicherung"), "sicherung", None),
-            # Build 369: Spielstaende sichern (fe/spielstaende.py) und
-            # die Speicherplatz-Uebersicht (fe/speicherplatz.py).
-            (t("sys_spielstaende"), "spielstaende", None),
-            (t("sys_speicherplatz"), "speicherplatz", None),
-            # Build 442: Cover und Miniaturen ohne Spiel
-            # (fe/aufraeumen.py) - neben der Uebersicht, die zeigt, dass
-            # der Platz knapp wird.
-            (t("sys_aufraeumen"), "aufraeumen", None),
-            # Build 451: Spiele loeschen (fe/rom_loeschen.py). Der
-            # Papierkorb steht da, solange etwas darin liegt.
-            (t("sys_rom_loeschen_an" if _RL.an()
-               else "sys_rom_loeschen_aus"), "rom_loeschen_an", None),
-            *([(t("sys_rom_papierkorb", _rl_n, _SPL.menge(_rl_b)),
-                "rom_papierkorb", None)] if _RL.an() or _rl_n else []),
-            # Build 357: Update mit Rueckfall (fe/rueckfall.py).
-            (t("sys_rueckfall"), "rueckfall", None),
-            (t("sys_fehlerbericht"), "fehlerbericht", None),
-            (t("sys_reboot"), "reboot", None),
-            (t("sys_quit"), "quit", None),
-        ),
-    }
+    # Build 468: eine flache Liste. In welcher Gruppe ein Punkt steht und an
+    # welcher Stelle, sagt fe/menue_ordnung.py.
+    eintraege = ra_items + town_items + display_items + [
+        (t("top10_time_action"), "top10_time", None),
+        (t("top10_launches_action"), "top10_launches", None),
+        (t("sys_milestones_action"), "milestones", None),
+        (t("sys_trophy_action"), "trophy_room", None),
+        (t("sys_year_review_action"), "year_review", None),
+        (t("sys_diary_action"), "diary", None),
+        *_wertung_items(),
+        # Build 350: die Heft-Tests von kultboy.com (Vorgabe AUS).
+        (t("sys_kultboy_an") if KB.an() else t("sys_kultboy_aus"),
+         "kultboy_an", None),
+        # Build 351: die Zeitmaschine (Vorgabe AN).
+        (t("sys_zm_an") if ZM.an() else t("sys_zm_aus"),
+         "zeitmaschine_an", None),
+        # Build 352: Blitz, Wirbel und Sound beim Reisen (Vorgabe AN).
+        (t("sys_zm_effekt_an") if RE.an() else t("sys_zm_effekt_aus"),
+         "zeitreise_effekt_an", None),
+        (t("sys_crt_test_action"), "crt_test", None),
+        # NEU (Build 73): einmalig alle Cover-Miniaturen vorberechnen.
+        # Bewusst HIER unter "Verhalten" und nicht unter "Anzeige":
+        # es aendert nichts am Aussehen, sondern nur daran, wie
+        # schnell sich das Frontend anfuehlt.
+        (t("sys_thumb_prewarm_action"), "thumb_prewarm", None),
+        # Build 376: je Kategorie nachsehen, was fertig ist.
+        (t("sys_thumb_pruefen_action"), "thumb_pruefen", None),
+        # NEU (Build 145): dieselbe Arbeit, aber an einen PC
+        # abgegeben - schreibt nur die Auftragsdatei.
+        (t("sys_thumb_auftrag_action"), "thumb_auftrag", None),
+        (curated_label, "curated", None),
+        (rom_filter_label, "rom_filter", None),
+        # Direkt unter dem ROM-Filter: beide formen die Liste beim
+        # Einlesen, beide stossen danach einen Neuscan an. Wer den
+        # einen sucht, findet so den anderen gleich mit.
+        (einzelordner_label, "einzelordner", None),
+        # Build 174: Core-Fassung je System. Steht bei den
+        # Optionen, nicht bei der Anzeige - es geht ums Starten.
+        # Build 250: die Hauptseite einrichten. Steht bei den
+        # Optionen und nicht bei der Anzeige - es geht nicht
+        # darum, WIE die Kategorien aussehen, sondern WELCHE es
+        # gibt und in welcher Reihenfolge.
+        (t("sys_hauptseite"), "hauptseite", None),
+        # Build 251: NFC-Tags. Steht bei den Optionen neben der
+        # Core-Wahl, denn es geht ums Starten von Spielen.
+        (zaparoo_label, "zaparoo", None),
+        *_core_neu_eintraege,
+        (t("sys_cores"), "cores", None),
+        # Build 309: der volle Bestand mit Alter. Direkt unter der
+        # Core-Wahl, denn es ist dieselbe Frage von der anderen
+        # Seite: dort waehlt man eine Fassung, hier sieht man,
+        # welche man ueberhaupt hat und wie alt sie sind.
+        (t("sys_core_uebersicht"), "core_uebersicht", None),
+        # Build 378: NES/SNES ueber den RA-Core, solange das
+        # MiSTer-Hauptprogramm sie aus einer MGL nicht laedt.
+        (t("sys_ra_umgehung_an") if RAU.an()
+         else t("sys_ra_umgehung_aus"), "ra_umgehung", None),
+        # Build 213: update_all starten. Direkt neben der
+        # Core-Wahl, denn das ist derselbe Themenbereich - hier
+        # waehlt man eine Fassung, dort holt man neue. Die
+        # Beschriftung nennt den letzten Lauf, damit die
+        # Entscheidung "brauche ich das jetzt?" ohne Nachsehen
+        # moeglich ist; fehlt update_all, sagt sie das.
+        (update_all_label, "update_all", None),
+        # Build 250: was der letzte Lauf geaendert hat. Der
+        # Punkt erscheint nur, wenn es einen Bericht gibt - vor dem
+        # ersten update_all aus dem Menue gibt es nichts zu zeigen,
+        # und ein Punkt, der "nichts da" sagt, ist einer zu viel.
+        (attract_label, "attract", None),
+        (attract_delay_label, "attract_delay", None),
+        (attract_art_label, "attract_art", None),
+        *([(attract_zeit_label, "attract_spielzeit", None)]
+          if _attract_art != "cover" else []),
+        # Build 421: welche Systeme der Attract-Modus zeigt
+        (t("sys_attract_systeme",
+           t("zz_alle_kurz") if not _ATS.AUSWAHL.laden()
+           else len(_ATS.AUSWAHL.laden())), "attract_systeme", None),
+        (ziehung_label, "ziehung_spannung", None),
+        # Build 354: aus welchen Systemen der Zufalls-Zock zieht.
+        (t("sys_zz_systeme",
+           t("zz_alle_kurz") if not ZA.laden() else len(ZA.laden())),
+         "zufall_systeme", None),
+        (tz_label, "timezone", None),
+        (netwait_label, "network_wait", None),
+        (autostart_label, "autostart", None),
+        (t("sys_language"), "language", None),
+        (t("sys_configure_buttons"), "remap", None),
+        (t("sys_reset_buttons"), "remap_reset", None),
+        # NEU (Nutzerwunsch: Bestaetigen/Abbrechen auf manchen Pads
+        # andersherum als vom Frontend angenommen - siehe
+        # save_swap_ok_back()/swap_ok_back_enabled() in fe/input.py):
+        # ein einziger Umschalter statt der kompletten Remap-
+        # Prozedur fuer genau diesen (haeufigsten) Einzelfall.
+        # Build 434: die Pad-Tasten so, wie sie im OSD liegen.
+        (pad_wie_osd_label, "pad_wie_osd", None),
+        (swap_ok_back_label, "swap_ok_back", None),
+        (pad_ausstieg_label, "pad_ausstieg", None),
+        # Build 335: zeigt jede gedrueckte Taste (fe/padtest.py).
+        (t("sys_padtest"), "padtest", None),
+        # Build 345: die Vorfuehrung - Dragend in neun Kapiteln (427),
+        # mit Weiter/Zurueck (fe/vorfuehrung.py).
+        (t("sys_vorfuehrung"), "vorfuehrung", None),
+        (t("sys_help_action"), "help", None),
+        # Build 449: welcher Stand auf der Karte liegt
+        ("Dragend " + version_text(), "version", None),
+        (t("sys_setup_wizard"), "setup_wizard", None),
+        (t("sys_secrets_action"), "secrets", None),
+        (t("sys_credits_action"), "credits", None),
+        (update_label, "update_check", None),
+        (t("sys_osd"), "osd", None),
+        # Build 377: Erste Hilfe - sieht nach, aendert nichts
+        # (fe/problemloeser.py). Ganz oben: wer etwas sucht, weil
+        # etwas nicht geht, soll nicht lange suchen muessen.
+        (t("sys_erste_hilfe"), "erste_hilfe", None),
+        # Build 386: der Stand von LAN/WLAN/Bluetooth, und MiSTers
+        # eigene Werkzeuge (wifi.sh, btpair) von hier aus starten.
+        (t("sys_netzwerk"), "netzwerk", None),
+        # Build 387: die Verwaltung im Browser - Standard AUS. Die
+        # Beschriftung nennt die Adresse; die PIN steht darunter.
+        (_verwaltung_label(), "verwaltung", None),
+        (_verwaltung_pin_label(), "verwaltung_pin", None),
+        # Build 251: der gezielte Nachscan steht DIREKT ueber dem
+        # vollen Neueinlesen. Wer das eine sucht, findet das andere
+        # gleich mit - und sieht, dass es die schnellere Wahl gibt.
+        # Build 258: der Schalter steht beim Nachlesen und
+        # nicht bei den Anzeige-Punkten - es geht um das
+        # Einlesen der Spieleliste, nicht um das Aussehen.
+        (romwacht_label, "romwacht", None),
+        # NUR WENN DER WAECHTER AN IST: ein Schalter fuer das
+        # Nachlesen von Aenderungen, die niemand sucht, waere ein
+        # Menuepunkt ohne Wirkung - und ein Menuepunkt, der nichts
+        # tut, ist in diesem Projekt schon einmal als Fehler
+        # gemeldet worden (Build 284).
+        *([(romwacht_auto_label, "romwacht_auto", None)]
+          if romwacht_an() else []),
+        (multidisc_label, "multidisc", None),
+        # Build 360: Regionen und Versionen unter einem Titel.
+        (versionen_label, "versionen", None),
+        *_nachscan_eintraege,
+        (t("sys_rescan"), "rescan", None),
+        # NEU (Build 88, Nutzerwunsch: "Boxarts nachladen sowie
+        # Spieledaten nachladen ebenso machen"). Beide Skripte liefen
+        # bisher NUR im Ersteinrichtungs-Assistenten (Schritt 4 und
+        # 5). Wer spaeter nachladen wollte, musste entweder den
+        # ganzen Assistenten erneut durchlaufen oder das Frontend
+        # verlassen und das Skript im OSD starten. Der Code dafuer
+        # war die ganze Zeit da - er stand nur an einer Stelle, an
+        # die man im Alltag nicht kommt.
+        # NEU (Build 91, Nutzerwunsch: "vielleicht sollten wir noch
+        # einbauen, dass man per Hand den Cache fuer SD sowie HD
+        # unter System/Wartung einmal leeren kann"). Bis dahin ging
+        # das nur ueber SSH.
+        (t("sys_thumb_clear"), "thumb_clear", None),
+        # Build 143: die JPEG-Arbeitskopien. Steht direkt beim
+        # Miniatur-Zwischenspeicher, weil es genau dort wirkt -
+        # geschrieben wird waehrend "Miniaturen vorbereiten".
+        (arbeitskopien_label, "arbeitskopien", None),
+        # Build 437: ROM-Ordner, die anders heissen/woanders liegen
+        (t("sys_rom_suche"), "rom_suche", None),
+        (t("sys_boxart_download"), "boxart_download", None),
+        (t("sys_gameinfo_download"), "gameinfo_download", None),
+        (t("sys_redraw"), "redraw", None),
+        # Build 329: das Gimmick - nur, wenn die Datei und der
+        # C64-Core auf der Karte liegen (siehe fe/gimmick.py).
+        *([(t("sys_invade_a_load"), "invade_a_load", None)]
+          if GIMMICK.verfuegbar() else []),
+        # Build 330: was den Computern noch fehlt (fe/computer.py).
+        (t("sys_computer_check"), "computer_check", None),
+        # Build 359: startet jedes Arcade-Spiel? (fe/arcade.py)
+        (t("sys_arcade_check"), "arcade_check", None),
+        # Build 356: Sicherung & Umzug, Fehler melden
+        # (fe/sicherung.py, fe/fehlerbericht.py). Direkt vor dem
+        # Neustart: beides sind Dinge, die man tut, bevor man etwas
+        # Groesseres tut.
+        (t("sys_sicherung"), "sicherung", None),
+        # Build 369: Spielstaende sichern (fe/spielstaende.py) und
+        # die Speicherplatz-Uebersicht (fe/speicherplatz.py).
+        (t("sys_spielstaende"), "spielstaende", None),
+        (t("sys_speicherplatz"), "speicherplatz", None),
+        # Build 442: Cover und Miniaturen ohne Spiel
+        # (fe/aufraeumen.py) - neben der Uebersicht, die zeigt, dass
+        # der Platz knapp wird.
+        (t("sys_aufraeumen"), "aufraeumen", None),
+        # Build 451: Spiele loeschen (fe/rom_loeschen.py). Der
+        # Papierkorb steht da, solange etwas darin liegt.
+        (t("sys_rom_loeschen_an" if _RL.an()
+           else "sys_rom_loeschen_aus"), "rom_loeschen_an", None),
+        *([(t("sys_rom_papierkorb", _rl_n, _SPL.menge(_rl_b)),
+            "rom_papierkorb", None)] if _RL.an() or _rl_n else []),
+        # Build 357: Update mit Rueckfall (fe/rueckfall.py).
+        (t("sys_rueckfall"), "rueckfall", None),
+        (t("sys_fehlerbericht"), "fehlerbericht", None),
+        (t("sys_reboot"), "reboot", None),
+        (t("sys_quit"), "quit", None),
+    ]
 
+    wurzel = ORDNUNG.baum(eintraege, t)
+    # Diese Gruppen haengen am Geraet und stehen hinter den eigenen
+    groups = wurzel["folders"]
     if cores_subcats:
         groups["Cores"] = {
             "folders": {name: folder(*items) for name, items in cores_subcats if items},
@@ -907,8 +900,7 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
                 groups[name] = folder(*items)
     if scripts_items:
         groups["Scripts"] = folder(*scripts_items)
-
-    return {"folders": groups, "items": []}
+    return wurzel
 
 
 

@@ -13,6 +13,26 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.4 — not released yet
 
+- **The system menu has a new order.** Instead of eight groups, three of them
+  more than twenty lines long, there are now 15 with clear names, such as
+  *Appearance*, *Picture & CRT*, *Covers & game data*, *Games & cores* and
+  *Backup & help*. None is longer than twelve lines; rarely used entries are
+  in it under *Advanced*. *Open MiSTer OSD*, *Restart MiSTer* and *Quit
+  Dragend* are directly under *System*. Nothing was removed, and every setting
+  keeps its value.
+- **New: "Find a setting".** The topmost folder in the system menu asks for a
+  few letters and shows the matching settings with their group. It also finds
+  what is only mentioned in the explanation: "wifi" leads to *Network &
+  Bluetooth*. The hits can be changed right there.
+- **Shorter lines.** The lines only name the entry and its state, without
+  "-> turn on" behind it. On a CRT more of them now fit the screen completely.
+  If a change needs a restart, a message says so when you switch.
+- **Changing the color theme:** on HDMI the background kept the old color
+  until the next screen. Now everything changes at once.
+- **Searching with the pad on a CRT:** the scrolling text of long lines no
+  longer paints over the letter grid.
+- **Dragend OSD, beta 2.** Its switches are now under *Start & updates*, the
+  picture switches under *Picture & CRT*.
 - **New as a beta: the Dragend OSD.** With it Dragend replaces the menu of the
   MiSTer: after power-on you are in Dragend right away, the MiSTer menu looks
   like Dragend, and HDMI and a CRT can run at the same time if you like. The

@@ -298,7 +298,7 @@ if [ -z "$SRC_DIR" ] || [ ! -d "$SRC_DIR/frontend" ]; then
 fi
 
 # --- Build 357: vor dem Update sichern (Update mit Rueckfall) ---
-# Die installierte Programmfassung (fuer System -> Wartung -> "Vorige
+# Die installierte Programmfassung (fuer System -> Start & Updates -> "Vorige
 # Version zurueckholen" bzw. Scripts -> Frontend_Rueckfall) und, wenn
 # die automatische Sicherung an ist, die Einstellungen. Mit dem Code des
 # NEUEN Pakets - so greift es schon beim ersten Update. Klappt es nicht,
@@ -607,7 +607,7 @@ echo "Boxart und Musik sind noch leer - sobald das Frontend laeuft,"
 echo "im System-Menue \"Rescan\"/Boxart-Download nutzen, oder per SSH"
 echo "siehe README_DE.md auf GitHub (dragrem2k-coder/mister-frontend)."
 echo "Box art and music are still empty - once the frontend runs, use"
-echo "System -> Maintenance -> Download box art (README.md on GitHub)."
+echo "System -> Covers & game data -> Download covers (README.md on GitHub)."
 echo ""
 
 UPDATE_SCRIPT="$SCRIPTS_DIR/Frontend_Update.sh"

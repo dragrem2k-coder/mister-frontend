@@ -36,6 +36,7 @@ _REPO = os.path.dirname(_HIER)
 sys.path.insert(0, _HIER)
 import _harness as H                                     # noqa: E402
 import fe.menu as MENU                                   # noqa: E402
+import fe.menue_ordnung as ORDNUNG                        # noqa: E402
 import system_erklaert as SE                             # noqa: E402
 import system_pdf_erzeugen as SP                         # noqa: E402
 
@@ -58,7 +59,7 @@ print("Test 1: jede Aktion genau einmal")
 # Derselbe Bereich wie in tools/test_doku_menue.py, dazu die Eintraege
 # der Hilfsfunktionen davor (Wertungen, Nachlesen, Core-Updates).
 _i = MQ.index("    _nachscan_eintraege = ()")
-_j = MQ.index("\n    }\n", MQ.index("    groups = {"))
+_j = MQ.index("\n    ]\n", MQ.index("    eintraege = ra_items"))
 menue = set(re.findall(r'"([a-z0-9_]+)",\s*None\)', MQ[_i:_j]))
 _w = MQ.index("def _wertung_items")
 menue |= set(re.findall(r'"([a-z0-9_]+)",\s*None\)',
@@ -76,20 +77,27 @@ check("keine Aktion doppelt", not doppelt, ", ".join(doppelt))
 print()
 print("Test 2: Gruppen und Reihenfolge wie im Menue")
 # ---------------------------------------------------------------------------
-_g = MQ[MQ.index("    groups = {"):_j]
-menue_gruppen = re.findall(r't\("(sys_group_[a-z]+)"\):', _g)
+# Seit Build 468 steht die Ordnung in fe/menue_ordnung.py; ganz unten im
+# Menue stehen drei Punkte ohne Ordner ("sys_direkt").
+menue_gruppen = [g for g, _v, _m in ORDNUNG.GRUPPEN] + ["sys_direkt"]
 check("die Gruppen in der Reihenfolge des Menues",
       [s for s, _n, _i2, _e in SE.GRUPPEN] == menue_gruppen,
       menue_gruppen)
 check("die Gruppennamen sind die des Menues",
       all(fm.t(s) == n for s, n, _i2, _e in SE.GRUPPEN))
-baum = MENU.system_items()["folders"]
+_wurzel = MENU.system_items()
+baum = dict(_wurzel["folders"])
+baum[fm.t("sys_direkt")] = _wurzel
 for schluessel, name, _intro, eintraege in SE.GRUPPEN:
     stelle = {}
     for i, e in enumerate(eintraege):
         for k in e["kinds"]:
             stelle[k] = i
-    sichtbar = [k for _l, k, _a in baum[fm.t(schluessel)]["items"]]
+    _kn = baum[fm.t(schluessel)]
+    sichtbar = [k for _l, k, _a in _kn["items"]]
+    if schluessel != "sys_direkt":
+        for _u in _kn["folders"].values():
+            sichtbar += [k for _l, k, _a in _u["items"]]
     falsch = [k for k in sichtbar if k not in stelle]
     check("%-22s jede sichtbare Aktion in dieser Gruppe" % name, not falsch,
           ", ".join(falsch))

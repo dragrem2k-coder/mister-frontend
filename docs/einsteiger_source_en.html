@@ -360,13 +360,13 @@
     <div class="kat"><div class="kn">Zufalls-Zock</div><div class="kd">Can&rsquo;t decide? The frontend draws three games for you to choose from &ndash; no repeats until every game has had its turn. From Dec 1 to Jan 6 it is called <i>Wichtel-Zock</i>.</div></div>
     <div class="kat"><div class="kn">System</div><div class="kd">All settings, statistics and maintenance &ndash; plus your scripts and the core folders. Always at the very bottom.</div></div>
     <div class="h2">THE MAIN PAGE YOUR WAY</div>
-    <div class="txt"><b>Order and hide:</b> <span class="pfad">System &rarr; Options &rarr; Home page</span>,
+    <div class="txt"><b>Order and hide:</b> <span class="pfad">System &rarr; Lists &amp; main page &rarr; Order and hide categories</span>,
     or <i>Hide this category</i> in the context menu (X / F1). <b>Six views</b>
     (F10 / Select+Y): list, grid, gallery &ndash; and on HDMI also tile wall,
     dashboard and carousel.</div>
     <div class="tipp"><b>Attract mode:</b> leave it alone for a while and the frontend shows games with
     covers as a screensaver. <b>OK</b> starts the game shown, <b>left/right</b> switches the system,
-    any other button just wakes it up. Set it under <span class="pfad">System &rarr; Options</span>.</div>
+    any other button just wakes it up. Set it under <span class="pfad">System &rarr; Attract &amp; random</span>.</div>
 
   </div>
 </div>
@@ -396,7 +396,7 @@
     side by side), <b>gallery</b> (large cover with description, neighbours below) and
     <b>coverflow</b> (HDMI only: the cover in the middle, its neighbours smaller beside it).
     The button just tries them out; the default for everything is set under
-    <span class="pfad">System &rarr; Display &amp; sound &rarr; Game list view</span>.</div>
+    <span class="pfad">System &rarr; Lists &amp; main page &rarr; Game list view</span>.</div>
 
     <div class="h2">THE CONTEXT MENU (X / F1)</div>
 <table class="opt">
@@ -407,7 +407,7 @@
 <tr><td class="o">Search, filter, letter</td><td>Get to the game quickly &ndash; search also finds words in the middle of a name.</td></tr>
 <tr><td class="o">Switch view</td><td>Same as F10.</td></tr>
 <tr><td class="o">Random game / favorite</td><td>Starts a random game or a random favorite.</td></tr>
-<tr><td class="o">Hide this entry</td><td>Hides a game or folder. Bring it back under System &rarr; Display &amp; sound &rarr; Hidden entries.</td></tr>
+<tr><td class="o">Hide this entry</td><td>Hides a game or folder. Bring it back under System &rarr; Lists &amp; main page &rarr; Hidden entries.</td></tr>
 </table>
     <div class="h2">WHERE THE COVERS COME FROM</div>
     <div class="txt"><b>Box art, screenshots and manuals from Update All suit it best</b>
@@ -415,10 +415,10 @@
     the frontend looks. It uses whatever it finds, in this order: your <b>own covers</b>,
     then the <b>artwork database from Update All</b> (<span class="pfad">/media/fat/docs</span>, via
     <i>Extra Content &rarr; Game Artwork DBs</i>), and for the rest
-    <span class="pfad">System &rarr; Maintenance &rarr; Download box art</span> fetches the missing ones
+    <span class="pfad">System &rarr; Covers &amp; game data &rarr; Download covers</span> fetches the missing ones
     from the internet. Anything Update All already delivered is recognised and not downloaded again.</div>
     <div class="tipp"><b>For smooth scrolling:</b> run
-    <span class="pfad">System &rarr; Options &rarr; Prepare cover thumbnails</span> once. It scales every
+    <span class="pfad">System &rarr; Covers &amp; game data &rarr; Prepare thumbnails</span> once. It scales every
     cover to the right size in advance &ndash; after that each cover is there instantly, even after a
     restart. It takes a few minutes, any button cancels it, and it continues later where it stopped.</div>
 
@@ -437,29 +437,34 @@
     <span>Dragend v5.4 &ndash; Beginner&rsquo;s Guide</span>
   </div>
   <div class="content">
-    <h1 class="section-title">DISPLAY &amp; SOUND: LOOK</h1>
+    <h1 class="section-title">APPEARANCE, PICTURE &amp; CRT</h1>
 
-    <div class="txt">All settings are on the main page at the very bottom under <b>System</b>.
-    An entry always shows its current value; OK switches to the next. This is the folder
-    <span class="pfad">System &rarr; Display &amp; sound</span>, first part:</div>
+    <div class="txt">All settings are on the main page at the very bottom under <b>System</b>, in 15 groups.
+    An entry always shows the current value; OK moves on. Rarely used ones are in the group under
+    <b>Advanced</b>. If you don&rsquo;t know where something is: <span class="pfad">System &rarr; Find a setting</span>.</div>
+    <div class="h2">SYSTEM &rarr; APPEARANCE</div>
 <table class="opt">
-<tr><td class="o">Menu video: HDMI / CRT</td><td>For CRT TVs: switches the MiSTer menu picture to 15 kHz. Takes effect after a restart.</td></tr>
 <tr><td class="o">Color theme</td><td>The colours of the frontend. With <i>save as your own scheme</i> and <i>edit</i> you build your own.</td></tr>
-<tr><td class="o">Boot logo</td><td>Which logo appears at start: Dragend, Cirdan, a random one each time, or plain.</td></tr>
+<tr><td class="o">Background image</td><td>Your own picture instead of the dark area. Put images into <span class="pfad">/media/fat/frontend/backgrounds</span>.</td></tr>
 <tr><td class="o">Font</td><td>The frontend&rsquo;s own font or one of the MiSTer fonts from <span class="pfad">/media/fat/font</span>.</td></tr>
 <tr><td class="o">Fine details</td><td>Small decorations: scrollbar, accent bars, divider. Off = a calmer picture.</td></tr>
-<tr><td class="o">Background image</td><td>Your own picture instead of the dark area. Put images into <span class="pfad">/media/fat/frontend/backgrounds</span>.</td></tr>
-<tr><td class="o">Shadow mask</td><td>Lays a CRT pattern over the picture &ndash; from MiSTer&rsquo;s own folder <span class="pfad">/media/fat/Shadow_Masks</span>.</td></tr>
-<tr><td class="o">Side / top-bottom margin</td><td>Distance to the screen edge. Raise it if your CRT cuts off a little at the edges.</td></tr>
-<tr><td class="o">Menu resolution: full / half</td><td>HDMI only: half resolution makes the frontend faster and the picture a little softer. After restart.</td></tr>
 <tr><td class="o">Selection glow</td><td>The selection pulses gently. Off = a fixed highlight.</td></tr>
-<tr><td class="o">Shrink covers: soft / sharp</td><td>Soft averages, sharp keeps the pixel look &ndash; often nicer on a CRT.</td></tr>
-<tr><td class="o">Foreign artwork/data</td><td>Use covers, year and descriptions from the Update All database. Only fills gaps, never replaces your own covers. Recommended: on.</td></tr>
-<tr><td class="o">Inherit cover from the base game</td><td>Hacks and translations without their own cover show the cover of the original game.</td></tr>
+<tr><td class="o">Time machine / travel effect</td><td>A category that shows the games of one year &ndash; with or without the effect.</td></tr>
+<tr><td class="o">Christmas decoration</td><td>Falling snow, a hat on the MiSTer title and a string of lights. <i>automatic</i> (Dec 1 to Jan 6), <i>always on</i> or <i>off</i>.</td></tr>
+<tr><td class="o">Loading screen</td><td>Shows a picture of the system when a game starts.</td></tr>
+<tr><td class="o">Boot logo</td><td>Which logo appears at start: Dragend, Cirdan, a random one each time, or plain.</td></tr>
+<tr><td class="o">MiSTer background</td><td>The picture behind MiSTer&rsquo;s own menu: its own, Dragend or your boot logo.</td></tr>
+<tr><td class="o">Shadow mask</td><td>Lays a CRT pattern over the picture &ndash; from MiSTer&rsquo;s own folder <span class="pfad">/media/fat/Shadow_Masks</span>.</td></tr>
+</table>
+    <div class="h2">SYSTEM &rarr; PICTURE &amp; CRT</div>
+<table class="opt">
+<tr><td class="o">Menu video: HDMI / CRT</td><td>For CRT TVs: switches the MiSTer menu picture to 15 kHz. Takes effect after a restart.</td></tr>
+<tr><td class="o">Side / top-bottom margin</td><td>Distance to the screen edge. Raise it if your CRT cuts off a little at the edges.</td></tr>
+<tr><td class="o">CRT test pattern</td><td>A test picture for adjusting your CRT (geometry, colours).</td></tr>
+<tr><td class="o">Menu resolution: full / half</td><td>HDMI only: half resolution makes the frontend faster and the picture a little softer. After restart.</td></tr>
 </table>
     <div class="tipp"><b>Rule of thumb:</b> anything marked &ldquo;after restart&rdquo; only changes the picture
     after the MiSTer restarts. Everything else takes effect immediately.</div>
-
   </div>
 </div>
 
@@ -475,30 +480,33 @@
     <span>Dragend v5.4 &ndash; Beginner&rsquo;s Guide</span>
   </div>
   <div class="content">
-    <h1 class="section-title">DISPLAY &amp; SOUND: LIST, MUSIC, STREAM</h1>
+    <h1 class="section-title">LISTS, MUSIC &amp; SOUND</h1>
 
-    <div class="h2">THE LIST</div>
+    <div class="h2">SYSTEM &rarr; LISTS &amp; MAIN PAGE</div>
 <table class="opt">
 <tr><td class="o">Game list / main page view</td><td>The default view for all categories (F10 only tries them out).</td></tr>
-<tr><td class="o">Scroll speed</td><td>0.5x to 4x. Slower for reading, faster for flying through. At 3x and 4x a held button jumps several lines.</td></tr>
-<tr><td class="o">Fast scroll</td><td>Shorter delay while scrolling, at the cost of the occasional brief tear.</td></tr>
-<tr><td class="o">Cover while scrolling</td><td>The list shows the cover while you scroll instead of only when you stop.</td></tr>
+<tr><td class="o">Order and hide categories</td><td>Which categories the main page shows, and in which order.</td></tr>
+<tr><td class="o">Hidden entries</td><td>Everything you have hidden &ndash; bring it back here.</td></tr>
 <tr><td class="o">Folders: first / after the games</td><td>Whether subfolders come before or after the games.</td></tr>
 <tr><td class="o">Favourites first</td><td>Your favorites are at the top of every list.</td></tr>
-<tr><td class="o">Game count on folders</td><td>Shows on each folder how many games are inside.</td></tr>
+<tr><td class="o">One entry per title</td><td>Regions and versions of a game are one line in the list; you choose when starting it.</td></tr>
+<tr><td class="o">Bundle multi-disc games</td><td>Disc 1, 2, 3 are one entry in the list.</td></tr>
+<tr><td class="o">Scroll speed</td><td>0.5x to 4x. Slower for reading, faster for flying through. At 3x and 4x a held button jumps several lines.</td></tr>
 <tr><td class="o">Button legend</td><td>The line at the bottom naming the most important buttons.</td></tr>
-<tr><td class="o">Hidden entries</td><td>Everything you have hidden &ndash; bring it back here.</td></tr>
+<tr><td class="o">Game count on folders</td><td>Shows on each folder how many games are inside.</td></tr>
+<tr><td class="o">Folders with one game</td><td>On CD systems every game sits in its own folder &ndash; this puts it straight into the list.</td></tr>
+<tr><td class="o">Known games only (database)</td><td>Shows only games found in the game database &ndash; tidy, but something may be missing.</td></tr>
+<tr><td class="o">Hide beta, demo, Japan-only</td><td>Tidies up the lists. Off = you see everything in your folders.</td></tr>
+<tr><td class="o">Cover while scrolling</td><td>The list shows the cover while you scroll instead of only when you stop.</td></tr>
+<tr><td class="o">Fast scroll</td><td>Shorter delay while scrolling, at the cost of the occasional brief tear.</td></tr>
 </table>
-    <div class="h2">MUSIC, SOUNDS, STREAM</div>
+    <div class="h2">SYSTEM &rarr; MUSIC &amp; SOUND</div>
 <table class="opt">
 <tr><td class="o">Music</td><td>Background music in the menu on or off.</td></tr>
 <tr><td class="o">Music source</td><td>Your own MP3s from <span class="pfad">/media/fat/music</span> or internet radio (Rainwave, several stations).</td></tr>
 <tr><td class="o">Volume</td><td>In steps up to 100 %.</td></tr>
 <tr><td class="o">Navigation sounds</td><td>Little sounds when moving and selecting.</td></tr>
-<tr><td class="o">Equalizer bars / music title scroll</td><td>The dancing bars and the scrolling track title. Off = a calmer picture.</td></tr>
-<tr><td class="o">Stream overlay</td><td>For streamers: a web page with game, cover and achievements for OBS. After restart.</td></tr>
-<tr><td class="o">Screen mirror</td><td>Shows the frontend picture in a browser (needs the stream overlay). After restart.</td></tr>
-<tr><td class="o">Christmas decoration</td><td>Falling snow, a hat on the MiSTer title and a string of lights. <i>automatic</i> (Dec 1 to Jan 6), <i>always on</i> or <i>off</i>.</td></tr>
+<tr><td class="o">Equalizer bars / scrolling music title</td><td>The dancing bars and the scrolling track title. Off = a calmer picture.</td></tr>
 </table>
   </div>
 </div>
@@ -515,33 +523,34 @@
     <span>Dragend v5.4 &ndash; Beginner&rsquo;s Guide</span>
   </div>
   <div class="content">
-    <h1 class="section-title">OPTIONS, INPUT &amp; LANGUAGE</h1>
+    <h1 class="section-title">COVERS, GAMES &amp; CORES</h1>
 
-    <div class="h2">SYSTEM &rarr; OPTIONS</div>
+    <div class="h2">SYSTEM &rarr; COVERS &amp; GAME DATA</div>
 <table class="opt">
-<tr><td class="o">CRT test pattern</td><td>A test picture for adjusting your CRT (geometry, colours).</td></tr>
-<tr><td class="o">Prepare cover thumbnails</td><td>Shrink all covers once in advance &ndash; afterwards everything runs smoothly. Do it once, repeat after adding new covers.</td></tr>
-<tr><td class="o">Write thumbnail job for PC</td><td>The same work, but a PC does the calculating (for very large collections).</td></tr>
-<tr><td class="o">Curated list</td><td>Shows only games found in the game database &ndash; tidy, but something may be missing.</td></tr>
-<tr><td class="o">Hide beta/proto/demo and Japan-only</td><td>Tidies up the lists. Off = you see everything in your folders.</td></tr>
-<tr><td class="o">Folders with a single game</td><td>On CD systems every game sits in its own folder &ndash; this puts it straight into the list.</td></tr>
-<tr><td class="o">Home page</td><td>Order and hide categories.</td></tr>
-<tr><td class="o">Zaparoo (NFC tags)</td><td>Start games with an NFC card &ndash; only if Zaparoo is installed.</td></tr>
-<tr><td class="o">Cores: version per system</td><td>If a system has several cores: which one is used.</td></tr>
-<tr><td class="o">Core overview</td><td>Which cores are installed and how old they are.</td></tr>
-<tr><td class="o">update_all</td><td>Starts MiSTer&rsquo;s update script, if it is installed.</td></tr>
-<tr><td class="o">Attract mode / delay</td><td>The cover screensaver, and after how long it starts.</td></tr>
-<tr><td class="o">Draw suspense</td><td>How long the draw in Zufalls-Zock takes.</td></tr>
-<tr><td class="o">Time zone</td><td>For the right time at the top of the screen and in the statistics.</td></tr>
-<tr><td class="o">Wait for NAS/network</td><td>If your games are on a network share: the frontend waits for it at boot.</td></tr>
-<tr><td class="o">Autostart</td><td>Starts the frontend together with the MiSTer. Off = you start it via Scripts &rarr; Frontend Start.</td></tr>
+<tr><td class="o">Download covers / game info</td><td>Fetches missing covers, or year, genre and player count, from the internet.</td></tr>
+<tr><td class="o">Prepare thumbnails</td><td>Shrink all covers once in advance &ndash; afterwards everything runs smoothly. Do it once, repeat after adding new covers.</td></tr>
+<tr><td class="o">Check thumbnails</td><td>Shows per category whether all covers are prepared.</td></tr>
+<tr><td class="o">Foreign artwork</td><td>Use covers, year and descriptions from the Update All database. Only fills gaps, never replaces your own covers. Recommended: on.</td></tr>
+<tr><td class="o">Cover from the base game</td><td>Hacks and translations without their own cover show the cover of the original game.</td></tr>
+<tr><td class="o">Magazine reviews (Kultboy)</td><td>Reviews from old German magazines, online on demand. Off by default.</td></tr>
+<tr><td class="o">Shrink covers: soft / sharp</td><td>Soft averages, sharp keeps the pixel look &ndash; often nicer on a CRT.</td></tr>
+<tr><td class="o">JPEG working copies</td><td>While preparing thumbnails, puts a faster-to-read JPG copy next to each PNG cover.</td></tr>
+<tr><td class="o">Thumbnail job for the PC</td><td>The same work, but a PC does the calculating (for very large collections).</td></tr>
+<tr><td class="o">Clear thumbnails</td><td>Deletes the prepared covers (separately for CRT and HDMI), e.g. to free up space.</td></tr>
 </table>
-    <div class="h2">SYSTEM &rarr; INPUT &amp; LANGUAGE</div>
+    <div class="h2">SYSTEM &rarr; GAMES &amp; CORES</div>
 <table class="opt">
-<tr><td class="o">Language</td><td>German or English.</td></tr>
-<tr><td class="o">Configure buttons / reset</td><td>Put every function on a button of your choice &ndash; and back to the default.</td></tr>
-<tr><td class="o">Swap Confirm/Cancel</td><td>Swaps A and B (like on Japanese consoles).</td></tr>
-<tr><td class="o">Controller test</td><td>Shows every button you press. To leave: hold any button for 2 seconds, or Esc.</td></tr>
+<tr><td class="o">Rescan game list</td><td>Read everything again &ndash; if new games are still missing.</td></tr>
+<tr><td class="o">Find ROM folders</td><td>Finds game folders that have another name or place. Nothing is moved.</td></tr>
+<tr><td class="o">Watch for ROM changes / re-read automatically</td><td>Notices when you add or remove games and then re-reads the list.</td></tr>
+<tr><td class="o">Choose the core per system</td><td>If a system has several cores: which one is used.</td></tr>
+<tr><td class="o">Core overview</td><td>Which cores are installed and how old they are.</td></tr>
+<tr><td class="o">Arcade check</td><td>Says why an arcade game does not start: core, ZIP files, checksums.</td></tr>
+<tr><td class="o">Computer check</td><td>Checks whether everything is there for C64, Amiga, CPC and DOS (core, ROMs, files) &ndash; and tells you what is missing.</td></tr>
+<tr><td class="o">Delete games</td><td>Off by default. If you allow it, X / F1 on a game offers &ldquo;Delete game &hellip;&rdquo;.</td></tr>
+<tr><td class="o">Game bin</td><td>Deleted games go there. You can bring them back at any time; only emptying it frees the space. Save games always stay.</td></tr>
+<tr><td class="o">NES/SNES via RA core</td><td>A stopgap if the normal core does not start.</td></tr>
+<tr><td class="o">Zaparoo (NFC tags)</td><td>Start games with an NFC card &ndash; only if Zaparoo is installed.</td></tr>
 </table>
   </div>
 </div>
@@ -558,40 +567,30 @@
     <span>Dragend v5.4 &ndash; Beginner&rsquo;s Guide</span>
   </div>
   <div class="content">
-    <h1 class="section-title">ACHIEVEMENTS, INFO AND MAINTENANCE</h1>
+    <h1 class="section-title">RANDOM, INPUT, NETWORK</h1>
 
-    <div class="zwei">
-    <div>
-    <div class="h2">RETROACHIEVEMENTS</div>
-    <div class="txt">Shows whether RetroAchievements is set up, your <b>profile</b> (points, rank) and
-    the popup settings. RA is set up in the MiSTer itself &ndash; the frontend only reads along.</div>
-    </div>
-    <div>
-    <div class="h2">STATISTICS &amp; ACHIEVEMENTS</div>
-    <div class="txt">Top 10 (most played, most started), <b>my achievements</b>, the <b>trophy room</b>,
-    the <b>year in review</b> and the <b>play diary</b> &ndash; all from your play time.</div>
-    </div>
-    </div>
-    <div class="h2">SYSTEM &rarr; INFO</div>
+    <div class="h2">SYSTEM &rarr; ATTRACT &amp; RANDOM</div>
 <table class="opt">
-<tr><td class="o">Help / Overview</td><td>All buttons at a glance, right in the frontend.</td></tr>
-<tr><td class="o">Run setup wizard again</td><td>The questions from the first start once more.</td></tr>
-<tr><td class="o">Secrets</td><td>Hidden things to discover yourself.</td></tr>
-<tr><td class="o">Credits</td><td>Who built this.</td></tr>
-<tr><td class="o">Check for updates</td><td>The frontend tells you when a new version is out. Nothing is installed on its own.</td></tr>
+<tr><td class="o">Attract mode / starts after</td><td>The cover screensaver, and after how long it starts.</td></tr>
+<tr><td class="o">Attract shows / attract systems</td><td>Covers only, covers and real gameplay, or gameplay only &ndash; and from which systems.</td></tr>
+<tr><td class="o">Zufalls-Zock systems</td><td>Which systems the random draw uses.</td></tr>
+<tr><td class="o">Draw suspense</td><td>How long the draw in Zufalls-Zock takes.</td></tr>
 </table>
-    <div class="h2">SYSTEM &rarr; MAINTENANCE</div>
+    <div class="h2">SYSTEM &rarr; INPUT &amp; LANGUAGE</div>
 <table class="opt">
-<tr><td class="o">Open the MiSTer OSD</td><td>MiSTer&rsquo;s own menu for core settings and button mapping.</td></tr>
-<tr><td class="o">Watch for ROM changes / re-read automatically</td><td>Notices when you add or remove games and then re-reads the list.</td></tr>
-<tr><td class="o">Bundle multi-disc games</td><td>Disc 1, 2, 3 are one entry in the list.</td></tr>
-<tr><td class="o">Rescan game list</td><td>Read everything again &ndash; if new games are still missing.</td></tr>
-<tr><td class="o">Clear thumbnail cache</td><td>Deletes the prepared covers (separately for CRT and HDMI), e.g. to free up space.</td></tr>
-<tr><td class="o">JPEG working copies</td><td>While preparing thumbnails, puts a faster-to-read JPG copy next to each PNG cover.</td></tr>
-<tr><td class="o">Download box art / game info</td><td>Fetches missing covers, or year, genre and player count, from the internet.</td></tr>
-<tr><td class="o">Redraw display</td><td>Redraws the whole picture, in case something looks wrong.</td></tr>
-<tr><td class="o">Computer check</td><td>Checks whether everything is there for C64, Amiga, CPC and DOS (core, ROMs, files) &ndash; and tells you what is missing.</td></tr>
-<tr><td class="o">Restart MiSTer / Quit frontend</td><td>Restart, or back to the normal MiSTer menu.</td></tr>
+<tr><td class="o">Language</td><td>German or English.</td></tr>
+<tr><td class="o">Configure buttons / default buttons</td><td>Put every function on a button of your choice &ndash; and back to the default.</td></tr>
+<tr><td class="o">Controller test</td><td>Shows every button you press. To leave: hold any button for 2 seconds, or Esc.</td></tr>
+<tr><td class="o">Pad buttons as in the OSD</td><td>Your pad works in the frontend the way you set it up in the MiSTer menu.</td></tr>
+<tr><td class="o">Swap confirm/cancel</td><td>Swaps A and B (like on Japanese consoles).</td></tr>
+<tr><td class="o">Exit on the pad</td><td>Which combination brings you back from a game.</td></tr>
+</table>
+    <div class="h2">SYSTEM &rarr; NETWORK &amp; STREAM</div>
+<table class="opt">
+<tr><td class="o">Network &amp; Bluetooth</td><td>Wi-Fi and pads: starts MiSTer&rsquo;s own scripts and shows the state.</td></tr>
+<tr><td class="o">Browser management</td><td>Rename, move and upload games, assign covers &ndash; from your phone or PC. Can be protected with a PIN.</td></tr>
+<tr><td class="o">Stream overlay</td><td>For streamers: a web page with game, cover and achievements for OBS. After restart.</td></tr>
+<tr><td class="o">Screen mirror</td><td>Shows the frontend picture in a browser (needs the stream overlay). After restart.</td></tr>
 </table>
   </div>
 </div>
@@ -608,29 +607,32 @@
     <span>Dragend v5.4 &ndash; Beginner&rsquo;s Guide</span>
   </div>
   <div class="content">
-    <h1 class="section-title">MAINTENANCE: CARE, BACKUP, CLEAN-UP</h1>
+    <h1 class="section-title">START, UPDATES, BACKUP</h1>
 
-    <div class="h2">SYSTEM &rarr; MAINTENANCE</div>
+    <div class="h2">SYSTEM &rarr; START &amp; UPDATES</div>
+<table class="opt">
+<tr><td class="o">Autostart</td><td>Starts the frontend together with the MiSTer. Off = you start it via Scripts &rarr; Frontend Start.</td></tr>
+<tr><td class="o">Wait for NAS</td><td>If your games are on a network share: the frontend waits for it at boot.</td></tr>
+<tr><td class="o">Time zone</td><td>For the right time at the top of the screen and in the statistics.</td></tr>
+<tr><td class="o">Check for updates</td><td>The frontend tells you when a new version is out. Nothing is installed on its own.</td></tr>
+<tr><td class="o">update_all</td><td>Starts MiSTer&rsquo;s update script, if it is installed.</td></tr>
+<tr><td class="o">Bring back the previous version</td><td>In case an update causes trouble.</td></tr>
+<tr><td class="o">Run setup wizard again</td><td>The questions from the first start once more.</td></tr>
+</table>
+    <div class="h2">SYSTEM &rarr; BACKUP &amp; HELP</div>
 <table class="opt">
 <tr><td class="o">First aid</td><td>Checks games, folders, arcade ROMs, covers, space and internet &ndash; and says what to do.</td></tr>
-<tr><td class="o">Network &amp; Bluetooth</td><td>Wi-Fi and pads: starts MiSTer&rsquo;s own scripts and shows the state.</td></tr>
-<tr><td class="o">Browser management</td><td>Rename, move and upload games, assign covers &ndash; from your phone or PC. Can be protected with a PIN.</td></tr>
-<tr><td class="o">One entry per title</td><td>Regions and versions of a game are one line in the list; you choose when starting it.</td></tr>
-<tr><td class="o">Find ROM folders</td><td>Finds game folders that have another name or place. Nothing is moved.</td></tr>
-<tr><td class="o">Arcade check</td><td>Says why an arcade game does not start: core, ZIP files, checksums.</td></tr>
-<tr><td class="o">Clean up</td><td>Finds covers and thumbnails of games that are gone. Covers go to a bin first.</td></tr>
-<tr><td class="o">Delete games</td><td>Off by default. If you allow it, X / F1 on a game offers &ldquo;Delete game &hellip;&rdquo;.</td></tr>
-<tr><td class="o">Game bin</td><td>Deleted games go there. You can bring them back at any time; only emptying it frees the space. Save games always stay.</td></tr>
 <tr><td class="o">Backup &amp; move to a new card</td><td>All settings, favourites and play times in one file &ndash; also for moving to a new card.</td></tr>
 <tr><td class="o">Back up game saves</td><td>Copies them to USB or NAS, every week if you like.</td></tr>
 <tr><td class="o">Storage overview</td><td>What is free and what each system takes.</td></tr>
-<tr><td class="o">Bring back the previous version</td><td>In case an update causes trouble.</td></tr>
+<tr><td class="o">Clean up</td><td>Finds covers and thumbnails of games that are gone. Covers go to a bin first.</td></tr>
 <tr><td class="o">Report a bug</td><td>Writes a report for the developer. Login data is blacked out.</td></tr>
+<tr><td class="o">Redraw display</td><td>Redraws the whole picture, in case something looks wrong.</td></tr>
 </table>
-    <div class="h2">SYSTEM &rarr; INFO</div>
+    <div class="h2">DIRECTLY UNDER SYSTEM</div>
 <table class="opt">
-<tr><td class="o">Presentation</td><td>Dragend shows itself, in nine chapters. Nothing is saved.</td></tr>
-<tr><td class="o">Dragend v5.4 &ndash; Build &hellip;</td><td>Which version is running. A shows what is new.</td></tr>
+<tr><td class="o">Open the MiSTer OSD</td><td>MiSTer&rsquo;s own menu for core settings and button mapping.</td></tr>
+<tr><td class="o">Restart MiSTer / Quit Dragend</td><td>Restart, or back to the normal MiSTer menu.</td></tr>
 </table>
   </div>
 </div>
@@ -647,33 +649,37 @@
     <span>Dragend v5.4 &ndash; Beginner&rsquo;s Guide</span>
   </div>
   <div class="content">
-    <h1 class="section-title">PLAYING TOGETHER, RATING, EXPLORING</h1>
+    <h1 class="section-title">ACHIEVEMENTS, TOWN, INFO</h1>
 
-    <div class="h2">SYSTEM &rarr; DRAGEND TOWN (DISCORD)</div>
+    <div class="zwei">
+    <div>
+    <div class="h2">RETROACHIEVEMENTS</div>
+    <div class="txt">Shows whether RetroAchievements is set up, your <b>profile</b> (points, rank) and
+    the popup settings. RA is set up in the MiSTer itself &ndash; the frontend only reads along.</div>
+    </div>
+    <div>
+    <div class="h2">STATISTICS &amp; ACHIEVEMENTS</div>
+    <div class="txt">Top 10 (most played, most started), <b>my achievements</b>, the <b>trophy room</b>,
+    the <b>year in review</b> and the <b>play diary</b> &ndash; all from your play time.</div>
+    </div>
+    </div>
+    <div class="h2">SYSTEM &rarr; STATISTICS &amp; ACHIEVEMENTS</div>
+<table class="opt">
+<tr><td class="o">Ratings</td><td>Your own reviews like in a games magazine: percent, verdict, test archive.</td></tr>
+</table>
+    <div class="h2">SYSTEM &rarr; DRAGEND TOWN</div>
 <table class="opt">
 <tr><td class="o">Dragend Town</td><td>Shows friends in Discord what you play, with board, mail and leaderboards. Needs a town you are invited to; everything is off by default.</td></tr>
 <tr><td class="o">Retro quiz of the day</td><td>Ten questions about your own games. Works without a town.</td></tr>
 <tr><td class="o">Set up netplay / Netplay rooms</td><td>Play NES, SNES and Game Boy together over the internet. Dragend fetches access and program itself once your town is set up.</td></tr>
 </table>
-    <div class="h2">SYSTEM &rarr; STATISTICS &amp; ACHIEVEMENTS</div>
+    <div class="h2">SYSTEM &rarr; INFO</div>
 <table class="opt">
-<tr><td class="o">Ratings</td><td>Your own reviews like in a games magazine: percent, verdict, test archive.</td></tr>
-<tr><td class="o">Magazine reviews from kultboy.com</td><td>Reviews from old German magazines, online on demand. Off by default.</td></tr>
-<tr><td class="o">Time machine / travel effect</td><td>A category that shows the games of one year &ndash; with or without the effect.</td></tr>
-</table>
-    <div class="h2">SYSTEM &rarr; OPTIONS</div>
-<table class="opt">
-<tr><td class="o">Check thumbnails</td><td>Shows per category whether all covers are prepared.</td></tr>
-<tr><td class="o">Attract mode shows / systems</td><td>Covers only, covers and real gameplay, or gameplay only &ndash; and from which systems.</td></tr>
-<tr><td class="o">Zufalls-Zock: systems</td><td>Which systems the random draw uses.</td></tr>
-<tr><td class="o">NES/SNES via RA core</td><td>A stopgap if the normal core does not start.</td></tr>
-</table>
-    <div class="h2">SYSTEM &rarr; DISPLAY &amp; SOUND, INPUT &amp; LANGUAGE</div>
-<table class="opt">
-<tr><td class="o">MiSTer background</td><td>The picture behind MiSTer&rsquo;s own menu: its own, Dragend or your boot logo.</td></tr>
-<tr><td class="o">Loading screen</td><td>Shows a picture of the system when a game starts.</td></tr>
-<tr><td class="o">Pad buttons as in the OSD</td><td>Your pad works in the frontend the way you set it up in the MiSTer menu.</td></tr>
-<tr><td class="o">Back to frontend on the pad</td><td>Which combination brings you back from a game.</td></tr>
+<tr><td class="o">Help / Overview</td><td>All buttons at a glance, right in the frontend.</td></tr>
+<tr><td class="o">Presentation</td><td>Dragend shows itself, in nine chapters. Nothing is saved.</td></tr>
+<tr><td class="o">Dragend v5.4 &ndash; Build &hellip;</td><td>Which version is running. A shows what is new.</td></tr>
+<tr><td class="o">Secrets</td><td>Hidden things to discover yourself.</td></tr>
+<tr><td class="o">Credits</td><td>Who built this.</td></tr>
 </table>
   </div>
 </div>
@@ -710,7 +716,7 @@
     hard disk files <b>AmigaVision.hdf</b> and <b>AmigaVision-Saves.hdf</b>. You enter them once as hard
     disks in the MiSTer OSD of the Amiga core. If the Amiga stops at the Kickstart screen, this is
     usually what is missing.</div>
-    <div class="tipp"><b>Computer check:</b> <span class="pfad">System &rarr; Maintenance &rarr; Computer check</span>
+    <div class="tipp"><b>Computer check:</b> <span class="pfad">System &rarr; Games &amp; cores &rarr; Computer check</span>
     goes through all four computers and names what is missing &ndash; core, ROM, hard disk or game files.</div>
     <div class="tipp"><b>Keep a keyboard handy:</b> many computer games want a keyboard (space bar, F keys,
     entering names). The frontend points this out when a game needs one.</div>
@@ -733,17 +739,17 @@
     <h1 class="section-title">WHEN SOMETHING GOES WRONG</h1>
 
 <table class="opt">
-<tr><td class="o">I don't know what is wrong</td><td><i>Maintenance &rarr; First aid</i> checks: games in the right place, wrongly named folders, arcade ROMs, covers, space, internet &ndash; and says for each point what to do. Nothing is changed.</td></tr>
+<tr><td class="o">I don't know what is wrong</td><td><i>Backup &amp; help &rarr; First aid</i> checks: games in the right place, wrongly named folders, arcade ROMs, covers, space, internet &ndash; and says for each point what to do. Nothing is changed.</td></tr>
 <tr><td class="o">L+R+Start+Select doesn't bring me back</td><td>Works with every pad since build 380 &ndash; except on SNAC. There: F1 on the keyboard or Home &rarr; OSD &rarr; exit the core.</td></tr>
 <tr><td class="o">Nothing shows up after installing</td><td>Wait a moment &ndash; the first start reads everything once. Then try <i>Scripts &rarr; Frontend Start</i> in the MiSTer menu.</td></tr>
-<tr><td class="o">A game only shows a box with its name</td><td>The cover is missing: turn on <i>Foreign artwork</i> (page 6), load the <i>Game Artwork DBs</i> in Update All, or use <i>Download box art</i>.</td></tr>
-<tr><td class="o">Scrolling stutters</td><td>Run <i>Prepare cover thumbnails</i>. On HDMI, <i>Menu resolution: half</i> helps as well.</td></tr>
-<tr><td class="o">New games are missing</td><td>The ROM watcher usually notices by itself. Otherwise <i>Maintenance &rarr; Rescan game list</i>. If your folder has another name: <i>Maintenance &rarr; Find ROM folders</i>.</td></tr>
-<tr><td class="o">A game does not start</td><td>Is the right core installed? <i>Core overview</i> and <i>Cores: version per system</i> show it; for computers, the <i>Computer check</i>.</td></tr>
+<tr><td class="o">A game only shows a box with its name</td><td>The cover is missing: turn on <i>Foreign artwork</i> (page 8), load the <i>Game Artwork DBs</i> in Update All, or use <i>Download covers</i>.</td></tr>
+<tr><td class="o">Scrolling stutters</td><td>Run <i>Prepare thumbnails</i>. On HDMI, <i>Menu resolution: half</i> helps as well.</td></tr>
+<tr><td class="o">New games are missing</td><td>The ROM watcher usually notices by itself. Otherwise <i>Games &amp; cores &rarr; Rescan game list</i>. If your folder has another name: <i>Games &amp; cores &rarr; Find ROM folders</i>.</td></tr>
+<tr><td class="o">A game does not start</td><td>Is the right core installed? <i>Core overview</i> and <i>Choose the core per system</i> show it; for computers, the <i>Computer check</i>.</td></tr>
 <tr><td class="o">Picture cut off on the CRT</td><td>Raise <i>Side margin</i> and <i>Top/bottom margin</i>.</td></tr>
-<tr><td class="o">I want to go back to the MiSTer menu</td><td><i>Maintenance &rarr; Quit frontend</i>, or F12 / Mode for the OSD.</td></tr>
-<tr><td class="o">I don&rsquo;t want to lose my saves</td><td><i>Maintenance &rarr; Back up game saves</i> copies them to USB or NAS, optionally every week.</td></tr>
-<tr><td class="o">Is the card almost full?</td><td><i>Maintenance &rarr; Storage</i> shows what is free and what each system takes.</td></tr>
+<tr><td class="o">I want to go back to the MiSTer menu</td><td><i>System &rarr; Quit Dragend</i>, or F12 / Mode for the OSD.</td></tr>
+<tr><td class="o">I don&rsquo;t want to lose my saves</td><td><i>Backup &amp; help &rarr; Back up game saves</i> copies them to USB or NAS, optionally every week.</td></tr>
+<tr><td class="o">Is the card almost full?</td><td><i>Backup &amp; help &rarr; Storage overview</i> shows what is free and what each system takes.</td></tr>
 <tr><td class="o">How do I update?</td><td>The frontend tells you about new versions. Then simply run <i>Scripts &rarr; Frontend Install</i> again &ndash; covers, music and settings stay.</td></tr>
 <tr><td class="o">I want to get rid of it</td><td><i>Scripts &rarr; Frontend Uninstall</i>. The MiSTer is as it was before.</td></tr>
 </table>

@@ -161,7 +161,7 @@ check("Hauptseite UND Spieleliste",
 # GEAENDERT (Build 240): aus der einen Station "system" sind fuenf
 # namentlich benannte Einstellungs-Stationen geworden - siehe Test 8.
 check("die Einstellungen sind dabei",
-      sum(1 for st in DEMO.STATIONEN if st[0].startswith("einst:")) == 5,
+      sum(1 for st in DEMO.STATIONEN if st[0].startswith("einst:")) == 7,
       "%r" % ([st[0] for st in DEMO.STATIONEN],))
 check("und jede hat ihre eigene Titelkarte",
       all(st[1] in fe.fb.texte
@@ -437,11 +437,13 @@ class MitSystem(Attrappe):
                         "folders": {}}, None),
             ("System", {"items": [],
                         "folders": {
-                            T.t("sys_group_display"): grp(27),
-                            T.t("sys_group_behavior"): grp(13),
+                            T.t("sys_group_look"): grp(27),
+                            T.t("sys_group_lists"): grp(13),
+                            T.t("sys_group_covers"): grp(7),
+                            T.t("sys_group_games"): grp(8),
                             T.t("sys_group_stats"): grp(6),
                             T.t("sys_group_input"): grp(4),
-                            T.t("sys_group_maintenance"): grp(9),
+                            T.t("sys_group_help"): grp(9),
                             "Scripts": grp(skripte),
                         }}, None),
         ]
@@ -452,7 +454,7 @@ check("die System-Kategorie wird gefunden",
       DEMO._system_kategorie(fe7) == 1)
 check("Scripts WUERDE die Mehrheit haben",
       len(fe7.cats[1][1]["folders"]["Scripts"]["items"]) >
-      len(fe7.cats[1][1]["folders"][T.t("sys_group_display")]["items"]),
+      len(fe7.cats[1][1]["folders"][T.t("sys_group_look")]["items"]),
       "genau deshalb ist die Heuristik raus")
 
 for schluessel, titel, _erkl, _gew in DEMO.EINSTELLUNGEN:
@@ -463,8 +465,8 @@ for schluessel, titel, _erkl, _gew in DEMO.EINSTELLUNGEN:
           seite == 1 and ansicht == "liste" and fe7.nav_path == erwartet,
           "%r statt %r" % (fe7.nav_path, erwartet))
 
-check("es sind fuenf Einstellungs-Stationen",
-      len(DEMO.EINSTELLUNGEN) == 5, "%d" % len(DEMO.EINSTELLUNGEN))
+check("es sind sieben Einstellungs-Stationen",
+      len(DEMO.EINSTELLUNGEN) == 7, "%d" % len(DEMO.EINSTELLUNGEN))
 check("keine davon landet in Scripts",
       all(DEMO._gruppe_finden(fe7, 1, k) != "Scripts"
           for k, _t2, _e, _g in DEMO.EINSTELLUNGEN))
@@ -481,7 +483,7 @@ seite, _a = DEMO._station_einstellen(fe8, S, "einst:sys_group_stats", 0, 1)
 check("eine fehlende Gruppe wird uebersprungen", seite is None,
       "und NICHT durch eine andere ersetzt")
 check("die anderen gehen weiter",
-      DEMO._station_einstellen(fe8, S, "einst:sys_group_display",
+      DEMO._station_einstellen(fe8, S, "einst:sys_group_look",
                                0, 1)[0] == 1)
 
 # OHNE SYSTEM-KATEGORIE ueberhaupt.
@@ -496,8 +498,8 @@ print()
 print("Test 8b: die Gruppe wird ueber den Uebersetzungsschluessel"
       " gefunden")
 # ---------------------------------------------------------------------------
-# Der Ordner heisst auf Englisch "Display & sound" und auf Deutsch
-# "Anzeige & Sound". Ein fest eingetragener Text waere auf der jeweils
+# Der Ordner heisst auf Englisch "Appearance" und auf Deutsch
+# "Aussehen". Ein fest eingetragener Text waere auf der jeweils
 # anderen Sprache tot, und die Station fiele still aus - ohne dass
 # jemand den Zusammenhang zur Spracheinstellung sieht.
 _sprache_alt = T.CURRENT_LANG
@@ -505,18 +507,18 @@ try:
     for lang in ("de", "en"):
         T.CURRENT_LANG = lang
         feL = MitSystem()
-        gefunden = DEMO._gruppe_finden(feL, 1, "sys_group_display")
-        check("Sprache %s findet %r" % (lang, T.t("sys_group_display")),
-              gefunden == T.t("sys_group_display"),
+        gefunden = DEMO._gruppe_finden(feL, 1, "sys_group_look")
+        check("Sprache %s findet %r" % (lang, T.t("sys_group_look")),
+              gefunden == T.t("sys_group_look"),
               "%r" % (gefunden,))
     # Und auch dann, wenn die Schreibweise abweicht.
     T.CURRENT_LANG = "de"
     feK = MitSystem()
-    inhalt = feK.cats[1][1]["folders"].pop(T.t("sys_group_display"))
-    feK.cats[1][1]["folders"]["anzeige & sound"] = inhalt
+    inhalt = feK.cats[1][1]["folders"].pop(T.t("sys_group_look"))
+    feK.cats[1][1]["folders"]["aussehen"] = inhalt
     check("Gross- und Kleinschreibung ist egal",
-          DEMO._gruppe_finden(feK, 1, "sys_group_display")
-          == "anzeige & sound")
+          DEMO._gruppe_finden(feK, 1, "sys_group_look")
+          == "aussehen")
 finally:
     T.CURRENT_LANG = _sprache_alt
 

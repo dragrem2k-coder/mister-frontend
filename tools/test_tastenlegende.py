@@ -79,6 +79,8 @@ def _finden(node, kind, pfad=""):
         if it[1] == kind:
             return it[0], pfad
     for name, sub in node.get("folders", {}).items():
+        if sub.get("suche"):             # Build 468: alles noch einmal
+            continue
         tr = _finden(sub, kind, pfad + "/" + name)
         if tr:
             return tr
@@ -88,8 +90,8 @@ def _finden(node, kind, pfad=""):
 tr = _finden(system_items(), "tastenlegende")
 check("es gibt einen Menuepunkt", tr is not None, str(tr))
 if tr:
-    check("und er steht bei den Anzeige-Einstellungen",
-          "Anzeige" in tr[1] or "Display" in tr[1], tr[1])
+    check("und er steht bei Listen & Hauptseite",
+          "Listen" in tr[1] or "Lists" in tr[1], tr[1])
 
 # ---------------------------------------------------------------------------
 print()

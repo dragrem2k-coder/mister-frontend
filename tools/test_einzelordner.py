@@ -348,7 +348,9 @@ for schluessel in ("sys_einzelordner_on", "sys_einzelordner_off",
           bool(eintrag) and "de" in eintrag and "en" in eintrag)
 # Die Zeile muss sagen, WAS sie bewirkt - "Einzelordner auflösen" allein
 # sagt niemandem, warum er das wollen sollte.
-de_aus = tabelle.get("sys_einzelordner_off", {}).get("de", "").lower()
+# (Build 468: die Zeile ist kurz, es steht in der Erklaerung dazu.)
+import fe.system_texte as _ST                          # noqa: E402
+de_aus = _ST.erklaerung_zu("einzelordner")[1]["text"].lower()
 check("der Text nennt den Gewinn (Cover/Raster/Galerie)",
       "cover" in de_aus and ("raster" in de_aus or "galerie" in de_aus),
       de_aus[:70])

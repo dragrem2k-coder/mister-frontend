@@ -14,7 +14,7 @@ fi
 if [ ! -e "$D/crt_an" ] && grep -q '^\[Menu\]' "$W/MiSTer.ini" 2>/dev/null \
         && [ -e "$W/frontend/crt_menu_by_frontend" ]; then
     t "Dragend steht auf \"Nur CRT\". Bitte im Menue unter" "Dragend is set to \"CRT only\". Please choose \"HDMI + CRT\""
-    t "System > Anzeige & Sound auf \"HDMI + CRT\" stellen." "in the menu under System > Display & sound."
+    t "System > Bild & Roehre auf \"HDMI + CRT\" stellen." "in the menu under System > Picture & CRT."
     warten
     exit 1
 fi

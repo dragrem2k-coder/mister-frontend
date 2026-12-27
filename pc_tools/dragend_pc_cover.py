@@ -13,7 +13,7 @@ Rueckfall GitHub), dieselbe Zuordnung - die Funktionen unten von
 IGNORE_ROM_BASENAMES bis dedupe_key() sind WORTGLEICHE KOPIEN aus
 frontend/mister_boxart.py (tools/test_dragend_pc_cover.py vergleicht sie
 Zeile fuer Zeile). So bekommt ein Spiel am PC dasselbe Cover wie mit
-"Boxarts nachladen" am MiSTer.
+"Cover nachladen" am MiSTer.
 
 Was der PC ANDERS macht: ein PNG ohne Transparenz geht als JPEG (Guete
 90) auf den MiSTer. Der MiSTer legt beim eigenen Download das PNG UND eine

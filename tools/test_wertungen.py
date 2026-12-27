@@ -56,8 +56,10 @@ def stats_items():
     sysm = MENU.system_items(False, "local", "")
     for name, node in sysm["folders"].items():
         kinds = [k for _l, k, _a in node["items"]]
-        if "diary" in kinds:
-            return node["items"]
+        if "diary" in kinds and not node.get("suche"):
+            # Build 468: die Feinheiten stehen im Unterordner
+            return node["items"] + [e for u in node["folders"].values()
+                                    for e in u["items"]]
     return []
 
 
@@ -138,9 +140,9 @@ kinds = [k for _l, k, _a in stats_items()]
 check("das Systemmenue zeigt alle Schalter (Build 347: acht) und zwei "
       "Aktionen",
       [k for k in kinds if k.startswith("wertung")]
-      == ["wertungen", "wertung_fragen", "wertung_fragen_ab",
-          "wertung_liste", "wertung_kategorien", "wertung_stempel",
-          "wertung_zweit", "wertung_heft", "wertung_monatsheft",
+      == ["wertungen", "wertung_monatsheft", "wertung_fragen",
+          "wertung_fragen_ab", "wertung_liste", "wertung_kategorien",
+          "wertung_stempel", "wertung_zweit", "wertung_heft",
           "wertung_csv"], kinds)
 check("Vorgaben bei EIN: fragen, ab 5 Minuten, in Listen, alle "
       "Kategorien, Stempel",

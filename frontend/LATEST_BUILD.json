@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-467",
-  "summary": "Neu als Beta: das Dragend-OSD ersetzt das MiSTer-Menü und zeigt HDMI und Röhre gleichzeitig. Einrichten und wieder entfernen: Scripts, Frontend_OSD_Beta. Ohne deine Wahl bleibt alles, wie es ist.",
-  "details": "BUILD 467. Das Dragend-OSD (Beta 1) liegt in dragend_osd/. fe/osd_paket.py: Frage im Installer, Einrichten, Update, Entfernen, Vergleich der Hauptprogramme. Aufrufe in allen drei Installern und in Frontend_Uninstall.sh, neu Scripts/Frontend_OSD_Beta.sh. Test: test_osd_beta_467.py."
+  "build_id": "2026-11-28-468",
+  "summary": "Das Systemmenü ist neu geordnet: 15 klare Gruppen, keine länger als zwölf Zeilen, Seltenes unter Erweitert. Neu ist „Einstellung suchen“ ganz oben. Alle Punkte und deine Werte bleiben.",
+  "details": "BUILD 468. Neu fe/menue_ordnung.py: welche Einstellung in welcher Gruppe steht, dazu die Suche. fe/menu.py liefert eine flache Liste und lässt sie einordnen. Kürzere Zeilen, Erklärungen, Vorführung, Handbücher und PDFs nachgezogen. Dragend-OSD Beta 2: seine Schalter stehen unter Start & Updates und Bild & Röhre. Test: test_menue_468.py."
 }

@@ -13457,7 +13457,7 @@ beruecksichtigt - das sollten wir einmal kontrollieren!"
 - `frontend.py`: `_vorbereitung_geo()` und `_knoten_eintraege()`
   herausgeloest; `miniaturen_bilanz()` zaehlt je Kategorie mit denselben
   Kaesten wie der Durchlauf; `miniaturen_pruefen_bildschirm()` (System ->
-  Optionen -> "Miniaturen pruefen (je Kategorie)"), Ergebnis auch im Log.
+  Cover & Spieldaten -> "Miniaturen pruefen (je Kategorie)"), Ergebnis auch im Log.
 - PRUEFUNGEN: `test_kultboy_seiten.py`, `test_miniaturen_pruefen.py` (neu),
   `test_vorwaermen_alle_ansichten.py` angepasst.
 - Suite: 237 gruen. Mutationen (`mut376`): 24 von 24 rot. Unterwegs
@@ -16456,3 +16456,25 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - `.gitattributes`: `*.rbf`, `*.so`, `MiSTer` und `starter` sind binaer,
   `*.patch` bleibt Byte fuer Byte.
 - PRUEFUNG: `test_osd_beta_467.py`, mit `kurz` ohne den Offline-Installer.
+
+## Nachtrag Build 468: das Systemmenue neu geordnet
+
+- NEU `fe/menue_ordnung.py`, die einzige Stelle, an der steht, wohin ein Punkt
+  gehoert: `GRUPPEN` mit je (Schluessel, Punkte, Punkte unter "Erweitert"),
+  dazu `DIREKT` fuer die drei Zeilen ohne Ordner. `fe/menu.py` baut nur noch
+  eine flache Liste `eintraege`. Wer einen neuen Punkt dort eintraegt und die
+  Ordnung vergisst, findet ihn in "Sicherung & Hilfe" (`AUFFANG`), und
+  `test_menue_468.py` wird rot.
+- HOECHSTENS ZWOELF ZEILEN je Gruppe und Unterordner. Der Test zaehlt alle
+  zugeordneten Punkte, auch die, die nur manchmal erscheinen.
+- "EINSTELLUNG SUCHEN" ist ein Ordner mit `{"suche": True}`, in dem jeder Punkt
+  noch einmal steht, mit der Gruppe dahinter. Wer den Baum durchlaeuft und
+  zaehlt oder auflistet, muss ihn auslassen (`fe/show.py`, `fe/scan.py`,
+  `fe/vorfuehrung.py`, `tools/liste_erzeugen.py`).
+- Der Suchtext liegt in `such_text`, wie bei den Spielen. Das Ergebnis merkt
+  sich `_einst_merk` als LISTE: Ein Tupel wuerde das Dragend-OSD bei jeder
+  Aenderung an den Roehrenprozess schicken.
+- `ordnung.einordnen()` benutzt auch das Dragend-OSD fuer seine Zeilen.
+- MENUEWEGE stehen an sehr vielen Stellen in Texten, Handbuechern und
+  PDF-Quellen. `test_menue_468.py` sucht nach den alten Gruppennamen.
+- PRUEFUNG: `test_menue_468.py`.

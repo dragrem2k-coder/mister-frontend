@@ -49,7 +49,7 @@ def knoten(*namen):
     return {"folders": {}, "items": [(n, "/x/" + n, None) for n in namen]}
 
 
-GRUPPEN = ("sys_group_display", "sys_group_town") + V.MENUE_RUNDGANG
+GRUPPEN = ("sys_group_look", "sys_group_town") + V.MENUE_RUNDGANG
 SPIELE = knoten(*["Spiel %02d" % i for i in range(40)])
 SYSTEM = {"folders": dict((t(g), knoten("a", "b")) for g in GRUPPEN),
           "items": []}

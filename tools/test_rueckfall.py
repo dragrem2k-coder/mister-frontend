@@ -468,11 +468,10 @@ check("'disable' (schaltet Dragend ab) wird nie mitgesichert",
 print()
 print("Test 10: im Frontend")
 # ---------------------------------------------------------------------------
-wartung = MENU.system_items()["folders"][fm.t("sys_group_maintenance")]
-kinds = [k for _l, k, _a in wartung["items"]]
-check("Wartung: Sicherung, Rueckfall, Fehler melden, dann Neustart",
-      kinds.index("sicherung") < kinds.index("rueckfall")
-      < kinds.index("fehlerbericht") < kinds.index("reboot"), kinds)
+start_gruppe = MENU.system_items()["folders"][fm.t("sys_group_start")]
+kinds = [k for _l, k, _a in start_gruppe["items"]]
+check("Start & Updates: der Rueckfall steht hinter den Updates",
+      kinds.index("update_check") < kinds.index("rueckfall"), kinds)
 check("in der Vorfuehrung einer Gruppe zugeordnet", VF.gruppe_von("rueckfall"))
 fq = open(fm.__file__, encoding="utf-8").read()
 _i = fq.index('elif kind == "rueckfall":')

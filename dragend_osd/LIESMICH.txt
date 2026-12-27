@@ -1,4 +1,4 @@
-DRAGEND-OSD - BETA 1                                  (English: README.txt)
+DRAGEND-OSD - BETA 2                                  (English: README.txt)
 
 Dragend ersetzt das Menue des MiSTer: Nach dem Einschalten kommt gleich
 Dragend, das MiSTer-Menue hat Dragends Aussehen, und auf Wunsch laufen HDMI
@@ -13,9 +13,9 @@ EINRICHTEN
   Updates kommen mit jedem Dragend-Update. Deine Schalter bleiben.
 
 ZURUECK ZUM ORIGINAL
-  - Nur fuer jetzt: System > Optionen > Dragend-OSD auf AUS, oder
+  - Nur fuer jetzt: System > Start & Updates > Dragend-OSD auf AUS, oder
     Scripts > Dragend_OSD_Test.
-  - Beim Einschalten nicht mehr: System > Optionen > Dragend-OSD beim
+  - Beim Einschalten nicht mehr: System > Start & Updates > Dragend-OSD beim
     Einschalten auf AUS, oder Scripts > Dragend_OSD_Autostart.
   - Ganz entfernen: Scripts > Frontend_OSD_Beta. Dragend selbst, deine Spiele
     und Einstellungen bleiben.
@@ -36,9 +36,9 @@ naechsten aus)
   Dragend_OSD_Vorfuehrung  zeigt Dragends Vorfuehrung
 
 DIE SCHALTER IM MENUE
-  System > Optionen, ganz oben: Dragend-OSD, beim Einschalten, Original-Menue
+  System > Start & Updates: Dragend-OSD, beim Einschalten, Original-Menue
   ueberspringen.
-  System > Anzeige & Sound > Menue-Video: wo Dragend erscheint.
+  System > Bild & Roehre > Menue-Video: wo Dragend erscheint.
       HDMI         nur dort
       HDMI + CRT   zwei Bilder, jedes in eigener Aufloesung
       Nur CRT      Dragends CRT-Modus mit 320x240, der MiSTer startet dafuer
@@ -88,9 +88,9 @@ NETPLAY
 
 NEUERES MISTER-PROGRAMM
   Update All erneuert das Hauptprogramm des MiSTer, nicht das im Dragend-OSD.
-  Ist deines neuer, sagt Dragend das einmal, und unter System > Optionen steht
-  es an der Zeile Dragend-OSD. Es laeuft weiter, nur Neuerungen des MiSTer
-  fehlen bis zum naechsten Dragend-OSD.
+  Ist deines neuer, sagt Dragend das einmal, und unter System >
+  Start & Updates steht es an der Zeile Dragend-OSD. Es laeuft weiter, nur
+  Neuerungen des MiSTer fehlen bis zum naechsten Dragend-OSD.
 
 WANN DAS NORMALE OSD ERSCHEINT
   - auf einem Roehrenfernseher am analogen Ausgang und bei Direct Video

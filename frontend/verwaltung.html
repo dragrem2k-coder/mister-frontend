@@ -207,9 +207,9 @@ tr.waehlbar{cursor:pointer}tr.waehlbar:hover td{background:var(--fl2)}tr.gewaehl
         <label><input type="checkbox" id="town-erfolge"> <span data-t="town_erfolge">RA-Erfolge melden</span></label>
         <label><input type="checkbox" id="town-netplay"> <span data-t="town_netplay">Netplay-Suche im Kontextmenü</span></label>
         <label><input type="checkbox" id="town-tafel"> <span data-t="town_tafel">Mich auf der Tafel zeigen (nur mit Town-Bot)</span></label>
-        <label><input type="checkbox" id="town-post"> <span data-t="town_post">Freundesnachrichten empfangen (nur mit Town-Bot)</span></label>
-        <label><input type="checkbox" id="town-dm"> <span data-t="town_dm">… auch als Discord-Direktnachricht</span></label>
-        <label><input type="checkbox" id="town-wertungen"> <span data-t="town_wertungen">Wertungen mit der Town teilen (nur mit Town-Bot ab 1.7)</span></label>
+        <label><input type="checkbox" id="town-post"> <span data-t="town_post">Nachrichten empfangen (nur mit Town-Bot)</span></label>
+        <label><input type="checkbox" id="town-dm"> <span data-t="town_dm">… auch als Discord-Nachricht</span></label>
+        <label><input type="checkbox" id="town-wertungen"> <span data-t="town_wertungen">Wertungen teilen (nur mit Town-Bot ab 1.7)</span></label>
         <label><input type="checkbox" id="town-ticker"> <span data-t="town_ticker">Town-Ticker unten auf der Hauptseite (nur mit Town-Bot)</span></label>
       </div>
       <div class="leiste" style="margin-top:12px">
@@ -223,7 +223,7 @@ tr.waehlbar{cursor:pointer}tr.waehlbar:hover td{background:var(--fl2)}tr.gewaehl
   <section id="ansicht-farben" class="versteckt">
     <div class="karte">
       <h2 data-t="fa_titel">Eigenes Farbschema</h2>
-      <p class="klein" data-t="fa_text">Sechs Farben für Dragend: hier einstellen, unten in der Vorschau ansehen, speichern. Am Fernseher heißt es dann „Eigenes“ (System → Anzeige &amp; Sound → Farbschema).</p>
+      <p class="klein" data-t="fa_text">Sechs Farben für Dragend: hier einstellen, unten in der Vorschau ansehen, speichern. Am Fernseher heißt es dann „Eigenes“ (System → Aussehen → Farbschema).</p>
       <div class="leiste">
         <label class="klein" for="fa-vorlage" data-t="fa_vorlage">Ausgehen von</label>
         <select id="fa-vorlage"></select>
@@ -295,7 +295,7 @@ tr.waehlbar{cursor:pointer}tr.waehlbar:hover td{background:var(--fl2)}tr.gewaehl
 </div></div>
 <div id="pinbox"><div>
   <b data-t="pin_titel">PIN eingeben</b>
-  <div class="klein" data-t="pin_text">Die PIN steht am Fernseher unter System → Wartung → Browser-PIN.</div>
+  <div class="klein" data-t="pin_text">Die PIN steht am Fernseher unter System → Netzwerk & Stream → Browser-PIN.</div>
   <input id="pin" inputmode="numeric" maxlength="4" autocomplete="off">
   <button class="knopf" id="pin-ok">OK</button>
 </div></div>
@@ -516,7 +516,7 @@ const MK = (() => {
 <script>
 "use strict";
 const T = {
-  de: {fa_tab:"Farben",fa_titel:"Eigenes Farbschema",fa_text:"Sechs Farben für Dragend: hier einstellen, unten in der Vorschau ansehen, speichern. Am Fernseher heißt es dann „Eigenes“ (System → Anzeige & Sound → Farbschema).",
+  de: {fa_tab:"Farben",fa_titel:"Eigenes Farbschema",fa_text:"Sechs Farben für Dragend: hier einstellen, unten in der Vorschau ansehen, speichern. Am Fernseher heißt es dann „Eigenes“ (System → Aussehen → Farbschema).",
     fa_vorlage:"Ausgehen von",fa_nehmen:"Übernehmen",fa_mono:"Einfarbig: Systemfarben werden zum Akzent hin abgedunkelt (wie Retro-Grün)",
     fa_an:"Speichern und einschalten",fa_speichern:"Nur speichern",fa_export:"Exportieren",fa_import:"Importieren …",fa_vorschau:"Vorschau",
     fa_v_hint:"A: Starten · B: Zurück · X: Menü",fa_v_text:"Ungefähr so – genau sieht man es am Fernseher. Auf der Röhre wirken Farben kräftiger.",
@@ -528,7 +528,7 @@ const T = {
     town_tab:"Town",town_titel:"Dragend Town (Discord)",town_text:"Dragend schreibt in einen Kanal auf dem Discord-Server – nur, was du hier einschaltest. Die Webhook-Adresse bekommst du vom Admin des Servers; gib sie nicht weiter.",
     town_webhook:"Webhook-Adresse",town_name:"Spitzname in Discord",town_spielt:"„Spielt gerade“ melden",town_erfolge:"RA-Erfolge melden",town_netplay:"Netplay-Suche im Kontextmenü",
     town_speichern:"Speichern",town_test:"Testnachricht",town_weg:"Webhook entfernen",town_ein:"Eingerichtet: %s",town_aus:"Noch nicht eingerichtet.",
-    town_gespeichert:"Gespeichert.",town_post:"Freundesnachrichten empfangen (nur mit Town-Bot)",town_dm:"… auch als Discord-Direktnachricht",town_wertungen:"Wertungen mit der Town teilen (nur mit Town-Bot ab 1.7)",town_ticker:"Town-Ticker unten auf der Hauptseite (nur mit Town-Bot)",town_bot_kopf:"Oder mit dem Town-Bot (Tafel, Bestenlisten)",
+    town_gespeichert:"Gespeichert.",town_post:"Nachrichten empfangen (nur mit Town-Bot)",town_dm:"… auch als Discord-Nachricht",town_wertungen:"Wertungen teilen (nur mit Town-Bot ab 1.7)",town_ticker:"Town-Ticker unten auf der Hauptseite (nur mit Town-Bot)",town_bot_kopf:"Oder mit dem Town-Bot (Tafel, Bestenlisten)",
     town_bot_text:"In Discord /anmelden eingeben – der Bot schickt dir Server und Schlüssel. Ist beides eingetragen, geht alles über den Bot.",
     town_server:"Town-Server",town_schluessel:"Schlüssel",town_tafel:"Mich auf der Tafel zeigen (nur mit Town-Bot)",town_bot_weg:"Town-Bot entfernen",
     town_bot_ein:"Town-Bot: %s (Schlüssel %s)",town_bot_ok:"Mit dem Town-Bot verbunden als %s – die Testnachricht steht im Discord-Kanal.",
@@ -539,7 +539,7 @@ const T = {
     titel:"Verwaltung",spiele:"Spiele",papierkorb:"Papierkorb",suchen:"Suchen …",hochladen:"ROMs hinzufügen",
     unterordner:"Unterordner (leer = direkt)",ablage:"Dateien hierher ziehen oder klicken",spiel:"Spiel",ordner:"Ordner",
     groesse:"Größe",mehr:"Mehr anzeigen",leeren:"Papierkorb leeren",woher:"War in",wann:"Gelöscht",
-    pin_titel:"PIN eingeben",pin_text:"Die PIN steht am Fernseher unter System → Wartung → Browser-PIN.",
+    pin_titel:"PIN eingeben",pin_text:"Die PIN steht am Fernseher unter System → Netzwerk & Stream → Browser-PIN.",
     starten:"▶ Am Fernseher",loeschen:"Löschen",zurueck:"Wiederherstellen",endgueltig:"Endgültig löschen",
     gestartet:"Startet am Fernseher …",geloescht:"In den Papierkorb gelegt: ",wieder:"Wiederhergestellt: ",
     frage_loeschen:"„%s“ in den Papierkorb legen?",frage_endgueltig:"„%s“ endgültig löschen? Das lässt sich nicht rückgängig machen.",
@@ -573,7 +573,7 @@ const T = {
     mi_lauf:"%s von %s Covern · %s neu · %s lagen schon · %s Fehler · %s/s",mi_rest:" · noch etwa %s",
     mi_fertig:"Fertig: %s Miniaturen neu abgelegt.",mi_angehalten:"Angehalten: %s Miniaturen neu abgelegt.",
     mi_nichts:"Im Auftrag fehlt nichts mehr – alles liegt schon auf dem MiSTer.",mi_ungenau:" (%s Cover vom Browser dekodiert, meist JPEG)"},
-  en: {fa_tab:"Colours",fa_titel:"Custom colour scheme",fa_text:"Six colours for Dragend: set them here, check the preview below, save. On the TV it is called \u201cCustom\u201d (System → Display & Sound → Colour scheme).",
+  en: {fa_tab:"Colours",fa_titel:"Custom colour scheme",fa_text:"Six colours for Dragend: set them here, check the preview below, save. On the TV it is called \u201cCustom\u201d (System → Appearance → Color theme).",
     fa_vorlage:"Start from",fa_nehmen:"Use",fa_mono:"Monochrome: system colours are dimmed towards the accent (like Retro Green)",
     fa_an:"Save and switch on",fa_speichern:"Save only",fa_export:"Export",fa_import:"Import …",fa_vorschau:"Preview",
     fa_v_hint:"A: Start · B: Back · X: Menu",fa_v_text:"Roughly like this – the TV shows it exactly. On a CRT colours look stronger.",
@@ -583,9 +583,9 @@ const T = {
     fa_k_text:"text on background",fa_k_panel:"text on panel",fa_k_titel:"title on background",fa_k_dim:"dimmed on background",
     fa_C_BG:"Background",fa_C_PANEL:"Panel (boxes, bars)",fa_C_TEXT:"Text",fa_C_DIM:"Dimmed (hints)",fa_C_TITLE:"Title",fa_C_ACCENT:"Accent (selection)",
     town_tab:"Town",town_titel:"Dragend Town (Discord)",town_text:"Dragend posts into a channel on the Discord server – only what you switch on here. You get the webhook address from the server admin; don't pass it on.",
-    town_webhook:"Webhook address",town_name:"Nickname in Discord",town_spielt:"Post \"now playing\"",town_erfolge:"Post RA achievements",town_netplay:"Netplay search in the context menu",
+    town_webhook:"Webhook address",town_name:"Nickname in Discord",town_spielt:"Post \"now playing\"",town_erfolge:"Post RA achievements",town_netplay:"Netplay search in context menu",
     town_speichern:"Save",town_test:"Test message",town_weg:"Remove webhook",town_ein:"Set up: %s",town_aus:"Not set up yet.",
-    town_gespeichert:"Saved.",town_post:"Receive friend messages (Town bot only)",town_dm:"… also as Discord direct message",town_wertungen:"Share my ratings with the town (Town bot 1.7 or newer only)",town_ticker:"Town ticker at the bottom of the main page (Town bot only)",town_bot_kopf:"Or with the Town bot (board, leaderboards)",
+    town_gespeichert:"Saved.",town_post:"Receive messages (Town bot only)",town_dm:"… also as Discord message",town_wertungen:"Share my ratings with the town (Town bot 1.7 or newer only)",town_ticker:"Town ticker at the bottom of the main page (Town bot only)",town_bot_kopf:"Or with the Town bot (board, leaderboards)",
     town_bot_text:"Type /anmelden in Discord – the bot sends you server and key. With both entered, everything goes through the bot.",
     town_server:"Town server",town_schluessel:"Key",town_tafel:"Show me on the board (Town bot only)",town_bot_weg:"Remove Town bot",
     town_bot_ein:"Town bot: %s (key %s)",town_bot_ok:"Connected to the Town bot as %s – a test message is in the Discord channel.",
@@ -596,7 +596,7 @@ const T = {
     titel:"Management",spiele:"Games",papierkorb:"Trash",suchen:"Search …",hochladen:"Add ROMs",
     unterordner:"Sub-folder (empty = directly)",ablage:"Drop files here or click",spiel:"Game",ordner:"Folder",
     groesse:"Size",mehr:"Show more",leeren:"Empty trash",woher:"Was in",wann:"Deleted",
-    pin_titel:"Enter PIN",pin_text:"The PIN is shown on the TV under System → Maintenance → Browser PIN.",
+    pin_titel:"Enter PIN",pin_text:"The PIN is shown on the TV under System → Network & stream → Browser PIN.",
     starten:"▶ On the TV",loeschen:"Delete",zurueck:"Restore",endgueltig:"Delete permanently",
     gestartet:"Starting on the TV …",geloescht:"Moved to the trash: ",wieder:"Restored: ",
     frage_loeschen:"Move “%s” to the trash?",frage_endgueltig:"Delete “%s” permanently? This cannot be undone.",

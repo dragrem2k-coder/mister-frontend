@@ -231,7 +231,7 @@ if [ -z "$SRC_DIR" ] || [ ! -d "$SRC_DIR/frontend" ]; then
 fi
 
 # --- Build 357: vor dem Update sichern (Update mit Rueckfall) ---
-# Die installierte Programmfassung (fuer System -> Wartung -> "Vorige
+# Die installierte Programmfassung (fuer System -> Start & Updates -> "Vorige
 # Version zurueckholen" bzw. Scripts -> Frontend_Rueckfall) und, wenn
 # die automatische Sicherung an ist, die Einstellungen. Mit dem Code des
 # NEUEN Pakets - so greift es schon beim ersten Update. Klappt es nicht,

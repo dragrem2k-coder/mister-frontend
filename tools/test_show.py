@@ -165,6 +165,8 @@ def _sammeln(knoten, tiefe=0):
     if tiefe > 4 or not isinstance(knoten, dict):
         return
     for _n, unter in (knoten.get("folders", {}) or {}).items():
+        if unter.get("suche"):           # Build 468: alles noch einmal
+            continue
         _sammeln(unter, tiefe + 1)
     for e in (knoten.get("items", ()) or ()):
         namen.append(str(e[0]).split(" -> ")[0])
