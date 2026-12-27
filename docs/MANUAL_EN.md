@@ -1774,6 +1774,7 @@ updates*, the RA core under *Advanced*):
 |---|---|---|
 | Core overview | `core_uebersicht` | A **read-only page listing every** installed core: folder, name, build and age in days. **OK** switches the sorting (age / name / folder), left/right pages. Anything older than a year is highlighted. The date comes from the file name on **your** card — the page deliberately says **nothing** about what is available online |
 | Choose the core per system | `cores` | If several builds of a core are on the card, you pick per system which one is launched — with left/right. "automatic" takes the newest. If the chosen file is missing because `update_all` cleared it away, the line says so and the choice falls back to automatic. **Since build 312 the page lists every system**, and the **filter button** (F6 / Select+L2) cycles *all*, *several builds* and *without core*. A gap reads "no core on the card"; systems with a RetroAchievements build are marked **[RA]** |
+| Games with own settings (N) | `eigen_liste` | **Since build 469**, under *Advanced*. The games you switched to own settings in the context menu. **OK** switches them off again. See section 8r-2. |
 | NES/SNES via RA core: AUTO/OFF | `ra_umgehung` | **Since build 378, default OFF from build 385.** Starts the NES/SNES standard and netplay core via the RA core. Not needed since build 385 – the cause was the index in the launch file (section 13h) |
 | Run update_all (cores and firmware) | `update_all` | Launches the **existing** script — nothing is reimplemented. The label names the last run ("23 days ago") so that "do I need this now?" can be answered without looking. If `update_all` is not installed, the line says that |
 
@@ -3111,6 +3112,7 @@ right here:
 - **Game info** — the info page (see below)
 - Manual for this game (when there is one)
 - **Core build for this game…** (when there is more than one)
+- **Own settings…** (since build 469 – see below)
 - Mark as favourite / remove from favourites
 - Mark as completed
 - **Check arcade game** (arcade games only, since build 359 – see the
@@ -3129,6 +3131,37 @@ right here:
   a group folder (e.g. *Appearance*) the group's introduction. Since
   build 462 in English when Dragend is set to English, otherwise in
   German.
+
+**Own buttons and settings for one game (build 469).** MiSTer keeps buttons,
+filters and options per core. If you want to swap jump and shoot in one game,
+you would normally change it for every game of that core. To change just one:
+
+1. Select the game, context menu, **Own settings…**, *Switch on*.
+2. Start the game and open the MiSTer menu with **F12** or the OSD button.
+3. Change options and save them under *System* with **Save settings**. Define
+   buttons with *Define … buttons*, filters under *Video processing*; MiSTer
+   saves both by itself.
+
+- **The starting point** is whatever the core is set to at the first start.
+  Dragend copies it and changes nothing in the core's own settings.
+- **Buttons start with the default layout.** The button files belong to
+  MiSTer and Dragend never writes them. If you have your own layout for the
+  core, define it once more for this game.
+- **Save games, savestates, cheats and RetroAchievements** stay the same. The
+  standard core and the RA core keep separate settings here as well.
+- It only applies when you start the game **from Dragend**, not from the
+  MiSTer menu.
+- **Moving** from the card to USB or the network does no harm as long as the
+  folder below `games/` stays the same. Several discs count as one game.
+- **Switching off** works in the same place or under *System → Games & cores →
+  Advanced → Games with own settings*. Nothing is deleted: switch it on again
+  and everything is still there.
+- **Not possible** for arcade (MiSTer already separates those games), Amiga,
+  Atari ST, DOS, C64 tapes (`.t64`) and the netplay core.
+
+The selection is kept in `/media/fat/frontend/eigene_einstellungen.json` and
+is part of the backup. The settings themselves are in `/media/fat/config/`,
+for example `SNES_SuperMarioWorldUSA_889c.CFG`.
 
 **Similar games (build 412).** Without network, from the same game data
 as the filter: Dragend looks for up to **20** games in the same system
@@ -4966,6 +4999,7 @@ does …") and it does not change with the language.
 | Computer check (C64, Amiga, CPC, DOS): what is there and what is missing (since build 330) | `computer_check` |
 | Delete games: OFF/ALLOWED (since build 451, section 13f) | `rom_loeschen_an` |
 | Game bin: N games, size (since build 451, appears with the switch or when something is in it) | `rom_papierkorb` |
+| *Advanced →* Games with own settings (N) (since build 469, section 8r-2) | `eigen_liste` |
 | *Advanced →* Re-read changes automatically: ON/OFF | `romwacht_auto` |
 | *Advanced →* NES/SNES via RA core: AUTO/OFF | `ra_umgehung` |
 | *Advanced →* Zaparoo (NFC tags) | `zaparoo` |

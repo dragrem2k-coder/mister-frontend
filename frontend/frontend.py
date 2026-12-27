@@ -1626,6 +1626,7 @@ import fe.netzstatus as NETZ                           # Build 386
 import fe.verwaltung as VW                             # Build 387
 import fe.system_texte as SYSTEXTE
 import fe.menue_ordnung as EINST_ORDNUNG        # Build 468
+import fe.eigen as EIGEN                        # Build 469
 import fe.corestand as CSTAND
 import fe.zaparoo as ZAP
 from fe.prewarm import (PREWARMER, Doppelkern,
@@ -4749,6 +4750,10 @@ class Frontend:
                 # Dieselbe Regel wie bei der Anleitung drei Zeilen
                 # weiter oben und bei cores_bildschirm().
                 eintraege.append((t("ctx_core_spiel"), "core_spiel"))
+            if self._eigen_moeglich(markiert):
+                # Build 469: eigene Tasten und Einstellungen (fe/eigen.py)
+                eintraege.append((t("ctx_eigen_an" if EIGEN.an(markiert[2][0])
+                                    else "ctx_eigen_aus"), "eigen"))
             if kind == "game":
                 fav = markiert[0] in getattr(self, "_favorites_set", ())
                 eintraege.append(
@@ -4957,6 +4962,10 @@ class Frontend:
                        else t("info_unbekannt")))
         if core:
             fakten.append((t("info_core"), str(core).rsplit("/", 1)[-1]))
+        if self._eigen_moeglich(markiert) and EIGEN.an(rom):
+            # Build 469: eine eigene Zeile, hinter "Markiert" wurde es
+            # abgeschnitten.
+            fakten.append((t("info_optionen"), t("info_eigen")))
         if rom:
             fakten.append((t("info_datei"), os.path.basename(rom)))
         # Build 360: weitere Fassungen dieses Titels.
@@ -5194,6 +5203,77 @@ class Frontend:
                                 str(neu).rsplit("/", 1)[-1]))
         else:
             self.draw(message=t("corespiel_auto_gesetzt"))
+
+    @staticmethod
+    def _eigen_moeglich(item):
+        """Kann dieser Eintrag eigene Tasten und Einstellungen haben?
+        (Build 469) Wie beim Core je Spiel alles in einem try: Im Zweifel
+        fehlt eine Zeile im Kontextmenue."""
+        try:
+            if not item or len(item) < 3 or item[1] != "game":
+                return False
+            rom, _ext, _sk, rbf, (_dl, ftype, _ix) = item[2]
+            return EIGEN.moeglich(rom, rbf, ftype)
+        except Exception:                                # noqa: BLE001
+            return False
+
+    def eigen_dialog(self):
+        """Eigene Tasten und Einstellungen fuer das markierte Spiel ein-
+        oder ausschalten (Build 469). Eingestellt werden sie im Spiel, im
+        OSD des MiSTer - siehe fe/eigen.py. Liefert die Meldung."""
+        items = self._display_items()
+        markiert = items[self.item_i] if items else None
+        if not self._eigen_moeglich(markiert):
+            return None
+        label, rom = markiert[0], markiert[2][0]
+        kat = self.cats[self.cat_i][2] if self.cats else None
+        syskey = self._item_syskey(markiert, kat)
+        an = EIGEN.an(rom)
+        wahl = self._wizard_choice(
+            t("eigen_titel", label),
+            [t("eigen_ausschalten" if an else "eigen_einschalten"),
+             t("eigen_zurueck")],
+            initial=1 if an else 0, hint_key="choice_hint_plain",
+            lines=[t("eigen_text_an" if an else "eigen_text_aus")])
+        if wahl != 0:
+            return None
+        EIGEN.setzen(rom, not an, label, system_display_name(syskey)
+                     if syskey else "")
+        self._refresh_system_category()      # die Zahl in der Uebersicht
+        LOG("Eigene Einstellungen %s: %s" % ("aus" if an else "an", rom))
+        if an:
+            return t("eigen_ist_aus")
+        # Eine eigene Seite statt einer Meldung: Die waere nach zwei
+        # Sekunden weg, und hier steht, was jetzt zu tun ist.
+        self._wizard_info(t("eigen_titel", label),
+                          [t("eigen_so_1"), t("eigen_so_2")], skippable=False)
+        return None
+
+    def eigen_uebersicht(self):
+        """Welche Spiele eigene Einstellungen haben, und sie dort wieder
+        ausschalten (Build 469) - auch fuer Spiele, die es nicht mehr
+        gibt. Aufbau wie versteckte_zeigen()."""
+        while True:
+            spiele = EIGEN.liste()
+            if not spiele:
+                self._wizard_info(t("eigen_liste_titel"),
+                                  [t("eigen_liste_leer")], skippable=False)
+                self._force_full_redraw = True
+                return
+            zeilen = ["%s - %s" % (s, n) if s else n for _k, s, n in spiele]
+            wahl = self._wizard_choice(
+                t("eigen_liste_titel"), zeilen + [t("eigen_zurueck")],
+                hint_key="choice_hint_plain")
+            self._force_full_redraw = True
+            if wahl is None or wahl == len(zeilen):
+                return
+            schl, _s, name = spiele[wahl]
+            if self._wizard_choice(
+                    t("eigen_titel", name),
+                    [t("eigen_ausschalten"), t("eigen_zurueck")],
+                    initial=1, hint_key="choice_hint_plain",
+                    lines=[t("eigen_text_an")]) == 0:
+                EIGEN.beenden(schl)
 
     def versteckte_zeigen(self):
         """Die Uebersicht der ausgeblendeten Eintraege (Build 256).
@@ -6341,7 +6421,7 @@ class Frontend:
             except (IndexError, TypeError):
                 syskey = None
         rbf = CORES.aufloesen_spiel(rom, syskey, rbf)
-        mgl = write_mgl(rbf, rom, dl, ft, ix)
+        mgl = write_mgl(rbf, rom, dl, ft, ix, merken=False)
         LOG("Vorfuehrung: starte %s (%s) fuer %.0f s"
             % (item[0], syskey, sekunden))
         self.run_core(mgl, label=item[0], syskey=syskey,
@@ -18154,7 +18234,7 @@ class Frontend:
         else:
             rom, _ext, _sk, rbf, (dl, ft, ix) = arg
             rbf = CORES.aufloesen_spiel(rom, syskey, rbf)
-            pfad = write_mgl(rbf, rom, dl, ft, ix)
+            pfad = write_mgl(rbf, rom, dl, ft, ix, merken=False)
         # Das Spiel, das gleich laeuft - mit Cover, wenn es eins hat, sonst
         # mit Name und System (Build 421: auch Arcade ohne Cover).
         if spiel != self._attract_game:
@@ -38785,6 +38865,16 @@ class Frontend:
                             self._force_full_redraw = True
                             self.draw()
                         continue
+                    if gewaehlt == "eigen":              # Build 469
+                        try:
+                            meldung = self.eigen_dialog()
+                        except Exception:                # noqa: BLE001
+                            LOG("eigen_dialog CRASH:\n"
+                                + traceback.format_exc())
+                            meldung = t("eigen_fehler")
+                        self._force_full_redraw = True
+                        self.draw(message=meldung)
+                        continue
                     if gewaehlt == "buchstabe":
                         self.buchstaben_springen()
                         self.draw()
@@ -39934,6 +40024,16 @@ class Frontend:
                             self._refresh_system_category()
                         elif kind == "versteckt":
                             self.versteckte_zeigen()
+                            self._refresh_system_category()
+                        elif kind == "eigen_liste":      # Build 469
+                            try:
+                                self.eigen_uebersicht()
+                            except Exception:            # noqa: BLE001
+                                LOG("eigen_uebersicht CRASH:\n"
+                                    + traceback.format_exc())
+                                self._force_full_redraw = True
+                                self.draw(message=t("eigen_fehler"))
+                                continue
                             self._refresh_system_category()
                         elif kind == "ziehung_spannung":
                             # Build 246. Wird bei jedem Betreten von

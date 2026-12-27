@@ -399,6 +399,12 @@ GRUPPEN = [
               text="Gelöschte Spiele zurückholen oder endgültig löschen. "
                    "Erst das Leeren macht den Platz frei.",
               vorgabe=None, marken=()),
+         dict(kinds=("eigen_liste",), titel="Eigene Einstellungen je Spiel",
+              text="Die Spiele, für die du im Kontextmenü eigene "
+                   "Einstellungen eingeschaltet hast. Tasten, Filter und "
+                   "Optionen des Cores gelten dort nur für dieses eine "
+                   "Spiel. Hier schaltest du das wieder aus.",
+              vorgabe=None, marken=()),
          dict(kinds=("romwacht_auto",), titel="Änderungen automatisch nachlesen",
               text="Liest ein geändertes System von selbst nach – 2 Sekunden "
                    "nach dem Kopieren, auch in der offenen Liste; du bleibst "

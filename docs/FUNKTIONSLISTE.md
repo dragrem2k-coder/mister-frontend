@@ -127,8 +127,9 @@ schalten weiter.
 - `Computer-Check`
 - `Spiele löschen: AUS`
 
-### Spiele & Cores → Erweitert (3 Eintraege)
+### Spiele & Cores → Erweitert (4 Eintraege)
 
+- `Spiele mit eigenen Einstellungen (0)`
 - `Änderungen automatisch nachlesen: AN`
 - `NES/SNES über RA-Core: AUS`
 - `Zaparoo (NFC-Tags): nicht installiert`
@@ -219,7 +220,7 @@ gerade geht.
 
 - `Hilfe / Übersicht`
 - `Vorführung`
-- `Dragend v5.4 - Build 468`
+- `Dragend v5.4 - Build 469`
 - `Geheimnisse`
 - `Mitwirkende`
 
@@ -251,6 +252,7 @@ ein Ordner oder eine Kategorie.
 - Anleitung anzeigen
 - Version wählen…
 - Core-Fassung fuer dieses Spiel...
+- Eigene Einstellungen: AN...
 - Favorit entfernen
 - Als Favorit merken
 - Nicht mehr durchgespielt
@@ -485,6 +487,7 @@ Quelltext selbst beschrieben ist.
 - **cores** - Core-Verwaltung: welcher Core startet ein System? (Build 174)
 - **corestand** - Was hat update_all geaendert? (Build 250) Idee aus dem Vergleich mit Degauss: dort sieht man nach einem Update, was neu ist
 - **cover_laden** - Cover im Hintergrund laden (Build 435)
+- **eigen** - Eigene Tasten und Einstellungen fuer ein einzelnes Spiel (Build 469)
 - **ersatzbild** - Ein Bild fuer alles, was kein Cover hat (Build 444)
 - **faul** - Module erst laden, wenn sie gebraucht werden (Build 408)
 - **fehlerbericht** - Fehler melden (Build 356)

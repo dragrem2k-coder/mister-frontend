@@ -429,7 +429,8 @@ def neues_frontend(pool, ende="vorfuehrung", veraendern=None):
 
 _aufl, _mgl = fm.CORES.aufloesen_spiel, fm.write_mgl
 fm.CORES.aufloesen_spiel = lambda rom, sk, rbf: "/media/fat/_Console/SNES.rbf"
-fm.write_mgl = lambda rbf, rom, dl, ft, ix, setname=None: "/tmp/attract.mgl"
+fm.write_mgl = lambda rbf, rom, dl, ft, ix, setname=None, merken=True: \
+    "/tmp/attract.mgl"
 _pr = fm.ARCADE.Pruefung
 
 

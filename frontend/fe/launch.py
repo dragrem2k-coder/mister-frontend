@@ -78,12 +78,15 @@ def index_aus_system(rbf, rom_path, ftype, index):
     return wert if wert else (ftype, index)
 
 
-def write_mgl(rbf, rom_path, delay, ftype, index, setname=None):
+def write_mgl(rbf, rom_path, delay, ftype, index, setname=None,
+              merken=True):
     """MGL-Startdatei erzeugen (Pfad-Konvention wie in mrext).
     setname (optional): fuer RA-Cores noetig (siehe find_ra_core()) -
     <setname same_dir="1">...</setname> zwischen <rbf> und <file>,
     exakt wie in einer echten .mgl-Datei von sage2050s Werkzeug
-    verifiziert."""
+    verifiziert.
+    merken=False (Build 469): Vorfuehrung und Attract-Modus - dann wird
+    fuer eigene Einstellungen nichts angelegt, siehe fe/eigen.py."""
     # Build 330: die Computer-Systeme (C64, Amiga, Amstrad, ao486) haben
     # Sonderfaelle - siehe mgl_inhalt() in fe/computer.py. Eine fertige
     # MGL einer Sammlung (0MHz-DOS) wird unveraendert gestartet.
@@ -140,6 +143,14 @@ def write_mgl(rbf, rom_path, delay, ftype, index, setname=None):
         # sind die Faelle, bei denen man das nachsehen will.
         _log("write_mgl: " + " ".join(sonder.split()))
         return MGL_TMP
+    # Build 469: eigene Tasten und Einstellungen fuer dieses Spiel. Hier und
+    # nicht bei den sieben Aufrufern, damit kein Startweg sie vergisst.
+    try:
+        from fe.eigen import setname_fuer
+        setname = setname_fuer(rom_path, rbf, ftype, setname, merken)
+    except Exception as e:                               # noqa: BLE001
+        _log("write_mgl: eigene Einstellungen nicht geprueft (%s): %s"
+             % (rom_path, e))
     setname_xml = ('\t<setname same_dir="1">%s</setname>\n' % setname) \
         if setname else ""
     xml = ('<mistergamedescription>\n'

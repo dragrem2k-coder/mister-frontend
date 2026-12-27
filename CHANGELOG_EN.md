@@ -13,6 +13,14 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.4 — not released yet
 
+- **New: own buttons and settings for a single game.** Switch on *Own
+  settings* in the context menu (X on the pad, F1). Whatever you then change
+  and save in the MiSTer menu while playing applies to that game only:
+  buttons, filters, aspect ratio, core options. The core's current settings
+  are the starting point, only buttons have to be defined once more. Save
+  games, savestates and RetroAchievements stay the same. All games set up
+  this way are listed under *System → Games & cores → Advanced*. Not for
+  arcade, Amiga, DOS and netplay.
 - **The system menu has a new order.** Instead of eight groups, three of them
   more than twenty lines long, there are now 15 with clear names, such as
   *Appearance*, *Picture & CRT*, *Covers & game data*, *Games & cores* and

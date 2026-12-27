@@ -601,6 +601,12 @@ TEXTE = {
         "All installed cores with folder, version and age in days; anything "
         "older than a year is highlighted. OK changes the sorting.",
         None, None),
+    "eigen_liste": (
+        "Own settings per game",
+        "The games you switched to own settings in the context menu. "
+        "Buttons, filters and core options then apply to that one game "
+        "only. This is where you switch it off again.",
+        None, None),
     "ra_umgehung": (
         "NES/SNES via RA core",
         "A stopgap from build 378 for the MiSTer main program of 3 December "

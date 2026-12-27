@@ -210,7 +210,8 @@ gestartet = []
 f.run_core = lambda mgl, **kw: gestartet.append((mgl, kw))
 _aufl, _mgl = fm.CORES.aufloesen_spiel, fm.write_mgl
 fm.CORES.aufloesen_spiel = lambda rom, sk, rbf: "/media/fat/_Console/SNES.rbf"
-fm.write_mgl = lambda rbf, rom, dl, ft, ix, setname=None: "/tmp/m.mgl"
+fm.write_mgl = lambda rbf, rom, dl, ft, ix, setname=None, merken=True: \
+    "/tmp/m.mgl"
 try:
     ok = f.vorfuehrung_spiel_starten(
         ("Super Mario World (USA)", "game",

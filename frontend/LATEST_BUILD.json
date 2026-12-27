@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-468",
-  "summary": "Das Systemmenü ist neu geordnet: 15 klare Gruppen, keine länger als zwölf Zeilen, Seltenes unter Erweitert. Neu ist „Einstellung suchen“ ganz oben. Alle Punkte und deine Werte bleiben.",
-  "details": "BUILD 468. Neu fe/menue_ordnung.py: welche Einstellung in welcher Gruppe steht, dazu die Suche. fe/menu.py liefert eine flache Liste und lässt sie einordnen. Kürzere Zeilen, Erklärungen, Vorführung, Handbücher und PDFs nachgezogen. Dragend-OSD Beta 2: seine Schalter stehen unter Start & Updates und Bild & Röhre. Test: test_menue_468.py."
+  "build_id": "2026-11-28-469",
+  "summary": "Neu: eigene Tasten und Einstellungen für ein einzelnes Spiel. Im Kontextmenü einschalten, im Spiel mit F12 einstellen und speichern. Spielstände und Erfolge bleiben, alle anderen Spiele auch.",
+  "details": "BUILD 469. Neu fe/eigen.py: Ein Spiel bekommt in der Startdatei einen eigenen Namen, MiSTer führt seine Einstellungen und Tasten dann getrennt. Eingehängt in write_mgl(), gemerkt in eigene_einstellungen.json. Kontextmenü, Spiel-Infos und eine Übersicht unter Spiele & Cores. Am MiSTer geprüft mit Standard- und RA-Core. Test: test_eigen_469.py."
 }

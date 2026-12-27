@@ -16478,3 +16478,20 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - MENUEWEGE stehen an sehr vielen Stellen in Texten, Handbuechern und
   PDF-Quellen. `test_menue_468.py` sucht nach den alten Gruppennamen.
 - PRUEFUNG: `test_menue_468.py`.
+
+## Nachtrag Build 469: eigene Tasten und Einstellungen je Spiel
+
+- NEU `fe/eigen.py`. Der Trick steht im Kopf: `<setname same_dir="1">` in der
+  Startdatei. MiSTer fuehrt Einstellungen und Tasten unter diesem Namen,
+  Spieleordner und Spielstaende bleiben beim Core.
+- EINGEHAENGT nur in `write_mgl()`, nach der RA-Umgehung und nach den
+  Sonderfaellen der Computer. Wer eine Startdatei anders schreibt, muss
+  `setname_fuer()` selbst rufen.
+- `merken=False` fuer Vorfuehrung und Attract-Modus: Sie legen nichts an.
+- DER NAME hoechstens 31 Zeichen (`core_name[32]`), nur Buchstaben, Ziffern,
+  `_` und `-`. Beim RA-Core muss er mit `RA_` beginnen, sonst greift
+  `[RA_*]` in der `MiSTer.ini` nicht.
+- `config/inputs/*.map` wird nie geschrieben, Tasten beginnen deshalb mit der
+  Grundbelegung.
+- `test_kontextmenue.py`: Eine neue Attrappe braucht `_eigen_moeglich()`.
+- PRUEFUNG: `test_eigen_469.py`.

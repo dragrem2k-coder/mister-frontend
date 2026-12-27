@@ -13,6 +13,14 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.4 — noch nicht veröffentlicht
 
+- **Neu: eigene Tasten und Einstellungen für ein einzelnes Spiel.** Im
+  Kontextmenü (X am Pad, F1) *Eigene Einstellungen* einschalten. Was du
+  danach im Spiel im MiSTer-Menü einstellst und speicherst, gilt nur noch
+  dort: Tasten, Filter, Bildformat, Optionen des Cores. Die bisherigen
+  Einstellungen des Cores sind die Vorlage, nur Tasten legst du einmal neu
+  fest. Spielstände, Savestates und RetroAchievements bleiben dieselben. Alle
+  so eingestellten Spiele stehen unter *System → Spiele & Cores →
+  Erweitert*. Nicht bei Arcade, Amiga, DOS und Netplay.
 - **Das Systemmenü ist neu geordnet.** Statt acht Gruppen, von denen drei
   über zwanzig Zeilen lang waren, gibt es jetzt 15 mit klaren Namen, etwa
   *Aussehen*, *Bild & Röhre*, *Cover & Spieldaten*, *Spiele & Cores* und

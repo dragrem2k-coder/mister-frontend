@@ -2112,6 +2112,53 @@ TRANSLATIONS = {
     "corespiel_fehler": {
         "en": "The choice could not be saved",
         "de": "Die Wahl konnte nicht gespeichert werden"},
+    # Build 469: eigene Tasten und Einstellungen je Spiel (fe/eigen.py)
+    "ctx_eigen_aus": {
+        "en": "Own settings...",
+        "de": "Eigene Einstellungen..."},
+    "ctx_eigen_an": {
+        "en": "Own settings: ON...",
+        "de": "Eigene Einstellungen: AN..."},
+    "eigen_titel": {"en": "Own settings: %s",
+                    "de": "Eigene Einstellungen: %s"},
+    # Beide hoechstens zwei Zeilen auf der Roehre (rund 34 Zeichen je Zeile)
+    "eigen_text_aus": {
+        "en": "Applies to this game only. Save games and achievements stay.",
+        "de": "Gilt nur für dieses Spiel. Spielstände und Erfolge bleiben."},
+    "eigen_text_an": {
+        "en": "The core's settings then apply again. Nothing is deleted.",
+        "de": "Danach gelten wieder die des Cores. Gelöscht wird nichts."},
+    "eigen_einschalten": {"en": "Switch on", "de": "Einschalten"},
+    "eigen_ausschalten": {"en": "Switch off", "de": "Ausschalten"},
+    "eigen_zurueck": {"en": "Back", "de": "Zurück"},
+    # Zusammen hoechstens fuenf Zeilen auf der Roehre
+    "eigen_so_1": {
+        "en": "In the game press F12 or the OSD button, change things, save.",
+        "de": "Im Spiel F12 oder OSD-Taste drücken, einstellen, speichern."},
+    "eigen_so_2": {
+        "en": "The core's settings are the starting point. Only buttons "
+              "have to be defined anew.",
+        "de": "Die Einstellungen des Cores sind die Vorlage. Nur Tasten "
+              "legst du neu fest."},
+    "eigen_ist_aus": {
+        "en": "This game uses the core's settings again.",
+        "de": "Dieses Spiel nimmt wieder die Einstellungen des Cores."},
+    "eigen_fehler": {
+        "en": "Could not be saved",
+        "de": "Konnte nicht gespeichert werden"},
+    "info_optionen": {"en": "Settings", "de": "Optionen"},
+    "info_eigen": {"en": "own", "de": "eigene"},
+    "sys_eigen_liste": {"en": "Games with own settings (%d)",
+                        "de": "Spiele mit eigenen Einstellungen (%d)"},
+    "eigen_liste_titel": {"en": "Games with own settings",
+                          "de": "Spiele mit eigenen Einstellungen"},
+    "eigen_liste_leer": {
+        "en": "No game has its own settings yet. Select a game, open the "
+              "context menu (X or F1) and choose \"Own "
+              "settings\".",
+        "de": "Noch hat kein Spiel eigene Einstellungen. Markiere ein "
+              "Spiel, öffne das Kontextmenü (X oder F1) und wähle „Eigene "
+              "Einstellungen“."},
     # Build 309: die Core-Uebersicht. Siehe
     # core_uebersicht_bildschirm() in frontend.py - was dort NICHT
     # steht ("Update verfuegbar"), steht auch hier nicht.

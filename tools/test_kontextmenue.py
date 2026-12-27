@@ -180,6 +180,10 @@ class Attrappe(object):
         # Build 369: die Erklaerung im Systemmenue - fertige Antwort.
         return getattr(self, "erklaerung", None)
 
+    def _eigen_moeglich(self, _eintrag):
+        # Build 469: eigene Einstellungen - siehe test_eigen_469.py
+        return False
+
     def _town_bot(self):
         # Build 405: Town-Fenster nur mit Town-Bot (fertige Antwort)
         return getattr(self, "town_bot", False)
@@ -422,7 +426,9 @@ namen = {n for n in namen if not n.startswith("ctx_")}
 EIGENE = {"rom_loeschen", "verstecken", "buchstabe", "zufall_fav", "anleitung",
           "core_spiel", "spiel_info", "bewerten", "kultboy",
           "arcade_pruefen", "version_waehlen", "erklaerung",
-          "town_netplay", "town_fenster", "town_meinungen", "aehnlich"}
+          "town_netplay", "town_fenster", "town_meinungen", "aehnlich",
+          "eigen"}
+# "eigen" (Build 469): eigene Tasten und Einstellungen, nur hier.
 # "aehnlich" (Build 412): aehnliche Spiele, nur hier.
 # "town_meinungen" (Build 411): der Meinungskasten der Town, nur hier.
 # "town_fenster" (Build 405): das Town-Fenster, nur hier.

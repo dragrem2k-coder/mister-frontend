@@ -2051,6 +2051,7 @@ Diese Punkte stehen unter *Spiele & Cores* (`update_all` unter
 |---|---|---|
 | Core je System wählen | `cores` | Liegen mehrere Fassungen eines Cores auf der Karte, wählst du hier je System die, die gestartet wird — mit links/rechts. „automatisch" nimmt die neueste. Fehlt die gewählte Datei, weil `update_all` sie weggeräumt hat, sagt die Zeile das und es wird automatisch gewählt. **Seit Build 312 zeigt die Seite alle Systeme**, und die **Filtertaste** (F6 / Select+L2) schaltet zwischen *alle*, *mehrere Fassungen* und *ohne Core* um. Eine Lücke heißt „kein Core auf der Karte"; hinter Systemen mit RetroAchievements-Fassung steht **[RA]** |
 | NES/SNES über RA-Core: AUTOMATISCH/AUS | `ra_umgehung` | **Seit Build 378, ab Build 385 Vorgabe AUS.** Startet Standard- und Netplay-Core von NES/SNES über den RA-Core. Seit Build 385 nicht mehr nötig – die Ursache war der index in der Startdatei (Abschnitt 13h) |
+| Spiele mit eigenen Einstellungen (N) | `eigen_liste` | **Seit Build 469**, unter *Erweitert*. Die Spiele, für die du im Kontextmenü eigene Einstellungen eingeschaltet hast. **OK** schaltet sie dort wieder aus. Siehe Abschnitt 8r-2. |
 | Core-Übersicht | `core_uebersicht` | Eine **Leseseite mit allen** installierten Cores: Ordner, Name, Fassung und Alter in Tagen. **OK** wechselt die Sortierung (Alter / Name / Ordner), links/rechts blättert seitenweise. Alles älter als ein Jahr ist farbig hervorgehoben. Das Datum kommt aus dem Dateinamen auf **deiner** Karte — die Seite sagt bewusst **nichts** darüber, was es im Netz gibt (siehe unten) |
 | update_all | `update_all` | Startet das **vorhandene** Skript — nachgebaut wird nichts. Die Beschriftung nennt den letzten Lauf („vor 23 Tagen"), damit die Frage „brauche ich das jetzt?" ohne Nachsehen zu beantworten ist. Ist `update_all` nicht installiert, sagt die Zeile das |
 
@@ -3477,6 +3478,7 @@ dieser Stelle gerade geht:
 - **Version wählen… (n)** (wenn das Spiel in mehreren Fassungen
   vorliegt, seit Build 360 – siehe unten)
 - **Core-Fassung für dieses Spiel…** (wenn es mehr als eine gibt)
+- **Eigene Einstellungen…** (seit Build 469 – siehe unten)
 - Als Favorit merken / Favorit entfernen
 - Als durchgespielt merken
 - **Arcade-Spiel prüfen** (nur bei Arcade-Spielen, seit Build 359 –
@@ -3492,6 +3494,38 @@ dieser Stelle gerade geht:
   mit Vorgabe und Hinweisen; auf einem Gruppenordner (etwa *Aussehen*)
   die Einleitung der Gruppe. Steht Dragend auf Englisch, erscheinen die
   Texte seit Build 462 auf Englisch.
+
+**Eigene Tasten und Einstellungen für ein Spiel (Build 469).** MiSTer merkt
+sich Tasten, Filter und Optionen je Core. Wer etwa in einem Spiel springen und
+schießen tauschen will, ändert das sonst für alle Spiele des Cores. So geht es
+nur für eines:
+
+1. Spiel markieren, Kontextmenü, **Eigene Einstellungen…**, *Einschalten*.
+2. Spiel starten und mit **F12** oder der OSD-Taste das MiSTer-Menü öffnen.
+3. Optionen ändern und unter *System* mit **Save settings** speichern. Tasten
+   legst du mit *Define … buttons* fest, Filter unter *Video processing*,
+   beides speichert MiSTer von selbst.
+
+- **Vorlage** sind die Einstellungen, die der Core beim ersten Start gerade
+  hat. Dragend kopiert sie und ändert an denen des Cores nichts.
+- **Tasten beginnen mit der Grundbelegung.** Die Tastendateien gehören MiSTer,
+  Dragend schreibt sie nie. Hast du für den Core eine eigene Belegung, legst
+  du sie für dieses Spiel einmal neu fest.
+- **Spielstände, Savestates, Cheats und RetroAchievements** bleiben dieselben.
+  Standard- und RA-Core haben auch hier getrennte Einstellungen.
+- Es gilt nur, wenn du das Spiel **über Dragend** startest, nicht aus dem
+  MiSTer-Menü.
+- **Umziehen** von der Karte auf USB oder ins Netz schadet nicht, solange der
+  Ordner unter `games/` gleich bleibt. Mehrere Discs zählen als ein Spiel.
+- **Ausschalten** geht an derselben Stelle oder unter *System → Spiele & Cores
+  → Erweitert → Spiele mit eigenen Einstellungen*. Gelöscht wird nichts: Wer
+  wieder einschaltet, findet alles vor.
+- **Nicht möglich** bei Arcade (dort trennt MiSTer die Spiele schon selbst),
+  Amiga, Atari ST, DOS, C64-Bändern (`.t64`) und dem Netplay-Core.
+
+Gemerkt wird die Auswahl in `/media/fat/frontend/eigene_einstellungen.json`,
+sie kommt mit in die Sicherung. Die Einstellungen selbst liegen in
+`/media/fat/config/`, zum Beispiel `SNES_SuperMarioWorldUSA_889c.CFG`.
 
 **Ähnliche Spiele (Build 412).** Ohne Netz, aus denselben Spieldaten wie
 der Filter: Dragend sucht im selben System bis zu **20** Spiele, die dem
@@ -5466,6 +5500,7 @@ passiert …"), und er ändert sich nicht mit der Sprache.
 | Computer-Check (C64, Amiga, CPC, DOS): was da ist und was fehlt (seit Build 330) | `computer_check` |
 | Spiele löschen: AUS/ERLAUBT (seit Build 451, Abschnitt 13f) | `rom_loeschen_an` |
 | Papierkorb: N Spiele, Größe (seit Build 451, erscheint mit dem Schalter oder wenn etwas darin liegt) | `rom_papierkorb` |
+| *Erweitert →* Spiele mit eigenen Einstellungen (N) (seit Build 469, Abschnitt 8r-2) | `eigen_liste` |
 | *Erweitert →* Änderungen automatisch nachlesen: AN/AUS | `romwacht_auto` |
 | *Erweitert →* NES/SNES über RA-Core: AUTOMATISCH/AUS | `ra_umgehung` |
 | *Erweitert →* Zaparoo (NFC-Tags) | `zaparoo` |

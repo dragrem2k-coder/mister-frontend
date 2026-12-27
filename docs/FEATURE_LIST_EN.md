@@ -123,8 +123,9 @@ names show the current state and move on to the next.
 - `Computer check`
 - `Delete games: OFF`
 
-### Games & cores → Advanced (3 entries)
+### Games & cores → Advanced (4 entries)
 
+- `Games with own settings (0)`
 - `Re-read changes automatically: ON`
 - `NES/SNES via RA core: OFF`
 - `Zaparoo (NFC tags): not installed`
@@ -213,7 +214,7 @@ in question.
 
 - `Help / overview`
 - `Presentation`
-- `Dragend v5.4 - Build 468`
+- `Dragend v5.4 - Build 469`
 - `Secrets`
 - `Credits`
 
@@ -244,6 +245,7 @@ depends on where you are - a game, a folder or a category.
 - Show manual
 - Choose version...
 - Core build for this game...
+- Own settings: ON...
 - Remove from favourites
 - Mark as favourite
 - No longer completed
@@ -476,6 +478,7 @@ listed here, by the name of the module in the source code.
 - **cores** - Core management: which core starts a system? (build 174)
 - **corestand** - What did update_all change? (build 250)
 - **cover_laden** - Download covers in the background (build 435)
+- **eigen** - Own buttons and settings for a single game (build 469)
 - **ersatzbild** - A picture for everything that has no cover (build 444)
 - **faul** - Load modules only when they are needed (build 408)
 - **fehlerbericht** - Report a bug (build 356)

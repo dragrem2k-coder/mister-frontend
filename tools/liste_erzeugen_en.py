@@ -135,6 +135,7 @@ MODULE = {
     "quiz": "The retro quiz of the day (build 413)",
     "ra_settings": "Read and write the RetroAchievements settings of the "
         "MiSTer main program (build 95)",
+    "eigen": "Own buttons and settings for a single game (build 469)",
     "ra_umgehung": "NES and SNES via the RA core - a workaround (build 378)",
     "reiseeffekt": "The travel effect of the time machine (build 352)",
     "reset_trigger": "Reset in the running core with F5, for all cores, "

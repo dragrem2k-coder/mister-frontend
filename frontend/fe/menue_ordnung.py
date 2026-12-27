@@ -50,7 +50,7 @@ GRUPPEN = (
      ("nachscan", "rescan", "rom_suche", "romwacht", "cores",
       "core_uebersicht", "core_neu", "arcade_check", "computer_check",
       "rom_loeschen_an", "rom_papierkorb"),
-     ("romwacht_auto", "ra_umgehung", "zaparoo")),
+     ("eigen_liste", "romwacht_auto", "ra_umgehung", "zaparoo")),
     ("sys_group_attract",
      ("attract", "attract_delay", "attract_art", "attract_spielzeit",
       "attract_systeme", "zufall_systeme", "ziehung_spannung"), ()),

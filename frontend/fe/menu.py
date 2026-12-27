@@ -66,6 +66,7 @@ import fe.verwaltung as VW
 import fe.netzstatus as NETZ
 import fe.town as TOWN
 import fe.menue_ordnung as ORDNUNG          # Build 468
+import fe.eigen as EIGEN                    # Build 469
 import fe.rom_loeschen as _RL                # Build 451
 import fe.speicherplatz as _SPL
 
@@ -743,6 +744,8 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         # Seite: dort waehlt man eine Fassung, hier sieht man,
         # welche man ueberhaupt hat und wie alt sie sind.
         (t("sys_core_uebersicht"), "core_uebersicht", None),
+        # Build 469: eigene Tasten und Einstellungen je Spiel
+        (t("sys_eigen_liste", len(EIGEN.laden())), "eigen_liste", None),
         # Build 378: NES/SNES ueber den RA-Core, solange das
         # MiSTer-Hauptprogramm sie aus einer MGL nicht laedt.
         (t("sys_ra_umgehung_an") if RAU.an()
