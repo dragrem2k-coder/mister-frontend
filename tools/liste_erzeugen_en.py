@@ -137,6 +137,8 @@ MODULE = {
         "MiSTer main program (build 95)",
     "eigen": "Own buttons and settings for a single game (build 469)",
     "ra_umgehung": "NES and SNES via the RA core - a workaround (build 378)",
+    "stelle": "Continue right where you stopped: savestate and last picture "
+        "(build 470)",
     "reiseeffekt": "The travel effect of the time machine (build 352)",
     "reset_trigger": "Reset in the running core with F5, for all cores, "
         "without loading the core again",

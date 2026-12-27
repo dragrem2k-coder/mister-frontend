@@ -13,6 +13,16 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.4 — noch nicht veröffentlicht
 
+- **Neu: sofort weiterspielen.** Verlässt du ein Spiel mit der
+  Pad-Kombination oder Esc, merkt sich Dragend genau diese Stelle, samt
+  letztem Bild. Beim nächsten Start wählst du *Weiterspielen* oder *Neu
+  starten*, auch wenn der MiSTer dazwischen aus war. Auf der Hauptseite
+  zeigt *Weiterspielen* alle gemerkten Spiele mit ihrem Bild. Geht bei NES,
+  SNES, PlayStation, Game Boy, Game Boy Advance und Master System. Dragend
+  nutzt dafür Savestate-Platz 4 und nur, wenn er frei ist: Liegt dort einer
+  von dir, bleibt er unangetastet. Mit RetroAchievements im Hardcore-Modus
+  geht es nur ohne Erfolge weiter, das steht dann auch so da. Abschalten
+  unter *System → Spiele & Cores → Erweitert → Stelle im Spiel merken*.
 - **Neu: eigene Tasten und Einstellungen für ein einzelnes Spiel.** Im
   Kontextmenü (X am Pad, F1) *Eigene Einstellungen* einschalten. Was du
   danach im Spiel im MiSTer-Menü einstellst und speicherst, gilt nur noch

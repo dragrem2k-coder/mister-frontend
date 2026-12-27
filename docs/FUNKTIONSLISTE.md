@@ -127,8 +127,9 @@ schalten weiter.
 - `Computer-Check`
 - `Spiele löschen: AUS`
 
-### Spiele & Cores → Erweitert (4 Eintraege)
+### Spiele & Cores → Erweitert (5 Eintraege)
 
+- `Stelle im Spiel merken: AN`
 - `Spiele mit eigenen Einstellungen (0)`
 - `Änderungen automatisch nachlesen: AN`
 - `NES/SNES über RA-Core: AUS`
@@ -220,7 +221,7 @@ gerade geht.
 
 - `Hilfe / Übersicht`
 - `Vorführung`
-- `Dragend v5.4 - Build 469`
+- `Dragend v5.4 - Build 470`
 - `Geheimnisse`
 - `Mitwirkende`
 
@@ -252,6 +253,7 @@ ein Ordner oder eine Kategorie.
 - Anleitung anzeigen
 - Version wählen…
 - Core-Fassung fuer dieses Spiel...
+- Gemerkte Stelle löschen...
 - Eigene Einstellungen: AN...
 - Favorit entfernen
 - Als Favorit merken
@@ -540,6 +542,7 @@ Quelltext selbst beschrieben ist.
 - **spielstaende** - Spielstaende sichern (Build 369)
 - **startbild** - Das Bootlogo, sofort (Build 450)
 - **startweg** - Der Startweg beim Einschalten: wie lange war MiSTers OSD zu sehen? (Build 362) NUTZERWUNSCH: "gibt es irgendeine Moeglichkeit, dass wenn ich den MiSTer starte, man nicht erst das normale OSD-Menue sieht, sondern unser Frontend ...
+- **stelle** - Sofort weiterspielen (Build 470): die Stelle merken, an der man aufhoert
 - **system_texte** - Die Texte fuer "Das Systemmenue erklaert" (Build 357)
 - **system_texte_en** - Die englischen Texte fuer "Was macht das?" im Systemmenue (Build 462)
 - **town** - Dragend Town - Dragend schreibt in einen Discord-Kanal (Build 399)

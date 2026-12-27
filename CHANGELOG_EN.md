@@ -13,6 +13,17 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.4 — not released yet
 
+- **New: continue right where you stopped.** Leave a game with the pad
+  combination or Esc and Dragend remembers that exact spot, with the last
+  picture. At the next start you choose *Continue* or *Start over*, even if
+  the MiSTer was switched off in between. On the main page *Continue
+  Playing* shows all remembered games with their picture. Works with NES,
+  SNES, PlayStation, Game Boy, Game Boy Advance and Master System. Dragend
+  uses savestate slot 4 for this, and only if it is free: a savestate of
+  your own there is left alone. With RetroAchievements in hardcore mode you
+  can only continue without achievements, and the dialog says so. Switch it
+  off under *System → Games & cores → Advanced → Remember where you
+  stopped*.
 - **New: own buttons and settings for a single game.** Switch on *Own
   settings* in the context menu (X on the pad, F1). Whatever you then change
   and save in the MiSTer menu while playing applies to that game only:

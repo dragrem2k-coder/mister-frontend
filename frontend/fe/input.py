@@ -3368,6 +3368,9 @@ class InputManager:
         ueberwacht (kbd_fds statt kbd_fd) - welche davon tatsaechlich
         die Tasten sendet, muss dadurch nicht mehr erraten werden."""
         down = set()              # (geraetepfad, code) gedrueckter Tasten
+        # Build 470: F1 laedt in Cores mit Savestates Platz 1 - wer damit
+        # aussteigt, steht nicht mehr da, wo er war (fe/stelle.py).
+        self.ausstieg_f1 = False
         combo_since = None
         # NEU: siehe ausfuehrlicher Kommentar an der eigentlichen
         # Protokollierstelle unten - eigenes Budget PRO Geraetepfad
@@ -3643,6 +3646,7 @@ class InputManager:
                         if _hid_report_has_f1_key(data):
                             LOG("wait_game_exit: F1 gedrueckt - steige "
                                 "SOFORT aus dem Core aus")
+                            self.ausstieg_f1 = True      # Build 470
                             return "hid_combo"
                         kbd_fds[fd] = _hid_report_has_exit_key(data)
                         any_held = any(kbd_fds.values())

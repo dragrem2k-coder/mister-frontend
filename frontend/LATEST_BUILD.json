@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-469",
-  "summary": "Neu: eigene Tasten und Einstellungen für ein einzelnes Spiel. Im Kontextmenü einschalten, im Spiel mit F12 einstellen und speichern. Spielstände und Erfolge bleiben, alle anderen Spiele auch.",
-  "details": "BUILD 469. Neu fe/eigen.py: Ein Spiel bekommt in der Startdatei einen eigenen Namen, MiSTer führt seine Einstellungen und Tasten dann getrennt. Eingehängt in write_mgl(), gemerkt in eigene_einstellungen.json. Kontextmenü, Spiel-Infos und eine Übersicht unter Spiele & Cores. Am MiSTer geprüft mit Standard- und RA-Core. Test: test_eigen_469.py."
+  "build_id": "2026-11-28-470",
+  "summary": "Neu: sofort weiterspielen. Dragend merkt sich beim Verlassen die Stelle samt Bild, auch über das Ausschalten hinweg. Für NES, SNES, PSX, Game Boy, GBA und Master System. Abschaltbar.",
+  "details": "BUILD 470. Neu fe/stelle.py: Beim Verlassen mit Pad-Kombination oder Esc drückt Dragend Alt+F4 (Savestate-Platz 4), liest das Bild direkt aus dem Bildspeicher und merkt sich beides. Beim nächsten Start fragt es Weiterspielen oder Neu starten, drückt F4 und prüft am Bild, ob es geklappt hat. Ein fremder Savestate auf Platz 4 bleibt unangetastet. Test: test_stelle_470.py."
 }

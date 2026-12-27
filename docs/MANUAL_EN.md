@@ -1774,6 +1774,7 @@ updates*, the RA core under *Advanced*):
 |---|---|---|
 | Core overview | `core_uebersicht` | A **read-only page listing every** installed core: folder, name, build and age in days. **OK** switches the sorting (age / name / folder), left/right pages. Anything older than a year is highlighted. The date comes from the file name on **your** card — the page deliberately says **nothing** about what is available online |
 | Choose the core per system | `cores` | If several builds of a core are on the card, you pick per system which one is launched — with left/right. "automatic" takes the newest. If the chosen file is missing because `update_all` cleared it away, the line says so and the choice falls back to automatic. **Since build 312 the page lists every system**, and the **filter button** (F6 / Select+L2) cycles *all*, *several builds* and *without core*. A gap reads "no core on the card"; systems with a RetroAchievements build are marked **[RA]** |
+| Remember where you stopped: ON/OFF | `stelle_an` | **Since build 470**, under *Advanced*, ON by default. Remember the spot and a picture when you leave a game and continue there at the next start. See section 8r-2. |
 | Games with own settings (N) | `eigen_liste` | **Since build 469**, under *Advanced*. The games you switched to own settings in the context menu. **OK** switches them off again. See section 8r-2. |
 | NES/SNES via RA core: AUTO/OFF | `ra_umgehung` | **Since build 378, default OFF from build 385.** Starts the NES/SNES standard and netplay core via the RA core. Not needed since build 385 – the cause was the index in the launch file (section 13h) |
 | Run update_all (cores and firmware) | `update_all` | Launches the **existing** script — nothing is reimplemented. The label names the last run ("23 days ago") so that "do I need this now?" can be answered without looking. If `update_all` is not installed, the line says that |
@@ -3112,6 +3113,8 @@ right here:
 - **Game info** — the info page (see below)
 - Manual for this game (when there is one)
 - **Core build for this game…** (when there is more than one)
+- **Delete remembered spot…** (since build 470, only if there is one – see
+  below)
 - **Own settings…** (since build 469 – see below)
 - Mark as favourite / remove from favourites
 - Mark as completed
@@ -3131,6 +3134,45 @@ right here:
   a group folder (e.g. *Appearance*) the group's introduction. Since
   build 462 in English when Dragend is set to English, otherwise in
   German.
+
+**Continue right where you stopped (build 470).** When you leave a game,
+Dragend remembers the spot and the last picture. There is nothing to switch
+on.
+
+1. Start a game from Dragend and play.
+2. Go back to Dragend with the **pad combination** or **Esc**. Remembering
+   takes half a second to two seconds depending on the system; the game runs
+   on for that moment.
+3. At the next start Dragend asks: **Continue** or **Start over**.
+
+- **Continue Playing on the main page** shows all games with a remembered spot
+  (twelve at most, newest first) with their last picture.
+- **It works with** NES, SNES, PlayStation, Game Boy, Game Boy Color, Game Boy
+  Advance and Master System. **Not** with Mega Drive, PC Engine, N64, Super
+  Game Boy, Virtual Boy, arcade, computers and netplay cores.
+- **Nothing is remembered** if you leave through the MiSTer menu (F12) or
+  simply switch off.
+- **Savestate slot 4** holds the spot. If you have a savestate of your own in
+  slot 4, Dragend leaves it alone and remembers nothing for that game.
+  Dragend never uses slots 1 to 3.
+- **"Spot not remembered – the picture was blank":** many games restart
+  themselves on L+R+Select+Start or skip an intro. If the picture is blank at
+  that moment, Dragend remembers nothing and keeps the old spot. Remedy: set
+  *System → Input & language → Exit on the pad* to **L+R+L2+R2**.
+- **Started over and left again within a minute:** the old spot stays.
+- **Your normal save game is newer?** Dragend warns you before you continue
+  from an older spot.
+- **RetroAchievements:** in hardcore mode the RA core does not load
+  savestates. You can then **continue without achievements** on the normal
+  core; the preselection is *Start over*. The Master System RA core writes no
+  savestates at all, so nothing is remembered there.
+- **Delete:** context menu (X or F1) → *Delete remembered spot…*. Your save
+  games stay.
+- **Switch off:** *System → Games & cores → Advanced → Remember where you
+  stopped*. Remembered spots are kept.
+
+The spot itself is in `/media/fat/savestates/<core>/`, the picture and the
+list in `/media/fat/frontend/stellen/`.
 
 **Own buttons and settings for one game (build 469).** MiSTer keeps buttons,
 filters and options per core. If you want to swap jump and shoot in one game,
@@ -4999,6 +5041,7 @@ does …") and it does not change with the language.
 | Computer check (C64, Amiga, CPC, DOS): what is there and what is missing (since build 330) | `computer_check` |
 | Delete games: OFF/ALLOWED (since build 451, section 13f) | `rom_loeschen_an` |
 | Game bin: N games, size (since build 451, appears with the switch or when something is in it) | `rom_papierkorb` |
+| *Advanced →* Remember where you stopped: ON/OFF (since build 470, section 8r-2) | `stelle_an` |
 | *Advanced →* Games with own settings (N) (since build 469, section 8r-2) | `eigen_liste` |
 | *Advanced →* Re-read changes automatically: ON/OFF | `romwacht_auto` |
 | *Advanced →* NES/SNES via RA core: AUTO/OFF | `ra_umgehung` |

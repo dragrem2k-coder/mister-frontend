@@ -123,8 +123,9 @@ names show the current state and move on to the next.
 - `Computer check`
 - `Delete games: OFF`
 
-### Games & cores → Advanced (4 entries)
+### Games & cores → Advanced (5 entries)
 
+- `Remember where you stopped: ON`
 - `Games with own settings (0)`
 - `Re-read changes automatically: ON`
 - `NES/SNES via RA core: OFF`
@@ -214,7 +215,7 @@ in question.
 
 - `Help / overview`
 - `Presentation`
-- `Dragend v5.4 - Build 469`
+- `Dragend v5.4 - Build 470`
 - `Secrets`
 - `Credits`
 
@@ -245,6 +246,7 @@ depends on where you are - a game, a folder or a category.
 - Show manual
 - Choose version...
 - Core build for this game...
+- Delete remembered spot...
 - Own settings: ON...
 - Remove from favourites
 - Mark as favourite
@@ -531,6 +533,7 @@ listed here, by the name of the module in the source code.
 - **spielstaende** - Back up game saves (build 369)
 - **startbild** - The boot logo, right away (build 450)
 - **startweg** - The way from power-on to Dragend: how long was MiSTer's OSD visible? (build 362)
+- **stelle** - Continue right where you stopped: savestate and last picture (build 470)
 - **system_texte** - The texts for "The system menu explained" (build 357)
 - **system_texte_en** - The English texts for "What does this do?" in the system menu (build 462)
 - **town** - Dragend Town - Dragend writes to a Discord channel (build 399)

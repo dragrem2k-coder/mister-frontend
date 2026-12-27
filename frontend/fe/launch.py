@@ -78,6 +78,19 @@ def index_aus_system(rbf, rom_path, ftype, index):
     return wert if wert else (ftype, index)
 
 
+# Build 470: was write_mgl() zuletzt geschrieben hat - fe/stelle.py muss
+# wissen, welches Spiel mit welchem Core gleich laeuft.
+_START = [None]
+
+
+def start_holen(pfad):
+    """{"rom", "rbf", "setname"} des Starts, der jetzt mit dieser
+    Startdatei beginnt - einmal. None bei Arcade, Computern, fertigen MGLs
+    und in der Vorfuehrung (merken=False)."""
+    start, _START[0] = _START[0], None
+    return start if pfad == MGL_TMP else None
+
+
 def write_mgl(rbf, rom_path, delay, ftype, index, setname=None,
               merken=True):
     """MGL-Startdatei erzeugen (Pfad-Konvention wie in mrext).
@@ -90,6 +103,7 @@ def write_mgl(rbf, rom_path, delay, ftype, index, setname=None,
     # Build 330: die Computer-Systeme (C64, Amiga, Amstrad, ao486) haben
     # Sonderfaelle - siehe mgl_inhalt() in fe/computer.py. Eine fertige
     # MGL einer Sammlung (0MHz-DOS) wird unveraendert gestartet.
+    _START[0] = None
     if ftype == "mgl":
         return rom_path
     # Build 385: der Index, den das MiSTer-Hauptprogramm jetzt verlangt.
@@ -143,6 +157,8 @@ def write_mgl(rbf, rom_path, delay, ftype, index, setname=None,
         # sind die Faelle, bei denen man das nachsehen will.
         _log("write_mgl: " + " ".join(sonder.split()))
         return MGL_TMP
+    if merken and ftype in ("f", "s"):
+        _START[0] = {"rom": rom_path, "rbf": rbf, "setname": setname or ""}
     # Build 469: eigene Tasten und Einstellungen fuer dieses Spiel. Hier und
     # nicht bei den sieben Aufrufern, damit kein Startweg sie vergisst.
     try:

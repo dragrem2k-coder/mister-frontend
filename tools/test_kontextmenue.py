@@ -184,6 +184,10 @@ class Attrappe(object):
         # Build 469: eigene Einstellungen - siehe test_eigen_469.py
         return False
 
+    def _stelle_von(self, _eintrag):
+        # Build 470: gemerkte Stelle - siehe test_stelle_470.py
+        return None
+
     def _town_bot(self):
         # Build 405: Town-Fenster nur mit Town-Bot (fertige Antwort)
         return getattr(self, "town_bot", False)
@@ -427,7 +431,8 @@ EIGENE = {"rom_loeschen", "verstecken", "buchstabe", "zufall_fav", "anleitung",
           "core_spiel", "spiel_info", "bewerten", "kultboy",
           "arcade_pruefen", "version_waehlen", "erklaerung",
           "town_netplay", "town_fenster", "town_meinungen", "aehnlich",
-          "eigen"}
+          "eigen", "stelle_weg"}
+# "stelle_weg" (Build 470): die gemerkte Stelle loeschen, nur hier.
 # "eigen" (Build 469): eigene Tasten und Einstellungen, nur hier.
 # "aehnlich" (Build 412): aehnliche Spiele, nur hier.
 # "town_meinungen" (Build 411): der Meinungskasten der Town, nur hier.

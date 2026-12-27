@@ -2051,6 +2051,7 @@ Diese Punkte stehen unter *Spiele & Cores* (`update_all` unter
 |---|---|---|
 | Core je System wählen | `cores` | Liegen mehrere Fassungen eines Cores auf der Karte, wählst du hier je System die, die gestartet wird — mit links/rechts. „automatisch" nimmt die neueste. Fehlt die gewählte Datei, weil `update_all` sie weggeräumt hat, sagt die Zeile das und es wird automatisch gewählt. **Seit Build 312 zeigt die Seite alle Systeme**, und die **Filtertaste** (F6 / Select+L2) schaltet zwischen *alle*, *mehrere Fassungen* und *ohne Core* um. Eine Lücke heißt „kein Core auf der Karte"; hinter Systemen mit RetroAchievements-Fassung steht **[RA]** |
 | NES/SNES über RA-Core: AUTOMATISCH/AUS | `ra_umgehung` | **Seit Build 378, ab Build 385 Vorgabe AUS.** Startet Standard- und Netplay-Core von NES/SNES über den RA-Core. Seit Build 385 nicht mehr nötig – die Ursache war der index in der Startdatei (Abschnitt 13h) |
+| Stelle im Spiel merken: AN/AUS | `stelle_an` | **Seit Build 470**, unter *Erweitert*, ab Werk AN. Beim Verlassen eines Spiels die Stelle samt Bild merken und beim nächsten Start dort weitermachen. Siehe Abschnitt 8r-2. |
 | Spiele mit eigenen Einstellungen (N) | `eigen_liste` | **Seit Build 469**, unter *Erweitert*. Die Spiele, für die du im Kontextmenü eigene Einstellungen eingeschaltet hast. **OK** schaltet sie dort wieder aus. Siehe Abschnitt 8r-2. |
 | Core-Übersicht | `core_uebersicht` | Eine **Leseseite mit allen** installierten Cores: Ordner, Name, Fassung und Alter in Tagen. **OK** wechselt die Sortierung (Alter / Name / Ordner), links/rechts blättert seitenweise. Alles älter als ein Jahr ist farbig hervorgehoben. Das Datum kommt aus dem Dateinamen auf **deiner** Karte — die Seite sagt bewusst **nichts** darüber, was es im Netz gibt (siehe unten) |
 | update_all | `update_all` | Startet das **vorhandene** Skript — nachgebaut wird nichts. Die Beschriftung nennt den letzten Lauf („vor 23 Tagen"), damit die Frage „brauche ich das jetzt?" ohne Nachsehen zu beantworten ist. Ist `update_all` nicht installiert, sagt die Zeile das |
@@ -3478,6 +3479,8 @@ dieser Stelle gerade geht:
 - **Version wählen… (n)** (wenn das Spiel in mehreren Fassungen
   vorliegt, seit Build 360 – siehe unten)
 - **Core-Fassung für dieses Spiel…** (wenn es mehr als eine gibt)
+- **Gemerkte Stelle löschen…** (seit Build 470, nur wenn es eine gibt –
+  siehe unten)
 - **Eigene Einstellungen…** (seit Build 469 – siehe unten)
 - Als Favorit merken / Favorit entfernen
 - Als durchgespielt merken
@@ -3494,6 +3497,47 @@ dieser Stelle gerade geht:
   mit Vorgabe und Hinweisen; auf einem Gruppenordner (etwa *Aussehen*)
   die Einleitung der Gruppe. Steht Dragend auf Englisch, erscheinen die
   Texte seit Build 462 auf Englisch.
+
+**Sofort weiterspielen (Build 470).** Dragend merkt sich beim Verlassen die
+Stelle, an der du aufhörst, und das letzte Bild dazu. Einschalten musst du
+nichts.
+
+1. Spiel über Dragend starten und spielen.
+2. Mit der **Pad-Kombination** oder **Esc** zurück zu Dragend. Das Merken
+   dauert je nach System eine halbe bis zwei Sekunden, das Spiel läuft dabei
+   kurz weiter.
+3. Beim nächsten Start fragt Dragend: **Weiterspielen** oder **Neu starten**.
+
+- **Weiterspielen auf der Hauptseite** zeigt alle Spiele mit gemerkter Stelle
+  (höchstens zwölf, das neueste zuerst) mit ihrem letzten Bild.
+- **Es geht bei** NES, SNES, PlayStation, Game Boy, Game Boy Color, Game Boy
+  Advance und Master System. **Nicht** bei Mega Drive, PC Engine, N64, Super
+  Game Boy, Virtual Boy, Arcade, Computern und Netplay-Cores.
+- **Nicht gemerkt wird**, wenn du über F12 ins MiSTer-Menü gehst oder einfach
+  ausschaltest.
+- **Savestate-Platz 4.** Dort liegt die Stelle. Hast du auf Platz 4 selbst
+  einen Savestate, fasst Dragend ihn nicht an und merkt sich für dieses Spiel
+  nichts. Die Plätze 1 bis 3 benutzt Dragend nie.
+- **„Stelle nicht gemerkt – das Bild war leer“:** Viele Spiele starten bei
+  L+R+Select+Start selbst neu oder brechen einen Vorspann ab. Ist das Bild in
+  dem Moment leer, merkt sich Dragend nichts und behält die alte Stelle.
+  Abhilfe: *System → Eingabe & Sprache → Ausstieg am Pad* auf **L+R+L2+R2**
+  stellen.
+- **Neu gestartet und nach weniger als einer Minute wieder weg:** Die alte
+  Stelle bleibt.
+- **Dein normaler Spielstand ist neuer?** Dann warnt Dragend, bevor du an
+  einer älteren Stelle weitermachst.
+- **RetroAchievements:** Im Hardcore-Modus lässt der RA-Core keine Savestates
+  laden. Zur Wahl steht dann **Weiterspielen ohne Erfolge** mit dem normalen
+  Core, voreingestellt ist *Neu starten*. Der RA-Core des Master Systems
+  schreibt gar keine Savestates, dort merkt sich Dragend nichts.
+- **Löschen:** Kontextmenü (X oder F1) → *Gemerkte Stelle löschen…*. Deine
+  Spielstände bleiben.
+- **Abschalten:** *System → Spiele & Cores → Erweitert → Stelle im Spiel
+  merken*. Gemerkte Stellen bleiben dabei liegen.
+
+Die Stelle selbst liegt in `/media/fat/savestates/<Core>/`, das Bild und die
+Liste in `/media/fat/frontend/stellen/`.
 
 **Eigene Tasten und Einstellungen für ein Spiel (Build 469).** MiSTer merkt
 sich Tasten, Filter und Optionen je Core. Wer etwa in einem Spiel springen und
@@ -5500,6 +5544,7 @@ passiert …"), und er ändert sich nicht mit der Sprache.
 | Computer-Check (C64, Amiga, CPC, DOS): was da ist und was fehlt (seit Build 330) | `computer_check` |
 | Spiele löschen: AUS/ERLAUBT (seit Build 451, Abschnitt 13f) | `rom_loeschen_an` |
 | Papierkorb: N Spiele, Größe (seit Build 451, erscheint mit dem Schalter oder wenn etwas darin liegt) | `rom_papierkorb` |
+| *Erweitert →* Stelle im Spiel merken: AN/AUS (seit Build 470, Abschnitt 8r-2) | `stelle_an` |
 | *Erweitert →* Spiele mit eigenen Einstellungen (N) (seit Build 469, Abschnitt 8r-2) | `eigen_liste` |
 | *Erweitert →* Änderungen automatisch nachlesen: AN/AUS | `romwacht_auto` |
 | *Erweitert →* NES/SNES über RA-Core: AUTOMATISCH/AUS | `ra_umgehung` |

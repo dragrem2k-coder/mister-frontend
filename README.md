@@ -335,6 +335,7 @@ win.
 | **JPEG thumbnails** | Large thumbnails are stored compactly — folders open noticeably faster |
 | **Scan protection** | Symlink loops and excessive nesting are detected instead of followed forever |
 | **`update_all` from the menu** | Launches the existing script; the label names the last run (“23 days ago”) |
+| **Continue where you stopped** | Dragend remembers the spot and a picture when you leave a game and continues there, even after switching off. NES, SNES, PSX, Game Boy, GBA, Master System |
 | **Own settings per game** | Buttons, filters and core options for one single game, switched on in the context menu. Save games and achievements stay |
 | **Core browser** | Pick the core build per system, with a warning when `update_all` has deleted the chosen file |
 | **Core updates: what’s new** | After an `update_all` run: which cores are new, changed or gone. Its log is **not** parsed — what is compared is the state of the core folders before and after, which is correct whatever version of `update_all` you have |

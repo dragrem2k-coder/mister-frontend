@@ -334,6 +334,7 @@ Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
 | **Miniaturen als JPEG** | Große Miniaturen werden platzsparend abgelegt — Ordner öffnen sich merkbar schneller |
 | **Schutz beim Einlesen** | Symlink-Schleifen und zu tiefe Verschachtelungen werden erkannt statt endlos verfolgt |
 | **`update_all` aus dem Menü** | Startet das vorhandene Skript; die Beschriftung nennt den letzten Lauf („vor 23 Tagen“) |
+| **Sofort weiterspielen** | Dragend merkt sich beim Verlassen die Stelle samt Bild und macht dort weiter, auch nach dem Ausschalten. NES, SNES, PSX, Game Boy, GBA, Master System |
 | **Eigene Einstellungen je Spiel** | Tasten, Filter und Core-Optionen nur für ein einzelnes Spiel, einzuschalten im Kontextmenü. Spielstände und Erfolge bleiben |
 | **Core-Browser** | Je System die Core-Fassung wählen, mit Warnung, wenn die gewählte Datei von `update_all` gelöscht wurde |
 | **Core-Updates: was ist neu** | Nach einem `update_all`-Lauf: welche Cores neu sind, geändert oder weg. Das Protokoll von `update_all` wird dafür **nicht** gelesen — verglichen wird der Stand der Core-Ordner vorher und nachher, und der ist richtig, egal in welcher Fassung `update_all` vorliegt |

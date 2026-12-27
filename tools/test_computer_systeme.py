@@ -445,6 +445,9 @@ try:
     for marke, was in (("record_recent(label, arg)", "Spielliste"),
                        ("record_recent(name, rand_arg)", "Zufallsstart")):
         stellen = [m.start() for m in re.finditer(re.escape(marke), q)]
+        # Build 470: _stelle_starten() gibt es nur fuer Konsolen
+        stellen = [i for i in stellen
+                   if "def _stelle_starten(" not in q[max(0, i - 900):i]]
         ohne = [i for i in stellen
                 if not re.search(r"self\._computer_hinweis\((syskey|sk), "
                                  r"ext, rom\)", q[max(0, i - 600):i])]

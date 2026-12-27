@@ -16495,3 +16495,25 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   Grundbelegung.
 - `test_kontextmenue.py`: Eine neue Attrappe braucht `_eigen_moeglich()`.
 - PRUEFUNG: `test_eigen_469.py`.
+
+## Nachtrag Build 470: sofort weiterspielen
+
+- NEU `fe/stelle.py`. `write_mgl()` meldet Spiel und Core
+  (`start_holen()`), `run_core()` haelt daraus eine `Sitzung`: vor dem Start
+  anlegen, nach dem Start laden, VOR `launch_core(MENU_RBF)` merken, im Menue
+  den Spielstand vergleichen.
+- TASTEN ueber die virtuelle Tastatur (`akkord()`): Alt+F4 speichert Platz 4,
+  F4 laedt ihn. Sie entsteht vor dem Start des Spiels.
+- PLATZ 4 nur, wenn er leer oder von uns ist. Erkannt am Inhalt
+  (`abdruck()`), nicht an der Uhrzeit.
+- DAS BILD aus dem Speicher des Scalers (0x20000000, nur lesen). Dieselbe
+  Quelle sagt nach F4, ob das Laden geklappt hat (`signatur()`).
+- SCHWARZES BILD nach der Pad-Kombination heisst "das Spiel hat sich neu
+  gestartet": nichts merken, die alte Stelle behalten, einmal erklaeren.
+- `cover_quelle()` liefert unter "Weiterspielen" das Bild der Stelle. Der
+  Roehrenprozess des OSD liest dafuer dieselbe Datei.
+- NEUER CORE: `KERNE` ergaenzen, vorher am Geraet pruefen, dass das Bild nach
+  dem Laden wirklich weiterlaeuft (Virtual Boy bleibt schwarz).
+- `_harness.py` haelt `time.monotonic()` an; `test_stelle_470.py` braucht eine
+  laufende Uhr und stellt sie zurueck.
+- PRUEFUNG: `test_stelle_470.py`.

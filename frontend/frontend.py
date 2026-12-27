@@ -1627,6 +1627,8 @@ import fe.verwaltung as VW                             # Build 387
 import fe.system_texte as SYSTEXTE
 import fe.menue_ordnung as EINST_ORDNUNG        # Build 468
 import fe.eigen as EIGEN                        # Build 469
+import fe.stelle as STELLE                      # Build 470
+import fe.virtuelle_tastatur as VTAST
 import fe.corestand as CSTAND
 import fe.zaparoo as ZAP
 from fe.prewarm import (PREWARMER, Doppelkern,
@@ -1654,7 +1656,7 @@ from fe.scan import (
 
 import fe.anleitung as ANLEITUNG
 from fe.launch import (write_mgl, scan_scripts, current_core, launch_core,
-                       disc_geschwister, MGL_TMP)
+                       disc_geschwister, start_holen, MGL_TMP)
 
 def _has_network():
     """Prueft, ob irgendein Netzwerk-Interface eine Adresse hat -
@@ -3513,8 +3515,9 @@ class Frontend:
         continue_game = find_continue_game()
         if hasattr(self, "_t_letzte_marke"):
             self._startmarke("davon find_continue_game()")
-        if continue_game:
-            self.cats.insert(0, (t("continue_cat"), _wrap_flat([continue_game]), None))
+        continue_items = self._weiterspielen_liste(continue_game)
+        if continue_items:
+            self.cats.insert(0, (t("continue_cat"), _wrap_flat(continue_items), None))
 
         # "Zuletzt gespielt": hat ein externes Skript einen _*-Ordner per
         # RECENT_MARKER gekennzeichnet, ist DER die Quelle (korrekte
@@ -4193,6 +4196,23 @@ class Frontend:
             if self.item_i >= len(display):
                 self.item_i = max(0, len(display) - 1)
 
+    @staticmethod
+    def _weiterspielen_liste(vorschlag):
+        """Was unter "Weiterspielen" steht: wie bisher der eine Vorschlag,
+        dahinter die Spiele mit gemerkter Stelle (Build 470), die neueste
+        zuerst."""
+        items = [vorschlag] if vorschlag else []
+        try:
+            if STELLE.an():
+                da = {EIGEN.schluessel(i[2][0]) for i in items
+                      if i[1] == "game"}
+                items += [i for i in STELLE.spiele()
+                          if EIGEN.schluessel(i[2][0]) not in da]
+        except Exception:                                # noqa: BLE001
+            LOG("Weiterspielen: Stellen nicht gelesen:\n"
+                + traceback.format_exc())
+        return items
+
     def _sync_recent_category(self):
         """Nach der Rueckkehr aus einem Spiel (run_core()) 'Weiterspielen'
         und 'Zuletzt gespielt' in self.cats aktuell halten - OHNE die
@@ -4241,8 +4261,9 @@ class Frontend:
         # falls kein "Weiterspielen"-Vorschlag vorhanden ist).
         if recent_items:
             self.cats.insert(0, (recent_name, _wrap_flat(recent_items), None))
-        if continue_game:
-            self.cats.insert(0, (continue_name, _wrap_flat([continue_game]), None))
+        continue_items = self._weiterspielen_liste(continue_game)
+        if continue_items:
+            self.cats.insert(0, (continue_name, _wrap_flat(continue_items), None))
         # Und danach die eigene Reihenfolge wieder darueber (Build
         # 250) - aus demselben Grund wie in _sync_favorites_category():
         # die beiden insert(0, ...) oben sind hart, und ohne diesen
@@ -4750,6 +4771,9 @@ class Frontend:
                 # Dieselbe Regel wie bei der Anleitung drei Zeilen
                 # weiter oben und bei cores_bildschirm().
                 eintraege.append((t("ctx_core_spiel"), "core_spiel"))
+            if self._stelle_von(markiert):
+                # Build 470: sofort weiterspielen (fe/stelle.py)
+                eintraege.append((t("ctx_stelle_weg"), "stelle_weg"))
             if self._eigen_moeglich(markiert):
                 # Build 469: eigene Tasten und Einstellungen (fe/eigen.py)
                 eintraege.append((t("ctx_eigen_an" if EIGEN.an(markiert[2][0])
@@ -4962,6 +4986,9 @@ class Frontend:
                        else t("info_unbekannt")))
         if core:
             fakten.append((t("info_core"), str(core).rsplit("/", 1)[-1]))
+        _stelle = self._stelle_text(markiert)            # Build 470
+        if _stelle:
+            fakten.append((t("info_stelle"), _stelle))
         if self._eigen_moeglich(markiert) and EIGEN.an(rom):
             # Build 469: eine eigene Zeile, hinter "Markiert" wurde es
             # abgeschnitten.
@@ -5203,6 +5230,168 @@ class Frontend:
                                 str(neu).rsplit("/", 1)[-1]))
         else:
             self.draw(message=t("corespiel_auto_gesetzt"))
+
+    # ------------------------------------------------------------------
+    # SOFORT WEITERSPIELEN (Build 470, siehe fe/stelle.py)
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _stelle_von(item):
+        """Die gemerkte Stelle dieses Eintrags - oder None. Wie beim Core
+        je Spiel alles in einem try."""
+        try:
+            if (not item or len(item) < 3 or item[1] != "game"
+                    or not STELLE.an()):
+                return None
+            return STELLE.eintrag(item[2][0])
+        except Exception:                                # noqa: BLE001
+            return None
+
+    def _stelle_text(self, item):
+        """Die Zeile im Steckbrief: gemerkt, Platz belegt - oder nichts."""
+        if self._stelle_von(item):
+            return t("info_stelle_da")
+        try:
+            rom, _ext, _sk, rbf, (_dl, ftype, _ix) = item[2]
+            if (item[1] == "game" and STELLE.an()
+                    and STELLE.moeglich(rom, rbf, ftype)
+                    and os.path.exists(STELLE.platz_datei(rom, rbf))):
+                return t("info_stelle_belegt")
+        except Exception:                                # noqa: BLE001
+            pass
+        return None
+
+    def _stelle_fragen(self, label, arg):
+        """Beim Start eines Spiels mit gemerkter Stelle. Liefert "neu"
+        (auch ohne Stelle), None fuer Zurueck - oder das Paar (Eintrag,
+        ohne_erfolge) fuer _stelle_starten()."""
+        e = self._stelle_von((label, "game", arg))
+        if not e:
+            return "neu"
+        mit_ra = str(e.get("setname") or "").startswith("RA_")
+        # Der RA-Core laesst im Hardcore-Modus keinen Savestate laden
+        gesperrt = mit_ra and (
+            RASET.schalter_lesen("hardcore", False)
+            or RASET.schalter_lesen("force_hardcore", False))
+        zeilen, zuerst = [], 0
+        try:
+            if e["zeit"] > 1700000000:  # sonst ging die Uhr noch nicht
+                zeilen.append(t("stelle_vom", time.strftime(
+                    t("stelle_datum"), time.localtime(e["zeit"]))))
+        except (ValueError, OSError, OverflowError):
+            pass
+        if gesperrt:
+            zeilen, zuerst = [t("stelle_hardcore")], 1
+        # Mit dem Standard-Core gemerkt, sonst aber mit dem RA-Core
+        # gespielt: auch dann soll "ohne Erfolge" dastehen
+        ohne = gesperrt or not mit_ra and str((
+            load_last_core_choice(label) or ("", ""))[1]).startswith("RA_")
+        if STELLE.veraltet(e):
+            zeilen, zuerst = zeilen[-1:] + [t("stelle_veraltet")], 1
+        wahl = self._wizard_choice(
+            t("stelle_titel", label),
+            [t("stelle_ohne_ra" if ohne else "stelle_weiter"),
+             t("stelle_neu")],
+            initial=zuerst, hint_key="choice_hint_plain", lines=zeilen)
+        self._force_full_redraw = True
+        if wahl is None:
+            return None
+        return "neu" if wahl == 1 else (e, gesperrt)
+
+    def _stelle_starten(self, label, arg, e, ohne_erfolge):
+        """Das Spiel an der gemerkten Stelle starten."""
+        _rom, _ext, syskey, rbf, (dl, ft, ix) = arg
+        setname = e.get("setname") or None
+        mit_ra = str(setname or "").startswith("RA_")
+        if ohne_erfolge or (mit_ra and not find_ra_core(syskey)):
+            mit_ra, setname = False, None
+            rbf = CORES.aufloesen_spiel(e["rom"], syskey, rbf)
+        else:
+            rbf = e["rbf"]
+        LOG("Spielstart: %s (%s) an der gemerkten Stelle%s"
+            % (label, syskey, " ohne Erfolge" if ohne_erfolge else ""))
+        record_recent(label, arg)
+        mgl = write_mgl(rbf, e["rom"], dl, ft, ix, setname=setname)
+        self.run_core(mgl, label=label, syskey=syskey, ra=mit_ra,
+                      weiter=True)
+
+    def _stelle_beginnen(self, path, label, weiter):
+        """Fuer run_core(): die Sitzung, die beim Verlassen die Stelle
+        merkt - oder None (aus, Core ohne Savestates, Vorfuehrung). Die
+        virtuelle Tastatur entsteht hier, VOR dem Start: MiSTer soll sie
+        nicht erst mitten im Spiel entdecken."""
+        start = start_holen(path)
+        try:
+            if not (start and label and STELLE.an()
+                    and STELLE.moeglich(start["rom"], start["rbf"])):
+                return None
+            arg = next((e[2] for e in load_recent() if e[0] == label), None)
+            if not arg or VTAST.holen() is None:
+                return None
+            return STELLE.Sitzung(start, label, arg, VTAST.akkord,
+                                  weiter=weiter,
+                                  geschwister=disc_geschwister)
+        except Exception:                                # noqa: BLE001
+            LOG("Weiterspielen: nicht vorbereitet:\n"
+                + traceback.format_exc())
+            return None
+
+    def _stelle_merken(self, sitzung, res):
+        """Fuer run_core(): kurz vor dem Wechsel ins Menue."""
+        if sitzung is None:
+            return False
+        t0 = time.monotonic()
+        try:
+            weg = "f1" if getattr(self.inp, "ausstieg_f1", False) else res
+            ok = sitzung.merken(weg)
+        except Exception:                                # noqa: BLE001
+            LOG("Weiterspielen: nicht gemerkt:\n" + traceback.format_exc())
+            return False
+        LOG("Weiterspielen: %s in %.1f s" % (
+            "Stelle gemerkt" if ok
+            else "nichts gemerkt (%s)" % sitzung.grund,
+            time.monotonic() - t0))
+        return ok
+
+    def _stelle_erklaeren(self, sitzung):
+        """Nach der Rueckkehr: warum nichts gemerkt wurde - nur, wenn der
+        Spieler etwas daran aendern kann, und jeden Grund nur einmal,
+        solange Dragend laeuft."""
+        grund = getattr(sitzung, "grund", "")
+        gesagt = self.__dict__.setdefault("_stelle_gesagt", set())
+        if grund not in ("neustart", "platz") or grund in gesagt:
+            return
+        if grund == "neustart" and any(
+                getattr(d, "ausstieg_art", None) == "schultern"
+                for d in list(self.inp.devices.values())):
+            return              # dort steht schon, was der Hinweis raet
+        gesagt.add(grund)
+        try:
+            self._wizard_info(t("stelle_nicht_titel"),
+                              [t("stelle_nicht_%s_1" % grund),
+                               t("stelle_nicht_%s_2" % grund)],
+                              skippable=False)
+            self._force_full_redraw = True
+            self.draw()
+        except Exception:                                # noqa: BLE001
+            LOG("Weiterspielen:\n" + traceback.format_exc())
+
+    def stelle_weg_dialog(self):
+        """Kontextmenue: die gemerkte Stelle loeschen. Liefert die
+        Meldung."""
+        items = self._display_items()
+        markiert = items[self.item_i] if items else None
+        if not self._stelle_von(markiert):
+            return None
+        if self._wizard_choice(
+                t("stelle_titel", markiert[0]),
+                [t("stelle_weg_ja"), t("stelle_weg_nein")], initial=1,
+                hint_key="choice_hint_plain",
+                lines=[t("stelle_weg_text")]) != 0:
+            return None
+        STELLE.vergessen(markiert[2][0])
+        LOG("Weiterspielen: Stelle geloescht: %s" % markiert[0])
+        self._sync_recent_category()
+        return t("stelle_ist_weg")
 
     @staticmethod
     def _eigen_moeglich(item):
@@ -19917,6 +20106,16 @@ class Frontend:
                 anders = docs_bildart(syskey, name, gewaehlt)
                 if anders:
                     return anders
+        # Build 470: unter "Weiterspielen" das letzte Bild des Spiels
+        try:
+            if (self.cats[self.cat_i][0] == t("continue_cat")
+                    and not (art and art.get((syskey, name)))
+                    and STELLE.an()):
+                stelle = STELLE.bild(syskey, name)
+                if stelle:
+                    return stelle
+        except (AttributeError, IndexError, KeyError, TypeError):
+            pass
         if self.fb.height >= 720:
             return _art_path_in(ART_HD, syskey, name)
         sd = art_path(syskey, name)
@@ -24204,7 +24403,7 @@ class Frontend:
         return ergebnis
 
     def run_core(self, path, label=None, syskey=None, ra=False,
-                 vorfuehrung=None, attract=False):
+                 vorfuehrung=None, attract=False, weiter=False):
         """label (optional): Anzeigename fuer die Spielzeit-Aufzeichnung
         (siehe record_playtime()) - nur die Zeit vom bestaetigten Core-
         Start bis zur Rueckkehr ins Menue zaehlt, Ladezeiten und
@@ -24222,9 +24421,13 @@ class Frontend:
         Modus mit Gameplay - dann beendet JEDE Taste das Spiel (siehe
         wait_game_exit(jede_taste=True)). Wie es endete, steht danach in
         self._attract_ausstieg ("vorfuehrung" = Zeit um, "taste", eine
-        der Kombinationen, "menu" oder "nicht_gestartet")."""
+        der Kombinationen, "menu" oder "nicht_gestartet").
+
+        weiter (Build 470): an der gemerkten Stelle weitermachen."""
         self._attract_ausstieg = None
         self._rueckkehr_wache_stoppen()     # Build 363
+        _sitzung = self._stelle_beginnen(path, label, weiter)
+        _gemerkt = False
         SPST.abbrechen()                    # Build 369: Spiel schreibt gleich
         self.music.pause_for_core()
         # Build 383: der Ladebildschirm - nach der Musikpause (sein Klang
@@ -24298,6 +24501,8 @@ class Frontend:
             self.music.resume_after_core()
             self.back_to_frontend()
             return
+        if _sitzung is not None:            # Build 470
+            _sitzung.gestartet()
         # Build 343: was das Frontend belegt, WAEHREND das Spiel laeuft -
         # es bleibt im Speicher, um den Ausstieg zu erkennen und danach
         # sofort wieder da zu sein. Gemessen jetzt, gemerkt mit der
@@ -24407,6 +24612,7 @@ class Frontend:
                      "pad_combo": "Start+Select+L+R am Pad erkannt - "
                                   "zurueck ins Menue"}[res])
                 _rk_ausstieg = time.monotonic()
+                _gemerkt = self._stelle_merken(_sitzung, res)
                 launch_core(MENU_RBF)
                 t1 = time.monotonic()
                 while current_core() != "MENU" and time.monotonic() - t1 < 10:
@@ -24460,6 +24666,11 @@ class Frontend:
         # ab: normaler Kategorie-Start, Zufalls-Zock, F11-Schnellstart),
         # statt an jeder record_recent()-Stelle einzeln.
         #
+        if _sitzung is not None:            # Build 470
+            try:
+                _sitzung.im_menue(_gemerkt)
+            except Exception:                            # noqa: BLE001
+                LOG("Weiterspielen:\n" + traceback.format_exc())
         # BUILD 344: VOR die Pause gezogen - reine Daten, kein Ton, kein
         # Bildschirm. Siehe RUECKKEHR_PAUSE.
         self._sync_recent_category()
@@ -24507,6 +24718,7 @@ class Frontend:
             return
         self._rueckkehr_merken(_rk_menue, _rk_pause, _rk_btf, _rk_bild,
                                _rk_weg, _rk_ausstieg, _rk_speicher)
+        self._stelle_erklaeren(_sitzung)        # Build 470
         # Build 377 zeigte hier nach einer Rueckkehr ueber das OSD einen
         # Hinweis zu Pads im Xbox-Modus. Seit Build 380 liest das Frontend
         # die Kombination ueber den Tastenzustand (EVIOCGKEY, siehe
@@ -38865,6 +39077,16 @@ class Frontend:
                             self._force_full_redraw = True
                             self.draw()
                         continue
+                    if gewaehlt == "stelle_weg":         # Build 470
+                        try:
+                            meldung = self.stelle_weg_dialog()
+                        except Exception:                # noqa: BLE001
+                            LOG("stelle_weg_dialog CRASH:\n"
+                                + traceback.format_exc())
+                            meldung = t("eigen_fehler")
+                        self._force_full_redraw = True
+                        self.draw(message=meldung)
+                        continue
                     if gewaehlt == "eigen":              # Build 469
                         try:
                             meldung = self.eigen_dialog()
@@ -39348,6 +39570,20 @@ class Frontend:
                             continue
                         elif kind == "game":
                             rom, ext, syskey, rbf, (dl, ft, ix) = arg
+                            # Build 470: gemerkte Stelle? Vor der Frage nach
+                            # Disc und Core - beides steht dann fest.
+                            try:
+                                _st = self._stelle_fragen(label, arg)
+                            except Exception:            # noqa: BLE001
+                                LOG("_stelle_fragen CRASH:\n"
+                                    + traceback.format_exc())
+                                _st = "neu"
+                            if _st is None:
+                                self.draw()
+                                continue
+                            if _st != "neu":
+                                self._stelle_starten(label, arg, *_st)
+                                continue
                             # NEU (Build 259): mehrteiliges Spiel? Dann
                             # fragen, welche Disc. Die Liste wird ERST
                             # HIER gesucht (ein os.listdir, und nur bei
@@ -40024,6 +40260,10 @@ class Frontend:
                             self._refresh_system_category()
                         elif kind == "versteckt":
                             self.versteckte_zeigen()
+                            self._refresh_system_category()
+                        elif kind == "stelle_an":        # Build 470
+                            STELLE.umschalten()
+                            self._sync_recent_category()
                             self._refresh_system_category()
                         elif kind == "eigen_liste":      # Build 469
                             try:

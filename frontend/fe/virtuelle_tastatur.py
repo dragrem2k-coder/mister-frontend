@@ -85,8 +85,7 @@ def holen(pfad=None, schlaf=time.sleep):
             pass
         return None
     _fd = fd
-    LOG("Virtuelle Tastatur: angelegt ('%s') - kein vorhandenes Geraet "
-        "kann F9 senden" % NAME)
+    LOG("Virtuelle Tastatur: angelegt ('%s')" % NAME)
     if ANLEGEN_PAUSE > 0:
         schlaf(ANLEGEN_PAUSE)
     return fd
@@ -103,6 +102,25 @@ def senden(code, halt=0.05, schlaf=time.sleep):
                      + struct.pack(EVENT_FMT, 0, 0, EV_SYN, 0, 0))
             if halt > 0:
                 schlaf(halt)
+        return True
+    except OSError as e:
+        LOG("Virtuelle Tastatur: senden fehlgeschlagen: %s" % e)
+        schliessen()
+        return False
+
+
+def akkord(codes, abstand=0.05, halt=0.08, schlaf=time.sleep):
+    """Mehrere Tasten zusammen (Build 470: Alt+F4 im laufenden Spiel) -
+    nacheinander gedrueckt, in umgekehrter Folge losgelassen."""
+    fd = holen(schlaf=schlaf)
+    if fd is None:
+        return False
+    folge = [(c, 1) for c in codes] + [(c, 0) for c in reversed(codes)]
+    try:
+        for i, (code, wert) in enumerate(folge):
+            os.write(fd, struct.pack(EVENT_FMT, 0, 0, EV_KEY, code, wert)
+                     + struct.pack(EVENT_FMT, 0, 0, EV_SYN, 0, 0))
+            schlaf(halt if i == len(codes) - 1 else abstand)
         return True
     except OSError as e:
         LOG("Virtuelle Tastatur: senden fehlgeschlagen: %s" % e)

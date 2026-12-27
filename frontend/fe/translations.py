@@ -2112,6 +2112,57 @@ TRANSLATIONS = {
     "corespiel_fehler": {
         "en": "The choice could not be saved",
         "de": "Die Wahl konnte nicht gespeichert werden"},
+    # Build 470: sofort weiterspielen (fe/stelle.py)
+    "sys_stelle_an": {"en": "Remember where you stopped: ON",
+                      "de": "Stelle im Spiel merken: AN"},
+    "sys_stelle_aus": {"en": "Remember where you stopped: OFF",
+                       "de": "Stelle im Spiel merken: AUS"},
+    "stelle_titel": {"en": "Continue: %s", "de": "Weiterspielen: %s"},
+    "stelle_weiter": {"en": "Continue", "de": "Weiterspielen"},
+    "stelle_ohne_ra": {"en": "Continue without achievements",
+                       "de": "Weiterspielen ohne Erfolge"},
+    "stelle_neu": {"en": "Start over", "de": "Neu starten"},
+    # Zusammen hoechstens drei Zeilen auf der Roehre (rund 34 Zeichen)
+    "stelle_vom": {"en": "Saved on %s.", "de": "Gemerkt am %s."},
+    "stelle_datum": {"en": "%Y-%m-%d, %H:%M", "de": "%d.%m.%Y, %H:%M"},
+    "stelle_hardcore": {
+        "en": "Hardcore mode does not allow it with achievements.",
+        "de": "Mit Erfolgen erlaubt es der Hardcore-Modus nicht."},
+    "stelle_veraltet": {
+        "en": "Careful: your normal save game is newer.",
+        "de": "Achtung: Dein normaler Spielstand ist neuer."},
+    # Je Seite zusammen hoechstens fuenf Zeilen auf der Roehre
+    "stelle_nicht_titel": {"en": "Spot not remembered",
+                           "de": "Stelle nicht gemerkt"},
+    "stelle_nicht_neustart_1": {
+        "en": "The picture was blank. Many games restart on "
+              "L+R+Select+Start.",
+        "de": "Das Bild war leer. Viele Spiele starten bei "
+              "L+R+Select+Start neu."},
+    "stelle_nicht_neustart_2": {
+        "en": "Remedy: System > Input & language > Exit on the pad: L+R+L2+R2.",
+        "de": "Abhilfe: System > Eingabe & Sprache > Ausstieg am Pad: L+R+L2+R2."},
+    "stelle_nicht_platz_1": {
+        "en": "Your own savestate is in slot 4. Dragend does not touch it.",
+        "de": "Auf Platz 4 liegt ein Savestate von dir. Dragend rührt ihn "
+              "nicht an."},
+    "stelle_nicht_platz_2": {
+        "en": "If you do not need it, delete it in savestates/.",
+        "de": "Brauchst du ihn nicht mehr, lösche ihn unter savestates/."},
+    "ctx_stelle_weg": {"en": "Delete remembered spot...",
+                       "de": "Gemerkte Stelle löschen..."},
+    "stelle_weg_text": {
+        "en": "Only Dragend's savestate is deleted, your save games stay.",
+        "de": "Nur Dragends Savestate geht weg, deine Spielstände "
+              "bleiben."},
+    "stelle_weg_ja": {"en": "Delete", "de": "Löschen"},
+    "stelle_weg_nein": {"en": "Back", "de": "Zurück"},
+    "stelle_ist_weg": {"en": "The remembered spot is deleted.",
+                       "de": "Die gemerkte Stelle ist gelöscht."},
+    "info_stelle": {"en": "Spot", "de": "Stelle"},
+    "info_stelle_da": {"en": "remembered", "de": "gemerkt"},
+    "info_stelle_belegt": {"en": "slot 4 is taken",
+                           "de": "Platz 4 ist belegt"},
     # Build 469: eigene Tasten und Einstellungen je Spiel (fe/eigen.py)
     "ctx_eigen_aus": {
         "en": "Own settings...",

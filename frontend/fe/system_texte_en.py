@@ -601,6 +601,13 @@ TEXTE = {
         "All installed cores with folder, version and age in days; anything "
         "older than a year is highlighted. OK changes the sorting.",
         None, None),
+    "stelle_an": (
+        "Remember where you stopped",
+        "Leave a game with the pad combination or Esc and Dragend remembers "
+        "the spot, with a picture. At the next start you choose “Continue” "
+        "or “Start over”. Works with NES, SNES, PSX, Game Boy, GBA and "
+        "Master System and uses savestate slot 4 if it is free.",
+        "ON", None),
     "eigen_liste": (
         "Own settings per game",
         "The games you switched to own settings in the context menu. "

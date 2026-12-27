@@ -399,6 +399,13 @@ GRUPPEN = [
               text="Gelöschte Spiele zurückholen oder endgültig löschen. "
                    "Erst das Leeren macht den Platz frei.",
               vorgabe=None, marken=()),
+         dict(kinds=("stelle_an",), titel="Stelle im Spiel merken",
+              text="Verlässt du ein Spiel mit der Pad-Kombination oder Esc, "
+                   "merkt sich Dragend die Stelle samt Bild. Beim nächsten "
+                   "Start wählst du „Weiterspielen“ oder „Neu starten“. Geht "
+                   "bei NES, SNES, PSX, Game Boy, GBA und Master System und "
+                   "nutzt Savestate-Platz 4, wenn er frei ist.",
+              vorgabe="AN", marken=("sofort",)),
          dict(kinds=("eigen_liste",), titel="Eigene Einstellungen je Spiel",
               text="Die Spiele, für die du im Kontextmenü eigene "
                    "Einstellungen eingeschaltet hast. Tasten, Filter und "
