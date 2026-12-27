@@ -1803,6 +1803,11 @@ already:
   later, once you pause briefly on the main page. This only applies when all
   drives are already there; if a USB drive or the NAS is still missing,
   Dragend waits for it as before.
+- **The system menu comes after the first picture** (since build 465): when
+  starting, Dragend shows the main page first. It puts together the contents
+  of "System", including scripts and core folders, right after that. If it
+  causes trouble, this empty file turns it off:
+  `touch /media/fat/frontend/systemmenue_spaeter_aus`
 - **MiSTer background: boot logo** (since build 372, third setting of
   the same item: MiSTer's own → Dragend → boot logo). At power-on MiSTer
   already shows **the selected boot logo** instead of a background:

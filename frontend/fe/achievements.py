@@ -171,6 +171,12 @@ def _ra_100pct_achieved():
     data = _load_json_dict(RA_PROGRESS_SUMMARY_FILE)
     return bool(data.get("any_100pct"))
 
+def _legende_frei(progress):
+    return (progress["playtime_seconds"] >= 360000 and
+            progress["launches"] >= 500 and
+            progress["systems"] >= 10 and
+            progress["completed"] >= 25)
+
 def get_hidden_achievements():
     """Liste (id, label_key, freigeschaltet)-Tupel fuer alle
     versteckten Erfolge."""
@@ -179,11 +185,7 @@ def get_hidden_achievements():
     playtime = load_playtime()
     max_launches = max((e.get("launches", 0) for e in playtime.values()),
                        default=0)
-    progress = compute_milestone_progress()
-    legend_unlocked = (progress["playtime_seconds"] >= 360000 and
-                       progress["launches"] >= 500 and
-                       progress["systems"] >= 10 and
-                       progress["completed"] >= 25)
+    legend_unlocked = _legende_frei(compute_milestone_progress())
     return [
         ("night_owl", "hidden_night_owl", "night_owl" in unlocked_events),
         ("marathon", "hidden_marathon", "marathon" in unlocked_events),
@@ -358,6 +360,12 @@ def compute_frontend_level():
     if hours >= 5 or launches >= 20:
         return 2
     return 1
+
+def hoechstes_level():
+    """compute_frontend_level() == FRONTEND_LEVEL_MAX, ohne den Rest
+    auszurechnen (Build 465): das hoechste Level gibt es nur fuer die
+    Legende. Beim Start wird genau das gefragt, und nur das."""
+    return _legende_frei(compute_milestone_progress())
 
 # ----------------------------------------------------------------------------
 # GEHEIME CODES (Nutzerwunsch: "Easter Egg System" - ein paar

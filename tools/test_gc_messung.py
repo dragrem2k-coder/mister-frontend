@@ -249,6 +249,7 @@ def abschnitt_n(vorher_eis):
     fe = H.make_frontend(page=0)
     A.ART.auslagern = None
     _mit_spielen(fe)
+    fe._system_nachziehen()         # Build 465: wie main() vor dem Bench
     fe.page, fe.cat_i, fe.item_i = 0, 0, 0
     gc.unfreeze()
     if vorher_eis:

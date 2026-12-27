@@ -424,7 +424,7 @@ def arcade_baum_vergessen():
         pass
 
 
-def scan_cores(skip_dir=None, force=False, melden=None):
+def scan_cores(skip_dir=None, force=False, melden=None, nur=None, ohne=()):
     """Alle /media/fat/_*-Ordner nach .rbf/.mra/.mgl durchsuchen.
     skip_dir wird ausgelassen (der markierte Recently-Ordner, der bereits
     separat als "Zuletzt gespielt" gefuehrt wird - sonst doppelt).
@@ -447,7 +447,10 @@ def scan_cores(skip_dir=None, force=False, melden=None):
 
     Build 408: die Zeit steht danach in CORES_ZEITEN (Arcade-Baum und
     die uebrigen Ordner getrennt) - Bench 32 nannte fuer den ganzen
-    Aufruf 230 ms beim Start, ohne zu sagen, wofuer."""
+    Aufruf 230 ms beim Start, ohne zu sagen, wofuer.
+
+    nur/ohne (Build 465): Anzeigenamen - nur diese Ordner bzw. alle ausser
+    diesen. Die anderen werden gar nicht erst gelesen."""
     cats = []
     t_start = time.monotonic()
     t_arcade = 0.0
@@ -455,6 +458,9 @@ def scan_cores(skip_dir=None, force=False, melden=None):
     skip_real = os.path.realpath(skip_dir) if skip_dir else None
     for d in sorted(glob.glob(os.path.join(BASE, "_*"))):
         if not os.path.isdir(d) or os.path.basename(d) in SKIP_DIRS:
+            continue
+        anzeige = nice_name(os.path.basename(d))
+        if anzeige in ohne or (nur is not None and anzeige not in nur):
             continue
         if skip_real and os.path.realpath(d) == skip_real:
             continue
@@ -466,7 +472,7 @@ def scan_cores(skip_dir=None, force=False, melden=None):
             node = _arcade_tree_cached(d, force=force, melden=melden)
             t_arcade += time.monotonic() - t_a
             if node["folders"] or node["items"]:
-                cats.append((nice_name(os.path.basename(d)), node, syskey))
+                cats.append((anzeige, node, syskey))
             continue
         # .mgl mit aufnehmen: so tauchen MGL-Shortcut-Ordner (z.B. das
         # "Recently Played"-Skript) auf und sind direkt startbar - der
@@ -474,7 +480,7 @@ def scan_cores(skip_dir=None, force=False, melden=None):
         n_ordner += 1
         items = _folder_items(d)
         if items:
-            cats.append((nice_name(os.path.basename(d)), items, syskey))
+            cats.append((anzeige, items, syskey))
     gesamt = time.monotonic() - t_start
     CORES_ZEITEN.update(arcade=t_arcade, uebrige=gesamt - t_arcade,
                         ordner=n_ordner)
@@ -1924,8 +1930,15 @@ def _frisch(cats):
     "items"-Liste eine neue Liste. Ohne Rekursion - ein tiefer Baum
     soll hier nicht an Pythons Grenze stossen."""
     def leer_kopie(alt):
-        return dict((k, v) for k, v in alt.items()
-                    if not (isinstance(k, str) and k.startswith("_")))
+        # Build 465: fast alle Knoten haben genau diese beiden Schluessel.
+        # Nur die anderen Schluessel fuer Schluessel zu durchsuchen, kostet
+        # am Geraet die Haelfte der Zeit.
+        neu = dict(alt)
+        if len(neu) != 2 or "folders" not in neu or "items" not in neu:
+            for k in [k for k in neu
+                      if isinstance(k, str) and k.startswith("_")]:
+                del neu[k]
+        return neu
 
     raus = []
     for eintrag in cats:
@@ -2239,6 +2252,67 @@ def _empty_node():
     genutzt - auch fuer Scripts/System/Cores/Zuletzt-gespielt, die
     einfach 'folders'={} bekommen (flach, wie bisher)."""
     return {"folders": {}, "items": []}
+
+class SpaeterKnoten(dict):
+    """Ein Baumknoten, den erst der erste Zugriff baut (Build 465).
+
+    Gedacht fuer das Systemmenue: beim Start braucht es niemand, sein
+    Aufbau hielt das erste Menuebild am Geraet aber um rund 0,3 s auf. Wer
+    hineinsieht, bekommt immer den ganzen Knoten und merkt keinen
+    Unterschied. Der Knoten selbst bleibt dabei derselbe (gleiche id).
+
+    Bewusst ohne Sperre: das Roehrenbild des Dragend-OSD ist ein
+    abgespaltener Prozess, und eine beim Abspalten gehaltene Sperre ginge
+    dort nie wieder auf. Greifen zwei Faeden zugleich zu, bauen eben beide,
+    und das erste Ergebnis gilt.
+
+    json.dumps() sieht an den Methoden vorbei: davor dict(knoten) nehmen."""
+    __slots__ = ("_bau",)
+
+    def __init__(self, bau):
+        dict.__init__(self)
+        self._bau = bau
+
+    @property
+    def fertig(self):
+        return self._bau is None
+
+    def bauen(self):
+        """True, wenn dieser Aufruf ihn gebaut hat."""
+        bau = self._bau
+        if bau is None:
+            return False
+        neu = bau()
+        if self._bau is None:
+            return False
+        dict.update(self, neu)
+        self._bau = None
+        return True
+
+    def __reduce_ex__(self, protokoll):
+        return dict, (dict(self),)
+
+
+def _erst_bauen(name):
+    echt = getattr(dict, name)
+
+    def zugriff(self, *a, **k):
+        if self._bau is not None:
+            self.bauen()
+        return echt(self, *a, **k)
+    zugriff.__name__ = name
+    return zugriff
+
+
+for _n in ("__getitem__", "__setitem__", "__delitem__", "__contains__",
+           "__iter__", "__reversed__", "__len__", "__eq__", "__ne__",
+           "__repr__", "__or__", "__ror__", "__ior__", "get", "keys",
+           "values", "items", "copy", "setdefault", "pop", "popitem",
+           "update", "clear"):
+    if hasattr(dict, _n):
+        setattr(SpaeterKnoten, _n, _erst_bauen(_n))
+del _n
+
 
 def _merge_node(dst, src):
     """src-Knoten in dst hineinmischen - noetig, falls derselbe

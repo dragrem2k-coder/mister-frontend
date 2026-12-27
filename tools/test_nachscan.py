@@ -176,12 +176,19 @@ check("und das Systemmenue sofort aufgefrischt",
       "sonst erscheint der Punkt erst beim naechsten vollen Aufbau")
 check("die Meldung bleibt wie bisher", "mount_neu" in _w,
       "der Hinweis war richtig, er war nur fluechtig")
-# BEIDE Stellen, die system_items() rufen, muessen den Grund
-# durchreichen - sonst verschwindet der Punkt beim naechsten
-# Umschalten einer beliebigen Einstellung wieder.
-check("beide system_items()-Aufrufe reichen den Grund durch",
-      _CODE.count("nachscan_grund=getattr(self") == 2,
-      "%d von 2" % _CODE.count("nachscan_grund=getattr(self"))
+# Jede Stelle, die system_items() ruft, muss den Grund durchreichen -
+# sonst verschwindet der Punkt beim naechsten Umschalten einer beliebigen
+# Einstellung wieder. Seit Build 465 gibt es dafuer nur noch eine:
+# _system_knoten().
+check("jeder system_items()-Aufruf reicht den Grund durch",
+      _CODE.count("nachscan_grund=getattr(self")
+      == _CODE.count("return system_items(") == 1
+      and "(system_items(" not in _CODE and "= system_items(" not in _CODE
+      and '"System", system_items(' not in _CODE
+      and _CODE.count("self._system_knoten") == 3,
+      "%d %d %d" % (_CODE.count("nachscan_grund=getattr(self"),
+                    _CODE.count("return system_items("),
+                    _CODE.count("self._system_knoten")))
 
 # ---------------------------------------------------------------------------
 print()

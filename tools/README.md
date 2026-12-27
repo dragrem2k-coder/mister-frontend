@@ -16382,3 +16382,30 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   `test_rastervorbau_464.py`, `test_python_tempo_464.py`.
 - WER AM GERAET MISST: `frontend.py` kommt nicht ueber `import`, sondern ueber
   `dragend_frontend.code_holen()`. Ein Ersatzmodul im Suchpfad wirkt nicht.
+
+## Nachtrag Build 465: das Systemmenue nach dem ersten Bild
+
+- GEMESSEN am Geraet, vier Starts nach dem Einschalten: das Systemmenue zu
+  bauen hielt das erste Menuebild um 0,22 bis 0,35 s auf, seine Core-Ordner
+  um rund 0,1 s, die Levelrechnung um 0,14 bis 0,27 s.
+- NEU `SpaeterKnoten` in `fe/scan.py`: ein Baumknoten, den erst der erste
+  Zugriff baut. Beim Start steht er fuer "System" in `self.cats`,
+  `_system_nachziehen()` baut ihn gleich nach dem ersten Bild. Schalter:
+  `systemmenue_spaeter_aus`.
+- NICHT IM NACHZUG: dort brauchte derselbe Aufbau 1,7 s, weil sich die Faeden
+  um den Rechner streiten.
+- Ohne Sperre, mit Absicht: das Roehrenbild des Dragend-OSD ist ein
+  abgespaltener Prozess, eine gehaltene Sperre ginge dort nie wieder auf.
+- `_kat_zaehlwerk()` baut ihn zum Zaehlen nicht, `_kat_eintraege()` erst, wenn
+  die Zahl gezeigt wird.
+- `scan_cores()` kann Ordner auslassen (`nur`, `ohne`). Das Systemmenue liest
+  den Arcade-Baum nicht mehr mit.
+- `hoechstes_level()` beantwortet beim Start nur die eine Frage, um die es geht.
+- `_folder_items()` liest den Ordner einmal statt dreimal, `_frisch()` kopiert
+  die Spieleliste in etwa der halben Zeit.
+- Bench, `--show` und `--demo` rufen `run()` nicht auf: `main()` baut es dort
+  vor der Messung. Sonst fiele es mitten in einen Abschnitt.
+- ANGEPASST: `test_nachscan.py` (es gibt nur noch einen Aufruf von
+  `system_items()`), `test_hauptseite_stil.py` (gezaehlt wird in
+  `_knoten_zahl()`) und `test_gc_messung.py` (wie `main()` vor dem Bench).
+- PRUEFUNG: `test_start_465.py`.

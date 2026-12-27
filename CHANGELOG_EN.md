@@ -13,6 +13,10 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.4 — not released yet
 
+- **The menu is there sooner after power-on.** Dragend now shows the main page
+  first and puts the system menu together right after that. The remembered game
+  list and the core folders are read faster too. In one measurement the menu
+  appeared about 0.6 seconds earlier.
 - **The grid pages faster while you hold a direction.** The next page is now
   prepared in the short pauses between two steps, and changing the page no
   longer redraws the whole picture. In one measurement a step took 77 instead

@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-464",
-  "summary": "Das Raster blättert beim Halten schneller: Die nächste Seite entsteht schon in den Pausen. Dazu weniger kleine Hänger, vorbereitete Arcade-Cover und schnellere Umschalter im Systemmenü.",
-  "details": "BUILD 464. Raster: Seitenwechsel ohne Vollbild (_raster_seite_neu), naechste Seite in den Pausen (_raster_vorbauen, Schalter raster_vorbau_aus). skript_wache liest nur neue Prozesse. _warmlauf_systeme() kennt Arcade. Core-Ordner nur bei Aenderung (core_ordner_stand). Tests: test_rasterseite_464.py, test_rastervorbau_464.py, test_python_tempo_464.py."
+  "build_id": "2026-11-28-465",
+  "summary": "Nach dem Einschalten ist das Menü früher da: Dragend zeigt zuerst die Hauptseite und baut das Systemmenü gleich danach. In einer Messung sparte das rund 0,6 Sekunden.",
+  "details": "BUILD 465. Start: Systemmenue erst nach dem ersten Menuebild (SpaeterKnoten in fe/scan.py, _system_nachziehen, Schalter systemmenue_spaeter_aus), seine Core-Ordner ohne Arcade-Baum. hoechstes_level() statt voller Levelrechnung. _folder_items() liest den Ordner einmal, _frisch() kopiert schneller. Test: test_start_465.py."
 }

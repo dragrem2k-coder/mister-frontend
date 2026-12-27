@@ -13,6 +13,10 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.4 — noch nicht veröffentlicht
 
+- **Nach dem Einschalten ist das Menü früher da.** Dragend zeigt jetzt zuerst
+  die Hauptseite und stellt das Systemmenü gleich danach zusammen. Auch die
+  gemerkte Spieleliste und die Core-Ordner sind schneller gelesen. In einer
+  Messung stand das Menü rund 0,6 Sekunden früher.
 - **Das Raster blättert beim Halten schneller.** Die nächste Seite wird jetzt
   in den kurzen Pausen zwischen zwei Schritten vorbereitet, und beim Wechsel
   baut Dragend nicht mehr das ganze Bild neu auf. In einer Messung kam ein

@@ -1097,6 +1097,18 @@ def raster_vorbau_enabled():
                      lambda: os.path.exists(RASTER_VORBAU_AUS_FLAG))
 
 
+# Build 465: das Systemmenue erst nach dem ersten Menuebild bauen. Ab Werk
+# an, diese leere Datei schaltet es aus:
+#
+#     touch /media/fat/frontend/systemmenue_spaeter_aus
+SYSTEMMENUE_SPAETER_AUS_FLAG = "/media/fat/frontend/systemmenue_spaeter_aus"
+
+
+def systemmenue_spaeter_enabled():
+    """Gefragt wird nur beim Start, einmal."""
+    return not os.path.exists(SYSTEMMENUE_SPAETER_AUS_FLAG)
+
+
 def arbeitskopien_enabled():
     """Sollen beim Vorbereiten JPEG-Arbeitskopien entstehen?
     Siehe ARBEITSKOPIEN_FLAG oben."""

@@ -81,9 +81,13 @@ def _folder_items(d, by_mtime=False):
     fuer den markierten "Zuletzt gespielt"-Ordner, dessen Skript die
     mtimes auf die jeweilige Spielzeit stempelt. Bei gleichen mtimes
     (Skript ohne Zeitstempel) faellt es auf alphabetisch zurueck."""
-    files = (glob.glob(os.path.join(d, "*.mra")) +
-             glob.glob(os.path.join(d, "*.rbf")) +
-             glob.glob(os.path.join(d, "*.mgl")))
+    # Build 465: einmal lesen statt dreimal suchen, am Geraet ein Zehntel
+    # der Zeit. Versteckte Dateien zaehlen wie bei glob nicht mit.
+    try:
+        files = [os.path.join(d, f) for f in os.listdir(d)
+                 if f.endswith((".mra", ".rbf", ".mgl")) and f[0] != "."]
+    except OSError:
+        files = []
     if by_mtime:
         def _key(f):
             try:

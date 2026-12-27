@@ -157,7 +157,7 @@ gerade geht.
 
 - `Vorführung: Dragend in neun Kapiteln`
 - `Hilfe / Übersicht`
-- `Dragend v5.4 - Build 464`
+- `Dragend v5.4 - Build 465`
 - `Einrichtung erneut starten`
 - `Geheimnisse`
 - `Mitwirkende`
@@ -348,6 +348,7 @@ rm      /media/fat/frontend/<name>     # loeschen = ausschalten
 - `screen_mirror_enabled`
 - `setup_wizard_done`
 - `stream_enabled`
+- `systemmenue_spaeter_aus`
 - `tastenlegende_aus`
 - `textkonsole_grafik_aus`
 - `track_marquee_disabled`

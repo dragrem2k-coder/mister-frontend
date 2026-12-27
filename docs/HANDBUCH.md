@@ -3195,6 +3195,11 @@ Was Dragend tut, damit die Zeit kurz ist und schon nach Dragend aussieht:
   sobald du auf der Hauptseite kurz nichts drückst. Das gilt nur, wenn alle
   Laufwerke schon da sind; fehlt eine USB-Platte oder das NAS noch, wartet
   Dragend wie bisher darauf.
+- **Das Systemmenü kommt nach dem ersten Bild** (seit Build 465): Beim
+  Start zeigt Dragend zuerst die Hauptseite. Den Inhalt von „System“ samt
+  Skripten und Core-Ordnern stellt es gleich danach zusammen. Falls das bei
+  dir stört, schaltet diese leere Datei es ab:
+  `touch /media/fat/frontend/systemmenue_spaeter_aus`
 - **MiSTer-Hintergrund: Bootlogo** (seit Build 372, dritte Stellung
   desselben Punkts: MiSTers eigener → Dragend → Bootlogo). Statt des
   Hintergrunds zeigt MiSTer beim Einschalten schon **das gewählte

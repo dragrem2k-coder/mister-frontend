@@ -151,7 +151,7 @@ in question.
 
 - `Presentation: Dragend in nine chapters`
 - `Help / Overview`
-- `Dragend v5.4 - Build 464`
+- `Dragend v5.4 - Build 465`
 - `Run setup wizard again`
 - `Secrets`
 - `Credits`
@@ -340,6 +340,7 @@ rm      /media/fat/frontend/<name>     # delete = switch off
 - `screen_mirror_enabled`
 - `setup_wizard_done`
 - `stream_enabled`
+- `systemmenue_spaeter_aus`
 - `tastenlegende_aus`
 - `textkonsole_grafik_aus`
 - `track_marquee_disabled`

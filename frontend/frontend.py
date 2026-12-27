@@ -280,6 +280,7 @@ from fe.achievements import (
     _load_secrets_unlocked,
     _unlock_secret, check_hidden_session_achievements,
     check_new_achievements, check_secret_code, compute_frontend_level,
+    hoechstes_level,
     compute_profile_stats, format_playtime, get_hidden_achievements,
     top_played_games,
 )
@@ -339,6 +340,7 @@ from fe.settings import (
     toggle_screen_mirror, toggle_stream_overlay,
     fast_scroll_enabled, toggle_fast_scroll,
     rechteck_flip_enabled, raster_vorbau_enabled,
+    systemmenue_spaeter_enabled,
     flaechen_c_enabled,
     cover_sofort_enabled, toggle_cover_sofort, artbox_aufschub_aus,
     arbeitskopien_enabled, toggle_arbeitskopien,
@@ -1638,6 +1640,7 @@ from fe.nachladen import MiniaturLader
 from fe.scan import (
     GAMES_CACHE, GAMES_CACHE_OLD_JSON, NETWORK_WAIT_FILE, SCAN_LOGIC_VERSION,
     _count_tree_items, _dedupe_items, _empty_node, _games_signature,
+    SpaeterKnoten,
     rom_wurzeln, system_zu_pfad,
     _has_network_mount, _scan_folder_tree,
     _scan_games_disk, _sig_expects_usb, _wait_for_network_ready, _wait_for_usb_stable,
@@ -3268,7 +3271,8 @@ class Frontend:
     MOVE_TO_CORES_FOLDER = {"Consoles", "Console (autoboot)", "RA Cores"}
     DROP_ENTIRELY = {"Utilities", "Other"}
 
-    def _partition_core_cats(self, marked_recent=None, force_rescan=False):
+    def _partition_core_cats(self, marked_recent=None, force_rescan=False,
+                             cores=True):
         """scan_cores() einmal auswerten und aufteilen in
         (top_level_core_cats, cores_subcats) - siehe Klassenkommentar
         oben fuer die Zuordnung. DROP_ENTIRELY-Eintraege landen in
@@ -3278,7 +3282,10 @@ class Frontend:
         Arcade einen echten Neuaufbau des (seit dem Performance-Fix
         gecachten) Ordnerbaums statt eines eventuell noch passenden,
         aber inzwischen veralteten Cache-Eintrags (siehe fe/scan.py,
-        _arcade_tree_cached())."""
+        _arcade_tree_cached()).
+
+        cores=False (Build 465): die Unterordner des Systemmenues nicht
+        lesen, cores_subcats bleibt leer."""
         top_level = []
         cores_subcats = []
         # Build 336: Fortschritt beim (seltenen) echten Einlesen des
@@ -3287,15 +3294,17 @@ class Frontend:
         self._arcade_einlesen_seit = time.monotonic()
         self._arcade_einlesen_bilder = 0
         self._arcade_einlesen_zuletzt = 0.0
+        ohne = self.DROP_ENTIRELY if cores \
+            else self.DROP_ENTIRELY | self.MOVE_TO_CORES_FOLDER
         for n, it, sk in scan_cores(skip_dir=marked_recent, force=force_rescan,
-                                    melden=self._draw_arcade_einlesen):
+                                    melden=self._draw_arcade_einlesen,
+                                    ohne=ohne):
             if n in self.MOVE_TO_CORES_FOLDER:
                 cores_subcats.append((n, it))
-            elif n in self.DROP_ENTIRELY:
-                continue
             else:
                 top_level.append((n, it, sk))
-        self._cores_gemerkt = (stand, cores_subcats)
+        if cores:
+            self._cores_gemerkt = (stand, cores_subcats)
         return top_level, cores_subcats
 
     # Build 464: die Core-Unterordner des Systemmenues vom letzten Lesen,
@@ -3313,7 +3322,46 @@ class Frontend:
         if g is not None and g[0] is not None \
                 and g[0] == core_ordner_stand():
             return g[1]
-        return self._partition_core_cats(find_marked_recent_dir())[1]
+        # Build 465: nur diese Ordner, nicht auch noch der Arcade-Baum
+        stand = core_ordner_stand()         # vor dem Lesen
+        cores = [(n, it) for n, it, _sk in scan_cores(
+            skip_dir=find_marked_recent_dir(),
+            nur=self.MOVE_TO_CORES_FOLDER)]
+        self._cores_gemerkt = (stand, cores)
+        return cores
+
+    def _system_knoten(self, cores_subcats=None):
+        """Der Inhalt der Kategorie "System" nach dem jetzigen Stand."""
+        if cores_subcats is None:
+            cores_subcats = self._cores_fuers_systemmenue()
+        return system_items(
+            self.music.enabled, self.music.source,
+            rainwave.station_name(self.music.radio.sid)
+            if self.music.radio else "",
+            cores_subcats=cores_subcats,
+            scripts_items=scan_scripts(),
+            nachscan_grund=getattr(self, "_nachscan_grund", None),
+            nachscan_rom=getattr(self, "_nachscan_rom", False),
+        )
+
+    def _system_nachziehen(self):
+        """Das beim Start zurueckgestellte Systemmenue bauen (Build 465) -
+        gleich nach dem ersten Bild, falls bis dahin niemand hineingesehen
+        hat.
+
+        Nicht im Nachzug: dort stritt es sich am Geraet mit den anderen
+        Faeden und brauchte 1,7 s, und wer da schon "System" waehlt, muss
+        warten. Hier sind es 0,6 s: Das Bild steht frueher, bedienen laesst
+        sich Dragend etwa ab demselben Moment wie bisher."""
+        t0 = time.monotonic()
+        try:
+            for _name, node, _sk in list(self.cats or ()):
+                if isinstance(node, SpaeterKnoten) and node.bauen():
+                    LOG("Systemmenue nach dem ersten Bild gebaut: %.0f ms"
+                        % ((time.monotonic() - t0) * 1000.0))
+        except Exception:                                # noqa: BLE001
+            # Der naechste Zugriff versucht es wieder.
+            LOG("Systemmenue:\n" + traceback.format_exc())
 
     def _favoriten_vereinen(self, eigene, mister):
         """UNSERE Favoriten und MiSTers eigene zu EINER Liste (Build 214).
@@ -3398,6 +3446,8 @@ class Frontend:
         # Fingerabdruck - vorher wurde jeder Ordner zweimal gefragt, und
         # beim Einschalten kostete das bis zu 0,9 s.
         _beim_start = getattr(self, "_im_start", False) and not force_rescan
+        # Build 465: das Systemmenue erst nach dem ersten Bild
+        _system_spaeter = _beim_start and systemmenue_spaeter_enabled()
         if not _beim_start:
             self._romwacht.merken(self._beobachtete_ordner())
         # Build 408: Punkt 3 (Start). Bench 32 nannte "davon
@@ -3544,7 +3594,8 @@ class Frontend:
         # Unterordner im System-Menue ergaenzt (siehe scripts_items
         # unten) - NICHT als Top-Level-Kategorie.
         top_level_core_cats, cores_subcats = self._partition_core_cats(
-            marked_recent, force_rescan=force_rescan)
+            marked_recent, force_rescan=force_rescan,
+            cores=not _system_spaeter)
         if hasattr(self, "_t_letzte_marke"):
             self._startmarke("davon _partition_core_cats()")
             # Build 408: woraus die Zeit bestand (fe/scan.py)
@@ -3657,14 +3708,9 @@ class Frontend:
             self.cats.append((self._zm_name(), self._zm_knoten(), None))
         self.cats.append((t("zufallszock_title"), _wrap_flat(
             [(t("sys_zufallszock_action"), "zufallszock_draw", None)]), None))
-        self.cats.append(("System", system_items(
-            self.music.enabled, self.music.source,
-            rainwave.station_name(self.music.radio.sid) if self.music.radio else "",
-            cores_subcats=cores_subcats,
-            scripts_items=scan_scripts(),
-            nachscan_grund=getattr(self, "_nachscan_grund", None),
-            nachscan_rom=getattr(self, "_nachscan_rom", False),
-        ), None))
+        self.cats.append((
+            "System", SpaeterKnoten(self._system_knoten) if _system_spaeter
+            else self._system_knoten(cores_subcats), None))
         if curated_only_active():
             # filter_curated() laesst Kategorien ohne syskey (Scripts,
             # System, Core-Ordner) unveraendert - nur echte Spiele-
@@ -4091,19 +4137,7 @@ class Frontend:
         uebersetzten, immer gleichen) Namen \"System\" gefunden."""
         for i, (name, node, sk) in enumerate(self.cats):
             if sk is None and name == "System":
-                cores_subcats = self._cores_fuers_systemmenue()
-                self.cats[i] = (name, system_items(
-                    self.music.enabled, self.music.source,
-                    rainwave.station_name(self.music.radio.sid) if self.music.radio else "",
-                    cores_subcats=cores_subcats,
-                    scripts_items=scan_scripts(),
-                    # Build 251: beide Stellen muessen den Grund
-                    # durchreichen, sonst verschwindet der
-                    # Nachscan-Punkt beim naechsten Umschalten einer
-                    # beliebigen Einstellung wieder.
-                    nachscan_grund=getattr(self, "_nachscan_grund", None),
-                    nachscan_rom=getattr(self, "_nachscan_rom", False),
-                ), sk)
+                self.cats[i] = (name, self._system_knoten(), sk)
                 LOG("_refresh_system_category: System-Kategorie an Position %d aktualisiert" % i)
                 return
         LOG("_refresh_system_category: KEINE System-Kategorie gefunden!")
@@ -16018,14 +16052,23 @@ class Frontend:
         titel = self._kat_titel_bereit()
         if (merk is None or merk.get("_sig") != sig
                 or (titel is not None and not merk.get("titel"))):
-            zahlen = titel or [_count_tree_items(node)
-                               if isinstance(node, dict) else 0
+            zahlen = titel or [self._knoten_zahl(node)
                                for _n, node, _sk in self.cats]
             merk = {"_sig": sig, "zahlen": zahlen,
-                    "groesste": max(zahlen) if zahlen else 1,
+                    "groesste": max((z for z in zahlen if z is not None),
+                                    default=1),
                     "favoriten": {}, "titel": titel is not None}
             self._kat_zahlen_cache = merk
         return merk
+
+    @staticmethod
+    def _knoten_zahl(node):
+        """Eintraege eines Knotens. None: er ist noch nicht gebaut, und
+        fuers Zaehlen allein soll er es nicht werden (Build 465) - siehe
+        _kat_eintraege()."""
+        if isinstance(node, SpaeterKnoten) and not node.fertig:
+            return None
+        return _count_tree_items(node) if isinstance(node, dict) else 0
 
     def _kat_titel_bereit(self):
         """BUILD 381: die Zahl der TITEL je Kategorie - oder None, solange
@@ -16056,8 +16099,7 @@ class Frontend:
             merker = VERSIONEN.titelzahl_laden()
             self._titel_merker = merker
         kats = list(self.cats)
-        dateien = [_count_tree_items(node) if isinstance(node, dict) else 0
-                   for _n, node, _sk in kats]
+        dateien = [self._knoten_zahl(node) for _n, node, _sk in kats]
         schl = [VERSIONEN.titelzahl_schluessel(n, sk, d)
                 if sk and isinstance(node, dict) else None
                 for (n, node, sk), d in zip(kats, dateien)]
@@ -16096,7 +16138,11 @@ class Frontend:
     def _kat_eintraege(self, i):
         """Wieviele Eintraege stecken in dieser Kategorie? Rekursiv."""
         zahlen = self._kat_zaehlwerk()["zahlen"]
-        return zahlen[i] if 0 <= i < len(zahlen) else 0
+        if not 0 <= i < len(zahlen):
+            return 0
+        if zahlen[i] is None:           # jetzt wird die Zahl gezeigt
+            zahlen[i] = _count_tree_items(self.cats[i][1])
+        return zahlen[i]
 
     def _kat_groesste(self):
         """Die Eintragszahl der groessten Kategorie - der Massstab fuer
@@ -16449,7 +16495,8 @@ class Frontend:
                 grund, farbe, zfarbe = C_PANEL, C_TITLE, C_TEXT
             else:
                 grund, farbe, zfarbe = C_BG, C_TEXT, C_DIM
-            zahl = "%d" % (zahlen[i] if i < len(zahlen) else 0)
+            anz = zahlen[i] if i < len(zahlen) else 0
+            zahl = "%d" % (self._kat_eintraege(i) if anz is None else anz)
             zb = len(zahl) * 8 * tn
             maxc = max(3, (lw - 12 * s - zb) // (8 * s))
             texte.append((x + 6 * s, y + (zh - 10 * s) // 2,
@@ -36531,6 +36578,7 @@ class Frontend:
         Speicherbereinigung wieder einschalten (der Schnellstart hatte sie
         ausgeschaltet) und das Nachgezogene anstossen."""
         self._startweg_ergaenzen()
+        self._system_nachziehen()
         speicherbereinigung_einfrieren()
         gc.enable()
         self._nachzug_starten()
@@ -37038,7 +37086,7 @@ class Frontend:
         begrenzt - bewusst bei JEDEM Boot sichtbar, solange das Level
         gehalten wird (kurz genug, um nicht zu stoeren, wuerdigt den
         erreichten Stand aber jedes Mal aufs Neue)."""
-        if compute_frontend_level() < FRONTEND_LEVEL_MAX:
+        if not hoechstes_level():
             return
         fb = self.fb
         W, H = fb.width, fb.height
@@ -41626,6 +41674,10 @@ if __name__ == "__main__":
         # Build 345: fuer die Vorfuehrung (Kapitel 4 nennt die Startzeit).
         _fe._startdauer = _startdauer
         LOG("Start-Dauer bis Kategorien-Menue bereit: %.2fs" % _startdauer)
+        # Build 465: Bench, --show und --demo rufen run() nicht auf. Das
+        # Systemmenue jetzt bauen, sonst faellt es mitten in eine Messung.
+        if {"--bench", "--show", "--demo"} & set(sys.argv):
+            _fe._system_nachziehen()
         if "--bench" in sys.argv:
             # NEU (Build 177). Eine feste, wiederholbare Messung statt
             # der bisherigen Handarbeit mit DRAGEND_PROFILE und "grep

@@ -901,8 +901,10 @@ check("die Kachelwand holt nur die Eintragszahl",
 check("und das Dashboard holt die Favoriten nur fuer die markierte",
       "_kat_favoriten(" in _TAFEL and "_kat_favoriten(" not in _ZEILE)
 check("gezaehlt wird mit dem Zaehler des Hauses",
-      "_count_tree_items(" in nur_code(
-          koerper(_QF, "_kat_zaehlwerk", "Frontend")),
+      "self._knoten_zahl(" in nur_code(
+          koerper(_QF, "_kat_zaehlwerk", "Frontend"))
+      and "_count_tree_items(" in nur_code(
+          koerper(_QF, "_knoten_zahl", "Frontend")),
       "dieselbe Zahl, die auch der Einrichtungsassistent nennt - "
       "zwei Zaehlweisen waeren zwei Wahrheiten")
 
