@@ -16517,3 +16517,96 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - `_harness.py` haelt `time.monotonic()` an; `test_stelle_470.py` braucht eine
   laufende Uhr und stellt sie zurueck.
 - PRUEFUNG: `test_stelle_470.py`.
+
+## Nachtrag Build 471: Dragend-Town am PC
+
+- NEU `pc_tools/dragend_town_pc.py`, dazu `starten_town.bat` und
+  `bauen_town.bat`. Am MiSTer und am Bot aendert sich nichts.
+- ES LIEST NUR `/api/tafel` und `/api/verlauf`. Nie `/api/hallo` rufen: Das
+  schreibt in den Discord-Kanal.
+- NACH EINEM ABGELEHNTEN SCHLUESSEL fragt es nicht weiter. Der Bot sperrt
+  nach zehn Fehlversuchen die Adresse, und zu Hause teilt der PC sie mit dem
+  MiSTer.
+- UMLEITUNGEN folgt es nicht, sonst ginge der Schluessel mit.
+- PRUEFUNG: `test_town_pc.py`.
+
+## Nachtrag Build 471: Version 5.5
+
+- Am Programm aendert sich nur die Nummer. Stellen: `VERSION`,
+  `frontend/VERSION`, `fe/update_check.py`, Kopf von `frontend.py`,
+  `tools/bilder_en.py`, beide READMEs, beide Changelogs, die Quellen der
+  Anleitungen und `docs/RELEASE_v5.5.md`.
+- DAS CHANGELOG bekommt oben wieder einen leeren Abschnitt "Nach v5.5";
+  `test_release_links.py` prueft das und zeigt auf den neuen Release-Text.
+- `screenshots_bauen.py` erzeugt jetzt auch das Systemmenue
+  (`preview_20_systemmenue.png`).
+
+## Nachtrag Build 472: Spiegel weg, Miniaturen in einem Durchgang
+
+- DER BILDSCHIRMSPIEGEL IST WEG: `stream_mirror.html`, `/mirror`,
+  `/screen.png`, der Menuepunkt `screen_mirror` und `flip_event`.
+  `dragend_osd/zweitbild.py` legt `flip_event` weiter an, damit das Paket auch
+  mit einem aelteren Dragend laeuft. Stream-Overlay und OBS-Szenenwechsel
+  bleiben. Beim Hochladen: `git rm frontend/stream_mirror.html`.
+- MINIATUREN UNTER DEM OSD (`dragend_osd/miniaturen_zwei.py`): Dragends
+  Prozess rechnet die Liste von vorn, der des OSD dieselbe von hinten, je Cover
+  erst HDMI und daraus die Roehre. Abgesprochen wird nichts: Was der andere
+  hat, liegt im Zwischenspeicher und gilt als "treffer".
+- FUER HDMI IMMER AUS DEM ORIGINAL (`wie_hdmi()`), sonst saehe eine Kachel
+  anders aus als sonst. Der Test vergleicht Byte fuer Byte.
+- `grosser_schirm()` ist nur ein Stellvertreter ohne Bildpuffer. Er entsteht in
+  der Abspaltung, bevor `einrichten()` auf den kleinen Bildschirm umstellt.
+- ANHALTEN: haengt sich an `miniaturen_hg.anhalten()` und `weiter()`. Wer dort
+  etwas umbaut, prueft `test_miniaturen_zusammen_472.py`, Test 5.
+- SCHALTER: `dragend_osd/miniaturen_getrennt` stellt das alte Verhalten her.
+- PRUEFUNG: `test_miniaturen_zusammen_472.py`, `test_spiegel_weg_472.py`.
+- TEXTSEITEN FEHLTEN AUF DER ROEHRE: Das OSD liest die Angaben einer Seite ab,
+  wenn sie fertig gemalt ist (`BLATT` in `zweitbild.py`). `_textseite()` hatte
+  `zeilen` da schon durch die umbrochenen ersetzt, und der Roehrenprozess brach
+  ab ("list" hat kein split). Eine Methode aus `BLATT` darf ihre Angaben nicht
+  ueberschreiben: `test_blatt_roehre_472.py`.
+- COVER SUCHEN: `cover_ziele()` fragt je Spiel einmal nach dem Cover statt je
+  Groesse. `miniaturen_hg_starten()` und `miniaturen_zwei.sammeln()` nutzen es.
+- NUR_DA: Einen Pfad nennt Dragend auch fuer Spiele, deren Cover es nicht gibt.
+  Mit `cover_ziele(..., True)` fallen sie schon beim Sammeln weg, statt je
+  Groesse gemessen, gezaehlt und geprueft zu werden.
+- NIE NACH EINER FEHLENDEN DATEI FRAGEN, WENN DER INDEX REICHT: Unter exFAT
+  durchsucht das den ganzen Ordner. `cover_da()` und `cover_quelle()` fragen
+  deshalb zuerst `sicher_ohne_cover()`. Am Geraet des Nutzers dauert das
+  Sammeln fuer HDMI und Roehre damit 1:55 statt ueber 5:30 Minuten.
+- `_cover_eintraege()`: update_all legt jede Arcade-Datei unter `_Organized`
+  noch einmal nach Jahr, Hersteller und Genre ab. Gleicher Dateiname heisst
+  gleiches Cover, also zaehlt jeder nur einmal.
+
+## Nachtrag Build 472: Ladebildschirme im Stil des Systems
+
+- `fe/ladeszene.py` spielt, `frontend/ladeszenen/<szene>_<b|r>.bin` sind die
+  Bilder (b: 320x180, r: 320x240), 34 je Szene. Gezeichnet wird am PC in
+  `tools/ladeszenen/szenen.js`, gepackt mit `tools/ladeszenen_bauen.py` (braucht
+  Chrome). Der Aufbau der Dateien steht dort im Kopf.
+- AM GERAET WIRD NUR EINGESETZT: Farbnummern XOR Bild davor, Laeufe fuer das
+  Cover, `hochskalieren` aus libdragend. Die Farbtabellen fuer das Cover (C64,
+  CPC, NES, Game Boy) liegen fertig im Kopf der Datei.
+- Die Breite eines Covers muss durch 4 teilbar sein.
+- Immer Dragends 8x8-Schrift (`schrift_aus()`), auch wenn eine andere
+  eingestellt ist: Die Bilder sind dafuer gezeichnet.
+- ZURUECK ZUM ALTEN BILD (`fe/ladebild.py`): Datei `ladebild_alt`, fehlende
+  Bibliothek oder Bilddatei, ein Fehler, oder zweimal hintereinander unter
+  8 Bildern je Sekunde.
+- GEMESSEN AM MISTER, je 1,7 s, 34 Bilder sind alle: ohne OSD 31 bis 34, Vorlauf
+  23 bis 82 ms. Mit OSD ohne Roehre 30 bis 34, mit Roehre 22 bis 33. Der Vorlauf
+  geht vom stehenden Schlussbild ab. `zx` und `amiga` sind nur einzeln
+  gemessen, nicht in Dragend: Dort gab es kein Cover dazu.
+- Klang fuer DOS: `dos()` in `tools/ladebild_klaenge.py`.
+- PRUEFUNG: `test_ladeszene_472.py`, `test_ladebild.py` (alte Bilder).
+
+## Nachtrag Build 472: Town-Verlauf mit Chat und Geschehen getrennt
+
+- `reiter` 0 Chat, 1 was passiert, 2 nur Erfolge. Breit
+  `_town_fenster_zeichnen()`, unter 640x400 `_town_reiter_zeichnen()` mit
+  denselben Angaben. Unter dem OSD leitet `blatt_klein` in `zweitbild.py` das
+  erste auf das zweite um.
+- `_town_geschehen()` buendelt Erfolge: gleiche Person, gleiches Spiel, nichts
+  anderes von ihr dazwischen. Der Verlauf selbst bleibt unveraendert.
+- Im Chat steht das Neueste unten, im Geschehen oben.
+- PRUEFUNG: `test_town_bild.py`, Test 7b, `test_blatt_roehre_472.py`.

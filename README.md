@@ -1,4 +1,4 @@
-# Dragend — MiSTer Custom Frontend v5.4
+# Dragend — MiSTer Custom Frontend v5.5
 
 **By Dragrem2K**, with contributions from **TheRealSuTefan** and **Dfense**.
 
@@ -36,9 +36,43 @@ MiSTer – it downloads and installs everything else by itself
   &nbsp;
   <img src="screenshots/preview_18_weihnachten.png" width="280" alt="Christmas decoration with snow">
 </p>
-<p align="center"><sub>Main page as a tile wall, game list, grid, cover flow, info page, Dragend Town (board and Town window) and the Christmas decoration. Every image rendered straight from the program code (<code>tools/screenshots_bauen.py</code>); covers, names, messages and save data are placeholders.</sub></p>
+<p align="center">
+  <img src="screenshots/preview_20_systemmenue.png" width="420" alt="The system menu in its new order">
+</p>
+<p align="center">
+  <img src="screenshots/preview_21_ladebilder.png" width="860" alt="Ten loading screens in the style of the systems">
+</p>
+<p align="center"><sub>Main page as a tile wall, game list, grid, cover flow, info page, Dragend Town (board and Town window), the Christmas decoration, the system menu and the ten loading screens (they show the cover of the game, here a made-up one). Every image rendered straight from the program code (<code>tools/screenshots_bauen.py</code>); covers, names, messages and save data are placeholders.</sub></p>
 
 ---
+
+## New in v5.5
+
+Seventeen builds since v5.4 (456–472). The highlights —
+everything else is in the [changelog](CHANGELOG_EN.md):
+
+- **Continue right where you stopped:** when you leave a game, Dragend
+  remembers the spot and a picture. The next start continues exactly there,
+  even if the MiSTer was switched off in between. For NES, SNES, PlayStation,
+  Game Boy, Game Boy Advance and Master System.
+- **Own buttons and settings for a single game**, switched on in the context
+  menu. Save games and achievements stay the same.
+- **New loading screens:** ten small scenes in the style of the system, with the
+  cover of the game.
+- **New system menu:** 15 groups with clear names, none longer than twelve
+  lines, plus **“Find a setting”**. “What does this do?” is now available in
+  English too.
+- **Dragend OSD (beta):** if you like, Dragend replaces the MiSTer menu, is
+  there right after power-on and shows HDMI and CRT at the same time. The
+  installer asks, the default stays the normal variant.
+- **Faster:** the menu appears sooner after power-on, and the grid scrolls more
+  smoothly while you hold a button.
+- **Dragend Town easier to read:** chat and what is happening are separate.
+- **Dragend Town on the PC:** a small window shows who is online and what they
+  are doing ([`pc_tools/`](pc_tools/README.md)).
+- **Fixed:** the installer no longer damages other programs in the `Scripts`
+  folder, and a script started from the MiSTer menu can no longer block the
+  MiSTer.
 
 ## New in v5.4
 
@@ -63,7 +97,10 @@ everything else is in the [changelog](CHANGELOG_EN.md):
   and the “never played” filter. The magazine reviews from **kultboy.com** now
   run with the owner's consent.
 
-## New in v5.3
+<details>
+<summary><b>Older versions: v5.3, v5.2, v5.1 and v5.0</b></summary>
+
+### New in v5.3
 
 Forty builds since v5.2 (371–410). The highlights in six points —
 everything else is in the [changelog](CHANGELOG_EN.md):
@@ -90,9 +127,6 @@ everything else is in the [changelog](CHANGELOG_EN.md):
   snow runs in C and pauses while scrolling.
 - **First aid** knows SMW hacks, Zelda randomizers and pads in Xbox mode;
   the **Kultboy** reviews span several magazine pages.
-
-<details>
-<summary><b>Older versions: v5.2, v5.1 and v5.0</b></summary>
 
 ### New in v5.2
 
@@ -324,11 +358,10 @@ win.
 | **Custom key mapping** | Keyboard and gamepad freely assignable |
 | **Autostart** | On/off from the menu |
 | **Stream overlay for OBS** | Shows game, cover and music track in a browser source; every row can be switched off individually, the game title included. The **achievement popup** shows new RA achievements at once — with a queue, counting points and a corner of its own. Plus the **achievement wall**: every achievement of the running game as a grid, the tile you just unlocked flashes, and it can scroll through a fixed window. Next to it you can place the **running game's cover** — top, bottom, left or right |
-| **Screen mirror** | On CRT? `:8080/mirror` shows the frontend screen in a browser — phone, second monitor, stream. The running game comes from the FPGA and is not part of it |
 | **Clock** | MiSTer has no battery clock; the frontend fetches the time over SNTP, and you set the time zone once in half-hour steps |
 | **Prepare thumbnails** | Pre-compute covers once so nothing loads in later |
 | **Dragend PC** | Add-on program for Windows: compute thumbnails on the PC, upload cover and ROM folders, statistics — [download: own release pc-v1.4](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.4) (`pc_tools/`) |
-| **Dragend Town** | On request post to Discord what you play, RA achievements and netplay searches; with the Town bot also a live board, leaderboards, the board on the TV, Town window, mail and shared ratings (town rating, opinion box, taste comparison) (`town_bot/`) |
+| **Dragend Town** | On request post to Discord what you play, RA achievements and netplay searches; with the Town bot also a live board, leaderboards, the board on the TV, Town window, mail and shared ratings (town rating, opinion box, taste comparison) (`town_bot/`). On the PC a small window shows who is online ([`pc_tools/`](pc_tools/README.md)) |
 | **Netplay** | Play together over the internet with misternetplay (NES, SNES, Game Boy): set up with the pad through the town or with a script, see open rooms and join. Dragend does not distribute games |
 | **C module** | `libdragend.so` scales images about 100× faster. Optional; without it Python does the work |
 | **Picture guard** | Brings the picture back when MiSTer re-initialises the framebuffer and the Linux console shows through (kernel 6.18) |

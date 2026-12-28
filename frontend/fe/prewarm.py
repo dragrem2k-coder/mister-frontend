@@ -4,7 +4,7 @@
 
 NEUES FEATURE (Build 73). Anlass sind echte Messwerte vom Geraet des
 Nutzers, nachdem drei Vermutungen von mir nacheinander widerlegt waren
-(Dateisystem, Sortierung, Bildschirm-Spiegel/Stream-Overlay):
+(Dateisystem, Sortierung, Stream-Overlay):
 
     PERF split: bgbild=0 bg=0 restore=3 rows=5(13) art=225 flip=1 ms
     PERF draw_page_items: 251 ms

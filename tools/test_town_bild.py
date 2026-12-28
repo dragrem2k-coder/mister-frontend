@@ -283,16 +283,16 @@ for w, h in ((640, 480), (1280, 720), (1920, 1080)):
                                           fm.t("town_fenster_hinweis"))
     alles = nur(texte)
     lab = "%dx%d" % (w, h)
-    check(lab + ": Ereignisse als Zeilen (Name + Text), Unbekanntes fehlt",
-          any(z.startswith(fm.t("town_f_spielt", "Cirdan", "Sonic"))
-              for z in alles)
-          and any(z.startswith("Cirdan: Ring-Sammler") for z in alles)
-          and any(z.startswith(fm.t("town_f_netplay", "Dragrem", "")[:10])
+    check(lab + ": Ereignisse: oben der Name, darunter was; Unbekanntes fehlt",
+          "Cirdan" in alles
+          and any(z.startswith(fm.t("town_f_spielt", "", "Sonic").strip())
+                  for z in alles)
+          and any(z.startswith("Ring-Sammler") for z in alles)
+          and any(z.startswith(fm.t("town_f_netplay", "", "").strip()[:10])
                   for z in alles)
           and not any("darf nicht" in z for z in alles))
-    check(lab + ": zu langes Ereignis endet auf '~'",
-          any(z.startswith("Cirdan: Ring") and z.endswith("~")
-              for z in alles))
+    check(lab + ": zu langes Ereignis endet nach zwei Zeilen auf '~'",
+          any(z.endswith("~") for z in alles))
     check(lab + ": Tagestrenner gestern (Datum) und HEUTE",
           fm.t("town_fenster_heute").upper() in alles
           and time.strftime("%d.%m.", time.localtime(gestern)) in alles)
@@ -301,18 +301,21 @@ for w, h in ((640, 480), (1280, 720), (1920, 1080)):
     discord = [t_ for t_ in texte if "(Discord)" in t_[2]]
     check(lab + ": langer Text umbrochen, Blase links; eigene rechts",
           len([t_ for t_ in texte if "Netplay?" in t_[2]]) >= 2
-          and blase_sute and eigen and eigen[0][0] > w // 3
+          and blase_sute and eigen
+          and eigen[0][0] > blase_sute[0][0] + w // 5
           and blase_sute[0][0] < w // 4, (eigen[:1], blase_sute[:1]))
     check(lab + ": Discord-Nachricht mit Hinweis im Kopf", bool(discord))
-    sys_farbe = f.fb._darken(fm.accent_for("Genesis"), 0.35)
+    sys_farbe = f.fb._darken(fm.accent_for("Genesis"), 0.24)
     check(lab + ": 'spielt' in der Systemfarbe, Erfolg gelb",
           any(c[4] == sys_farbe for c in farben)
-          and any(c[4] == f.fb._darken(f.WERTUNG_FARBEN["gelb"], 0.35)
+          and any(c[4] == f.fb._darken(f.WERTUNG_FARBEN["gelb"], 0.24)
                   for c in farben))
-    check(lab + ": Seitenleiste: Online mit Namen, Post",
-          "Sute" in alles and "Mira" in alles
-          and fm.t("town_fenster_online").upper() in alles
-          and fm.t("town_post_neu_zeile", 2) in alles
+    leiste = [t_[2] for t_ in texte if t_[1] < h // 4]
+    check(lab + ": oben: wer online ist und was er spielt, Post",
+          "Sute" in leiste and "Mira" in leiste and "SMW" in leiste
+          and any(fm.t("town_post_neu_zeile", 2) in z for z in leiste)
+          and fm.t("town_reiter_chat").upper() in alles
+          and fm.t("town_reiter_geschehen").upper() in alles
           and any(fm.t("town_online", 2) in z for z in alles))
     check(lab + ": kein Text ueber den Rand", not im_bild(f, texte),
           im_bild(f, texte)[:3])
@@ -355,17 +358,20 @@ gesehen = []
 _z = f._town_fenster_zeichnen
 
 
-def zeichnen(e, zurueck, hint):
-    gesehen.append(zurueck)
-    return _z(e, zurueck, hint)
+def zeichnen(e, zurueck, hint, reiter=0, rechts=""):
+    gesehen.append((reiter, zurueck))
+    return _z(e, zurueck, hint, reiter, rechts)
 f._town_fenster_zeichnen = zeichnen
-tasten = ["up", "up", "down", "left", "right", "back"]
+tasten = ["up", "up", "down", "left", "right", "right", "down", "right",
+          "back"]
 f.inp.read_action = lambda timeout=None: tasten.pop(0) if tasten else "back"
 f.town_fenster_bildschirm()
 check("beim Oeffnen einmal die Online-Liste geholt (war unbekannt)",
       town.online_geholt == 1)
-check("hoch/hoch/runter/links/rechts: 0,1,2,1,9,1", gesehen[:6]
-      == [0, 1, 2, 1, 9, 1], gesehen)
+check("hoch/runter blaettert, links/rechts wechselt im Kreis und beginnt "
+      "wieder beim Neuesten", gesehen == [
+          (0, 0), (0, 1), (0, 2), (0, 1), (2, 0), (0, 0), (1, 0), (1, 0),
+          (2, 0)], gesehen)
 town2 = TownAttrappe(verlauf=viel, online=[])
 f, texte = frontend(1280, 720, town2)
 f.inp.read_action = lambda timeout=None: "back"
@@ -385,9 +391,113 @@ f, texte = frontend(320, 240, TownAttrappe(verlauf=viel, online=[]))
 seiten = []
 f._town_seite = lambda titel, zeilen, hint, zurueck=0: (
     seiten.append(len(zeilen)), 0)[1]
+f._town_reiter_zeichnen = kaputt
 f.inp.read_action = lambda timeout=None: "back"
 f.town_fenster_bildschirm()
-check("320x240: die Textseite wie bisher", seiten == [60], seiten)
+check("320x240, Zeichnen scheitert: die Textseite", seiten == [60], seiten)
+
+print()
+print("Test 7b: Reiter, Buendeln, Reihenfolge (Build 472)")
+
+
+def ev(art, name, text, vor):
+    return {"art": art, "name": name, "text": text, "zeit": MITTAG - vor}
+
+
+_l = time.localtime(heute)
+MITTAG = time.mktime((_l.tm_year, _l.tm_mon, _l.tm_mday, 12, 0, 0, 0, 0, -1))
+_time = fm.time.time
+E = [ev("erfolg", "Mira", "Alt (+1) - Wald", 9000),
+     ev("erfolg", "Mira", "Eins (+5) - Wald", 3000),
+     ev("spielt", "Karl", "Nacht (Mega Drive)", 2900),
+     ev("erfolg", "Karl", "Flug (+5) - Nacht", 2800),
+     ev("erfolg", "Mira", "Zwei (+10) - Wald", 2000),
+     ev("nachricht", "Karl", "Hallo", 1900),
+     ev("erfolg", "Mira", "Drei (+20) - See", 1000),
+     ev("erfolg", "Mira", "Vier (+25) - Wald", 900),
+     ev("erfolg", "Mira", "ohne Punkte", 800)]
+f, texte = frontend(320, 240, TownAttrappe(verlauf=E, online=[]))
+g = f._town_geschehen(E, ("erfolg",))
+check("Erfolge: gebuendelt je Person und Spiel, das Neueste zuerst",
+      [(e["name"], e["spiel"], [n for n, _p in e["titel"]]) for e in g] == [
+          ("Mira", "", []), ("Mira", "Wald", ["Vier"]),
+          ("Mira", "See", ["Drei"]), ("Mira", "Wald", ["Zwei", "Eins"]),
+          ("Karl", "Nacht", ["Flug"]), ("Mira", "Wald", ["Alt"])],
+      [(e["name"], e["spiel"], e["titel"]) for e in g])
+vorher = [dict(e) for e in E]
+f._town_geschehen(E, f.TOWN_GESCHEHEN)
+check("der Verlauf selbst bleibt, wie er ist", E == vorher)
+for w, h in ((320, 240), (640, 240)):
+    sicht = []
+    for r in range(3):
+        f, texte = frontend(w, h, TownAttrappe(verlauf=E, online=[]))
+        f._town_reiter_zeichnen(E, 0, fm.t("town_reiter_hinweis"), r,
+                                "2 online")
+        sicht.append(" | ".join(nur(texte)))
+        check("%dx%d Reiter %d: kein Text ueber den Rand" % (w, h, r),
+              not im_bild(f, texte), im_bild(f, texte)[:3])
+    check("%dx%d: je Reiter nur das Seine" % (w, h),
+          "Hallo" in sicht[0] and "Nacht" not in sicht[0]
+          and "Nacht (Mega" in sicht[1] and "Hallo" not in sicht[1]
+          and "Flug" not in sicht[1]
+          and "ohne Punkte" in sicht[2] and "Hallo" not in sicht[2], sicht)
+    check("%dx%d: oben rechts, wie viele online sind" % (w, h),
+          all("2 online" in z for z in sicht))
+f, texte = frontend(1280, 720, TownAttrappe(verlauf=E, online=None))
+f._town_fenster_zeichnen(E, 0, "x", 1)
+check("zwei Spalten: Erfolge als eine Zeile mit Zahl und Punkten",
+      any(fm.t("town_f_erfolge", "", 2, 15, "Wald").lstrip(": ") in z
+          for z in nur(texte)), nur(texte))
+sechs = [ev("erfolg", "Mira", "E%d (+1) - Wald" % i, 900 - i)
+         for i in range(6)]
+for w, h in ((320, 240), (1280, 720)):
+    f, texte = frontend(w, h, TownAttrappe(verlauf=sechs, online=[]))
+    (f._town_fenster_zeichnen if w > 640 else f._town_reiter_zeichnen)(
+        sechs, 0, "x", 2)
+    check("%dx%d, Erfolge: fuenf mit Namen, der Rest als Zahl" % (w, h),
+          [z for z in nur(texte) if z[:1] == "E" and z[1:].isdigit()]
+          == ["E5", "E4", "E3", "E2", "E1"]
+          and (fm.t("town_tafel_weitere", 1) in nur(texte) or h == 240),
+          nur(texte))
+lang = [ev("nachricht", "Karl", "Satz %02d" % i, 5000 - i) for i in range(40)]
+for r in (0, 1):
+    f, texte = frontend(1280, 720, TownAttrappe(verlauf=lang, online=[
+        {"name": "P%02d" % i, "zustand": "menue"} for i in range(9)]))
+    f._town_fenster_zeichnen(lang, 6, "x", r)
+    sicht = nur(texte)
+    check("zwei Spalten, Reiter %d: geblaettert wird nur die gewaehlte" % r,
+          ("Satz 39" in sicht) == (r == 1), sicht[-12:])
+    namen_ = [z for z in sicht if z[:1] == "P" and z[1:].isdigit()]
+    check("... und oben steht, wie viele nicht mehr hinpassen",
+          "+%d" % (9 - len(namen_)) in sicht and 1 < len(namen_) < 9, sicht[:9])
+viele = [ev("spielt", "N%02d" % i, "S (SNES)", 6000 - i) for i in range(40)]
+f, texte = frontend(320, 240, TownAttrappe(verlauf=viele, online=[]))
+hoch = f._town_reiter_zeichnen(viele, 0, "x", 1)
+erst = [z for z in nur(texte) if z[:1] == "N" and z[1:].isdigit()]
+texte.clear()
+f._town_reiter_zeichnen(viele, 10 ** 6, "x", 1)
+letzt = [z for z in nur(texte) if z[:1] == "N" and z[1:].isdigit()]
+check("Liste: oben das Neueste, ganz unten das Aelteste",
+      hoch > 0 and erst[0] == "N39" and letzt[-1] == "N00", (erst, letzt))
+for r in range(3):
+    f, texte = frontend(320, 240, TownAttrappe(verlauf=[], online=[]))
+    if f._town_reiter_zeichnen([], 0, "x", r) != 0 or not nur(texte):
+        check("leer, Reiter %d" % r, False)
+kaputt_ = [{"art": a, "name": None, "text": None, "zeit": z}
+           for a in ("spielt", "erfolg", "nachricht", "quiz", "wertung")
+           for z in (None, "x", 1e30)]
+try:
+    for r in range(3):
+        f._town_reiter_zeichnen(kaputt_, 0, "x", r)
+        f2, _t = frontend(1280, 720, TownAttrappe(verlauf=[], online=[]))
+        f2._town_fenster_zeichnen(kaputt_, 0, "x", r)
+    check("kaputte Eintraege: kein Absturz", True)
+except Exception as e:                                   # noqa: BLE001
+    check("kaputte Eintraege: kein Absturz", False, repr(e))
+zweit = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
+    __file__))), "dragend_osd", "zweitbild.py"), encoding="utf-8").read()
+check("das OSD nimmt fuer die Roehre die Reiter",
+      'return "_town_reiter_zeichnen", (' in zweit)
 
 print()
 print("Test 8: fe/town.py merkt sich die Online-Liste")

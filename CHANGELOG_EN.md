@@ -11,8 +11,20 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ---
 
-## After v5.4 — not released yet
+## After v5.5 — not released yet
 
+- Nothing yet.
+
+## v5.5 — Continue where you stopped, own buttons per game, a new system menu and Dragend OSD
+
+- **Version 5.5.** Builds 456–472. README, manual, pictures and the PDFs
+  concerned are up to date. The installation guide now explains the question
+  about Dragend OSD. The text for the GitHub release is in
+  `docs/RELEASE_v5.5.md`.
+- **New: Dragend Town on the PC.** A small Windows window shows who is online
+  in the town and what they are doing, plus the latest messages if you like. It
+  only reads and writes nothing to Discord. It is in `pc_tools/`, start it with
+  `starten_town.bat` (needs Python).
 - **New: continue right where you stopped.** Leave a game with the pad
   combination or Esc and Dragend remembers that exact spot, with the last
   picture. At the next start you choose *Continue* or *Start over*, even if
@@ -32,13 +44,24 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
   games, savestates and RetroAchievements stay the same. All games set up
   this way are listed under *System → Games & cores → Advanced*. Not for
   arcade, Amiga, DOS and netplay.
+- **New loading screens.** When a game starts, a small scene in the style of
+  the system now plays, with the cover of the game in that system's colours:
+  the cartridge drops into the console, the CD spins next to its case, on the
+  C64 the picture builds up from memory, at the arcade machine the coin drops.
+  Ten scenes, DOS now has one too. Starting takes as long as before, and they
+  cost nothing while scrolling. An empty file
+  `/media/fat/frontend/ladebild_alt` brings the old pictures back.
+- **Town: "History & messages" is easier to read.** The left side only has the
+  chat, the right side what is happening, and the top who is online. Several
+  achievements in the same game share one line. Left/Right switches, also to a
+  list with only the achievements. On a CRT there are the tabs *Chat*,
+  *Playing* and *Achievements* for this.
 - **The system menu has a new order.** Instead of eight groups, three of them
   more than twenty lines long, there are now 15 with clear names, such as
   *Appearance*, *Picture & CRT*, *Covers & game data*, *Games & cores* and
   *Backup & help*. None is longer than twelve lines; rarely used entries are
   in it under *Advanced*. *Open MiSTer OSD*, *Restart MiSTer* and *Quit
-  Dragend* are directly under *System*. Nothing was removed, and every setting
-  keeps its value.
+  Dragend* are directly under *System*. Every setting keeps its value.
 - **New: "Find a setting".** The topmost folder in the system menu asks for a
   few letters and shows the matching settings with their group. It also finds
   what is only mentioned in the explanation: "wifi" leads to *Network &
@@ -50,8 +73,19 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
   until the next screen. Now everything changes at once.
 - **Searching with the pad on a CRT:** the scrolling text of long lines no
   longer paints over the letter grid.
-- **Dragend OSD, beta 2.** Its switches are now under *Start & updates*, the
-  picture switches under *Picture & CRT*.
+- **Dragend OSD, beta 3.** Its switches are now under *Start & updates*, the
+  picture switches under *Picture & CRT*. With "HDMI + CRT", "Prepare
+  thumbnails" makes both sizes in one go: two processes now share the whole
+  collection. Until now the second one only made the small pictures for the CRT
+  and then had nothing left to do.
+- **Fixed: missing text pages on the CRT.** With Dragend-OSD the CRT did not show
+  pages such as "Report a problem" or notes from the Town, only HDMI did.
+- **Removed: the screen mirror** (`:8080/mirror`). For streaming use a capture
+  card on the HDMI output; with the Dragend OSD that also works while you play
+  on a CRT. If the address is still a browser source in OBS, you can delete it
+  there. If you play on a CRT only, without the Dragend OSD and without a capture
+  card, you can no longer show the menu this way. The stream overlay and scene
+  switching stay.
 - **New as a beta: the Dragend OSD.** With it Dragend replaces the menu of the
   MiSTer: after power-on you are in Dragend right away, the MiSTer menu looks
   like Dragend, and HDMI and a CRT can run at the same time if you like. The
@@ -131,8 +165,8 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
   `Scripts`. Some of them are compiled programs, though, such as
   `gamesmenu.sh` and `remote.sh` (mrext) or `zaparoo.sh`. After that they no
   longer started ("Bus error"). Now it only touches its own files, and the
-  update to this build already protects them. *System → Maintenance → First
-  aid* lists damaged programs; they have to be downloaded again once. Thanks
+  update to this build already protects them. *System → Backup & help →
+  First aid* lists damaged programs; they have to be downloaded again once. Thanks
   to dgoosse for the precise report (issue 2).
 
 ## v5.4 — Faster start, deleting games, netplay and shared ratings

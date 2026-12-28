@@ -14,7 +14,7 @@ vom CRT-Signal bereits das Live-Bild direkt vom FPGA-Core, wenn eine
 Capture-Karte am HDMI-Port haengt - das Frontend muss dafuer selbst
 nichts umschalten. Was das Frontend stattdessen sinnvoll beitragen
 kann: OBS per WebSocket mitteilen, WANN es zwischen der Capture-
-Karten-Szene (waehrend des Spiels) und der Frontend-Spiegel-Szene
+Karten-Szene (waehrend des Spiels) und der Frontend-Szene
 (waehrend des Browsens) wechseln soll - das weiss nur das Frontend
 selbst zuverlaessig.
 

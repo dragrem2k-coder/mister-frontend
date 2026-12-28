@@ -162,8 +162,7 @@ check("der Port kommt aus dem Quelltext",
       _port == 8080, repr(_port) + " - eine Doku, die einen Port NENNT, "
       "muss ihn vom Code haben")
 check("und die Pfade auch",
-      "/overlay" in _pfade and "/admin" in _pfade
-      and "/mirror" in _pfade,
+      "/overlay" in _pfade and "/admin" in _pfade,
       "%d Pfade: %s" % (len(_pfade), ", ".join(_pfade)))
 check("jeder Pfad ist erklaert",
       all(("| `%s` |" % pf) in text for pf in _pfade),

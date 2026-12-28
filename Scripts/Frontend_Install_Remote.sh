@@ -345,6 +345,12 @@ if [ -d "$SRC_DIR/frontend/sfx_source" ]; then
     mkdir -p "$FRONTEND_DIR/sfx_source"
     cp -rn "$SRC_DIR/frontend/sfx_source/." "$FRONTEND_DIR/sfx_source/" 2>/dev/null || true
 fi
+# Build 472: die Ladebildschirme im Stil des Systems. MIT Ueberschreiben:
+# sie gehoeren zum Programm (fe/ladeszene.py liest genau diese Fassung).
+if [ -d "$SRC_DIR/frontend/ladeszenen" ]; then
+    mkdir -p "$FRONTEND_DIR/ladeszenen"
+    cp -f "$SRC_DIR"/frontend/ladeszenen/*.bin "$FRONTEND_DIR/ladeszenen/" 2>/dev/null || true
+fi
 if [ -d "$SRC_DIR/frontend/sfx" ]; then
     # NEU (Nutzerwunsch: eigene MP3-Sounds je Geheimnis/Theme statt der
     # prozedural erzeugten Ersatztoene) - direkt abspielbereite Klaenge

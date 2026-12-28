@@ -11,8 +11,20 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ---
 
-## Nach v5.4 — noch nicht veröffentlicht
+## Nach v5.5 — noch nicht veröffentlicht
 
+- Noch nichts.
+
+## v5.5 — Sofort weiterspielen, eigene Tasten je Spiel, neues Systemmenü und Dragend-OSD
+
+- **Version 5.5.** Builds 456–472. README, Handbuch, Bilder und die
+  betroffenen PDFs auf dem neuen Stand. Die Installationsanleitung erklärt
+  jetzt die Frage nach dem Dragend-OSD. Der Text fürs GitHub-Release steht in
+  `docs/RELEASE_v5.5.md`.
+- **Neu: Dragend-Town am PC.** Ein kleines Fenster für Windows zeigt, wer in
+  der Town gerade online ist und was er macht, dazu auf Wunsch die letzten
+  Nachrichten. Es liest nur mit und schreibt nichts nach Discord. Zu finden in
+  `pc_tools/`, gestartet wird mit `starten_town.bat` (braucht Python).
 - **Neu: sofort weiterspielen.** Verlässt du ein Spiel mit der
   Pad-Kombination oder Esc, merkt sich Dragend genau diese Stelle, samt
   letztem Bild. Beim nächsten Start wählst du *Weiterspielen* oder *Neu
@@ -31,13 +43,25 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
   fest. Spielstände, Savestates und RetroAchievements bleiben dieselben. Alle
   so eingestellten Spiele stehen unter *System → Spiele & Cores →
   Erweitert*. Nicht bei Arcade, Amiga, DOS und Netplay.
+- **Neue Ladebildschirme.** Beim Start eines Spiels läuft jetzt eine kleine
+  Szene im Stil des Systems, mit dem Cover des Spiels in dessen Farben: Das
+  Modul fällt in die Konsole, die CD dreht sich neben ihrer Hülle, beim C64
+  baut sich das Bild aus dem Speicher auf, am Automaten fällt die Münze. Zehn
+  Szenen, auch DOS hat jetzt eine. Der Start dauert so lange wie vorher, beim
+  Blättern kosten sie nichts. Die alten Bilder bringt eine leere Datei
+  `/media/fat/frontend/ladebild_alt` zurück.
+- **Town: „Verlauf & Nachrichten“ ist übersichtlicher.** Links steht nur noch
+  der Chat, rechts, was passiert, oben, wer online ist. Mehrere Erfolge im
+  selben Spiel stehen in einer Zeile. Links/Rechts wechselt, auch zu einer
+  Liste nur mit den Erfolgen. Auf der Röhre gibt es dafür die Reiter *Chat*,
+  *Spielt* und *Erfolge*.
 - **Das Systemmenü ist neu geordnet.** Statt acht Gruppen, von denen drei
   über zwanzig Zeilen lang waren, gibt es jetzt 15 mit klaren Namen, etwa
   *Aussehen*, *Bild & Röhre*, *Cover & Spieldaten*, *Spiele & Cores* und
   *Sicherung & Hilfe*. Keine ist länger als zwölf Zeilen, Seltenes steht
   darin unter *Erweitert*. *MiSTer-OSD öffnen*, *MiSTer neu starten* und
-  *Dragend beenden* stehen direkt unter *System*. Entfallen ist nichts, und
-  jede Einstellung behält ihren Wert.
+  *Dragend beenden* stehen direkt unter *System*. Jede Einstellung behält
+  ihren Wert.
 - **Neu: „Einstellung suchen“.** Der oberste Ordner im Systemmenü fragt nach
   ein paar Buchstaben und zeigt die passenden Einstellungen mit ihrer Gruppe.
   Gefunden wird auch, was nur in der Erklärung steht: „wlan“ führt zu
@@ -50,8 +74,19 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
   Bild in der alten Farbe stehen. Jetzt wechselt alles auf einmal.
 - **Suche mit dem Pad auf der Röhre:** Die Laufschrift langer Zeilen malt
   nicht mehr über den Buchstabenwähler.
-- **Dragend-OSD, Beta 2.** Seine Schalter stehen jetzt unter *Start &
-  Updates*, die für das Bild unter *Bild & Röhre*.
+- **Dragend-OSD, Beta 3.** Seine Schalter stehen jetzt unter *Start &
+  Updates*, die für das Bild unter *Bild & Röhre*. „Miniaturen vorbereiten“
+  macht mit „HDMI + CRT“ beide Größen in einem Durchgang: Zwei Prozesse teilen
+  sich jetzt die ganze Sammlung. Bisher rechnete der zweite nur die kleinen
+  Bilder für die Röhre und hatte danach nichts mehr zu tun.
+- **Behoben: leere Textseiten auf der Röhre.** Unter dem Dragend-OSD zeigte die
+  Röhre Seiten wie „Fehler melden“ oder Hinweise der Town nicht an, nur HDMI.
+- **Entfallen: der Bildschirmspiegel** (`:8080/mirror`). Fürs Streamen nimmst
+  du eine Capture-Karte am HDMI-Ausgang, mit dem Dragend-OSD auch dann, wenn du
+  auf der Röhre spielst. Steht die Adresse noch als Browserquelle in OBS,
+  kannst du sie dort löschen. Wer ohne Dragend-OSD nur auf der Röhre spielt und
+  keine Capture-Karte hat, kann das Menü damit nicht mehr zeigen. Stream-Overlay
+  und Szenenwechsel bleiben.
 - **Neu als Beta: das Dragend-OSD.** Dragend ersetzt damit das Menü des MiSTer:
   Nach dem Einschalten kommt gleich Dragend, das MiSTer-Menü hat Dragends
   Aussehen, und auf Wunsch laufen HDMI und Röhre gleichzeitig. Der Installer
@@ -136,7 +171,7 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
   Beispiel `gamesmenu.sh` und `remote.sh` (mrext) oder `zaparoo.sh`. Sie
   starteten danach nicht mehr („Bus error“). Jetzt fasst er nur noch eigene
   Dateien an, und schon das Update auf diesen Build schützt sie. Beschädigte
-  Programme nennt *System → Wartung → Erste Hilfe*; sie müssen einmal neu
+  Programme nennt *System → Sicherung & Hilfe → Erste Hilfe*; sie müssen einmal neu
   heruntergeladen werden. Danke an dgoosse für den genauen Bericht (Issue 2).
 
 ## v5.4 — Schneller Start, Spiele löschen, Netplay und gemeinsame Wertungen

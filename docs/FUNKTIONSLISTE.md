@@ -154,13 +154,12 @@ schalten weiter.
 - `Bestätigen/Abbrechen tauschen: AUS`
 - `Ausstieg am Pad: automatisch`
 
-### Netzwerk & Stream (5 Eintraege)
+### Netzwerk & Stream (4 Eintraege)
 
 - `Netzwerk & Bluetooth`
 - `Verwaltung im Browser: AUS`
 - `Browser-PIN: AUS`
 - `Stream-Overlay: AUS`
-- `Bildschirmspiegel: AUS`
 
 ### Start & Updates (7 Eintraege)
 
@@ -221,7 +220,7 @@ gerade geht.
 
 - `Hilfe / Übersicht`
 - `Vorführung`
-- `Dragend v5.4 - Build 470`
+- `Dragend v5.5 - Build 472`
 - `Geheimnisse`
 - `Mitwirkende`
 
@@ -385,7 +384,6 @@ rm      /media/fat/frontend/<name>     # loeschen = ausschalten
 - `rom_filter`
 - `romwacht_aus`
 - `romwacht_auto_aus`
-- `screen_mirror_enabled`
 - `setup_wizard_done`
 - `stream_enabled`
 - `systemmenue_spaeter_aus`
@@ -502,6 +500,7 @@ Quelltext selbst beschrieben ist.
 - **index_worker** - Der zweite Kern fuer die Namensverzeichnisse (Build 446)
 - **kultboy** - Heft-Tests von kultboy.com (Build 350)
 - **ladebild** - Ladebildschirme je System (Build 383)
+- **ladeszene** - Ladebildschirme im Stil des Systems (Build 472)
 - **masken** - MiSTers eigene Shadow Masks - gelesen, nicht mitgeliefert (Build 226)
 - **menu_bild** - MiSTers Hintergrundbild in Dragend-Optik (Build 362)
 - **menue_ordnung** - Welcher Punkt des Systemmenues in welcher Gruppe steht (Build 468)
@@ -578,8 +577,6 @@ einzutragen, nicht als Fenster-Aufnahme.
 | `/art` | das Cover des markierten oder laufenden Spiels |
 | `/badge` | ein Erfolgs-Abzeichen als Bild |
 | `/events` | laufende Meldungen, damit die Seite sich ohne Neuladen aktualisiert |
-| `/screen.png` | ein Abbild des Frontend-Bildschirms |
-| `/mirror` | die Spiegelseite - das Frontend im Browser mitsehen |
 
 Dazu kommt der **OBS-Szenenwechsel** (`obs_websocket`): das
 Frontend kann OBS per WebSocket sagen, wann es von der

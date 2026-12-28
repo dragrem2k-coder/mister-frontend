@@ -1068,6 +1068,9 @@ try:
             gezeigt5.append((zeilen, zurueck))
             return _seite(titel, zeilen, hint, zurueck)
         f5._town_seite = seite
+        # Diese Pruefung gilt der Textseite; die Reiter prueft
+        # test_town_bild.py
+        f5._town_reiter_zeichnen = None
         schritte = ["up", "up", "down", "letter:H", "back"]
         f5.inp.read_action = lambda timeout=None: (schritte.pop(0)
                                                    if schritte else "back")

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MiSTer Custom Frontend - v5.4
+MiSTer Custom Frontend - v5.5
 =======================================
 Reines Standard-Python, keine externen Abhaengigkeiten.
 
@@ -336,8 +336,7 @@ from fe.settings import (
     boot_logo_wahl, boot_logo_datei,
     load_attract_delay, mark_setup_wizard_done,
     setup_wizard_done, toggle_attract_mode, toggle_crt_menu,
-    toggle_curated_only, toggle_dragend_logo, screen_mirror_enabled,
-    toggle_screen_mirror, toggle_stream_overlay,
+    toggle_curated_only, toggle_dragend_logo, toggle_stream_overlay,
     fast_scroll_enabled, toggle_fast_scroll,
     rechteck_flip_enabled, raster_vorbau_enabled,
     systemmenue_spaeter_enabled,
@@ -1622,6 +1621,7 @@ from fe.settings import (rom_filter_enabled, einzelordner_aufloesen,
 import fe.problemloeser as PL
 import fe.ra_umgehung as RAU
 import fe.ladebild as LB                               # Build 383
+import fe.ladeszene as SZENE                           # Build 472
 import fe.netzstatus as NETZ                           # Build 386
 import fe.verwaltung as VW                             # Build 387
 import fe.system_texte as SYSTEXTE
@@ -20118,11 +20118,12 @@ class Frontend:
             pass
         if self.fb.height >= 720:
             return _art_path_in(ART_HD, syskey, name)
+        # Build 472: erst der Index, dann die Karte (siehe cover_da())
         sd = art_path(syskey, name)
-        if sd and os.path.exists(sd):
+        if sd and not sicher_ohne_cover(sd) and os.path.exists(sd):
             return sd
         hd = _art_path_in(ART_HD, syskey, name)
-        if hd and os.path.exists(hd):
+        if hd and not sicher_ohne_cover(hd) and os.path.exists(hd):
             return hd
         # Keins von beiden da: den SD-Pfad zurueckgeben, damit sich
         # nichts am bisherigen Verhalten aendert (Platzhalter, und der
@@ -20538,6 +20539,40 @@ class Frontend:
             return None
         return pfad, bw, bh
 
+    @staticmethod
+    def cover_da(pfad):
+        """Ohne die Karte zu fragen: Unter exFAT durchsucht jede Frage nach
+        einer fehlenden Datei den ganzen Ordner. Am Geraet gemessen: ueber
+        100 s allein dafuer (Build 472)."""
+        return not sicher_ohne_cover(pfad)
+
+    def cover_ziele(self, item, cat_syskey, geos, nur_da=False):
+        """cover_pfad_und_kasten() fuer alle Kaesten eines Eintrags -
+        dieselben Ziele in derselben Reihenfolge, nur wird die Datei einmal
+        gesucht statt je Kasten (Build 472).
+
+        nur_da: nichts fuer Spiele, deren Cover es gar nicht gibt. Einen Pfad
+        bekommen naemlich auch sie, und beim Vorbereiten ging damit bei
+        grossen Sammlungen die meiste Zeit verloren."""
+        if nur_da:
+            pfad = self.cover_quelle(
+                self._item_syskey(item, cat_syskey),
+                item[2] if item[1] == "folder" else item[0])
+            if not pfad or not self.cover_da(pfad):
+                return []
+        raus, pfad = [], None
+        for geo in geos:
+            if pfad is not None and len(geo) == 4 and geo[0] == "fest":
+                raus.append((pfad, geo[1], geo[2]))
+                continue
+            z = self.cover_pfad_und_kasten(item, cat_syskey, geo)
+            if z:
+                pfad = z[0]
+                raus.append(z)
+            elif len(geo) == 4 and geo[0] == "fest":
+                break               # kein Pfad, dann auch fuer die anderen
+        return raus
+
     def kategorie_logo_auftraege(self):
         """[(pfad, breite, hoehe), ...] fuer die Logos der Hauptseite.
 
@@ -20925,6 +20960,26 @@ class Frontend:
         for _name, node, cat_syskey in self.cats:
             raus.extend((it, cat_syskey)
                         for it in self._knoten_eintraege(node))
+        return raus
+
+    def _cover_eintraege(self):
+        """_alle_spiel_eintraege() ohne Wiederholungen. update_all legt jede
+        Arcade-Datei unter _Organized noch einmal nach Jahr, Hersteller,
+        Genre ... ab - gleicher Name, gleiches Cover (Build 472, am Geraet
+        des Nutzers 23.152 Dateien mit 6.094 Namen)."""
+        raus, da = [], set()
+        for paar in self._alle_spiel_eintraege():
+            wer = paar
+            it, system = paar
+            if isinstance(it[2], str) and it[2].lower().endswith(".mra"):
+                wer = (it[0], os.path.basename(it[2]), system)
+            try:
+                if wer in da:
+                    continue
+                da.add(wer)
+            except TypeError:
+                pass                    # nicht vergleichbar: lieber doppelt
+            raus.append(paar)
         return raus
 
     @staticmethod
@@ -21361,18 +21416,12 @@ class Frontend:
         geos = self.vorbereitungs_kaesten(geo)
 
         def ziele(eintrag):
-            item, cat_syskey = eintrag
-            raus = []
-            for _g in geos:
-                z = self.cover_pfad_und_kasten(item, cat_syskey, _g)
-                if z:
-                    raus.append(z)
-            return raus
+            return self.cover_ziele(eintrag[0], eintrag[1], geos, True)
         try:
             logos = list(self.kategorie_logo_auftraege())
         except Exception:                                # noqa: BLE001
             logos = []
-        ok = mh.starten(self._alle_spiel_eintraege(), ziele, vorne=logos)
+        ok = mh.starten(self._cover_eintraege(), ziele, vorne=logos)
         self._mh_bedarf_gesetzt = False
         LOG("Miniaturen im Hintergrund: %s" % ("gestartet" if ok
                                                 else "laeuft schon"))
@@ -22229,7 +22278,7 @@ class Frontend:
         t_start = time.monotonic()
         ziele = []
         gesehen = set()
-        vorbereitung = self._alle_spiel_eintraege()
+        vorbereitung = self._cover_eintraege()
         for nr, (item, cat_syskey) in enumerate(vorbereitung):
             if nr % 500 == 0:
                 # Auch das Sammeln kann bei zehntausenden Eintraegen
@@ -24353,12 +24402,107 @@ class Frontend:
                 "anzahl": [an, len(items)],
                 "punkte": [erreicht, gesamt_punkte]}
 
-    def ladebild_zeigen(self, path, syskey):
-        """Build 383: der Ladebildschirm je System (fe/ladebild.py).
+    _szene_langsam = 0          # so oft hintereinander ruckelte sie
+
+    def _ladeszene_bild(self, syskey, label):
+        """Das Cover fuer die Ladeszene: (Breite, Hoehe, Bytes) oder None.
+        Zuerst, was schon im Arbeitsspeicher liegt - die Seite hat es
+        gerade noch gezeigt."""
+        pfad = self.cover_quelle(syskey, label) if syskey and label else None
+        if not pfad:
+            return None
+        da = [v for k, v in list(getattr(ART, "scaled", {}).items())
+              if k[0] == pfad and v and v[0] * v[1] >= 160 * 160]
+        if da:
+            return min(da, key=lambda v: v[0] * v[1])
+        kasten = self._art_panel_geometrie()
+        if kasten and kasten[0] == "fest":
+            b, h = kasten[1], kasten[2]
+        else:
+            b, h = 320, 320
+        return ART.get_scaled(pfad, b, h)
+
+    def _ladeszene_zeigen(self, path, syskey, label, modus):
+        """Build 472: die Ladebildschirme im Stil des Systems, mit dem
+        Cover des Spiels. None: gibt es hier nicht, oder sie laufen auf
+        diesem Geraet nicht fluessig - dann kommen die alten."""
+        name = SZENE.szene_fuer(syskey, path)
+        lib = fe.art._LIB
+        if (name is None or lib is None
+                or self._szene_langsam >= SZENE.LANGSAM_MAX
+                or os.path.exists(SZENE.ALT_DATEI)
+                or SZENE.datei(name, self.fb) is None):
+            return None
+        start = time.monotonic()
+        griff = None
+        gezeigt = False
+        try:
+            try:
+                bild = self._ladeszene_bild(
+                    syskey or (WT.ARCADE if name == "arcade" else None),
+                    label)
+            except Exception as e:                       # noqa: BLE001
+                LOG("Ladebild: kein Cover (%r)" % (e,))
+                bild = None
+            sp = SZENE.vorbereiten(
+                self.fb, lib, fe.art._verkleinern_flaechenmittel, name,
+                bild, label or syskey or "Arcade",
+                SYSTEM_ACCENT.get(syskey, (120, 130, 170)),
+                SZENE.schrift_aus(fe.framebuffer.FONT8X8,
+                                  fe.framebuffer.FONT_EXTRA),
+                current_lang() == "de",
+                syskey in SZENE.BUNT)
+            if sp is None:
+                return None
+            self.fb.rect(0, 0, self.fb.width, self.fb.height, (0, 0, 0))
+            klang = None
+            if modus == "an":
+                griff = SoundGriff()
+                ton, ab = SZENE.KLANG[name]
+                klang = (ab, lambda: self._play_ducked_sfx(
+                    "lade_" + ton, griff=griff))
+            vorlauf = time.monotonic() - start
+
+            def _knopf(warte):
+                return self.inp.read_action(timeout=warte) is not None
+
+            gezeigt = True
+            dauer = SZENE.DAUER - min(0.2, vorlauf)
+            ergebnis, bilder, laengstes = SZENE.abspielen(
+                sp, _knopf, dauer=dauer, klang=klang)
+            if SZENE.zu_langsam(ergebnis, bilder, dauer):
+                self._szene_langsam += 1
+            elif ergebnis == "fertig":
+                self._szene_langsam = 0
+            LOG("Ladebild: %s (%s, %s) %s nach %.2f s, %d Bilder, Vorlauf "
+                "%.0f ms, laengstes %.0f ms%s"
+                % (name, syskey, modus, ergebnis, time.monotonic() - start,
+                   bilder, vorlauf * 1000, laengstes * 1000,
+                   " - zu langsam, naechstes Mal das alte"
+                   if self._szene_langsam >= SZENE.LANGSAM_MAX else ""))
+            return ergebnis
+        except Exception as e:                           # noqa: BLE001
+            LOG("Ladebild: Szene %s geht nicht (%r)" % (name, e))
+            # lief sie schon, kommt nicht noch ein zweites hinterher
+            return "fertig" if gezeigt else None
+        finally:
+            if griff is not None:
+                griff.stoppen()
+            self.fb.mark_full_redraw()
+            self._force_full_redraw = True
+
+    def ladebild_zeigen(self, path, syskey, label=None):
+        """Build 383: der Ladebildschirm je System (fe/ladebild.py), seit
+        Build 472 zuerst die Szene mit dem Cover (fe/ladeszene.py).
         Liefert "fertig", "abgebrochen" oder None (keiner gezeigt). Ein
         Fehler darf den Start nie verhindern - er wird geloggt, und das
         Spiel startet trotzdem."""
         modus = LB.modus()
+        if modus == "aus":
+            return None
+        ergebnis = self._ladeszene_zeigen(path, syskey, label, modus)
+        if ergebnis is not None:
+            return ergebnis
         art = LB.art_fuer(syskey, path)
         if modus == "aus" or art is None:
             return None
@@ -24434,7 +24578,7 @@ class Frontend:
         # soll allein laufen), vor launch_core() (danach zeigt MiSTer das
         # Bild des Frontends nicht mehr). Nie in der Vorfuehrung.
         if vorfuehrung is None:
-            self.ladebild_zeigen(path, syskey)
+            self.ladebild_zeigen(path, syskey, label)
         self.inp.grab(False)
         # Overlay: den gerade gestarteten Titel noch zeigen, BEVOR wir
         # in die blockierende Warteschleife gehen - waehrend das Spiel
@@ -28368,17 +28512,20 @@ class Frontend:
         hint = t("ra_bilanz_hinweis") if hint is None else hint
         sc = s - 1 if s > 1 else 1
         unten = H - oy - (self._hinweis_hoehe(hint, sc) if hint else 0)
-        zeilen = [(self._wrap_text(text, maxc) if text else None, farbe)
+        # Build 472: ein eigener Name. Das Dragend-OSD liest die Angaben am
+        # Ende dieser Methode fuer die Roehre ab - "zeilen" muss bleiben,
+        # wie es hereinkam, sonst fehlt die Seite dort.
+        fertig = [(self._wrap_text(text, maxc) if text else None, farbe)
                   for text, farbe in zeilen]
         # Build 462: passt es nicht ganz, ruecken die Zeilen zusammen. Auf
         # der Roehre fehlte sonst bei zwei Erklaerungen der Schluss.
-        n = sum(len(z) for z, _f in zeilen if z)
+        n = sum(len(z) for z, _f in fertig if z)
         platz = unten - y - 10 * s - 6 * s * sum(
-            1 for z, _f in zeilen if z is None)
+            1 for z, _f in fertig if z is None)
         hoch = 11
         while hoch > 9 and (n - 1) * hoch * s > platz:
             hoch -= 1
-        for umbrochen, farbe in zeilen:
+        for umbrochen, farbe in fertig:
             if umbrochen is None:
                 y += 6 * s
                 continue
@@ -32967,10 +33114,8 @@ class Frontend:
     # Systemfarbe (gruener Punkt = spielt, gelber = im Menue), rechts die
     # Spielzeit der Woche mit Plaketten 1-3 (Gold/Silber/Bronze) und Pegel
     # wie beim Wertungskasten, darunter die RA-Erfolge, unten links der
-    # Stempel "Wochenkoenig". Fenster A: der Verlauf als Chat - Ereignisse
-    # als farbige Zeilen mit eigenem Pixel-Symbol, Nachrichten als Blasen
-    # (die eigenen rechts in der Akzentfarbe), rechts "Online" und die
-    # Post, unten die Eingabezeile.
+    # Stempel "Wochenkoenig". Das Fenster: seit Build 472 neu geordnet,
+    # siehe _town_geschehen().
     #
     # Auf der Roehre (unter 640 Breite) bleibt es bei den Textseiten -
     # fuer Streifen und Blasen ist dort kein Platz. Geht beim Zeichnen
@@ -33347,191 +33492,385 @@ class Frontend:
                 self._town_sysfarbe(system), C_PANEL)
         return True
 
-    def _town_fenster_zeichnen(self, eintraege, zurueck, hint):
-        """Fenster A (siehe oben). Zeichnet und flippt. -> wie weit
+    # ------------------------------------------------------------------
+    # BUILD 472: VERLAUF UND NACHRICHTEN, NEU GEORDNET
+    #
+    # NUTZER: "das sieht etwas unuebersichtlich aus wenn dort viele
+    # schreiben, oder gepostet wird wer was spielt und wer gerade welchen
+    # ra erfolg bekommen hat". Aus vier Entwuerfen: auf HDMI zwei Spalten
+    # (oben wer online ist, links nur der Chat, rechts "Was passiert"), auf
+    # der Roehre drei Reiter. Links/Rechts wechselt die Ansicht, sie heisst
+    # auf beiden Schirmen gleich: 0 Chat, 1 was passiert, 2 nur Erfolge.
+    # Mehrere Erfolge einer Person im selben Spiel werden ein Eintrag.
+    #
+    # Beide Zeichner bekommen alles als Angabe und ueberschreiben davon
+    # nichts: Das OSD malt mit denselben Angaben die Roehre.
+    # ------------------------------------------------------------------
+    TOWN_REITER = 3
+    TOWN_BUENDEL = 3600         # so weit duerfen Erfolge auseinanderliegen
+    TOWN_CHAT = ("nachricht", "discord")
+    TOWN_GESCHEHEN = ("spielt", "erfolg", "netplay", "wertung", "quiz")
+
+    @staticmethod
+    def _town_tag(zeit):
+        """-> (Jahr, Tag) oder None"""
+        try:
+            z = time.localtime(float(zeit))
+            return z.tm_year, z.tm_yday
+        except (TypeError, ValueError, OverflowError, OSError):
+            return None
+
+    def _town_tagmarke(self, zeit):
+        tag = self._town_tag(zeit)
+        if tag is None or tag == self._town_tag(time.time()):
+            return t("town_fenster_heute").upper()
+        return time.strftime("%d.%m.", time.localtime(float(zeit)))
+
+    def _town_geschehen(self, eintraege, arten):
+        """Was passiert ist, das Neueste zuerst, Erfolge gebuendelt.
+        -> [{"art", "name", "text", "zeit", "spiel", "titel"}], titel nur
+        bei Erfolgen: [(Name, Punkte)]."""
+        raus, offen = [], {}
+        for e in eintraege:
+            art = e.get("art")
+            if art not in arten:
+                continue
+            neu = {"art": art, "name": str(e.get("name") or "?")[:32],
+                   "text": str(e.get("text") or "")[:260],
+                   "zeit": e.get("zeit"), "spiel": "", "titel": []}
+            m = (re.match(r"^(.*) \(\+(\d{1,4})\) - (.*)$", neu["text"])
+                 if art == "erfolg" else None)
+            if m:
+                neu["spiel"] = m.group(3)
+                neu["titel"] = [(m.group(1), int(m.group(2)))]
+                alt = offen.get(neu["name"])
+                try:
+                    nah = (alt is not None and alt["spiel"] == neu["spiel"]
+                           and self._town_tag(alt["zeit"])
+                           == self._town_tag(neu["zeit"])
+                           and 0 <= float(neu["zeit"]) - float(alt["zeit"])
+                           <= self.TOWN_BUENDEL)
+                except (TypeError, ValueError):
+                    nah = False
+                if nah:
+                    neu["titel"] += alt["titel"]
+                    raus.remove(alt)
+                offen[neu["name"]] = neu
+            raus.append(neu)
+        return raus[::-1]
+
+    def _town_eintrag(self, e, einzeln, maxc):
+        """Ein Eintrag -> (Farbe, [(Text, Farbe, rechts, Farbe, klein)]):
+        oben, wer und wann, darunter, was. einzeln: die Erfolge
+        untereinander statt nur ihre Zahl. maxc: Zeichen je kleiner Zeile."""
+        try:
+            zeit = time.strftime("%H:%M", time.localtime(float(e["zeit"])))
+        except (TypeError, ValueError, OverflowError, OSError):
+            zeit = ""
+        titel, name = e["titel"], e["name"]
+        zeilen = [(name, self.WERTUNG_WEISS, zeit, C_DIM, 0)]
+        if titel and einzeln:
+            farbe = self.WERTUNG_FARBEN["gelb"]
+            zeilen.append((e["spiel"], C_DIM, "+%d" % sum(
+                p for _n, p in titel), farbe, 1))
+            zeilen += [(n, C_TEXT, "+%d" % p if len(titel) > 1 else "",
+                        farbe, 0) for n, p in titel[:5]]
+            if len(titel) > 5:
+                zeilen.append((t("town_tafel_weitere", len(titel) - 5),
+                               C_DIM, "", C_DIM, 1))
+            return farbe, zeilen
+        text, farbe = self._town_ereignis(e["art"], name, e["text"])
+        if len(titel) > 1:
+            text = t("town_f_erfolge", name, len(titel),
+                     sum(p for _n, p in titel), e["spiel"])
+        # Der Name steht schon darueber
+        if text.startswith(name):
+            text = text[len(name):].lstrip(": ")
+        heller = tuple(min(255, c + (255 - c) * 2 // 5) for c in farbe)
+        unter = self._wrap_text(text, maxc) or [""]
+        if len(unter) > 2:
+            unter = [unter[0], self._town_kuerzen(" ".join(unter[1:]), maxc)]
+        return farbe, zeilen + [(z, heller, "", C_DIM, 1) for z in unter]
+
+    def _town_passen(self, hoehen, platz, abstand):
+        """Wie viele Bloecke passen vom Anfang der Liste an?"""
+        n = summe = 0
+        for h in hoehen:
+            if summe + h > platz:
+                break
+            summe += h + abstand
+            n += 1
+        return max(1, n) if hoehen else 0
+
+    def _town_liste(self, x, y, b, h, liste, zurueck, s, sc, einzeln):
+        """Eintraege von oben nach unten, zurueck davon ausgelassen.
+        -> wie viele sich hoechstens auslassen lassen."""
+        fb = self.fb
+        abstand, tag, bloecke = 3 * s, self._town_tag(time.time()), []
+        for e in liste:
+            t_ = self._town_tag(e["zeit"])
+            if t_ is not None and t_ != tag:
+                bloecke.append((10 * s, None, self._town_tagmarke(e["zeit"]),
+                                None))
+                tag = t_
+            farbe, zeilen = self._town_eintrag(
+                e, einzeln, max(4, (b - 20 * s) // (8 * sc)))
+            hoehe = 5 * s + sum(8 * (sc if z[4] else s) + 3 * s
+                                for z in zeilen)
+            bloecke.append((hoehe, farbe, zeilen, e["art"]))
+        if not bloecke:
+            for z in self._wrap_text(t("town_fenster_leer"),
+                                     max(4, b // (8 * s)))[:3]:
+                fb.text(x, y, z, s, C_DIM, C_PANEL)
+                y += 10 * s
+            return 0
+        hoehen = [z[0] for z in bloecke]
+        hoechstens = len(bloecke) - self._town_passen(hoehen[::-1], h,
+                                                      abstand)
+        ab = max(0, min(zurueck, hoechstens))
+        unten = y + h
+        for hoehe, farbe, zeilen, art in bloecke[ab:]:
+            if y + hoehe > unten:
+                # der letzte zeigt noch, was hineinpasst
+                if farbe is None:
+                    break
+                zeilen = list(zeilen)
+                while y + hoehe > unten and len(zeilen) > 2:
+                    hoehe -= 8 * (sc if zeilen.pop()[4] else s) + 3 * s
+                if y + hoehe > unten:
+                    break
+            if farbe is None:
+                self._town_trenner(x, y, b, zeilen, s, sc)
+                y += hoehe + abstand
+                continue
+            grund = fb._darken(farbe, 0.24)
+            fb.rect_rounded(x, y, b, hoehe, grund, 2 * s)
+            fb.rect(x, y + 2 * s, 2 * s, hoehe - 4 * s, farbe)
+            self._town_symbol(x + 5 * s, y + 4 * s, art, farbe, s)
+            zy, tx = y + 4 * s, x + 16 * s
+            for text, tf, rechts, rf, klein in zeilen:
+                k = sc if klein else s
+                rb = (len(rechts) + 1) * 8 * sc if rechts else 0
+                fb.text(tx, zy, self._town_kuerzen(
+                    text, max(1, (x + b - 4 * s - rb - tx) // (8 * k))), k,
+                    tf, grund)
+                if rechts:
+                    fb.text(x + b - 4 * s - rb + 8 * sc,
+                            zy + (k - sc) * 4, rechts, sc, rf, grund)
+                zy += 8 * k + 3 * s
+            y += hoehe + abstand
+        return hoechstens
+
+    def _town_trenner(self, x, y, b, marke, s, sc):
+        fb = self.fb
+        tb = (len(marke) + 2) * 8 * sc
+        fb.rect(x, y + 4 * s, b, max(1, s // 2 or 1),
+                fb._darken(C_TEXT, 0.25))
+        fb.rect(x + (b - tb) // 2, y, tb, 10 * s, C_PANEL)
+        fb.text(x + (b - tb) // 2 + 8 * sc, y + (10 * s - 8 * sc) // 2,
+                marke, sc, C_DIM, C_PANEL)
+
+    def _town_chat_zeichnen(self, x, y, b, h, eintraege, zurueck, s, sc):
+        """Nur was geschrieben wurde, das Neueste unten, die eigenen
+        rechts. -> wie viele Bloecke sich hoechstens zurueckblaettern
+        lassen."""
+        fb = self.fb
+        eigen = str(TOWN.anzeigename(self.town.einstellungen()) or "") \
+            .strip().lower()
+        maxc = max(4, (b * 80 // 100 - 10 * s) // (8 * s))
+        abstand, tag, bloecke = 3 * s, None, []
+        for e in eintraege:
+            art = e.get("art")
+            if art not in self.TOWN_CHAT:
+                continue
+            t_ = self._town_tag(e.get("zeit"))
+            if t_ is not None and t_ != tag:
+                bloecke.append((10 * s, None,
+                                self._town_tagmarke(e.get("zeit")), False))
+                tag = t_
+            name = str(e.get("name") or "?")[:32]
+            zeilen = (self._wrap_text(str(e.get("text") or "")[:260], maxc)
+                      or [""])[:6]
+            kopf = name + (" (Discord)" if art == "discord" else "") \
+                + "  " + self._town_zeit(e.get("zeit"))
+            bloecke.append((5 * s + 8 * sc + len(zeilen) * 10 * s, kopf,
+                            zeilen, art == "nachricht"
+                            and name.strip().lower() == eigen))
+        if not bloecke:
+            for z in self._wrap_text(t("town_chat_leer"),
+                                     max(4, b // (8 * s)))[:4]:
+                fb.text(x, y, z, s, C_DIM, C_PANEL)
+                y += 10 * s
+            return 0
+        hoehen = [z[0] for z in bloecke]
+        hoechstens = len(bloecke) - self._town_passen(hoehen, h, abstand)
+        ende = len(bloecke) - max(0, min(zurueck, hoechstens))
+        n = self._town_passen(hoehen[:ende][::-1], h, abstand)
+        sicht = bloecke[ende - n:ende]
+        y += max(0, h - sum(z[0] + abstand for z in sicht) + abstand)
+        weiss, gelb = self.WERTUNG_WEISS, self.WERTUNG_FARBEN["gelb"]
+        for hoehe, kopf, zeilen, mein in sicht:
+            if kopf is None:
+                self._town_trenner(x, y, b, zeilen, s, sc)
+                y += hoehe + abstand
+                continue
+            breite = min(b, 10 * s + max(
+                [len(kopf) * 8 * sc] + [len(z) * 8 * s for z in zeilen]))
+            bx = x + b - breite if mein else x
+            farbe = C_ACCENT if mein else fb._darken(C_TEXT, 0.3)
+            fb.rect_rounded(bx, y, breite, hoehe, farbe, 3 * s)
+            fb.text(bx + 5 * s, y + 2 * s,
+                    kopf[:max(1, (breite - 10 * s) // (8 * sc))], sc,
+                    weiss if mein else gelb, farbe)
+            zy = y + 4 * s + 8 * sc
+            for z in zeilen:
+                fb.text(bx + 5 * s, zy, z, s, weiss, farbe)
+                zy += 10 * s
+            y += hoehe + abstand
+        return hoechstens
+
+    def _town_rechts(self):
+        """Oben rechts: wie viele online sind und neue Post."""
+        online = getattr(self.town, "online_liste", None)
+        post = getattr(self.town, "post_neu", None)
+        teile = [t("town_online", len(online))] if online is not None else []
+        if post:
+            teile.append(t("town_post_neu_zeile", post))
+        return "  * ".join(teile)
+
+    def _town_leiste(self, x, y, b, online, s, sc):
+        """Wer ist online: eine Reihe Karten. -> ihre Hoehe"""
+        fb = self.fb
+        h = 9 * s + 8 * s + 8 * sc
+        if not online:
+            fb.rect_rounded(x, y, b, h, C_PANEL, 2 * s)
+            fb.text(x + 6 * s, y + (h - 8 * s) // 2,
+                    t("town_tafel_leer")[:max(1, (b - 12 * s) // (8 * s))],
+                    s, C_DIM, C_PANEL)
+            return h
+        luecke = 5 * s
+        passen = max(1, (b + luecke) // (112 * s + luecke))
+        zeige = online[:passen]
+        kb = (b - luecke * (passen - 1)) // passen
+        for i, e in enumerate(zeige):
+            kx = x + i * (kb + luecke)
+            fb.rect_rounded(kx, y, kb, h, C_PANEL, 2 * s)
+            spielt = e.get("zustand") == "spielt"
+            fb.rect_rounded(kx + 5 * s, y + 4 * s, 6 * s, 6 * s,
+                            self.WERTUNG_FARBEN["gruen" if spielt
+                                                else "gelb"], 3 * s)
+            name = str(e.get("name") or "?")
+            mehr = ""
+            if i == len(zeige) - 1 and len(online) > passen:
+                mehr = "+%d" % (len(online) - passen)
+                fb.text(kx + kb - 4 * s - len(mehr) * 8 * s, y + 3 * s, mehr,
+                        s, C_DIM, C_PANEL)
+            fb.text(kx + 15 * s, y + 3 * s, self._town_kuerzen(
+                name, max(1, (kb - 19 * s) // (8 * s)
+                          - (len(mehr) + 1 if mehr else 0))),
+                s, self.WERTUNG_WEISS, C_PANEL)
+            farbe = C_DIM
+            if spielt and e.get("spiel"):
+                unter = str(e["spiel"])
+                farbe = self._town_sysfarbe(e.get("system"))
+            elif spielt:
+                unter = str(e.get("system") or t("town_tafel_am_mister"))
+            else:
+                unter = t("town_tafel_im_menue")
+            fb.text(kx + 15 * s, y + 14 * s, self._town_kuerzen(
+                unter, max(1, (kb - 19 * s) // (8 * sc))), sc, farbe, C_PANEL)
+        return h
+
+    def _town_fenster_zeichnen(self, eintraege, zurueck, hint, reiter=0,
+                               rechts=""):
+        """Zwei Spalten, ab 640x400. Zeichnet und flippt. -> wie weit
         hoechstens zurueckgeblaettert werden kann (in Bloecken)."""
         fb = self.fb
         W, H = fb.width, fb.height
-        weiss = self.WERTUNG_WEISS
-        gruen = self.WERTUNG_FARBEN["gruen"]
-        gelb = self.WERTUNG_FARBEN["gelb"]
-        online = getattr(self.town, "online_liste", None)
-        post = getattr(self.town, "post_neu", None)
-        rechts = t("town_online", len(online)) if online is not None else ""
-        if post:
-            rechts = (rechts + "  * " if rechts else "") \
-                + t("town_post_neu_zeile", post)
         ox, oy, s, top = self._town_kopfband(
-            t("town_fenster_titel").upper(), rechts)
+            t("town_fenster_titel").upper(), rechts or self._town_rechts())
         sc = s - 1 if s > 1 else 1
-        unten_hint = H - oy - self._hinweis_hoehe(hint, sc) - 2 * s
         eh = 14 * s
-        ey = unten_hint - eh
-        unten = ey - 6 * s
-        luecke = 8 * s
-        cw = (W - 2 * ox - luecke) * 70 // 100
-        cx = ox
-        sx = cx + cw + luecke
-        sw = W - ox - sx
-        fb.rect(cx, top, cw, unten - top, C_PANEL)
-        fb.rect(sx, top, sw, unten - top, C_PANEL)
-        innen = 6 * s
-        # --- rechts: Online und Post --------------------------------
-        maxs = max(1, (sw - 2 * innen) // (8 * s))
-        y = top + 5 * s
-        fb.text(sx + innen, y, t("town_fenster_online").upper()[:maxs], s,
-                C_TITLE, C_PANEL)
-        y += 8 * s + 8 * s
-        if online is not None and not online:
-            for z in self._wrap_text(t("town_tafel_leer"), maxs)[:3]:
-                fb.text(sx + innen, y, z, sc, C_DIM, C_PANEL)
-                y += 10 * sc
-        frei = unten - 30 * s
-        for e in (online or []):
-            if y + 20 * s > frei:
-                break
-            spielt = e.get("zustand") == "spielt"
-            fb.rect_rounded(sx + innen, y + s, 6 * s, 6 * s,
-                            gruen if spielt else gelb, 3 * s)
-            fb.text(sx + innen + 10 * s, y, self._town_kuerzen(
-                str(e.get("name") or "?"), maxs - 2), s, weiss, C_PANEL)
-            if spielt and e.get("system"):
-                unter, farbe = str(e.get("system")), \
-                    self._town_sysfarbe(e.get("system"))
-            elif spielt:
-                unter, farbe = t("town_tafel_am_mister"), C_DIM
-            else:
-                unter, farbe = t("town_tafel_im_menue"), C_DIM
-            fb.text(sx + innen + 10 * s, y + 10 * s,
-                    unter[:max(1, (sw - 2 * innen - 10 * s) // (8 * sc))],
-                    sc, farbe, C_PANEL)
-            y += 10 * s + 10 * sc + 4 * s
-        if post:
-            py = max(y + 4 * s, frei)
-            py = min(py, unten - 14 * s)
-            fb.rect(sx + innen, py - 4 * s, sw - 2 * innen,
-                    max(1, s // 2 or 1), fb._darken(C_TEXT, 0.25))
-            self._town_symbol(sx + innen, py, "post", gelb, s)
-            ptxt = t("town_post_neu_zeile", post)
-            fb.text(sx + innen + 12 * s, py, ptxt[:max(1, maxs - 2)], s,
-                    gelb, C_PANEL)
-        # --- links: der Verlauf als Bloecke -------------------------
-        eigen = str(TOWN.anzeigename(self.town.einstellungen()) or "") \
-            .strip().lower()
-        heute = time.localtime()
-        bloecke = []          # (Hoehe, Art, Daten)
-        tag_vorher = None
-        bmax = (cw - 2 * innen) * 78 // 100
-        maxc_b = max(4, (bmax - 16 * s) // (8 * s))
-        for e in eintraege:
-            art = e.get("art")
-            if art not in ("spielt", "erfolg", "netplay", "nachricht",
-                           "discord", "wertung", "quiz"):
-                continue
-            try:
-                z = time.localtime(float(e.get("zeit")))
-                tag = (z.tm_year, z.tm_yday)
-            except (TypeError, ValueError, OverflowError, OSError):
-                tag = None
-            if tag is not None and tag != tag_vorher:
-                if tag == (heute.tm_year, heute.tm_yday):
-                    marke = t("town_fenster_heute").upper()
-                else:
-                    marke = time.strftime("%d.%m.", z)
-                bloecke.append((10 * s, "tag", marke))
-                tag_vorher = tag
-            name = str(e.get("name") or "?")[:32]
-            text = str(e.get("text") or "")[:260]
-            zeit = self._town_zeit(e.get("zeit"))
-            if art in ("nachricht", "discord"):
-                zeilen = (self._wrap_text(text, maxc_b) or [""])[:6]
-                kopf = name + (" (Discord)" if art == "discord" else "") \
-                    + "  " + zeit
-                bh = 4 * s + 8 * sc + 4 * s + len(zeilen) * 10 * s + 2 * s
-                bloecke.append((bh, "blase",
-                                (kopf, zeilen,
-                                 art == "nachricht"
-                                 and name.strip().lower() == eigen)))
-            else:
-                bloecke.append((16 * s, art, (name, text, zeit)))
-        platz = unten - top - 2 * innen
-        abstand = 4 * s
-        # Wie viele passen von oben? Daraus: wie weit zurueck es geht.
-        summe, von_oben = 0, 0
-        for bh, _a, _d in bloecke:
-            if summe + bh > platz:
-                break
-            summe += bh + abstand
-            von_oben += 1
-        hoechstens = max(0, len(bloecke) - von_oben)
-        zurueck = max(0, min(zurueck, hoechstens))
-        ende = len(bloecke) - zurueck
-        sichtbar = []
-        summe = 0
-        i = ende - 1
-        while i >= 0:
-            bh = bloecke[i][0]
-            if summe + bh > platz:
-                break
-            sichtbar.insert(0, bloecke[i])
-            summe += bh + abstand
-            i -= 1
-        if not bloecke:
-            fb.text(cx + innen, top + innen, t("town_fenster_leer"), s,
-                    C_DIM, C_PANEL)
-        y = top + innen
-        if zurueck == 0 and summe < platz:
-            y = top + innen + (platz - summe)      # unten ausgerichtet
-        maxc_l = max(4, (cw - 2 * innen) // (8 * s))
-        for bh, art, daten in sichtbar:
-            bx = cx + innen
-            bw_voll = cw - 2 * innen
-            if art == "tag":
-                linie = fb._darken(C_TEXT, 0.25)
-                tw = (len(daten) + 2) * 8 * sc
-                fb.rect(bx, y + 4 * s, bw_voll, max(1, s // 2 or 1), linie)
-                fb.rect(bx + (bw_voll - tw) // 2, y, tw, 10 * s, C_PANEL)
-                fb.text(bx + (bw_voll - len(daten) * 8 * sc) // 2,
-                        y + (10 * s - 8 * sc) // 2, daten, sc, C_DIM,
-                        C_PANEL)
-            elif art == "blase":
-                kopf, zeilen, mein = daten
-                breite = max(len(kopf) * 8 * sc,
-                             max(len(z) for z in zeilen) * 8 * s) + 16 * s
-                breite = min(breite, bw_voll)
-                x = bx + bw_voll - breite if mein else bx
-                farbe = C_ACCENT if mein else fb._darken(C_TEXT, 0.3)
-                fb.rect_rounded(x, y, breite, bh, farbe, 4 * s)
-                fb.text(x + 8 * s, y + 4 * s,
-                        kopf[:max(1, (breite - 16 * s) // (8 * sc))], sc,
-                        weiss if mein else gelb, farbe)
-                ty = y + 4 * s + 8 * sc + 4 * s
-                for z in zeilen:
-                    fb.text(x + 8 * s, ty, z, s, weiss, farbe)
-                    ty += 10 * s
-            else:
-                name, text, zeit = daten
-                zeile, farbe = self._town_ereignis(art, name, text)
-                grund = fb._darken(farbe, 0.35)
-                fb.rect_rounded(bx, y, bw_voll, bh, grund, 3 * s)
-                self._town_symbol(bx + 4 * s, y + 4 * s, art, farbe, s)
-                zw = len(zeit) * 8 * sc + 6 * s
-                maxz = max(1, (bw_voll - 14 * s - zw - 6 * s) // (8 * s))
-                fb.text(bx + 14 * s, y + 4 * s,
-                        self._town_kuerzen(zeile, maxz), s, weiss, grund)
-                fb.text(bx + bw_voll - zw, y + (bh - 8 * sc) // 2, zeit, sc,
-                        C_DIM, grund)
-            y += bh + abstand
-        # --- unten: die Eingabezeile --------------------------------
-        fb.rect_rounded(ox, ey, W - 2 * ox, eh, C_PANEL, 3 * s)
+        ey = H - oy - self._hinweis_hoehe(hint, sc) - 2 * s - eh
+        b = W - 2 * ox
+        online = getattr(self.town, "online_liste", None)
+        if online is not None:
+            top += self._town_leiste(ox, top, b, online, s, sc) + 5 * s
+        luecke, innen = 8 * s, 5 * s
+        cb = (b - luecke) * 58 // 100
+        rx, rb = ox + cb + luecke, b - cb - luecke
+        oben = top + 14 * s
+        h = ey - 6 * s - oben
+        for x, breite, an, text in (
+                (ox, cb, reiter == 0, t("town_reiter_chat")),
+                (rx, rb, reiter > 0, t("town_reiter_erfolge" if reiter == 2
+                                       else "town_reiter_geschehen"))):
+            fb.text(x, top, text.upper()[:max(1, breite // (8 * s))], s,
+                    C_TITLE if an else C_DIM, C_BG)
+            fb.rect(x, oben - 3 * s, breite, max(1, s),
+                    C_ACCENT if an else fb._darken(C_TEXT, 0.3))
+            fb.rect(x, oben, breite, h, C_PANEL)
+        chat = self._town_chat_zeichnen(
+            ox + innen, oben + innen, cb - 2 * innen, h - 2 * innen,
+            eintraege, 0 if reiter else zurueck, s, sc)
+        liste = self._town_liste(
+            rx + innen, oben + innen, rb - 2 * innen, h - 2 * innen,
+            self._town_geschehen(eintraege, ("erfolg",) if reiter == 2
+                                 else self.TOWN_GESCHEHEN),
+            zurueck if reiter else 0, s, sc, reiter == 2)
+        fb.rect_rounded(ox, ey, b, eh, C_PANEL, 3 * s)
         d = max(2, s)
-        fb.rect(ox, ey, W - 2 * ox, d, C_ACCENT)
-        fb.rect(ox, ey + eh - d, W - 2 * ox, d, C_ACCENT)
-        fb.rect(ox, ey, d, eh, C_ACCENT)
-        fb.rect(W - ox - d, ey, d, eh, C_ACCENT)
-        fb.text(ox + 6 * s, ey + (eh - 8 * s) // 2,
-                t("town_fenster_tippen")[:max(1, maxc_l)], s, C_DIM, C_PANEL)
+        for x, y, w_, h_ in ((ox, ey, b, d), (ox, ey + eh - d, b, d),
+                             (ox, ey, d, eh), (ox + b - d, ey, d, eh)):
+            fb.rect(x, y, w_, h_, C_ACCENT)
+        fb.text(ox + 6 * s, ey + (eh - 8 * s) // 2, t("town_fenster_tippen")
+                [:max(1, (b - 12 * s) // (8 * s))], s, C_DIM, C_PANEL)
         self._hinweis_unten(hint, sc)
+        fb.flip()
+        return liste if reiter else chat
+
+    def _town_reiter_zeichnen(self, eintraege, zurueck, hint, reiter=0,
+                              rechts=""):
+        """Dasselbe fuer die Roehre: eine Ansicht zur Zeit, oben die drei
+        Reiter. Zeichnet und flippt."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        s = _skala(W, H)
+        ox, oy = W * OVERSCAN_X // 100, H * OVERSCAN_Y // 100
+        b = W - 2 * ox
+        fb.clear(C_BG)
+        kopf = t("town_fenster_titel").upper()
+        fb.text(ox, oy, kopf, s, C_TITLE, C_BG)
+        platz = b // (8 * s) - len(kopf) - 1
+        if rechts and platz > 3:
+            text = self._town_kuerzen(rechts, platz)
+            fb.text(ox + b - len(text) * 8 * s, oy, text, s, C_DIM, C_BG)
+        y, x = oy + 12 * s, ox
+        for i, schl in enumerate(("chat", "spielt", "erfolge")):
+            text = t("town_reiter_" + schl).upper()
+            bb = len(text) * 8 * s + 8 * s
+            grund = C_ACCENT if i == reiter else C_PANEL
+            fb.rect(x, y, bb, 12 * s, grund)
+            fb.text(x + 4 * s, y + 2 * s, text, s,
+                    self.WERTUNG_WEISS if i == reiter else C_DIM, grund)
+            x += bb + 3 * s
+        y += 12 * s
+        fb.rect(ox, y, b, max(1, s), C_ACCENT)
+        y += 2 * s
+        h = H - oy - self._hinweis_hoehe(hint, s) - 2 * s - y
+        fb.rect(ox, y, b, h, C_PANEL)
+        innen = 3 * s
+        wo = (ox + innen, y + innen, b - 2 * innen, h - 2 * innen)
+        if reiter == 0:
+            hoechstens = self._town_chat_zeichnen(*wo, eintraege, zurueck,
+                                                  s, s)
+        else:
+            hoechstens = self._town_liste(
+                *wo, self._town_geschehen(
+                    eintraege, ("erfolg",) if reiter == 2 else
+                    [a for a in self.TOWN_GESCHEHEN if a != "erfolg"]),
+                zurueck, s, s, reiter == 2)
+        self._hinweis_unten(hint, s)
         fb.flip()
         return hoechstens
 
@@ -34526,15 +34865,14 @@ class Frontend:
         neu. A schreibt, ein Buchstabe auf der Tastatur auch, Y oeffnet die
         Post, B fuehrt zurueck."""
         titel = t("town_fenster_titel")
-        zurueck = 0
+        zurueck = reiter = 0        # Build 472: 0 Chat, 1 Geschehen, 2 Erfolge
         zeilen = [(t("town_fenster_holt"), C_DIM)]
         faellig = 0.0
-        # Build 409: Chat-Ansicht (siehe _town_fenster_zeichnen()), sobald
-        # der Verlauf da ist; die Seitenleiste nimmt, was der Herzschlag
-        # zuletzt geholt hat - beim Oeffnen einmal frisch, wenn noch
-        # nichts da ist.
+        # Build 409: das Bild, sobald der Verlauf da ist. "Wer ist online"
+        # nimmt, was der Herzschlag zuletzt geholt hat - beim Oeffnen
+        # einmal frisch, wenn noch nichts da ist.
         bild = None
-        if (self._town_gross() and self._town_bot()
+        if (self._town_bot()
                 and getattr(self.town, "online_liste", None) is None):
             try:
                 self.town.online_holen(timeout=3.0)
@@ -34547,8 +34885,7 @@ class Frontend:
                 if ok:
                     zeilen = (self._town_verlauf_zeilen(eintraege)
                               or [(t("town_fenster_leer"), C_DIM)])
-                    if self._town_gross():
-                        bild = list(eintraege)
+                    bild = list(eintraege)
                 elif not self._town_bot():
                     zeilen = [(t("town_bot_fehlt"), C_TEXT)]
                 else:
@@ -34558,8 +34895,14 @@ class Frontend:
             hoechstens = None
             if bild is not None:
                 try:
-                    hoechstens = self._town_fenster_zeichnen(
-                        bild, zurueck, t("town_fenster_hinweis"))
+                    if self._town_gross():
+                        hoechstens = self._town_fenster_zeichnen(
+                            bild, zurueck, t("town_fenster_hinweis"), reiter,
+                            self._town_rechts())
+                    else:
+                        hoechstens = self._town_reiter_zeichnen(
+                            bild, zurueck, t("town_reiter_hinweis"), reiter,
+                            self._town_rechts())
                 except Exception:                        # noqa: BLE001
                     LOG("Town-Fenster: Zeichnen fehlgeschlagen:\n"
                         + traceback.format_exc())
@@ -34572,14 +34915,21 @@ class Frontend:
                 timeout=max(0.2, faellig - time.monotonic()))
             if act is None:
                 continue
-            if act == "up":
-                zurueck = min(hoechstens, zurueck + 1)
-            elif act == "down":
-                zurueck = max(0, zurueck - 1)
-            elif act == "left":
-                zurueck = min(hoechstens, zurueck + 8)
-            elif act == "right":
-                zurueck = max(0, zurueck - 8)
+            # Im Chat steht das Neueste unten, sonst oben. Die Textseite
+            # (bild None) kennt keine Reiter.
+            if act in ("up", "down"):
+                aelter = act == ("down" if reiter and bild is not None
+                                 else "up")
+                zurueck = max(0, min(hoechstens,
+                                     zurueck + (1 if aelter else -1)))
+            elif act in ("left", "right"):
+                if bild is None:
+                    zurueck = max(0, min(hoechstens, zurueck + (
+                        8 if act == "left" else -8)))
+                else:
+                    reiter = (reiter + (1 if act == "right" else -1)) \
+                        % self.TOWN_REITER
+                    zurueck = 0
             elif act == "ok" or act.startswith("letter:"):
                 vorgabe = act.split(":", 1)[1].strip() \
                     if act.startswith("letter:") else ""
@@ -34589,7 +34939,7 @@ class Frontend:
                     ok, status = self.town.nachricht(text)
                     self._town_kurz(self._town_ergebnis(
                         ok, status, t("town_gesendet_kanal")))
-                    zurueck = 0
+                    zurueck = reiter = 0
                 faellig = 0.0
             elif act == "music_next":
                 self.town_post_bildschirm()
@@ -37068,19 +37418,12 @@ class Frontend:
             pass
 
     def _stream_beim_start(self):
-        """Der Stream-Overlay-Server (nur mit Freigabe-Datei) - und, wenn er
-        laeuft und gewuenscht ist, der Bildschirmspiegel: er setzt darauf
-        auf (publish_screen()), hat aber einen eigenen Schalter, weil nicht
-        jeder OBS-Nutzer auch den Bildschirm spiegeln moechte."""
+        """Der Stream-Overlay-Server (nur mit Freigabe-Datei)."""
         server = StreamServer(ART_BASE, port=STREAM_PORT,
                               config_path=STREAM_CONFIG_FILE,
                               art_hd=ART_HD, log=LOG)
-        if not server.start():
-            return
-        self.stream = server
-        if screen_mirror_enabled():
-            threading.Thread(target=self._screen_mirror_loop,
-                             daemon=True).start()
+        if server.start():
+            self.stream = server
 
     def _startweg_ergaenzen(self):
         """Build 450: die Aufteilung dieses Starts zum Startweg dazu - nur
@@ -37251,135 +37594,6 @@ class Frontend:
             "ra_progress": ra_str,
             "favorite": is_favorite,
         }
-
-    def _screen_mirror_loop(self):
-        """Haengt im Hintergrund, bis das Frontend beendet wird (daemon-
-        Thread, siehe Start-Stelle in __init__) - kodiert den aktuellen
-        Framebuffer-Inhalt periodisch als PNG und stellt ihn ueber den
-        Stream-Server bereit (siehe publish_screen() in
-        stream_server.py, dort auch die eigentliche BGRA->RGBA/Stride-
-        Umwandlung).
-
-        Absichtlich EIGENER Thread statt in next_action()/draw()
-        eingehaengt: PNG-Kodierung ist CPU-gebunden (dieselbe Lehre wie
-        beim Boxart-Konvertieren, siehe CONVERT_WORKERS-Kommentar in
-        mister_boxart.py - reine Python-Pixelarbeit ist teuer), soll
-        aber die Reaktionsfaehigkeit der Eingabe-Hauptschleife nicht
-        blockieren.
-
-        BUGFIX (Nutzer-Nachfrage: "laeuft das wirklich lagfrei, ohne
-        Performance-Einbussen?" - direkt nachgemessen, nicht nur
-        angenommen): der urspruengliche Kommentar hier behauptete, die
-        2-Sekunden-Drosselung wuerde "besonders bei HDMI" reichen -
-        das war eine unbelegte Annahme, keine Messung. Tatsaechlich
-        gemessen (selbst auf einer deutlich staerkeren Cloud-CPU als
-        dem schwachen MiSTer-ARM-Kern): CRT (320x240) ~15-30ms pro
-        Bild, voellig unbedenklich - aber HDMI (1920x1080) ~400-830ms
-        PRO EINZELNEM BILD, und ein parallel simulierter Haupt-Thread
-        verlor waehrend eines einzelnen HDMI-Kodiervorgangs nachweis-
-        lich 57% seines Durchsatzes (GIL-Konkurrenz, da reine Python-
-        Pixelarbeit den Interpreter blockiert). Auf echter, schwaecherer
-        MiSTer-Hardware waere das noch deutlich schlimmer - genau die
-        Art sptürbarer Verzoegerung, die dieses Feature laut Nutzer
-        NICHT verursachen sollte.
-
-        Fix: HDMI-Aufloesungen werden komplett uebersprungen (kein
-        publish_screen()-Aufruf, keine Kodierung) - inhaltlich auch
-        sinnvoll, da der eigentliche Zweck (Bildschirminhalt sehen,
-        waehrend man auf CRT laeuft und HDMI nicht direkt einsehen
-        kann) bei HDMI ohnehin nicht gebraucht wird: dort sieht man
-        den Bildschirm ja bereits direkt.
-
-        BUGFIX 2 (Nutzer-Rueckmeldung NACH dem ersten echten Test:
-        "die 2-Sekunden-Aktualisierung sieht aus wie Standbilder, geht
-        das fluessiger?"): das pauschale 2-Sekunden-Intervall einfach
-        zu verkuerzen haette bei UNVERAENDERTEM Bildschirm (z.B. wenn
-        man einfach nur im Menue steht) unnoetig oft neu kodiert -
-        dieselbe Art Verschwendung, die full_redraw_gen beim HDMI-
-        Fast-Path schon vermeidet. Stattdessen: das Pruefintervall
-        selbst wird kuerzer (oefter nachschauen), aber NUR wenn sich
-        der Bildschirm seit dem letzten Schnappschuss TATSAECHLICH
-        veraendert hat (fb.flip_gen, siehe fe/framebuffer.py - zaehlt
-        bei JEDER sichtbaren Aenderung hoch, auch Laufschrift/Puls,
-        nicht nur bei vollen Neuaufbauten), wird ueberhaupt neu
-        kodiert. Bei Stillstand bleibt die Kosten praktisch bei null,
-        bei aktiver Navigation wirkt es deutlich fluessiger als vorher
-        - ohne das GROSSZUEGIG-Prinzip von vorhin (kein Dauerfeuer bei
-        HDMI-Aufloesung, siehe oben) aufzugeben, da dieser Dirty-Check
-        UNABHAENGIG von der HDMI-Ausschluss-Pruefung wirkt.
-
-        NACHTRAEGLICH WEITER VERKUERZT (Nutzer-Nachfrage nach dem
-        ersten echten Test: "noch fluessiger geht nicht?"): risikoarm,
-        da der Dirty-Check oben die Leerlauf-Kosten UNABHAENGIG vom
-        Pruefintervall bei null haelt - nur die maximale Verzoegerung
-        zwischen einer echten Aenderung und ihrem Erscheinen im
-        Spiegel sinkt. Bewusst nicht extremer (z.B. 50ms) - das waere
-        kein Schnappschuss-Mechanismus mehr, sondern naeherte sich
-        einer echten Videoausgabe an, fuer die dieser Bild-per-HTTP-
-        Ansatz architektonisch nicht gebaut ist. 0.2s ist ein
-        vernuenftiger Punkt: spuerbar fluessiger, ohne die
-        Kodierhaeufigkeit bei AKTIVER Nutzung uebermaessig zu
-        steigern (die einzelnen Kodiervorgaenge selbst bleiben exakt
-        gleich teuer wie vorher, nur die maximale Wartezeit sinkt).
-
-        NACHTRAEGLICH EREIGNISGESTEUERT GEMACHT (Nutzerwunsch: "kann
-        man beim Mirror noch mehr rausholen?"): das Pruefintervall
-        von 0.2s bedeutete bisher, dass selbst eine einzelne,
-        isolierte Aenderung (z.B. Menuewechsel nach laengerem
-        Stillstand) im schlimmsten Fall bis zu 200ms brauchte, bevor
-        der Spiegel sie ueberhaupt bemerkte. fb.flip_event (siehe
-        fe/framebuffer.py, wird von flip()/flip_rows() gesetzt) weckt
-        die Schleife jetzt SOFORT auf, statt starr zu schlafen. Die
-        MINDESTABSTAND-Drosselung zwischen zwei tatsaechlichen
-        Kodiervorgaengen bleibt UNVERAENDERT bei 0.2s bestehen -
-        schnelles, durchgehendes Scrollen loest weiterhin nicht
-        haeufiger als bisher eine echte Kodierung aus, nur eine
-        EINZELNE, ISOLIERTE Aenderung erscheint jetzt praktisch
-        sofort statt erst beim naechsten Prüf-Zyklus."""
-        # GEAENDERT (Nutzerwunsch: "wir probieren es mal aus") - von 0.2s
-        # auf 0.15s, also von 5 auf rund 6.7 Bilder pro Sekunde. Bewusst
-        # dieser massvolle Schritt und nicht 0.1s: der Kodiervorgang selbst
-        # ist bei CRT-Aufloesung bereits nahe am Optimum (nachgemessen; ein
-        # naheliegender Umbau auf PNG-Farbtyp 2 waere sogar 5x LANGSAMER),
-        # die Bildrate kostet also unmittelbar CPU-Zeit im Hintergrund-
-        # Thread, die sich der Interpreter mit der Eingabe-Hauptschleife
-        # teilt. Faellt das Scrollen dadurch spuerbar zurueck, ist dies die
-        # eine Zahl, an der man wieder zurueckdreht.
-        MIN_ENCODE_INTERVAL = 0.15
-        # Sicherheitsnetz-Timeout: falls das Event aus irgendeinem
-        # Grund nie ausgeloest wird (sollte nicht vorkommen, da JEDER
-        # sichtbare Bildschirmwechsel ueber flip()/flip_rows() laeuft),
-        # schaut die Schleife trotzdem spaetestens hier wieder nach -
-        # kein permanentes Haengenbleiben moeglich.
-        SAFETY_TIMEOUT = 1.0
-        # Schwelle bewusst grosszuegig ueber typischen CRT-Aufloesungen
-        # (320x240 bis hoch zu z.B. 640x480 bei einigen Cores) und klar
-        # UNTER jeder HDMI-Aufloesung (kleinste ueblicherweise 1280x720)
-        # angesetzt - kein Grenzfall zu erwarten.
-        MAX_MIRROR_WIDTH = 640
-        last_gen = -1
-        last_encode = 0.0
-        while True:
-            try:
-                fb = self.fb
-                fb.flip_event.wait(timeout=SAFETY_TIMEOUT)
-                fb.flip_event.clear()
-                # Mindestabstand seit dem letzten ECHTEN Kodiervorgang
-                # erzwingen - bei einer Serie schneller Aenderungen
-                # (durchgehendes Scrollen) wuerde das Event sonst weit
-                # oefter als alle 0.2s auswachen.
-                since_last = time.monotonic() - last_encode
-                if since_last < MIN_ENCODE_INTERVAL:
-                    time.sleep(MIN_ENCODE_INTERVAL - since_last)
-                if fb.width <= MAX_MIRROR_WIDTH and fb.flip_gen != last_gen:
-                    self.stream.publish_screen(fb.width, fb.height,
-                                               fb.stride, fb.buf)
-                    last_gen = fb.flip_gen
-                    last_encode = time.monotonic()
-            except Exception:
-                pass  # naechster Durchlauf versucht es erneut - ein
-                      # einzelner fehlgeschlagener Schnappschuss ist
-                      # kein Grund, den Hintergrund-Thread zu beenden
 
     def _publish_stream(self):
         if not self.stream:
@@ -38413,7 +38627,7 @@ class Frontend:
                     # Gemeldet wird (_rt0 - _rt_prev), also GENAU die
                     # Zeit fuer Verarbeitung + Zeichnen der VORIGEN
                     # Aktion - ohne _publish_stream() (das ist Hausarbeit
-                    # fuer den Mirror-Modus, nicht Teil des Bildaufbaus)
+                    # fuer das Stream-Overlay, nicht Teil des Bildaufbaus)
                     # und ohne die Wartezeit in next_action() (das ist
                     # die Pause bis zum naechsten Tastendruck; sie mit
                     # einzurechnen wuerde jede Einzeltaste als
@@ -40861,22 +41075,6 @@ class Frontend:
                             toggle_stream_overlay()
                             self._refresh_system_category()
                             self.draw(message=t("sys_nach_neustart"))
-                            continue
-                        elif kind == "screen_mirror":
-                            # NEUES FEATURE (Nutzerwunsch: "CRT und HDMI
-                            # koennen nicht gleichzeitig laufen - waere
-                            # es machbar, den Bildschirminhalt trotzdem
-                            # per Stream-Overlay sichtbar zu machen?
-                            # Und das unter System an/aus schaltbar
-                            # machen?") - toggelt nur die Freigabe-Datei,
-                            # der eigentliche periodische Push (siehe
-                            # _publish_screen_mirror_loop()) wird
-                            # ebenfalls nur beim Frontend-Start
-                            # aufgebaut - wirkt also, wie beim Stream-
-                            # Overlay selbst, erst nach einem Neustart.
-                            toggle_screen_mirror()
-                            self._refresh_system_category()
-                            self.draw(message=t("sys_spiegel_hinweis"))
                             continue
                         elif kind == "update_check":
                             toggle_update_check()

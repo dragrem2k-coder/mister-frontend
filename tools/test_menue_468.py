@@ -545,9 +545,8 @@ zweig = fq.split('elif kind == "theme":')[1].split("elif kind ==")[0]
 check("Farbschema wechseln malt das ganze Bild neu",
       "self.fb.mark_full_redraw()" in zweig
       and "self._force_full_redraw = True" in zweig)
-check("Neustart-Hinweis beim Umschalten von Overlay und Spiegel",
-      fq.count('self.draw(message=t("sys_nach_neustart"))') == 1
-      and fq.count('self.draw(message=t("sys_spiegel_hinweis"))') == 1)
+check("Neustart-Hinweis beim Umschalten des Overlays",
+      fq.count('self.draw(message=t("sys_nach_neustart"))') == 1)
 
 print()
 if fails:

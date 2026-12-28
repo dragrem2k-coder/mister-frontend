@@ -35,6 +35,36 @@ echten Oberfläche unter einem virtuellen Bildschirm).
 
 ---
 
+# Dragend-Town am PC – wer ist gerade online?
+
+Ein kleines Fenster zeigt, wer gerade am MiSTer ist, was er spielt und seit
+wann, dazu offene Netplay-Räume und die letzten Meldungen. Es fragt alle
+15 Sekunden den Town-Bot und liest nur: Es schreibt nichts in den Kanal und
+macht einen selbst nicht „online“. Der Bot braucht dafür keine Änderung.
+
+1. `starten_town.bat` startet das Programm mit Python. `bauen_town.bat` baut
+   daraus `dist\Dragend-Town.exe`, die ohne Python läuft.
+2. Beim ersten Start Adresse und Town-Schlüssel eintragen, dieselben wie in
+   Dragend. Oder *Aus town.json übernehmen …* und die Datei
+   `/media/fat/frontend/town.json` des MiSTer wählen. **Nicht neu
+   `/anmelden`:** Dann gilt der Schlüssel am MiSTer nicht mehr.
+3. Auf Wunsch: *Fenster immer im Vordergrund* und *Bescheid sagen, wenn
+   jemand kommt*.
+
+Zu sehen ist nur, wer in Dragend die Town-Tafel eingeschaltet hat, und das
+Spiel nur, wenn er auch das zeigt. Der Schlüssel ist geheim. Er liegt in
+`%APPDATA%\Dragend-Town\town.json`, diese Datei nicht weitergeben.
+
+| Datei | Zweck |
+|---|---|
+| `dragend_town_pc.py` | Das Programm, nur Standardbibliothek (tkinter), deutsch und englisch |
+| `starten_town.bat` | Mit Python starten |
+| `bauen_town.bat` | Die EXE bauen |
+
+Geprüft wird es in `tools/test_town_pc.py`, gegen den echten Code des Bots.
+
+---
+
 # Älter: Dragend – Miniaturen am PC (über SSH)
 
 Abgelöst durch Dragend PC oben. Bleibt für alle, die es so gewohnt sind.

@@ -392,6 +392,12 @@ if [ -d "$SRC/frontend/sysart_foto" ]; then
     say "  $NEW neu, $KEPT vorhandene behalten"
 fi
 
+# Build 472: die Ladebildschirme im Stil des Systems. MIT Ueberschreiben:
+# sie gehoeren zum Programm (fe/ladeszene.py liest genau diese Fassung).
+if [ -d "$SRC/frontend/ladeszenen" ]; then
+    mkdir -p "$FRONTEND_DIR/ladeszenen"
+    cp -f "$SRC"/frontend/ladeszenen/*.bin "$FRONTEND_DIR/ladeszenen/" 2>/dev/null || true
+fi
 # SFX-Quelldateien (echte Klaenge statt prozedural erzeugter Toene,
 # z.B. achievement.wav): gleiches "nur fehlende ergaenzen"-Prinzip.
 if [ -d "$SRC/frontend/sfx_source" ]; then

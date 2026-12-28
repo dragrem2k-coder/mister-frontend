@@ -18,7 +18,7 @@ GEPRUEFT WIRD:
   4. Der Ablauf (eigene Uhr): laeuft DAUER lang, hoechstens ein Bild je
      Zeitschritt; ein Knopf in der Ruhezeit zaehlt nicht, danach bricht
      er ab; steht die Uhr, greift die Notbremse.
-  5. Die Klaenge: acht Quellen in frontend/sfx_source (16 Bit, mono,
+  5. Die Klaenge: neun Quellen in frontend/sfx_source (16 Bit, mono,
      22050 Hz, so lang wie der Ladebildschirm, nicht stumm, nicht
      uebersteuert); fe/audio.py macht daraus abspielbereite Dateien mit
      der Lautstaerke - ohne vorhandene zu ueberschreiben, ohne .tmp.
@@ -49,6 +49,10 @@ import _harness as H                                     # noqa: E402
 
 fm = H.fm
 sys.path.insert(0, os.path.dirname(H.FRONTEND_PY))
+# Seit Build 472 kommen zuerst die Szenen (tools/test_ladeszene_472.py).
+# Hier geht es um die alten Ladebilder, die bleiben der Rueckfall.
+import fe.ladeszene as LS                                # noqa: E402
+LS.ALT_DATEI = os.path.abspath(__file__)
 import fe.ladebild as LB                                 # noqa: E402
 import fe.audio as AU                                    # noqa: E402
 import fe.translations as TR                             # noqa: E402
@@ -120,7 +124,7 @@ try:
     check("ohne Ladebildschirm nur DOS und Game & Watch",
           sorted(ohne) == ["AO486", "GAMENWATCH"], ohne)
     check("jede Art hat einen Zeichner und einen Klang",
-          set(LB.ZEICHNER) == set(AU.LADE_KLAENGE)
+          set(LB.ZEICHNER) == set(AU.LADE_KLAENGE) - {"dos"}
           == set(LB.ART.values()) | {"modul", "arcade"},
           (sorted(LB.ZEICHNER), sorted(AU.LADE_KLAENGE)))
     check("die Schlitzformen gibt es", set(LB.FORM.values())
@@ -315,13 +319,13 @@ try:
         if kopf != (1, 2, 22050) or n < int(LB.DAUER * 22050 * 0.99) \
                 or not 20000 < spitze <= 26300:
             probleme.append((name, kopf, n, spitze))
-    check("acht Quellen: 16 Bit mono 22050 Hz, so lang wie der "
+    check("neun Quellen: 16 Bit mono 22050 Hz, so lang wie der "
           "Ladebildschirm, laut genug, nicht uebersteuert",
-          not probleme and len(AU.LADE_KLAENGE) == 8, probleme)
+          not probleme and len(AU.LADE_KLAENGE) == 9, probleme)
     ziel = os.path.join(TMP, "sfx")
     os.makedirs(ziel)
     da = AU.lade_klaenge_sicherstellen(QUELLE, ziel, lautstaerke=50)
-    check("alle acht abspielbereit erzeugt", sorted(da) ==
+    check("alle neun abspielbereit erzeugt", sorted(da) ==
           sorted(AU.LADE_KLAENGE), da)
     with wave.open(os.path.join(QUELLE, "lade_c64.wav"), "rb") as wf:
         q = array.array("h")
@@ -366,7 +370,7 @@ try:
             == open(os.path.join(QUELLE, f), "rb").read()
             for f in os.listdir(neu))
         check("das Werkzeug erzeugt die Quellen bytegleich", gleich
-              and len(os.listdir(neu)) == 8, r.stderr[-300:])
+              and len(os.listdir(neu)) == 9, r.stderr[-300:])
     except ImportError:
         print("  --   ohne numpy: Werkzeug nicht geprueft")
 
@@ -449,7 +453,7 @@ try:
     check("run_core(): nach der Musikpause, vor launch_core(), nie in der "
           "Vorfuehrung",
           rc.index("self.music.pause_for_core()")
-          < rc.index("self.ladebild_zeigen(path, syskey)")
+          < rc.index("self.ladebild_zeigen(path, syskey, label)")
           < rc.index("launch_core(path)")
           and "if vorfuehrung is None:\n            self.ladebild_zeigen"
           in rc)

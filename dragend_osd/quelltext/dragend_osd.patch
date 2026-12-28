@@ -622,7 +622,7 @@ index 0000000..47097a3
 +	}
 +	else
 +	{
-+		const char *s = "Dragend OSD-Beta 02";
++		const char *s = "Dragend OSD-Beta 03";
 +		int f = fak > 1 ? fak - 1 : 1;
 +		text(inx + TEXT_BR * fak - (int)strlen(s) * 8 * f, y + (8 * (fak - f)) / 2, s, f, F_RAND);
 +	}

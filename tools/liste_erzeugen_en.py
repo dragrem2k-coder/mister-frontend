@@ -68,8 +68,6 @@ PFADE = {
     "/art": "the cover of the highlighted or running game",
     "/badge": "an achievement badge as an image",
     "/events": "running messages, so that the page updates without reloading",
-    "/screen.png": "a picture of the frontend screen",
-    "/mirror": "the mirror page - watch the frontend in the browser",
 }
 
 MODULE = {
@@ -109,6 +107,7 @@ MODULE = {
     "index_worker": "The second CPU core for the name indexes (build 446)",
     "kultboy": "Magazine reviews from kultboy.com (build 350)",
     "ladebild": "Loading screens for each system (build 383)",
+    "ladeszene": "Loading screens in the style of the system (build 472)",
     "masken": "MiSTer's own shadow masks - read, not supplied (build 226)",
     "menu_bild": "MiSTer's background picture in the Dragend look (build 362)",
     "messwerte": "Measurements from real use (build 343)",

@@ -179,9 +179,9 @@ TEXTE = {
         "OFF", "with the Town bot"),
     "town_fenster": (
         "History & messages",
-        "The history like in the Discord channel: who is playing what, "
-        "achievements, netplay searches and messages – including those "
-        "written directly in Discord. A or a letter on the keyboard writes "
+        "On the left the chat, including what is written directly in "
+        "Discord, on the right who is playing what and which achievements "
+        "were earned. Left/Right switches. A or a letter on the keyboard writes "
         "to the channel, the pad offers quick messages. Y opens the Post. "
         "Also in the context menu.",
         None, "with the Town bot"),
@@ -486,10 +486,10 @@ TEXTE = {
         "automatic", None),
     "ladebild": (
         "Loading screen",
-        "Before a game starts, a small animation with sound for a good one "
-        "and a half seconds, depending on the system: datasette stripes on "
-        "the C64, a disk drive on the Amiga, a cartridge or CD with the "
-        "system name, “INSERT COIN” for arcade. Any button starts at once. "
+        "Before a game starts, a small animation with sound and the cover "
+        "of the game for a good one and a half seconds, in the style of the "
+        "system: stripes on the C64, a disk drive on the Amiga, a "
+        "cartridge, a CD case or a coin slot. Any button starts at once. "
         "“PICTURE ONLY” is without sound.",
         "ON", None),
     "eq_effect": (
@@ -506,12 +506,6 @@ TEXTE = {
         "A page for OBS that shows in the stream what is selected right now "
         "– cover, title, system, play time, RetroAchievements. For "
         "streamers.",
-        "OFF", None),
-    "screen_mirror": (
-        "Screen mirror",
-        "Also shows the menu in the browser "
-        "(http://<MiSTer IP>:8080/mirror) – handy with a CRT. It mirrors the "
-        "menu, not the running game.",
         "OFF", None),
     "music": (
         "Music",

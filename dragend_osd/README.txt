@@ -1,4 +1,4 @@
-DRAGEND OSD - BETA 2                                (Deutsch: LIESMICH.txt)
+DRAGEND OSD - BETA 3                                (Deutsch: LIESMICH.txt)
 
 Dragend replaces the menu of the MiSTer: after power-on you are in Dragend
 right away, the MiSTer menu looks like Dragend, and HDMI and a CRT can run at
@@ -109,6 +109,7 @@ SWITCHING OFF SINGLE PARTS
   Create an empty file in this folder and restart Dragend:
     effekte_aus       time machine and random pick as in normal Dragend
     netplay_aus       do not switch over netplay cores
+    miniaturen_getrennt  second process makes CRT thumbnails only
     flott_aus         do not move the bar first in lists
     weich_aus         no soft fade for covers on HDMI
     blende_aus        no soft fades on the CRT

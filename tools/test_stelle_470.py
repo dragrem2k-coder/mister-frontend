@@ -415,6 +415,38 @@ k.schirm = lambda: None
 s = sitzung(k)
 check("ohne Bildspeicher: gemerkt, nur ohne Bild", s.im_menue(s.merken())
       and S.eintrag(ZELDA)["bild"] is None and S.bild("NES", "Zelda") is None)
+# Build 472: jeder Zeichenweg fragt nach einem Bild, sortiert wird nur einmal
+echt_liste, geholt = S.liste, []
+S.liste = lambda: geholt.append(1) or echt_liste()
+S._nach_titel[:] = [None, {}]
+alt_daten = S._merk["daten"]
+
+
+def gemerkt(daten):
+    S._merk["daten"], S._merk["zuletzt"] = daten, S.time.monotonic() + 9
+
+
+def stelle_mit(nr, sys_, bild_):
+    return {"nr": nr, "zeit": 1, "titel": "Tetris", "bild": bild_,
+            "arg": ["c", "p", sys_]}
+
+
+gemerkt({"a": stelle_mit(1, "NES", "alt.art"),
+         "b": stelle_mit(3, "GAMEBOY", "gb.art"),
+         "c": stelle_mit(2, "NES", "neu.art"),
+         "d": dict(stelle_mit(9, "NES", "x.art"), titel=["kaputt"])})
+wer = [S.bild(s_, "Tetris") for s_ in ("NES", "GAMEBOY", None, "SNES")]
+check("bild(): die neueste Stelle des Systems, sortiert nur einmal",
+      [w and os.path.basename(w) for w in wer]
+      == ["neu.art", "gb.art", "gb.art", None]
+      and S.bild("NES", "Zelda") is None and len(geholt) == 1, (wer, geholt))
+gemerkt({"a": stelle_mit(1, "NES", "alt.art")})
+check("... und wieder, sobald sich etwas aendert",
+      os.path.basename(S.bild("NES", "Tetris")) == "alt.art"
+      and len(geholt) == 2)
+S.liste = echt_liste
+S._merk["daten"], S._merk["zuletzt"], S._merk["stand"] = alt_daten, 0.0, None
+S._nach_titel[:] = [None, {}]
 k = Kiste(ZELDA)
 k.schirm = lambda: None
 s = sitzung(k, weiter=True)

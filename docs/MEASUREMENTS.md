@@ -5,6 +5,22 @@ Taken with the built-in bench (`python3 frontend.py --bench`, see the
 
 Deutsch: [MESSUNG.md](MESSUNG.md)
 
+## Builds 464 and 465 (2026-12-26)
+
+The same DE10-Nano, measured under Dragend OSD, test 22. Three or four runs per
+build.
+
+| | before | after |
+|---|---|---|
+| Holding a button in the grid, average time per step (build 464) | 92 to 94 ms | **76 to 78 ms** |
+| the same, median | 86 to 88 ms | 65 to 69 ms |
+| Checking whether a script is running (once per second) | 39 to 44 ms | 4 ms |
+| Power-on: Dragend's share until the first menu picture (build 465) | 3.03 s | **2.41 s** |
+
+After the first menu picture Dragend spends another 0.6 to 0.7 s on the system
+menu. Grid pages whose covers are not loaded yet still take 100 to 260 ms. The
+gallery is as fast as before.
+
 ## Power-on, build 453 (2026-12-24)
 
 Bench 36, the same DE10-Nano, 40,183 games in 29 categories. Counted from

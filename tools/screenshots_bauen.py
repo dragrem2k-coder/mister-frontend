@@ -515,9 +515,11 @@ def town_bilder():
             ("nachricht", "Dragrem", "Passt, bis gleich!"),
             ("spielt", "Sute", "Super Mario World (SNES)"),
             ("erfolg", "Sute", "Yoshi gefunden (+10) - Super Mario World"),
+            # Build 472: zwei Erfolge im selben Spiel werden eine Zeile
+            ("erfolg", "Sute", "Welt 1 geschafft (+5) - Super Mario World"),
             # Build 411: eine Wertung im Town-Fenster
             ("wertung", "Cirdan", "Secret of Mana (SNES): 93 %"))):
-        d.verlauf_dazu(art, name, text, t0 + n * 6 * 60)
+        d.verlauf_dazu(art, name, text, t0 + n * 5 * 60)
     for k, text in ((k_s, "Danke fürs Mitspielen gestern!"),
                     (k_c, "Hab endlich Welt 8 geschafft!")):
         api.anfrage("POST", "/api/post_senden", {BK.KOPF: k},
@@ -597,6 +599,17 @@ def weihnachts_bild():
         speichern(f.fb, "preview_18_weihnachten.png")
     finally:
         WN.ERZWUNGEN = False
+
+
+def systemmenue_bild():
+    """Build 471 (Version 5.5): das in Build 468 neu geordnete Systemmenue."""
+    H.set_screen(1920, 1080)
+    f = ohne_vorauslader(H.make_frontend(page=1))
+    f.cats = [("System", fm.system_items(), None)]
+    f.cat_i, f.nav_path, f.item_i, f.scroll = 0, [], 1, 0
+    f.ansicht_setzen("liste")
+    f.draw()
+    speichern(f.fb, "preview_20_systemmenue.png")
 
 
 def main():
@@ -756,6 +769,8 @@ def main():
 
     print("  Dragend Town (Build 409):")
     town_bilder()
+    print("  Systemmenue:")
+    systemmenue_bild()
     print("  Weihnachts-Deko:")
     weihnachts_bild()
 

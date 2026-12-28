@@ -368,7 +368,7 @@ def _write_wav_from_source(source_path, dest_path, volume=1.0):
 # wie bei allen Menue-Sounds, die abspielbereite Fassung mit der
 # eingestellten Lautstaerke - aplay hat keinen Lautstaerke-Schalter.
 LADE_KLAENGE = ("c64", "amiga", "band", "modul", "cd", "gameboy", "arcade",
-                "mega")
+                "mega", "dos")
 LADE_QUELLE = "/media/fat/frontend/sfx_source"
 LADE_PEGEL = 0.6       # die Quellen sind auf 80 % normiert
 

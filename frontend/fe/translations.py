@@ -560,7 +560,6 @@ TRANSLATIONS = {
     # ohne Umlaut: im Stempel steht er in Grossbuchstaben, und das grosse
     # Oe der Schrift ist kaum lesbar
     "town_tafel_koenig": {"en": "Player of the week", "de": "Wochensieger"},
-    "town_fenster_online": {"en": "Online", "de": "Online"},
     "town_fenster_heute": {"en": "Today", "de": "Heute"},
     "town_fenster_tippen": {"en": "> Start typing or press A ...",
                             "de": "> Lostippen oder A drücken ..."},
@@ -708,8 +707,19 @@ TRANSLATIONS = {
     "ctx_town_fenster": {"en": "Dragend Town (history & messages)",
                          "de": "Dragend Town (Verlauf & Nachrichten)"},
     "town_fenster_titel": {"en": "Dragend Town", "de": "Dragend Town"},
-    "town_fenster_hinweis": {"en": "A: write  Y: Post  Up/Down: scroll  B: back",
-                             "de": "A: schreiben  Y: Post  Hoch/Runter: blättern  B: zurück"},
+    "town_fenster_hinweis": {"en": "A: write  Left/Right: view  Up/Down: scroll  Y: Post  B: back",
+                             "de": "A: schreiben  Links/Rechts: Ansicht  Hoch/Runter: blättern  Y: Post  B: zurück"},
+    # Build 472: die Ansichten des Town-Fensters
+    "town_reiter_chat": {"en": "Chat", "de": "Chat"},
+    "town_reiter_geschehen": {"en": "What's going on", "de": "Was passiert"},
+    "town_reiter_spielt": {"en": "Playing", "de": "Spielt"},
+    "town_reiter_erfolge": {"en": "Achievements", "de": "Erfolge"},
+    "town_f_erfolge": {"en": "%s: %d achievements (+%d) - %s",
+                       "de": "%s: %d Erfolge (+%d) - %s"},
+    "town_reiter_hinweis": {"en": "Left/Right: view  A: write  Y: Post  B: back",
+                            "de": "Links/Rechts: Ansicht  A: schreiben  Y: Post  B: zurück"},
+    "town_chat_leer": {"en": "Nobody has written anything yet.",
+                       "de": "Noch hat niemand geschrieben."},
     "town_fenster_leer": {"en": "Nothing here yet.", "de": "Noch nichts los."},
     "town_fenster_holt": {"en": "Asking the Town bot ...",
                           "de": "Frage den Town-Bot ..."},
@@ -1036,9 +1046,6 @@ TRANSLATIONS = {
     "sys_nach_neustart": {
         "en": "Takes effect after the next restart",
         "de": "Wirkt nach dem nächsten Neustart"},
-    "sys_spiegel_hinweis": {
-        "en": "Takes effect after the next restart, needs the stream overlay",
-        "de": "Wirkt nach dem nächsten Neustart, braucht das Stream-Overlay"},
     "sys_group_ra": {"en": "RetroAchievements", "de": "RetroAchievements"},
     "sys_group_stats": {"en": "Statistics & achievements", "de": "Statistiken & Erfolge"},
     "sys_group_input": {"en": "Input & language", "de": "Eingabe & Sprache"},
@@ -2570,12 +2577,6 @@ TRANSLATIONS = {
     "sys_stream_off": {
         "en": "Stream overlay: OFF",
         "de": "Stream-Overlay: AUS"},
-    "sys_screen_mirror_on": {
-        "en": "Screen mirror: ON",
-        "de": "Bildschirmspiegel: AN"},
-    "sys_screen_mirror_off": {
-        "en": "Screen mirror: OFF",
-        "de": "Bildschirmspiegel: AUS"},
     "search_prompt": {"en": "Search: ", "de": "Suche: "},
     # Build 88: Bedienhilfe unter dem Buchstabenwaehler (Suche per Pad).
     # Bewusst kurz - auf CRT steht dafuer eine einzige schmale Zeile zur

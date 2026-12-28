@@ -5,6 +5,22 @@ Gemessen mit dem eingebauten Bench (`python3 frontend.py --bench`, siehe
 
 English: [MEASUREMENTS.md](MEASUREMENTS.md)
 
+## Builds 464 und 465 (26.12.2026)
+
+Derselbe DE10-Nano, gemessen unter dem Dragend-OSD, Test 22. Je Build drei
+oder vier Läufe.
+
+| | vorher | nachher |
+|---|---|---|
+| Raster halten, Abstand der Schritte im Schnitt (Build 464) | 92 bis 94 ms | **76 bis 78 ms** |
+| dasselbe, Mitte | 86 bis 88 ms | 65 bis 69 ms |
+| Nachsehen, ob ein Skript läuft (einmal je Sekunde) | 39 bis 44 ms | 4 ms |
+| Einschalten: Dragends Anteil bis zum ersten Menübild (Build 465) | 3,03 s | **2,41 s** |
+
+Nach dem ersten Menübild baut Dragend noch 0,6 bis 0,7 s das Systemmenü. Seiten
+im Raster, deren Cover noch nicht geladen sind, brauchen weiter 100 bis 260 ms.
+Die Galerie ist gleich schnell geblieben.
+
 ## Einschalten, Build 453 (24.12.2026)
 
 Bench 36, derselbe DE10-Nano, 40 183 Spiele in 29 Kategorien. Gezählt ab

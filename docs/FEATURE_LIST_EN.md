@@ -150,13 +150,12 @@ names show the current state and move on to the next.
 - `Swap confirm/cancel: OFF`
 - `Exit on the pad: automatic`
 
-### Network & stream (5 entries)
+### Network & stream (4 entries)
 
 - `Network & Bluetooth`
 - `Browser management: OFF`
 - `Browser PIN: OFF`
 - `Stream overlay: OFF`
-- `Screen mirror: OFF`
 
 ### Start & updates (7 entries)
 
@@ -215,7 +214,7 @@ in question.
 
 - `Help / overview`
 - `Presentation`
-- `Dragend v5.4 - Build 470`
+- `Dragend v5.5 - Build 472`
 - `Secrets`
 - `Credits`
 
@@ -377,7 +376,6 @@ rm      /media/fat/frontend/<name>     # delete = switch off
 - `rom_filter`
 - `romwacht_aus`
 - `romwacht_auto_aus`
-- `screen_mirror_enabled`
 - `setup_wizard_done`
 - `stream_enabled`
 - `systemmenue_spaeter_aus`
@@ -493,6 +491,7 @@ listed here, by the name of the module in the source code.
 - **index_worker** - The second CPU core for the name indexes (build 446)
 - **kultboy** - Magazine reviews from kultboy.com (build 350)
 - **ladebild** - Loading screens for each system (build 383)
+- **ladeszene** - Loading screens in the style of the system (build 472)
 - **masken** - MiSTer's own shadow masks - read, not supplied (build 226)
 - **menu_bild** - MiSTer's background picture in the Dragend look (build 362)
 - **menue_ordnung** - Which entry of the system menu belongs to which group, and "Find a setting" (build 468)
@@ -569,8 +568,6 @@ source**, not as a window capture.
 | `/art` | the cover of the highlighted or running game |
 | `/badge` | an achievement badge as an image |
 | `/events` | running messages, so that the page updates without reloading |
-| `/screen.png` | a picture of the frontend screen |
-| `/mirror` | the mirror page - watch the frontend in the browser |
 
 There is also **OBS scene switching** (`obs_websocket`): through
 WebSocket the frontend can tell OBS when to switch from the

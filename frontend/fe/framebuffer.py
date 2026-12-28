@@ -431,36 +431,11 @@ class Framebuffer:
         # NICHT-loeschende Pfad wirklich sicher.
         self.full_redraw_gen = 0
 
-        # NEUES FEATURE (Nutzerwunsch nach dem Bildschirmspiegel-Test:
-        # "die 2-Sekunden-Aktualisierung sieht aus wie Standbilder,
-        # geht das fluessiger?") - bewusst NICHT einfach das Intervall
-        # verkuerzt (haette bei UNVERAENDERTEM Bildschirm, z.B. wenn
-        # man einfach nur im Menue steht, unnoetig oft neu kodiert -
-        # dieselbe Verschwendung, die full_redraw_gen oben schon fuer
-        # den HDMI-Fast-Path vermeidet). Stattdessen: EIGENER Zaehler,
-        # der bei JEDER tatsaechlich sichtbaren Aenderung hochzaehlt
-        # (flip() UND flip_rows(), z.B. auch Laufschrift/Puls-Effekte -
-        # full_redraw_gen oben zaehlt bewusst NUR bei vollen
-        # Neuaufbauten, waere hierfuer also zu grob). Der Bildschirm-
-        # spiegel-Hintergrund-Thread (siehe _screen_mirror_loop() in
-        # frontend.py) prueft diesen Zaehler haeufiger, kodiert aber
-        # nur neu, wenn sich seit dem letzten Schnappschuss wirklich
-        # etwas geaendert hat.
+        # Zaehlt bei JEDER sichtbaren Aenderung hoch (flip() UND
+        # flip_rows(), z.B. auch Laufschrift und Puls) - full_redraw_gen
+        # oben zaehlt bewusst nur volle Neuaufbauten. Gefragt wird er in
+        # flips_seit() und im Schnee (fe/weihnachten.py).
         self.flip_gen = 0
-        # NACHTRAEGLICH ERGAENZT (Nutzerwunsch: "kann man beim Mirror
-        # noch mehr rausholen?") - bisher musste der Spiegel-Hintergrund-
-        # Thread bis zu 0.2s auf den naechsten Pruef-Zyklus warten, selbst
-        # bei einer einzelnen, isolierten Aenderung (z.B. Menuewechsel
-        # nach laengerem Stillstand). Dieses Event weckt ihn SOFORT auf,
-        # sobald flip()/flip_rows() etwas Neues geschrieben hat - die
-        # bestehende Mindest-Abstand-Drosselung (siehe _screen_mirror_loop
-        # in frontend.py) bleibt UNVERAENDERT bestehen, verhindert also
-        # weiterhin Dauerfeuer bei schnellem, durchgehendem Scrollen.
-        # threading.Event().set() ist eine reine Flag-Operation (kein
-        # Locking-Overhead wie ein echtes Lock) - vernachlaessigbare
-        # Kosten fuer flip()/flip_rows(), auch wenn kein Spiegel-Thread
-        # gerade wartet.
-        self.flip_event = threading.Event()
 
     def mark_full_redraw(self):
         """Von JEDEM Code aufzurufen, der den Puffer auf andere Weise als
@@ -3425,7 +3400,6 @@ class Framebuffer:
             self._rueckleser_merken()
         self.flip_gen += 1
         self._flip_merken(None)      # Build 374
-        self.flip_event.set()
 
     def _flip_haeppchenweise(self):
         """Dasselbe Bild, aber in mehreren Stuecken statt in einem Zug.
@@ -3523,7 +3497,6 @@ class Framebuffer:
                         % self._waechter_repariert)
                 self.flip_gen += 1
                 self._flip_merken(None)      # Build 374
-                self.flip_event.set()
                 return
         # BUILD 206: ueber memoryview - auf BEIDEN Seiten.
         #
@@ -3580,7 +3553,6 @@ class Framebuffer:
             self._rueckleser_merken(y0, y1)
         self.flip_gen += 1
         self._flip_merken((0, y0, self.width, y1 - y0))      # Build 374
-        self.flip_event.set()
 
     # Der C-Kopierer fuer flip_rechtecke(), von aussen eingehaengt.
     #
@@ -3907,7 +3879,6 @@ class Framebuffer:
                         % self._waechter_repariert)
                 self.flip_gen += 1
                 self._flip_merken(None)      # Build 374
-                self.flip_event.set()
                 return self.size
         kop = self.rechteck_kopierer
         erledigt = ((zusammen and self.auftraege_raus(fertig))
@@ -3964,7 +3935,6 @@ class Framebuffer:
                 self._rueckleser_merken(y, y + h)
         self.flip_gen += 1
         self._flip_merken(fertig)      # Build 374
-        self.flip_event.set()
         return gesamt
 
     def close(self):

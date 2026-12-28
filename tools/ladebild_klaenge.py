@@ -25,6 +25,7 @@ Die Klaenge:
   gameboy  eigener Pling: schmaler Puls, Quinte aufwaerts
   arcade   Muenze: Aufschlag, springt nach, rollt durch den Pruefer,
            Zaehlwerk, kurze Credit-Fanfare
+  dos      Tasten, Festplatte, Akkord einer FM-Karte (Build 472)
   mega     FM-Fanfare: Pauke, Blechschlag, Auftakt, Schlussakkord
 
 Ausfuehren (am PC, mit numpy):
@@ -259,7 +260,44 @@ def mega():
     return x * huelle(n, .002, .25)
 
 
-KLAENGE = {"c64": c64, "amiga": amiga, "band": band, "modul": modul,
+def dos():
+    """Build 472: Tasten, Festplatte, dann ein Akkord der Soundkarte. Ohne
+    numpy gerechnet, mit eigenem Zufall: ueberall dasselbe Ergebnis."""
+    import math
+    n = int(SR * DAUER)
+    x, z = [0.0] * n, [4711]
+
+    def zufall():
+        z[0] = z[0] * 16807 % 2147483647
+        return z[0] / 1073741823.5 - 1.0
+
+    def dazu(ab, dauer, f):
+        a = int(ab * SR)
+        for i in range(min(int(dauer * SR), n - a)):
+            x[a + i] += f(i / SR)
+    for k in range(9):                              # tippen
+        dazu(.05 + k * .031, .02, lambda s: .5 * zufall()
+             * math.exp(-s * 420) + .3 * math.sin(s * 5600)
+             * math.exp(-s * 260))
+    dazu(.35, .05, lambda s: .7 * zufall() * math.exp(-s * 160)
+         + .5 * math.sin(s * 1500) * math.exp(-s * 90))
+    zeit = .42
+    while zeit < .86:                               # der Schreiblesekopf
+        dazu(zeit, .012, lambda s: .32 * zufall() * math.exp(-s * 380))
+        zeit += .018 + .02 * abs(zufall())
+    dazu(.38, .55, lambda s: .02 * math.sin(s * 2 * math.pi * 120))
+    for k, nn in enumerate((57, 64, 69, 73, 76, 81)):
+        fr = 440.0 * 2 ** ((nn - 69) / 12.0) * 2 * math.pi
+        dazu(.89 + k * .045, .62, lambda s, w=fr: .2 * math.sin(
+            w * s + 2.2 * math.exp(-s * 5) * math.sin(2 * w * s))
+            * math.exp(-s * 3.4) * min(1.0, s * 400))
+    ende = int(SR * .08)
+    for i in range(ende):
+        x[n - 1 - i] *= i / ende
+    return x
+
+
+KLAENGE = {"dos": dos, "c64": c64, "amiga": amiga, "band": band, "modul": modul,
            "cd": cd, "gameboy": gameboy, "arcade": arcade, "mega": mega}
 
 

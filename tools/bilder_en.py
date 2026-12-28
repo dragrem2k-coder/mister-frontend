@@ -36,6 +36,8 @@ SATZ = {
     "Mute City gewonnen (+25) - F-Zero": "Mute City won (+25) - F-Zero",
     "Yoshi gefunden (+10) - Super Mario World":
         "Yoshi found (+10) - Super Mario World",
+    "Welt 1 geschafft (+5) - Super Mario World":
+        "World 1 beaten (+5) - Super Mario World",
     "Wer hat heute Abend Lust auf Netplay?": "Netplay tonight, anyone?",
     "Bin dabei! In 10 Minuten?": "I'm in! In 10 minutes?",
     "Passt, bis gleich!": "Great, see you then!",
@@ -133,7 +135,7 @@ def verwaltung():
         print("    (Playwright fehlt - town_verwaltung_en.png bleibt)")
         return
     antwort = {
-        "/api/info": {"sprache": "en", "pin": False, "version": "5.4",
+        "/api/info": {"sprache": "en", "pin": False, "version": "5.5",
                       "name": "MiSTer"},
         "/api/systeme": [],
         "/api/town": {"eingerichtet": False, "modus": "", "name": "Dragrem"},

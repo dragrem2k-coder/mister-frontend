@@ -44,3 +44,6 @@ dragend_osd/starter  binary
 # Ein Patch muss Byte fuer Byte bleiben: das Original von menu_rbf hat
 # Windows-Zeilenenden.
 *.patch -text
+
+# Die Szenen der Ladebildschirme (Build 472)
+*.bin  binary

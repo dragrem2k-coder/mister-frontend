@@ -238,7 +238,7 @@ GRUPPEN = (
       "Start-up, updates, clock, stream and everything about the MiSTer."),
      ("timezone", "autostart", "update_check", "version", "update_all", "osd",
       "reboot", "quit", "redraw", "secrets", "credits", "stream_overlay",
-      "screen_mirror", "vorfuehrung", "sicherung", "spielstaende",
+      "vorfuehrung", "sicherung", "spielstaende",
       "speicherplatz", "aufraeumen", "rom_loeschen_an",
       "rom_papierkorb", "rueckfall", "erste_hilfe", "netzwerk",
       "verwaltung", "verwaltung_pin",
@@ -1583,9 +1583,11 @@ class Vorfuehrung(object):
               "box and monthly issue, the time machine."),
              ("kultboy_an", "wertungen", "zeitmaschine_an")),
             (("STREAMEN", "STREAMING"),
-             ("Ein Overlay für OBS und das Bild des MiSTer im Browser.",
-              "An overlay for OBS and the MiSTer picture in the browser."),
-             ("stream_overlay", "screen_mirror")),
+             ("Ein Overlay für OBS: Cover, Titel, Spielzeit und Erfolge, "
+              "dazu der automatische Szenenwechsel.",
+              "An overlay for OBS: cover, title, play time and "
+              "achievements, plus automatic scene switching."),
+             ("stream_overlay",)),
             (("SICHER UND GEPFLEGT", "SAFE AND CARED FOR"),
              ("Sicherung, Spielstände, Speicherplatz, Erste Hilfe, die "
               "Vorversion zurückholen, Fehlerbericht und Updates.",

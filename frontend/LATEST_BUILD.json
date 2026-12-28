@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-470",
-  "summary": "Neu: sofort weiterspielen. Dragend merkt sich beim Verlassen die Stelle samt Bild, auch über das Ausschalten hinweg. Für NES, SNES, PSX, Game Boy, GBA und Master System. Abschaltbar.",
-  "details": "BUILD 470. Neu fe/stelle.py: Beim Verlassen mit Pad-Kombination oder Esc drückt Dragend Alt+F4 (Savestate-Platz 4), liest das Bild direkt aus dem Bildspeicher und merkt sich beides. Beim nächsten Start fragt es Weiterspielen oder Neu starten, drückt F4 und prüft am Bild, ob es geklappt hat. Ein fremder Savestate auf Platz 4 bleibt unangetastet. Test: test_stelle_470.py."
+  "build_id": "2026-11-28-472",
+  "summary": "Dragend 5.5: sofort weiterspielen, eigene Tasten je Spiel, neu geordnetes Systemmenü mit Suche, Dragend-OSD als Beta und ein schnellerer Start. Alle Anleitungen sind auf dem neuen Stand.",
+  "details": "BUILD 472. Version 5.5, Zusammenfassung der Builds 456 bis 471. Neu: zehn Ladebildschirme im Stil des Systems mit dem Cover des Spiels (fe/ladeszene.py), Town-Verlauf mit getrenntem Chat und Geschehen. Mit dem Dragend-OSD (Beta 3) und HDMI + CRT entstehen die Miniaturen für beide in einem Durchgang. Entfallen: der Bildschirmspiegel (/mirror). README, Handbuch, Release-Text, alle betroffenen PDFs und Bilder sind nachgezogen. Neu in pc_tools: Dragend-Town am PC (dragend_town_pc.py)."
 }

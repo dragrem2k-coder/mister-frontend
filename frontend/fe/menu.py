@@ -38,7 +38,7 @@ from fe.settings import (
     cover_basis_an,
     multidisc_buendeln,
     versionen_buendeln,
-    screen_mirror_enabled, stream_overlay_enabled,
+    stream_overlay_enabled,
     fast_scroll_enabled, cover_sofort_enabled, arbeitskopien_enabled,
     overscan_lesen, fremdquellen_enabled,
     ansicht_lesen, ansicht_haupt_lesen,
@@ -331,8 +331,6 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         else t("sys_track_marquee_off")
     stream_label = t("sys_stream_on") if stream_overlay_enabled() \
         else t("sys_stream_off")
-    screen_mirror_label = t("sys_screen_mirror_on") if screen_mirror_enabled() \
-        else t("sys_screen_mirror_off")
     if not update_check_enabled():
         update_label = t("sys_update_off")
     else:
@@ -627,7 +625,6 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         (eq_label, "eq_effect", None),
         (track_marquee_label, "track_marquee", None),
         (stream_label, "stream_overlay", None),
-        (screen_mirror_label, "screen_mirror", None),
         (music_label, "music", None),
         (music_src_label, "music_source", None),
         (volume_label, "volume", None),

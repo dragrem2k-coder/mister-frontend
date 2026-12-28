@@ -323,7 +323,8 @@ TEIL = ("marquee_tick", "_schnee_tick", "_schnee_weg", "_schnee_vor_flip",
 # Methoden, die mit ihren Angaben eine ganze Seite malen und sonst nichts
 # tun. Der Zwilling ruft sie mit denselben Angaben fuer die Roehre.
 BLATT = ("_textseite", "_town_seite", "_town_tafel_zeichnen",
-         "_town_fenster_zeichnen", "_town_meinungen_zeichnen",
+         "_town_fenster_zeichnen", "_town_reiter_zeichnen",
+         "_town_meinungen_zeichnen",
          "_quiz_zeichnen", "_zm_schirm", "_zm_rad_zeichnen",
          "_kultboy_schirm", "_draw_laufwerk_warten", "_draw_arcade_einlesen",
          "_draw_scan_progress", "_draw_prewarm_progress",
@@ -2311,7 +2312,11 @@ class Zweitbild(object):
             return "_textseite", [t("town_tafel_titel"),
                                   fe._town_tafel_zeilen(tafel), hint]
         if name == "_town_fenster_zeichnen":
-            eintraege, zurueck, hint = args
+            if hasattr(fe, "_town_reiter_zeichnen"):        # ab Build 472
+                return "_town_reiter_zeichnen", (
+                    list(args[:2]) + [t("town_reiter_hinweis")]
+                    + list(args[3:]))
+            eintraege, zurueck, hint = args[:3]
             return "_town_seite", [t("town_fenster_titel"),
                                    fe._town_verlauf_zeilen(eintraege), hint,
                                    zurueck]

@@ -503,7 +503,7 @@ weiter unten erklärt werden, aber nirgends beisammenstehen:
 | Spiele & Cores | Spieleliste neu einlesen, ROM-Ordner suchen, ROM-Wächter, Core je System wählen, Core-Übersicht, **Arcade-Prüfung** (Abschnitt 8k), **Computer-Check**, Spiele löschen; in *Erweitert* Zaparoo |
 | Attract & Zufall | **Attract-Modus** mit Wartezeit, Inhalt und Systemen, Zufalls-Zock-Systeme, Ziehung Spannung |
 | Eingabe & Sprache | Sprache, Tastenbelegungs-Assistent, A/B tauschen, **Controller-Test**, Ausstieg am Pad |
-| Netzwerk & Stream | Netzwerk & Bluetooth, **Verwaltung im Browser**, Browser-PIN, Stream-Overlay, Bildschirmspiegel |
+| Netzwerk & Stream | Netzwerk & Bluetooth, **Verwaltung im Browser**, Browser-PIN, Stream-Overlay |
 | Start & Updates | Autostart, auf NAS warten, Zeitzone, Updates, **Vorige Version zurückholen** (13d), Einrichtung erneut starten, mit der Beta das Dragend-OSD |
 | Sicherung & Hilfe | Erste Hilfe, **Sicherung & Umzug** (13c), **Spielstände sichern** (13e), **Speicherplatz** (13f), Aufräumen, **Fehler melden** (13), Anzeige neu aufbauen |
 | RetroAchievements | RA an/aus, Anmeldedaten, *Popups & Anzeige* (die MiSTer-eigenen RA-Einstellungen, Build 95) |
@@ -818,6 +818,13 @@ großen Sammlung läuft das durchaus eine Weile; es lässt sich jederzeit
 mit einer Taste abbrechen und später fortsetzen, und schon Berechnetes
 bleibt erhalten. CRT und HDMI haben getrennte Zwischenspeicher — wer
 beides nutzt, lässt es einmal je Betriebsart laufen.
+
+**HDMI und Röhre in einem Durchgang (seit Build 472).** Läuft das
+Dragend-OSD mit „HDMI + CRT“, entstehen beide Größen zusammen. Zwei
+Prozesse teilen sich die Sammlung: Einer fängt vorn an, der andere hinten.
+Der zweite rechnet je Cover erst HDMI und daraus gleich die Röhre, das
+große Original wird dafür nur einmal gelesen. Bei jeder Taste und
+während eines Spiels stehen beide still.
 
 **Muss man das?** Nein. Ohne den Lauf funktioniert alles genauso, nur
 holt sich das Frontend jede Miniatur eben in dem Moment, in dem du das
@@ -2653,7 +2660,7 @@ außerdem, wer gerade am MiSTer ist, und zählt mit. Damit gibt es:
   &nbsp;&nbsp;
   <img src="../screenshots/preview_17_town_fenster.png" width="420" alt="Das Town-Fenster am Fernseher">
 </p>
-<p align="center"><sub>Links die Tafel, rechts das Town-Fenster (Build 409) – mit erfundenen Beispieldaten.</sub></p>
+<p align="center"><sub>Links die Tafel, rechts das Town-Fenster (Build 472) – mit erfundenen Beispieldaten.</sub></p>
 
 Der Bot ist ein eigenes kleines Programm: **`Dragend-Town-Bot.exe`** für
 Windows (von Hand auf GitHub gebaut: *Actions* → „Dragend Town Bot“ → *Run workflow*,
@@ -2750,12 +2757,20 @@ Weitergeben an die Mitspieler, mit Bildern).
 
 **Das Town-Fenster** – *System → Dragend Town → Verlauf & Nachrichten* oder im
 Kontextmenü (X am Pad, F1) auf der Hauptseite und in jeder Liste: der Verlauf
-wie im Discord-Kanal, das Neueste unten – wer was spielt, Erfolge,
-Netplay-Suchen und Nachrichten, auch die direkt aus Discord. Alle 15 Sekunden
-neu; Hoch/Runter blättert. Seit Build 409 als Chat: Ereignisse (spielt,
-Erfolg, Netplay) als farbige Zeilen mit eigenem Symbol, Nachrichten als Blasen
-– die eigenen rechts –, ein Trenner je Tag, rechts wer online ist und die
-Post, unten die Eingabezeile. Auf der Röhre bleibt es bei der Textliste.
+wie im Discord-Kanal, alle 15 Sekunden neu. Seit Build 472 sind Gespräch und
+Ereignisse getrennt:
+
+- **Oben** steht, wer online ist und was er gerade spielt, dazu die Post.
+- **Links der Chat:** nur Nachrichten, auch die direkt aus Discord, die eigenen
+  rechts, das Neueste unten.
+- **Rechts, was passiert:** wer was spielt, Erfolge, Netplay-Suchen, Quiz und
+  Wertungen, das Neueste oben. Mehrere Erfolge derselben Person im selben
+  Spiel stehen in einer Zeile, etwa „6 Erfolge (+35) – Donkey Kong“.
+- **Links/Rechts** wechselt zwischen Chat, dem, was passiert, und einer Liste
+  nur mit den Erfolgen und ihren Namen. **Hoch/Runter** blättert dort.
+
+Auf der Röhre ist immer eins davon zu sehen, als Reiter *Chat*, *Spielt* und
+*Erfolge*.
 
 - **Schreiben mit Tastatur:** einfach lostippen (oder A → *Mit Tastatur
   schreiben*), Enter schickt, Esc bricht ab. Groß/klein, Ziffern, Umlaute und
@@ -2826,6 +2841,22 @@ er die Adresse für eine Minute, und jeder Schlüssel darf höchstens 60
 Anfragen in der Minute stellen. In Dragend ist der Schlüssel geheim wie der
 Webhook: im Browser nur gekürzt, nicht in Sicherungen, im Fehlerbericht
 geschwärzt.
+
+### Die Town am PC sehen (seit Build 471)
+
+Unter `pc_tools/` liegt ein kleines Programm für Windows, **Dragend-Town am
+PC**. Sein Fenster zeigt, wer gerade online ist, was er spielt und seit wann,
+dazu offene Netplay-Räume und die letzten Meldungen. Es liest nur: Es schreibt
+nichts nach Discord und meldet dich selbst nicht an.
+
+- Starten mit `starten_town.bat` (braucht Python auf dem PC). `bauen_town.bat`
+  macht daraus eine EXE, die ohne Python läuft.
+- Beim ersten Start Town-Server und Schlüssel eintragen, dieselben wie in
+  Dragend. **Nicht neu `/anmelden`**, sonst gilt der Schlüssel am MiSTer nicht
+  mehr.
+- Zu sehen ist nur, wer in Dragend die Tafel eingeschaltet hat.
+
+Mehr dazu in `pc_tools/README.md`.
 
 ## 8l-4. Gemeinsame Wertungen mit der Town (Build 411)
 
@@ -3888,44 +3919,58 @@ nie weg. Der Bench misst grundsätzlich ohne Deko; nur Abschnitt W
 schaltet sie für sich ein und misst, was ein Schneebild und ein
 Tastendruck mit liegendem Schnee kosten (seit Build 371).
 
-## 8r-7. Der Ladebildschirm (Build 383)
+## 8r-7. Der Ladebildschirm (Build 383, neue Bilder seit Build 472)
 
 Bevor ein Spiel startet, läuft gut anderthalb Sekunden eine kleine
-Animation mit Klang – je nach System:
+Animation mit Klang – im Stil des Systems und mit dem **Cover des Spiels**,
+umgerechnet auf dessen Farben:
 
 | System | Bild | Klang |
 |---|---|---|
-| C64 | bunte Datasetten-Streifen im Rahmen, „PRESS PLAY ON TAPE … LOADING“ | Ladermusik im SID-Stil (Arpeggio, Bass, Schlagzeug, Bandrauschen) |
-| Amiga | Diskette fährt ins Laufwerk, „Track 00 … 79“ | Klack beim Einlegen, Motor, „Brrrt“ beim Suchen, dann Spur für Spur |
-| Amstrad CPC | Kassetten-Streifen rot/cyan, dann blau/gelb | Vorton und Datenkreischen |
-| Konsolen mit Modul (NES, SNES, Mega Drive, N64, Atari …) | Modul in der Systemfarbe fährt in den Schlitz, Power-LED, Systemname | Einschieben, Klack, Einschalt-Plopp |
-| CD-Systeme (PlayStation, Saturn, Mega-CD, PC Engine CD …) | drehende CD mit Systemname, „READING“ | CD dreht hoch, der Laser sucht |
-| Game Boy / Color | grünes Display, „DRAGEND“ rutscht herein | eigener Pling |
-| Arcade (`.mra`) | „INSERT COIN“, Münze, „CREDIT 1“ | Münze fällt, Zählwerk, kurze Fanfare |
-| Neo Geo | „DRAGEND 1000 MEGA“ | Fanfare im FM-Klang |
+| NES, Master System, Atari und andere mit 8 Bit | Landschaft aus Kacheln, das Modul mit dem Cover fällt in die Konsole | Einschieben, Klack, Einschalt-Plopp |
+| SNES, N64, Jaguar, PC Engine, Virtual Boy | das Modul dreht sich über einer Ebene bei Sonnenuntergang heran, der Titel hüpft | wie oben |
+| Mega Drive, 32X | blaue Streifen rasen vorbei, das Cover kommt von der Seite | Klang im FM-Stil |
+| Handhelds | das Cover rutscht auf das Display, beim Game Boy in vier Grüntönen | eigener Pling |
+| CD-Systeme (PlayStation, Saturn, Mega-CD …) | CD-Hülle mit dem Cover, daneben dreht die CD, Anzeige mit Titel und Zeit | CD dreht hoch, der Laser sucht |
+| C64 | „LOAD“, bunte Streifen im Rahmen, das Cover baut sich in den 16 Farben auf | Ladermusik im SID-Stil |
+| Amstrad CPC | Kassetten-Streifen, das Cover erscheint Zeile für Zeile, erst schwarzweiß, dann farbig | Vorton und Datenkreischen |
+| Amiga | farbige Balken und Laufschrift, die Diskette mit dem Cover fährt ins Laufwerk | Klack, Motor, Spur für Spur |
+| DOS (ao486) | Eingabezeile, Ladebalken, dann das Cover aus groben Klötzen | Tasten, Festplatte, Akkord einer Soundkarte |
+| Arcade (`.mra`) und Neo Geo | Sternenfeld, „MÜNZE EINWERFEN“, „CREDIT 01“, dann das Cover | Münze fällt, Zählwerk, kurze Fanfare |
 
-**Jeder Knopf bricht ab** und startet sofort. DOS (ao486) und Game & Watch
-haben keinen; die Vorführung zeigt nie einen.
+Ohne Cover steht der Titel des Spiels an dessen Stelle.
 
-Alles ist selbst gezeichnet und selbst erzeugt – keine Grafik, kein Logo
-und kein Klang einer echten Konsole. Modul und CD tragen deshalb nur den
-Systemnamen und die Systemfarbe aus Dragend.
+<p align="center">
+  <img src="../screenshots/preview_21_ladebilder.png" width="860" alt="Die zehn Ladebildschirme, mit einem erfundenen Cover">
+</p>
+
+**Jeder Knopf bricht ab** und startet sofort. Game & Watch hat keinen; die
+Vorführung zeigt nie einen.
+
+Alles ist selbst gezeichnet und selbst erzeugt – kein Logo und kein Klang
+einer echten Konsole. Das Cover kommt aus deiner eigenen Sammlung.
 
 **Einstellung:** *System → Aussehen → Ladebildschirm*: **AN** (Vorgabe) –
 Bild und Klang; **NUR BILD** – ohne Klang; **AUS** – startet wie bisher.
 Gespeichert in `/media/fat/frontend/ladebild`.
 
-**Warum der Start dadurch später kommt:** Sobald MiSTer den Core lädt,
-zeigt es das Bild des Frontends nicht mehr – der Ladebildschirm muss also
-vorher fertig sein. Im Menü und im Spiel kostet er nichts; im Hintergrund
-läuft nichts. Das Log nennt je Start Art, Dauer und gezeichnete Bilder
-(`Ladebild: c64 (C64, an) fertig nach 1.70 s, 32 Bilder` – 32 heißt:
-volle 20 Bilder je Sekunde).
+**Die alten Bilder zurück:** eine leere Datei
+`/media/fat/frontend/ladebild_alt` anlegen. Laufen die neuen zweimal
+hintereinander nicht flüssig, nimmt Dragend bis zum nächsten Start von
+selbst die alten.
+
+**Was es kostet:** Beim Blättern und im Spiel nichts, es läuft nichts im
+Hintergrund. Der Start dauert so lange wie mit den alten Bildern. Sobald
+MiSTer den Core lädt, zeigt es das Bild des Frontends nicht mehr – der
+Ladebildschirm muss also vorher fertig sein. Das Log nennt je Start Art,
+Dauer und gezeichnete Bilder (`Ladebild: c64 (C64, an) fertig nach 1.71 s,
+33 Bilder, …` – 34 sind alle, also 20 je Sekunde).
 
 **Die Klänge** liegen als Quelle in `frontend/sfx_source/lade_*.wav`
 (erzeugt mit `tools/ladebild_klaenge.py`); beim Start schreibt das
 Frontend daraus die abspielbereiten Dateien in `frontend/sfx/` – mit der
-eingestellten Lautstärke.
+eingestellten Lautstärke. Die Bilder liegen in `frontend/ladeszenen/`
+(erzeugt mit `tools/ladeszenen_bauen.py`).
 
 ## 8s. ROMs in ZIP-Archiven
 
@@ -4511,47 +4556,17 @@ der normalen Frontend-Schleife - bindet auf Port 8080 im lokalen
 Netzwerk. **Nicht** ins Internet weiterleiten, es gibt keine
 Authentifizierung. Technische Details: `notizen/STREAM_fuer_Dragrem.md`.
 
-### 12.1 Bildschirmspiegel (optional, für CRT-Nutzer)
+**Das Frontend im Stream zeigen:** mit einer Capture-Karte am HDMI-Ausgang. Mit
+dem Dragend-OSD (Abschnitt 3b) geht das auch, wenn du auf der Röhre spielst:
+*Menü-Video* auf „HDMI + CRT“, dann liegt Dragends Bild auf beiden Ausgängen.
+Der frühere Bildschirmspiegel ist seit Build 472 weg.
 
-Da CRT und HDMI aus technischen Gründen nicht gleichzeitig in
-jeweils nativer Auflösung laufen können (echte Hardware-Grenze des
-einzigen Scalers, keine übersehene Kleinigkeit - siehe Abschnitt 8,
-"CRT-Bildschirme"), zeigt dieses Feature
-den aktuellen Frontend-Bildschirm zusätzlich als Bild über den Browser
-an: `http://<MiSTer-IP>:8080/mirror`. Praktisch, wenn du auf CRT läufst
-und trotzdem sehen möchtest (oder Zuschauern zeigen möchtest), wie du
-gerade im Frontend browst.
-
-**Wichtige Einschränkung:** Das spiegelt nur den **Frontend-Bildschirm
-selbst** (Kategorien, Spieleliste, Cover-Auswahl) - **nicht** das
-eigentliche, laufende Spiel. Sobald ein Core startet, friert das
-Spiegelbild auf dem letzten Frontend-Stand ein, bis du wieder im Menü
-bist - das eigentliche Spielbild wird direkt vom FPGA-Core erzeugt und
-geht nie durch das Frontend selbst, ist also softwareseitig nicht
-greifbar. Für das laufende Spiel brauchst du weiterhin eine
-Capture-Karte am HDMI-Ausgang (siehe 12.2 für automatisches
-Umschalten dazwischen).
-
-Aus demselben Grund arbeitet es bewusst nur bei CRT-typischen,
-kleinen Auflösungen (bis 640px Breite) - bei HDMI-Auflösung würde das
-Kodieren die ohnehin schwache MiSTer-CPU spürbar belasten (gemessen:
-bis zu 830ms pro Bild, 57% Verlangsamung eines parallel laufenden
-Threads), obwohl es dort ohnehin ungenutzt bliebe, da man den
-Bildschirm dort schon direkt sieht.
-
-**Einrichtung:** eigener Menüpunkt unter System -> Netzwerk & Stream
-("Bildschirmspiegel"), braucht das Stream-Overlay (12) als
-Voraussetzung - Menü-Beschriftung weist darauf hin. In OBS als
-zusätzliche Browser-Quelle mit der Adresse
-`http://<MiSTer-IP>:8080/mirror` einbinden, genau wie das normale
-Overlay.
-
-### 12.2 Automatischer OBS-Szenenwechsel (optional)
+### 12.1 Automatischer OBS-Szenenwechsel (optional)
 
 Für alle mit Capture-Karte am HDMI-Ausgang: OBS kann automatisch
 zwischen zwei Szenen wechseln - zur Capture-Karten-Szene, sobald ein
-Spiel startet, und zurück zur Frontend-Szene (z.B. mit dem
-Bildschirmspiegel aus 12.1), sobald du wieder im Menü bist. Das
+Spiel startet, und zurück zur Frontend-Szene (z.B. mit einer
+Kamera oder anderen Einblendungen), sobald du wieder im Menü bist. Das
 Frontend weiß als einziges zuverlässig, wann genau das passiert.
 
 **Voraussetzungen:**
@@ -5580,7 +5595,6 @@ passiert …"), und er ändert sich nicht mit der Sprache.
 | Verwaltung im Browser: AN – Adresse / AUS (seit Build 387, Abschnitt 13j) | `verwaltung` |
 | Browser-PIN: vier Ziffern / AUS (seit Build 387) | `verwaltung_pin` |
 | Stream-Overlay: AN/AUS (Neustart) | `stream_overlay` |
-| Bildschirmspiegel: AN/AUS (Neustart) | `screen_mirror` |
 
 ### Start & Updates
 

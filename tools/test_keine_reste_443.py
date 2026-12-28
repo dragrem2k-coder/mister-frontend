@@ -134,7 +134,8 @@ def untersuchen(quellen, skripte=""):
 
     def lebt(name):
         return (name in erreicht or name.startswith("__")
-                or name.startswith(("do_", "log_message"))
+                or name.startswith(("do_", "log_message",
+                                    "redirect_request"))
                 or any(name.startswith(v) for v in vorsilben))
     offen, weiter = defs, True
     while weiter:

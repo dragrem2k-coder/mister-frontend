@@ -656,9 +656,6 @@ def bauen():
         "/badge": "ein Erfolgs-Abzeichen als Bild",
         "/events": "laufende Meldungen, damit die Seite sich ohne "
                    "Neuladen aktualisiert",
-        "/screen.png": "ein Abbild des Frontend-Bildschirms",
-        "/mirror": "die Spiegelseite - das Frontend im Browser "
-                   "mitsehen",
     }
     for pf in _pfade:
         a("| `%s` | %s |" % (pf, _wofuer.get(pf, "")))

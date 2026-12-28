@@ -419,13 +419,13 @@ f._town_fenster_zeichnen(eintraege, 0, "hinweis")
 t_ = [x[2] for x in texte]
 check("Town-Fenster: Wertung mit Stern in eigener Farbe",
       ("wertung", f.TOWN_WERTUNG_FARBE) in symbole
-      and any(x.startswith(fm.t("town_f_wertung_pz", "Sute", 96,
-                                "Super Mario World (SNES)")[:20])
+      and any(x.startswith(fm.t("town_f_wertung_pz", "", 96,
+                                "Super Mario World (SNES)")[2:20])
               for x in t_), t_)
 f._town_fenster_zeichnen([dict(eintraege[0], text="kaputt ohne Zahl")], 0,
                          "hinweis")
 check("Town-Fenster: Wertung ohne Zahl am Ende - wie geschrieben",
-      any(fm.t("town_f_wertung", "Sute", "kaputt ohne Zahl") in x[2]
+      any(fm.t("town_f_wertung", "", "kaputt ohne Zahl").strip() in x[2]
           for x in texte))
 check("Textseite des Fensters kennt 'wertung'",
       f._town_verlauf_zeilen(eintraege)[0][0].endswith(

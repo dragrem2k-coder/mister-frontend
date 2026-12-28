@@ -286,33 +286,6 @@ def toggle_stream_overlay():
         except OSError:
             pass
 
-# NEUES FEATURE (Nutzerwunsch: "waere es machbar diese Funktion unter
-# der Kategorie System an/aus schaltbar zu machen?" - zum Bildschirm-
-# spiegel-Feature, siehe publish_screen() in stream_server.py): setzt
-# technisch auf dem Stream-Overlay-Server auf, deshalb NUR wirksam,
-# wenn Stream-Overlay (oben) ebenfalls aktiv ist - eigener Schalter,
-# da nicht jeder, der das Overlay fuer OBS nutzt, auch den Bildschirm
-# spiegeln moechte (staendiges Kodieren kostet etwas CPU, siehe
-# Drosselung in frontend.py).
-SCREEN_MIRROR_ENABLED_FLAG = "/media/fat/frontend/screen_mirror_enabled"
-
-def screen_mirror_enabled():
-    return os.path.exists(SCREEN_MIRROR_ENABLED_FLAG)
-
-@_nach_aenderung
-def toggle_screen_mirror():
-    if screen_mirror_enabled():
-        try:
-            os.remove(SCREEN_MIRROR_ENABLED_FLAG)
-        except OSError:
-            pass
-    else:
-        try:
-            os.makedirs(os.path.dirname(SCREEN_MIRROR_ENABLED_FLAG), exist_ok=True)
-            open(SCREEN_MIRROR_ENABLED_FLAG, "w").close()
-        except OSError:
-            pass
-
 # NEUES FEATURE (Nutzerwunsch: vereinfachte Installation, ein
 # Ersteinrichtungs-Assistent, der einmalig durch alle wichtigen
 # Schritte fuehrt): anders als BOOTANIM_PLAYED_MARKER (liegt in /tmp,

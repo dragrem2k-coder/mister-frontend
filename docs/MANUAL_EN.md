@@ -461,7 +461,7 @@ Dragend**.
 | Games & cores | Rescan the game list, find ROM folders, ROM watch, choose the core per system, core overview, arcade check, computer check, delete games; Zaparoo in *Advanced* |
 | Attract & random | Attract mode with delay, content and systems, Zufalls-Zock systems, draw suspense |
 | Input & language | Language, button assistant, swap confirm/cancel, controller test, exit on the pad |
-| Network & stream | Network & Bluetooth, browser management, browser PIN, stream overlay, screen mirror |
+| Network & stream | Network & Bluetooth, browser management, browser PIN, stream overlay |
 | Start & updates | Autostart, wait for NAS, timezone, updates, bring back the previous version, setup wizard, with the beta the Dragend OSD |
 | Backup & help | First aid, backup & move, game saves, storage overview, clean up, report a bug, redraw display |
 | RetroAchievements | RA on/off, account, popups & display |
@@ -764,6 +764,12 @@ off.
 collection it runs for a while; you can stop it with a key press at any
 time and continue later, and whatever was already computed is kept. CRT
 and HDMI have separate caches — if you use both, run it once per mode.
+
+**HDMI and CRT in one go (since build 472).** With the Dragend OSD set to
+"HDMI + CRT", both sizes are made together. Two processes share the
+collection: one starts at the front, the other at the back. For each cover the
+second one makes HDMI first and the CRT size from that, so the large original
+is read only once. Any button and any running game pauses both.
 
 **Do you have to?** No. Everything works without it; the frontend just
 computes each thumbnail the moment you first look at that game. With a
@@ -2481,7 +2487,7 @@ is on the MiSTer right now and keeps count. That gives you:
   &nbsp;&nbsp;
   <img src="../screenshots/preview_17_town_fenster.png" width="420" alt="The Town window on the TV">
 </p>
-<p align="center"><sub>Left the board, right the Town window (build 409) – with made-up sample data.</sub></p>
+<p align="center"><sub>Left the board, right the Town window (build 472) – with made-up sample data.</sub></p>
 
 The bot is a small program of its own: **`Dragend-Town-Bot.exe`** for
 Windows (built by hand on GitHub: *Actions* → "Dragend Town Bot" → *Run workflow*,
@@ -2577,13 +2583,22 @@ players, with pictures).
 
 **The Town window** – *System → Dragend Town → History & messages* or in the context
 menu (X on the pad, F1) on the main page and in every list: the history like
-the Discord channel, newest at the bottom – who plays what, achievements,
-netplay searches and messages, also those straight from Discord. Refreshes
-every 15 seconds; Up/Down scrolls. Since build 409 as a chat: events
-(playing, achievement, netplay) as coloured lines with their own symbol,
-messages as bubbles – your own on the right –, a divider per day, on the
-right who is online and your post, at the bottom the input line. On a CRT it
-stays a text list.
+the Discord channel, refreshed every 15 seconds. Since build 472 conversation
+and events are separate:
+
+- **At the top** you see who is online and what they are playing, plus your
+  post.
+- **On the left the chat:** messages only, also those straight from Discord,
+  your own on the right, newest at the bottom.
+- **On the right what is happening:** who plays what, achievements, netplay
+  searches, quiz and ratings, newest at the top. Several achievements of one
+  person in the same game share a line, such as "6 achievements (+35) –
+  Donkey Kong".
+- **Left/Right** switches between the chat, what is happening and a list with
+  only the achievements and their names. **Up/Down** scrolls there.
+
+On a CRT you always see one of them, as the tabs *Chat*, *Playing* and
+*Achievements*.
 
 - **Writing with a keyboard:** just start typing (or A → *Type with
   keyboard*), Enter sends, Esc cancels. Upper/lower case, digits, umlauts and
@@ -2649,6 +2664,21 @@ key it does not answer, after ten failed attempts it blocks the address for
 a minute, and each key may make at most 60 requests a minute. In Dragend
 the key is secret like the webhook: shortened in the browser, excluded from
 backups, redacted in the error report.
+
+### Seeing the town on the PC (since build 471)
+
+`pc_tools/` contains a small Windows program, **Dragend Town on the PC**. Its
+window shows who is online, what they are playing and since when, plus open
+netplay rooms and the latest messages. It only reads: it writes nothing to
+Discord and does not sign you in.
+
+- Start it with `starten_town.bat` (needs Python on the PC). `bauen_town.bat`
+  turns it into an EXE that runs without Python.
+- At the first start enter the Town server and key, the same as in Dragend.
+  **Do not run `/anmelden` again**, or the key on the MiSTer stops working.
+- It only shows people who have switched on the board in Dragend.
+
+More in `pc_tools/README.md` (German).
 
 ## 8l-4. Shared ratings with the town (build 411)
 
@@ -3494,43 +3524,56 @@ decoration; only section W switches it on for itself and measures what
 a snow frame and a button press with snow lying cost (since build
 371).
 
-## 8r-7. The loading screen (Build 383)
+## 8r-7. The loading screen (Build 383, new pictures since build 472)
 
 Before a game starts, a small animation with sound plays for about one
-and a half seconds – depending on the system:
+and a half seconds – in the style of the system and with the **cover of the
+game**, converted to that system's colours:
 
 | System | Picture | Sound |
 |---|---|---|
-| C64 | colourful tape stripes in the border, "PRESS PLAY ON TAPE … LOADING" | SID-style loader music (arpeggio, bass, drums, tape hiss) |
-| Amiga | a disk slides into the drive, "Track 00 … 79" | clack when inserted, motor, "brrrt" while seeking, then track by track |
-| Amstrad CPC | tape stripes red/cyan, then blue/yellow | lead tone and data screech |
-| Cartridge consoles (NES, SNES, Mega Drive, N64, Atari …) | a cartridge in the system colour slides into the slot, power LED, system name | slide, clack, power-on plop |
-| CD systems (PlayStation, Saturn, Mega-CD, PC Engine CD …) | spinning CD with the system name, "READING" | CD spins up, the laser seeks |
-| Game Boy / Color | green display, "DRAGEND" slides in | a ping of its own |
-| Arcade (`.mra`) | "INSERT COIN", coin, "CREDIT 1" | coin drops, counter, short fanfare |
-| Neo Geo | "DRAGEND 1000 MEGA" | FM-style fanfare |
+| NES, Master System, Atari and other 8-bit consoles | a tile landscape, the cartridge with the cover drops into the console | slide, clack, power-on plop |
+| SNES, N64, Jaguar, PC Engine, Virtual Boy | the cartridge spins in above a plain at sunset, the title bounces | as above |
+| Mega Drive, 32X | blue stripes race past, the cover comes in from the side | FM-style sound |
+| Handhelds | the cover slides onto the display, in four shades of green on the Game Boy | a ping of its own |
+| CD systems (PlayStation, Saturn, Mega-CD …) | CD case with the cover, the CD spinning next to it, a display with track and time | CD spins up, the laser seeks |
+| C64 | "LOAD", colourful stripes in the border, the cover builds up in the 16 colours | SID-style loader music |
+| Amstrad CPC | tape stripes, the cover appears line by line, black and white first, then in colour | lead tone and data screech |
+| Amiga | colour bars and a scroller, the disk with the cover slides into the drive | clack, motor, track by track |
+| DOS (ao486) | command line, progress bar, then the cover out of coarse blocks | keys, hard disk, a sound card chord |
+| Arcade (`.mra`) and Neo Geo | star field, "INSERT COIN", "CREDIT 01", then the cover | coin drops, counter, short fanfare |
 
-**Any button skips** and starts at once. DOS (ao486) and Game & Watch have
-none; the demo never shows one.
+Without a cover, the title of the game takes its place.
 
-Everything is drawn and generated by Dragend itself – no picture, logo or
-sound of a real console. Cartridge and CD therefore only carry the system
-name and Dragend's system colour.
+<p align="center">
+  <img src="../screenshots/preview_21_ladebilder.png" width="860" alt="The ten loading screens, with a made-up cover">
+</p>
+
+**Any button skips** and starts at once. Game & Watch has none; the demo
+never shows one.
+
+Everything is drawn and generated by Dragend itself – no logo or sound of a
+real console. The cover comes from your own collection.
 
 **Setting:** *System → Appearance → Loading screen*: **ON** (default) –
 picture and sound; **PICTURE ONLY** – no sound; **OFF** – starts as before.
 Stored in `/media/fat/frontend/ladebild`.
 
-**Why the start comes later:** as soon as MiSTer loads the core, it no
-longer shows the frontend's picture – so the loading screen has to finish
-first. It costs nothing in the menu or in games; nothing runs in the
-background. The log names the kind, duration and frames drawn per start
-(`Ladebild: c64 (C64, an) fertig nach 1.70 s, 32 Bilder` – 32 means the
-full 20 frames per second).
+**Getting the old pictures back:** create an empty file
+`/media/fat/frontend/ladebild_alt`. If the new ones do not run smoothly
+twice in a row, Dragend uses the old ones by itself until the next start.
+
+**What it costs:** nothing while scrolling or in games; nothing runs in the
+background. Starting a game takes as long as with the old pictures. As soon
+as MiSTer loads the core, it no longer shows the frontend's picture – so the
+loading screen has to finish first. The log names the kind, duration and
+frames drawn per start (`Ladebild: c64 (C64, an) fertig nach 1.71 s, 33
+Bilder, …` – 34 is all of them, 20 per second).
 
 **The sounds** are kept as sources in `frontend/sfx_source/lade_*.wav`
 (made with `tools/ladebild_klaenge.py`); at start the frontend writes the
-ready-to-play files to `frontend/sfx/` – at the set volume.
+ready-to-play files to `frontend/sfx/` – at the set volume. The pictures are
+in `frontend/ladeszenen/` (made with `tools/ladeszenen_bauen.py`).
 
 ## 8s. ROMs inside ZIP archives
 
@@ -4064,43 +4107,17 @@ frontend loop - binds to port 8080 on the local network. Do **not**
 forward it to the internet, there is no authentication. Technical
 details: `notizen/STREAM_fuer_Dragrem.md`.
 
-### 12.1 Screen mirror (optional, for CRT users)
+**Showing the frontend in your stream:** use a capture card on the HDMI output.
+With the Dragend OSD (section 3b) this also works while you play on a CRT: set
+*Menu video* to "HDMI + CRT", then both outputs show Dragend. The former screen
+mirror is gone since build 472.
 
-Since CRT and HDMI can't run simultaneously in their respective native
-resolution for technical reasons (a genuine hardware limitation of the
-single scaler, not an oversight - see section 8, "CRT screens"),
-this feature additionally exposes the current frontend
-screen as an image via the browser: `http://<MiSTer-IP>:8080/mirror`.
-Handy if you run on CRT and still want to see (or show viewers) how
-you're browsing the frontend.
-
-**Important limitation:** this only mirrors the **frontend screen
-itself** (categories, game list, cover selection) - **not** the
-actual running game. As soon as a core starts, the mirror freezes on
-the last frontend state until you're back in the menu - the actual
-game video is generated directly by the FPGA core and never passes
-through the frontend, so it's not accessible in software at all. For
-the running game you'll still need a capture card on the HDMI output
-(see 12.2 for automatic switching between the two).
-
-For the same reason, this deliberately only works at CRT-sized
-resolutions (up to 640px wide) - at HDMI resolution, encoding would
-noticeably burden the already weak MiSTer CPU (measured: up to 830ms
-per frame, 57% slowdown of a concurrently running thread), while
-being unused there anyway since you already see the screen directly.
-
-**Setup:** its own menu entry under System -> Network & stream
-("Screen mirror"), requires the stream overlay (12) as a prerequisite
-- the menu label points this out. Add it in OBS as an additional
-browser source with the address `http://<MiSTer-IP>:8080/mirror`,
-same as the regular overlay.
-
-### 12.2 Automatic OBS scene switching (optional)
+### 12.1 Automatic OBS scene switching (optional)
 
 For anyone with a capture card on the HDMI output: OBS can
 automatically switch between two scenes - to the capture card scene
 as soon as a game starts, and back to the frontend scene (e.g. with
-the screen mirror from 12.1) as soon as you're back in the menu. The
+a camera or other overlays) as soon as you're back in the menu. The
 frontend is the only thing that reliably knows exactly when that
 happens.
 
@@ -5077,7 +5094,6 @@ does …") and it does not change with the language.
 | Browser management: ON – address / OFF (since build 387, section 13j) | `verwaltung` |
 | Browser PIN: four digits / OFF (since build 387) | `verwaltung_pin` |
 | Stream overlay: ON/OFF (restart) | `stream_overlay` |
-| Screen mirror: ON/OFF (restart) | `screen_mirror` |
 
 ### Start & updates
 

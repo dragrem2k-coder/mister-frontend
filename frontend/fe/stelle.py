@@ -207,16 +207,28 @@ def spiele():
             if os.path.exists(str(e.get("datei")))][:HOECHSTENS]
 
 
+_nach_titel = [None, {}]        # die Daten, daraus {Titel: [Eintrag]}
+
+
 def _bildpfad(e):
     b = e.get("bild") if e else None
     return os.path.join(ORDNER, os.path.basename(b)) if b else None
 
 
 def bild(syskey, titel):
-    """Der Pfad des letzten Bildes eines Spiels - oder None."""
-    for _k, e in liste():
-        if e.get("titel") == titel and (not syskey
-                                        or e["arg"][2] == syskey):
+    """Der Pfad des letzten Bildes eines Spiels - oder None.
+
+    Jeder Zeichenweg fragt hier nach. Sortiert wird deshalb nur, wenn sich
+    die gemerkten Stellen geaendert haben (Build 472, vorher je Cover)."""
+    daten = laden(False)
+    if _nach_titel[0] is not daten:
+        neu = {}
+        for _k, e in liste():
+            if isinstance(e.get("titel"), str):
+                neu.setdefault(e["titel"], []).append(e)
+        _nach_titel[:] = daten, neu
+    for e in _nach_titel[1].get(titel, ()):
+        if not syskey or e["arg"][2] == syskey:
             return _bildpfad(e)
     return None
 

@@ -90,11 +90,10 @@ GRUPPEN = [
               vorgabe="automatisch", marken=("sofort",)),
          dict(kinds=("ladebild",), titel="Ladebildschirm",
               text="Vor dem Start eines Spiels gut anderthalb Sekunden eine "
-                   "kleine Animation mit Klang, je nach System: "
-                   "Datasetten-Streifen beim C64, Diskettenlaufwerk beim "
-                   "Amiga, Modul oder CD mit Systemname, „INSERT COIN“ bei "
-                   "Arcade. Jeder Knopf startet sofort. „NUR BILD“ ohne "
-                   "Klang.",
+                   "kleine Animation mit Klang und dem Cover des Spiels, im "
+                   "Stil des Systems: Streifen beim C64, Diskettenlaufwerk "
+                   "beim Amiga, Modul, CD-Hülle oder Münzeinwurf. Jeder "
+                   "Knopf startet sofort. „NUR BILD“ ohne Klang.",
               vorgabe="AN", marken=("sofort",)),
          dict(kinds=("theme_eigen_speichern",),
               titel="Farben als eigenes Schema speichern",
@@ -540,11 +539,6 @@ GRUPPEN = [
                    "ausgewählt ist – Cover, Titel, System, Spielzeit, "
                    "RetroAchievements. Für Streamer.",
               vorgabe="AUS", marken=("neustart", "netz")),
-         dict(kinds=("screen_mirror",), titel="Bildschirmspiegel",
-              text="Zeigt das Menü zusätzlich im Browser "
-                   "(http://<MiSTer-IP>:8080/mirror) – praktisch an der Röhre. "
-                   "Gespiegelt wird das Menü, nicht das laufende Spiel.",
-              vorgabe="AUS", marken=("neustart", "netz")),
      ]),
     ("sys_group_start", "Start & Updates",
      "Was beim Einschalten passiert, und wie Neues auf die Karte "
@@ -684,9 +678,9 @@ GRUPPEN = [
                    "Fehlerbericht geschwärzt.",
               vorgabe=None, marken=("netz",)),
          dict(kinds=("town_fenster",), titel="Verlauf & Nachrichten",
-              text="Der Verlauf wie im Discord-Kanal: wer was spielt, "
-                   "Erfolge, Netplay-Suchen und Nachrichten – auch die, die "
-                   "direkt in Discord geschrieben werden. A oder ein "
+              text="Links der Chat, auch mit dem, was direkt in Discord "
+                   "geschrieben wird, rechts, wer was spielt und welche "
+                   "Erfolge es gab. Links/Rechts wechselt. A oder ein "
                    "Buchstabe auf der Tastatur schreibt in den Kanal, mit "
                    "dem Pad gibt es Schnellnachrichten. Y öffnet die Post. "
                    "Auch im Kontextmenü.",

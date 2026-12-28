@@ -1,4 +1,4 @@
-# Dragend — MiSTer Custom Frontend v5.4
+# Dragend — MiSTer Custom Frontend v5.5
 
 **Von Dragrem2K**, mit Beiträgen von **TheRealSuTefan** und **Dfense**.
 
@@ -36,9 +36,44 @@ selbst ([Einzelheiten](#installieren-eine-datei-ein-klick)).
   &nbsp;
   <img src="screenshots/preview_18_weihnachten.png" width="280" alt="Weihnachts-Deko mit Schnee">
 </p>
-<p align="center"><sub>Hauptseite als Kachelwand, Spieleliste, Raster, Coverflow, Steckbrief, Dragend Town (Tafel und Town-Fenster) und die Weihnachts-Deko. Alle Bilder direkt aus dem Programmcode gerendert (<code>tools/screenshots_bauen.py</code>); Cover, Namen, Nachrichten und Spielstände sind Platzhalter.</sub></p>
+<p align="center">
+  <img src="screenshots/preview_20_systemmenue.png" width="420" alt="Das neu geordnete Systemmenü">
+</p>
+<p align="center">
+  <img src="screenshots/preview_21_ladebilder.png" width="860" alt="Zehn Ladebildschirme im Stil der Systeme">
+</p>
+<p align="center"><sub>Hauptseite als Kachelwand, Spieleliste, Raster, Coverflow, Steckbrief, Dragend Town (Tafel und Town-Fenster), die Weihnachts-Deko, das Systemmenü und die zehn Ladebildschirme (dort steht das Cover des Spiels, hier ein erfundenes). Alle Bilder direkt aus dem Programmcode gerendert (<code>tools/screenshots_bauen.py</code>); Cover, Namen, Nachrichten und Spielstände sind Platzhalter.</sub></p>
 
 ---
+
+## Neu in v5.5
+
+Siebzehn Builds seit v5.4 (456–472). Das Wichtigste —
+alles Weitere im [Changelog](CHANGELOG.md):
+
+- **Sofort weiterspielen:** Dragend merkt sich beim Verlassen eines Spiels die
+  Stelle samt Bild. Beim nächsten Start geht es genau dort weiter, auch wenn
+  der MiSTer dazwischen aus war. Für NES, SNES, PlayStation, Game Boy, Game
+  Boy Advance und Master System.
+- **Eigene Tasten und Einstellungen für ein einzelnes Spiel**, eingeschaltet
+  im Kontextmenü. Spielstände und Erfolge bleiben dieselben.
+- **Neue Ladebildschirme:** zehn kleine Szenen im Stil des Systems, mit dem
+  Cover des Spiels.
+- **Neues Systemmenü:** 15 Gruppen mit klaren Namen, keine länger als zwölf
+  Zeilen, dazu **„Einstellung suchen“**. „Was macht das?“ gibt es jetzt auch
+  auf Englisch.
+- **Dragend-OSD (Beta):** Dragend ersetzt auf Wunsch das Menü des MiSTer, ist
+  nach dem Einschalten gleich da und zeigt HDMI und Röhre gleichzeitig. Der
+  Installer fragt danach, Vorgabe bleibt die normale Variante.
+- **Schneller:** Das Menü steht nach dem Einschalten früher, und das Raster
+  blättert beim Halten der Taste flüssiger.
+- **Dragend-Town übersichtlicher:** Chat und das, was passiert, stehen
+  getrennt.
+- **Dragend-Town am PC:** ein kleines Fenster zeigt, wer online ist und was er
+  macht ([`pc_tools/`](pc_tools/README.md)).
+- **Behoben:** Der Installer beschädigt keine fremden Programme mehr, die im
+  Ordner `Scripts` liegen, und ein Skript aus dem MiSTer-Menü kann den MiSTer
+  nicht mehr blockieren.
 
 ## Neu in v5.4
 
@@ -63,7 +98,10 @@ alles Weitere im [Changelog](CHANGELOG.md):
   der Filter „nie gespielt“. Die Heft-Tests von **kultboy.com** laufen jetzt
   mit dem Einverständnis des Betreibers.
 
-## Neu in v5.3
+<details>
+<summary><b>Ältere Versionen: v5.3, v5.2, v5.1 und v5.0</b></summary>
+
+### Neu in v5.3
 
 Vierzig Builds seit v5.2 (371–410). Das Wichtigste in sechs Zeilen —
 alles Weitere im [Changelog](CHANGELOG.md):
@@ -90,9 +128,6 @@ alles Weitere im [Changelog](CHANGELOG.md):
   Weihnachts-Schnee läuft in C und pausiert beim Blättern.
 - **Erste Hilfe** kennt SMW-Hacks, Zelda-Randomizer und Pads im
   Xbox-Modus; die **Kultboy**-Tests gehen über mehrere Heftseiten.
-
-<details>
-<summary><b>Ältere Versionen: v5.2, v5.1 und v5.0</b></summary>
 
 ### Neu in v5.2
 
@@ -323,11 +358,10 @@ Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
 | **Eigene Tastenbelegung** | Tastatur und Joypad frei belegbar |
 | **Autostart** | An/aus, jederzeit im Menü |
 | **Stream-Overlay für OBS** | Zeigt Spiel, Cover und Musiktitel im Browser; jede Zeile einzeln abschaltbar, Spieltitel inbegriffen. Die **Erfolgs-Einblendung** zeigt neue RA-Erfolge sofort — mit Warteschlange, zählenden Punkten und eigener Ecke. Dazu die **Erfolgs-Wand**: alle Erfolge des laufenden Spiels als Raster, die frisch freigeschaltete Kachel blitzt auf, und auf Wunsch läuft sie in einem festen Ausschnitt durch. Daneben kann das **Cover des laufenden Spiels** stehen — oben, unten, links oder rechts |
-| **Bildschirmspiegel** | Auf CRT unterwegs? `:8080/mirror` zeigt den Frontend-Bildschirm im Browser — Handy, zweiter Monitor, Stream. Das laufende Spiel kommt vom FPGA und ist darin nicht zu sehen |
 | **Uhrzeit** | MiSTer hat keine Batterieuhr; das Frontend holt die Zeit per SNTP, die Zeitzone stellst du einmal in halben Stunden ein |
 | **Miniaturen vorbereiten** | Cover einmalig vorberechnen, damit nichts mehr nachlädt |
 | **Dragend PC** | Zusatzprogramm für Windows: Miniaturen am PC rechnen, Cover- und ROM-Ordner hochladen, Statistik — [Download: eigenes Release pc-v1.4](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.4) (`pc_tools/`) |
-| **Dragend Town** | Auf Wunsch in Discord melden, was du spielst, RA-Erfolge und Netplay-Suche; mit dem Town-Bot dazu eine Live-Tafel, Bestenlisten, die Tafel am Fernseher, Town-Fenster, Post und gemeinsame Wertungen (Town-Wertung, Meinungskasten, Geschmacksvergleich) (`town_bot/`) |
+| **Dragend Town** | Auf Wunsch in Discord melden, was du spielst, RA-Erfolge und Netplay-Suche; mit dem Town-Bot dazu eine Live-Tafel, Bestenlisten, die Tafel am Fernseher, Town-Fenster, Post und gemeinsame Wertungen (Town-Wertung, Meinungskasten, Geschmacksvergleich) (`town_bot/`). Am PC zeigt ein kleines Fenster, wer online ist ([`pc_tools/`](pc_tools/README.md)) |
 | **Netplay** | Mit misternetplay übers Internet zusammen spielen (NES, SNES, Game Boy): Einrichten mit dem Pad über die Town oder per Script, offene Räume sehen und beitreten. Spiele verteilt Dragend nicht |
 | **C-Modul** | `libdragend.so` rechnet die Bildskalierung 100-fach schneller. Optional; fehlt sie, rechnet Python weiter |
 | **Bildwächter** | Holt das Bild zurück, wenn MiSTer den Bildspeicher neu einrichtet und die Linux-Konsole durchscheint (Kernel 6.18) |

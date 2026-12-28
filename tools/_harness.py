@@ -230,7 +230,6 @@ def _fake_fb_init(self, bpp=32):
     self._vsync_supported = False
     self.full_redraw_gen = 0
     self.flip_gen = 0
-    self.flip_event = threading.Event()
     self._textcache_hits = 0
     self._textcache_misses = 0
     self._textcache_evictions = 0
