@@ -38,6 +38,8 @@ def main():
     app = PC.App(root, einst={"sprache": "de"}, einst_pfad=einst_pfad,
                  dnd=dnd)
     app.still = True
+    # seit 1.6 beginnt es ohne gemerkten MiSTer beim Einrichten
+    app.zeige("mini")
     erg["dnd"] = dnd
     erg["symbol"] = app.symbol_bild is not None and app.logo_bild is not None
     erg["titel"] = root.title()

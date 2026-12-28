@@ -43,7 +43,7 @@ from fe.settings import (
     overscan_lesen, fremdquellen_enabled,
     ansicht_lesen, ansicht_haupt_lesen,
     pulse_effect_enabled, eq_effect_enabled,
-    track_marquee_enabled, fb_size_label_key,
+    track_marquee_enabled, fb_size_value,
     autostart_enabled, rom_filter_enabled, einzelordner_aufloesen,
     scharf_verkleinern,
     schrift_lesen, SCHRIFT_OSD,
@@ -319,10 +319,6 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
     # nichts am Bild, sondern legt beim Vorbereiten Dateien an.
     arbeitskopien_label = t("sys_arbeitskopien_on") if arbeitskopien_enabled() \
         else t("sys_arbeitskopien_off")
-    # NEUES FEATURE (Nutzerwunsch: Schalter fuer die Framebuffer-Groesse):
-    # drei Stufen (voll / halb / viertel), die Zeile nennt den aktuellen
-    # Wert - siehe fb_size_label_key() in fe/settings.py.
-    fb_size_label = t(fb_size_label_key())
     pulse_label = t("sys_pulse_on") if pulse_effect_enabled() \
         else t("sys_pulse_off")
     eq_label = t("sys_eq_on") if eq_effect_enabled() \
@@ -612,8 +608,10 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         # probiert wird (siehe _art_path_in() in fe/art.py).
         (cover_basis_label, "cover_basis", None),
     ]
-    if not crt:
-        display_items.append((fb_size_label, "fb_size", None))
+    # Build 474: nur noch der Weg zurueck auf voll (siehe FB_SIZE_KLEINER
+    # in fe/settings.py)
+    if not crt and fb_size_value():
+        display_items.append((t("sys_fb_size_zurueck"), "fb_size", None))
     display_items += [
         (pulse_label, "pulse_effect", None),
         # Build 342: steht bei den anderen Effekten - Schnee, Muetze und

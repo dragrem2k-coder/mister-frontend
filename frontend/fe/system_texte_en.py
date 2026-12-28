@@ -468,9 +468,9 @@ TEXTE = {
         "ON", None),
     "fb_size": (
         "Menu resolution",
-        "Full, half or quarter: smaller means a faster picture, but softer "
-        "or blockier. It is written to MiSTer.ini.",
-        "full", None),
+        "Sets a half or quarter resolution chosen earlier back to full. Only "
+        "shown while such a value is in MiSTer.ini.",
+        None, None),
     "pulse_effect": (
         "Selection glow",
         "The selection slowly brightens and dims. When off, there is a "

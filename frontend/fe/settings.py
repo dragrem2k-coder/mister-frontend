@@ -500,7 +500,7 @@ def toggle_crt_menu():
     # Eine verkleinerte Framebuffer-Groesse in BEIDE Richtungen zuruecknehmen:
     #
     # Richtung CRT: der CRT-Framebuffer ist ohnehin nur 320x240, halbiert
-    # (160x120) waere er unlesbar - und der Menuepunkt dafuer ist im
+    # (160x120) waere er unlesbar - und der Menuepunkt zum Zuruecksetzen ist im
     # CRT-Modus bewusst ausgeblendet (siehe fe/menu.py), der Nutzer koennte
     # ihn dort also gar nicht selbst zuruecksetzen.
     #
@@ -1227,37 +1227,20 @@ def toggle_fast_scroll():
 # der Pfad frueher aufgerufen wurde. Mit dem Schalter faellt auch das
 # flache Vignetten-Band weg, das nur seinetwegen existierte.
 
-# NEUES FEATURE (Nutzerwunsch: "eventuell unter System und dann unter
-# Optionen dafuer einen Schalter einbauen, der beim Neustart das an- und
-# ausschaltet"): Groesse des Linux-Framebuffers ueber die MiSTer.ini
-# steuern.
+# DIE GROESSE DES LINUX-BILDSPEICHERS (fb_size in der MiSTer.ini).
 #
-# HINTERGRUND (gemessen, nicht geschaetzt): der gesamte Aufwand eines
-# Bildaufbaus - Hintergrund fuellen, Zeilen zeichnen, Text setzen,
-# Hintergrund wiederherstellen UND die fertige Seite in den Framebuffer
-# kopieren - haengt direkt an der Pixelzahl. Derselbe Seitenaufbau kostet
-# im Profiling auf 1920x1080 rund das Sechsfache von 320x240. MiSTer kann
-# den Linux-Framebuffer kleiner betreiben und per Hardware wieder auf die
-# Ausgabeaufloesung hochskalieren - bei halber Groesse sind das ein
-# Viertel der Pixel, bei einem Viertel sogar ein Sechzehntel, ohne dass am
-# Frontend selbst irgendetwas geaendert werden muss (die Geometrie wird
-# beim Start aus /sys/class/graphics/fb0 gelesen, das Layout skaliert
-# automatisch mit).
+# Bis Build 473 stand unter System ein Schalter "Menue-Aufloesung" mit
+# voll, halb und viertel: weniger Punkte, schnelleres, aber unschaerferes
+# Bild. ENTFERNT in Build 474. NUTZER: "Glaube jeder nutzt nur 1080p also
+# volle Aufloesung, die anderen koennen wir uns auch sparen".
 #
-# Der Preis ist ehrlich zu nennen: das Bild wird sichtbar weicher bzw.
-# kloetziger, weil die Hardware wieder hochrechnet. Deshalb bewusst als
-# Menuepunkt zum Ausprobieren statt als stille Voreinstellung - Standard
-# bleibt die volle Groesse.
-#
-# Die Einstellung ist ein GLOBALER Schluessel der MiSTer.ini (also vor der
-# ersten [Sektion]) - bewusst NICHT im [Menu]-Block, den der CRT-Schalter
-# oben komplett anlegt und wieder entfernt; sonst wuerde ein
-# CRT-Umschalten diese Einstellung stillschweigend mit loeschen.
-FB_SIZE_STEPS = [0, 2, 4]   # 0 = volle Groesse (MiSTer-Standard/automatisch),
-                            # 2 = halbe Aufloesung, 4 = ein Viertel
-                            # (Werte laut MiSTer.ini: "0 - automatic,
-                            # 1 - full size, 2 - 1/2 of resolution,
-                            # 4 - 1/4 of resolution")
+# Wer damals halb oder viertel gewaehlt hat, soll nicht damit sitzen
+# bleiben: Solange so ein Wert in der Datei steht, zeigt das Menue genau
+# einen Punkt, der ihn wieder herausnimmt. Von selbst aendert Dragend die
+# Datei nicht - der Wert kann auch von Hand eingetragen sein.
+FB_SIZE_KLEINER = (2, 4)    # 2 = halbe Aufloesung, 4 = ein Viertel
+                            # (MiSTer.ini: "0 - automatic, 1 - full size,
+                            # 2 - 1/2 of resolution, 4 - 1/4")
 
 _FB_SIZE_RE = re.compile(r"^[ \t]*fb_size[ \t]*=[ \t]*([0-9]+)",
                          re.MULTILINE)
@@ -1318,7 +1301,7 @@ def fb_size_value():
         val = int(m.group(1))
     except ValueError:
         return 0
-    return val if val in FB_SIZE_STEPS else 0
+    return val if val in FB_SIZE_KLEINER else 0
 
 
 def set_fb_size(value):
@@ -1356,25 +1339,6 @@ def set_fb_size(value):
     if not _mister_ini_schreiben(new_ini):
         return None
     return value
-
-
-def cycle_fb_size():
-    """Naechsten Wert aus FB_SIZE_STEPS waehlen (wrap-around).
-    Rueckgabe: der neue Wert, oder None bei Schreibfehler."""
-    current = fb_size_value()
-    try:
-        idx = FB_SIZE_STEPS.index(current)
-    except ValueError:
-        idx = -1
-    return set_fb_size(FB_SIZE_STEPS[(idx + 1) % len(FB_SIZE_STEPS)])
-
-
-def fb_size_label_key(value=None):
-    """Uebersetzungs-Schluessel fuer die Menuezeile zum aktuellen Wert."""
-    if value is None:
-        value = fb_size_value()
-    return {2: "sys_fb_size_half", 4: "sys_fb_size_quarter"}.get(
-        value, "sys_fb_size_full")
 
 
 # ENTFERNT (Build 77, Nutzerwunsch: "F4 kann raus komplett, auch der

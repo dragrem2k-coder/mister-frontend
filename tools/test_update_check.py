@@ -21,6 +21,9 @@ wurden also 2000 Byte MITTEN AUS EINEM STRING; json.loads() sagte voellig
 zu Recht "Unterminated string", und der Aufrufer bekam None. Seit Build
 205 kam deshalb nie wieder eine Update-Info an - neunzehn Builds lang.
 
+Seit Build 475 dazu: Angeboten wird nur ein Build, der neuer ist als der
+eigene (Test 4 und 5).
+
 DREI PRUEFUNGEN, und die dritte ist die, die das verhindert haette:
 
   1. die Grenze ist grosszuegig, aber es GIBT eine
@@ -164,6 +167,83 @@ finally:
     U.urllib.request.urlopen = _echt_open
     U.LOG = _echt_log
     U.BUILD_CHECK_MAX = 256 * 1024
+
+# ---------------------------------------------------------------------------
+print()
+print("Test 4: neuer ist nur, was eine hoehere Nummer hat (Build 475)")
+# ---------------------------------------------------------------------------
+_echt_lokal = U._LOKAL[0]
+
+
+def lokal(kennung):
+    U._LOKAL[0] = {"build_id": kennung} if kennung else {}
+
+
+for hier, fern, soll, was in (
+        ("2026-11-28-474", "2026-11-28-473", False, "GitHub ist aelter"),
+        ("2026-11-28-474", "2026-11-28-474", False, "derselbe Build"),
+        ("2026-11-28-474", "2026-11-28-475", True, "GitHub ist neuer"),
+        ("2026-11-28-999", "2026-11-28-1000", True, "1000 nach 999"),
+        ("2027-01-05-480", "2026-11-28-481", True, "das Datum zaehlt nicht"),
+        ("2026-11-28-481", "2027-01-05-480", False, "auch nicht andersherum"),
+        (None, "2026-11-28-475", True, "eigene Nummer unbekannt"),
+        ("2026-11-28-474", "probe", True, "Kennung ohne Nummer"),
+        ("probe", "probe", False, "dieselbe Kennung ohne Nummer")):
+    lokal(hier)
+    check(was, U.build_ist_neu(fern) is soll, "%s -> %s" % (hier, fern))
+
+# ---------------------------------------------------------------------------
+print()
+print("Test 5: der echte Ablauf - was wird angeboten?")
+# ---------------------------------------------------------------------------
+import types                  # noqa: E402
+
+F = H.fm
+_ablauf = F.Frontend._check_for_update_background
+
+
+def anbieten(hier, fern, gemeldet=None, version=None):
+    """(Text fuer den Dialog, Kennung, Versions-Hinweis, gespeicherter Stand)"""
+    lokal(hier)
+    stand = {"notified_build_id": gemeldet} if gemeldet else {}
+    gespeichert = []
+    schirm = types.SimpleNamespace(
+        _build_popup_pending=None, _pending_build_id=None,
+        _update_popup_pending=None,
+        _update_check_with_retry=lambda: (
+            version or U.FRONTEND_VERSION, (fern, "Neues") if fern else None))
+    alt = {k: _ablauf.__globals__[k] for k in
+           ("load_update_state", "save_update_state", "LOG")}
+    _ablauf.__globals__.update(load_update_state=lambda: stand,
+                               save_update_state=gespeichert.append,
+                               LOG=lambda m: None)
+    try:
+        _ablauf(schirm)
+    finally:
+        _ablauf.__globals__.update(alt)
+    return (schirm._build_popup_pending, schirm._pending_build_id,
+            schirm._update_popup_pending, gespeichert[-1])
+
+
+e = anbieten("2026-11-28-474", "2026-11-28-473")
+check("eigener Build neuer als GitHub: kein Angebot", e[:2] == (None, None), e)
+check("... und nichts als gemeldet vermerkt",
+      "notified_build_id" not in e[3], e[3])
+e = anbieten("2026-11-28-474", "2026-11-28-474")
+check("frisch installiert: der eigene wird nicht angeboten",
+      e[:2] == (None, None), e)
+e = anbieten("2026-11-28-474", "2026-11-28-475")
+check("neuer Build: Angebot mit Text und Kennung",
+      e[:2] == ("Neues", "2026-11-28-475"), e)
+e = anbieten("2026-11-28-474", "2026-11-28-475", "2026-11-28-475")
+check("schon gemeldet: nicht noch einmal", e[:2] == (None, None), e)
+e = anbieten("2026-11-28-474", "2026-11-28-476", "2026-11-28-475")
+check("der uebernaechste wird wieder angeboten", e[0] == "Neues", e)
+e = anbieten("2026-11-28-474", None)
+check("keine Antwort zum Build: kein Angebot", e[:2] == (None, None), e)
+e = anbieten("2026-11-28-474", "2026-11-28-473", version="99.0")
+check("eine neue Version meldet sich weiter wie bisher", e[2] == "99.0", e)
+U._LOKAL[0] = _echt_lokal
 
 print()
 if fails:

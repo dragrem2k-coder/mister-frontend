@@ -176,6 +176,25 @@ def _version_newer(remote, local):
         return _parse_version(remote) > _parse_version(local)
     except (ValueError, AttributeError):
         return False
+
+def build_ist_neu(build_id):
+    """Ist dieser Build von GitHub neuer als der auf der Karte?
+
+    Build 475. Vorher zaehlte nur, ob er schon einmal gemeldet war. Wer
+    einen neueren Build hatte als GitHub, bekam deshalb den aelteren
+    angeboten, und wer frisch installiert hatte, den eigenen.
+
+    Es zaehlt die Nummer am Ende ("2026-11-28-475" -> 475), sie steigt mit
+    jedem Build. Das Datum davor nicht: Es bleibt oft lange dasselbe. Fehlt
+    auf einer Seite die Nummer, gilt wie frueher jede andere Kennung als
+    neu - lieber einmal zu viel gefragt als nie."""
+    fern = str(build_id or "").rsplit("-", 1)[-1]
+    hier = build_nummer()
+    if fern.isdigit() and hier:
+        return int(fern) > int(hier)
+    return build_id != lokaler_build().get("build_id")
+
+
 def check_for_update(timeout=5.0):
     """Fragt die aktuell auf GitHub liegende VERSION-Datei ab (reiner
     Rohtext-Abruf, kein API-Rate-Limit). Gibt den Versions-String
@@ -229,7 +248,8 @@ def check_for_build_update(timeout=5.0):
         if not build_id or not summary:
             LOG("Build-Check: Antwort unvollstaendig: %r" % data)
             return None
-        LOG("Build-Check: GitHub meldet Build %r" % build_id)
+        LOG("Build-Check: GitHub meldet Build %r (lokal: %r)"
+            % (build_id, lokaler_build().get("build_id")))
         return (build_id, summary)
     except Exception as e:
         LOG("Build-Check fehlgeschlagen: %s" % e)

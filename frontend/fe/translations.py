@@ -1685,18 +1685,12 @@ TRANSLATIONS = {
     # der drei Zeilen: die Aenderung wirkt erst nach einem Neustart, und
     # ohne diesen Hinweis wirkt ein "es aendert sich ja nichts" wie ein
     # Fehler.
-    "sys_fb_size_full": {
-        "en": "Menu resolution: full",
-        "de": "Menü-Auflösung: voll"},
-    "sys_fb_size_half": {
-        "en": "Menu resolution: half",
-        "de": "Menü-Auflösung: halb"},
-    "sys_fb_size_quarter": {
-        "en": "Menu resolution: quarter",
-        "de": "Menü-Auflösung: viertel"},
+    "sys_fb_size_zurueck": {
+        "en": "Menu resolution back to full",
+        "de": "Menü-Auflösung zurück auf voll"},
     "sys_fb_size_changed": {
-        "en": "Menu resolution changed - takes effect after the next restart. At a smaller size, covers are scaled down: the first view of each cover takes a moment, after that it comes from the cache.",
-        "de": "Menü-Auflösung geändert - wirkt nach dem nächsten Neustart. Bei kleinerer Größe werden Cover verkleinert: das erste Betrachten dauert je Cover kurz, danach kommt es aus dem Zwischenspeicher."},
+        "en": "Menu resolution is full again - takes effect after the next restart.",
+        "de": "Menü-Auflösung wieder voll - wirkt nach dem nächsten Neustart."},
     "sys_fb_size_failed": {
         "en": "Could not write MiSTer.ini - menu resolution unchanged.",
         "de": "MiSTer.ini nicht beschreibbar - Menü-Auflösung unverändert."},

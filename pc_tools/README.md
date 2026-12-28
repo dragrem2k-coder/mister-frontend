@@ -1,7 +1,9 @@
 # Dragend PC – das Zusatzprogramm für Windows
 
-**Fertig zum Herunterladen: [Dragend-PC.exe im eigenen Release pc-v1.5](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.5)** – getrennt vom Release von Dragend selbst; unter *Releases* das mit „pc-v“ im Namen.
+**Fertig zum Herunterladen: [Dragend-PC.exe im eigenen Release pc-v1.7](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.7)** – getrennt vom Release von Dragend selbst; unter *Releases* das mit „pc-v“ im Namen.
 
+Dragend auf die SD-Karte eines fertigen MiSTer bringen, Cover und Miniaturen
+direkt auf der Karte rechnen, Spielstände auf den PC sichern (alles seit 1.7),
 Miniaturen auf dem PC rechnen – seit 1.3 auch in einem Durchgang mit dem
 Laden der fehlenden Cover –, Cover-Ordner zuordnen und hochladen, ROMs
 (auch ganze Ordner mit Unterordnern) aufs MiSTer laden, Statistik. Findet
@@ -15,6 +17,11 @@ Browser) – kein SSH, kein Passwort. Anleitung: Handbuch Abschnitt 13k.
 | `dragend_pc_netz.py` | Verbindung zum MiSTer (Port 8090), Suche im Heimnetz |
 | `dragend_pc_arbeit.py` | Miniaturen-, Cover- und ROM-Läufe, seit 1.3 der Komplettlauf (Cover holen + Miniaturen) – ohne Oberfläche |
 | `dragend_pc_cover.py` | Fehlende Cover am PC holen – Zuordnung wortgleich aus `mister_boxart.py` (seit 1.3) |
+| `dragend_pc_karte.py` | Dragend auf die SD-Karte bringen – dieselben Regeln wie `Frontend_Install_Offline.sh` (seit 1.7) |
+| `dragend_pc_kartenmini.py` | Cover und Miniaturen auf der SD-Karte: der Komplettlauf ohne MiSTer (seit 1.7) |
+| `dragend_pc_mister.py` | Lässt Dragends eigenen Code am PC die Karte ansehen und den Miniaturen-Auftrag schreiben, in einem eigenen Prozess (seit 1.7) |
+| `dragend_pc_sicherung.py` | Spielstände und Einstellungen sichern, Spielstände zurückbringen (seit 1.7) |
+| `dragend_pc_update.py` | Hinweis auf neue Fassungen (seit 1.7) |
 | `dragend_kern.py` | Der Rechenkern – Kopien aus `fe/art.py`, Byte für Byte geprüft |
 | `dragend.ico`, `dragend.png` | Das Programmsymbol – das Drachen-Emblem aus dem Dragend-Logo (`tools/pc_icon_erzeugen.py`) |
 | `bauen_pc.bat` | Die EXE selbst bauen (sonst baut sie GitHub) |
@@ -31,7 +38,9 @@ git push origin pc-v1.0
 
 Ohne Tag („Run workflow“ unter *Actions*) liegt die EXE als Artefakt am
 Lauf. Geprüft wird das Programm in `tools/test_dragend_pc.py` (mit der
-echten Oberfläche unter einem virtuellen Bildschirm).
+echten Oberfläche unter einem virtuellen Bildschirm), die Seite *Einrichten*
+in `tools/test_dragend_pc_karte.py` gegen den echten Offline-Installer, die
+Seite *SD-Karte* in `tools/test_dragend_pc_kartenmini.py` mit dem echten Dragend.
 
 ---
 

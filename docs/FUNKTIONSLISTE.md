@@ -82,13 +82,12 @@ schalten weiter.
 - `Cover beim Scrollen: AUS`
 - `Schnelles Scrollen: AUS`
 
-### Bild & Röhre (5 Eintraege)
+### Bild & Röhre (4 Eintraege)
 
 - `Menü-Video: HDMI (Neustart)`
 - `Rand seitlich: 7 %`
 - `Rand oben/unten: 5 %`
 - `Röhren-Testbild`
-- `Menü-Auflösung: voll`
 
 ### Musik & Ton (6 Eintraege)
 
@@ -220,7 +219,7 @@ gerade geht.
 
 - `Hilfe / Übersicht`
 - `Vorführung`
-- `Dragend v5.5 - Build 473`
+- `Dragend v5.5 - Build 475`
 - `Geheimnisse`
 - `Mitwirkende`
 

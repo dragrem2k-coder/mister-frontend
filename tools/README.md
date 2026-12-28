@@ -86,7 +86,7 @@ python3 tools/regression_test.py \
 | `regression_test.py` | Test (Pass/Fail) | Zeichnet jede Kategorie in beiden Aufloesungen ohne Ausnahme |
 | `test_input_repeat.py` | Test (Pass/Fail) | Tastenwiederholung: Anlaufsperre, Richtungswechsel, Geister-Wiederholung |
 | `test_overlay_redraw.py` | Test (Pass/Fail) | Hinweisbox verschwindet bitgenau restlos |
-| `test_fb_size.py` | Test (Pass/Fail) | Menuepunkt "Menue-Aufloesung": fb_size in der MiSTer.ini |
+| `test_fb_size.py` | Test (Pass/Fail) | Menuepunkt "Menue-Aufloesung zurueck auf voll": fb_size in der MiSTer.ini |
 | `test_virtualboy.py` | Test (Pass/Fail) | Kategorie "Virtual Boy": Core-/ROM-Pruefung, Logo, Akzentfarbe |
 | `test_cover_scaling.py` | Test (Pass/Fail) | Verkleinern der Boxart: Flaechenmittel statt Wegwerfen |
 | `test_nas_cache.py` | Test (Pass/Fail) | NAS-Spiele werden nicht bei jedem Start neu eingelesen |
@@ -242,10 +242,10 @@ weggeraeumt und Box per Zeitablauf ausgelaufen.
 
 ## test_fb_size.py
 
-Prueft den Menuepunkt "Menue-Aufloesung" (Nutzerwunsch: "eventuell unter
-System und dann unter Optionen dafuer einen Schalter einbauen, der beim
-Neustart das an- und ausschaltet"). Der Punkt schaltet `fb_size` in der
-MiSTer.ini durch (voll -> halb -> viertel).
+Prueft den Weg zurueck auf volle Aufloesung. Bis Build 473 schaltete
+"Menue-Aufloesung" `fb_size` in der MiSTer.ini durch (voll -> halb ->
+viertel), seit Build 474 nimmt der Punkt nur noch einen kleineren Wert
+heraus und ist sonst nicht da.
 
 Das ist der einzige Test hier, der eine Datei ausserhalb des Frontends
 betrifft: die MiSTer.ini gehoert dem MiSTer, nicht uns, und ein Fehler
@@ -254,7 +254,7 @@ ausser der einen Zeile NICHTS veraendert wird - insbesondere nicht der
 `[Menu]`-Block, den der CRT-Schalter verwaltet. Gearbeitet wird immer auf
 einer Kopie in einem temporaeren Ordner, nie auf einer echten MiSTer.ini.
 
-Abgedeckt: Lesen/Schreiben/Durchschalten, wortgleiche Wiederherstellung
+Abgedeckt: Lesen/Schreiben, das Druecken selbst, wortgleiche Wiederherstellung
 nach einem Rundlauf, mehrfach vorhandener Schluessel, Eintrag innerhalb
 einer Sektion (darf nicht angefasst werden), ini ohne Sektionen,
 unbekannter Wert, fehlende Datei, sowie die Menuezeile selbst
@@ -16638,3 +16638,70 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - `_abschied_nebenher()`: Der Town-Bot wird in einem Faden verabschiedet, gewartet
   wird erst ganz am Ende und hoechstens 2 s.
 - PRUEFUNG: `test_kleinigkeiten_473.py`, `test_beenden.py`, `test_town.py`.
+
+## Nachtrag Dragend PC 1.6: SD-Karte und neue Fassungen
+
+- `pc_tools/dragend_pc_karte.py` macht eine NEUinstallation auf der Karte: nur
+  Kopieren und eine Zeile in `linux/user-startup.sh`. Am MiSTer laeuft nichts.
+- `REGELN` und `EINZELN` sind die Kopierregeln von
+  `Scripts/Frontend_Install_Offline.sh`. AENDERT SICH DORT ETWAS, HIER AUCH: Der
+  Test laesst den echten Installer laufen und vergleicht Datei fuer Datei.
+- Ein vorhandenes Dragend wird nie angefasst. Solange
+  `frontend/pc_einrichtung_laeuft` liegt, ist die Karte unfertig. Die Startzeile
+  kommt zuletzt.
+- HDMI oder Roehre fragt die Seite bewusst nicht, wie die Einrichtung am MiSTer.
+- `dragend_pc_update.py` nennt nur Releases mit fertiger EXE.
+- PRUEFUNG: `test_dragend_pc_karte.py`, einzelne Teile mit `... 2 8`. Die
+  Oberflaeche braucht customtkinter, der Pfad zu so einem Python steht in
+  `DRAGEND_PY_TK`.
+
+## Nachtrag Dragend PC 1.7: Miniaturen auf der Karte, Sicherung
+
+1.6 wurde nie veroeffentlicht, 1.7 enthaelt alles daraus.
+
+- `pc_tools/dragend_pc_mister.py` laesst DRAGENDS EIGENEN CODE am PC laufen, in
+  einem eigenen Prozess: `/media/fat` ist die Karte, geschrieben wird in einen
+  Ordner am PC, der Bildschirm ist ein bytearray. Nichts von der Listen- oder
+  Kastenrechnung ist nachgebaut. Aendert Dragend daran etwas, stimmt es hier
+  von selbst. Neue Felder in `Framebuffer.__init__` muessen aber auch in
+  `bildschirm()`.
+- Der Code kommt aus dem Paket von GitHub, nie von der Karte. Auch Dragends
+  Pickle-Dateien der Karte bleiben verdeckt (`verdeckt()`), eine praeparierte
+  wuerde beim Lesen Code ausfuehren. Paket und Karte muessen denselben Build
+  haben.
+- Gerechnet wird nur fuer 1080p, die Auswahl flog auf Wunsch des Nutzers raus.
+- In der EXE gibt es nur Module, die jemand nennt: `module_vorladen()`. Braucht
+  Dragend ein neues, wird der Test rot.
+- ZEITEN: Die Aenderungszeit des Covers steckt im Namen der Miniatur. Auf exFAT
+  schrieb das aeltere Linux des MiSTer keine Zeitzone dazu, Linux liest solche
+  Zeiten als UTC, Windows als Ortszeit. Erkannt an glatten geraden Sekunden in
+  Aenderungs- UND Anlegezeit (`ohne_zone()`, gemessen an 88.800 Dateien einer
+  Karte). Liegen schon Miniaturen vom MiSTer da, prueft `eichen()` daran, welcher
+  Versatz stimmt. DASS WINDOWS SO RECHNET, IST AM ECHTEN KARTENLESER NOCH NICHT
+  NACHGEMESSEN. Stimmt es nicht, rechnet der MiSTer diese Miniaturen neu, kaputt
+  geht nichts.
+- Sicherung: `dragend_pc_sicherung.py` benutzt `frontend/fe/sicherung.py` und
+  liest zusaetzlich `DRAUSSEN` aus dem Dragend der Karte. Neue Dateien mit
+  Zugangsdaten gehoeren dort hinein. Zurueck kommen nur fehlende Spielstaende.
+- PRUEFUNG: `test_dragend_pc_kartenmini.py`, einzelne Teile mit `... 2 8`.
+  Braucht Pillow, die Oberflaeche dazu `DRAGEND_PY_TK`.
+
+## Nachtrag Build 474: nur noch volle Aufloesung
+
+- "Menue-Aufloesung: voll / halb / viertel" ist raus (Wunsch des Nutzers).
+  `cycle_fb_size()` und `fb_size_label_key()` gibt es nicht mehr.
+- `fb_size` bleibt als Aktion: Steht 2 oder 4 in der MiSTer.ini, zeigt das Menue
+  auf HDMI genau einen Punkt, der den Wert herausnimmt (`FB_SIZE_KLEINER` in
+  `fe/settings.py`). Von selbst aendert Dragend die Datei nicht.
+- PRUEFUNG: `test_fb_size.py`.
+
+## Nachtrag Build 475: Update-Hinweis nur noch fuer neuere Builds
+
+- `build_ist_neu()` in `fe/update_check.py` vergleicht die Nummer am Ende der
+  `build_id` mit der eigenen. Vorher zaehlte nur `notified_build_id`: Lag auf dem
+  Geraet schon 474 und auf GitHub noch 473, bot Dragend 473 an, und „Jetzt“ haette
+  den aelteren Build eingespielt. Wer frisch installiert hatte, bekam den eigenen
+  angeboten.
+- Fehlt auf einer Seite die Nummer, gilt jede andere Kennung als neu, wie frueher.
+- Das Protokoll nennt jetzt auch den eigenen Build.
+- PRUEFUNG: `test_update_check.py`, Test 4 und 5.

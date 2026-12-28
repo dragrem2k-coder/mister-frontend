@@ -30,10 +30,29 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
     CRT → CRT: selection glides*.
   - Dragend now closes in about a second and a half, before it took five to
     nine.
+- **Gone: half and quarter menu resolution.** On HDMI, Dragend always shows its
+  menu in full resolution. If you had chosen half or quarter, *System →
+  Picture & CRT* shows *Menu resolution back to full* once.
+- **Update notice:** Dragend only offers builds that are newer than your own.
+  Before, it could also offer an older one or the very build you had installed.
 - **Quieter:** time machine and Random Pick.
 - **Closing is faster** when the Town bot cannot be reached.
 - **CRT:** the "Preparing cover thumbnails" dialog now shows its explanation at 320x240
   too.
+- **Dragend PC 1.7: covers and thumbnails directly on the SD card.** New page *SD
+  card*: with the card in the PC, the program fetches the missing covers and
+  computes the thumbnails for all games on it. Games on a USB drive work too.
+  Nothing that exists is ever replaced.
+- **Dragend PC 1.7: backup to the PC.** Saves, savestates, buttons and settings
+  in one ZIP, without credentials. Only saves that are missing go back onto a
+  card.
+- **Dragend PC 1.7: put Dragend on the SD card from your PC.** New page *Set
+  up*: put the card of a working MiSTer into the PC, choose language, time and
+  browser management, done. Dragend starts the next time you switch on. No
+  WinSCP, no script. It never formats anything and never touches a Dragend
+  that is already there.
+- **Dragend PC tells you** when there is a newer version of itself or of
+  Dragend. Switch it off on the same page.
 - **Dragend PC 1.5 and Town bot 2.3** name the new menu paths. `bauen_pc.bat`
   and `starten_pc.bat` also run when the PC only knows `py`.
 

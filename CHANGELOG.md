@@ -32,10 +32,30 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
     Bild & Röhre → Röhre: Auswahl gleitet*.
   - Dragend ist in rund anderthalb Sekunden beendet, vorher waren es fünf bis
     neun.
+- **Weg: Menü-Auflösung halb und viertel.** Dragend zeigt sein Menü auf HDMI
+  immer in voller Auflösung. Hattest du halb oder viertel eingestellt, steht
+  unter *System → Bild & Röhre* einmal *Menü-Auflösung zurück auf voll*.
+- **Update-Hinweis:** Dragend bietet nur noch Builds an, die neuer sind als der
+  eigene. Vorher konnte es auch einen älteren oder genau den schon
+  installierten Build anbieten.
 - **Leiser:** Zeitmaschine und Zufalls-Zock.
 - **Beenden geht schneller,** wenn der Town-Bot nicht erreichbar ist.
 - **Röhre:** Der Dialog „Miniaturen werden vorbereitet“ zeigt seine Erklärung jetzt
   auch bei 320x240.
+- **Dragend PC 1.7: Cover und Miniaturen direkt auf der SD-Karte.** Neue Seite
+  *SD-Karte*: Die Karte steckt im PC, das Programm lädt die fehlenden Cover und
+  rechnet die Miniaturen für alle Spiele darauf. Spiele auf einer USB-Platte
+  gehen auch. Vorhandenes wird nie ersetzt.
+- **Dragend PC 1.7: Sicherung auf den PC.** Spielstände, Savestates, Tasten und
+  Einstellungen in einer ZIP, ohne Zugangsdaten. Zurück auf eine Karte kommen
+  nur Spielstände, die dort fehlen.
+- **Dragend PC 1.7: Dragend vom PC aus auf die SD-Karte bringen.** Neue Seite
+  *Einrichten*: die Karte eines fertigen MiSTer in den PC stecken, Sprache,
+  Uhrzeit und Verwaltung wählen, fertig. Beim nächsten Einschalten startet
+  Dragend. Kein WinSCP, kein Skript. Formatiert wird nie, und ein vorhandenes
+  Dragend fasst das Programm nicht an.
+- **Dragend PC sagt Bescheid,** wenn es eine neuere Fassung von sich selbst oder
+  von Dragend gibt. Abschalten auf derselben Seite.
 - **Dragend PC 1.5 und Town-Bot 2.3** nennen die neuen Menüwege.
   `bauen_pc.bat` und `starten_pc.bat` laufen auch, wenn es auf dem PC nur `py`
   gibt.

@@ -454,7 +454,7 @@ Dragend**.
 |---|---|
 | Appearance | Colour scheme, background, font, fine details, glow, time machine, Christmas decoration, loading screen, boot logo |
 | Lists & main page | Views, order and hide categories, folders and favourites first, one entry per title, scroll speed, button legend; the filters in *Advanced* |
-| Picture & CRT | Menu video (HDMI/CRT), margins, CRT test pattern, menu resolution |
+| Picture & CRT | Menu video (HDMI/CRT), margins, CRT test pattern |
 | Music & sound | Music, music source, volume, navigation sounds, scrolling title, equalizer |
 | Covers & game data | Download covers and game info, prepare and check thumbnails, foreign artwork, magazine reviews; clear thumbnails and the PC job in *Advanced* |
 | Games & cores | Rescan the game list, find ROM folders, ROM watch, choose the core per system, core overview, arcade check, computer check, delete games; Zaparoo in *Advanced* |
@@ -3467,8 +3467,8 @@ achievement message up to twelve times a second).
 
 **HDMI only.** On a CRT the line is 320 pixels wide, and the clock and
 symbol take their share — what is left fits "A:Op". What is checked is
-not the display mode but the space actually free: at half menu
-resolution it disappears by itself when things get tight.
+not the display mode but the space actually free: it disappears by
+itself when things get tight.
 
 **It yields to a message.** When a status message appears at the
 bottom, the legend goes away for as long as the message is there — and
@@ -4849,11 +4849,64 @@ pickers, preview, contrast warning, export and import (see 8g-2).
 What the browser management can do, as a program of its own – plus a
 few things a program does better.
 
-**Download:** [Dragend-PC.exe in its own release pc-v1.5](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.5) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
+**Download:** [Dragend-PC.exe in its own release pc-v1.7](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.7) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
 installation. Windows may warn on the first start ("unknown publisher"):
 *More info → Run anyway*. Without the EXE (also Linux and Mac): in the
 `pc_tools` folder run `python3 dragend_pc.py` (plus `pip install pillow
 tkinterdnd2`), on Windows `starten_pc.bat`.
+
+**Setting up – Dragend on the SD card (since Dragend PC 1.7):** page *Set up*;
+Dragend does not have to be running yet.
+1. Switch the MiSTer off and put its SD card into the PC. The MiSTer must have
+   been set up before; the link to Mr. Fusion shows how. The program only takes
+   cards on which it finds the main program, the menu core and the Linux of the
+   MiSTer.
+2. Choose the settings: language, time of this PC, autostart, *browser
+   management* (with a PIN if you like), ratings, and whether to skip the setup
+   on the TV.
+3. **Put Dragend on the card.** It downloads the package from GitHub (about
+   70 MB) and copies it. Offline: *Package from disk …* with the ZIP from
+   GitHub (*Code → Download ZIP*).
+4. Eject the card in Windows, put it into the MiSTer, switch on. The first
+   start takes a little longer. After that, *Search* finds the MiSTer.
+
+Nothing is ever formatted. Games, saves, `MiSTer.ini` and WiFi access stay as
+they are. `linux/user-startup.sh` gets one more line, the old version is kept
+next to it as `user-startup.sh.dragend_backup`. If it stops half way, the
+MiSTer starts as before, and a new run carries on. If Dragend is already on the
+card, the program changes nothing: Dragend updates itself on the MiSTer.
+
+**Covers and thumbnails on the SD card (since Dragend PC 1.7):** page *SD card*.
+The PC does in minutes what takes the MiSTer hours, and the MiSTer does not have
+to run.
+1. Switch the MiSTer off, put the SD card into the PC. Dragend must already be
+   on it, in the same version as on GitHub. Otherwise update on the MiSTer first.
+2. If the games are on a USB drive, connect that too and choose it under *Games
+   on a USB drive*. Nothing is written to the drive.
+3. **Compute thumbnails onto the card.** With *Fetch missing covers first*
+   ticked, the program gets the covers from the same source as the MiSTer.
+4. Eject the card in Windows and put it back into the MiSTer.
+
+Existing covers and thumbnails stay. You can *Stop* at any time, a new run
+carries on. 300 MB are kept free on the card. The thumbnails are for HDMI at
+1080p. The small pictures for a CRT are still computed by the MiSTer.
+
+**Backup to the PC (since Dragend PC 1.7):** also on the page *SD card*. **Back
+up now** creates a ZIP in the folder *Documents → Dragend-Sicherung*; choose
+another one with *Folder …*. It holds saves and savestates, the buttons and
+settings of the MiSTer and Dragend's own backup (favourites, play times,
+settings). Credentials stay out: RetroAchievements, WiFi, Netplay key, OBS and
+Discord.
+
+**Bring saves back …** copies from such a ZIP only what is missing on the card.
+The program never overwrites an existing save. It puts the Dragend settings on
+the card; you restore them on the MiSTer with the backup page under *System*. It
+does not write back `MiSTer.ini` and buttons, they are in the ZIP for reference.
+
+**New versions (since Dragend PC 1.7):** at start the program asks GitHub once
+whether it or the Dragend on the MiSTer is outdated and says so at the bottom
+left. It never downloads anything by itself. Switch it off with the tick at the
+top right of the *Set up* page.
 
 **Connecting:** switch on *System → Network & stream → Browser management* at
 the MiSTer. In the program press **Search** – it finds the MiSTer in the
@@ -4895,7 +4948,7 @@ right away for an older one. The search runs in short parts (since build
 417 and Dragend PC 1.4) so the frontend on the TV stays usable meanwhile.
 
 **Look (since build 393):** dark, in the colours of the Dragend logo; on
-the left the bar with the logo and the sections *Thumbnails, Covers,
+the left the bar with the logo and the sections *Set up, Thumbnails, Covers,
 ROMs, Statistics, Ratings*, at the bottom the connection. The program
 carries the dragon emblem as its icon (EXE, window, taskbar).
 
@@ -5065,7 +5118,7 @@ does …") and it does not change with the language.
 | Menu video: CRT / HDMI (restart) | `crtmenu` |
 | Side / top-bottom margin | `overscan_x`, `overscan_y` |
 | CRT test pattern | `crt_test` |
-| Menu resolution: full / half / quarter (HDMI only) | `fb_size` |
+| Menu resolution back to full (only if half or quarter was chosen earlier) | `fb_size` |
 
 ### Music & sound
 
@@ -5151,7 +5204,7 @@ does …") and it does not change with the language.
 | Autostart: ON/OFF | `autostart` |
 | Wait for NAS: ON/OFF | `network_wait` |
 | Time zone | `timezone` |
-| Check for updates: ON/OFF | `update_check` |
+| Check for updates: ON/OFF (only a newer build is offered, each one once) | `update_check` |
 | update_all: last run (cores and firmware) | `update_all` |
 | Bring back the previous version (since build 357, section 13d) | `rueckfall` |
 | Run setup again | `setup_wizard` |
@@ -5260,7 +5313,7 @@ The three switches only appear once Town is set up in the browser (see
 | Quit Dragend | `quit` |
 
 Some entries appear **only under conditions**, and that is deliberate:
-`fb_size` only on HDMI (in CRT mode the framebuffer is 320×240 anyway),
+`fb_size` only on HDMI and only while a smaller resolution is set,
 `core_neu` only when a report exists, `nachscan` only after a reported
 storage change, and for Zaparoo the label names the state (not installed
 / service not registered / not running / running) instead of an entry

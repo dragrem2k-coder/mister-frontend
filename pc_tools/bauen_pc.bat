@@ -41,12 +41,18 @@ echo [2/3] Packen ...
     --icon dragend.ico ^
     --add-data "dragend.png;." ^
     --add-data "dragend.ico;." ^
+    --add-data "..\frontend\fe\sicherung.py;." ^
     --collect-all tkinterdnd2 ^
     --collect-all customtkinter ^
     --hidden-import dragend_kern ^
     --hidden-import dragend_pc_netz ^
     --hidden-import dragend_pc_arbeit ^
     --hidden-import dragend_pc_cover ^
+    --hidden-import dragend_pc_karte ^
+    --hidden-import dragend_pc_update ^
+    --hidden-import dragend_pc_kartenmini ^
+    --hidden-import dragend_pc_mister ^
+    --hidden-import dragend_pc_sicherung ^
     dragend_pc.py
 if errorlevel 1 (
     echo FEHLER beim Packen.

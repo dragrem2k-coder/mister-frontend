@@ -380,7 +380,7 @@ from fe.settings import (
     CRT_CONFIRM_TIMEOUT, crt_pending_confirm, mark_crt_pending_confirm,
     clear_crt_pending_confirm, eq_effect_enabled, toggle_eq_effect,
     track_marquee_enabled, toggle_track_marquee,
-    cycle_fb_size, fb_size_value, set_fb_size,
+    set_fb_size,
     toggle_autostart,
     toggle_rom_filter, toggle_einzelordner, toggle_scharf_verkleinern,
     mister_ini_video_zustand,
@@ -1682,6 +1682,7 @@ from fe.update_check import (
     UPDATE_CHECK_STATE_FILE, UPDATE_CHECK_URL,
     _version_newer, check_for_update, load_update_state, save_update_state,
     toggle_update_check, update_check_enabled, check_for_build_update,
+    build_ist_neu,
 )
 from fe.timekeeping import (
     TIMEZONE_OFFSET_FILE,
@@ -8145,7 +8146,9 @@ class Frontend:
         # remote oben leer war oder keine neuere Version meldet.
         if build:
             build_id, summary = build
-            if state.get("notified_build_id") != build_id:
+            # Build 475: nur anbieten, was neuer ist als das Eigene
+            if (build_ist_neu(build_id)
+                    and state.get("notified_build_id") != build_id):
                 self._build_popup_pending = summary
                 # BUGFIX: siehe ausfuehrlicher Kommentar beim
                 # Versions-Popup oben - "notified_build_id" wird jetzt
@@ -41091,27 +41094,11 @@ class Frontend:
                             ART.order[:] = []
                             self._refresh_system_category()
                         elif kind == "fb_size":
-                            # NEUES FEATURE (Nutzerwunsch: "eventuell
-                            # unter System und dann unter Optionen dafuer
-                            # einen Schalter einbauen, der beim Neustart
-                            # das an- und ausschaltet"): schaltet die
-                            # Groesse des Linux-Framebuffers ueber die
-                            # MiSTer.ini durch (voll -> halb -> viertel ->
-                            # voll), siehe ausfuehrliche Begruendung bei
-                            # FB_SIZE_STEPS in fe/settings.py.
-                            #
-                            # Anders als die Schalter darueber wirkt das
-                            # NICHT sofort: die Aufloesung des Framebuffers
-                            # legt MiSTer beim Hochfahren fest. Deshalb
-                            # KEIN sofortiger Neustart wie beim
-                            # CRT-Umschalten (dort ist er noetig, weil
-                            # sonst das Bild schlicht weg waere) - beim
-                            # Durchschalten von drei Stufen waere ein
-                            # erzwungener Neustart pro Tastendruck eine
-                            # Zumutung. Stattdessen ein deutlicher Hinweis;
-                            # neu starten kann der Nutzer danach selbst
-                            # ueber den vorhandenen Menuepunkt.
-                            _new_fb = cycle_fb_size()
+                            # Build 474: nimmt eine frueher gewaehlte
+                            # halbe oder viertel Aufloesung zurueck. Wirkt
+                            # erst nach einem Neustart: Die Groesse legt
+                            # MiSTer beim Hochfahren fest.
+                            _new_fb = set_fb_size(0)
                             self._refresh_system_category()
                             self.draw(t("sys_fb_size_changed")
                                       if _new_fb is not None

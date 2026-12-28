@@ -227,10 +227,10 @@ GRUPPEN = [
                    "Jede Taste führt zurück.",
               vorgabe=None, marken=()),
          dict(kinds=("fb_size",), titel="Menü-Auflösung",
-              text="Voll, halb oder viertel: kleiner heißt schnelleres Bild, "
-                   "dafür weicher bzw. klotziger. Wird in MiSTer.ini "
-                   "eingetragen.",
-              vorgabe="voll", marken=("neustart", "hdmi")),
+              text="Stellt eine früher gewählte halbe oder viertel Auflösung "
+                   "wieder auf voll. Nur zu sehen, solange so ein Wert in "
+                   "der MiSTer.ini steht.",
+              vorgabe=None, marken=("neustart", "hdmi")),
      ]),
     ("sys_group_sound", "Musik & Ton",
      "Alles, was man hört: Musik, Lautstärke und Navigationstöne.",

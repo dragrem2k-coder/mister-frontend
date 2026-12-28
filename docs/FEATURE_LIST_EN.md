@@ -78,13 +78,12 @@ names show the current state and move on to the next.
 - `Cover while scrolling: OFF`
 - `Fast scroll: OFF`
 
-### Picture & CRT (5 entries)
+### Picture & CRT (4 entries)
 
 - `Menu video: HDMI (reboot)`
 - `Side margin: 7 %`
 - `Top/bottom margin: 5 %`
 - `CRT test pattern`
-- `Menu resolution: full`
 
 ### Music & sound (6 entries)
 
@@ -214,7 +213,7 @@ in question.
 
 - `Help / overview`
 - `Presentation`
-- `Dragend v5.5 - Build 473`
+- `Dragend v5.5 - Build 475`
 - `Secrets`
 - `Credits`
 

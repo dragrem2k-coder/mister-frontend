@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Prueft den Menuepunkt "Menue-Aufloesung" (fb_size in der MiSTer.ini).
+"""Prueft fb_size in der MiSTer.ini und den Weg zurueck auf volle Aufloesung.
 
-Hintergrund (Nutzerwunsch): "eventuell unter System und dann unter
-Optionen dafuer einen Schalter einbauen, der beim Neustart das an- und
-ausschaltet."
+Bis Build 473 schaltete "Menue-Aufloesung" zwischen voll, halb und viertel.
+Seit Build 474 gibt es nur noch voll. Steht ein kleinerer Wert in der Datei,
+zeigt das Menue einen Punkt, der ihn herausnimmt - sonst nichts.
 
 Der Punkt schreibt in die MiSTer.ini - also in die zentrale
 Konfigurationsdatei des MiSTers, die NICHT dem Frontend gehoert. Ein
@@ -97,9 +97,13 @@ check("auf halbe Groesse stellen", S.set_fb_size(2) == 2 and S.fb_size_value() =
 check("Zeile steht INNERHALB der [MiSTer]-Sektion",
       read_ini().index("[MiSTer]") < read_ini().index("fb_size=2")
       < read_ini().index("[Menu]"), read_ini().replace("\n", " | "))
-check("weiterschalten -> viertel", S.cycle_fb_size() == 4 and S.fb_size_value() == 4)
-check("weiterschalten -> wieder voll", S.cycle_fb_size() == 0
-      and S.fb_size_value() == 0)
+check("auf ein Viertel stellen", S.set_fb_size(4) == 4 and S.fb_size_value() == 4)
+check("und zurueck auf voll", S.set_fb_size(0) == 0 and S.fb_size_value() == 0)
+check("durchschalten gibt es nicht mehr (Build 474)",
+      not hasattr(S, "cycle_fb_size") and not hasattr(S, "fb_size_label_key"))
+write_ini(ORIG.replace("video_mode=8", "video_mode=8\nfb_size=1"))
+check("fb_size=1 heisst voll und zaehlt nicht als kleiner",
+      S.fb_size_value() == 0)
 
 print()
 print("Test 2: die uebrige MiSTer.ini bleibt unangetastet")
@@ -166,24 +170,78 @@ S.MISTER_INI = _saved
 
 print()
 print("Test 4: Menuezeile")
-write_ini(ORIG.replace("\n[Menu]\nvga_scaler=1\nfb_terminal=1\n"
-                       "video_mode=320,8,32,24,240,4,3,16,6048\n", ""))
-check("HDMI-Modus: der Punkt ist im System-Menue vorhanden",
-      any(k == "fb_size" for _l, k in menu_entries()))
-labels = {}
-for val in (0, 2, 4):
+HDMI = ORIG.replace("\n[Menu]\nvga_scaler=1\nfb_terminal=1\n"
+                    "video_mode=320,8,32,24,240,4,3,16,6048\n", "")
+
+
+def zeilen():
+    return [l for l, k in menu_entries() if k == "fb_size"]
+
+
+write_ini(HDMI)
+check("bei voller Aufloesung ist der Punkt nicht da", zeilen() == [])
+write_ini(HDMI.replace("video_mode=8", "video_mode=8\nfb_size=1"))
+check("bei fb_size=1 (ebenfalls voll) auch nicht", zeilen() == [])
+for val in (2, 4):
+    write_ini(HDMI)
     S.set_fb_size(val)
-    labels[val] = [l for l, k in menu_entries() if k == "fb_size"][0]
-check("jede Stufe hat eine eigene Beschriftung",
-      len(set(labels.values())) == 3)
+    check("bei fb_size=%d steht genau ein Punkt im Menue" % val,
+          len(zeilen()) == 1, repr(zeilen()))
+    _vorher = read_ini()
+    menu_entries()
+    check("das Menue allein aendert die Datei nicht (%d)" % val,
+          read_ini() == _vorher)
+
+# Die Aktion selbst: der echte Zweig aus frontend.py, herausgeschnitten.
+import textwrap                              # noqa: E402
+with open(os.path.join(_FRONTEND_DIR, "frontend.py"), encoding="utf-8") as f:
+    _quelle = f.read()
+_a = _quelle.index('elif kind == "fb_size":\n') + len('elif kind == "fb_size":\n')
+_zweig = textwrap.dedent(_quelle[_a:_quelle.index("elif kind ==", _a)]
+                         .rstrip()) + "\n"
+
+
+class _Schirm:
+    def __init__(self):
+        self.neu, self.text = 0, []
+
+    def _refresh_system_category(self):
+        self.neu += 1
+
+    def draw(self, text, prominent=False):
+        self.text.append(text)
+
+
+def druecken():
+    schirm = _Schirm()
+    exec("for _ in (0,):\n" + textwrap.indent(_zweig, "    "),
+         {"self": schirm, "t": lambda k: k, "set_fb_size": S.set_fb_size})
+    return schirm
+
+
+for val in (2, 4):
+    write_ini(HDMI)
+    S.set_fb_size(val)
+    schirm = druecken()
+    check("Druecken stellt %d auf voll, die Datei ist wieder wortgleich" % val,
+          read_ini() == HDMI, repr(read_ini()))
+    check("der Punkt verschwindet, das Menue wird neu gebaut (%d)" % val,
+          zeilen() == [] and schirm.neu == 1)
+    check("gemeldet wird der Erfolg (%d)" % val,
+          schirm.text == ["sys_fb_size_changed"], repr(schirm.text))
+_saved = S.MISTER_INI
+S.MISTER_INI = os.path.join(TMP, "gibt_es_nicht.ini")
+check("nicht schreibbar: es wird der Fehler gemeldet, kein Erfolg",
+      druecken().text == ["sys_fb_size_failed"])
+S.MISTER_INI = _saved
 import fe.translations as TR              # noqa: E402
 check("die Meldung nach dem Umschalten nennt den Neustart (Build 468: "
       "nicht mehr die Zeile)",
       "Neustart" in TR.TRANSLATIONS["sys_fb_size_changed"]["de"]
       and "restart" in TR.TRANSLATIONS["sys_fb_size_changed"]["en"])
-S.set_fb_size(0)
 
 write_ini(ORIG)          # enthaelt [Menu] -> CRT-Modus aktiv
+S.set_fb_size(2)
 check("CRT-Modus erkannt", S.crt_menu_active())
 check("CRT-Modus: der Punkt ist AUSGEBLENDET",
       not any(k == "fb_size" for _l, k in menu_entries()))
@@ -191,11 +249,13 @@ check("CRT-Modus: der Punkt ist AUSGEBLENDET",
 print()
 print("Test 5: Uebersetzungen vollstaendig")
 from fe.translations import TRANSLATIONS      # noqa: E402
-for key in ("sys_fb_size_full", "sys_fb_size_half", "sys_fb_size_quarter",
-            "sys_fb_size_changed", "sys_fb_size_failed"):
+for key in ("sys_fb_size_zurueck", "sys_fb_size_changed",
+            "sys_fb_size_failed"):
     entry = TRANSLATIONS.get(key)
     check("%s hat deutsch und englisch" % key,
           bool(entry) and bool(entry.get("de")) and bool(entry.get("en")))
+for key in ("sys_fb_size_full", "sys_fb_size_half", "sys_fb_size_quarter"):
+    check("%s ist weg" % key, key not in TRANSLATIONS)
 
 shutil.rmtree(TMP, ignore_errors=True)
 

@@ -496,7 +496,7 @@ weiter unten erklärt werden, aber nirgends beisammenstehen:
 |---|---|
 | Aussehen | Farbschema, Hintergrundbild, Schrift, Feinheiten, Schimmer, Zeitmaschine, Weihnachts-Deko, Ladebildschirm, Boot-Logo |
 | Listen & Hauptseite | Ansichten, Kategorien sortieren und ausblenden, Ordner und Favoriten zuerst, ein Eintrag je Titel, Scrolltempo, Tastenlegende; in *Erweitert* die Filter |
-| Bild & Röhre | Menü-Video (HDMI/CRT), **Bildrand** (Build 113), Röhren-Testbild, Menü-Auflösung |
+| Bild & Röhre | Menü-Video (HDMI/CRT), **Bildrand** (Build 113), Röhren-Testbild |
 | Musik & Ton | Musik, **Musik-Quelle** (eigene MP3s oder Internetradio), Lautstärke, Navigationstöne, Laufschrift, Equalizer |
 | Cover & Spieldaten | **Cover nachladen**, **Spieldaten nachladen**, Miniaturen vorbereiten und prüfen, fremdes Artwork, Heft-Tests; in *Erweitert* Miniaturen leeren und der PC-Auftrag |
 | Spiele & Cores | Spieleliste neu einlesen, ROM-Ordner suchen, ROM-Wächter, Core je System wählen, Core-Übersicht, **Arcade-Prüfung** (Abschnitt 8k), **Computer-Check**, Spiele löschen; in *Erweitert* Zaparoo |
@@ -919,13 +919,16 @@ Verkleinert wird praktisch immer. Seit Build 119 liegen die Cover im
 Original auf der Karte (früher als fertig verkleinerte `.art`-Datei),
 und ein 900×1200-Scan muss in jeden der drei Kästen gerechnet werden -
 auf HDMI 733×909 für die Liste, 411×548 für die Galerie und 128×171
-für das Raster. Auch bei voller Menü-Auflösung.
+für das Raster.
 
 Das ist der Grund, warum *„Miniaturen vorbereiten"* Zeit braucht und
-warum Build 128/129 so viel Arbeit hineingesteckt haben. Die
-**Menü-Auflösung** selbst findest du unter *System -> Bild & Röhre*;
-sie hilft hier übrigens kaum, weil die Rechenzeit an der **Quelle**
-hängt und nicht am Ziel.
+warum Build 128/129 so viel Arbeit hineingesteckt haben. Die Rechenzeit
+hängt dabei an der **Quelle** und nicht am Ziel.
+
+Auf HDMI zeigt Dragend sein Menü immer in voller Auflösung. Die Auswahl
+halb und viertel gibt es seit Build 474 nicht mehr. Hattest du eine davon
+eingestellt, steht unter *System -> Bild & Röhre* noch *Menü-Auflösung
+zurück auf voll*: einmal drücken, neu starten, danach ist der Punkt weg.
 
 ### JPEG-Arbeitskopien (seit Build 129)
 
@@ -3859,8 +3862,7 @@ Erfolgsmeldung).
 **Nur auf HDMI.** Auf einer Röhre ist die Zeile 320 Punkte breit,
 davon gehen Uhr und Symbol ab — was bliebe, reicht für „A:Öf". Geprüft
 wird dabei nicht die Betriebsart, sondern der tatsächlich freie Platz:
-auch bei halber Menü-Auflösung verschwindet sie von allein, wenn es
-eng wird.
+wird es eng, verschwindet sie von allein.
 
 **Sie weicht einer Meldung.** Erscheint unten eine Statusmeldung,
 verschwindet die Legende, solange die Meldung steht — und kommt danach
@@ -5343,12 +5345,67 @@ Farbwählern, Vorschau, Kontrast-Warnung, Export und Import (siehe 8g-2).
 Was die Verwaltung im Browser kann, als eigenes Programm – und dazu ein
 paar Dinge, die ein Programm besser kann.
 
-**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v1.5](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.5) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
+**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v1.7](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.7) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
 einzelne Datei, keine Installation. Windows warnt beim ersten Start
 womöglich („unbekannter Herausgeber“): *Weitere Informationen →
 Trotzdem ausführen*. Ohne EXE (auch Linux und Mac): im Ordner
 `pc_tools` `python3 dragend_pc.py` (dazu `pip install pillow
 tkinterdnd2`), unter Windows `starten_pc.bat`.
+
+**Neu einrichten – Dragend auf die SD-Karte (seit Dragend PC 1.7):** Seite
+*Einrichten*, dafür muss Dragend noch nicht laufen.
+1. MiSTer ausschalten und seine SD-Karte in den PC stecken. Der MiSTer muss
+   schon einmal eingerichtet sein; wie das geht, zeigt der Link zu Mr. Fusion.
+   Das Programm nimmt nur Karten, auf denen es das Hauptprogramm, den
+   Menü-Core und das Linux des MiSTer findet.
+2. Einstellungen wählen: Sprache, Uhrzeit dieses PCs, Autostart, *Verwaltung im
+   Browser* (auf Wunsch mit PIN), Bewertungen, und ob die Einrichtung am
+   Fernseher entfällt.
+3. **Dragend auf die Karte bringen.** Es lädt das Paket von GitHub (rund 70 MB)
+   und kopiert es. Ohne Internet: *Paket von der Festplatte …* mit der ZIP von
+   GitHub (*Code → Download ZIP*).
+4. Karte in Windows auswerfen, in den MiSTer stecken, einschalten. Der erste
+   Start dauert etwas länger. Danach findet *Suchen* den MiSTer.
+
+Formatiert wird nie. Spiele, Spielstände, `MiSTer.ini` und WLAN-Zugang bleiben,
+wie sie sind. In `linux/user-startup.sh` kommt eine Zeile dazu, die alte
+Fassung liegt daneben als `user-startup.sh.dragend_backup`. Bricht es ab,
+startet der MiSTer wie bisher, und ein neuer Lauf macht weiter. Ist Dragend
+schon auf der Karte, ändert das Programm nichts: Updates macht Dragend am
+MiSTer selbst.
+
+**Cover und Miniaturen auf der SD-Karte (seit Dragend PC 1.7):** Seite
+*SD-Karte*. Der PC macht damit in Minuten, wofür der MiSTer Stunden braucht, und
+der MiSTer muss dabei nicht laufen.
+1. MiSTer ausschalten, SD-Karte in den PC. Dragend muss schon darauf sein, in
+   derselben Fassung wie auf GitHub. Sonst erst am MiSTer aktualisieren.
+2. Liegen die Spiele auf einer USB-Platte, diese auch anstecken und bei *Spiele
+   auf USB-Platte* wählen. Auf die Platte wird nichts geschrieben.
+3. **Miniaturen auf die Karte rechnen.** Mit dem Haken *Fehlende Cover vorher
+   laden* holt das Programm die Cover aus derselben Quelle wie der MiSTer.
+4. Karte in Windows auswerfen und zurück in den MiSTer.
+
+Vorhandene Cover und Miniaturen bleiben. *Anhalten* geht jederzeit, ein neuer
+Lauf macht weiter. 300 MB bleiben auf der Karte frei. Gerechnet wird für HDMI in
+1080p. Die kleinen Bilder für eine Röhre rechnet weiter der MiSTer.
+
+**Sicherung auf den PC (seit Dragend PC 1.7):** ebenfalls auf der Seite
+*SD-Karte*. **Jetzt sichern** legt eine ZIP im Ordner *Dokumente →
+Dragend-Sicherung* an, einen anderen Ordner wählt *Ordner …*. Darin sind
+Spielstände und Savestates, die Tasten und Einstellungen des MiSTer und Dragends
+eigene Sicherung (Favoriten, Spielzeiten, Einstellungen). Zugangsdaten bleiben
+draußen: RetroAchievements, WLAN, Netplay-Schlüssel, OBS und Discord.
+
+**Spielstände zurückbringen …** kopiert aus so einer ZIP nur, was auf der Karte
+fehlt. Einen vorhandenen Spielstand überschreibt das Programm nie. Dragends
+Einstellungen legt es auf die Karte, zurückgespielt werden sie am MiSTer unter
+*System* mit der *Sicherung*. `MiSTer.ini` und Tasten schreibt es nicht zurück,
+sie liegen in der ZIP zum Nachsehen.
+
+**Neue Fassungen (seit Dragend PC 1.7):** Beim Start fragt das Programm einmal
+GitHub, ob es selbst oder Dragend auf dem MiSTer veraltet ist, und zeigt das
+links unten. Es lädt nichts von allein. Abschalten: Haken oben rechts auf der
+Seite *Einrichten*.
 
 **Verbinden:** am MiSTer *System → Netzwerk & Stream → Verwaltung im Browser*
 einschalten. Im Programm **Suchen** – es findet den MiSTer im Heimnetz
@@ -5392,7 +5449,7 @@ Teilen (seit Build 417 und Dragend PC 1.4), damit das Frontend am Fernseher dabe
 bedienbar bleibt.
 
 **Aussehen (seit Build 393):** dunkel, in den Farben des Dragend-Logos;
-links die Leiste mit Logo und den Bereichen *Miniaturen, Cover, ROMs,
+links die Leiste mit Logo und den Bereichen *Einrichten, Miniaturen, Cover, ROMs,
 Statistik, Bewertungen*, unten die Verbindung. Das Programm trägt das
 Drachen-Emblem als Symbol (EXE, Fenster, Taskleiste).
 
@@ -5566,7 +5623,7 @@ passiert …"), und er ändert sich nicht mit der Sprache.
 | Menü-Video: CRT / HDMI (Neustart) | `crtmenu` |
 | Rand seitlich / oben-unten | `overscan_x`, `overscan_y` |
 | Röhren-Testbild | `crt_test` |
-| Menü-Auflösung: voll / halb / viertel (nur HDMI) | `fb_size` |
+| Menü-Auflösung zurück auf voll (nur, wenn früher halb oder viertel gewählt war) | `fb_size` |
 
 ### Musik & Ton
 
@@ -5652,7 +5709,7 @@ passiert …"), und er ändert sich nicht mit der Sprache.
 | Autostart: AN/AUS | `autostart` |
 | Auf NAS warten: AN/AUS | `network_wait` |
 | Zeitzone | `timezone` |
-| Auf Updates prüfen: AN/AUS | `update_check` |
+| Auf Updates prüfen: AN/AUS (angeboten wird nur ein neuerer Build, jeder einmal) | `update_check` |
 | update_all: letzter Lauf (Cores und Firmware) | `update_all` |
 | Vorige Version zurückholen (seit Build 357, Abschnitt 13d) | `rueckfall` |
 | Einrichtung erneut starten | `setup_wizard` |
@@ -5763,8 +5820,8 @@ Die drei Schalter erscheinen erst, wenn Town im Browser eingerichtet ist
 | Dragend beenden | `quit` |
 
 Einige Punkte erscheinen **nur unter Bedingungen**, und das ist
-Absicht: `fb_size` nur auf HDMI (im CRT-Modus ist der Bildspeicher
-ohnehin 320×240), `core_neu` nur, wenn ein Bericht vorliegt, `nachscan`
+Absicht: `fb_size` nur auf HDMI und nur, solange eine kleinere
+Auflösung eingestellt ist, `core_neu` nur, wenn ein Bericht vorliegt, `nachscan`
 nur nach einer gemeldeten Speicher-Änderung, und bei Zaparoo nennt die
 Beschriftung den Stand (nicht installiert / Dienst nicht eingetragen /
 läuft nicht / läuft) statt eines Punktes, der ins Leere führt.

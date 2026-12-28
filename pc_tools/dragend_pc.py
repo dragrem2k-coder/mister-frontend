@@ -25,6 +25,14 @@ Logos (Lila/Tuerkis), links eine Leiste mit Logo und den Bereichen,
 rechts Kacheln. CustomTkinter fuer Knoepfe/Rahmen, ttk.Treeview fuer die
 langen Listen, tk.Canvas fuer Balken und Wertungskaesten.
 
+EINRICHTEN (1.6): Dragend vom PC aus auf die SD-Karte eines fertigen
+MiSTer legen, mit Sprache, Uhrzeit und Verwaltung (dragend_pc_karte.py).
+Dazu ein Hinweis, wenn es eine neuere Fassung gibt (dragend_pc_update.py).
+
+SD-KARTE (1.7): Cover und Miniaturen fuer die Spiele auf der Karte rechnen
+und direkt darauf ablegen (dragend_pc_kartenmini.py), Spielstaende und
+Einstellungen auf den PC sichern (dragend_pc_sicherung.py).
+
 Verbindung: die Verwaltung im Browser des Frontends (am MiSTer unter
 System -> Netzwerk & Stream einschalten), Port 8090, PIN auf Wunsch. Kein SSH,
 kein Root-Passwort.
@@ -42,6 +50,7 @@ import queue
 import sys
 import threading
 import time
+import webbrowser
 
 HIER = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 if HIER not in sys.path:
@@ -49,12 +58,18 @@ if HIER not in sys.path:
 
 import dragend_pc_netz as NETZ                           # noqa: E402
 import dragend_pc_arbeit as ARB                          # noqa: E402
+import dragend_pc_karte as KARTE                         # noqa: E402
+import dragend_pc_update as NEU                          # noqa: E402
+import dragend_pc_kartenmini as KMINI                    # noqa: E402
+import dragend_pc_sicherung as SICH                      # noqa: E402
+import dragend_pc_mister as MISTER                       # noqa: E402
 
-VERSION = "1.5"
+VERSION = "1.7"
 # Ab diesem Frontend-Build kann der MiSTer alles, was das Programm fragt
 # (er meldet seinen Build seit 394 in /api/info). Aelter: Hinweis.
 MINDEST_BUILD = 394
 TITEL = "Dragend PC"
+ANLEITUNG_MISTER = "https://github.com/MiSTer-devel/mr-fusion"
 SYMBOL_PNG = os.path.join(HIER, "dragend.png")
 SYMBOL_ICO = os.path.join(HIER, "dragend.ico")
 
@@ -81,6 +96,120 @@ TEXTE = {
         "nicht_erreichbar": "Der MiSTer antwortet nicht.\n\n%s\n\nIst die "
         "Verwaltung eingeschaltet (System → Netzwerk & Stream → Verwaltung im Browser im "
         "Browser)?",
+        "n_karte": "Einrichten", "ka_sub": "Dragend auf die SD-Karte eines "
+        "MiSTer bringen – ohne WinSCP und ohne Skript.",
+        "ka_1": "1 · SD-Karte", "ka_2": "2 · Einstellungen",
+        "ka_3": "3 · Auf die Karte bringen", "ka_neu": "Neu suchen",
+        "ka_sucht": "Suche …", "ka_keine": "Keine MiSTer-Karte gefunden. "
+        "MiSTer ausschalten, die Karte in diesen PC stecken und „Neu "
+        "suchen“ drücken. Der MiSTer muss schon einmal eingerichtet sein.",
+        "ka_mister": "Noch gar kein MiSTer auf der Karte? So geht es "
+        "(Mr. Fusion)", "ka_leer": "MiSTer-Karte erkannt, %s frei. "
+        "Dragend ist noch nicht drauf.", "ka_halb": "Hier wurde eine "
+        "Einrichtung nicht fertig. Einfach noch einmal starten.",
+        "ka_da": "Dragend ist schon drauf (Build %s). Updates macht es am "
+        "MiSTer selbst: System → Start & Updates.",
+        "ka_sprache": "Sprache", "ka_zeit": "Uhrzeit dieses PCs übernehmen "
+        "(%s)", "ka_auto": "Dragend beim Einschalten starten",
+        "ka_verw": "Verwaltung im Browser (braucht dieses Programm)", "ka_pin": "PIN dafür (4 Ziffern, leer = ohne)",
+        "ka_wert": "Spiele bewerten (Prozent wie im Heft)",
+        "ka_assi": "Einrichtung am Fernseher überspringen",
+        "ka_start": "Dragend auf die Karte bringen",
+        "ka_paket": "Paket von der Festplatte …",
+        "ka_text": "Lädt Dragend von GitHub (rund 70 MB). Ohne Internet: "
+        "die ZIP von GitHub (Code → Download ZIP) selbst wählen.",
+        "ka_frage": "Dragend auf diese Karte bringen?\n\n%s\n\nVorhandene "
+        "Spiele, Spielstände und Einstellungen des MiSTer bleiben.",
+        "ka_laden": "Lade Dragend … %s", "ka_kopieren": "Kopiere %s von %s "
+        "Dateien", "ka_einrichten": "Richte ein …",
+        "ka_fertig": "Fertig: Dragend (Build %s) ist auf der Karte.\n\n"
+        "Tipp: Auf der Seite „SD-Karte“ rechnet dieser PC gleich die "
+        "Miniaturen dazu.\n\n"
+        "1. Karte in Windows auswerfen und in den MiSTer stecken.\n"
+        "2. Einschalten. Der erste Start dauert etwas länger.\n"
+        "3. Hier unten links „Suchen“ drücken (MiSTer am Netzwerk).\n\n"
+        "Ein Spiel verlassen: Esc auf der Tastatur halten.",
+        "ka_fertig_ohne": "Fertig: Dragend (Build %s) ist auf der Karte.\n\n"
+        "Tipp: Auf der Seite „SD-Karte“ rechnet dieser PC gleich die "
+        "Miniaturen dazu.\n\n"
+        "Karte in Windows auswerfen und in den MiSTer stecken. Starten dort "
+        "über das MiSTer-Menü: Scripts → Frontend_Start.",
+        "ka_angehalten": "Angehalten. Die Karte ist noch nicht fertig – der "
+        "MiSTer startet damit wie bisher. Noch einmal starten macht weiter.",
+        "ka_f_keine_karte": "Das ist keine MiSTer-Karte (mehr). Steckt sie "
+        "noch?", "ka_f_schon_da": "Auf dieser Karte ist Dragend schon "
+        "installiert. Updates bitte am MiSTer: System → Start & Updates.",
+        "ka_f_kein_paket": "In dieser ZIP steckt kein Dragend.",
+        "ka_f_unvollstaendig": "Diese ZIP ist kein vollständiges Paket (es "
+        "fehlt %s). Bitte auf GitHub Code → Download ZIP nehmen.",
+        "ka_f_kaputt": "Die ZIP ist beschädigt. Bitte noch einmal laden.",
+        "ka_f_laden": "Dragend ließ sich nicht laden. Ist der PC im "
+        "Internet?\n\n%s", "ka_f_platz": "Auf der Karte ist zu wenig Platz, "
+        "nötig sind %s.", "ka_f_schreiben": "Schreiben auf die Karte ist "
+        "fehlgeschlagen (%s). Ist sie schreibgeschützt?",
+        "ka_f_pin_falsch": "Die PIN braucht genau vier Ziffern.",
+        # ---- 1.7: die SD-Karte im PC
+        "n_sd": "SD-Karte", "sd_sub": "Miniaturen für die Spiele auf der "
+        "Karte rechnen und Spielstände sichern – die Karte steckt im PC.",
+        "sd_1": "1 · SD-Karte", "sd_2": "2 · Cover und Miniaturen",
+        "sd_3": "3 · Sicherung auf den PC",
+        "sd_da": "Dragend Build %s, %s frei.",
+        "sd_nicht": "Auf dieser Karte ist noch kein Dragend. Erst "
+        "„Einrichten“, dann gehen auch die Miniaturen.",
+        "sd_cover": "Fehlende Cover vorher laden",
+        "sd_usb": "Spiele auf USB-Platte", "sd_usb_keine": "keine",
+        "sd_text": "Dragend sieht sich die Karte an und nennt die "
+        "Miniaturen für HDMI in 1080p, dieser PC rechnet sie. Nichts wird "
+        "ersetzt.",
+        "sd_start": "Miniaturen auf die Karte rechnen",
+        "sd_sichern": "Jetzt sichern", "sd_zurueck": "Spielstände "
+        "zurückbringen …", "sd_ordner": "Ordner …",
+        "sd_stext": "Spielstände, Tasten und Einstellungen in eine ZIP. "
+        "Zugangsdaten bleiben draußen.",
+        "sd_l_paket": "Lade Dragend … %s", "sd_l_start": "Dragend startet …",
+        "sd_l_lesen": "Dragend liest die Spieleliste der Karte …",
+        "sd_l_cover": "Suche Spiele ohne Cover …",
+        "sd_l_auftrag": "Dragend stellt die Miniaturen zusammen …",
+        "sd_l_sammeln": "Sehe nach, was zu sichern ist …",
+        "sd_l_sichern": "Sichere %s von %s Dateien (%s)",
+        "sd_l_pruefen": "Prüfe die Sicherung …",
+        "sd_l_zurueck": "Bringe Spielstände zurück … %s von %s",
+        "sd_fertig": "Fertig: %s Cover geladen, %s Miniaturen neu.\n\n%s "
+        "Spiele auf der Karte, %s verschiedene Cover.\n\nJetzt in Windows "
+        "„Auswerfen“, dann die Karte in den MiSTer.",
+        "sd_fehler": "\n\n%s ließen sich nicht rechnen, das macht dann der "
+        "MiSTer.",
+        "sd_leer": "\n\nEs gab nichts zu rechnen. Liegen die Spiele "
+        "vielleicht auf einer USB-Platte? Die lässt sich oben dazunehmen.",
+        "sd_angehalten": "Angehalten. Was fertig ist, bleibt auf der Karte, "
+        "ein neuer Lauf macht weiter.",
+        "sd_s_fertig": "Gesichert und geprüft.\n\nSpielstände: %s\n"
+        "Dateien zusammen: %s\n\n%s",
+        "sd_s_angehalten": "Angehalten. Es wurde keine Sicherung angelegt.",
+        "sd_z_frage": "Spielstände aus dieser Sicherung auf die Karte "
+        "bringen?\n\n%s\n\nNur was dort fehlt. Vorhandene Spielstände "
+        "bleiben, wie sie sind.",
+        "sd_z_fertig": "Fertig.\n\nSpielstände zurückgebracht: %s\n"
+        "Schon da: %s", "sd_z_anders": "\nAuf der Karte anders, nicht "
+        "angefasst: %s",
+        "sd_z_dragend": "\n\nDragends Einstellungen liegen bereit: am "
+        "MiSTer unter System die „Sicherung“ öffnen und zurückspielen.",
+        "sd_z_angehalten": "Angehalten. Ein neuer Lauf macht weiter.",
+        "ka_f_kein_dragend": "Auf dieser Karte ist noch kein Dragend.",
+        "ka_f_andere_fassung": "Die Fassungen passen nicht zusammen (Karte/"
+        "GitHub: %s). Bitte Dragend erst am MiSTer aktualisieren, sonst "
+        "findet es die Miniaturen nicht.",
+        "ka_f_dragend": "Dragend ließ sich am PC nicht starten:\n\n%s",
+        "ka_f_ziel_karte": "Der Ordner liegt auf der Karte selbst. Bitte "
+        "einen auf dem PC wählen.",
+        "ka_f_platz_pc": "Auf dem PC ist zu wenig Platz, nötig sind %s.",
+        "ka_f_zip_falsch": "Die Sicherung ließ sich nicht fehlerfrei lesen. "
+        "Bitte noch einmal.",
+        "ka_f_keine_sicherung": "Das ist keine Sicherung von Dragend PC, "
+        "oder sie ist beschädigt.",
+        "neu_pc": "Dragend PC %s ist da – ansehen", "neu_build": "Neuer "
+        "Build %s für Dragend. Am MiSTer: System → Start & Updates",
+        "neu_schalter": "Nach neuen Fassungen sehen (GitHub)",
         "n_mini": "Miniaturen", "n_cover": "Cover", "n_rom": "ROMs",
         "n_stat": "Statistik", "n_wert": "Bewertungen",
         "mi_sub": "Rechnet die Miniaturen auf diesem PC – auf allen Kernen "
@@ -198,6 +327,120 @@ TEXTE = {
         "nicht_erreichbar": "The MiSTer does not answer.\n\n%s\n\nIs the "
         "browser management switched on (System → Network & stream → Browser "
         "management)?",
+        "n_karte": "Set up", "ka_sub": "Put Dragend on the SD card of a "
+        "MiSTer – no WinSCP, no script.",
+        "ka_1": "1 · SD card", "ka_2": "2 · Settings",
+        "ka_3": "3 · Put it on the card", "ka_neu": "Search again",
+        "ka_sucht": "Searching …", "ka_keine": "No MiSTer card found. "
+        "Switch the MiSTer off, put its card into this PC and press “Search "
+        "again”. The MiSTer must have been set up before.",
+        "ka_mister": "No MiSTer on the card at all yet? This is how "
+        "(Mr. Fusion)", "ka_leer": "MiSTer card found, %s free. Dragend is "
+        "not on it yet.", "ka_halb": "A setup did not finish here. Just "
+        "start it again.",
+        "ka_da": "Dragend is already on it (build %s). It updates itself on "
+        "the MiSTer: System → Start & updates.",
+        "ka_sprache": "Language", "ka_zeit": "Use the time of this PC (%s)",
+        "ka_auto": "Start Dragend at power-on",
+        "ka_verw": "Browser management (this program needs it)", "ka_pin": "PIN for it (4 digits, empty = none)",
+        "ka_wert": "Rate games (percent, like in the magazines)",
+        "ka_assi": "Skip the setup on the TV",
+        "ka_start": "Put Dragend on the card",
+        "ka_paket": "Package from disk …",
+        "ka_text": "Downloads Dragend from GitHub (about 70 MB). Offline: "
+        "choose the ZIP from GitHub (Code → Download ZIP) yourself.",
+        "ka_frage": "Put Dragend on this card?\n\n%s\n\nGames, saves and "
+        "settings already on the MiSTer stay.",
+        "ka_laden": "Downloading Dragend … %s", "ka_kopieren": "Copying %s "
+        "of %s files", "ka_einrichten": "Setting up …",
+        "ka_fertig": "Done: Dragend (build %s) is on the card.\n\n"
+        "Tip: on the page “SD card” this PC can compute the thumbnails "
+        "right away.\n\n"
+        "1. Eject the card in Windows and put it into the MiSTer.\n"
+        "2. Switch it on. The first start takes a little longer.\n"
+        "3. Press “Search” at the bottom left (MiSTer on the network).\n\n"
+        "To leave a game: hold Esc on the keyboard.",
+        "ka_fertig_ohne": "Done: Dragend (build %s) is on the card.\n\n"
+        "Tip: on the page “SD card” this PC can compute the thumbnails "
+        "right away.\n\n"
+        "Eject the card in Windows and put it into the MiSTer. Start it "
+        "there from the MiSTer menu: Scripts → Frontend_Start.",
+        "ka_angehalten": "Stopped. The card is not finished – the MiSTer "
+        "starts as before. Starting again carries on.",
+        "ka_f_keine_karte": "This is not a MiSTer card (any more). Is it "
+        "still in?", "ka_f_schon_da": "Dragend is already installed on this "
+        "card. Please update on the MiSTer: System → Start & updates.",
+        "ka_f_kein_paket": "There is no Dragend in this ZIP.",
+        "ka_f_unvollstaendig": "This ZIP is not a complete package (%s is "
+        "missing). Please use Code → Download ZIP on GitHub.",
+        "ka_f_kaputt": "The ZIP is damaged. Please download it again.",
+        "ka_f_laden": "Dragend could not be downloaded. Is the PC online?"
+        "\n\n%s", "ka_f_platz": "Not enough space on the card, %s are "
+        "needed.", "ka_f_schreiben": "Writing to the card failed (%s). Is "
+        "it write-protected?",
+        "ka_f_pin_falsch": "The PIN needs exactly four digits.",
+        # ---- 1.7: the SD card in the PC
+        "n_sd": "SD card", "sd_sub": "Compute thumbnails for the games on "
+        "the card and back up saves – with the card in this PC.",
+        "sd_1": "1 · SD card", "sd_2": "2 · Covers and thumbnails",
+        "sd_3": "3 · Backup to the PC",
+        "sd_da": "Dragend build %s, %s free.",
+        "sd_nicht": "There is no Dragend on this card yet. Use “Set up” "
+        "first, then thumbnails work too.",
+        "sd_cover": "Fetch missing covers first",
+        "sd_usb": "Games on a USB drive", "sd_usb_keine": "none",
+        "sd_text": "Dragend looks at the card and names the thumbnails for "
+        "HDMI at 1080p, this PC computes them. Nothing is replaced.",
+        "sd_start": "Compute thumbnails onto the card",
+        "sd_sichern": "Back up now", "sd_zurueck": "Bring saves back …",
+        "sd_ordner": "Folder …",
+        "sd_stext": "Saves, buttons and settings in one ZIP. Credentials "
+        "stay out.",
+        "sd_l_paket": "Downloading Dragend … %s",
+        "sd_l_start": "Dragend is starting …",
+        "sd_l_lesen": "Dragend is reading the game list of the card …",
+        "sd_l_cover": "Looking for games without a cover …",
+        "sd_l_auftrag": "Dragend is collecting the thumbnails …",
+        "sd_l_sammeln": "Looking at what to back up …",
+        "sd_l_sichern": "Backing up %s of %s files (%s)",
+        "sd_l_pruefen": "Checking the backup …",
+        "sd_l_zurueck": "Bringing saves back … %s of %s",
+        "sd_fertig": "Done: %s covers fetched, %s new thumbnails.\n\n%s "
+        "games on the card, %s different covers.\n\nNow “Eject” in "
+        "Windows, then put the card into the MiSTer.",
+        "sd_fehler": "\n\n%s could not be computed, the MiSTer will do "
+        "those.",
+        "sd_leer": "\n\nThere was nothing to compute. Are the games on a "
+        "USB drive? You can add it above.",
+        "sd_angehalten": "Stopped. What is finished stays on the card, a new "
+        "run carries on.",
+        "sd_s_fertig": "Backed up and checked.\n\nSaves: %s\n"
+        "Files in all: %s\n\n%s",
+        "sd_s_angehalten": "Stopped. No backup was made.",
+        "sd_z_frage": "Bring the saves of this backup onto the card?\n\n%s"
+        "\n\nOnly what is missing there. Existing saves stay as they are.",
+        "sd_z_fertig": "Done.\n\nSaves brought back: %s\n"
+        "Already there: %s",
+        "sd_z_anders": "\nDifferent on the card, not "
+        "touched: %s",
+        "sd_z_dragend": "\n\nThe Dragend settings are ready: on the MiSTer "
+        "open the backup page under System and restore them.",
+        "sd_z_angehalten": "Stopped. A new run carries on.",
+        "ka_f_kein_dragend": "There is no Dragend on this card yet.",
+        "ka_f_andere_fassung": "The versions do not match (card/GitHub: %s). "
+        "Please update Dragend on the MiSTer first, otherwise it will not "
+        "find the thumbnails.",
+        "ka_f_dragend": "Dragend could not be started on the PC:\n\n%s",
+        "ka_f_ziel_karte": "That folder is on the card itself. Please choose "
+        "one on the PC.",
+        "ka_f_platz_pc": "Not enough space on the PC, %s are needed.",
+        "ka_f_zip_falsch": "The backup could not be read back without "
+        "errors. Please try again.",
+        "ka_f_keine_sicherung": "This is not a Dragend PC backup, or it is "
+        "damaged.",
+        "neu_pc": "Dragend PC %s is out", "neu_build": "New "
+        "build %s of Dragend. On the MiSTer: System → Start & updates",
+        "neu_schalter": "Look for new versions (GitHub)",
         "n_mini": "Thumbnails", "n_cover": "Covers", "n_rom": "ROMs",
         "n_stat": "Statistics", "n_wert": "Ratings",
         "mi_sub": "Computes the thumbnails on this PC – on all cores – and "
@@ -392,6 +635,44 @@ def fortschritt_text(art, st, t):
                                   st.get("sys_gesamt", 0),
                                   st.get("geprueft", 0)),
                 st.get("sys_fertig", 0), st.get("sys_gesamt", 0))
+    if art == "sd":
+        ab = st.get("abschnitt") or ""
+        n, ges = st.get("bytes_fertig", 0), st.get("bytes_gesamt", 0)
+        if ab == "laden" and ges:
+            # das Paket; danach heisst "laden" wieder: Cover laden
+            if not st.get("build"):
+                return t["sd_l_paket"] % groesse(n), n, ges
+        texte = {"laden_paket": "sd_l_start", "dragend_laden": "sd_l_start",
+                 "dragend_einlesen": "sd_l_lesen",
+                 "dragend_cover_suchen": "sd_l_cover",
+                 "dragend_auftrag": "sd_l_auftrag", "auftrag":
+                 "sd_l_auftrag", "suchen": "sd_l_cover"}
+        if ab in texte:
+            return t[texte[ab]], 0, 1
+        return fortschritt_text("komplett", st, t)
+    if art == "sich":
+        ab = st.get("abschnitt")
+        n, ges = st.get("bytes_fertig", 0), st.get("bytes_gesamt", 0)
+        if ab == "sichern":
+            return t["sd_l_sichern"] % (st.get("fertig", 0),
+                                        st.get("gesamt", 0), groesse(n)), \
+                n, ges
+        if ab == "zurueck":
+            return t["sd_l_zurueck"] % (st.get("fertig", 0),
+                                        st.get("gesamt", 0)), n, ges or 1
+        if ab == "pruefen":
+            return t["sd_l_pruefen"], 1, 1
+        return t["sd_l_sammeln"], 0, 1
+    if art == "karte":
+        ab = st.get("abschnitt")
+        n, ges = st.get("bytes_fertig", 0), st.get("bytes_gesamt", 0)
+        if ab == "laden":
+            # beim Start ist die Groesse noch unbekannt: kein voller Balken
+            return t["ka_laden"] % groesse(n), n, ges or 1
+        if ab == "kopieren":
+            return (t["ka_kopieren"] % (st.get("fertig", 0),
+                                        st.get("gesamt", 0)), n, ges)
+        return t["ka_einrichten"], n, ges
     if art == "mini":
         erledigt = st.get("cover", 0) + st.get("weg", 0)
         sek = max(0.001, time.time() - (st.get("t0") or time.time()))
@@ -539,9 +820,9 @@ def wertungen_sortiert(liste, art):
 
 class App(object):
     TAKT_MS = 250
-    SEITEN = ("mini", "cover", "rom", "stat", "wert")
-    ZEICHEN = {"mini": "▦", "cover": "◩", "rom": "◉", "stat": "▥",
-               "wert": "★"}
+    SEITEN = ("karte", "sd", "mini", "cover", "rom", "stat", "wert")
+    ZEICHEN = {"karte": "▤", "sd": "▣", "mini": "▦", "cover": "◩", "rom": "◉",
+               "stat": "▥", "wert": "★"}
 
     def __init__(self, root, einst=None, einst_pfad=None, dnd=False):
         import tkinter as tk
@@ -580,6 +861,8 @@ class App(object):
         self.seite = None
         self.mister_build = 0
         self.veraltet = False
+        self.ka_liste, self.sd_platten = [], {}
+        self.neu_pc, self.neu_build = None, 0
         ctk.set_appearance_mode("dark")
         try:
             root.configure(fg_color=F["bg"])
@@ -594,7 +877,9 @@ class App(object):
         root.protocol("WM_DELETE_WINDOW", self.schliessen)
         root.after(100, self._pumpe)
         root.after(self.TAKT_MS, self._takt)
-        self.zeige("mini")
+        # 1.6: wer noch nie verbunden war, faengt beim Einrichten an
+        self.zeige("mini" if self.einst.get("host") else "karte")
+        self.neues_suchen()
 
     # ------------------------------------------------- Grundlagen
     def _symbol(self):
@@ -905,15 +1190,16 @@ class App(object):
         self.nav = {}
         for k in self.SEITEN:
             b = ctk.CTkButton(leiste, text="  %s   %s" % (
-                self.ZEICHEN[k], t["n_" + k]), anchor="w", height=40,
+                self.ZEICHEN[k], t["n_" + k]), anchor="w", height=37,
                 corner_radius=10, fg_color="transparent",
                 hover_color=F["feld2"], text_color=F["leise"],
                 font=self._schrift(14), command=lambda k=k: self.zeige(k))
-            b.pack(fill="x", padx=12, pady=2)
+            b.pack(fill="x", padx=12, pady=1)
             self.nav[k] = b
-        # Verbindung unten
+        # Verbindung unten, darueber der Hinweis auf eine neuere Fassung
         box = ctk.CTkFrame(leiste, fg_color=F["feld"], corner_radius=12)
         box.pack(side="bottom", fill="x", padx=12, pady=14)
+        self.k_neu = self._knopf(leiste, "", self.neues_ansehen)
         self._label(box, t["mister"], 11, farbe=F["leise"]).pack(
             anchor="w", padx=10, pady=(8, 0))
         self.host = tk.StringVar(value=self.einst.get("host") or "MiSTer")
@@ -953,6 +1239,186 @@ class App(object):
                         text_color="#ffffff" if an else F["leise"])
         self.seite = k
         self._seite_neu()
+
+    # Seite: Einrichten (Dragend PC 1.6)
+    def _haken(self, eltern, text, an=True, befehl=None):
+        v = self.tk.BooleanVar(value=an)
+        c = self.ctk.CTkCheckBox(
+            eltern, text=text, variable=v, command=befehl,
+            font=self._schrift(13), text_color=F["text"],
+            fg_color=F["akzent"], hover_color=F["akzent_hell"],
+            border_color="#4b3f8f", checkbox_width=20, checkbox_height=20)
+        c.pack(anchor="w", padx=16, pady=3)
+        return v
+
+    def _seite_karte(self, s):
+        ctk, t = self.ctk, self.t
+        self._seitenkopf(s, t["n_karte"], t["ka_sub"])
+        k = self._karte(s)
+        k.pack(fill="x")
+        self._label(k, t["ka_1"], 14, True, farbe="#c8c1ee").pack(
+            anchor="w", padx=16, pady=(10, 4))
+        z = ctk.CTkFrame(k, fg_color="transparent")
+        z.pack(fill="x", padx=16)
+        self.ka_wahl = self._menue(z, self.ka_zeigen, breite=330)
+        self.ka_wahl.pack(side="left")
+        self.ka_k_neu = self._knopf(z, t["ka_neu"], self.ka_suchen)
+        self.ka_k_neu.pack(side="left", padx=8)
+        self.ka_info = self._label(k, "", 12, farbe=F["leise"],
+                                   wraplength=760, justify="left")
+        self.ka_info.pack(anchor="w", padx=16, pady=(6, 0))
+        self.ka_k_mister = ctk.CTkButton(
+            k, text=t["ka_mister"], anchor="w", fg_color="transparent",
+            hover_color=F["feld"], text_color=F["tuerkis"], height=24,
+            font=self._schrift(12),
+            command=lambda: webbrowser.open(ANLEITUNG_MISTER))
+        self.ka_k_mister.pack(anchor="w", padx=10, pady=(0, 8))
+
+        k = self._karte(s)
+        k.pack(fill="x", pady=12)
+        self._label(k, t["ka_2"], 14, True, farbe="#c8c1ee").pack(
+            anchor="w", padx=16, pady=(10, 4))
+        z = ctk.CTkFrame(k, fg_color="transparent")
+        z.pack(fill="x", padx=16, pady=(0, 4))
+        self._label(z, t["ka_sprache"], 13).pack(side="left", padx=(0, 10))
+        self.ka_sprache = ctk.CTkSegmentedButton(
+            z, values=["Deutsch", "English"],
+            selected_color=F["auswahl"], selected_hover_color=F["akzent"],
+            unselected_color=F["feld"], unselected_hover_color=F["feld2"],
+            fg_color=F["feld"], text_color=F["text"], font=self._schrift(12))
+        self.ka_sprache.set("Deutsch" if self.sprache == "de" else "English")
+        self.ka_sprache.pack(side="left")
+        sp = ctk.CTkFrame(k, fg_color="transparent")
+        sp.pack(fill="x", pady=(0, 8))
+        sp.columnconfigure((0, 1), weight=1, uniform="ka")
+        k, k2 = (ctk.CTkFrame(sp, fg_color="transparent") for _ in (0, 1))
+        k.grid(row=0, column=0, sticky="new")
+        k2.grid(row=0, column=1, sticky="new")
+        v = KARTE.versatz_pc()
+        self.ka_zeit = self._haken(k, t["ka_zeit"] % (
+            "UTC%+g" % v if v else "UTC"))
+        self.ka_auto = self._haken(k, t["ka_auto"])
+        self.ka_assi = self._haken(k, t["ka_assi"])
+        self.ka_verw = self._haken(k2, t["ka_verw"], befehl=self.ka_pin_frei)
+        z = ctk.CTkFrame(k2, fg_color="transparent")
+        z.pack(fill="x", padx=(44, 16), pady=3)
+        self._label(z, t["ka_pin"], 12, farbe=F["leise"]).pack(side="left")
+        self.ka_pin = self.tk.StringVar()
+        self.ka_pinfeld = ctk.CTkEntry(
+            z, textvariable=self.ka_pin, width=70, height=26,
+            fg_color=F["bg"], border_color=F["rand"], text_color=F["text"])
+        self.ka_pinfeld.pack(side="left", padx=8)
+        self.ka_wert = self._haken(k2, t["ka_wert"], False)
+
+        k = self._karte(s)
+        k.pack(fill="x")
+        self._label(k, t["ka_3"], 14, True, farbe="#c8c1ee").pack(
+            anchor="w", padx=16, pady=(10, 2))
+        self._label(k, t["ka_text"], 12, farbe=F["leise"], wraplength=760,
+                    justify="left").pack(anchor="w", padx=16)
+        z = ctk.CTkFrame(k, fg_color="transparent")
+        z.pack(anchor="w", padx=16, pady=(8, 0))
+        self.ka_k_start = self._knopf(z, t["ka_start"], self.ka_starten,
+                                      haupt=True, state="disabled")
+        self.ka_k_start.pack(side="left")
+        self.ka_k_paket = self._knopf(z, t["ka_paket"], self.ka_paket,
+                                      state="disabled")
+        self.ka_k_paket.pack(side="left", padx=8)
+        self.ka_k_stopp = self._knopf(z, t["anhalten"], self.anhalten,
+                                      state="disabled")
+        self.ka_k_stopp.pack(side="left")
+        self.ka_balken = ctk.CTkProgressBar(
+            k, progress_color=F["akzent"], fg_color=F["rand"], height=12)
+        self.ka_balken.set(0)
+        self.ka_balken.pack(fill="x", padx=16, pady=(10, 2))
+        self.ka_text = self._label(k, "", 12, farbe=F["leise"])
+        self.ka_text.pack(anchor="w", padx=16)
+        self.ka_meld = self._label(k, "", 12, farbe=F["rot"], wraplength=760,
+                                   justify="left")
+        # Fehler kommen hier als Fenster, die Zeile braucht keinen Platz
+        # oben rechts: dort ist auch im kleinsten Fenster Platz
+        z = ctk.CTkFrame(s, fg_color="transparent")
+        z.place(relx=1.0, y=2, anchor="ne")
+        self.neu_an = self._haken(
+            z, t["neu_schalter"], self.einst.get("neues", True) is not False,
+            befehl=self.neues_schalten)
+
+    # Seite: SD-Karte (Dragend PC 1.7)
+    def _seite_sd(self, s):
+        ctk, t = self.ctk, self.t
+        self._seitenkopf(s, t["n_sd"], t["sd_sub"])
+
+        def kasten(titel, **pack):
+            k = self._karte(s)
+            k.pack(fill="x", **pack)
+            self._label(k, t[titel], 14, True, farbe="#c8c1ee").pack(
+                anchor="w", padx=16, pady=(8, 2))
+            return k
+
+        def reihe(k, **pack):
+            z = ctk.CTkFrame(k, fg_color="transparent")
+            z.pack(fill="x", padx=16, **pack)
+            return z
+
+        def balken(k):
+            b = ctk.CTkProgressBar(k, progress_color=F["akzent"],
+                                   fg_color=F["rand"], height=12)
+            b.set(0)
+            b.pack(fill="x", padx=16, pady=(10, 2))
+            x = self._label(k, "", 12, farbe=F["leise"])
+            x.pack(anchor="w", padx=16, pady=(0, 4))
+            return b, x
+        k = kasten("sd_1")
+        z = reihe(k)
+        self.sd_wahl = self._menue(z, self.sd_zeigen, breite=330)
+        self.sd_wahl.pack(side="left")
+        self.sd_k_neu = self._knopf(z, t["ka_neu"], self.ka_suchen)
+        self.sd_k_neu.pack(side="left", padx=8)
+        self.sd_info = self._label(k, "", 12, farbe=F["leise"],
+                                   wraplength=760, justify="left")
+        self.sd_info.pack(anchor="w", padx=16, pady=(4, 8))
+
+        k = kasten("sd_2", pady=10)
+        self._label(k, t["sd_text"], 12, farbe=F["leise"], wraplength=760,
+                    justify="left").pack(anchor="w", padx=16)
+        z = reihe(k, pady=(6, 2))
+        self._label(z, t["sd_usb"], 13).pack(side="left", padx=(0, 10))
+        self.sd_usb = self._menue(z, lambda: None, breite=170)
+        self.sd_usb.configure(values=[t["sd_usb_keine"]])
+        self.sd_usb.set(t["sd_usb_keine"])
+        self.sd_usb.pack(side="left")
+        self.sd_cover = self._haken(k, t["sd_cover"])
+        z = reihe(k, pady=(4, 0))
+        self.sd_k_start = self._knopf(z, t["sd_start"], self.sd_starten,
+                                      haupt=True, state="disabled")
+        self.sd_k_start.pack(side="left")
+        self.sd_k_paket = self._knopf(z, t["ka_paket"], self.sd_paket,
+                                      state="disabled")
+        self.sd_k_paket.pack(side="left", padx=8)
+        self.sd_k_stopp = self._knopf(z, t["anhalten"], self.anhalten,
+                                      state="disabled")
+        self.sd_k_stopp.pack(side="left")
+        self.sd_balken, self.sd_text = balken(k)
+        self.sd_meld = self._label(k, "", 12, farbe=F["rot"])
+
+        k = kasten("sd_3")
+        self._label(k, t["sd_stext"], 12, farbe=F["leise"], wraplength=760,
+                    justify="left").pack(anchor="w", padx=16)
+        z = reihe(k, pady=(6, 0))
+        self.si_k_start = self._knopf(z, t["sd_sichern"], self.si_sichern,
+                                      haupt=True, state="disabled")
+        self.si_k_start.pack(side="left")
+        self.si_k_zurueck = self._knopf(z, t["sd_zurueck"], self.si_zurueck,
+                                        state="disabled")
+        self.si_k_zurueck.pack(side="left", padx=8)
+        self.si_k_stopp = self._knopf(z, t["anhalten"], self.anhalten,
+                                      state="disabled")
+        self.si_k_stopp.pack(side="left")
+        self._knopf(z, t["sd_ordner"], self.si_ordner_waehlen,
+                    width=80).pack(side="left", padx=8)
+        self.si_balken, self.si_text = balken(k)
+        self.si_text.configure(text=self.si_ordner())
+        self.si_meld = self._label(k, "", 12, farbe=F["rot"])
 
     # Seite: Miniaturen
     def _seite_mini(self, s):
@@ -1270,8 +1736,7 @@ class App(object):
             self.systeme = systeme
             self.mister_build = build_nummer(info.get("build"))
             self.veraltet = self.mister_build < MINDEST_BUILD
-            self.alt_hinweis.configure(
-                text=self.t["veraltet_kurz"] if self.veraltet else "")
+            self.neues_zeigen()
             self.status.configure(text="%s  ·  %s" % (self.t["verbunden"],
                                                       k.host),
                                   text_color=F["gruen"])
@@ -1389,6 +1854,9 @@ class App(object):
         return True
 
     def _seite_neu(self):
+        if self.seite in ("karte", "sd"):
+            self.ka_suchen()
+            return
         if self.klient is None:
             return
         if self.seite == "mini":
@@ -1411,6 +1879,274 @@ class App(object):
                                             filetypes=typen or [])
             if p:
                 ziel(list(p))
+
+    # ------------------------------------------------------ Einrichten
+    def ka_suchen(self):
+        """Die Laufwerke in einem Faden ansehen - ein muedes Laufwerk soll
+        das Fenster nicht anhalten."""
+        if self.lauf_art in ("karte", "sd", "sich"):
+            return
+        for i, k in ((self.ka_info, self.ka_k_neu),
+                     (self.sd_info, self.sd_k_neu)):
+            i.configure(text=self.t["ka_sucht"])
+            k.configure(state="disabled")
+
+        def fertig(beide):
+            liste, platten = beide
+            self.ka_liste = liste
+            namen = [self._ka_name(k) for k in liste]
+            for wahl, knopf in ((self.ka_wahl, self.ka_k_neu),
+                                (self.sd_wahl, self.sd_k_neu)):
+                knopf.configure(state="normal")
+                wahl.configure(values=namen or [""])
+                if wahl.get() not in namen or not namen:
+                    wahl.set(namen[0] if namen else "")
+            self.sd_platten = {"%s  %s" % (w, n): w for w, n in platten}
+            keine = self.t["sd_usb_keine"]
+            self.sd_usb.configure(values=[keine] + list(self.sd_platten))
+            if self.sd_usb.get() not in self.sd_platten:
+                self.sd_usb.set(keine)
+            self.ka_zeigen()
+            self.sd_zeigen()
+
+        def fehler(e):
+            fertig(([], []))
+            self._fehler_zeigen(e)
+        self.hintergrund(lambda: (KARTE.karten(), KARTE.usb_platten()),
+                         fertig, fehler)
+
+    @staticmethod
+    def _ka_name(k):
+        return "%s  %s  (%s)" % (k["wurzel"], k["name"],
+                                 groesse(k["gesamt"]))
+
+    def ka_karte(self, wahl=None):
+        for k in self.ka_liste:
+            if self._ka_name(k) == (wahl or self.ka_wahl).get():
+                return k
+        return None
+
+    # ---------------------------------------- Seite "SD-Karte" (1.7)
+    def sd_zeigen(self):
+        k, t = self.ka_karte(self.sd_wahl), self.t
+        if k is None:
+            txt = t["ka_keine"]
+        elif k["stand"] == "da":
+            txt = t["sd_da"] % (k["build"] or "?", groesse(k["frei"]))
+        else:
+            txt = t["sd_nicht"]
+        self.sd_info.configure(text=txt)
+        frei = k is not None and self.lauf is None
+        mini = "normal" if frei and k["stand"] == "da" else "disabled"
+        self.sd_k_start.configure(state=mini)
+        self.sd_k_paket.configure(state=mini)
+        for b in (self.si_k_start, self.si_k_zurueck):
+            b.configure(state="normal" if frei else "disabled")
+
+    def sd_paket(self):
+        from tkinter import filedialog
+        p = filedialog.askopenfilename(parent=self.root,
+                                       filetypes=[("ZIP", "*.zip")])
+        if p:
+            self.sd_starten(p)
+
+    def sd_starten(self, paket=None):
+        k = self.ka_karte(self.sd_wahl)
+        if k is None or self.lauf is not None:
+            return
+        self._lauf_starten("sd", KMINI.KartenMini(
+            k["wurzel"], bool(self.sd_cover.get()),
+            self.sd_platten.get(self.sd_usb.get()), paket))
+
+    def si_ordner(self):
+        return self.einst.get("sicherung_ordner") or SICH.standardordner()
+
+    def si_ordner_waehlen(self):
+        from tkinter import filedialog
+        o = filedialog.askdirectory(parent=self.root)
+        if o:
+            self.einst["sicherung_ordner"] = os.path.normpath(o)
+            einstellungen_schreiben(self.einst, self.einst_pfad)
+            self.si_text.configure(text=self.si_ordner())
+
+    def si_sichern(self):
+        k = self.ka_karte(self.sd_wahl)
+        if k is not None and self.lauf is None:
+            self._lauf_starten("sich", SICH.SicherungLauf(
+                k["wurzel"], self.si_ordner()))
+
+    def si_zurueck(self, datei=None, bestaetigt=None):
+        k = self.ka_karte(self.sd_wahl)
+        if k is None or self.lauf is not None:
+            return
+        if datei is None:
+            from tkinter import filedialog
+            datei = filedialog.askopenfilename(
+                parent=self.root, initialdir=self.si_ordner(),
+                filetypes=[("ZIP", "*.zip")])
+        if not datei:
+            return
+        if bestaetigt is None:
+            from tkinter import messagebox
+            bestaetigt = messagebox.askyesno(
+                TITEL, self.t["sd_z_frage"] % self._ka_name(k))
+        if bestaetigt:
+            self._lauf_starten("sich", SICH.ZurueckLauf(k["wurzel"], datei))
+
+    def _sd_ende(self, art, st):
+        t = self.t
+        zurueck = "neu" in st and art == "sich"
+        if st.get("phase") == "fehler":
+            self._ka_fehler(st)
+        elif st.get("phase") == "angehalten":
+            self._meldung("showinfo", t[
+                "sd_angehalten" if art == "sd" else
+                "sd_z_angehalten" if zurueck else "sd_s_angehalten"])
+        else:
+            if self.taskleiste:
+                self.taskleiste.blinken()
+            self.root.bell()
+            if art == "sd":
+                m = st.get("mini") or {}
+                txt = t["sd_fertig"] % (st["geladen"], m.get("neu", 0),
+                                        st["spiele"], st["mit_cover"])
+                if m.get("fehler"):
+                    txt += t["sd_fehler"] % m["fehler"]
+                if not st["spiele"]:
+                    txt += t["sd_leer"]
+            elif zurueck:
+                txt = t["sd_z_fertig"] % (st["neu"], st["gleich"])
+                if st["anders"]:
+                    txt += t["sd_z_anders"] % st["anders"]
+                if st["dragend"]:
+                    txt += t["sd_z_dragend"]
+            else:
+                txt = t["sd_s_fertig"] % (st["spielstaende"], st["gesamt"],
+                                          st["datei"])
+            self._meldung("showinfo", txt)
+        if art == "sd":
+            self.sd_text.configure(text="")
+        else:
+            self.si_text.configure(text=self.si_ordner())
+        self.ka_suchen()
+
+    def ka_zeigen(self):
+        k, t = self.ka_karte(), self.t
+        if k is None:
+            txt = t["ka_keine"]
+        elif k["stand"] == "da":
+            txt = t["ka_da"] % (k["build"] or "?")
+        elif k["stand"] == "halb":
+            txt = t["ka_halb"]
+        else:
+            txt = t["ka_leer"] % groesse(k["frei"])
+        self.ka_info.configure(text=txt)
+        frei = "normal" if k is not None and k["stand"] != "da" \
+            and self.lauf is None else "disabled"
+        self.ka_k_start.configure(state=frei)
+        self.ka_k_paket.configure(state=frei)
+
+    def ka_pin_frei(self):
+        self.ka_pinfeld.configure(
+            state="normal" if self.ka_verw.get() else "disabled")
+
+    def ka_paket(self):
+        from tkinter import filedialog
+        p = filedialog.askopenfilename(parent=self.root,
+                                       filetypes=[("ZIP", "*.zip")])
+        if p:
+            self.ka_starten(p)
+
+    def ka_starten(self, paket=None, bestaetigt=None):
+        k = self.ka_karte()
+        if k is None:
+            return
+        if self.lauf is not None:
+            self._meldung("showinfo", self.t["laeuft_schon"])
+            return
+        try:
+            einst = KARTE.einstellungen(
+                "de" if self.ka_sprache.get() == "Deutsch" else "en",
+                KARTE.versatz_pc() if self.ka_zeit.get() else None,
+                self.ka_verw.get(), self.ka_pin.get(), self.ka_wert.get(),
+                self.ka_assi.get())
+        except KARTE.KartenFehler as e:
+            self._meldung("showerror", self.t["ka_f_" + e.grund])
+            return
+        if bestaetigt is None:
+            from tkinter import messagebox
+            bestaetigt = messagebox.askyesno(
+                TITEL, self.t["ka_frage"] % self._ka_name(k))
+        if not bestaetigt:
+            return
+        self._lauf_starten("karte", KARTE.KartenLauf(
+            k["wurzel"], einst, self.ka_auto.get(), paket))
+
+    def _ka_fehler(self, st):
+        g = self.t.get("ka_f_" + (st.get("grund") or ""))
+        if g and "%s" in g:
+            g = g % st.get("zusatz")
+        self._meldung("showerror", g or "%s: %s" % (
+            self.t["fehler"], st.get("fehlertext")))
+
+    def _ka_ende(self, st):
+        t = self.t
+        if st.get("phase") == "fehler":
+            self._ka_fehler(st)
+        elif st.get("phase") == "angehalten":
+            self.ka_text.configure(text="")
+            self._meldung("showinfo", t["ka_angehalten"])
+        else:
+            if self.taskleiste:
+                self.taskleiste.blinken()
+            self.root.bell()
+            self._meldung("showinfo", t[
+                "ka_fertig" if self.ka_auto.get() else "ka_fertig_ohne"]
+                % (st.get("build") or "?"))
+            if self.ka_verw.get() and self.ka_pin.get().strip():
+                # die PIN gleich merken, sonst fragt das Verbinden danach
+                self.einst["pin"] = self.ka_pin.get().strip()
+                einstellungen_schreiben(self.einst, self.einst_pfad)
+        self.ka_suchen()
+
+    # --------------------------------------------- neuere Fassungen
+    def neues_suchen(self):
+        if self.einst.get("neues", True) is False:
+            return
+
+        def fertig(d):
+            self.neu_pc, self.neu_build = d["pc"], d["build"]
+            self.neues_zeigen()
+        self.hintergrund(lambda: NEU.fragen(VERSION), fertig,
+                         lambda e: None)
+
+    def neues_zeigen(self):
+        if self.einst.get("neues", True) is False:
+            self.neu_pc, self.neu_build = None, 0
+        if self.neu_pc:
+            self.k_neu.configure(text=self.t["neu_pc"] % self.neu_pc,
+                                 text_color=F["gelb"])
+            self.k_neu.pack(side="bottom", fill="x", padx=12)
+        else:
+            self.k_neu.pack_forget()
+        if self.veraltet:
+            txt = self.t["veraltet_kurz"]
+        elif self.klient is not None and self.mister_build \
+                and self.neu_build > self.mister_build:
+            txt = self.t["neu_build"] % self.neu_build
+        else:
+            txt = ""
+        self.alt_hinweis.configure(text=txt)
+
+    def neues_ansehen(self):
+        if self.neu_pc:
+            webbrowser.open(NEU.SEITE % self.neu_pc)
+
+    def neues_schalten(self):
+        self.einst["neues"] = bool(self.neu_an.get())
+        einstellungen_schreiben(self.einst, self.einst_pfad)
+        self.neues_zeigen()
+        self.neues_suchen()
 
     # ------------------------------------------------------ Miniaturen
     def mi_stand_laden(self):
@@ -1978,7 +2714,13 @@ class App(object):
 
     # ------------------------------------------------------------ Laeufe
     def _teile(self, art):
-        return {"mini": (self.mi_balken, self.mi_text, self.mi_meld,
+        return {"karte": (self.ka_balken, self.ka_text, self.ka_meld,
+                          self.ka_k_stopp),
+                "sd": (self.sd_balken, self.sd_text, self.sd_meld,
+                       self.sd_k_stopp),
+                "sich": (self.si_balken, self.si_text, self.si_meld,
+                         self.si_k_stopp),
+                "mini": (self.mi_balken, self.mi_text, self.mi_meld,
                          self.mi_k_stopp),
                 "komplett": (self.mi_balken, self.mi_text, self.mi_meld,
                              self.mi_k_stopp),
@@ -1990,7 +2732,9 @@ class App(object):
     def _lauf_starten(self, art, lauf):
         self.lauf, self.lauf_art = lauf, art
         for k in (self.mi_k_start, self.mi_k_auftrag, self.cv_k_hoch,
-                  self.rom_k_hoch, self.mi_k_komplett):
+                  self.rom_k_hoch, self.mi_k_komplett, self.ka_k_start,
+                  self.ka_k_paket, self.sd_k_start, self.sd_k_paket,
+                  self.si_k_start, self.si_k_zurueck):
             k.configure(state="disabled")
         self._teile(art)[3].configure(state="normal")
         self._teile(art)[2].configure(text="")
@@ -2039,6 +2783,21 @@ class App(object):
 
     def _lauf_ende(self, art, st):
         t = self.t
+        if art in ("karte", "sd", "sich"):
+            if art == "karte":
+                self._ka_ende(st)
+            else:
+                self._sd_ende(art, st)
+            # was waehrend des Laufs gesperrt war, wieder frei
+            if self.klient is None:
+                self.mi_k_auftrag.configure(state="normal")
+                self.mi_k_komplett.configure(state="normal")
+            self.mi_stand_laden()
+            self._cv_zeigen()
+            self.rom_k_hoch.configure(
+                state="normal" if self.rom_liste else "disabled")
+            return
+        self.ka_zeigen()
         if st.get("phase") == "pin":
             self.pin_fragen(lambda: None)
         elif st.get("phase") == "fehler":
@@ -2131,6 +2890,9 @@ def windows_kennung():
 
 def main():
     multiprocessing.freeze_support()
+    if sys.argv[1:2] == [MISTER.KENNWORT]:
+        # die EXE startet sich selbst als Prozess fuer Dragend
+        MISTER.main(sys.argv[2:])
     windows_kennung()
     root, dnd = fenster_bauen()
     App(root, dnd=dnd)

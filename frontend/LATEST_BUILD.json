@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-473",
-  "summary": "Für Streamer: Tasten-Anzeige, Timer, Todeszähler und Chat-Abstimmung. Auf der Röhre gleitet die Auswahl, Beenden geht schneller, Zeitmaschine und Zufalls-Zock sind leiser.",
-  "details": "BUILD 473. Neu: fe/streamer.py mit Tasten-Anzeige, Timer, Todeszähler und Twitch-Abstimmung im Zufalls-Zock, eingestellt unter /admin, bedient unter /steuern, alles ab Werk aus. Dragend-OSD Beta 4: Auswahl gleitet auf der Röhre (gleiten.py), Beenden in rund 1,5 s. Der Abschied vom Town-Bot läuft nebenher. Erklärtext im Dialog Miniaturen bei 320x240. Dragend PC 1.5, Town-Bot 2.3 mit den neuen Menüwegen."
+  "build_id": "2026-11-28-475",
+  "summary": "Das Menü läuft auf HDMI immer in voller Auflösung. Dragend bietet nur noch neuere Builds an. Neu für den PC: Dragend PC 1.7 richtet die SD-Karte ein, rechnet Miniaturen und sichert Spielstände.",
+  "details": "BUILD 475. Der Update-Hinweis vergleicht die Buildnummer mit der eigenen und bietet keinen älteren oder schon installierten Build mehr an. Aus Build 474: Menü-Auflösung halb und viertel entfernt, mit einem Weg zurück auf voll, dazu Dragend PC 1.7 mit den Seiten Einrichten und SD-Karte."
 }
