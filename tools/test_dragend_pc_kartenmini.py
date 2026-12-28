@@ -40,7 +40,7 @@ import dragend_pc_mister as M                            # noqa: E402
 import dragend_pc_sicherung as S                         # noqa: E402
 
 try:
-    from PIL import Image
+    from PIL import Image, ImageChops
 except ImportError:
     Image = None
 fails = []
@@ -71,8 +71,12 @@ def lesen(w, p):
 
 
 def bild(b=300, h=420, art="PNG"):
+    """Wie ein Foto: weiche Verlaeufe mit feinem Korn."""
     a = io.BytesIO()
-    Image.effect_noise((b, h), 60).convert("RGB").save(a, art)
+    v = Image.linear_gradient("L")
+    Image.merge("RGB", [ImageChops.add(
+        x.resize((b, h)), Image.effect_noise((b, h), 2), 1, -128)
+        for x in (v, v.rotate(90), Image.radial_gradient("L"))]).save(a, art)
     return a.getvalue()
 
 
@@ -331,11 +335,22 @@ def test_lauf():
                               ab["scharf"])
             kopf, mass = mini.get(name, (None, None))
             soll = VW.miniatur_mass(bb, bh, k["b"], k["h"])
-            if name != k["k"] or (kopf, mass) != (
-                    (b"ART1", tuple(soll)) if soll else (b"ARTO", (0, 0))):
+            if name != k["k"] or mass != (tuple(soll) if soll else (0, 0)) \
+                    or kopf not in ((b"ART1", b"JPG1") if soll
+                                    else (b"ARTO",)):
                 falsch.append((ms, k, kopf, mass))
-    check("Name und Masse jeder Miniatur (%d)" % geprueft,
+        # 1.8: grosse Miniaturen als JPEG, wie der MiSTer sie schreibt
+        with open(p, "rb") as d:
+            for name, inhalt in KM.KERN.eintrag_rechnen(
+                    (d.read(), ks, ab["scharf"], True)):
+                if lesen(w, "frontend/thumb_cache/hd/%s/%s.art" % (
+                        name[:2], name)) != inhalt:
+                    falsch.append((ms, name, "Inhalt"))
+    check("Name, Masse und Inhalt jeder Miniatur (%d)" % geprueft,
           not falsch and geprueft >= 18, falsch[:4])
+    arten = [v[0] for v in mini.values()]
+    check("grosse Miniaturen liegen als JPEG auf der Karte",
+          arten.count(b"JPG1") >= 6, {a: arten.count(a) for a in arten})
     GEHOLT[:] = []
     st = lauf(w)
     check("zweiter Lauf: nichts zu tun, kein Netz", st["phase"] == "fertig"
@@ -668,7 +683,7 @@ def test_bau():
             "dragend_pc_sicherung")) and all(
                 "fe%ssicherung.py;." % x in t
                 for t, x in ((wf, "/"), (bat, "\\"))))
-    check("Version 1.7", 'VERSION = "1.7"' in q)
+    check("Version 1.8", 'VERSION = "1.8"' in q)
     texte = None
     for k in ast.parse(q).body:
         if isinstance(k, ast.Assign) and getattr(

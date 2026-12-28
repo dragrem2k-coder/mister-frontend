@@ -120,7 +120,7 @@ check("miniatur_bauen(scharf=True) nimmt das scharfe Verfahren",
 
 import dragend_miniaturen as PROG                          # noqa: E402
 import io as _io                                            # noqa: E402
-from PIL import Image as _Image                             # noqa: E402
+from PIL import Image as _Image, ImageChops as _Chops         # noqa: E402
 _b = _io.BytesIO()
 _Image.frombytes("RGB", (90, 120), bytes(random.getrandbits(8)
                                          for _ in range(90 * 120 * 3))
@@ -137,6 +137,77 @@ _q = open(PROG.__file__, encoding="utf-8").read()
 check("Programm: liest 'scharf' aus dem Auftrag und gibt es weiter",
       'self.scharf = bool(daten.get("scharf"))' in _q
       and _q.count("self.scharf)") == 2)
+
+# ---------------------------------------------------------------------------
+print("Test 3c: PNG mit beschaedigtem Beiwerk (Dragend PC 1.8)")
+# ---------------------------------------------------------------------------
+# NUTZER: zwei von 900 Covern zaehlten als Fehler. Das Farbprofil hatte eine
+# falsche Pruefsumme, das Bild war heil, und Pillow lehnte die Datei ab.
+
+
+def _stueck(art, inhalt, heil=True):
+    crc = zlib.crc32(art + inhalt) ^ (0 if heil else 1)
+    return struct.pack(">I", len(inhalt)) + art + inhalt + struct.pack(
+        ">I", crc)
+
+
+def _oeffnet(daten):
+    try:
+        return KERN.bild_lesen(daten)
+    except Exception:                                    # noqa: BLE001
+        return None
+
+
+def _pillow(daten):
+    try:
+        _Image.open(_io.BytesIO(daten)).load()
+        return True
+    except Exception:                                    # noqa: BLE001
+        return False
+
+
+_heil = _b.getvalue()
+_nach_ihdr = 8 + 25                         # Kennung und IHDR
+_profil = b"icc\0\0" + zlib.compress(b"x" * 300)
+_kaputt = (_heil[:_nach_ihdr] + _stueck(b"iCCP", _profil, False)
+           + _heil[_nach_ihdr:])
+check("Vorbedingung: Pillow lehnt das beschaedigte Farbprofil ab",
+      _pillow(_heil) and not _pillow(_kaputt))
+check("Farbprofil beschaedigt: dieselben Bildpunkte wie ohne",
+      _oeffnet(_kaputt) == (_w, _h, _pix))
+_text = (_heil[:_nach_ihdr]
+         + _stueck(b"zTXt", b"t\0\0" + zlib.compress(b"y" * (3 << 20)))
+         + _heil[_nach_ihdr:])
+check("riesiger Textblock: dieselben Bildpunkte",
+      not _pillow(_text) and _oeffnet(_text) == (_w, _h, _pix))
+_pal = _Image.new("P", (20, 10), 1)
+_pal.putpalette([9, 8, 7, 200, 100, 50] + [0] * 762)
+_pb = _io.BytesIO()
+_pal.save(_pb, "PNG", transparency=1)
+_pb = _pb.getvalue()
+_pal_kaputt = (_pb[:_nach_ihdr] + _stueck(b"iCCP", _profil, False)
+               + _pb[_nach_ihdr:])
+check("Farbtabelle und Durchsichtigkeit bleiben erhalten",
+      _oeffnet(_pal_kaputt) == _oeffnet(_pb)
+      and _oeffnet(_pb)[2][:4] == bytes((50, 100, 200, 0)))
+_i = _kaputt.index(b"IDAT") + 40
+_idat = _kaputt[:_i] + bytes((_kaputt[_i] ^ 255,)) + _kaputt[_i + 1:]
+check("Bilddaten beschaedigt: bleibt ein Fehler", _oeffnet(_idat) is None)
+check("mitten im Bild abgebrochen: bleibt ein Fehler",
+      _oeffnet(_kaputt[:len(_kaputt) // 2]) is None
+      and KERN.png_ohne_beiwerk(_kaputt[:len(_kaputt) // 2]) is None)
+check("kein Bild: bleibt ein Fehler, auch leer",
+      _oeffnet(b"kein Bild") is None and _oeffnet(b"") is None
+      and KERN.png_ohne_beiwerk(b"\xff\xd8\xff" + _heil[3:]) is None)
+check("Programm: alle Kaesten eines solchen Covers werden gerechnet",
+      KERN.eintrag_rechnen((_kaputt, _k, False))
+      == KERN.eintrag_rechnen((_heil, _k, False)))
+_auf = []
+_echt = KERN.png_ohne_beiwerk
+KERN.png_ohne_beiwerk = lambda d: _auf.append(1) or _echt(d)
+_oeffnet(_heil)
+check("heile Bilder gehen den Weg wie bisher", not _auf)
+KERN.png_ohne_beiwerk = _echt
 
 # ---------------------------------------------------------------------------
 print("Test 4: Vergroessern - 20 Zufallsbilder, Byte fuer Byte")
@@ -189,6 +260,110 @@ bekommen = KERN.cache_pfad(ART.THUMB_CACHE_BASE, False, schluessel)
 check("SD-Pfad identisch", erwartet == bekommen,
       "" if erwartet == bekommen else "%s gegen %s" % (erwartet, bekommen))
 ART.thumb_cache_modus_setzen(True)
+
+# ---------------------------------------------------------------------------
+print("Test 6b: grosse Miniaturen als JPEG, wie der MiSTer (1.8)")
+# ---------------------------------------------------------------------------
+check("Schwelle und Guete wie in fe/art.py",
+      (KERN.JPEG_AB_BYTES, KERN.JPEG_GUETE)
+      == (ART.THUMB_JPEG_AB_BYTES, ART.THUMB_JPEG_GUETE)
+      and ART.THUMB_PACKSTUFE == 1)
+_rnd = random.Random(18)
+# ein "Foto": weiche Verlaeufe mit etwas Korn, blau und rot verschieden
+_F = (300, 400)
+_foto = bytearray()
+for _y in range(_F[1]):
+    for _x in range(_F[0]):
+        _foto += bytes((40 + _x // 3 + _rnd.randrange(6),
+                        60 + _y // 4 + _rnd.randrange(6),
+                        200 - _x // 4 + _rnd.randrange(6), 255))
+_foto = bytes(_foto)
+_alt = KERN.miniatur_packen(_F[0], _F[1], _foto)
+_neu = KERN.miniatur_packen(_F[0], _F[1], _foto, True)
+check("ohne jpeg=True bleibt alles wie bisher",
+      _alt == KERN.art_bytes(_F[0], _F[1], _foto))
+check("Foto: JPG1 mit denselben Massen, hoechstens halb so gross",
+      _neu[:8] == b"JPG1" + struct.pack("<HH", *_F)
+      and len(_neu) * 2 <= len(zlib.compress(_foto, 1)),
+      "%d gegen %d KB" % (len(_neu) // 1024, len(_alt) // 1024))
+_im = _Image.open(_io.BytesIO(_neu[8:]))
+_zur = _im.convert("RGB").tobytes("raw", "BGR")
+_soll = bytes(b for i, b in enumerate(_foto) if i % 4 != 3)
+_fehler = [abs(a - b) for a, b in zip(_zur, _soll)]
+check("Farben und Reihenfolge stimmen (Blau zuerst), kaum Verlust",
+      _im.size == _F and max(_fehler) <= 14
+      and sum(_fehler) / len(_fehler) < 1.5,
+      "groesster %d, Schnitt %.2f" % (max(_fehler),
+                                      sum(_fehler) / len(_fehler)))
+check("Farbe nicht verkleinert gespeichert (4:4:4), kein Progressiv",
+      [x[1:3] for x in _im.layer] == [(1, 1)] * 3
+      and not _im.info.get("progressive"))
+_leer = bytearray(_foto)
+_leer[3::4] = bytes(len(_foto) // 4)
+check("viertes Byte 0 wie nach jedem Verkleinern: trotzdem JPEG",
+      KERN.miniatur_packen(_F[0], _F[1], _leer, True)[8:] == _neu[8:])
+_klein = _foto[:300 * 40 * 4]
+check("kleine Miniatur: bleibt verlustfrei",
+      len(zlib.compress(_klein, 1)) < KERN.JPEG_AB_BYTES
+      and KERN.miniatur_packen(300, 40, _klein, True)[:4] == b"ART1")
+_rausch = bytes(255 if i % 4 == 3 else _rnd.getrandbits(8)
+                for i in range(200 * 200 * 4))
+check("Rauschen, JPEG spart nichts: bleibt verlustfrei",
+      KERN.miniatur_packen(200, 200, _rausch, True)[:4] == b"ART1")
+_p2 = _io.BytesIO()
+# weiche Verlaeufe mit feinem Korn, wie ein Foto
+_v = _Image.linear_gradient("L")
+_Image.merge("RGB", [_Chops.add(x.resize(_F), _Image.effect_noise(_F, 2),
+                                1, -128)
+                     for x in (_v, _v.rotate(90),
+                               _Image.radial_gradient("L"))]).save(
+    _p2, "PNG")
+_k2 = [{"k": "a", "b": 280, "h": 380}, {"k": "b", "b": 700, "h": 900},
+       {"k": "c", "b": 300, "h": 400}]
+check("eintrag_rechnen: verkleinert und vergroessert als JPEG, Marke bleibt",
+      [i[:4] for _, i in KERN.eintrag_rechnen(
+          (_p2.getvalue(), _k2, False, True))] == [b"JPG1", b"JPG1", b"ARTO"]
+      and [i[:4] for _, i in KERN.eintrag_rechnen(
+          (_p2.getvalue(), _k2, False))] == [b"ART1", b"ART1", b"ARTO"])
+
+# Der MiSTer sagt erst ab Build 476, dass er JPEG annimmt
+import dragend_pc_arbeit as _ARB                            # noqa: E402
+
+
+class _Stelle(object):
+    def __init__(self, jpeg=None):
+        self.ab = []
+        self.st = {"da": True, "passt": True, "cover": 1, "scharf": False}
+        if jpeg is not None:
+            self.st["jpeg"] = jpeg
+
+    def miniaturen(self):
+        return self.st
+
+    def teil(self, von, anzahl, pfade=False):
+        return [{"i": 0, "name": "x", "k": _k2[:1]}]
+
+    def quelle(self, i):
+        return _p2.getvalue()
+
+    def miniatur_ablegen(self, i, k, daten):
+        self.ab.append(bytes(daten[:4]))
+        return "neu"
+
+    def miniaturen_ende(self, neu):
+        pass
+
+
+def _laufen(stelle):
+    lauf = _ARB.MiniaturLauf(stelle, prozesse=0, faeden=1)
+    lauf._lauf()
+    return stelle.ab
+
+
+check("JPEG nur, wenn die Gegenstelle es annimmt",
+      _laufen(_Stelle(True)) == [b"JPG1"]
+      and _laufen(_Stelle(False)) == [b"ART1"]
+      and _laufen(_Stelle()) == [b"ART1"])
 
 # ---------------------------------------------------------------------------
 print("Test 7: miniatur_bauen() trifft dieselben Entscheidungen")

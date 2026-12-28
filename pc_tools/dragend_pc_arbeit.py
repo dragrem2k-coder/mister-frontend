@@ -147,11 +147,15 @@ class MiniaturLauf(_Lauf):
         ENDE = object()
         pool = _pool_bauen(self.prozesse)
 
+        # 1.8: grosse Miniaturen gleich als JPEG, wenn die Gegenstelle das
+        # annimmt (die Karte immer, der MiSTer uebers Netz ab Build 476)
+        jpeg = bool(st.get("jpeg"))
+
         def rechnen(daten, kaesten):
+            args = (daten, kaesten, scharf, jpeg)
             if pool is None:
-                return KERN.eintrag_rechnen((daten, kaesten, scharf))
-            return pool.submit(KERN.eintrag_rechnen,
-                               (daten, kaesten, scharf)).result()
+                return KERN.eintrag_rechnen(args)
+            return pool.submit(KERN.eintrag_rechnen, args).result()
 
         def arbeiter():
             while True:

@@ -38,10 +38,19 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 - **Update-Hinweis:** Dragend bietet nur noch Builds an, die neuer sind als der
   eigene. Vorher konnte es auch einen älteren oder genau den schon
   installierten Build anbieten.
+- **Miniaturen vom PC:** Dragend nimmt sie auch übers Netz in der kleinen Fassung
+  an, in der es sie selbst ablegt. Dazu braucht es Dragend PC 1.8.
 - **Leiser:** Zeitmaschine und Zufalls-Zock.
 - **Beenden geht schneller,** wenn der Town-Bot nicht erreichbar ist.
 - **Röhre:** Der Dialog „Miniaturen werden vorbereitet“ zeigt seine Erklärung jetzt
   auch bei 320x240.
+- **Dragend PC 1.8:**
+  - Miniaturen brauchen im Schnitt nur noch 139 statt 344 KB und laden am
+    MiSTer in 31 statt 42 ms (gemessen an 60 großen Miniaturen). Das Programm
+    legt sie jetzt so ab, wie der MiSTer es selbst tut: auf der SD-Karte
+    immer, übers Netz ab Build 476.
+  - Cover mit einem beschädigten Farbprofil zählen nicht mehr als Fehler. Das
+    Programm rechnet ihre Miniaturen wie alle anderen.
 - **Dragend PC 1.7: Cover und Miniaturen direkt auf der SD-Karte.** Neue Seite
   *SD-Karte*: Die Karte steckt im PC, das Programm lädt die fehlenden Cover und
   rechnet die Miniaturen für alle Spiele darauf. Spiele auf einer USB-Platte

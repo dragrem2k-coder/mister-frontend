@@ -165,6 +165,35 @@ def art_bytes(tw, th, pix):
     return b"ART1" + struct.pack("<HH", tw, th) + zlib.compress(pix, 6)
 
 
+# Dieselben Werte wie in fe/art.py, der Test vergleicht sie.
+JPEG_AB_BYTES = 64 * 1024
+JPEG_GUETE = 97
+
+
+def miniatur_packen(tw, th, pix, jpeg=False):
+    """Der Inhalt einer Miniatur-Datei. jpeg=True waehlt wie der MiSTer
+    selbst (_thumb_cache_put() in fe/art.py): grosse Miniaturen als JPEG,
+    wenn das mindestens die Haelfte spart, sonst verlustfrei.
+
+    GEMESSEN AM MISTER (Dragend PC 1.8, 60 echte Miniaturen, kalt von der
+    Karte): 139 statt 344 KB, laden 31 statt 42 ms.
+
+    Das vierte Byte geht dabei verloren. Es ist nur Fuellung: Nach dem
+    Verkleinern steht dort immer 0, und der MiSTer verwirft es genauso."""
+    pix = bytes(pix)
+    if jpeg:
+        # Stufe 1 wie der MiSTer: Ihre Groesse entscheidet
+        gross = len(zlib.compress(pix, 1))
+        if gross >= JPEG_AB_BYTES:
+            from PIL import Image
+            aus = io.BytesIO()
+            Image.frombuffer("RGB", (tw, th), pix, "raw", "BGRX", 0, 1).save(
+                aus, "JPEG", quality=JPEG_GUETE, subsampling=0)
+            if aus.tell() * 2 <= gross:
+                return b"JPG1" + struct.pack("<HH", tw, th) + aus.getvalue()
+    return art_bytes(tw, th, pix)
+
+
 def cache_pfad(cache_basis, hd, key):
     """<cache>/<hd|sd>/<zwei Zeichen>/<schluessel>.art"""
     return "%s/%s/%s/%s.art" % (cache_basis, "hd" if hd else "sd",
@@ -174,6 +203,46 @@ def cache_pfad(cache_basis, hd, key):
 # --------------------------------------------------------------------------
 # Bild lesen
 # --------------------------------------------------------------------------
+# Was ein PNG zum Anzeigen braucht. Alles andere ist Beiwerk.
+PNG_NOETIG = (b"IHDR", b"PLTE", b"tRNS", b"IDAT", b"IEND")
+
+
+def png_ohne_beiwerk(daten):
+    """Dasselbe PNG ohne Farbprofil, Texte und andere Zusatzangaben, None
+    wenn es keins ist oder abbricht. Die Pruefsummen der Bilddaten bleiben
+    stehen, ein wirklich kaputtes Bild faellt also weiter auf."""
+    if daten[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    raus, pos = [daten[:8]], 8
+    while pos + 12 <= len(daten):
+        ende = pos + 12 + struct.unpack(">I", daten[pos:pos + 4])[0]
+        art = daten[pos + 4:pos + 8]
+        if art in PNG_NOETIG:
+            raus.append(daten[pos:ende])
+        if art == b"IEND":
+            return b"".join(raus)
+        pos = ende
+    return None
+
+
+def bild_oeffnen(daten):
+    """Image.open() fuer JPG- und PNG-Bytes, nachsichtig bei Beiwerk.
+
+    Zwei von 900 Covern aus der Quelle (Dragend PC 1.8, an der Karte des
+    Nutzers gefunden) tragen ein Farbprofil mit falscher Pruefsumme. Pillow
+    lehnt deswegen das ganze Bild ab, obwohl es heil ist. Erst wenn das
+    Oeffnen scheitert, kommt der zweite Versuch ohne Beiwerk: Alle anderen
+    Bilder gehen genau den Weg wie bisher."""
+    from PIL import Image
+    try:
+        return Image.open(io.BytesIO(daten))
+    except Exception:                                    # noqa: BLE001
+        nackt = png_ohne_beiwerk(daten)
+        if nackt is None:
+            raise
+        return Image.open(io.BytesIO(nackt))
+
+
 def bild_lesen(daten):
     """Bilddaten zu (breite, hoehe, BGRA-Bytes).
 
@@ -193,7 +262,7 @@ def bild_lesen(daten):
             raise ValueError("ART1-Datei kaputt")
         return w, h, pix
     from PIL import Image
-    img = Image.open(io.BytesIO(daten))
+    img = bild_oeffnen(daten)
     if img.mode != "RGBA":
         img = img.convert("RGBA")
     w, h = img.size
@@ -201,7 +270,7 @@ def bild_lesen(daten):
     return w, h, Image.merge("RGBA", (b, g, r, a)).tobytes()
 
 
-def miniatur_bauen(w, h, pix, max_w, max_h, scharf=False):
+def miniatur_bauen(w, h, pix, max_w, max_h, scharf=False, jpeg=False):
     """Eine Miniatur fuer einen Kasten - dieselbe Fallunterscheidung wie
     _prewarm_aus_gelesenem() in fe/art.py.
 
@@ -216,7 +285,7 @@ def miniatur_bauen(w, h, pix, max_w, max_h, scharf=False):
             # nur eine acht Byte grosse Marke statt einer Kopie.
             return MARKE_ORIGINAL_PASST
         sw, sh, out = hochskalieren(pix, w, h, scale)
-        return art_bytes(sw, sh, bytes(out))
+        return miniatur_packen(sw, sh, out, jpeg)
     ziel = zielmass(w, h, max_w, max_h)
     if not ziel:
         return None
@@ -227,15 +296,16 @@ def miniatur_bauen(w, h, pix, max_w, max_h, scharf=False):
         data = verkleinern_flaechenmittel(pix, w, h, tw, th)
     if data is None:
         return None
-    return art_bytes(tw, th, data)
+    return miniatur_packen(tw, th, data, jpeg)
 
 
 def eintrag_rechnen(args):
     """Ein Cover mit allen seinen Kaesten - fuer einen Rechenprozess
-    (Build 391, Dragend PC). args = (daten, kaesten, scharf); Rueckgabe
-    [(schluessel, dateibytes oder None)]."""
-    daten, kaesten, scharf = args
+    (Build 391, Dragend PC). args = (daten, kaesten, scharf[, jpeg]);
+    Rueckgabe [(schluessel, dateibytes oder None)]."""
+    daten, kaesten, scharf = args[:3]
+    jpeg = len(args) > 3 and args[3]
     w, h, pix = bild_lesen(daten)
     return [(k["k"], miniatur_bauen(w, h, pix, k["b"], k["h"],
-                                    scharf=scharf))
+                                    scharf=scharf, jpeg=jpeg))
             for k in kaesten]

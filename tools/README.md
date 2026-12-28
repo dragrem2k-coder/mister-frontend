@@ -16705,3 +16705,38 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Fehlt auf einer Seite die Nummer, gilt jede andere Kennung als neu, wie frueher.
 - Das Protokoll nennt jetzt auch den eigenen Build.
 - PRUEFUNG: `test_update_check.py`, Test 4 und 5.
+
+## Nachtrag Dragend PC 1.8: kleinere Miniaturen, beschaedigte Farbprofile
+
+- Auf der SD-Karte schreibt das PC-Programm grosse Miniaturen als `JPG1`, nach
+  derselben Regel wie `_thumb_cache_put()` (ab 64 KB, Guete 97, 4:4:4, nur wenn
+  es die Haelfte spart): `miniatur_packen()` in `dragend_kern.py`. Gemessen am
+  MiSTer, 60 echte Miniaturen, kalt von der Karte, viermal im Wechsel: 139 statt
+  344 KB, lesen und auspacken 28,8 bis 32,6 statt 41,4 bis 43,2 ms.
+- Ob die Gegenstelle JPEG annimmt, sagt ihr Stand (`miniaturen()`, Feld
+  `jpeg`): die Karte immer, der MiSTer uebers Netz ab Build 476. Fehlt die
+  Angabe, kommt `ART1` wie frueher.
+- Das vierte Byte einer verkleinerten Miniatur ist immer 0. Es sagt nichts ueber
+  Durchsichtigkeit.
+
+- Am ersten echten Kartenlauf gefunden: 2 von 900 Covern aus der Quelle tragen
+  ein Farbprofil (`iCCP`) mit falscher Pruefsumme. Pillow lehnt dann das ganze
+  Bild ab. `bild_oeffnen()` in `dragend_kern.py` versucht es bei einem PNG ein
+  zweites Mal ohne Beiwerk (`png_ohne_beiwerk()`). Beschaedigte Bilddaten
+  bleiben ein Fehler. Bewusst NICHT `ImageFile.LOAD_TRUNCATED_IMAGES`: Damit
+  wuerden auch halb geladene Cover angenommen.
+- Bilder im PC-Programm immer mit `bild_oeffnen()` oeffnen.
+- PRUEFUNG: `test_pc_kern.py`, Test 3c, und `test_dragend_pc_cover.py`.
+
+## Nachtrag Build 476: Miniaturen als JPEG auch uebers Netz
+
+- `MiniaturAuftrag` in `fe/verwaltung.py` nimmt `JPG1` an und sagt es in
+  `stand()` (`jpeg`, nur mit libturbojpeg). `_jpeg_pruefen()` liest erst die
+  Masse aus dem Kopf (`_masse_lesen()`, der Kern von `bild_masse()`) und packt
+  dann einmal ganz aus, mit derselben Bibliothek wie spaeter `fe/art.py`.
+- Am MiSTer gemessen: annehmen, pruefen und ablegen 24 bis 33 ms je Miniatur,
+  mit `ART1` 28 bis 35 ms.
+- Der Browser rechnet weiter `ART1`, das alte Programm `dragend_miniaturen.py`
+  auch. Der MiSTer stellt solche Dateien wie bisher selbst um.
+- PRUEFUNG: `test_miniaturen_jpeg_476.py` (am PC liest Pillow statt der
+  Bibliothek), `test_miniaturen_browser.py`.

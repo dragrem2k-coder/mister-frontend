@@ -64,7 +64,7 @@ import dragend_pc_kartenmini as KMINI                    # noqa: E402
 import dragend_pc_sicherung as SICH                      # noqa: E402
 import dragend_pc_mister as MISTER                       # noqa: E402
 
-VERSION = "1.7"
+VERSION = "1.8"
 # Ab diesem Frontend-Build kann der MiSTer alles, was das Programm fragt
 # (er meldet seinen Build seit 394 in /api/info). Aelter: Hinweis.
 MINDEST_BUILD = 394
@@ -607,9 +607,8 @@ def miniatur_bild(roh, breite=MINI_B, hoehe=MINI_H):
     if not roh:
         return None
     try:
-        import io
-        from PIL import Image
-        b = Image.open(io.BytesIO(roh))
+        import dragend_kern
+        b = dragend_kern.bild_oeffnen(roh)
         b.thumbnail((breite, hoehe))
         return b.convert("RGB")
     except Exception:                                    # noqa: BLE001

@@ -5345,7 +5345,7 @@ Farbwählern, Vorschau, Kontrast-Warnung, Export und Import (siehe 8g-2).
 Was die Verwaltung im Browser kann, als eigenes Programm – und dazu ein
 paar Dinge, die ein Programm besser kann.
 
-**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v1.7](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.7) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
+**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v1.8](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.8) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
 einzelne Datei, keine Installation. Windows warnt beim ersten Start
 womöglich („unbekannter Herausgeber“): *Weitere Informationen →
 Trotzdem ausführen*. Ohne EXE (auch Linux und Mac): im Ordner
@@ -5387,7 +5387,9 @@ der MiSTer muss dabei nicht laufen.
 
 Vorhandene Cover und Miniaturen bleiben. *Anhalten* geht jederzeit, ein neuer
 Lauf macht weiter. 300 MB bleiben auf der Karte frei. Gerechnet wird für HDMI in
-1080p. Die kleinen Bilder für eine Röhre rechnet weiter der MiSTer.
+1080p. Die kleinen Bilder für eine Röhre rechnet weiter der MiSTer. Seit 1.8
+belegen die Miniaturen weniger als die Hälfte des Platzes und laden schneller,
+übers Netz ab Build 476.
 
 **Sicherung auf den PC (seit Dragend PC 1.7):** ebenfalls auf der Seite
 *SD-Karte*. **Jetzt sichern** legt eine ZIP im Ordner *Dokumente →

@@ -35,10 +35,19 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
   Picture & CRT* shows *Menu resolution back to full* once.
 - **Update notice:** Dragend only offers builds that are newer than your own.
   Before, it could also offer an older one or the very build you had installed.
+- **Thumbnails from the PC:** Dragend now also accepts them over the network in
+  the small form it uses itself. This needs Dragend PC 1.8.
 - **Quieter:** time machine and Random Pick.
 - **Closing is faster** when the Town bot cannot be reached.
 - **CRT:** the "Preparing cover thumbnails" dialog now shows its explanation at 320x240
   too.
+- **Dragend PC 1.8:**
+  - Thumbnails now take 139 instead of 344 KB on average and load in 31 instead
+    of 42 ms on the MiSTer (measured with 60 large thumbnails). The program now
+    stores them the way the MiSTer does itself: always on the SD card, over the
+    network from build 476 on.
+  - Covers with a damaged colour profile no longer count as errors. The program
+    computes their thumbnails like all the others.
 - **Dragend PC 1.7: covers and thumbnails directly on the SD card.** New page *SD
   card*: with the card in the PC, the program fetches the missing covers and
   computes the thumbnails for all games on it. Games on a USB drive work too.

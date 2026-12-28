@@ -4849,7 +4849,7 @@ pickers, preview, contrast warning, export and import (see 8g-2).
 What the browser management can do, as a program of its own – plus a
 few things a program does better.
 
-**Download:** [Dragend-PC.exe in its own release pc-v1.7](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.7) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
+**Download:** [Dragend-PC.exe in its own release pc-v1.8](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.8) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
 installation. Windows may warn on the first start ("unknown publisher"):
 *More info → Run anyway*. Without the EXE (also Linux and Mac): in the
 `pc_tools` folder run `python3 dragend_pc.py` (plus `pip install pillow
@@ -4889,7 +4889,9 @@ to run.
 
 Existing covers and thumbnails stay. You can *Stop* at any time, a new run
 carries on. 300 MB are kept free on the card. The thumbnails are for HDMI at
-1080p. The small pictures for a CRT are still computed by the MiSTer.
+1080p. The small pictures for a CRT are still computed by the MiSTer. Since 1.8
+the thumbnails take less than half the space and load faster, over the network
+from build 476 on.
 
 **Backup to the PC (since Dragend PC 1.7):** also on the page *SD card*. **Back
 up now** creates a ZIP in the folder *Documents → Dragend-Sicherung*; choose

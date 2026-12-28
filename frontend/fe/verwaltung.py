@@ -56,6 +56,7 @@ ohnehin fuehrt.
 
 Nur Standardbibliothek; Python 3.9.
 """
+import io
 import ipaddress
 import json
 import os
@@ -1241,45 +1242,76 @@ def bild_masse(pfad):
     den ECHTEN Massen der Datei - wie original_lesen())."""
     try:
         with open(pfad, "rb") as f:
-            kopf = f.read(26)
-            if kopf[:4] == b"ART1" and len(kopf) >= 8:
-                w, h = struct.unpack("<HH", kopf[4:8])
-                return (w, h) if w > 0 and h > 0 else None
-            if kopf[:8] == b"\x89PNG\r\n\x1a\n" and kopf[12:16] == b"IHDR":
-                w, h = struct.unpack(">II", kopf[16:24])
-                return (w, h) if 0 < w <= 65535 and 0 < h <= 65535 else None
-            if kopf[:2] != b"\xff\xd8":
-                return None
-            f.seek(2)
-            for _ in range(2000):
-                b = f.read(1)
-                while b and b != b"\xff":
-                    b = f.read(1)
-                while b == b"\xff":
-                    b = f.read(1)
-                if not b:
-                    return None
-                m = b[0]
-                if m == 0x01 or 0xD0 <= m <= 0xD8:
-                    continue                    # ohne Laengenangabe
-                if m in (0xD9, 0xDA):
-                    return None                 # Ende / Bilddaten: kein SOF
-                laenge = f.read(2)
-                if len(laenge) < 2:
-                    return None
-                n = struct.unpack(">H", laenge)[0]
-                if n < 2:
-                    return None
-                if 0xC0 <= m <= 0xCF and m not in (0xC4, 0xC8, 0xCC):
-                    sof = f.read(5)
-                    if len(sof) < 5:
-                        return None
-                    h, w = struct.unpack(">HH", sof[1:5])
-                    return (w, h) if w > 0 and h > 0 else None
-                f.seek(n - 2, 1)
+            return _masse_lesen(f)
     except (OSError, struct.error):
         return None
+
+
+def _masse_lesen(f):
+    """Der Kern von bild_masse(), fuer eine offene Datei am Anfang."""
+    kopf = f.read(26)
+    if kopf[:4] == b"ART1" and len(kopf) >= 8:
+        w, h = struct.unpack("<HH", kopf[4:8])
+        return (w, h) if w > 0 and h > 0 else None
+    if kopf[:8] == b"\x89PNG\r\n\x1a\n" and kopf[12:16] == b"IHDR":
+        w, h = struct.unpack(">II", kopf[16:24])
+        return (w, h) if 0 < w <= 65535 and 0 < h <= 65535 else None
+    if kopf[:2] != b"\xff\xd8":
+        return None
+    f.seek(2)
+    for _ in range(2000):
+        b = f.read(1)
+        while b and b != b"\xff":
+            b = f.read(1)
+        while b == b"\xff":
+            b = f.read(1)
+        if not b:
+            return None
+        m = b[0]
+        if m == 0x01 or 0xD0 <= m <= 0xD8:
+            continue                    # ohne Laengenangabe
+        if m in (0xD9, 0xDA):
+            return None                 # Ende / Bilddaten: kein SOF
+        laenge = f.read(2)
+        if len(laenge) < 2:
+            return None
+        n = struct.unpack(">H", laenge)[0]
+        if n < 2:
+            return None
+        if 0xC0 <= m <= 0xCF and m not in (0xC4, 0xC8, 0xCC):
+            sof = f.read(5)
+            if len(sof) < 5:
+                return None
+            h, w = struct.unpack(">HH", sof[1:5])
+            return (w, h) if w > 0 and h > 0 else None
+        f.seek(n - 2, 1)
     return None
+
+
+def _jpeg_lesbar():
+    try:
+        from fe import bildlib
+        return bool(bildlib.verfuegbar())
+    except Exception:                                    # noqa: BLE001
+        return False
+
+
+def _jpeg_pruefen(daten, soll):
+    """Eine Miniatur als JPEG (JPG1, Build 476): Erst die Masse aus dem
+    Kopf, dann einmal ganz auspacken. ValueError, wenn etwas nicht stimmt.
+
+    Ausgepackt wird mit derselben Bibliothek, mit der fe/art.py sie spaeter
+    liest: Was hier durchgeht, kann das Frontend anzeigen."""
+    if not _jpeg_lesbar():
+        raise ValueError("JPEG geht auf diesem Geraet nicht")
+    if daten[:2] != b"\xff\xd8" or daten[-2:] != b"\xff\xd9":
+        raise ValueError("kein ganzes JPEG")
+    if _masse_lesen(io.BytesIO(daten)) != tuple(soll):
+        raise ValueError("Masse im JPEG falsch (erwartet %dx%d)" % soll)
+    from fe import bildlib
+    erg = bildlib.decode_jpeg(daten)
+    if erg is None or tuple(erg[:2]) != tuple(soll):
+        raise ValueError("JPEG kaputt")
 
 
 def miniatur_mass(nw, nh, max_w, max_h):
@@ -1389,7 +1421,10 @@ class MiniaturAuftrag(object):
                 "miniaturen": sum(len(e.get("k") or []) for e in d["cover"]
                                   if isinstance(e, dict)),
                 "hd": bool(d.get("hd")), "scharf": bool(d.get("scharf")),
-                "algo": d.get("algo"), "passt": d.get("algo") == MINI_ALGO}
+                "algo": d.get("algo"), "passt": d.get("algo") == MINI_ALGO,
+                # Build 476: darf Dragend PC grosse Miniaturen als JPEG
+                # schicken? Aeltere Builds sagen nichts, dann kommt ART1.
+                "jpeg": _jpeg_lesbar()}
 
     def _pfad(self, d, k):
         return os.path.join(self.cache_basis(), "hd" if d.get("hd") else "sd",
@@ -1486,6 +1521,16 @@ class MiniaturAuftrag(object):
                                        % type(fehler).__name__))
         return raus
 
+    @staticmethod
+    def _zlib_pruefen(daten, n):
+        try:
+            z = zlib.decompressobj()
+            pix = z.decompress(daten, n + 1)
+            if len(pix) != n or not z.eof or z.unconsumed_tail:
+                raise ValueError("Bildpunkte passen nicht")
+        except zlib.error:
+            raise ValueError("Bildpunkte kaputt")
+
     def _ablegen(self, d, e, k, daten, masse):
         kasten = [x for x in (e.get("k") or [])
                   if self._kasten_gut(x) and x["k"] == k]
@@ -1501,19 +1546,16 @@ class MiniaturAuftrag(object):
             if bytes(daten) != b"ARTO\x00\x00\x00\x00":
                 raise ValueError("erwartet: die Marke (Original passt)")
         else:
-            if daten[:4] != b"ART1" or struct.unpack(
+            if daten[:4] not in (b"ART1", b"JPG1") or struct.unpack(
                     "<HH", bytes(daten[4:8])) != tuple(soll):
                 raise ValueError("Masse falsch (erwartet %dx%d)" % soll)
             n = soll[0] * soll[1] * 4
             if n > MINI_PIX_MAX:
                 raise ValueError("zu gross")
-            try:
-                z = zlib.decompressobj()
-                pix = z.decompress(bytes(daten[8:]), n + 1)
-                if len(pix) != n or not z.eof or z.unconsumed_tail:
-                    raise ValueError("Bildpunkte passen nicht")
-            except zlib.error:
-                raise ValueError("Bildpunkte kaputt")
+            if daten[:4] == b"JPG1":
+                _jpeg_pruefen(bytes(daten[8:]), soll)
+            else:
+                self._zlib_pruefen(bytes(daten[8:]), n)
         ziel = self._pfad(d, k)
         if os.path.exists(ziel):
             return "da"

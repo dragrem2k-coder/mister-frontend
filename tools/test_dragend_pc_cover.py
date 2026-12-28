@@ -29,7 +29,7 @@ GEPRUEFT WIRD:
      Lauf: nichts mehr zu laden. Ein altes Frontend (ohne Profil): klare
      Meldung, nichts geladen. Anhalten.
   4. Oberflaeche: Fortschrittstext je Abschnitt, Texte de/en, Knopf,
-     Bau (Workflow, bauen_pc.bat), Version 1.7.
+     Bau (Workflow, bauen_pc.bat), Version 1.8.
   5. Am MiSTer selbst bleibt alles wie es war (Boxarts nachladen,
      Miniaturen vorbereiten) - nur ergaenzt, nichts ersetzt.
 """
@@ -198,6 +198,20 @@ foto.save(_o, "PNG")
 durch = _o.getvalue()
 check("als_jpeg: durchsichtig bleibt PNG (auch wenn JPEG kleiner waere)",
       COVER.als_jpeg(durch) == (durch, "png"))
+# 1.8: Farbprofil mit falscher Pruefsumme, das Bild selbst ist heil
+_icc = b"iCCPicc\0\0" + b"x" * 20
+kaputt = (BILD_SMW[:33] + (len(_icc) - 4).to_bytes(4, "big") + _icc
+          + b"\0\0\0\0" + BILD_SMW[33:])
+try:
+    Image.open(io.BytesIO(kaputt))
+    _abgelehnt = False
+except Exception:                                        # noqa: BLE001
+    _abgelehnt = True
+check("als_jpeg und Vorschau: beschaedigtes Farbprofil stoert nicht",
+      _abgelehnt and COVER.als_jpeg(kaputt) == (jpg, art)
+      and PC.miniatur_bild(kaputt) is not None
+      and PC.miniatur_bild(kaputt).tobytes()
+      == PC.miniatur_bild(BILD_SMW).tobytes())
 flach = png(8, 8, rauschen=False)        # PNG ~70 Byte, JPEG mehr
 check("als_jpeg: waere das JPEG groesser, bleibt das PNG",
       COVER.als_jpeg(flach) == (flach, "png"))
@@ -422,8 +436,8 @@ check("Knopf und Start auf der Miniaturen-Seite",
       "self.mi_k_komplett = self._knopf(k2, t[\"ko_start\"]" in quelle
       and 'ARB.KomplettLauf(self.klient)' in quelle
       and '"komplett": (self.mi_balken' in quelle)
-check("Version 1.7 (SD-Karte, Hinweis auf neue Fassungen)",
-      PC.VERSION == "1.7")
+check("Version 1.8 (Cover mit beschaedigtem Farbprofil)",
+      PC.VERSION == "1.8")
 wf = open(os.path.join(_WURZEL, ".github", "workflows", "dragend_pc.yml"),
           encoding="utf-8").read()
 bat = open(os.path.join(_WURZEL, "pc_tools", "bauen_pc.bat"),

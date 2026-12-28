@@ -216,8 +216,8 @@ def als_jpeg(daten):
     if daten[:3] == b"\xff\xd8\xff":
         return daten, "jpeg"
     try:
-        from PIL import Image
-        with Image.open(io.BytesIO(daten)) as bild:
+        import dragend_kern
+        with dragend_kern.bild_oeffnen(daten) as bild:
             bild.load()
             if bild.mode in ("RGBA", "LA") or (
                     bild.mode == "P" and "transparency" in bild.info):

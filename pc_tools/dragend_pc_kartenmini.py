@@ -169,7 +169,8 @@ class KartenKlient(object):
         if a is None:
             return {"da": False}
         return {"da": True, "passt": True, "cover": len(a["cover"]),
-                "hd": a["hd"], "scharf": a["scharf"], "algo": a["algo"]}
+                "hd": a["hd"], "scharf": a["scharf"], "algo": a["algo"],
+                "jpeg": True}   # Dragend liest JPG1 seit Build 201
 
     def teil(self, von, anzahl, pfade=False):
         raus = []
