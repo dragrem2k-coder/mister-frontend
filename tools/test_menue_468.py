@@ -425,6 +425,7 @@ M.zeilen = lambda: [("Dragend-OSD: AN", "dosd_osd", None),
                     ("Original ueberspringen: AUS", "dosd_sofort", None)]
 M.aussehen = lambda: [("Roehre schaerfer: AN", "dosd_fein", None),
                       ("Blende: AN", "dosd_blende", None),
+                      ("Gleiten: AN", "dosd_gleiten", None),
                       ("Cover weich: AN", "dosd_weich", None)]
 M.video_geht = lambda: True
 M.video_stand = lambda: "beide"
@@ -447,8 +448,8 @@ check("Start & Updates: hinter dem Autostart",
                                        "dosd_sofort"],
       arten("sys_group_start"))
 check("Bild & Roehre: hinter Menue-Video",
-      arten("sys_group_picture")[:3] == ["crtmenu", "dosd_fein",
-                                         "dosd_blende"])
+      arten("sys_group_picture")[:4] == ["crtmenu", "dosd_fein",
+                                         "dosd_blende", "dosd_gleiten"])
 check("Aussehen: Cover weich einblenden",
       "dosd_weich" in arten("sys_group_look"))
 such = b["folders"][S]["items"]
@@ -473,7 +474,8 @@ check("zurueckgeholtes Dragend vor 468: vorn in Optionen, wie bisher",
       [e[1] for e in alt["folders"]["Optionen"]["items"]]
       == ["dosd_osd", "dosd_auto", "dosd_sofort", "y"]
       and [e[1] for e in alt["folders"]["Anzeige"]["items"]]
-      == ["crtmenu", "dosd_fein", "dosd_blende", "dosd_weich", "z"], alt)
+      == ["crtmenu", "dosd_fein", "dosd_blende", "dosd_gleiten",
+          "dosd_weich", "z"], alt)
 
 alt = {"folders": {TR.t("sys_group_info"): {"folders": {}, "items": [
     ("Video", "crtmenu", None)]}}, "items": []}
@@ -486,7 +488,8 @@ finally:
     sys.modules["fe.menue_ordnung"] = fe.menue_ordnung = gemerkt
 check("... und dort wird die Ordnung gar nicht erst gebraucht",
       [e[1] for e in alt["folders"][TR.t("sys_group_info")]["items"]]
-      == ["crtmenu", "dosd_fein", "dosd_blende", "dosd_weich"], alt)
+      == ["crtmenu", "dosd_fein", "dosd_blende", "dosd_gleiten",
+          "dosd_weich"], alt)
 
 # ---------------------------------------------------------------------
 print()

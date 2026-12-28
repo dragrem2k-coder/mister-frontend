@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dragend - Timer &amp; Tode</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#0d0f14;
+    color:#eef1f7;padding:18px;max-width:560px;margin:0 auto}
+  #titel{color:#9aa3b2;font-size:15px;min-height:22px;margin-bottom:14px;
+    text-align:center;overflow-wrap:anywhere}
+  .kasten{background:#161a22;border:1px solid #232936;border-radius:16px;
+    padding:18px;margin-bottom:16px;text-align:center}
+  .kasten span{color:#9aa3b2;font-size:13px;font-weight:700;
+    letter-spacing:.12em;text-transform:uppercase}
+  .kasten b{display:block;font-size:64px;line-height:1.15;margin:4px 0 14px;
+    font-variant-numeric:tabular-nums}
+  .reihe{display:flex;gap:10px}
+  button{flex:1;font-family:inherit;font-size:20px;font-weight:700;color:#eef1f7;
+    background:#2a3140;border:0;border-radius:12px;padding:18px 8px;
+    cursor:pointer;touch-action:manipulation}
+  button:active{transform:scale(.97)}
+  button.gross{flex:2.2;background:#e0b64a;color:#0d0f14;font-size:24px}
+  button.klein{font-size:16px;color:#9aa3b2}
+  button:focus-visible{outline:3px solid #fff}
+  #weg{display:none;background:#5a2430;border-radius:10px;padding:10px;
+    margin-bottom:14px;text-align:center}
+</style>
+</head>
+<body>
+  <div id="weg"></div>
+  <div id="titel"></div>
+  <div class="kasten"><span id="w_tode"></span><b id="tode">0</b>
+    <div class="reihe">
+      <button data-a="tod_minus">&minus;1</button>
+      <button data-a="tod_plus" class="gross">+1</button>
+      <button data-a="tod_null" data-frage="1" class="klein"></button>
+    </div></div>
+  <div class="kasten"><span id="w_timer"></span><b id="zeit">0:00</b>
+    <div class="reihe">
+      <button data-a="timer" class="gross" id="lauf"></button>
+      <button data-a="timer_null" data-frage="1" class="klein"></button>
+    </div></div>
+<script>
+const EN=!(navigator.language||"").toLowerCase().startsWith("de");
+const T=EN?{timer:"Timer",an:"Start",aus:"Pause",null:"Reset",
+    sicher:"Sure?",weg:"No connection to the MiSTer",kein:"No game yet"}
+  :{timer:"Timer",an:"Start",aus:"Pause",null:"Auf null",
+    sicher:"Sicher?",weg:"Keine Verbindung zum MiSTer",kein:"Noch kein Spiel"};
+document.documentElement.lang=EN?"en":"de";
+const $=id=>document.getElementById(id);
+let z=null, ab=0;
+$("w_timer").textContent=T.timer; $("weg").textContent=T.weg;
+function zeit(ms){
+  const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60;
+  const zz=n=>String(n).padStart(2,"0");
+  return h?h+":"+zz(m)+":"+zz(s%60):m+":"+zz(s%60);
+}
+function malen(){
+  if(!z) return;
+  $("zeit").textContent=zeit(z.ms+(z.laeuft?performance.now()-ab:0));
+}
+setInterval(malen,200);
+document.querySelectorAll("button").forEach(b=>{
+  const frage=b.dataset.frage; let t=null;
+  if(frage) b.textContent=T.null;
+  b.addEventListener("click",()=>{
+    // Auf null erst beim zweiten Druck: am Handy tippt man leicht daneben
+    if(frage&&!t){
+      b.textContent=T.sicher;
+      t=setTimeout(()=>{t=null;b.textContent=T.null;},2500);
+      return;
+    }
+    if(frage){ clearTimeout(t); t=null; b.textContent=T.null; }
+    fetch("/steuern",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({aktion:b.dataset.a})})
+      .catch(()=>{$("weg").style.display="block";});
+  });
+});
+function verbinden(){
+  const es=new EventSource("/events");
+  es.onopen=()=>{$("weg").style.display="none";};
+  es.addEventListener("zaehler",e=>{
+    z=JSON.parse(e.data); ab=performance.now();
+    $("titel").textContent=z.titel||T.kein;
+    $("w_tode").textContent=z.wort;
+    $("tode").textContent=z.tode;
+    $("lauf").textContent=z.laeuft?T.aus:T.an;
+    malen();
+  });
+  es.onerror=()=>{es.close();$("weg").style.display="block";
+    setTimeout(verbinden,2000);};
+}
+verbinden();
+</script>
+</body>
+</html>

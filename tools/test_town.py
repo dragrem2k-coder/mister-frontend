@@ -679,7 +679,7 @@ try:
               in rc_q.split("if label and not vorfuehrung:")[1][:300])
         bq = QUELLE[QUELLE.index("    def _beenden(self):"):][:5000]
         check("Beenden: abschied() vor dem Freigeben",
-              bq.index("self.town.abschied()")
+              bq.index("self._abschied_nebenher()")
               < bq.index('LOG("Exit: gebe Eingaben'))
         # Build 452: im Nachzug, den run() nach dem ersten Bild anstoesst
         rq = H.koerper(QUELLE, "run", "Frontend")

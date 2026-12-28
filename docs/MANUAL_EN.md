@@ -402,7 +402,7 @@ every Dragend update, your switches are kept.
 |---|---|
 | *System → Start & updates* | "Dragend OSD" (until the next power-off), "Dragend OSD at power-on", "Skip the original menu" |
 | *System → Picture & CRT → Menu video* | HDMI, HDMI + CRT or CRT only |
-| *below that* | "Sharper CRT (640)", "Soft fades on the CRT", "Fade in covers" |
+| *below that* | "Sharper CRT (640)", "Soft fades on the CRT", "CRT: selection glides", "Fade in covers" |
 
 "Skip the original menu" is off by default. It adds a block to `MiSTer.ini` (with
 a backup), then Dragend's logo appears right away at power-on. "What does this
@@ -431,7 +431,6 @@ new Dragend OSD is released.
 
 ### Known
 
-- Quitting Dragend takes up to nine seconds.
 - Netplay rooms open, but the room list in Dragend stays empty. Join inside the
   core: *OSD → Netplay → Join*.
 - With Direct Video, a rotated OSD and in "Video processing" the normal OSD
@@ -4138,6 +4137,56 @@ or the feature is simply disabled, the scene-switch attempt is just
 skipped - the actual game launch or return to the menu is never
 affected or delayed by it.
 
+### 12.2 Input display (since build 473)
+
+Shows a pad in your stream and what you are pressing on it. Switch it on at
+`/admin` under *Tasten-Anzeige* (the page is in German), where you also set
+corner (*Ecke*) and size (*Größe*).
+
+- The pad looks like the one of the system: NES, SNES, Mega Drive, Master
+  System, Game Boy, GBA, PlayStation, TurboGrafx-16, Neo Geo, N64, Saturn.
+  Arcade games show the button names, everything else a generic pad.
+- Dragend reads which button is which from the MiSTer's own mapping files. If
+  you remapped the buttons in the core, the display still matches.
+- The pad appears with the first button press in the game, up to two at a time.
+- **SNAC adapters do not work.** Those pads are wired straight to the FPGA, so
+  Linux, and with it Dragend, never sees them.
+- A keyboard is only shown if it is mapped as a pad on the MiSTer, and then
+  only the mapped keys.
+- It only costs computing time while a game runs and the overlay is open.
+
+### 12.3 Timer and death counter (since build 473)
+
+Switch on either one at `/admin` under *Timer und Todeszähler*.
+
+- **Use them** at `http://<MiSTer-IP>:8080/steuern` on your phone or in the
+  browser, with large buttons.
+- **On the pad,** if *Auch am Pad bedienen* is on: hold Select and add a direction for
+  a good half second. Up: one more death. Down: one less. Right: timer on or
+  off. Left: timer to zero. The game receives the buttons as well.
+- **The timer** runs by hand or along with the game. With the game it pauses in
+  the menu and starts over for a different game.
+- **The death counter** keeps its count per game, across restarts too
+  (`stream_zaehler.json`).
+
+### 12.4 Chat decides (since build 473)
+
+Enter the name of your Twitch channel at `/admin` under *Chat-Abstimmung*. Random Pick
+then has the line *Chat decides*. Your viewers vote in chat with **1**, **2** or
+**3** for which of the drawn games starts.
+
+- The count is shown on the TV, on the CRT and in the overlay.
+- Everyone has one vote, the last one counts. A tie is decided by lot. If nobody
+  votes, nothing starts.
+- Duration: 15 to 180 seconds, 60 by default. Esc cancels.
+- Dragend only reads along, without a login and only during the vote. It writes
+  nothing to the chat and does not store who voted for what.
+
+**Single parts as their own browser source:**
+`http://<MiSTer-IP>:8080/?nur=pad`, likewise `karte` (card), `zaehler`
+(counters), `wahl` (vote) and `erfolge` (achievements). That way each part sits
+where you want it in OBS.
+
 ## 13. Troubleshooting
 
 **Report a bug (since build 356).** **System → Backup & help → Report a
@@ -4800,7 +4849,7 @@ pickers, preview, contrast warning, export and import (see 8g-2).
 What the browser management can do, as a program of its own – plus a
 few things a program does better.
 
-**Download:** [Dragend-PC.exe in its own release pc-v1.4](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.4) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
+**Download:** [Dragend-PC.exe in its own release pc-v1.5](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.5) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
 installation. Windows may warn on the first start ("unknown publisher"):
 *More info → Run anyway*. Without the EXE (also Linux and Mac): in the
 `pc_tools` folder run `python3 dragend_pc.py` (plus `pip install pillow

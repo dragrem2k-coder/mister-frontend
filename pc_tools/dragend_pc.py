@@ -50,7 +50,7 @@ if HIER not in sys.path:
 import dragend_pc_netz as NETZ                           # noqa: E402
 import dragend_pc_arbeit as ARB                          # noqa: E402
 
-VERSION = "1.4"
+VERSION = "1.5"
 # Ab diesem Frontend-Build kann der MiSTer alles, was das Programm fragt
 # (er meldet seinen Build seit 394 in /api/info). Aelter: Hinweis.
 MINDEST_BUILD = 394

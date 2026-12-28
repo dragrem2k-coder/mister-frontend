@@ -537,7 +537,9 @@ GRUPPEN = [
          dict(kinds=("stream_overlay",), titel="Stream-Overlay",
               text="Eine Seite für OBS, die im Stream zeigt, was gerade "
                    "ausgewählt ist – Cover, Titel, System, Spielzeit, "
-                   "RetroAchievements. Für Streamer.",
+                   "RetroAchievements. Dazu Tasten-Anzeige, Timer, "
+                   "Todeszähler und Chat-Abstimmung. Eingestellt wird im "
+                   "Browser unter :8080/admin.",
               vorgabe="AUS", marken=("neustart", "netz")),
      ]),
     ("sys_group_start", "Start & Updates",

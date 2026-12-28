@@ -220,7 +220,7 @@ gerade geht.
 
 - `Hilfe / Übersicht`
 - `Vorführung`
-- `Dragend v5.5 - Build 472`
+- `Dragend v5.5 - Build 473`
 - `Geheimnisse`
 - `Mitwirkende`
 
@@ -542,6 +542,7 @@ Quelltext selbst beschrieben ist.
 - **startbild** - Das Bootlogo, sofort (Build 450)
 - **startweg** - Der Startweg beim Einschalten: wie lange war MiSTers OSD zu sehen? (Build 362) NUTZERWUNSCH: "gibt es irgendeine Moeglichkeit, dass wenn ich den MiSTer starte, man nicht erst das normale OSD-Menue sieht, sondern unser Frontend ...
 - **stelle** - Sofort weiterspielen (Build 470): die Stelle merken, an der man aufhoert
+- **streamer** - Für Streamer: Tasten-Anzeige, Timer, Todeszähler und Chat-Abstimmung
 - **system_texte** - Die Texte fuer "Das Systemmenue erklaert" (Build 357)
 - **system_texte_en** - Die englischen Texte fuer "Was macht das?" im Systemmenue (Build 462)
 - **town** - Dragend Town - Dragend schreibt in einen Discord-Kanal (Build 399)
@@ -572,6 +573,7 @@ einzutragen, nicht als Fenster-Aufnahme.
 | `/` | dasselbe wie /overlay |
 | `/overlay` | die Einblendung fuer OBS (Cover, Titel, Erfolge) |
 | `/admin` | die Bedienseite - hier wird eingestellt, welche Felder erscheinen |
+| `/steuern` | Timer und Todeszaehler bedienen, am Handy oder im Browser |
 | `/state` | der aktuelle Stand als JSON (fuer eigene Basteleien) |
 | `/config` | die Einstellungen des Overlays, lesen und schreiben |
 | `/art` | das Cover des markierten oder laufenden Spiels |

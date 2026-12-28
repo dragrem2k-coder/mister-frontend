@@ -547,7 +547,7 @@ check("und hat einen ZWEITEN Weg, nicht denselben zweimal",
       "zweite an /dev/tty0 - ein Wiederholen auf demselben Griff "
       "haette nichts gebracht")
 check("der AUSSTIEG stellt die Konsole zurueck",
-      "_vt = self._aktive_vt()" in _fe3.split("def _beenden")[1][:3000],
+      "_vt = self._aktive_vt()" in _fe3.split("def _beenden")[1][:4000],
       "das ist die letzte Stelle, an der wir es richtigstellen koennen "
       "- danach gehoert die Maschine MiSTer")
 check("und zwar VOR dem F12",

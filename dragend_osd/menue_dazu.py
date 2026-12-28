@@ -26,10 +26,12 @@ ROEHRE = "Dragend_OSD_Roehre.sh"
 # wird daraus eine Wahl aus dreien (siehe video_waehlen()).
 VIDEO = "crtmenu"
 VIDEO_ARTEN = ("hdmi", "beide", "crt")
-# Drei Schalter direkt darunter, die nur eine leere Datei sind: liegt sie da,
+# Vier Schalter direkt darunter, die nur eine leere Datei sind: liegt sie da,
 # ist es AUS. Alle gelten sofort.
 FEIN, WEICH, BLENDE = "dosd_fein", "dosd_weich", "dosd_blende"
-DATEIEN = {FEIN: "crt_320", WEICH: "weich_aus", BLENDE: "blende_aus"}
+GLEITEN = "dosd_gleiten"
+DATEIEN = {FEIN: "crt_320", WEICH: "weich_aus", BLENDE: "blende_aus",
+           GLEITEN: "gleiten_aus"}
 
 TEXTE = {
     "de": {
@@ -40,6 +42,7 @@ TEXTE = {
         "dosd_fein": "Röhre schärfer (640): %s",
         "dosd_weich": "Cover weich einblenden: %s",
         "dosd_blende": "Röhre blendet weich: %s",
+        "dosd_gleiten": "Röhre: Auswahl gleitet: %s",
         "hdmi": "HDMI", "beide": "HDMI + CRT", "crt": "Nur CRT",
         "video_frage": "Wo soll Dragend erscheinen?",
         "video_text": "Nur CRT: MiSTer startet neu",
@@ -63,6 +66,7 @@ TEXTE = {
         "dosd_fein": "Sharper CRT (640): %s",
         "dosd_weich": "Fade in covers: %s",
         "dosd_blende": "Soft fades on the CRT: %s",
+        "dosd_gleiten": "CRT: selection glides: %s",
         "hdmi": "HDMI", "beide": "HDMI + CRT", "crt": "CRT only",
         "video_frage": "Where should Dragend appear?",
         "video_text": "CRT only: MiSTer restarts",
@@ -107,6 +111,12 @@ ERKLAERUNG = (
               "macht der FPGA-Teil, es kostet fast nichts. Beim schnellen "
               "Blättern und beim Halten nicht. Braucht die 640 Punkte.",
          vorgabe="AN"),
+    dict(kinds=(GLEITEN,), titel="Röhre: Auswahl gleitet",
+         text="Der Balken in der Liste und der Rahmen in Raster, Galerie "
+              "und Kachelwand gleiten auf der Röhre zum nächsten Eintrag, "
+              "statt zu springen. Beim schnellen Blättern und beim Halten "
+              "springt die Auswahl wie bisher.",
+         vorgabe="AN"),
     dict(kinds=(WEICH,), titel="Cover weich einblenden",
          text="Das große Cover auf HDMI geht weich in das nächste über, "
               "statt umzuspringen. Beim Halten einer Richtung nicht, und "
@@ -145,6 +155,12 @@ ERKLAERUNG_EN = (
          text="On the CRT one picture fades softly into the next. The FPGA "
               "does this, it costs next to nothing. Not while scrolling "
               "fast or holding a direction. Needs the 640 pixels.",
+         vorgabe="ON"),
+    dict(kinds=(GLEITEN,), titel="CRT: selection glides",
+         text="The bar in the list and the frame in grid, gallery and tile "
+              "wall glide to the next entry on the CRT instead of jumping. "
+              "While scrolling fast or holding a direction the selection "
+              "jumps as before.",
          vorgabe="ON"),
     dict(kinds=(WEICH,), titel="Fade in covers",
          text="The big cover on HDMI fades softly into the next one instead "
@@ -226,13 +242,14 @@ def video_geht():
 
 
 def aussehen():
-    """Welche der drei Zeilen gerade etwas bewirken"""
+    """Welche der vier Zeilen gerade etwas bewirken"""
     raus = []
     if video_geht() and video_stand() == "beide":
         raus.append(FEIN)
         if stand(FEIN) and getattr(
                 sys.modules.get("einblenden"), "EINER", None) is not None:
             raus.append(BLENDE)
+        raus.append(GLEITEN)
     if video_stand() != "crt" and getattr(
             sys.modules.get("weich"), "EINER", None) is not None:
         raus.append(WEICH)

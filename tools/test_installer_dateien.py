@@ -69,6 +69,7 @@ GEHOERT_ZUM_PROGRAMM = ["LATEST_BUILD.json"]
 # Dateien, die dem NUTZER gehoeren und die ein Installer niemals
 # ueberschreiben darf.
 GEHOERT_DEM_NUTZER = ["games_cache.json", "stream_config.json",
+                      "stream_zaehler.json",
                       "keymap_custom.json"]
 
 # ---------------------------------------------------------------------------

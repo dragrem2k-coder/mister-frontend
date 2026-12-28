@@ -1584,9 +1584,11 @@ class Vorfuehrung(object):
              ("kultboy_an", "wertungen", "zeitmaschine_an")),
             (("STREAMEN", "STREAMING"),
              ("Ein Overlay für OBS: Cover, Titel, Spielzeit und Erfolge, "
-              "dazu der automatische Szenenwechsel.",
+              "Tasten-Anzeige, Timer und Todeszähler. Der Twitch-Chat "
+              "stimmt ab, was gespielt wird.",
               "An overlay for OBS: cover, title, play time and "
-              "achievements, plus automatic scene switching."),
+              "achievements, input display, timer and death counter. "
+              "Twitch chat votes on what to play."),
              ("stream_overlay",)),
             (("SICHER UND GEPFLEGT", "SAFE AND CARED FOR"),
              ("Sicherung, Spielstände, Speicherplatz, Erste Hilfe, die "

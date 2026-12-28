@@ -13,7 +13,29 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
-- Nothing yet.
+- **New for streamers** (all off by default, switched on at the settings page
+  of the stream overlay, `http://<MiSTer-IP>:8080/admin`):
+  - **Input display.** Your stream shows a pad in the style of the system and
+    what you are pressing, with the button names for arcade games. Dragend reads
+    the mapping from the MiSTer's own settings. Pads on a SNAC adapter do not
+    work: they are wired straight to the FPGA, so Dragend cannot see them.
+  - **Timer and death counter.** The death counter keeps its count per game. Use
+    both from your phone or browser at `/steuern`, or on the pad if you like:
+    hold Select and add a direction.
+  - **Chat decides.** In Random Pick your Twitch chat votes with 1, 2 or 3 for
+    the game to start. The channel name is enough, Dragend needs no login.
+- **Dragend OSD, beta 4:**
+  - On the CRT the selection glides to the next entry instead of jumping. When
+    you scroll fast it jumps as before. Switch it off under *System → Picture &
+    CRT → CRT: selection glides*.
+  - Dragend now closes in about a second and a half, before it took five to
+    nine.
+- **Quieter:** time machine and Random Pick.
+- **Closing is faster** when the Town bot cannot be reached.
+- **CRT:** the "Preparing cover thumbnails" dialog now shows its explanation at 320x240
+  too.
+- **Dragend PC 1.5 and Town bot 2.3** name the new menu paths. `bauen_pc.bat`
+  and `starten_pc.bat` also run when the PC only knows `py`.
 
 ## v5.5 — Continue where you stopped, own buttons per game, a new system menu and Dragend OSD
 

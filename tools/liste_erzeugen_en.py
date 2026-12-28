@@ -63,6 +63,7 @@ PFADE = {
     "/": "the same as /overlay",
     "/overlay": "the overlay for OBS (cover, title, achievements)",
     "/admin": "the control page - this is where you set which fields appear",
+    "/steuern": "timer and death counter, on the phone or in the browser",
     "/state": "the current state as JSON (for your own projects)",
     "/config": "read and write the settings of the overlay",
     "/art": "the cover of the highlighted or running game",
@@ -186,6 +187,8 @@ MODULE = {
     "zufallsauswahl": "Which systems does Zufalls-Zock (the random game draw) "
         "pick from? (build 354)",
     "stream_server": "Web overlay and settings page for OBS",
+    "streamer": "For streamers: input display, timer, death counter and "
+                "Twitch chat vote",
     # -- Innenleben ------------------------------------------------------------
     "art": "Box art: PNG decoder (for RA achievement icons), cache for covers "
         "and logos, metadata cache",

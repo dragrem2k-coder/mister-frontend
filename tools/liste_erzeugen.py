@@ -650,6 +650,8 @@ def bauen():
         "/overlay": "die Einblendung fuer OBS (Cover, Titel, Erfolge)",
         "/admin": "die Bedienseite - hier wird eingestellt, welche "
                   "Felder erscheinen",
+        "/steuern": "Timer und Todeszaehler bedienen, am Handy oder im "
+                    "Browser",
         "/state": "der aktuelle Stand als JSON (fuer eigene Basteleien)",
         "/config": "die Einstellungen des Overlays, lesen und schreiben",
         "/art": "das Cover des markierten oder laufenden Spiels",

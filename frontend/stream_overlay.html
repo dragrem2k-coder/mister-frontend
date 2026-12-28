@@ -327,10 +327,92 @@
     color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #achievement-toast .achievement-points{font-size:calc(11px*var(--scale));
     color:#ffd452;font-weight:600}
+  /* Build 473: Tasten-Anzeige, Zaehler und Chat-Abstimmung */
+  #pad,#zaehler,#wahl{position:absolute}
+  .weg{display:none!important}
+  #pad{display:flex;gap:calc(16px*var(--scale))}
+  #pad svg{display:block;width:calc(300px*var(--pad));height:auto;
+    filter:drop-shadow(0 calc(8px*var(--pad)) calc(16px*var(--pad)) rgba(0,0,0,.5))}
+  #pad .t{transition:fill .05s linear}
+  /* gedrueckt: weiss mit Rand - die Akzentfarbe gibt es auch als Taste */
+  #pad .t.an{fill:#fff;stroke:var(--accent);stroke-width:4}
+  #pad .t.an + text:not(.k){fill:#14161a}
+  #pad text.s{font-size:10px}
+  #pad text{font:700 12px "Segoe UI",system-ui,Arial,sans-serif;fill:#fff;
+    text-anchor:middle;dominant-baseline:central;pointer-events:none}
+  #pad text.k{font-size:8.5px;fill:#c9ced8}
+  #pad text.d{fill:#23262d}
+  #zaehler{display:flex;gap:calc(12px*var(--scale))}
+  .zahl{background:linear-gradient(135deg,rgba(13,15,20,.92),rgba(13,15,20,.75));
+    border:1px solid rgba(255,255,255,.08);
+    border-bottom:calc(3px*var(--scale)) solid var(--accent);
+    border-radius:calc(12px*var(--scale));
+    padding:calc(8px*var(--scale)) calc(18px*var(--scale));text-align:center;
+    box-shadow:0 calc(10px*var(--scale)) calc(28px*var(--scale)) rgba(0,0,0,.5)}
+  .zahl span{display:block;font-size:calc(12px*var(--scale));font-weight:700;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+  .zahl b{display:block;font-size:calc(34px*var(--scale));line-height:1.15;
+    font-variant-numeric:tabular-nums}
+  .zahl.neu b{animation:zneu .45s ease}
+  @keyframes zneu{30%{transform:scale(1.35);color:var(--accent)}}
+  #zeit.steht b{opacity:.6}
+  #wahl{z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,
+    calc(980px*var(--scale)));padding:calc(24px*var(--scale));
+    background:linear-gradient(160deg,rgba(13,15,20,.96),rgba(13,15,20,.86));
+    border:1px solid rgba(255,255,255,.10);
+    border-top:calc(4px*var(--scale)) solid var(--accent);
+    border-radius:calc(18px*var(--scale));
+    box-shadow:0 calc(24px*var(--scale)) calc(70px*var(--scale)) rgba(0,0,0,.65)}
+  #wahl .kopf{display:flex;justify-content:space-between;align-items:baseline;
+    font-size:calc(24px*var(--scale));font-weight:800;
+    margin-bottom:calc(18px*var(--scale))}
+  #wahl .kopf b{color:var(--accent);font-size:calc(34px*var(--scale));
+    font-variant-numeric:tabular-nums}
+  #wahl .spiele{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;
+    gap:calc(18px*var(--scale))}
+  #wahl .sp{position:relative;border-radius:calc(12px*var(--scale));
+    background:rgba(255,255,255,.05);padding:calc(14px*var(--scale));
+    text-align:center;transition:opacity .4s ease,transform .4s ease}
+  #wahl .sp img{display:block;margin:0 auto calc(10px*var(--scale));
+    height:calc(210px*var(--scale));max-width:100%;object-fit:contain}
+  #wahl .sp .nr{position:absolute;left:calc(10px*var(--scale));
+    top:calc(10px*var(--scale));width:calc(44px*var(--scale));
+    height:calc(44px*var(--scale));line-height:calc(44px*var(--scale));
+    border-radius:50%;background:var(--accent);color:#0d0f14;
+    font-size:calc(26px*var(--scale));font-weight:800}
+  #wahl .sp .na{font-size:calc(18px*var(--scale));font-weight:700;
+    line-height:1.2;overflow-wrap:anywhere}
+  #wahl .sp .sy{font-size:calc(13px*var(--scale));color:var(--dim);
+    margin-top:calc(3px*var(--scale))}
+  #wahl .bal{height:calc(12px*var(--scale));border-radius:calc(6px*var(--scale));
+    background:rgba(255,255,255,.10);overflow:hidden;
+    margin:calc(12px*var(--scale)) 0 calc(5px*var(--scale))}
+  #wahl .bal i{display:block;height:100%;width:0;background:var(--accent);
+    transition:width .3s ease}
+  #wahl .an{font-size:calc(16px*var(--scale));font-weight:700}
+  #wahl.fertig .sp{opacity:.3}
+  #wahl.fertig .sp.sieger{opacity:1;transform:scale(1.05);
+    outline:calc(3px*var(--scale)) solid var(--accent)}
+  /* /?nur=pad (karte, zaehler, wahl, erfolge): je Teil eine eigene Quelle */
+  body[data-nur] #stage>*{display:none!important}
+  body[data-nur=pad] #stage>#pad:not(.weg),
+  body[data-nur=zaehler] #stage>#zaehler:not(.weg){display:flex!important}
+  body[data-nur=wahl] #stage>#wahl:not(.weg){display:block!important}
+  body[data-nur=karte] #stage>#card:not(.leer){display:flex!important}
+  body[data-nur=erfolge] #stage>#achievement-toast{display:flex!important}
 </style>
 </head>
 <body>
 <div id="stage">
+  <div id="pad" class="weg"></div>
+  <div id="zaehler" class="weg">
+    <div id="zeit" class="zahl weg"><span>Timer</span><b>0:00</b></div>
+    <div id="tode" class="zahl weg"><span>Tode</span><b>0</b></div>
+  </div>
+  <div id="wahl" class="weg">
+    <div class="kopf"><span id="wahl-text"></span><b id="wahl-rest"></b></div>
+    <div id="wahl-spiele" class="spiele"></div>
+  </div>
   <div id="card" class="card corner-bottom-left">
     <img id="boxart" class="boxart hidden" alt="">
     <div class="meta">
@@ -845,6 +927,7 @@ function applyConfig(c){
   // Sekunden spaeter, und im Backend saehe es nach einem kaputten
   // Schalter aus.
   renderWall(lastWall);
+  streamerEcken();
 }
 
 // Die Teile, die im Kasten Inhalt tragen koennen. Die Liste steht
@@ -960,6 +1043,239 @@ function applyState(s){
   wandCover(cfg.ra_wall_cover || 'aus');
 }
 
+// -- Build 473: Tasten-Anzeige ------------------------------------------
+// Eigene, einfache Zeichnungen: Form und Farben erinnern an das System,
+// Logos und Namen gibt es keine. Je Taste: Rolle, Form (r rund, b Balken),
+// Mitte, Radius oder Breite und Hoehe, Farbe, Beschriftung.
+const D='#2b2e36', G='#5b606c';
+const kreuz=(x,y,g,f)=>[
+  ['rechts','b',x+g,y,g*1.05,g*.86,f],['links','b',x-g,y,g*1.05,g*.86,f],
+  ['runter','b',x,y+g,g*.86,g*1.05,f],['hoch','b',x,y-g,g*.86,g*1.05,f]];
+const ss=(x,y,a,b,f,d=46)=>[['select','b',x-d/2,y,30,10,f||G,a],
+  ['start','b',x+d/2,y,30,10,f||G,b]];
+const PADS={
+  nes:{h:126,u:'<rect x="4" y="8" width="292" height="110" rx="8" fill="#d6d3cb"/>'+
+      '<rect x="14" y="26" width="272" height="82" rx="6" fill="#33363d"/>',
+    k:[60,68,19],t:[...kreuz(60,68,19,'#14161a'),...ss(148,78,'SELECT','START','#14161a',52),
+      ['b','r',214,76,17,0,'#b3262c','B'],['a','r',256,76,17,0,'#b3262c','A']]},
+  snes:{h:140,u:'<path d="M70 22h160a54 54 0 1 1-30 98q-50-12-100 0A54 54 0 1 1 70 22z" fill="#c9c9d1"/>',
+    k:[66,72,17],t:[['l','b',66,14,70,14,'#9a9aa6','L'],['r','b',234,14,70,14,'#9a9aa6','R'],
+      ...kreuz(66,72,17,'#3a3c45'),...ss(150,82,'SELECT','START','#6a6b78',42),
+      ['x','r',234,46,14,0,'#3b62c4','X'],['b','r',234,98,14,0,'#d9b72f','B'],
+      ['y','r',206,72,14,0,'#2f9a57','Y'],['a','r',262,72,14,0,'#c63a3a','A']]},
+  md:{h:142,u:'<path d="M66 12h168a62 62 0 0 1 8 124q-26 0-44-18h-96q-18 18-44 18a62 62 0 0 1 8-124z" fill="#1d1f25"/>'+
+      '<circle cx="66" cy="74" r="44" fill="#30333c"/>',
+    k:[66,74,18],t:[...kreuz(66,74,18,'#0f1014'),
+      ['mode','b',150,38,28,9,G,'MODE'],['start','b',150,66,30,11,G,'START'],
+      ['x','r',196,52,10,0,'#4a4e5a','X'],['y','r',222,44,10,0,'#4a4e5a','Y'],['z','r',248,38,10,0,'#4a4e5a','Z'],
+      ['a','r',200,90,15,0,'#4a4e5a','A'],['b','r',233,80,15,0,'#4a4e5a','B'],['c','r',265,70,15,0,'#4a4e5a','C']]},
+  sms:{h:126,u:'<rect x="4" y="8" width="292" height="110" rx="10" fill="#1f2127"/>'+
+      '<rect x="20" y="22" width="84" height="84" rx="8" fill="#343741"/>',
+    k:[62,64,19],t:[...kreuz(62,64,19,'#0f1014'),['pause','b',148,64,32,11,G,'PAUSE'],
+      ['b1','r',208,72,19,0,'#454956','1'],['b2','r',256,72,19,0,'#454956','2']]},
+  gb:{h:150,u:'<rect x="4" y="6" width="292" height="138" rx="16" fill="#c9c7bd"/>',
+    k:[66,66,20],t:[...kreuz(66,66,20,'#26282e'),...ss(150,124,'SELECT','START','#7d7f88',50),
+      ['b','r',206,82,19,0,'#8e2a57','B'],['a','r',252,60,19,0,'#8e2a57','A']]},
+  gba:{h:140,u:'<path d="M40 24h220q30 6 32 50t-32 58H40q-30-14-32-58t32-50z" fill="#5a56a8"/>'+
+      '<rect x="100" y="38" width="100" height="70" rx="5" fill="#15171c"/>',
+    k:[54,68,16],t:[['l','b',52,16,74,14,'#8e8bd0','L'],['r','b',248,16,74,14,'#8e8bd0','R'],
+      ...kreuz(54,68,16,'#26282e'),['select','b',44,108,26,9,'#2f2d62','SELECT'],
+      ['start','b',80,108,26,9,'#2f2d62','START'],
+      ['b','r',230,80,14,0,'#2f2d62','B'],['a','r',264,64,14,0,'#2f2d62','A']]},
+  psx:{h:176,u:'<path d="M58 26h184q38 0 46 62t-14 82q-22 8-38-36h-172q-16 44-38 36-22-20-14-82t46-62z" fill="#8f939d"/>',
+    k:[66,74,16],s:[116,122,21],t:[['l2','b',66,8,60,12,'#6a6e79','L2'],['l1','b',66,23,60,12,'#6a6e79','L1'],
+      ['r2','b',234,8,60,12,'#6a6e79','R2'],['r1','b',234,23,60,12,'#6a6e79','R1'],
+      ...kreuz(66,74,16,D),...ss(150,74,'SELECT','START',D,40),
+      ['l3','r',116,122,23,0,'#5e626d',''],['r3','r',184,122,18,0,'#5e626d',''],
+      ['dreieck','r',234,48,13,0,D,'\u25B3'],['kreuz','r',234,100,13,0,D,'\u2715'],
+      ['quadrat','r',208,74,13,0,D,'\u25A1'],['kreis','r',260,74,13,0,D,'\u25CB']]},
+  tg16:{h:134,u:'<rect x="4" y="8" width="292" height="118" rx="14" fill="#24262c"/>'+
+      '<circle cx="62" cy="68" r="42" fill="#373a44"/>',
+    k:[62,68,18],t:[...kreuz(62,68,18,'#0f1014'),...ss(130,96,'SELECT','RUN',G,38),
+      ['vi','r',196,44,11,0,'#6b6f7b','VI'],['v','r',226,40,11,0,'#6b6f7b','V'],['iv','r',256,36,11,0,'#6b6f7b','IV'],
+      ['iii','r',186,88,11,0,'#6b6f7b','III'],['ii','r',220,86,17,0,'#c2562c','II'],['i','r',262,80,17,0,'#c2562c','I']]},
+  neogeo:{h:140,u:'<rect x="4" y="8" width="292" height="124" rx="16" fill="#1a1b20"/>'+
+      '<circle cx="66" cy="76" r="40" fill="#2f323b"/>',
+    k:[66,76,17],t:[...kreuz(66,76,17,'#0f1014'),['select','b',128,26,30,10,G,'SELECT'],['start','b',172,26,30,10,G,'START'],
+      ['a','r',148,96,16,0,'#c33a36','A'],['b','r',184,82,16,0,'#d0a92b','B'],
+      ['c','r',222,76,16,0,'#3c9a55','C'],['d','r',260,80,16,0,'#3a63bd','D']]},
+  n64:{h:180,u:'<path d="M50 28h200q42 8 40 58t-34 74q-22 6-28-52h-40q-4 64-38 64t-38-64H72q-6 58-28 52-32-24-34-74t40-58z" fill="#9a9da6"/>',
+    k:[56,72,15],s:[150,122,24],t:[['l','b',58,16,70,13,'#7c808b','L'],['r','b',242,16,70,13,'#7c808b','R'],
+      ['z','b',150,166,44,11,'#5e626d','Z'],...kreuz(56,72,15,D),['start','r',150,62,11,0,'#b8332f',''],
+      ['b','r',196,78,13,0,'#2f8f4e','B'],['a','r',214,106,13,0,'#345cb8','A'],
+      ['c_hoch','r',246,50,10,0,'#d2ac2c','\u25B2'],['c_runter','r',246,90,10,0,'#d2ac2c','\u25BC'],
+      ['c_links','r',226,64,10,0,'#d2ac2c','\u25C0'],['c_rechts','r',266,72,10,0,'#d2ac2c','\u25B6']]},
+  saturn:{h:142,u:'<path d="M66 14h168a60 60 0 0 1 10 120q-26 2-46-16h-96q-20 18-46 16a60 60 0 0 1 10-120z" fill="#22242a"/>',
+    k:[66,74,18],t:[['l','b',64,8,70,12,G,'L'],['r','b',236,8,70,12,G,'R'],...kreuz(66,74,18,'#0f1014'),
+      ['start','b',150,82,30,11,G,'START'],
+      ['x','r',200,54,10,0,'#6b6f7b','X'],['y','r',226,46,10,0,'#6b6f7b','Y'],['z','r',252,42,10,0,'#6b6f7b','Z'],
+      ['a','r',202,92,15,0,'#4a4e5a','A'],['b','r',234,82,15,0,'#4a4e5a','B'],['c','r',266,74,15,0,'#4a4e5a','C']]},
+  pad:{h:140,u:'<rect x="4" y="20" width="292" height="114" rx="46" fill="#3d414c"/>',
+    k:[66,76,18],t:[['l','b',66,12,70,13,G,'L'],['r','b',234,12,70,13,G,'R'],
+      ...kreuz(66,76,18,'#15171c'),...ss(150,84,'SELECT','START',G,42),
+      ['x','r',234,50,14,0,'#23262d','X'],['b','r',234,102,14,0,'#23262d','B'],
+      ['y','r',206,76,14,0,'#23262d','Y'],['a','r',262,76,14,0,'#23262d','A']]}
+};
+function arcadePad(titel){
+  const r=Object.keys(titel), n=r.length;
+  const reihen=n>3?2:1, je=Math.ceil(n/reihen);
+  const farben=['#c33a36','#d0a92b','#3a63bd','#3c9a55','#8a45b5','#c2662c','#4aa3b5','#9aa0ad'];
+  const t=[['start','b',118,24,34,11,G,'START'],['coin','b',166,24,34,11,G,'COIN']];
+  r.forEach((rolle,i)=>{
+    const reihe=Math.floor(i/je), sp=i%je, weit=Math.min(46,176/je);
+    t.push([rolle,'r',128+weit*sp,(reihen===2?62:78)+reihe*44-sp*3,15,0,
+            farben[i%8],'',titel[rolle]]);
+  });
+  return {h:150,knueppel:[58,80],t,
+    u:'<rect x="4" y="6" width="292" height="138" rx="12" fill="#1c1e24"/>'+
+      '<circle cx="58" cy="80" r="34" fill="#2f323b"/>'};
+}
+const NS='http://www.w3.org/2000/svg';
+function svg(art,werte,text){
+  const e=document.createElementNS(NS,art);
+  for(const k in werte) e.setAttribute(k,werte[k]);
+  if(text!==undefined) e.textContent=text;
+  return e;
+}
+function padBauen(look,titel){
+  const p=look==='arcade'?arcadePad(titel||{}):(PADS[look]||PADS.pad);
+  const s=svg('svg',{viewBox:'0 0 300 '+p.h});
+  s.innerHTML=p.u;                      // nur unsere eigenen Zeichnungen
+  const teile={};
+  if(p.k) s.appendChild(svg('rect',{x:p.k[0]-p.k[2]*.43,y:p.k[1]-p.k[2]*.43,
+    width:p.k[2]*.86,height:p.k[2]*.86,fill:'#14161a'}));
+  p.t.forEach(([rolle,form,x,y,a,b,farbe,wort,name])=>{
+    const e=form==='r'
+      ? svg('circle',{cx:x,cy:y,r:a,fill:farbe,class:'t'})
+      : svg('rect',{x:x-a/2,y:y-b/2,width:a,height:b,rx:Math.min(a,b)*.3,
+                    fill:farbe,class:'t'});
+    s.appendChild(e); teile[rolle]=e;
+    if(wort){
+      const klein=form==='b'&&wort.length>2;
+      s.appendChild(svg('text',{x,y:klein?y+b/2+6:y,
+        class:klein?(['gb','snes','psx'].includes(look)?'k d':'k')
+               :form==='b'?'s':''},wort));
+    }
+    if(name) s.appendChild(svg('text',{x,y:y+22,class:'k'},name));
+  });
+  if(p.s) s.appendChild(teile.stick=svg('circle',{cx:p.s[0],cy:p.s[1],
+    r:p.s[2]*.62,fill:'#c9ccd4',stroke:'#3a3d46','stroke-width':2}));
+  if(p.knueppel) s.appendChild(teile.knueppel=svg('circle',{
+    cx:p.knueppel[0],cy:p.knueppel[1],r:17,fill:'#c33a36',class:'t'}));
+  return {s,teile,plan:p};
+}
+let padArt='', padTeile=[], letztesPad=null;
+function padZeigen(d){
+  letztesPad=d;
+  const box=$('pad');
+  const da=!!(cfg.show_pad===true && d && d.p && d.p.length);
+  box.classList.toggle('weg',!da);
+  if(!da) return;
+  const art=JSON.stringify([d.look,d.titel,d.p.length]);
+  if(art!==padArt){
+    padArt=art; box.textContent='';
+    padTeile=d.p.map(()=>padBauen(d.look,d.titel));
+    padTeile.forEach(p=>box.appendChild(p.s));
+  }
+  d.p.forEach((stand,i)=>{
+    const {teile,plan}=padTeile[i], an=new Set(stand.t);
+    for(const r in teile)
+      if(r!=='stick'&&r!=='knueppel') teile[r].classList.toggle('an',an.has(r));
+    if(teile.knueppel){
+      const x=an.has('rechts')-an.has('links'), y=an.has('runter')-an.has('hoch');
+      teile.knueppel.setAttribute('cx',plan.knueppel[0]+x*13);
+      teile.knueppel.setAttribute('cy',plan.knueppel[1]+y*13);
+      teile.knueppel.classList.toggle('an',!!(x||y));
+    }
+    if(teile.stick){
+      const s=stand.s||[0,0];
+      teile.stick.setAttribute('cx',plan.s[0]+s[0]*plan.s[2]*.05);
+      teile.stick.setAttribute('cy',plan.s[1]+s[1]*plan.s[2]*.05);
+    }
+  });
+}
+
+// -- Timer und Todeszaehler ----------------------------------------------
+let zaehler=null, zAb=0;
+function zeitText(ms){
+  const s=Math.floor(ms/1000), h=Math.floor(s/3600), m=Math.floor(s/60)%60;
+  const zz=n=>String(n).padStart(2,'0');
+  return h?h+':'+zz(m)+':'+zz(s%60):m+':'+zz(s%60);
+}
+function zeitMalen(){
+  if(!zaehler) return;
+  const ms=zaehler.ms+(zaehler.laeuft?performance.now()-zAb:0);
+  const b=$('zeit').querySelector('b'), t=zeitText(ms);
+  if(b.textContent!==t) b.textContent=t;
+}
+function zaehlerZeigen(z,frisch){
+  const vorher=zaehler;
+  zaehler=z;
+  if(frisch) zAb=performance.now();
+  const zeit=!!z&&cfg.show_timer===true, tode=!!z&&cfg.show_tode===true;
+  $('zeit').classList.toggle('weg',!zeit);
+  $('tode').classList.toggle('weg',!tode);
+  $('zaehler').classList.toggle('weg',!zeit&&!tode);
+  if(!z) return;
+  $('zeit').classList.toggle('steht',!z.laeuft);
+  zeitMalen();
+  const t=$('tode');
+  t.querySelector('span').textContent=z.wort;
+  t.querySelector('b').textContent=z.tode;
+  if(vorher&&vorher.titel===z.titel&&vorher.tode<z.tode){
+    t.classList.remove('neu'); void t.offsetWidth; t.classList.add('neu');
+  }
+}
+setInterval(zeitMalen,200);
+
+// -- Chat-Abstimmung -----------------------------------------------------
+let wahlArt='';
+function wahlZeigen(w){
+  const box=$('wahl');
+  box.classList.toggle('weg',!w||w.phase==='fehler');
+  if(!w){ wahlArt=''; return; }
+  const liste=$('wahl-spiele'), art=JSON.stringify(w.spiele);
+  if(art!==wahlArt){
+    wahlArt=art; liste.textContent='';
+    w.spiele.forEach((g,i)=>{
+      const e=document.createElement('div'); e.className='sp';
+      const bild=document.createElement('img');
+      bild.alt=''; bild.onerror=()=>bild.classList.add('weg');
+      bild.src='/art?sys='+encodeURIComponent(g.syskey)+
+               '&name='+encodeURIComponent(g.art);
+      e.appendChild(bild);
+      [['nr',i+1],['na',g.name],['sy',g.system]].forEach(([k,t])=>{
+        const d=document.createElement('div');
+        d.className=k; d.textContent=t; e.appendChild(d);
+      });
+      const bal=document.createElement('div'); bal.className='bal';
+      bal.appendChild(document.createElement('i')); e.appendChild(bal);
+      const an=document.createElement('div'); an.className='an';
+      e.appendChild(an); liste.appendChild(e);
+    });
+  }
+  $('wahl-text').textContent=w.text;
+  $('wahl-rest').textContent=w.phase==='laeuft'?w.rest:'';
+  box.classList.toggle('fertig',w.phase==='ende');
+  [...liste.children].forEach((e,i)=>{
+    e.classList.toggle('sieger',w.sieger===i);
+    e.querySelector('.bal i').style.width=
+      (w.anzahl?100*w.stimmen[i]/w.anzahl:0)+'%';
+    e.querySelector('.an').textContent=w.stimmen[i];
+  });
+}
+function streamerEcken(){
+  root.setProperty('--pad',((cfg.pad_scale||100)/100).toString());
+  ['top-right','top-left','bottom-right','bottom-left'].forEach(e=>{
+    $('pad').classList.toggle('corner-'+e,(cfg.pad_corner||'bottom-right')===e);
+    $('zaehler').classList.toggle('corner-'+e,(cfg.zaehler_corner||'top-left')===e);
+  });
+  padZeigen(letztesPad);
+  zaehlerZeigen(zaehler,false);
+}
+const nur=new URLSearchParams(location.search).get('nur');
+if(nur) document.body.dataset.nur=nur;
+
 function connect(){
   const es = new EventSource('/events');
   es.addEventListener('config', e => applyConfig(JSON.parse(e.data)));
@@ -972,6 +1288,9 @@ function connect(){
     catch(err) { lastWall = null; }
     renderWall(lastWall);
   });
+  es.addEventListener('pad', e => padZeigen(JSON.parse(e.data)));
+  es.addEventListener('zaehler', e => zaehlerZeigen(JSON.parse(e.data), true));
+  es.addEventListener('wahl', e => wahlZeigen(JSON.parse(e.data)));
   es.onerror = () => { es.close(); setTimeout(connect, 2000); };
 }
 connect();

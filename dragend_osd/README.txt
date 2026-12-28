@@ -1,4 +1,4 @@
-DRAGEND OSD - BETA 3                                (Deutsch: LIESMICH.txt)
+DRAGEND OSD - BETA 4                                (Deutsch: LIESMICH.txt)
 
 Dragend replaces the menu of the MiSTer: after power-on you are in Dragend
 right away, the MiSTer menu looks like Dragend, and HDMI and a CRT can run at
@@ -43,7 +43,7 @@ THE SWITCHES IN THE MENU
                    this. If no button is pressed for 20 seconds afterwards, it
                    goes back to HDMI by itself.
   Below that, whenever they have an effect: Sharper CRT (640), Soft fades on
-  the CRT, Fade in covers.
+  the CRT, CRT: selection glides, Fade in covers.
   "What does this do?" in the context menu explains every entry.
 
 THE MISTER MENU
@@ -113,6 +113,7 @@ SWITCHING OFF SINGLE PARTS
     flott_aus         do not move the bar first in lists
     weich_aus         no soft fade for covers on HDMI
     blende_aus        no soft fades on the CRT
+    gleiten_aus       the selection on the CRT jumps
     crt_320           CRT with 320 instead of 640 pixels
     ohne_vorladen     load nothing in advance at power-on
     ohne_pause        the main program takes no breaks

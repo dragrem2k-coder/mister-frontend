@@ -472,6 +472,7 @@ class NichtMitnehmen(object):
 
 class Zweitbild(object):
     blende = None                   # Test 22: weich ins naechste Bild
+    gleiten = None                  # Test 24: der Rahmen gleitet (Zwilling)
 
     def __init__(self, klasse_fb, klasse_eingabe, speicher=None,
                  uhr=time.monotonic):
@@ -1613,6 +1614,12 @@ class Zweitbild(object):
                 self.fein = self.rf.Fein(self, art_modul, self.quelle,
                                          CRT_B, CRT_H)
                 self.fein.einbauen(fe, self.art)
+        gl = None
+        try:
+            import gleiten
+            gl = self.gleiten = gleiten.Gleiten(self, fe, self.uhr)
+        except Exception as e:                           # noqa: BLE001
+            protokoll("Gleiten geht nicht: %r" % e)
         auftrag = ("b", blatt, {}) if blatt is not None else ("s", True, {})
         seit = self.uhr()
         cover_ab = None             # wann der Durchgang mit Covern faellig ist
@@ -1629,6 +1636,8 @@ class Zweitbild(object):
                     getattr(art_modul, "_thumb_fehlt", set()).clear()
                 art, blatt, werte = auftrag
                 auftrag = None
+                if gl is not None:
+                    gl.fertig()
                 if bl is not None:
                     bl.auftrag()
                     if art == "b" or art != "k" and not geblaettert:
@@ -1648,7 +1657,11 @@ class Zweitbild(object):
                                                     traceback.format_exc()))
                         self.status[Z_BLATT] = 2
                 elif art == "k" and not self.nach_blatt:
+                    if gl is not None:
+                        gl.vor()
                     self.schritt(fe, werte)
+                    if gl is not None:
+                        gl.nach()
                     self.zeigen(weich=True)
                     if self.schritt_seit is not None:
                         self.messen(self.m_roehre,
@@ -1711,7 +1724,10 @@ class Zweitbild(object):
             # Solange die Roehre blendet, nichts anfangen, was lange dauern
             # kann: danach muss das Bild rechtzeitig an seinen Platz
             blendet = bl.rest() if bl is not None else None
-            if blendet is not None:
+            gleitet = gl.rest() if gl is not None else None
+            if gleitet is not None:
+                warten = gleitet
+            elif blendet is not None:
                 warten = blendet
                 if bewegt and cover_ab is None:
                     warten = min(warten, max(0.0, naechster - t))
@@ -1722,6 +1738,17 @@ class Zweitbild(object):
                 if auftrag is None:
                     self.helfer_weg()
                     return
+                continue
+            if gleitet is not None:
+                signal.alarm(FRIST)
+                feld = gl.weiter()
+                if feld is not None:
+                    self.zeigen()
+                    if blendet is not None:
+                        bl.mitnehmen(feld)
+                if blendet is not None:
+                    bl.weiter(self.menue())
+                signal.alarm(0)
                 continue
             if blendet is not None:
                 if not bl.weiter(self.menue()) and bewegt \

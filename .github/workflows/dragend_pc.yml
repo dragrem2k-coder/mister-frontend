@@ -81,7 +81,7 @@ jobs:
             Miniaturen auf dem PC rechnen, Cover-Ordner zuordnen und hochladen,
             ROMs (auch ganze Ordner) aufs MiSTer laden, Statistik.
 
-            1. Am MiSTer: System → Wartung → *Verwaltung im Browser* einschalten.
+            1. Am MiSTer: System → Netzwerk & Stream → *Verwaltung im Browser* einschalten.
             2. `Dragend-PC.exe` herunterladen und starten – *Suchen* findet den MiSTer.
 
             Windows kann beim ersten Start warnen („unbekannter Herausgeber“):

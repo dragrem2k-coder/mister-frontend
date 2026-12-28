@@ -14,7 +14,10 @@ echo.
 echo === Dragend PC: EXE bauen ===
 echo.
 
-python --version >nul 2>&1
+REM Manche Installationen kennen nur "py", andere nur "python".
+set "PY=py"
+%PY% --version >nul 2>&1 || set "PY=python"
+%PY% --version >nul 2>&1
 if errorlevel 1 (
     echo FEHLER: Python wurde nicht gefunden.
     echo Bitte von https://www.python.org/downloads/ installieren
@@ -24,8 +27,8 @@ if errorlevel 1 (
 )
 
 echo [1/3] Pakete holen ...
-python -m pip install --quiet --upgrade pip
-python -m pip install --quiet pillow tkinterdnd2 customtkinter==5.2.2 pyinstaller
+%PY% -m pip install --quiet --upgrade pip
+%PY% -m pip install --quiet pillow tkinterdnd2 customtkinter==5.2.2 pyinstaller
 if errorlevel 1 (
     echo FEHLER beim Installieren der Pakete.
     pause
@@ -33,7 +36,7 @@ if errorlevel 1 (
 )
 
 echo [2/3] Packen ...
-python -m PyInstaller --noconfirm --onefile --windowed ^
+%PY% -m PyInstaller --noconfirm --onefile --windowed ^
     --name Dragend-PC ^
     --icon dragend.ico ^
     --add-data "dragend.png;." ^

@@ -13,7 +13,32 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
-- Noch nichts.
+- **Neu für Streamer** (alles ab Werk aus, eingeschaltet wird es auf der
+  Einstellseite des Stream-Overlays, `http://<MiSTer-IP>:8080/admin`):
+  - **Tasten-Anzeige.** Im Stream erscheint ein Pad im Stil des Systems und
+    zeigt, was du gerade drückst, bei Arcade-Spielen mit den Namen der Tasten.
+    Die Belegung liest Dragend aus den Einstellungen des MiSTer. Pads an einem
+    SNAC-Adapter gehen nicht: Sie hängen direkt am FPGA, Dragend sieht sie
+    nicht.
+  - **Timer und Todeszähler.** Der Todeszähler merkt sich den Stand je Spiel.
+    Bedient werden beide am Handy oder im Browser unter `/steuern`, auf Wunsch
+    auch am Pad: Select halten und eine Richtung dazu.
+  - **Der Chat entscheidet.** Im Zufalls-Zock stimmt dein Twitch-Chat mit 1, 2
+    oder 3 ab, welches Spiel startet. Es genügt der Kanalname, eine Anmeldung
+    braucht Dragend nicht.
+- **Dragend-OSD, Beta 4:**
+  - Auf der Röhre gleitet die Auswahl zum nächsten Eintrag, statt zu springen.
+    Beim schnellen Blättern springt sie wie bisher. Abschalten unter *System →
+    Bild & Röhre → Röhre: Auswahl gleitet*.
+  - Dragend ist in rund anderthalb Sekunden beendet, vorher waren es fünf bis
+    neun.
+- **Leiser:** Zeitmaschine und Zufalls-Zock.
+- **Beenden geht schneller,** wenn der Town-Bot nicht erreichbar ist.
+- **Röhre:** Der Dialog „Miniaturen werden vorbereitet“ zeigt seine Erklärung jetzt
+  auch bei 320x240.
+- **Dragend PC 1.5 und Town-Bot 2.3** nennen die neuen Menüwege.
+  `bauen_pc.bat` und `starten_pc.bat` laufen auch, wenn es auf dem PC nur `py`
+  gibt.
 
 ## v5.5 — Sofort weiterspielen, eigene Tasten je Spiel, neues Systemmenü und Dragend-OSD
 

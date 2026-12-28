@@ -71,15 +71,24 @@ frontend_nummern() {
 
 frontend_beenden() {
     MIT_FRONTEND=0
-    local p i
-    for p in $(frontend_nummern); do
+    local p i alle
+    alle=$(frontend_nummern)
+    for p in $alle; do
         MIT_FRONTEND=1
         sag "Beende Dragend (PID $p)"
         kill "$p" 2>/dev/null
-        i=0
-        while [ "$i" -lt 8 ] && kill -0 "$p" 2>/dev/null; do sleep 1; i=$((i + 1)); done
-        kill -0 "$p" 2>/dev/null && kill -9 "$p" 2>/dev/null
     done
+    # Alle zusammen, hoechstens 8 s. Bis Test 23 kam der Prozess fuer die
+    # Roehre erst danach dran, und gezaehlt wurde in ganzen Sekunden.
+    i=0; MIT_REST=0
+    while [ "$i" -lt 80 ]; do
+        MIT_REST=0
+        for p in $alle; do kill -0 "$p" 2>/dev/null && MIT_REST=1; done
+        [ "$MIT_REST" = 0 ] && break
+        sleep 0.1; i=$((i + 1))
+    done
+    [ "$MIT_REST" = 0 ] ||
+        for p in $alle; do kill -9 "$p" 2>/dev/null; done
     # eine offene Anleitung bliebe sonst fuer immer stehen
     [ "$MIT_FRONTEND" = 1 ] && killall pdfviewer 2>/dev/null
     rm -f "$SPERRE"

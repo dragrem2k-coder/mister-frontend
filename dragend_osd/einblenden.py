@@ -166,6 +166,17 @@ class Blende(object):
             self.aus()
             self.gleich = True
 
+    def mitnehmen(self, feld):
+        """Was sich waehrend der Blende bewegt, auch im alten Bild bewegen
+        (gleiten.py): sonst stuende dort eine zweite Auswahl. feld: (x0, y0,
+        x1, y1) in 320x240, der Rand fuer das Glaetten kommt dazu."""
+        if self.bis is None:
+            return
+        x0, x1 = max(0, feld[0] - 2) * 8, min(320, feld[2] + 2) * 8
+        nach, von = self.orte
+        for y in range(max(0, feld[1] - 1), min(240, feld[3] + 1)):
+            ctypes.memmove(nach + y * 2560 + x0, von + y * 2560 + x0, x1 - x0)
+
     def vergessen(self):
         """Das Menue ist weg, der Speicher gehoert jemand anderem."""
         self.bis, self.gleich = None, False

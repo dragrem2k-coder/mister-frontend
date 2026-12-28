@@ -32,6 +32,8 @@ unveraendert im Block darunter."""
 #   GET  /state       -> aktueller State als JSON (Initial-Load)
 #   GET  /config      -> aktuelle Config als JSON
 #   POST /config      -> Config speichern (JSON-Body)
+#   GET  /steuern     -> Timer und Todeszaehler bedienen (Handy, Browser)
+#   POST /steuern     -> dieselben Knoepfe (JSON-Body, {"aktion": ...})
 #   GET  /art?sys=..&name=..  -> Cover (JPEG/PNG unveraendert,
 #                                unser .art gewandelt als PNG)
 # ----------------------------------------------------------------------------
@@ -110,6 +112,18 @@ DEFAULT_CONFIG = {
     "obs_password": "",
     "obs_game_scene": "",
     "obs_frontend_scene": "",
+    # Build 473 (fe/streamer.py): Tasten-Anzeige, Timer, Todeszaehler und
+    # Chat-Abstimmung. Alles ab Werk aus.
+    "show_pad": False,
+    "pad_corner": "bottom-right",
+    "pad_scale": 100,
+    "pad_kuerzel": False,        # Select halten + Richtung
+    "show_timer": False,
+    "timer_art": "hand",         # hand|spiel (laeuft mit dem Spiel mit)
+    "show_tode": False,
+    "zaehler_corner": "top-left",
+    "twitch_kanal": "",          # leer = keine Chat-Abstimmung
+    "wahl_sekunden": 60,
 }
 
 
@@ -172,6 +186,13 @@ class StreamServer:
 
         self._httpd = None
         self._thread = None
+        # Build 473: Ereignisse von fe/streamer.py. Der letzte Stand geht
+        # wie die Erfolgs-Wand ins Begruessungspaket.
+        self._letzte = {}
+        # Was weiterlaeuft (der Timer), wird fuer jeden neuen Zuschauer
+        # frisch gefragt: der letzte Stand waere schon veraltet.
+        self.frisch = {}                 # Ereignis -> Funktion
+        self.bediener = None             # nimmt die Knoepfe aus /steuern
 
     # -- Config -----------------------------------------------------------
     def _load_config(self):
@@ -234,6 +255,31 @@ class StreamServer:
                     dead.append(q)
             for q in dead:
                 self._clients.discard(q)
+
+    # So viele Meldungen duerfen bei einem langsamen Browser liegen, dann
+    # faellt der Stand der Tasten weg. Er kommt jede Sekunde wieder, und
+    # die Schlange bleibt frei fuer alles andere.
+    PAD_STAU = 8
+
+    def senden(self, ereignis, daten):
+        """Build 473: ein Ereignis mit eigenem Namen an alle Overlays."""
+        msg = "event: %s\ndata: %s\n\n" % (ereignis, json.dumps(daten))
+        with self._lock:
+            self._letzte[ereignis] = msg
+            for q in list(self._clients):
+                if ereignis == "pad" and daten is not None \
+                        and q.qsize() >= self.PAD_STAU:
+                    continue
+                try:
+                    q.put_nowait(msg)
+                except queue.Full:
+                    pass
+
+    def zuschauer(self):
+        return len(self._clients)
+
+    def einstellung(self, name):
+        return self._config.get(name)
 
     def _obs_switch(self, scene_key):
         """Gemeinsame Grundlage fuer obs_switch_to_game()/
@@ -606,6 +652,9 @@ class StreamServer:
                     self._file("stream_overlay.html", "text/html; charset=utf-8")
                 elif p == "/admin":
                     self._file("stream_admin.html", "text/html; charset=utf-8")
+                elif p == "/steuern":
+                    self._file("stream_steuern.html",
+                               "text/html; charset=utf-8")
                 elif p == "/state":
                     with srv._lock:
                         body = json.dumps(srv._state).encode()
@@ -643,7 +692,7 @@ class StreamServer:
 
             def do_POST(self):
                 u = urllib.parse.urlparse(self.path)
-                if u.path != "/config":
+                if u.path not in ("/config", "/steuern"):
                     self._send(404, "text/plain", b"not found")
                     return
                 try:
@@ -651,6 +700,18 @@ class StreamServer:
                     data = json.loads(self.rfile.read(n) or b"{}")
                 except (ValueError, TypeError):
                     self._send(400, "text/plain", b"bad json")
+                    return
+                if u.path == "/steuern":
+                    # Nur mit JSON-Kopf: so kann keine fremde Webseite im
+                    # Browser des Streamers die Knoepfe druecken.
+                    kopf = self.headers.get("Content-Type") or ""
+                    was = data.get("aktion") if isinstance(data, dict) \
+                        else None
+                    ok = (kopf.startswith("application/json")
+                          and srv.bediener is not None
+                          and isinstance(was, str) and srv.bediener(was))
+                    self._send(200 if ok else 400, "application/json",
+                               b'{"ok": true}' if ok else b'{"ok": false}')
                     return
                 with srv._lock:
                     for k, v in data.items():
@@ -678,6 +739,12 @@ class StreamServer:
                     if srv._erfolge is not None:
                         initial += ("event: achievements\ndata: " +
                                     json.dumps(srv._erfolge) + "\n\n")
+                    initial += "".join(m for n, m in srv._letzte.items()
+                                       if n not in srv.frisch)
+                # ausserhalb der Sperre: die Funktion hat eine eigene
+                for n, stand in list(srv.frisch.items()):
+                    initial += "event: %s\ndata: %s\n\n" % (
+                        n, json.dumps(stand()))
                 try:
                     self.send_response(200)
                     self.send_header("Content-Type", "text/event-stream")

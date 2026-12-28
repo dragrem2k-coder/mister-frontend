@@ -504,8 +504,9 @@ TEXTE = {
     "stream_overlay": (
         "Stream overlay",
         "A page for OBS that shows in the stream what is selected right now "
-        "– cover, title, system, play time, RetroAchievements. For "
-        "streamers.",
+        "– cover, title, system, play time, RetroAchievements. Plus input "
+        "display, timer, death counter and chat vote. Set it up in the "
+        "browser at :8080/admin.",
         "OFF", None),
     "music": (
         "Music",

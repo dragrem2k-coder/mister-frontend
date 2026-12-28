@@ -69,7 +69,8 @@ for d in DOKS:
     for url in links:
         m = re.search(r"/releases/tag/(pc-v\d+(?:\.\d+)*)$", url)
         check("%s: %s" % (d, url), bool(m), "kein fester pc-v-Tag")
-        if m:
+        # ein veroeffentlichter Release-Text behaelt den Tag von damals
+        if m and "RELEASE_" not in d:
             tags.add(m.group(1))
 check("alle Dragend-PC-Links auf demselben Tag", len(tags) == 1,
       ", ".join(sorted(tags)))

@@ -60,9 +60,16 @@ def _save_volume(v):
 
 VOLUME = _load_volume()   # 0-100; global, von Musik (mpg123 -f) UND SFX genutzt
 
-def _mpg_scale():
-    """mpg123 -f Skalierungsfaktor (0..32768) fuer die aktuelle Lautstaerke."""
-    return str(int(32768 * VOLUME / 100))
+# Build 473 (Nutzer: "zeitmaschine und zufallszock ... der sound sehr laut").
+# Gemessen am Geraet: zeitreise.mp3 liegt im Mittel bei 8.000 bis 10.000,
+# die Ladeklaenge bei 1.300 bis 4.000. zufall_ziehung.mp3 ist von sich aus
+# leise und wird deshalb nur wenig gesenkt.
+LEISER = {"zeitreise": 0.3, "zufall_ziehung": 0.7}
+
+def _mpg_scale(name=None):
+    """mpg123 -f Skalierungsfaktor (0..32768) fuer die aktuelle Lautstaerke.
+    name: ein Klang aus LEISER wird entsprechend leiser."""
+    return str(int(32768 * VOLUME * LEISER.get(name, 1.0) / 100))
 
 def _regenerate_sfx():
     """Menue-Sound-WAVs bei geaenderter Lautstaerke neu erzeugen - aplay hat
@@ -184,7 +191,8 @@ def _sfx_basis():
                 continue
         roh = bytearray()
         for f0, f1, dur in segments:
-            roh += _synth_tone_samples(f0, f1, dur, 0.35, 22050)
+            roh += _synth_tone_samples(f0, f1, dur, 0.35 * LEISER.get(name, 1.0),
+                                       22050)
         basis[name] = (bytes(roh), 22050, 1)
     for name in LADE_KLAENGE:
         quelle = _wav_lesen(os.path.join(LADE_QUELLE, "lade_%s.wav" % name),
@@ -516,9 +524,10 @@ def _ensure_sfx_files():
                 pass
     for name, segments in SFX_CHIME_DEFS.items():
         path = os.path.join(SFX_DIR, name + ".wav")
+        laut = 0.35 * VOLUME * LEISER.get(name, 1.0) / 100.0
         if not os.path.exists(path):
             try:
-                _write_wav_chime(path, segments, volume=0.35 * VOLUME / 100.0)
+                _write_wav_chime(path, segments, volume=laut)
                 if name == "achievement" and os.path.exists(ACHIEVEMENT_SFX_SOURCE):
                     # NEUES FEATURE (Nutzerwunsch): echte Audiodatei statt
                     # prozedural erzeugtem Doppelklang - faellt bei jedem
@@ -528,9 +537,9 @@ def _ensure_sfx_files():
                     ok = _write_wav_from_source(ACHIEVEMENT_SFX_SOURCE, path,
                                                 volume=VOLUME / 100.0)
                     if not ok:
-                        _write_wav_chime(path, segments, volume=0.35 * VOLUME / 100.0)
+                        _write_wav_chime(path, segments, volume=laut)
                 else:
-                    _write_wav_chime(path, segments, volume=0.35 * VOLUME / 100.0)
+                    _write_wav_chime(path, segments, volume=laut)
             except OSError:
                 pass
     # Build 383: die Klaenge der Ladebildschirme.

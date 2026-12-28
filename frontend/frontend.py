@@ -205,6 +205,7 @@ LOGO_LADER_MAX = 256
 # --- Stream-Overlay (optional, siehe stream_server.py) -----------------
 STREAM_ENABLED_FILE = "/media/fat/frontend/stream_enabled"
 STREAM_CONFIG_FILE  = "/media/fat/frontend/stream_config.json"
+STREAM_ZAEHLER_FILE = "/media/fat/frontend/stream_zaehler.json"
 STREAM_PORT = 8080
 
 try:
@@ -24662,6 +24663,7 @@ class Frontend:
         # (siehe obs_switch_to_game() in stream_server.py).
         if self.stream:
             self.stream.obs_switch_to_game()
+        self._streamer_spiel(True, label, syskey, path, vorfuehrung)
         play_start = time.monotonic()
         play_start_wall = time.time()   # fuer die Nachteule-Pruefung (Tageszeit) -
                                         # play_start selbst ist absichtlich
@@ -24778,6 +24780,7 @@ class Frontend:
             self._last_input_time = time.monotonic()
         if self.stream:
             self.stream.obs_switch_to_frontend()
+        self._streamer_spiel(False, vorfuehrung=vorfuehrung)
         if ra_watch_stop:
             ra_watch_stop.set()
             # Build 253: und die Erfolgs-Wand leeren. Ohne das stuende
@@ -26515,6 +26518,12 @@ class Frontend:
             redraw_i = n_games
             back_i = n_games + 1
             n_rows = n_games + 2
+            # Build 473: "Chat abstimmen lassen" - nur mit laufendem Overlay
+            # und eingetragenem Kanal, sonst bleibt alles wie es war.
+            chat_i = -1
+            if n_games > 1 and self.streamer is not None \
+                    and self.streamer.kanal():
+                chat_i, back_i, n_rows = back_i, back_i + 1, n_rows + 1
 
             # Zeilen (voller Name + System - Genre + RA-ID); gemeinsame
             # Schriftgroesse bis s+1, so dass die laengste Zeile komplett passt
@@ -26581,18 +26590,24 @@ class Frontend:
             # ist); auf CRT schrumpfen Zeilen/Abstaende/Cover-Mindesthoehe
             # jetzt so weit, dass wirklich alles sichtbar bleibt.
             covers_min = max(16, 20 * s)
+            if chat_i >= 0:         # Build 473: Platz fuer die dritte Zeile
+                covers_min = max(covers_min, 34 * s)
             avail_for_rows = bottom_limit - games_top - 14 * s - covers_min
             row_h = max(8 * rows_scale + 4 * s,
                        min(44 * s, avail_for_rows // max(1, n_games)))
             action_top = games_top + n_games * row_h + 14 * s
+            action_labels = [(t("zufallszock_option_redraw"), redraw_i),
+                             (t("zufallszock_option_back"), back_i)]
+            if chat_i >= 0:
+                action_labels.insert(1, (t("wahl_option"), chat_i))
             action_row_gap = max(8 * s + 2 * s,
-                                 min(40 * s, (bottom_limit - action_top) // 2))
+                                 min(40 * s, (bottom_limit - action_top)
+                                     // len(action_labels)))
 
             # Cover-Streifen unten rechts: die drei Cover nebeneinander, auf
             # Hoehe der Aktionszeilen. Wuerde die Aktionsspalte links zu breit,
             # rueckt der Streifen nach rechts (kein Ueberlappen).
-            action_labels = [t("zufallszock_option_redraw"), t("zufallszock_option_back")]
-            action_col = ox + max(len(a) for a in action_labels) * 8 * s + 16 * s
+            action_col = ox + max(len(a) for a, _i in action_labels) * 8 * s + 16 * s
             covers_block_w = int(W * 0.62)
             covers_x0 = max(action_col, W - ox - covers_block_w)
             covers_block_w = max(30 * s, W - ox - covers_x0)
@@ -26630,11 +26645,21 @@ class Frontend:
             while True:
                 fb.clear(C_BG)
                 self._draw_zufallszock_title(fb, ox, oy, text_w, s)
+                wahl = dict(self._zock_wahl)
 
                 # Spielzeilen (volle Breite)
                 y = games_top
                 for i, ln in enumerate(row_strs):
                     selrow = i == sel
+                    if wahl:
+                        # vorn die Nummer fuer den Chat und seine Stimmen
+                        n = wahl["stimmen"][i]
+                        selrow = wahl["sieger"] == i or (
+                            wahl["phase"] == "laeuft" and n > 0
+                            and n == max(wahl["stimmen"]))
+                        ln = "%d:%3d  %s" % (i + 1, n, ln)
+                        if len(ln) > maxchars:
+                            ln = ln[:maxchars - 1] + "~"
                     color = accent_for(picks[i][0]) if selrow else C_TEXT
                     prefix = "> " if selrow else "  "
                     fb.text(ox, y, prefix + ln, rows_scale, color, C_BG)
@@ -26642,7 +26667,13 @@ class Frontend:
 
                 # Aktionszeilen (links)
                 y = action_top
-                for label, ri in ((action_labels[0], redraw_i), (action_labels[1], back_i)):
+                if wahl:
+                    for teil in self._wrap_text(
+                            self._zock_wahl_text(wahl),
+                            max(8, (covers_x0 - ox) // (8 * s) - 1)):
+                        fb.text(ox, y, teil, s, C_TITLE, C_BG)
+                        y += 12 * s
+                for label, ri in () if wahl else action_labels:
                     selrow = ri == sel
                     color = accent_for(None) if selrow else C_DIM
                     prefix = "> " if selrow else "  "
@@ -26668,19 +26699,25 @@ class Frontend:
                     cell_x = covers_x0 + i * cell_w
                     cax = cell_x + (cell_w - caw) // 2
                     cay = action_top
-                    if i == sel:
+                    if (wahl["sieger"] if wahl else sel) == i:
                         cpad = 5 * s
                         fb.rect(cax - cpad, cay - cpad, caw + 2 * cpad, cah + 2 * cpad,
                                 accent_for(psys))
                     self.blit(cax, cay, caw, cah, cpix)
 
-                hint = t("zufallszock_hint")
+                hint = t("wahl_hinweis" if wahl else "zufallszock_hint")
                 sc = s - 1 if s > 1 else 1
                 self._hinweis_unten(hint, sc)
                 fb.flip()
 
-                act = self.inp.read_action()
-                if act == "up":
+                act = self.inp.read_action(timeout=0.5) if wahl \
+                    else self.inp.read_action()
+                if wahl:
+                    sieger = self._zock_wahl_weiter(act)
+                    if sieger is not None and sieger >= 0:
+                        self._zufallszock_starten(picks[sieger])
+                        return
+                elif act == "up":
                     sel = (sel - 1) % n_rows
                 elif act == "down":
                     sel = (sel + 1) % n_rows
@@ -26692,6 +26729,8 @@ class Frontend:
                         picks = _next_three()
                         redraw = True
                         break
+                    elif sel == chat_i:
+                        self._zock_wahl_beginnen(picks)
                     else:
                         back_to_menu = True
                         break
@@ -26702,6 +26741,34 @@ class Frontend:
             if back_to_menu:
                 return
             # redraw -> aeussere Schleife mit den neuen picks
+
+    def _zufallszock_starten(self, pick):
+        """Ein gezogenes Spiel starten (vom Pad oder vom Chat gewaehlt)."""
+        system, title, rom_path = pick[0], pick[1], pick[4]
+        sysdef = next((sd for sd in GAME_SYSTEMS if sd[1] == system), None)
+        if sysdef:
+            ext = os.path.splitext(rom_path)[1].lower()
+            dl, ftype, idx = sysdef[4].get(ext, (2, "f", 0))
+            ra_core = find_ra_core(system)
+            if ra_core:
+                launch_rbf, setname = ra_core
+                LOG("Zufalls-Zock: gestartet mit RA-Core - %s (%s)"
+                    % (title, rom_path))
+            else:
+                # Build 174: auch hier die gewaehlte
+                # Fassung, falls es eine gibt - siehe
+                # fe/cores.py.
+                # Build 310: erst die Wahl fuer GENAU
+                # dieses Spiel, dann die des Systems.
+                launch_rbf = CORES.aufloesen_spiel(
+                    rom_path, sysdef[1], sysdef[3])
+                setname = None
+                LOG("Zufalls-Zock: kein RA-Core fuer %s, Standard-Core - %s"
+                    % (system, title))
+            zufallszock_mark_played(system, title)   # dauerhaft aus dem Pool nehmen
+            record_recent(title, (rom_path, ext, system, sysdef[3], (dl, ftype, idx)))
+            mgl = write_mgl(launch_rbf, rom_path, dl, ftype, idx, setname=setname)
+            self.run_core(mgl, label=title, syskey=system)
 
     def _zufallszock_start_screen(self, pick):
         """Bestaetigungs-/Starten-Screen fuer ein aus der Dreier-Auswahl
@@ -26805,30 +26872,7 @@ class Frontend:
                 choice = (choice + 1) % len(options)
             elif act == "ok":
                 if choice == 0:      # Starten
-                    sysdef = next((sd for sd in GAME_SYSTEMS if sd[1] == system), None)
-                    if sysdef:
-                        ext = os.path.splitext(rom_path)[1].lower()
-                        dl, ftype, idx = sysdef[4].get(ext, (2, "f", 0))
-                        ra_core = find_ra_core(system)
-                        if ra_core:
-                            launch_rbf, setname = ra_core
-                            LOG("Zufalls-Zock: gestartet mit RA-Core - %s (%s)"
-                                % (title, rom_path))
-                        else:
-                            # Build 174: auch hier die gewaehlte
-                            # Fassung, falls es eine gibt - siehe
-                            # fe/cores.py.
-                            # Build 310: erst die Wahl fuer GENAU
-                            # dieses Spiel, dann die des Systems.
-                            launch_rbf = CORES.aufloesen_spiel(
-                                rom_path, sysdef[1], sysdef[3])
-                            setname = None
-                            LOG("Zufalls-Zock: kein RA-Core fuer %s, Standard-Core - %s"
-                                % (system, title))
-                        zufallszock_mark_played(system, title)   # dauerhaft aus dem Pool nehmen
-                        record_recent(title, (rom_path, ext, system, sysdef[3], (dl, ftype, idx)))
-                        mgl = write_mgl(launch_rbf, rom_path, dl, ftype, idx, setname=setname)
-                        self.run_core(mgl, label=title, syskey=system)
+                    self._zufallszock_starten(pick)
                     return True
                 else:                # Zurueck -> zurueck zur Dreier-Auswahl
                     return False
@@ -26912,19 +26956,32 @@ class Frontend:
             title_scale = self._fit_scale(title, W - 2 * ox, s + 1)
             fb.text(ox, oy, title, title_scale, C_TITLE, C_BG)
             y = oy + 70 * s
+            tz, wz = 24 * s, 36 * s     # Text- und Auswahlzeile
             if lines:
                 # Platz, der nach Titel, allen Optionen und der
                 # Bedienhilfe uebrig bleibt - daraus die erlaubte
                 # Zeilenzahl. Lieber Text kuerzen als Optionen.
-                frei = ((H - oy - self._hinweis_hoehe(hint, sc))
-                        - (oy + 52 * s) - len(options) * 36 * s)
+                platz = ((H - oy - self._hinweis_hoehe(hint, sc))
+                         - (oy + 52 * s))
+                frei = platz - len(options) * 36 * s
                 max_zeilen = max(0, frei // (24 * s))
+                maxc = max(8, (W - 2 * ox) // (8 * s))
+                umbrochen = []
+                for line in lines:
+                    umbrochen.extend(self._wrap_text(line, maxc))
+                kopf = 52 * s
+                if len(umbrochen) > max_zeilen:
+                    # BUILD 473: ENGER STATT WEG. Auf der Roehre blieben
+                    # unter drei Auswahlzeilen 22 Punkte, eine Textzeile
+                    # wollte 24 - die ganze Erklaerung fiel weg. Passt sie
+                    # nicht, ruecken Text und Auswahl zusammen.
+                    eng = max(0, (platz + 28 * s - 10 * s
+                                  - len(options) * 20 * s) // (12 * s))
+                    if eng > max_zeilen:
+                        max_zeilen = eng
+                        kopf, tz, wz = 24 * s, 12 * s, 20 * s
                 if max_zeilen:
-                    maxc = max(8, (W - 2 * ox) // (8 * s))
-                    y = oy + 52 * s
-                    umbrochen = []
-                    for line in lines:
-                        umbrochen.extend(self._wrap_text(line, maxc))
+                    y = oy + kopf
                     if len(umbrochen) > max_zeilen:
                         # Lieber ein sichtbares "~" als ein Satz, der
                         # mitten im Wort einfach aufhoert.
@@ -26935,8 +26992,8 @@ class Frontend:
                         umbrochen[-1] = letzte + "~"
                     for wrapped in umbrochen:
                         fb.text(ox, y, wrapped, s, C_TEXT, C_BG)
-                        y += 24 * s
-                    y += 18 * s
+                        y += tz
+                    y += 18 * s if tz > 12 * s else 10 * s
             # BUILD 327: DIE LISTE SCROLLT MIT. Nutzermeldung: im
             # Kontextmenue (X in der Spieleliste) standen unter "Zu
             # Buchstaben springen" noch Eintraege, die man nicht sah - auf
@@ -26945,7 +27002,8 @@ class Frontend:
             # Bedienhilfe passt, und das Fenster folgt der Auswahl; ^ und
             # v am rechten Rand sagen, dass oben bzw. unten noch etwas
             # steht.
-            sichtbar = self._wahl_sichtbar(y, hint, sc, s, len(options))
+            sichtbar = self._wahl_sichtbar(y, hint, sc, s, len(options),
+                                           wz)
             oben = self._wahl_fenster(choice, oben, sichtbar, len(options))
             for i in range(oben, min(len(options), oben + sichtbar)):
                 label = options[i]
@@ -26966,7 +27024,7 @@ class Frontend:
                     zeichen = "v"
                 if zeichen:
                     fb.text(W - ox - 8 * s, y, zeichen, s, C_DIM, C_BG)
-                y += 36 * s
+                y += wz
             self._hinweis_unten(hint, sc)
             fb.flip()
             act = self.inp.read_action()
@@ -26979,7 +27037,7 @@ class Frontend:
             elif act in ("back", "exit"):
                 return None
 
-    def _wahl_sichtbar(self, y0, hint, sc, s, anzahl):
+    def _wahl_sichtbar(self, y0, hint, sc, s, anzahl, abstand=None):
         """Wie viele Zeilen einer Auswahl ab y0 sichtbar sind, ohne in
         die Bedienhilfe unten zu laufen (Build 327). Mindestens eine."""
         H = self.fb.height
@@ -26988,7 +27046,8 @@ class Frontend:
         # Eine Zeile braucht 8*s Schrift; der Abstand 36*s gehoert nur
         # ZWISCHEN die Zeilen, die letzte darf bis knapp an die Hilfe.
         frei = unten - y0 - 8 * s
-        return max(1, min(anzahl, 1 + max(0, frei) // (36 * s)))
+        return max(1, min(anzahl,
+                          1 + max(0, frei) // (abstand or 36 * s)))
 
     @staticmethod
     def _wahl_fenster(choice, oben, sichtbar, anzahl):
@@ -27374,7 +27433,7 @@ class Frontend:
                         try:
                             if use_mp3:
                                 cmd = [MPG123_BIN, "-q", "-f",
-                                       _mpg_scale(), mp3_path]
+                                       _mpg_scale(name), mp3_path]
                             else:
                                 cmd = ["aplay", "-q", wav_path]
                             proc = subprocess.Popen(
@@ -37424,6 +37483,14 @@ class Frontend:
                               art_hd=ART_HD, log=LOG)
         if server.start():
             self.stream = server
+            # Build 473: Tasten-Anzeige, Timer, Todeszaehler, Abstimmung
+            try:
+                from fe.streamer import Streamer
+                self.streamer = Streamer(server, STREAM_ZAEHLER_FILE,
+                                         LOG, t)
+            except Exception as e:                       # noqa: BLE001
+                LOG("Streamer-Funktionen: nicht da (%s: %s)"
+                    % (type(e).__name__, e))
 
     def _startweg_ergaenzen(self):
         """Build 450: die Aufteilung dieses Starts zum Startweg dazu - nur
@@ -37594,6 +37661,69 @@ class Frontend:
             "ra_progress": ra_str,
             "favorite": is_favorite,
         }
+
+    # Build 473 (fe/streamer.py); None ohne Stream-Overlay
+    streamer = None
+    # Laufende Chat-Abstimmung: ihr Stand als Tupel aus einfachen Werten.
+    # Nur daraus zeichnet der Zufalls-Zock, und nur so etwas bekommt auch
+    # das Bild auf der Roehre geschickt (KLEIN in dragend_osd/zweitbild.py).
+    _zock_wahl = ()
+    _zock_wahl_lauf = None
+
+    def _streamer_spiel(self, beginnt, label=None, syskey=None, path=None,
+                        vorfuehrung=None):
+        """Dem Streamer-Teil sagen, dass ein Spiel laeuft oder endet. Nie in
+        der Vorfuehrung (die merkt sich nichts), und nie darf es den
+        Spielstart stoeren."""
+        if self.streamer is None or vorfuehrung:
+            return
+        try:
+            if beginnt:
+                self.streamer.spiel_beginnt(label, syskey, path)
+            else:
+                self.streamer.spiel_endet()
+        except Exception as e:                           # noqa: BLE001
+            LOG("Streamer-Funktionen: %s: %s" % (type(e).__name__, e))
+
+    def _zock_wahl_beginnen(self, picks):
+        """Der Chat entscheidet zwischen den gezogenen Spielen."""
+        spiele = [{"name": " ".join(p[1].split()),
+                   "system": system_display_name(p[0]), "syskey": p[0],
+                   "art": os.path.splitext(os.path.basename(p[4]))[0]}
+                  for p in picks]
+        self._zock_wahl_lauf = self.streamer.abstimmen(spiele)
+        self._zock_wahl = tuple(self._zock_wahl_lauf.stand().items())
+
+    def _zock_wahl_weiter(self, akt):
+        """Ein Schritt der Abstimmung. None: weiter; -1: vorbei ohne Spiel;
+        sonst der Platz des Siegers."""
+        lauf = self._zock_wahl_lauf
+        if lauf is None or lauf.pid != os.getpid():
+            return None             # die Kopie fuer die Roehre zeichnet nur
+        fertig = lauf.weiter()
+        stand = lauf.stand()
+        self._zock_wahl = tuple(stand.items())
+        abbruch = akt in ("back", "exit")
+        if not fertig and not abbruch:
+            return None
+        sieger = None if abbruch else stand["sieger"]
+        self._zock_wahl_enden()
+        return -1 if sieger is None else sieger
+
+    def _zock_wahl_enden(self):
+        lauf, self._zock_wahl_lauf, self._zock_wahl = \
+            self._zock_wahl_lauf, None, ()
+        if lauf is not None:
+            lauf.beenden()
+
+    def _zock_wahl_text(self, wahl):
+        phase = wahl["phase"]
+        if phase == "laeuft":
+            return t("wahl_laeuft", wahl["rest"], wahl["anzahl"])
+        if phase == "ende":
+            return t("wahl_keine") if wahl["sieger"] is None \
+                else t("wahl_sieger", wahl["sieger"] + 1)
+        return t("wahl_" + phase)
 
     def _publish_stream(self):
         if not self.stream:
@@ -41428,11 +41558,11 @@ class Frontend:
           166  nach dem F12 auch tty1 nicht mehr anfassen, und
                messen, ob das OSD ueberhaupt gekommen ist"""
         self._notausgang_stellen()
-        # Build 400: sofort von der Tafel des Town-Bots (hoechstens 2 s)
-        try:
-            self.town.abschied()
-        except Exception:                                # noqa: BLE001
-            pass
+        # Build 400: sofort von der Tafel des Town-Bots (hoechstens 2 s).
+        # Build 473: NEBENHER. Ist der Bot nicht erreichbar, stand das
+        # Beenden hier volle zwei Sekunden still (am Geraet gemessen).
+        # Unten wird nur noch gewartet, was von den zwei Sekunden uebrig ist.
+        abschied = self._abschied_nebenher()
         LOG("Exit: gebe Eingaben und Bildschirm frei")
         self.inp.grab(False)
         # DIE KONSOLE MUSS VORNE LIEGEN, SONST IST MISTER STUMM
@@ -41514,6 +41644,8 @@ class Frontend:
         if self.stream:
             self.stream.stop()
         self.music.shutdown()
+        if abschied is not None:
+            abschied[0].join(max(0.0, abschied[1] - time.monotonic()))
         # DIE KONSOLE ZULETZT, NICHT ZUERST (Build 282)
         #
         # Die EXIT-BILANZ aus Build 281 hat die Frage beantwortet, an
@@ -41540,6 +41672,23 @@ class Frontend:
         # tty1 (der Login-Gruss). Ein Konsolenwechsel schreibt nichts.
         self._konsole_zuletzt_zurueck()
         self._exit_bilanz()
+
+    ABSCHIED_SEK = 2.0
+
+    def _abschied_nebenher(self):
+        """Den Town-Bot in einem Faden verabschieden (Build 473).
+        -> (Faden, spaetestens) oder None"""
+        def _tun():
+            try:
+                self.town.abschied(timeout=self.ABSCHIED_SEK)
+            except Exception:                            # noqa: BLE001
+                pass
+        try:
+            faden = threading.Thread(target=_tun, daemon=True)
+            faden.start()
+        except RuntimeError:
+            return None
+        return faden, time.monotonic() + self.ABSCHIED_SEK
 
     def _konsole_zuletzt_zurueck(self):
         """tty1 nach vorne holen - als allerletzte Handlung.

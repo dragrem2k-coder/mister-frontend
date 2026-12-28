@@ -432,7 +432,7 @@ jedem Dragend-Update, die Schalter bleiben.
 |---|---|
 | *System → Start & Updates* | „Dragend-OSD“ (bis zum nächsten Ausschalten), „Dragend-OSD beim Einschalten“, „Original-Menü überspringen“ |
 | *System → Bild & Röhre → Menü-Video* | HDMI, HDMI + CRT oder nur CRT |
-| *darunter* | „Röhre schärfer (640)“, „Röhre blendet weich“, „Cover weich einblenden“ |
+| *darunter* | „Röhre schärfer (640)“, „Röhre blendet weich“, „Röhre: Auswahl gleitet“, „Cover weich einblenden“ |
 
 „Original-Menü überspringen“ ist ab Werk aus. Es trägt einen Block in die
 `MiSTer.ini` ein (mit Sicherung), dann erscheint beim Einschalten gleich
@@ -461,7 +461,6 @@ ein neues Dragend-OSD kommt.
 
 ### Bekannt
 
-- Beim Beenden von Dragend vergehen bis zu neun Sekunden.
 - Netplay-Räume gehen auf, die Raumliste in Dragend bleibt aber leer. Beitreten
   geht im Core: *OSD → Netplay → Join*.
 - Bei Direct Video, gedrehtem OSD und in „Video processing“ erscheint das
@@ -4586,6 +4585,56 @@ konfiguriert, oder das Feature schlicht nicht aktiviert, wird der
 Szenenwechsel-Versuch einfach übersprungen - der Spielstart bzw. die
 Rückkehr zum Menü selbst wird davon nie beeinträchtigt oder verzögert.
 
+### 12.2 Tasten-Anzeige (seit Build 473)
+
+Zeigt im Stream ein Pad und darauf, was du gerade drückst. Einschalten unter
+`/admin` → *Tasten-Anzeige*, dort auch Ecke und Größe.
+
+- Das Pad sieht aus wie das des Systems: NES, SNES, Mega Drive, Master System,
+  Game Boy, GBA, PlayStation, TurboGrafx-16, Neo Geo, N64, Saturn. Bei
+  Arcade-Spielen stehen die Namen der Tasten daneben, sonst erscheint ein
+  allgemeines Pad.
+- Welche Taste welche ist, liest Dragend aus den Tastendateien des MiSTer. Hast
+  du die Tasten im Core umgelegt, stimmt die Anzeige trotzdem.
+- Das Pad erscheint mit dem ersten Tastendruck im Spiel, bis zu zwei zugleich.
+- **SNAC-Adapter gehen nicht.** Diese Pads hängen direkt am FPGA, Linux und
+  damit Dragend sehen sie nie.
+- Eine Tastatur wird nur angezeigt, wenn sie im MiSTer als Pad belegt ist, und
+  dann nur die belegten Tasten.
+- Es kostet nur Rechenzeit, solange ein Spiel läuft und das Overlay offen ist.
+
+### 12.3 Timer und Todeszähler (seit Build 473)
+
+Beide einzeln einschalten unter `/admin` → *Timer und Todeszähler*.
+
+- **Bedienen:** `http://<MiSTer-IP>:8080/steuern` am Handy oder im Browser, mit
+  großen Knöpfen.
+- **Am Pad,** wenn *Auch am Pad bedienen* an ist: Select halten und dazu gut eine halbe
+  Sekunde eine Richtung. Hoch: ein Tod mehr. Runter: einer weniger. Rechts:
+  Timer an oder aus. Links: Timer auf null. Das Spiel bekommt die Tasten auch.
+- **Der Timer** läuft von Hand oder mit dem Spiel mit. Mit dem Spiel hält er im
+  Menü an und fängt bei einem anderen Spiel von vorn an.
+- **Der Todeszähler** merkt sich seinen Stand je Spiel, auch über Neustarts
+  (`stream_zaehler.json`).
+
+### 12.4 Der Chat entscheidet (seit Build 473)
+
+Unter `/admin` → *Chat-Abstimmung* den Namen deines Twitch-Kanals eintragen. Im
+Zufalls-Zock steht dann die Zeile *Chat entscheidet*. Damit stimmen die
+Zuschauer mit **1**, **2** oder **3** im Chat ab, welches der gezogenen Spiele
+startet.
+
+- Der Stand steht am Fernseher, auf der Röhre und im Overlay.
+- Jeder hat eine Stimme, die letzte zählt. Bei Gleichstand wird gelost. Stimmt
+  niemand ab, startet nichts.
+- Dauer: 15 bis 180 Sekunden, ab Werk 60. Esc bricht ab.
+- Dragend liest nur mit, ohne Anmeldung und nur während der Abstimmung. Es
+  schreibt nichts in den Chat, und wer wie gestimmt hat, wird nicht gespeichert.
+
+**Einzelne Teile als eigene Browserquelle:** `http://<MiSTer-IP>:8080/?nur=pad`,
+ebenso `karte`, `zaehler`, `wahl` und `erfolge`. So liegt in OBS jeder Teil
+dort, wo du ihn haben willst.
+
 ## 13. Fehlerbehebung
 
 **Fehler melden (seit Build 356).** Unter **System → Sicherung & Hilfe → Fehler
@@ -5294,7 +5343,7 @@ Farbwählern, Vorschau, Kontrast-Warnung, Export und Import (siehe 8g-2).
 Was die Verwaltung im Browser kann, als eigenes Programm – und dazu ein
 paar Dinge, die ein Programm besser kann.
 
-**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v1.4](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.4) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
+**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v1.5](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.5) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
 einzelne Datei, keine Installation. Windows warnt beim ersten Start
 womöglich („unbekannter Herausgeber“): *Weitere Informationen →
 Trotzdem ausführen*. Ohne EXE (auch Linux und Mac): im Ordner

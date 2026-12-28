@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-472",
-  "summary": "Dragend 5.5: sofort weiterspielen, eigene Tasten je Spiel, neu geordnetes Systemmenü mit Suche, Dragend-OSD als Beta und ein schnellerer Start. Alle Anleitungen sind auf dem neuen Stand.",
-  "details": "BUILD 472. Version 5.5, Zusammenfassung der Builds 456 bis 471. Neu: zehn Ladebildschirme im Stil des Systems mit dem Cover des Spiels (fe/ladeszene.py), Town-Verlauf mit getrenntem Chat und Geschehen. Mit dem Dragend-OSD (Beta 3) und HDMI + CRT entstehen die Miniaturen für beide in einem Durchgang. Entfallen: der Bildschirmspiegel (/mirror). README, Handbuch, Release-Text, alle betroffenen PDFs und Bilder sind nachgezogen. Neu in pc_tools: Dragend-Town am PC (dragend_town_pc.py)."
+  "build_id": "2026-11-28-473",
+  "summary": "Für Streamer: Tasten-Anzeige, Timer, Todeszähler und Chat-Abstimmung. Auf der Röhre gleitet die Auswahl, Beenden geht schneller, Zeitmaschine und Zufalls-Zock sind leiser.",
+  "details": "BUILD 473. Neu: fe/streamer.py mit Tasten-Anzeige, Timer, Todeszähler und Twitch-Abstimmung im Zufalls-Zock, eingestellt unter /admin, bedient unter /steuern, alles ab Werk aus. Dragend-OSD Beta 4: Auswahl gleitet auf der Röhre (gleiten.py), Beenden in rund 1,5 s. Der Abschied vom Town-Bot läuft nebenher. Erklärtext im Dialog Miniaturen bei 320x240. Dragend PC 1.5, Town-Bot 2.3 mit den neuen Menüwegen."
 }

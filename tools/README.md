@@ -16610,3 +16610,31 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   anderes von ihr dazwischen. Der Verlauf selbst bleibt unveraendert.
 - Im Chat steht das Neueste unten, im Geschehen oben.
 - PRUEFUNG: `test_town_bild.py`, Test 7b, `test_blatt_roehre_472.py`.
+
+## Nachtrag Build 473: Tasten-Anzeige, Timer, Todeszaehler, Chat-Abstimmung
+
+- `fe/streamer.py` haengt am Stream-Overlay und tut ohne es nichts. Alles ab
+  Werk aus. `run_core()` meldet Beginn und Ende eines Spiels, die Vorfuehrung nie.
+- TASTEN LESEN TROTZ EVIOCGRAB: MiSTer nimmt die Pads fuer sich, Ereignisse
+  kommen dann nicht mehr an. Den Stand gibt der Kernel trotzdem heraus
+  (EVIOCGKEY, EVIOCGABS). 60-mal je Sekunde, eigener Faden, eigene Dateigriffe.
+  Gemessen: 3,2 % eines Kerns, 1 bis 18 ms bis zur Meldung.
+- `config/inputs/*.map` NUR LESEN. v4: 38 Werte zu 32 Bit, v3: 32. Stellen 0 bis 3
+  rechts, links, runter, hoch, ab 4 die Tasten in der Reihenfolge von „J1“ des
+  Cores. Je Wert zwei Codes zu 16 Bit, ab 0x300 eine Achse.
+- `_zock_wahl` ist ein Tupel aus Paaren, kein dict: Nur das bekommt die Roehre.
+  Die Kopie dort zeichnet nur, entscheidet nie (`lauf.pid`).
+- `StreamServer.senden()` merkt sich den letzten Stand fuer neue Browser. Was
+  weiterlaeuft (Timer), steht in `frisch` und wird neu gefragt.
+- `/steuern` nimmt Knoepfe nur mit JSON-Kopf an, damit keine fremde Webseite sie
+  druecken kann.
+- PRUEFUNG: `test_streamer_473.py`.
+
+## Nachtrag Build 473: leiser, Dialogtext, Beenden
+
+- `LEISER` in `fe/audio.py`: Faktor je Klang, gilt fuer MP3 und Ersatzklang.
+- `_wizard_choice()` rueckt Text und Auswahl zusammen, wenn die Erklaerung sonst
+  nicht passt. Mit Platz sieht der Dialog aus wie bisher.
+- `_abschied_nebenher()`: Der Town-Bot wird in einem Faden verabschiedet, gewartet
+  wird erst ganz am Ende und hoechstens 2 s.
+- PRUEFUNG: `test_kleinigkeiten_473.py`, `test_beenden.py`, `test_town.py`.

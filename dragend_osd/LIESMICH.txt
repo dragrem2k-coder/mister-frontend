@@ -1,4 +1,4 @@
-DRAGEND-OSD - BETA 3                                  (English: README.txt)
+DRAGEND-OSD - BETA 4                                  (English: README.txt)
 
 Dragend ersetzt das Menue des MiSTer: Nach dem Einschalten kommt gleich
 Dragend, das MiSTer-Menue hat Dragends Aussehen, und auf Wunsch laufen HDMI
@@ -45,7 +45,7 @@ DIE SCHALTER IM MENUE
                    neu. Kommt danach 20 Sekunden keine Taste, geht es von
                    selbst zurueck auf HDMI.
   Darunter, wenn sie etwas bewirken: Roehre schaerfer (640), Roehre blendet
-  weich, Cover weich einblenden.
+  weich, Roehre: Auswahl gleitet, Cover weich einblenden.
   Was ein Punkt macht, steht im Kontextmenue unter "Was macht das?".
 
 DAS MISTER-MENUE
@@ -118,6 +118,7 @@ EINZELNES ABSCHALTEN
     flott_aus         in Listen nicht zuerst den Balken bewegen
     weich_aus         Cover auf HDMI nicht weich einblenden
     blende_aus        Roehre blendet nicht weich
+    gleiten_aus       Auswahl auf der Roehre springt
     crt_320           Roehre mit 320 statt 640 Punkten
     ohne_vorladen     beim Einschalten nichts vorladen
     ohne_pause        das Hauptprogramm macht keine Pausen

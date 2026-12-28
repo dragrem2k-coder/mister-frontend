@@ -396,6 +396,16 @@ class Tafel(object):
         _f9_nachlauf_abwarten.__doc__ = frist.__doc__
         klasse._f9_nachlauf_abwarten = _f9_nachlauf_abwarten
 
+        f12 = klasse._f12_bis_das_osd_kommt
+
+        def _f12_bis_das_osd_kommt(fe):
+            if tafel.menue_steht():
+                fe._rueckkehr_wache_stoppen()
+                return None
+            return f12(fe)
+        _f12_bis_das_osd_kommt.__doc__ = f12.__doc__
+        klasse._f12_bis_das_osd_kommt = _f12_bis_das_osd_kommt
+
         konsole = klasse.enter_console_mode
 
         def enter_console_mode(fe, nachlauf=True):
@@ -413,6 +423,21 @@ class Tafel(object):
             return None
         enter_console_mode.__doc__ = konsole.__doc__
         klasse.enter_console_mode = enter_console_mode
+
+    def menue_steht(self, frist=1.0):
+        """Beim Beenden (Test 24): das Menue zeigen und nachfragen, ob es
+        steht. Dragend misst dafuer sonst bis zu 2 s lang die Last."""
+        self.offen, self.sicher = None, False
+        if self.draht.frage("menue") != "ja":
+            return False
+        ende = time.monotonic() + frist
+        while self.draht.frage("stand", 0.3) != "menue":
+            if time.monotonic() >= ende:
+                self.log("Beenden: das Menue steht nicht, also mit F12")
+                return False
+            time.sleep(0.02)
+        self.log("Beenden: das Menue steht")
+        return True
 
     def statt_taste(self, code):
         """True: das Umschalten ist erledigt, keine Taste noetig."""

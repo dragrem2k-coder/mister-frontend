@@ -949,6 +949,22 @@ TRANSLATIONS = {
     "thumb_auftrag_failed": {
         "en": "Could not write the job file.",
         "de": "Auftragsdatei konnte nicht geschrieben werden."},
+    # Build 473: Chat-Abstimmung, Timer und Todeszaehler (fe/streamer.py)
+    "wahl_option": {"en": "Chat decides", "de": "Chat entscheidet"},
+    "wahl_verbindet": {"en": "Connecting to chat...",
+                       "de": "Verbinde mit dem Chat..."},
+    "wahl_laeuft": {"en": "Chat is voting: %d s left, %d votes",
+                    "de": "Der Chat stimmt ab: noch %d s, %d Stimmen"},
+    "wahl_sieger": {"en": "Chat picked number %d!",
+                    "de": "Der Chat will Nummer %d!"},
+    "wahl_keine": {"en": "Nobody voted.", "de": "Niemand hat abgestimmt."},
+    "wahl_fehler": {"en": "No connection to the Twitch chat.",
+                    "de": "Keine Verbindung zum Twitch-Chat."},
+    "wahl_hinweis": {"en": "In chat: 1, 2 or 3   ESC: cancel",
+                     "de": "Im Chat: 1, 2 oder 3   ESC: abbrechen"},
+    "wahl_overlay": {"en": "You decide! Type 1, 2 or 3",
+                     "de": "Ihr entscheidet! Tippt 1, 2 oder 3"},
+    "zaehler_tode": {"en": "Deaths", "de": "Tode"},
     "sys_zufallszock_action": {"en": "Zufalls-Zock - draw a game", "de": "Zufalls-Zock - Spiel ziehen"},
     "sys_zufallszock_action_xmas": {"en": "Wichtel-Zock - draw a game", "de": "Wichtel-Zock - Spiel ziehen"},
     "ra_setup_title": {"en": "RETROACHIEVEMENTS SETUP",
@@ -2475,7 +2491,7 @@ TRANSLATIONS = {
     "mh_hintergrund": {"en": "In the background (keep playing)",
                        "de": "Im Hintergrund (weiter bedienen)"},
     "mh_jetzt": {"en": "Now, here (faster, you wait)",
-                 "de": "Jetzt hier (schneller, du wartest)"},
+                 "de": "Jetzt hier (schnell, du wartest)"},
     "mh_erklaerung": {
         "en": "In the background the frontend stays usable and the "
               "thumbnails are prepared at the lowest priority; while a "

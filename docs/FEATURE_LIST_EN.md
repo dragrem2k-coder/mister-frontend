@@ -214,7 +214,7 @@ in question.
 
 - `Help / overview`
 - `Presentation`
-- `Dragend v5.5 - Build 472`
+- `Dragend v5.5 - Build 473`
 - `Secrets`
 - `Credits`
 
@@ -533,6 +533,7 @@ listed here, by the name of the module in the source code.
 - **startbild** - The boot logo, right away (build 450)
 - **startweg** - The way from power-on to Dragend: how long was MiSTer's OSD visible? (build 362)
 - **stelle** - Continue right where you stopped: savestate and last picture (build 470)
+- **streamer** - For streamers: input display, timer, death counter and Twitch chat vote
 - **system_texte** - The texts for "The system menu explained" (build 357)
 - **system_texte_en** - The English texts for "What does this do?" in the system menu (build 462)
 - **town** - Dragend Town - Dragend writes to a Discord channel (build 399)
@@ -563,6 +564,7 @@ source**, not as a window capture.
 | `/` | the same as /overlay |
 | `/overlay` | the overlay for OBS (cover, title, achievements) |
 | `/admin` | the control page - this is where you set which fields appear |
+| `/steuern` | timer and death counter, on the phone or in the browser |
 | `/state` | the current state as JSON (for your own projects) |
 | `/config` | read and write the settings of the overlay |
 | `/art` | the cover of the highlighted or running game |

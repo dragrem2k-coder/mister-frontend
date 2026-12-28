@@ -41,6 +41,7 @@
   code{background:#0d0f14;border:1px solid #2a3140;border-radius:6px;
     padding:2px 7px;font-size:13px;color:#e0b64a}
   .hint{color:#9aa3b2;font-size:12px;margin-top:14px}
+  h2{font-size:15px;margin:22px 0 2px}
   .obs{margin-top:16px;font-size:13px;color:#c7cedb}
 </style>
 </head>
@@ -137,7 +138,60 @@
       <div class="obs">OBS Browser Source URL:<br><code id="obsurl">/</code></div>
       <div class="hint">Als "Browser"-Quelle in OBS hinzufuegen, Breite/Hoehe
         auf deine Canvas-Groesse (z.B. 1920&times;1080). Der Rest bleibt
-        transparent.</div>
+        transparent. Wer die Teile in OBS einzeln verschieben will, nimmt
+        mehrere Quellen: <code>/?nur=karte</code>, <code>/?nur=pad</code>,
+        <code>/?nur=zaehler</code>, <code>/?nur=wahl</code>,
+        <code>/?nur=erfolge</code>.</div>
+      <h2>Tasten-Anzeige</h2>
+      <div class="hint">Zeigt im Spiel ein Pad im Stil des Systems, auf dem
+        die gedr&uuml;ckten Tasten aufleuchten. Es erscheint, sobald im Spiel
+        die erste Taste kommt. Mit SNAC-Adaptern geht das nicht: Dort laufen
+        die Tasten am System vorbei, und das Pad bleibt einfach weg.</div>
+      <div class="row"><label>Tasten-Anzeige</label>
+        <label class="sw"><input type="checkbox" id="show_pad"><span class="sl"></span></label></div>
+      <div class="row"><label>Pad: Ecke</label>
+        <select id="pad_corner">
+          <option value="top-left">oben links</option>
+          <option value="top-right">oben rechts</option>
+          <option value="bottom-left">unten links</option>
+          <option value="bottom-right">unten rechts</option>
+        </select></div>
+      <div class="row"><label>Pad: Gr&ouml;&szlig;e <span id="padval">100%</span></label>
+        <input type="range" id="pad_scale" min="50" max="200" step="5"></div>
+      <h2>Timer und Todesz&auml;hler</h2>
+      <div class="hint">Bedient wird beides im Browser oder am Handy unter
+        <code id="steuerurl">/steuern</code>. Die Tode merkt sich Dragend
+        f&uuml;r jedes Spiel.</div>
+      <div class="row"><label>Timer</label>
+        <label class="sw"><input type="checkbox" id="show_timer"><span class="sl"></span></label></div>
+      <div class="row"><label>Timer l&auml;uft</label>
+        <select id="timer_art">
+          <option value="hand">von Hand</option>
+          <option value="spiel">mit dem Spiel mit</option>
+        </select></div>
+      <div class="row"><label>Todesz&auml;hler</label>
+        <label class="sw"><input type="checkbox" id="show_tode"><span class="sl"></span></label></div>
+      <div class="row"><label>Timer und Tode: Ecke</label>
+        <select id="zaehler_corner">
+          <option value="top-left">oben links</option>
+          <option value="top-right">oben rechts</option>
+          <option value="bottom-left">unten links</option>
+          <option value="bottom-right">unten rechts</option>
+        </select></div>
+      <div class="row"><label>Auch am Pad bedienen</label>
+        <label class="sw"><input type="checkbox" id="pad_kuerzel"><span class="sl"></span></label></div>
+      <div class="hint">Select halten und dazu eine Richtung: hoch = ein Tod
+        mehr, runter = einer weniger, rechts = Timer an oder aus, links =
+        Timer auf null. Das Spiel sieht diese Tasten auch.</div>
+      <h2>Chat-Abstimmung (Twitch)</h2>
+      <div class="hint">Im Zufalls-Zock steht dann &bdquo;Chat
+        entscheidet&ldquo;: Die Zuschauer tippen 1, 2 oder 3, und der Sieger
+        startet. Dragend liest den Chat ohne Anmeldung mit, ein Passwort
+        braucht es nicht.</div>
+      <div class="row"><label>Twitch-Kanal</label>
+        <input type="text" id="twitch_kanal" placeholder="dein Kanalname"></div>
+      <div class="row"><label>Dauer <span id="wahlval">60 s</span></label>
+        <input type="range" id="wahl_sekunden" min="15" max="180" step="15"></div>
       <h2>Automatischer Szenenwechsel (optional)</h2>
       <div class="hint">Wechselt in OBS automatisch zur Spiel-Szene, sobald
         ein Core startet, und zurueck zur Frontend-Szene, sobald du wieder
@@ -171,6 +225,9 @@ const F = ["title","accent","bg","transparent","show_boxart","show_system",
            "show_name",
            "show_ra_wall","ra_wall_corner","ra_wall_cols","ra_wall_rows",
            "ra_wall_cover",
+           "show_pad","pad_corner","pad_scale","pad_kuerzel","show_timer",
+           "timer_art","show_tode","zaehler_corner","twitch_kanal",
+           "wahl_sekunden",
            "obs_control_enabled","obs_host","obs_port","obs_password",
            "obs_game_scene","obs_frontend_scene"];
 const $ = id => document.getElementById(id);
@@ -206,12 +263,26 @@ function fillForm(c){
   $("corner").value = c.corner||"bottom-left";
   $("scale").value = c.scale||100;
   $("scaleval").textContent = ($("scale").value)+"%";
+  ["show_pad","pad_kuerzel","show_timer","show_tode"].forEach(id=>
+    { $(id).checked = c[id]===true; });
+  $("pad_corner").value = c.pad_corner||"bottom-right";
+  $("zaehler_corner").value = c.zaehler_corner||"top-left";
+  $("timer_art").value = c.timer_art||"hand";
+  $("twitch_kanal").value = c.twitch_kanal||"";
+  $("pad_scale").value = c.pad_scale||100;
+  $("wahl_sekunden").value = c.wahl_sekunden||60;
+  reglerText();
   $("obs_control_enabled").checked = c.obs_control_enabled===true;
   $("obs_host").value = c.obs_host||"";
   $("obs_port").value = c.obs_port||4455;
   $("obs_password").value = c.obs_password||"";
   $("obs_game_scene").value = c.obs_game_scene||"";
   $("obs_frontend_scene").value = c.obs_frontend_scene||"";
+}
+
+function reglerText(){
+  $("padval").textContent = $("pad_scale").value+"%";
+  $("wahlval").textContent = $("wahl_sekunden").value+" s";
 }
 
 function collect(){
@@ -235,6 +306,14 @@ function collect(){
     ra_wall_rows:parseInt($("ra_wall_rows").value,10)||0,
     ra_wall_cover:$("ra_wall_cover").value,
     scale:parseInt($("scale").value,10),
+    show_pad:$("show_pad").checked, pad_corner:$("pad_corner").value,
+    pad_scale:parseInt($("pad_scale").value,10)||100,
+    pad_kuerzel:$("pad_kuerzel").checked,
+    show_timer:$("show_timer").checked, timer_art:$("timer_art").value,
+    show_tode:$("show_tode").checked,
+    zaehler_corner:$("zaehler_corner").value,
+    twitch_kanal:$("twitch_kanal").value,
+    wahl_sekunden:parseInt($("wahl_sekunden").value,10)||60,
     obs_control_enabled:$("obs_control_enabled").checked,
     obs_host:$("obs_host").value,
     obs_port:parseInt($("obs_port").value,10)||4455,
@@ -264,6 +343,7 @@ F.forEach(id=>{
     if(id==="ra_wall_rows")
       $("rowsval").textContent =
         $("ra_wall_rows").value==="0" ? "alle" : $("ra_wall_rows").value;
+    reglerText();
     save();
   };
   // "input" fuer Text/Farbe/Regler, "change" fuer Checkboxen und das
@@ -274,6 +354,7 @@ F.forEach(id=>{
 });
 
 $("obsurl").textContent = location.origin + "/";
+$("steuerurl").textContent = location.origin + "/steuern";
 fetch("/config").then(r=>r.json()).then(fillForm);
 
 // kleine State-Anzeige in der Vorschau-Leiste
