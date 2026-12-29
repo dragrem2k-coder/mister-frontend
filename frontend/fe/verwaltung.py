@@ -1578,7 +1578,14 @@ class MiniaturAuftrag(object):
 PC_WEGE = ("/api/laufwerke", "/api/bestand", "/api/sicherung_liste",
            "/api/sicherung_datei", "/api/sicherung_crc",
            "/api/sicherung_dragend", "/api/fehlerbericht")
-PC_ABLAGEN = ("/api/spielstand", "/api/sicherung_ablegen")
+PC_ABLAGEN = ("/api/spielstand", "/api/sicherung_ablegen",
+              "/api/datei_hoch")
+# Build 478: Dateien und update_all fuer Dragend PC
+DATEI_WEGE = ("/api/dateien", "/api/datei", "/api/datei_korb",
+              "/api/update_all")
+DATEI_TUN = ("/api/datei_name", "/api/datei_ordner", "/api/datei_weg",
+             "/api/datei_zurueck", "/api/update_all",
+             "/api/update_all_taste")
 
 
 class Verwaltung(object):
@@ -1604,6 +1611,7 @@ class Verwaltung(object):
         self.town_bot = town_bot            # Build 400: fuer Tests
         self.town_oeffnen = None            # Build 477: ebenso
         self.bericht_fn = None              # Build 477: fuer Dragend PC
+        self.update = None                  # Build 478: fe/fern_update.py
         self.start_fn = start_fn
         self.geaendert_fn = geaendert_fn or (lambda art: None)
         self.profil_fn = profil_fn or (lambda: "hd")
@@ -1855,6 +1863,60 @@ class Verwaltung(object):
             return 200, "application/zip", PCZ.fehlerbericht(info)[1]
         return 200, "application/json", _j(erg)
 
+    # ------------------- Build 478: Dateien (fe/pc_dateien), update_all
+    def _dateien_lesen(self, pfad, q):
+        from fe import pc_dateien as PCD
+
+        def eins(name):
+            return (q.get(name) or [""])[0]
+        try:
+            von = int(eins("von") or 0)
+        except ValueError:
+            raise ValueError("Angaben ungueltig")
+        if pfad == "/api/datei":
+            return 200, "application/octet-stream", PCD.teil(
+                eins("lw"), eins("pfad"), von)
+        if pfad == "/api/dateien":
+            erg = PCD.auflisten(eins("lw"), eins("pfad"), von) \
+                if eins("lw") else {"laufwerke": PCD.laufwerke()
+                                    if PCD.an() else [], "an": PCD.an()}
+        elif pfad == "/api/datei_korb":
+            erg = PCD.korb()
+        else:
+            from fe import fern_update as FU
+            erg = dict(self.update.stand() if self.update else {},
+                       da=bool(self.update) and FU.moeglich(),
+                       letzter=FU.letzter())
+        return 200, "application/json", _j(erg)
+
+    def _dateien_tun(self, pfad, k):
+        from fe import pc_dateien as PCD
+        erg = {"ok": True}
+        if pfad == "/api/update_all":
+            from fe import fern_update as FU
+            if not self.update or not FU.moeglich():
+                raise ValueError("update_all nicht da")
+            self.update.anfordern()
+            self.log("Verwaltung: update_all angefordert")
+        elif pfad == "/api/update_all_taste":
+            if not self.update:
+                raise ValueError("laeuft nicht")
+            self.update.taste(k.get("taste"))
+        elif pfad == "/api/datei_zurueck":
+            PCD.zurueck(str(k.get("id", "")))
+            self.log("Verwaltung: aus dem Papierkorb: %s" % k.get("id"))
+        elif pfad == "/api/datei_weg":
+            erg["id"] = PCD.loeschen(k.get("lw"), k.get("pfad"))
+            self.log("Verwaltung: in den Papierkorb %s/%s"
+                     % (k.get("lw"), k.get("pfad")))
+        elif pfad == "/api/datei_name":
+            PCD.umbenennen(k.get("lw"), k.get("pfad"), k.get("name"))
+            self.log("Verwaltung: %s/%s heisst jetzt %s"
+                     % (k.get("lw"), k.get("pfad"), k.get("name")))
+        else:
+            PCD.neuer_ordner(k.get("lw"), k.get("pfad"), k.get("name"))
+        return 200, "application/json", _j(erg)
+
     def _api(self, methode, pfad, q, kopf, koerper, lesen):
         b = self.bestand
         if methode == "GET":
@@ -1917,6 +1979,8 @@ class Verwaltung(object):
                 return 200, c[0], c[1]
             if pfad in PC_WEGE:
                 return self._pc_lesen(pfad, q)
+            if pfad in DATEI_WEGE:
+                return self._dateien_lesen(pfad, q)
             return 404, "application/json", _j({"fehler": "unbekannt"})
         if methode != "POST":
             return 405, "text/plain", b"nur GET/POST"
@@ -1971,6 +2035,14 @@ class Verwaltung(object):
                 zeit = int((q.get("zeit") or ["0"])[0])
             except ValueError:
                 raise ValueError("Angaben ungueltig")
+            if pfad == "/api/datei_hoch":
+                from fe import pc_dateien as PCD
+                wo = [(q.get(x) or [""])[0] for x in ("lw", "pfad")]
+                erg = PCD.hinauf(wo[0], wo[1], name, lesen, groesse, zeit,
+                                 (q.get("ersetzen") or ["0"])[0] == "1")
+                self.log("Verwaltung: %s nach %s/%s: %s"
+                         % (name, wo[0], wo[1], erg))
+                return 200, "application/json", _j({"ergebnis": erg})
             neu = PCZ.spielstand_schreiben(name, lesen, groesse, zeit) \
                 if pfad == "/api/spielstand" else \
                 PCZ.sicherung_ablegen(name, lesen, groesse)
@@ -1992,6 +2064,8 @@ class Verwaltung(object):
                 {"fehler": str(x)} if isinstance(x, Exception)
                 else {"ergebnis": x} for x in erg], "neu": neu})
         k = koerper if isinstance(koerper, dict) else {}
+        if pfad in DATEI_TUN:
+            return self._dateien_tun(pfad, k)
         if pfad == "/api/miniaturen_teil":
             return 200, "application/json", _j(
                 self.mini.teil(k.get("von"), k.get("anzahl"),

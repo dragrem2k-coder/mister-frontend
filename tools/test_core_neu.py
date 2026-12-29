@@ -243,9 +243,12 @@ print("Test 6: angeschlossen - und zwar in der richtigen Reihenfolge")
 # ---------------------------------------------------------------------------
 _code = "\n".join(z for z in _QF.split("\n")
                   if not z.strip().startswith("#"))
-_blk = _code.split('elif kind == "update_all":')[1].split("elif kind ==")[0]
+# Seit Build 478 eine eigene Methode: update_all startet auch vom PC aus
+_blk = _code.split("def update_all_lauf(")[1].split("\n    def ")[0]
+check("der Menuepunkt ruft genau diesen Ablauf", "self.update_all_lauf("
+      in _code.split('elif kind == "update_all":')[1].split("elif kind ==")[0])
 _i_stand = _blk.find("CSTAND.stand_schreiben(")
-_i_start = _blk.find("self.run_script(_ua)")
+_i_start = _blk.find("self.run_script(_ua,")
 _i_nach = _blk.find("CSTAND.nachsehen(")
 check("der Stand wird VOR dem Start geschrieben",
       0 < _i_stand < _i_start,

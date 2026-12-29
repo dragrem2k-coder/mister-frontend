@@ -270,6 +270,47 @@ class Klient(object):
         return self._ablegen("/api/sicherung_ablegen?name=" + quote(name),
                              daten)
 
+    # Build 478: Dateien und update_all
+    def dateien_laufwerke(self):
+        return self.json("GET", "/api/dateien")
+
+    def dateien(self, lw, pfad, von=0):
+        return self.json("GET", "/api/dateien?lw=%s&pfad=%s&von=%d" % (
+            quote(lw), quote(pfad), int(von)))
+
+    def datei_teil(self, lw, pfad, von):
+        return self.anfrage("GET", "/api/datei?lw=%s&pfad=%s&von=%d" % (
+            quote(lw), quote(pfad), int(von)))[1]
+
+    def datei_hoch(self, lw, pfad, name, datei, zeit=0, ersetzen=False,
+                   fortschritt=None):
+        """Eine Datei hinaufschicken. -> "neu" oder "ersetzt"."""
+        groesse = os.path.getsize(datei)
+        with open(datei, "rb") as f:
+            quelle = _Zaehler(f, fortschritt) if fortschritt else f
+            roh = self.anfrage(
+                "POST", "/api/datei_hoch?lw=%s&pfad=%s&name=%s&zeit=%d"
+                "&ersetzen=%d" % (quote(lw), quote(pfad), quote(name),
+                                  int(zeit), bool(ersetzen)),
+                quelle, groesse=groesse)[1]
+        return json.loads(roh.decode("utf-8"))["ergebnis"]
+
+    def datei_tun(self, was, **angaben):
+        """was: name, ordner, weg, zurueck"""
+        return self.json("POST", "/api/datei_" + was, angaben)
+
+    def datei_korb(self):
+        return self.json("GET", "/api/datei_korb")
+
+    def update_all(self):
+        return self.json("GET", "/api/update_all")
+
+    def update_all_starten(self):
+        return self.json("POST", "/api/update_all", {})
+
+    def update_all_taste(self, taste):
+        return self.json("POST", "/api/update_all_taste", {"taste": taste})
+
     def fehlerbericht(self):
         return self.anfrage("GET", "/api/fehlerbericht")[1]
 

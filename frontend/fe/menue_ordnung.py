@@ -61,7 +61,7 @@ GRUPPEN = (
     ("sys_group_net",
      ("netzwerk", "verwaltung", "verwaltung_pin", "stream_overlay"), ()),
     ("sys_group_start",
-     ("autostart", "dosd_osd", "dosd_auto", "dosd_sofort", "network_wait",
+     ("autostart", "osd_beta", "dosd_auto", "dosd_sofort", "network_wait",
       "timezone", "update_check", "update_all", "rueckfall",
       "setup_wizard"), ()),
     ("sys_group_help",
@@ -91,6 +91,8 @@ GRUPPEN = (
 DIREKT = ("osd", "reboot", "quit")
 # So heisst der Unterordner einer Gruppe, sonst "sys_mehr" (Erweitert)
 MEHR = {"sys_group_stats": "sys_mehr_wertungen"}
+# Zeilen des Dragend-OSD, die Dragend seit Build 478 selbst hat (osd_beta)
+UEBERHOLT = ("dosd_osd",)
 AUFFANG = "sys_group_help"
 SUCHE = "sys_suche"
 
@@ -119,6 +121,7 @@ STICHWORTE = {
     "rom_loeschen_an": "roms loeschen papierkorb delete",
     "rescan": "roms neu suchen scan aktualisieren refresh",
     "autostart": "booten boot einschalten",
+    "osd_beta": "dragend osd beta menue crt roehre hdmi testen test menu",
     "update_check": "update neue version build",
     "update_all": "cores updater downloader",
     "volume": "ton leiser lauter",
@@ -171,6 +174,8 @@ def einordnen(wurzel, eintraege, t):
     ergaenzt so seine eigenen. Ein Punkt, den es schon gibt, wird ersetzt."""
     neu = {}
     for e in eintraege:
+        if e[1] in UEBERHOLT:
+            continue
         neu.setdefault(platz(e[1]), {})[e[1]] = e
     for (g, tief), dazu in neu.items():
         ziel = wurzel

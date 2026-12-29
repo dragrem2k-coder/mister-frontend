@@ -1,6 +1,6 @@
 # Dragend PC – das Zusatzprogramm für Windows
 
-**Fertig zum Herunterladen: [Dragend-PC.exe im eigenen Release pc-v1.9](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.9)** – getrennt vom Release von Dragend selbst; unter *Releases* das mit „pc-v“ im Namen.
+**Fertig zum Herunterladen: [Dragend-PC.exe im eigenen Release pc-v2.0](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.0)** – getrennt vom Release von Dragend selbst; unter *Releases* das mit „pc-v“ im Namen.
 
 Dragend auf die SD-Karte eines fertigen MiSTer bringen, Cover und Miniaturen
 direkt auf der Karte rechnen, Spielstände auf den PC sichern (alles seit 1.7),
@@ -24,6 +24,10 @@ Browser) – kein SSH, kein Passwort. Anleitung: Handbuch Abschnitt 13k.
 | `dragend_pc_town.py` | Bei der Dragend Town anmelden, das Town-Fenster öffnen (seit 1.9) |
 | `dragend_pc_pruefen.py` | „Karte prüfen“, liest nur (seit 1.9) |
 | `dragend_pc_seiten.py` | Die Seiten von 1.9: Mein MiSTer, Dragend Town, Cover-Fenster (seit 1.9) |
+| `dragend_pc_fenster.py` | Die Fenster „Neue Karte vorbereiten“ und „ROM patchen“ (seit 2.0) |
+| `dragend_pc_fusion.py` | Mr. Fusion laden, prüfen und auf die Karte schreiben, nur Windows (seit 2.0) |
+| `dragend_pc_patch.py` | IPS, UPS und BPS anwenden (seit 2.0) |
+| `dragend_pc_dateien.py` | Dateien auf dem MiSTer und update_all, ab Build 478 (seit 2.0) |
 | `dragend_pc_update.py` | Hinweis auf neue Fassungen (seit 1.7) |
 | `dragend_kern.py` | Der Rechenkern – Kopien aus `fe/art.py`, Byte für Byte geprüft |
 | `dragend.ico`, `dragend.png` | Das Programmsymbol – das Drachen-Emblem aus dem Dragend-Logo (`tools/pc_icon_erzeugen.py`) |
@@ -74,6 +78,42 @@ Spiel nur, wenn er auch das zeigt. Der Schlüssel ist geheim. Er liegt in
 | `bauen_town.bat` | Die EXE bauen |
 
 Geprüft wird es in `tools/test_town_pc.py`, gegen den echten Code des Bots.
+
+---
+
+# Dragend-Server – nur für den, der eine Town betreibt
+
+Bedient den Linux-Rechner mit Town-Bot und Netplay-Server von Windows aus.
+**Mitspieler brauchen es nicht**, für sie gibt es Dragend PC.
+
+- *Übersicht*: Läuft alles, wer ist da, Dienste und Rechner neu starten
+- *Protokoll*, *Spieler* (sperren, Netplay freigeben, neuer Schlüssel,
+  löschen) und *Chat*
+- *Sicherungen*: jetzt sichern, ansehen, auf den PC holen, zurückspielen
+- *USB-Platte*: Dateien ansehen, holen, hinaufschicken. Gelöschtes kommt in
+  einen Papierkorb auf der Platte, der Ordner des Bots ist geschützt
+- *Bot-Update* von GitHub oder aus einem Paket. Vorher wird gesichert, und
+  startet der neue Bot nicht, kommt der alte zurück
+
+1. `bauen_server.bat` baut `dist\Dragend-Server.exe`.
+2. Unter *Verbindung* Adresse und Linux-Benutzer eintragen und *Zugang
+   einrichten* drücken. In dem Fenster, das aufgeht, fragt Linux selbst nach
+   dem Passwort. Das Programm sieht es nicht.
+
+Benutzt wird das `ssh.exe` von Windows mit einem eigenen Schlüssel
+(`.ssh\dragend_server`). Ohne Passwort darf es auf dem Server nur die beiden
+Dienste starten und anhalten und den Rechner neu starten. Installiert wird dort
+nichts. *Zugang entfernen* nimmt Schlüssel und Freigabe wieder weg.
+
+| Datei | Zweck |
+|---|---|
+| `dragend_server_pc.py` | Das Programm (Oberfläche) |
+| `dragend_server_netz.py` | Verbindung über SSH, Paket von GitHub |
+| `dragend_server_fern.py` | Läuft auf dem Server, wird bei jeder Anfrage mitgeschickt |
+| `bauen_server.bat` | Die EXE bauen |
+
+Geprüft wird es in `tools/test_dragend_server.py` gegen einen nachgebauten
+Server mit dem echten Code des Bots, mit `--fenster` auch die Oberfläche.
 
 ---
 

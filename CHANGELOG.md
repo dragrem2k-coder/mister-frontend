@@ -13,6 +13,21 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Dragend-OSD (Beta) mit einem Schalter.** *System → Start & Updates →
+  Dragend-OSD (Beta)* schaltet es ein und wieder aus. Beim ersten Mal richtet
+  Dragend es ein, dafür braucht der MiSTer Internet.
+- **Dragend PC 2.0:**
+  - **Neue Karte vorbereiten.** Macht aus einer SD-Karte eine MiSTer-Karte, mit
+    Mr. Fusion. Das löscht die ganze Karte. Liegen Spielstände darauf, sichert
+    das Programm sie auf Wunsch direkt davor.
+  - **Dateien auf dem MiSTer.** SD-Karte, USB-Platte und Netzlaufwerk ansehen,
+    Dateien und Ordner holen und hinaufschicken, umbenennen und neue Ordner
+    anlegen. Gelöschtes kommt in den Papierkorb. Systemdateien und Dateien mit
+    Zugangsdaten sind gesperrt.
+  - **update_all vom PC.** Starten, am PC mitlesen und bedienen.
+  - **ROMs patchen.** Übersetzungen und andere Patches (IPS, UPS, BPS) auf ein
+    eigenes Spiel anwenden. Das Original bleibt.
+  - Dateien und update_all brauchen Build 478 auf dem MiSTer.
 - **Dragend Town ohne Discord.** Zum Mitmachen genügen die Adresse der Town und
   ein Spitzname. Anmelden geht am MiSTer mit dem Pad (*System → Dragend Town*),
   im Browser oder mit Dragend PC. Der Weg über Discord bleibt. Auf dem Server
@@ -26,6 +41,11 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
   - Jeden Tag eine Sicherung, auch auf eine USB-Platte (`usb_platte.sh`).
   - Spieler sperren, Nachrichten löschen und Netplay erlauben: `verwalten.sh`
     oder Befehle in Discord.
+  - `usb_platte.sh` kommt jetzt auch mit NTFS-Platten zurecht. Vorher
+    meldete es dort, die Platte lasse sich nicht beschreiben.
+- **Dragend-Server 1.1**, nur für Betreiber einer Town: Bot-Update, Neustart,
+  Protokoll, Spieler, Sicherungen und die USB-Platte von Windows aus, über
+  SSH. Selbst bauen mit `pc_tools/bauen_server.bat`.
 - **Dragend PC 1.9:**
   - *Mein MiSTer* zeigt übers Netz, wie viel Platz auf SD-Karte und USB-Platte
     ist und wie viele Spiele und Cover je System daliegen.

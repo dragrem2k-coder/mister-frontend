@@ -425,6 +425,16 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         else:
             update_all_label = t("sys_update_all_lauf") % (
                 t("vor_tagen") % _ua_tage)
+    # Build 478: das Dragend-OSD von hier aus an- und ausschalten
+    try:
+        import fe.osd_paket as _OP
+        _ort = _OP.Ort()
+        _stand = _OP.menue_stand(_ort)
+        osd_beta_label = t("sys_osd_beta_" + (
+            "neuer" if _stand == "an" and _OP.original_neuer(_ort)
+            else _stand))
+    except Exception:                                    # noqa: BLE001
+        osd_beta_label = t("sys_osd_beta_fehlt")
     # Build 250: der Bericht des letzten update_all-Laufs. Der Punkt
     # erscheint nur, wenn es etwas zu berichten gibt - vor dem ersten
     # Lauf aus dem Menue gibt es keinen Bericht, und ein Menuepunkt,
@@ -805,6 +815,7 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         (t("sys_secrets_action"), "secrets", None),
         (t("sys_credits_action"), "credits", None),
         (update_label, "update_check", None),
+        (osd_beta_label, "osd_beta", None),
         (t("sys_osd"), "osd", None),
         # Build 377: Erste Hilfe - sieht nach, aendert nichts
         # (fe/problemloeser.py). Ganz oben: wer etwas sucht, weil

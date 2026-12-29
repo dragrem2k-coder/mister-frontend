@@ -1629,6 +1629,7 @@ import fe.system_texte as SYSTEXTE
 import fe.menue_ordnung as EINST_ORDNUNG        # Build 468
 import fe.eigen as EIGEN                        # Build 469
 import fe.stelle as STELLE                      # Build 470
+import fe.fern_update as UAFERN                 # Build 478
 import fe.virtuelle_tastatur as VTAST
 import fe.corestand as CSTAND
 import fe.zaparoo as ZAP
@@ -2902,6 +2903,8 @@ class Frontend:
         self.verwaltung = None
         self._verwaltung_sperre = threading.RLock()
         self._fern_auftrag = None
+        # Build 478: update_all von Dragend PC aus
+        self.fern_update = UAFERN.FernUpdate(self.SKRIPT_FERTIG)
         if VW.an():
             self._nachzug.append(("Verwaltung", self._verwaltung_starten))
         self.mq_off = 0            # Laufschrift-Versatz (Zeichen)
@@ -18739,6 +18742,9 @@ class Frontend:
                 return "verwaltung_neu"
             if act is None and getattr(self, "_mini_auftrag", False):
                 return "mini_auftrag"
+            _fu = getattr(self, "fern_update", None)
+            if act is None and _fu is not None and _fu.faellig():
+                return "fern_update"
             if act is not None:
                 # SICHERHEITSNETZ CRT-Wechsel (siehe die ausfuehrliche
                 # Begruendung weiter unten im Idle-Zweig sowie bei
@@ -21840,6 +21846,7 @@ class Frontend:
             # Build 412: das eigene Farbschema im Browser
             theme_fn=self._theme_stand_web, theme_datei=THEME_EIGEN_FILE)
         self.verwaltung.bericht_fn = self._fehlerbericht_info
+        self.verwaltung.update = self.fern_update       # Build 478
         if not self.verwaltung.start():
             self.verwaltung = None
             return False
@@ -22018,6 +22025,122 @@ class Frontend:
         self.run_core(mgl, label=label, syskey=sk,
                       ra=bool(setname) and str(setname).startswith("RA_"))
         return True
+
+    def osd_beta_schalten(self):
+        """Build 478: das Dragend-OSD ein- und ausschalten. Fehlt es noch,
+        richtet es der gewohnte Installer ein (fe/osd_paket.py)."""
+        import fe.osd_paket as OSDP
+        ort = OSDP.Ort()
+        stand = OSDP.menue_stand(ort)
+        wahl = {"fehlt": ("einrichten",), "aus": ("einschalten",),
+                "an": ("ausschalten", "nur_jetzt")}[stand]
+        zeilen = [t("osd_beta_kurz")] if stand != "fehlt" else [
+            t("osd_beta_was"), t("osd_beta_laden")]
+        w = self._wizard_choice(
+            t("osd_beta_titel"), [t("osd_beta_lassen")] + [
+                t("osd_beta_" + x) for x in wahl],
+            hint_key="choice_hint_plain", lines=zeilen)
+        meldung = None
+        if w and stand == "fehlt":
+            skript = os.path.join(SCRIPTS_DIR, "Frontend_Install.sh")
+            if os.path.isfile(skript):
+                LOG("Dragend-OSD: wird eingerichtet")
+                vorher = OSDP.wahl_lesen(ort)
+                OSDP.wahl_merken(ort, "osd")
+                self.run_script(skript)
+                # Hier geht es nur weiter, wenn es nicht geklappt hat. Dann
+                # darf kein spaeteres Update den Auftrag nachholen.
+                if OSDP.wahl_lesen(ort) == "osd":
+                    OSDP.wahl_merken(ort, vorher)
+            else:
+                meldung = t("osd_beta_installer")
+        elif w:
+            LOG("Dragend-OSD: %s" % wahl[w - 1])
+            self._force_full_redraw = True
+            self.draw(t("osd_beta_neustart"), prominent=True)
+            if OSDP.umschalten(ort, stand == "aus",
+                               dauerhaft=wahl[w - 1] != "nur_jetzt"):
+                return               # wechsel.sh beendet Dragend gleich
+            self._prominent_message = None
+            meldung = t("osd_beta_fehler")
+        self._refresh_system_category()
+        self._force_full_redraw = True
+        self.draw(meldung) if meldung else self.draw()
+
+    def update_all_lauf(self, fern=False):
+        """update_all auf der Konsole, danach zeigen, was sich geaendert
+        hat. Aus dem Menue oder (fern, Build 478) von Dragend PC: Dann
+        geht es am Ende auch ohne Taste zurueck, und es bleibt kein
+        Bildschirm stehen, der auf jemanden wartet."""
+        # Build 213: update_all ist ein Skript, und
+        # Skripte startet das Frontend seit langem -
+        # es wird also KEIN eigener Startweg gebaut,
+        # sondern der vorhandene benutzt. Fehlt das
+        # Skript, sagt das schon die Beschriftung;
+        # hier wird es trotzdem geprueft, weil die
+        # Beschriftung beim Aufbau des Menues
+        # entstand und das Skript seither
+        # verschwunden sein kann.
+        _ua = MSYS.update_all_pfad()
+        if _ua:
+            LOG("update_all wird gestartet: %s" % _ua)
+            # ERST AUFSCHREIBEN, WAS DA IST (Build
+            # 250). Danach ist es zu spaet: dann
+            # liegt schon der neue Stand auf der
+            # Karte, und ein Vergleich haette
+            # nichts, womit er vergleichen koennte.
+            # Siehe fe/corestand.py - verglichen
+            # wird die Karte mit sich selbst, nicht
+            # das Protokoll von update_all
+            # gelesen.
+            try:
+                CSTAND.stand_schreiben(
+                    CSTAND.cores_jetzt())
+            except Exception:        # noqa: BLE001
+                LOG("Core-Stand vor update_all "
+                    "nicht geschrieben:\n"
+                    + traceback.format_exc())
+            _fu = getattr(self, "fern_update", None) \
+                or UAFERN.FernUpdate(self.SKRIPT_FERTIG)
+            _fu.beginnt()
+            try:
+                self.run_script(_ua, warten=UAFERN.WARTEN_AM_ENDE
+                                if fern else None)
+            finally:
+                _fu.endet()
+            # UND JETZT NACHSEHEN. Das Skript ist
+            # durch (run_script() kehrt erst dann
+            # zurueck), die Karte steht also still.
+            try:
+                _ber = CSTAND.nachsehen()
+            except Exception:        # noqa: BLE001
+                _ber = None
+                LOG("Core-Vergleich nach update_all "
+                    "fehlgeschlagen:\n"
+                    + traceback.format_exc())
+            self._refresh_system_category()
+            if fern:
+                self._force_full_redraw = True
+            elif _ber and not CSTAND.leer(_ber):
+                try:
+                    self.core_neu_bildschirm(_ber)
+                except Exception:    # noqa: BLE001
+                    LOG("core_neu_bildschirm "
+                        "CRASH:\n"
+                        + traceback.format_exc())
+                    self._force_full_redraw = True
+                    self.draw()
+            else:
+                # AUCH "NICHTS GEAENDERT" IST EINE
+                # AUSKUNFT. Ohne sie steht man vor
+                # dem alten Bild und weiss nicht,
+                # ob update_all gelaufen ist.
+                self._force_full_redraw = True
+                self.draw(t("core_neu_nichts"))
+        else:
+            self._force_full_redraw = True
+            self.draw(t("sys_update_all_fehlt"),
+                      prominent=True)
 
     BTPAIR_HUELLE = "/tmp/dragend_btpair.sh"
 
@@ -25036,13 +25159,15 @@ class Frontend:
         # Bei AUS (Vorgabe) kehrt das in der ersten Zeile zurueck.
         self._wertung_nach_spiel(label, syskey, path, played_seconds)
 
-    def run_script(self, path, args=None):
+    def run_script(self, path, args=None, warten=None):
         """Script auf der Konsole (tty1) laufen lassen, danach zurueck.
         args (neu, fuer den Ersteinrichtungs-Assistenten): optionale
         Zusatzargumente, z.B. das im Assistenten bereits gewaehlte
         CRT/HDMI-Profil direkt an Frontend_Boxart_Download.sh durchreichen,
         statt es dort ein zweites Mal abzufragen. Bestehende Aufrufe
         ohne args bleiben unveraendert (Rueckwaertskompatibel).
+        warten (Build 478): am Ende hoechstens so viele Sekunden auf eine
+        Taste warten - ohne Angabe wie bisher, bis eine kommt.
 
         BUGFIX (Nutzer-Rueckmeldung: "Scripts werden wenn sie im
         frontend gestartet werden nicht sauber ausgefuehrt"): bisher
@@ -25064,7 +25189,8 @@ class Frontend:
                  'bash "$0" "$@"; _ec=$?; '
                  'printf "\\033[0;1m\\n-- Script beendet (Code %%s) - Taste druecken --\\033[0m\\n\\n\\n\\n\\n\\n\\n\\n" "$_ec"; '
                  'echo "$_ec" > %s; '
-                 'read -rsn1' % self.SKRIPT_FERTIG)
+                 'read -rsn1%s' % (self.SKRIPT_FERTIG, " -t %d" % warten
+                                   if warten else ""))
         try:
             os.remove(self.SKRIPT_FERTIG)
         except OSError:
@@ -39921,6 +40047,17 @@ class Frontend:
                             + traceback.format_exc())
                     self.draw()
                     continue
+                elif act == "fern_update":
+                    # Build 478: Dragend PC hat update_all angefordert
+                    try:
+                        self.attract_mode = False
+                        self._last_input_time = time.monotonic()
+                        self.update_all_lauf(fern=True)
+                    except Exception:                    # noqa: BLE001
+                        LOG("update_all vom PC CRASH:\n"
+                            + traceback.format_exc())
+                    self._last_input_time = time.monotonic()
+                    self._force_full_redraw = True
                 elif act == "mini_auftrag":
                     # Build 390: Miniaturen-Auftrag fuer den Browser -
                     # genau wie der Menuepunkt "fuer PC schreiben".
@@ -40361,66 +40498,10 @@ class Frontend:
                             self.run_script(arg)
                             continue
                         elif kind == "update_all":
-                            # Build 213: update_all ist ein Skript, und
-                            # Skripte startet das Frontend seit langem -
-                            # es wird also KEIN eigener Startweg gebaut,
-                            # sondern der vorhandene benutzt. Fehlt das
-                            # Skript, sagt das schon die Beschriftung;
-                            # hier wird es trotzdem geprueft, weil die
-                            # Beschriftung beim Aufbau des Menues
-                            # entstand und das Skript seither
-                            # verschwunden sein kann.
-                            _ua = MSYS.update_all_pfad()
-                            if _ua:
-                                LOG("update_all wird gestartet: %s" % _ua)
-                                # ERST AUFSCHREIBEN, WAS DA IST (Build
-                                # 250). Danach ist es zu spaet: dann
-                                # liegt schon der neue Stand auf der
-                                # Karte, und ein Vergleich haette
-                                # nichts, womit er vergleichen koennte.
-                                # Siehe fe/corestand.py - verglichen
-                                # wird die Karte mit sich selbst, nicht
-                                # das Protokoll von update_all
-                                # gelesen.
-                                try:
-                                    CSTAND.stand_schreiben(
-                                        CSTAND.cores_jetzt())
-                                except Exception:        # noqa: BLE001
-                                    LOG("Core-Stand vor update_all "
-                                        "nicht geschrieben:\n"
-                                        + traceback.format_exc())
-                                self.run_script(_ua)
-                                # UND JETZT NACHSEHEN. Das Skript ist
-                                # durch (run_script() kehrt erst dann
-                                # zurueck), die Karte steht also still.
-                                try:
-                                    _ber = CSTAND.nachsehen()
-                                except Exception:        # noqa: BLE001
-                                    _ber = None
-                                    LOG("Core-Vergleich nach update_all "
-                                        "fehlgeschlagen:\n"
-                                        + traceback.format_exc())
-                                self._refresh_system_category()
-                                if _ber and not CSTAND.leer(_ber):
-                                    try:
-                                        self.core_neu_bildschirm(_ber)
-                                    except Exception:    # noqa: BLE001
-                                        LOG("core_neu_bildschirm "
-                                            "CRASH:\n"
-                                            + traceback.format_exc())
-                                        self._force_full_redraw = True
-                                        self.draw()
-                                else:
-                                    # AUCH "NICHTS GEAENDERT" IST EINE
-                                    # AUSKUNFT. Ohne sie steht man vor
-                                    # dem alten Bild und weiss nicht,
-                                    # ob update_all gelaufen ist.
-                                    self._force_full_redraw = True
-                                    self.draw(t("core_neu_nichts"))
-                            else:
-                                self._force_full_redraw = True
-                                self.draw(t("sys_update_all_fehlt"),
-                                          prominent=True)
+                            self.update_all_lauf()
+                            continue
+                        elif kind == "osd_beta":
+                            self.osd_beta_schalten()
                             continue
                         elif kind == "osd":
                             self.open_osd()

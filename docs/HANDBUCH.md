@@ -417,8 +417,9 @@ verändert.
 
 - **Neu installiert:** Das Installer-Skript fragt danach. Hoch/Runter und
   Enter, oder die Ziffer. Kommt eine Minute lang keine Taste, gilt „Normal“.
-- **Dragend ist schon da:** *Scripts → Frontend_OSD_Beta*. Dafür läuft die
-  Installation einmal durch, sie braucht Internet.
+- **Dragend ist schon da:** *System → Start & Updates → Dragend-OSD (Beta)*
+  (seit Build 478) oder *Scripts → Frontend_OSD_Beta*. Dafür läuft die
+  Installation einmal durch, sie braucht Internet. Danach startet der MiSTer neu.
 - **Ohne Internet:** `Frontend_Install_Offline.sh` fragt ebenso, mit `--yes`
   geht es über `--osd`.
 
@@ -430,7 +431,7 @@ jedem Dragend-Update, die Schalter bleiben.
 
 | Wo | Was |
 |---|---|
-| *System → Start & Updates* | „Dragend-OSD“ (bis zum nächsten Ausschalten), „Dragend-OSD beim Einschalten“, „Original-Menü überspringen“ |
+| *System → Start & Updates* | „Dragend-OSD (Beta)“ schaltet es ein und aus, „Dragend-OSD beim Einschalten“ nur den Start damit, „Original-Menü überspringen“ |
 | *System → Bild & Röhre → Menü-Video* | HDMI, HDMI + CRT oder nur CRT |
 | *darunter* | „Röhre schärfer (640)“, „Röhre blendet weich“, „Röhre: Auswahl gleitet“, „Cover weich einblenden“ |
 
@@ -443,8 +444,8 @@ Alles Weitere steht auf der Karte in `dragend_osd/LIESMICH.txt`.
 
 | Was du willst | Wie |
 |---|---|
-| Nur für jetzt | *System → Start & Updates → Dragend-OSD* auf AUS |
-| Beim Einschalten nicht mehr | *System → Start & Updates → Dragend-OSD beim Einschalten* auf AUS |
+| Nur für jetzt | *System → Start & Updates → Dragend-OSD (Beta) → Aus bis zum nächsten Einschalten* |
+| Ausschalten | *System → Start & Updates → Dragend-OSD (Beta) → Ausschalten*. Es bleibt auf der Karte und lässt sich dort wieder einschalten |
 | Ganz entfernen | *Scripts → Frontend_OSD_Beta* |
 | Notfall | Am PC den Ordner `dragend_osd` auf der SD-Karte löschen |
 
@@ -455,7 +456,7 @@ das Original. Nach dem dritten Fehler hintereinander schaltet es sich ab.
 ### Wenn dein MiSTer neuer ist
 
 Update All erneuert das Hauptprogramm des MiSTer, aber nicht das im Dragend-OSD.
-Ist deines neuer, sagt Dragend das einmal, und an der Zeile „Dragend-OSD“ steht
+Ist deines neuer, sagt Dragend das einmal, und an der Zeile „Dragend-OSD (Beta)“ steht
 „MiSTer ist neuer“. Es läuft weiter, nur Neuerungen des MiSTer fehlen darin, bis
 ein neues Dragend-OSD kommt.
 
@@ -503,7 +504,7 @@ weiter unten erklärt werden, aber nirgends beisammenstehen:
 | Attract & Zufall | **Attract-Modus** mit Wartezeit, Inhalt und Systemen, Zufalls-Zock-Systeme, Ziehung Spannung |
 | Eingabe & Sprache | Sprache, Tastenbelegungs-Assistent, A/B tauschen, **Controller-Test**, Ausstieg am Pad |
 | Netzwerk & Stream | Netzwerk & Bluetooth, **Verwaltung im Browser**, Browser-PIN, Stream-Overlay |
-| Start & Updates | Autostart, auf NAS warten, Zeitzone, Updates, **Vorige Version zurückholen** (13d), Einrichtung erneut starten, mit der Beta das Dragend-OSD |
+| Start & Updates | Autostart, auf NAS warten, Zeitzone, Updates, **Vorige Version zurückholen** (13d), Einrichtung erneut starten, Dragend-OSD (Beta) ein und aus |
 | Sicherung & Hilfe | Erste Hilfe, **Sicherung & Umzug** (13c), **Spielstände sichern** (13e), **Speicherplatz** (13f), Aufräumen, **Fehler melden** (13), Anzeige neu aufbauen |
 | RetroAchievements | RA an/aus, Anmeldedaten, *Popups & Anzeige* (die MiSTer-eigenen RA-Einstellungen, Build 95) |
 | Dragend Town | Tafel, Post, Quiz, Netplay-Räume, was gemeldet wird |
@@ -5368,7 +5369,7 @@ Farbwählern, Vorschau, Kontrast-Warnung, Export und Import (siehe 8g-2).
 Was die Verwaltung im Browser kann, als eigenes Programm – und dazu ein
 paar Dinge, die ein Programm besser kann.
 
-**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v1.9](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.9) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
+**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v2.0](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.0) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
 einzelne Datei, keine Installation. Windows warnt beim ersten Start
 womöglich („unbekannter Herausgeber“): *Weitere Informationen →
 Trotzdem ausführen*. Ohne EXE (auch Linux und Mac): im Ordner
@@ -5378,7 +5379,8 @@ tkinterdnd2`), unter Windows `starten_pc.bat`.
 **Neu einrichten – Dragend auf die SD-Karte (seit Dragend PC 1.7):** Seite
 *Einrichten*, dafür muss Dragend noch nicht laufen.
 1. MiSTer ausschalten und seine SD-Karte in den PC stecken. Der MiSTer muss
-   schon einmal eingerichtet sein; wie das geht, zeigt der Link zu Mr. Fusion.
+   schon einmal eingerichtet sein. Eine leere Karte macht *Neue Karte
+   vorbereiten* fertig (siehe unten).
    Das Programm nimmt nur Karten, auf denen es das Hauptprogramm, den
    Menü-Core und das Linux des MiSTer findet.
 2. Einstellungen wählen: Sprache, Uhrzeit dieses PCs, Autostart, *Verwaltung im
@@ -5394,12 +5396,25 @@ Liegen Spielstände auf der Karte, bietet das Programm seit 1.9 vor dem Einricht
 eine Sicherung auf den PC an. **Sichern, dann einrichten** macht beides
 nacheinander. Wird die Sicherung nicht fertig, richtet es auch nichts ein.
 
-Formatiert wird nie. Spiele, Spielstände, `MiSTer.ini` und WLAN-Zugang bleiben,
+Hier wird nie formatiert. Spiele, Spielstände, `MiSTer.ini` und WLAN-Zugang bleiben,
 wie sie sind. In `linux/user-startup.sh` kommt eine Zeile dazu, die alte
 Fassung liegt daneben als `user-startup.sh.dragend_backup`. Bricht es ab,
 startet der MiSTer wie bisher, und ein neuer Lauf macht weiter. Ist Dragend
 schon auf der Karte, ändert das Programm nichts: Updates macht Dragend am
 MiSTer selbst.
+
+**Neue Karte vorbereiten (seit Dragend PC 2.0, nur Windows):** Seite
+*Einrichten*, *Noch gar kein MiSTer auf der Karte?* Das Programm lädt Mr. Fusion
+und schreibt es auf die Karte. **Dabei wird die ganze Karte gelöscht.**
+1. Karte in den PC stecken und auswählen. Zu sehen sind nur SD-Karten und
+   USB-Sticks, nie die Festplatten des PCs, dazu, was jetzt darauf liegt.
+2. Findet das Programm Spielstände, ist der Haken für die Sicherung auf den PC
+   schon gesetzt. Wird sie nicht fertig, bleibt die Karte, wie sie ist. Spiele
+   und Cover sind nicht in der Sicherung.
+3. Zum Bestätigen `LÖSCHEN` eintippen. Windows fragt nach der Erlaubnis. Danach
+   schreibt das Programm, liest alles zurück und vergleicht.
+4. Karte in den MiSTer, einschalten und warten, bis das MiSTer-Menü kommt. Dann
+   die Karte wieder in den PC und Dragend darauf bringen, wie oben.
 
 **Cover und Miniaturen auf der SD-Karte (seit Dragend PC 1.7):** Seite
 *SD-Karte*. Der PC macht damit in Minuten, wofür der MiSTer Stunden braucht, und
@@ -5448,6 +5463,34 @@ System, wie viele Spiele da sind, wie vielen ein Cover fehlt und auf welchem
 Laufwerk sie liegen. Ein Doppelklick auf ein System öffnet seine Cover.
 *Fehlerbericht holen …* speichert den Fehlerbericht des MiSTer als ZIP auf dem PC,
 Passwörter und Schlüssel sind darin geschwärzt.
+
+**Dateien auf dem MiSTer (seit Dragend PC 2.0, Build 478):** *Mein MiSTer →
+Dateien …* zeigt SD-Karte, USB-Platte und Netzlaufwerk. Ein Doppelklick öffnet
+einen Ordner.
+- *Auf den PC holen …* kopiert Dateien und ganze Ordner. Am PC wird nichts
+  ersetzt, Gleichnamiges bekommt eine Nummer.
+- Hinauf geht es mit *Dateien hinauf …*, *Ordner hinauf …* oder durch Ziehen ins
+  Fenster. Gibt es eine Datei dort schon, fragt das Programm. Die alte kommt in
+  den Papierkorb.
+- *Umbenennen …* ändert nur diese Datei. Cover und Spielstand eines Spiels
+  behalten ihren Namen und gehören dann nicht mehr dazu.
+- *In den Papierkorb* geht bis 500 Dateien auf einmal. Zurück kommen sie unter
+  *Papierkorb*, oben links in der Auswahl.
+- Auf eine USB-Platte mit NTFS schreibt der MiSTer langsam: gemessen 0,6 MB je
+  Sekunde, auf die SD-Karte 10 MB. Eine CD mit 600 MB braucht so rund eine
+  Viertelstunde. Für viele große Spiele die Platte lieber direkt an den PC hängen.
+
+**Gesperrt** sind Dateien mit Zugangsdaten und der Ordner `linux`. Dragend, Cores,
+`MiSTer.ini`, `config` und alles, was lose oben auf der Karte liegt, lassen sich
+holen, aber nicht ändern. Die Ordner `games`, `saves` und `savestates` selbst
+bleiben, ihr Inhalt ist frei. Ganz ausschalten: die leere Datei
+`/media/fat/frontend/pc_dateien_aus` anlegen.
+
+**update_all vom PC (seit Dragend PC 2.0, Build 478):** *Mein MiSTer → update_all …*
+startet es auf dem MiSTer. Der Text vom Fernseher steht auch im Fenster, die
+Knöpfe darunter wirken wie die Tasten dort. Am MiSTer muss Dragends Spieleliste
+zu sehen sein, nicht ein Spiel. update_all kann den MiSTer danach neu starten.
+Dann reißt die Verbindung kurz ab, das Fenster sagt es und meldet sich wieder.
 
 **Dragend Town (seit Dragend PC 1.9):** Adresse der Town und Spitzname eintragen,
 wählen, was andere sehen, **Anmelden**. Der Zugang landet auf dem verbundenen
@@ -5529,6 +5572,12 @@ markieren (Strg/Umschalt für mehrere, Strg+A für alle), dann **Strg+C**
 – oder die rechte Maustaste: *Name kopieren*, *Dateiname kopieren*,
 *Alle Namen kopieren*. In der Zwischenablage steht ein Name je Zeile,
 z. B. zum Suchen nach Covern. In der ROM-Liste geht das genauso.
+
+**ROMs patchen (seit Dragend PC 2.0):** auf der Seite *ROMs* der Knopf *ROM
+patchen …*. Eigenes Spiel und Patch wählen (IPS, UPS oder BPS, auch in einer
+ZIP), *Patch anwenden*. Heraus kommt eine neue Datei, das Original bleibt. Bei UPS
+und BPS prüft das Programm, ob Spiel und Patch zusammengehören, bei IPS geht das
+nicht. *Weiter zum Hochladen* schickt das Ergebnis auf den MiSTer.
 
 **ROMs:** links stehen die ROMs des gewählten Systems (seit Build 394)
 – mit Suchfeld; *▶ Am Fernseher* (oder Doppelklick) startet das Spiel
@@ -5769,12 +5818,13 @@ passiert …"), und er ändert sich nicht mit der Sprache.
 | Autostart: AN/AUS | `autostart` |
 | Auf NAS warten: AN/AUS | `network_wait` |
 | Zeitzone | `timezone` |
+| Dragend-OSD (Beta): AN/AUS (seit Build 478, Abschnitt 3b) | `osd_beta` |
 | Auf Updates prüfen: AN/AUS (angeboten wird nur ein neuerer Build, jeder einmal) | `update_check` |
 | update_all: letzter Lauf (Cores und Firmware) | `update_all` |
 | Vorige Version zurückholen (seit Build 357, Abschnitt 13d) | `rueckfall` |
 | Einrichtung erneut starten | `setup_wizard` |
 
-Mit der Beta stehen hier oben auch die Schalter des Dragend-OSD, die
+Läuft die Beta, stehen hier oben noch zwei Schalter des Dragend-OSD, die
 Bildschalter dazu unter *Bild & Röhre* (Abschnitt 3b).
 
 ### Sicherung & Hilfe

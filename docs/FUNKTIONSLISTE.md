@@ -160,9 +160,10 @@ schalten weiter.
 - `Browser-PIN: AUS`
 - `Stream-Overlay: AUS`
 
-### Start & Updates (7 Eintraege)
+### Start & Updates (8 Eintraege)
 
 - `Autostart: AUS`
+- `Dragend-OSD (Beta): AUS`
 - `Auf NAS warten: AUS (automatisch erkannt)`
 - `Zeitzone: UTC+1 (MiSTer)`
 - `Auf Updates prüfen: AN`
@@ -220,7 +221,7 @@ gerade geht.
 
 - `Hilfe / Übersicht`
 - `Vorführung`
-- `Dragend v5.5 - Build 477`
+- `Dragend v5.5 - Build 478`
 - `Geheimnisse`
 - `Mitwirkende`
 
@@ -491,6 +492,7 @@ Quelltext selbst beschrieben ist.
 - **ersatzbild** - Ein Bild fuer alles, was kein Cover hat (Build 444)
 - **faul** - Module erst laden, wenn sie gebraucht werden (Build 408)
 - **fehlerbericht** - Fehler melden (Build 356)
+- **fern_update** - update_all vom PC aus starten und dabei zusehen (Build 478)
 - **filter** - Listenfilter nach Genre, Jahr, Spielerzahl und Entwickler (Build 142)
 - **game_state** - Persistenter Spielstatus pro Nutzer: Durchgespielt-Markierung, "Zuletzt gespielt", Favoriten, zuletzt tatsaechlich verwendete Core- Wahl pro Spiel
 - **gimmick** - Das Gimmick unter System -> Info: Invade-a-Load auf dem C64-Core (Build 329)
@@ -517,6 +519,7 @@ Quelltext selbst beschrieben ist.
 - **osd_belegung** - Die Pad-Belegung aus MiSTers OSD ("Define joypad buttons") lesen - Build 395
 - **osd_paket** - Das Dragend-OSD (Beta) einrichten, aktualisieren und entfernen (Build 467)
 - **padtest** - Der Controller-Test unter System -> Eingabe & Sprache (Build 335)
+- **pc_dateien** - Dateien auf SD-Karte, USB-Platte und Netzlaufwerk, fuer Dragend PC (Build 478)
 - **pc_zugriff** - Was Dragend PC ueber das Netz am MiSTer liest und schreibt (Build 477)
 - **playtime** - Spielzeit-Tracking, Tagebuch, Jahresrueckblick, Meilensteine
 - **prewarm** - Cover-Miniaturen im Leerlauf vorberechnen

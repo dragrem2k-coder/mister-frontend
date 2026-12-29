@@ -625,6 +625,13 @@ TEXTE = {
         "for, and NES and SNES load with the normal core again. On AUTO the "
         "frontend still starts them with the RA core.",
         "OFF", None),
+    "osd_beta": (
+        "Dragend OSD (beta)",
+        "Dragend replaces the MiSTer menu, on HDMI and a CRT at the same time "
+        "if you like. Switch it on and off here. The first time it is set "
+        "up, which needs the internet. The original stays on the card. To "
+        "remove it completely: Scripts, Frontend_OSD_Beta.",
+        "OFF", None),
     "update_all": (
         "Run update_all",
         "Starts MiSTer's existing update_all (cores and firmware). The line "

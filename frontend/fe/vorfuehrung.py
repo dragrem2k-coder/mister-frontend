@@ -237,6 +237,7 @@ GRUPPEN = (
      ("Start, Updates, Uhrzeit, Stream und alles rund um den MiSTer.",
       "Start-up, updates, clock, stream and everything about the MiSTer."),
      ("timezone", "autostart", "update_check", "version", "update_all", "osd",
+      "osd_beta",
       "reboot", "quit", "redraw", "secrets", "credits", "stream_overlay",
       "vorfuehrung", "sicherung", "spielstaende",
       "speicherplatz", "aufraeumen", "rom_loeschen_an",

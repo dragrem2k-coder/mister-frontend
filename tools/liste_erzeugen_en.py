@@ -236,6 +236,9 @@ MODULE = {
         "grabbing the input devices at the same time",
     "systems": "Definitions of the game systems: display name, key, ROM "
         "folder, core, file extensions",
+    "fern_update": "Start update_all from the PC and follow it (build 478)",
+    "pc_dateien": "Files on the SD card, USB drive and network drive, for "
+        "Dragend PC (build 478)",
     "timekeeping": "NTP time sync at start (MiSTer's own clock is near zero "
         "when booting) and timezone for the display",
     "translations": "Translations (German/English)",

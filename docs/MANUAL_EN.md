@@ -387,8 +387,9 @@ the card: `/media/fat/MiSTer` and `/media/fat/menu.rbf` are not changed.
 
 - **New installation:** the installer script asks you. Up/down and Enter, or the
   number. If no button is pressed for a minute, "Normal" is used.
-- **Dragend is already there:** *Scripts → Frontend_OSD_Beta*. The installer runs
-  once for this and needs the internet.
+- **Dragend is already there:** *System → Start & updates → Dragend OSD (beta)*
+  (since build 478) or *Scripts → Frontend_OSD_Beta*. The installer runs once for
+  this and needs the internet. Then the MiSTer restarts.
 - **Without internet:** `Frontend_Install_Offline.sh` asks as well, with `--yes`
   use `--osd`.
 
@@ -400,7 +401,7 @@ every Dragend update, your switches are kept.
 
 | Where | What |
 |---|---|
-| *System → Start & updates* | "Dragend OSD" (until the next power-off), "Dragend OSD at power-on", "Skip the original menu" |
+| *System → Start & updates* | "Dragend OSD (beta)" switches it on and off, "Dragend OSD at power-on" only the start with it, "Skip the original menu" |
 | *System → Picture & CRT → Menu video* | HDMI, HDMI + CRT or CRT only |
 | *below that* | "Sharper CRT (640)", "Soft fades on the CRT", "CRT: selection glides", "Fade in covers" |
 
@@ -413,8 +414,8 @@ do?" in the context menu explains every entry. Everything else is on the card in
 
 | What you want | How |
 |---|---|
-| Just for now | Set *System → Start & updates → Dragend OSD* to OFF |
-| No longer at power-on | Set *System → Start & updates → Dragend OSD at power-on* to OFF |
+| Just for now | *System → Start & updates → Dragend OSD (beta) → Off until the next power-on* |
+| Switch it off | *System → Start & updates → Dragend OSD (beta) → Switch off*. It stays on the card and can be switched on again there |
 | Remove it completely | *Scripts → Frontend_OSD_Beta* |
 | Emergency | Delete the folder `dragend_osd` on the SD card, on a PC |
 
@@ -425,7 +426,7 @@ time. After the third failure in a row it switches itself off.
 ### If your MiSTer is newer
 
 Update All renews the main program of the MiSTer, but not the one in the Dragend
-OSD. If yours is newer, Dragend tells you once, and the line "Dragend OSD" says
+OSD. If yours is newer, Dragend tells you once, and the line "Dragend OSD (beta)" says
 "MiSTer is newer". It keeps working, only new MiSTer features are missing until a
 new Dragend OSD is released.
 
@@ -461,7 +462,7 @@ Dragend**.
 | Attract & random | Attract mode with delay, content and systems, Zufalls-Zock systems, draw suspense |
 | Input & language | Language, button assistant, swap confirm/cancel, controller test, exit on the pad |
 | Network & stream | Network & Bluetooth, browser management, browser PIN, stream overlay |
-| Start & updates | Autostart, wait for NAS, timezone, updates, bring back the previous version, setup wizard, with the beta the Dragend OSD |
+| Start & updates | Autostart, wait for NAS, timezone, updates, bring back the previous version, setup wizard, Dragend OSD (beta) on and off |
 | Backup & help | First aid, backup & move, game saves, storage overview, clean up, report a bug, redraw display |
 | RetroAchievements | RA on/off, account, popups & display |
 | Dragend Town | Board, post, quiz, netplay rooms, what gets posted |
@@ -4871,7 +4872,7 @@ pickers, preview, contrast warning, export and import (see 8g-2).
 What the browser management can do, as a program of its own – plus a
 few things a program does better.
 
-**Download:** [Dragend-PC.exe in its own release pc-v1.9](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.9) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
+**Download:** [Dragend-PC.exe in its own release pc-v2.0](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.0) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
 installation. Windows may warn on the first start ("unknown publisher"):
 *More info → Run anyway*. Without the EXE (also Linux and Mac): in the
 `pc_tools` folder run `python3 dragend_pc.py` (plus `pip install pillow
@@ -4880,7 +4881,8 @@ tkinterdnd2`), on Windows `starten_pc.bat`.
 **Setting up – Dragend on the SD card (since Dragend PC 1.7):** page *Set up*;
 Dragend does not have to be running yet.
 1. Switch the MiSTer off and put its SD card into the PC. The MiSTer must have
-   been set up before; the link to Mr. Fusion shows how. The program only takes
+   been set up before. *Prepare a new card* takes care of an empty card (see
+   below). The program only takes
    cards on which it finds the main program, the menu core and the Linux of the
    MiSTer.
 2. Choose the settings: language, time of this PC, autostart, *browser
@@ -4896,11 +4898,24 @@ If there are saved games on the card, the program (since 1.9) offers a backup to
 the PC before setting it up. **Back up, then set up** does both in a row. If the
 backup is not finished, it does not set up anything.
 
-Nothing is ever formatted. Games, saves, `MiSTer.ini` and WiFi access stay as
+Nothing is formatted here. Games, saves, `MiSTer.ini` and WiFi access stay as
 they are. `linux/user-startup.sh` gets one more line, the old version is kept
 next to it as `user-startup.sh.dragend_backup`. If it stops half way, the
 MiSTer starts as before, and a new run carries on. If Dragend is already on the
 card, the program changes nothing: Dragend updates itself on the MiSTer.
+
+**Prepare a new card (since Dragend PC 2.0, Windows only):** page *Set up*, *No
+MiSTer on the card yet?* The program downloads Mr. Fusion and writes it to the
+card. **This erases the whole card.**
+1. Put the card into the PC and choose it. You only see SD cards and USB sticks,
+   never the hard drives of the PC, and what is on them now.
+2. If the program finds saves, the tick for a backup to the PC is already set. If
+   the backup is not finished, the card stays as it is. Games and covers are not
+   part of the backup.
+3. Type `ERASE` to confirm. Windows asks for permission. Then the program writes,
+   reads everything back and compares it.
+4. Put the card into the MiSTer, switch on and wait for the MiSTer menu. Then put
+   the card back into the PC and put Dragend on it, as above.
 
 **Covers and thumbnails on the SD card (since Dragend PC 1.7):** page *SD card*.
 The PC does in minutes what takes the MiSTer hours, and the MiSTer does not have
@@ -4946,6 +4961,33 @@ connected MiSTer and their free space. *Count games and covers* shows per system
 how many games there are, how many lack a cover and on which drive they are. A
 double click on a system opens its covers. *Get error report …* saves the error
 report of the MiSTer as a ZIP on the PC, with passwords and keys blacked out.
+
+**Files on the MiSTer (since Dragend PC 2.0, build 478):** *My MiSTer → Files …*
+shows the SD card, USB drive and network drive. A double click opens a folder.
+- *Copy to the PC …* copies files and whole folders. Nothing on the PC is
+  replaced, a file with the same name gets a number.
+- To send something, use *Send files …*, *Send folder …* or drag it into the
+  window. If a file already exists there, the program asks. The old one goes to
+  the trash.
+- *Rename …* only changes this file. The cover and save of a game keep their name
+  and no longer belong to it.
+- *Move to trash* takes up to 500 files at once. You get them back under *Trash*,
+  at the top left in the list.
+- The MiSTer writes slowly to a USB drive with NTFS: 0.6 MB per second measured,
+  10 MB on the SD card. A 600 MB CD takes about a quarter of an hour that way. For
+  many large games, better connect the drive to the PC directly.
+
+**Locked** are files with credentials and the folder `linux`. Dragend, cores,
+`MiSTer.ini`, `config` and everything lying loose at the top of the card can be
+copied but not changed. The folders `games`, `saves` and `savestates` themselves
+stay, their contents are free. To switch it off completely, create the empty file
+`/media/fat/frontend/pc_dateien_aus`.
+
+**update_all from the PC (since Dragend PC 2.0, build 478):** *My MiSTer →
+update_all …* starts it on the MiSTer. The text from the TV also appears in the
+window, the buttons below it work like the keys there. The MiSTer has to show
+Dragend's game list, not a game. update_all may restart the MiSTer afterwards. The
+connection then drops for a moment; the window says so and reports back.
 
 **Dragend Town (since Dragend PC 1.9):** enter the address of the Town and a
 nickname, choose what others see, **Sign up**. The access goes to the connected
@@ -5024,6 +5066,12 @@ list (Ctrl/Shift for several, Ctrl+A for all), then **Ctrl+C** – or
 right-click: *Copy name*, *Copy file name*, *Copy all names*. The
 clipboard holds one name per line, e.g. for searching covers. The ROM
 list works the same way.
+
+**Patching ROMs (since Dragend PC 2.0):** the button *Patch a ROM …* on the page
+*ROMs*. Choose your own game and the patch (IPS, UPS or BPS, also inside a ZIP),
+then *Apply patch*. You get a new file, the original stays. With UPS and BPS the
+program checks that game and patch belong together, with IPS it cannot. *Continue
+to upload* sends the result to the MiSTer.
 
 **ROMs:** on the left the ROMs of the chosen system (since build 394) –
 with a search field; *▶ On the TV* (or a double click) starts the game
@@ -5260,13 +5308,14 @@ does …") and it does not change with the language.
 | Autostart: ON/OFF | `autostart` |
 | Wait for NAS: ON/OFF | `network_wait` |
 | Time zone | `timezone` |
+| Dragend OSD (beta): ON/OFF (since build 478, section 3b) | `osd_beta` |
 | Check for updates: ON/OFF (only a newer build is offered, each one once) | `update_check` |
 | update_all: last run (cores and firmware) | `update_all` |
 | Bring back the previous version (since build 357, section 13d) | `rueckfall` |
 | Run setup again | `setup_wizard` |
 
-With the beta, the switches of the Dragend OSD are at the top here, its
-picture switches under *Picture & CRT*.
+While the beta is running, two more switches of the Dragend OSD are at the top
+here, its picture switches under *Picture & CRT*.
 
 ### Backup & help
 

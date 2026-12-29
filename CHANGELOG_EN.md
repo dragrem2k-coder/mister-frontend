@@ -13,6 +13,21 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **One switch for the Dragend OSD (beta).** *System → Start & updates → Dragend
+  OSD (beta)* switches it on and off again. The first time Dragend sets it up,
+  for which the MiSTer needs the internet.
+- **Dragend PC 2.0:**
+  - **Prepare a new card.** Turns an SD card into a MiSTer card, using Mr. Fusion.
+    This erases the whole card. If there are saves on it, the program offers to
+    back them up right before.
+  - **Files on the MiSTer.** Look at the SD card, USB drive and network drive,
+    copy files and folders in both directions, rename them and create folders.
+    What you delete goes to the trash. System files and files with credentials
+    are locked.
+  - **update_all from the PC.** Start it, follow it on the PC and use its keys.
+  - **Patch ROMs.** Apply translations and other patches (IPS, UPS, BPS) to a
+    game of your own. The original stays.
+  - Files and update_all need build 478 on the MiSTer.
 - **Dragend Town without Discord.** All you need is the address of the Town and a
   nickname. Sign up on the MiSTer with the pad (*System → Dragend Town*), in the
   browser or with Dragend PC. The way through Discord stays. The server has to
@@ -26,6 +41,11 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
   - A backup every day, also onto a USB drive (`usb_platte.sh`).
   - Block players, delete messages and allow netplay: `verwalten.sh` or commands
     in Discord.
+  - `usb_platte.sh` now also works with NTFS drives. Before, it reported that
+    the drive could not be written to.
+- **Dragend-Server 1.1**, only for people running a Town: bot update, restart,
+  log, players, backups and the USB drive from Windows, over SSH. German only.
+  Build it yourself with `pc_tools/bauen_server.bat`.
 - **Dragend PC 1.9:**
   - *My MiSTer* shows over the network how much space is left on the SD card and
     the USB drive, and how many games and covers there are per system.

@@ -94,7 +94,7 @@ def untersuchen(quellen, skripte=""):
     umbenannt = {}                       # lokaler Name -> echter
     for datei, text in quellen.items():
         vorsilben |= set(re.findall(
-            r"getattr\([^)\n]*[\"'](_?[a-z]\w*_)[\"']\s*[+%]", text))
+            r"(?:getattr|globals\(\)\.get)\([^)\n]*[\"'](_?[a-z]\w*_)[\"']\s*[+%]", text))
         baum = ast.parse(text)
         zeilen = text.splitlines(True)
         belegt = set()
@@ -176,12 +176,15 @@ class K:
         pass
     def los(self, k):
         getattr(self, "_seite_" + k)()
+def ruf_y():
+    pass
 # nur_im_text steht hier im Kommentar
 K().los("x")
+globals().get("ruf_" + "y")()
 lebt()
 ''', "b.py": "def echt():\n    pass\n"}
 check("Gegenprobe: findet Tote und Kreise, aber nicht Umbenanntes "
-      "und getattr", sorted(n for _d, n in untersuchen(probe))
+      "und getattr, globals", sorted(n for _d, n in untersuchen(probe))
       == ["kreis_a", "kreis_b", "nur_im_text", "tot"],
       sorted(untersuchen(probe)))
 quellen = {}

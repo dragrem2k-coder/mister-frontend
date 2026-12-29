@@ -423,7 +423,7 @@ def test_bau():
     check("beide Module kommen in die EXE", all(
         "--hidden-import " + m in x for x in (wf, bat)
         for m in ("dragend_pc_karte", "dragend_pc_update")))
-    check("Version", re.search(r'VERSION = "1\.[7-9]"', q))
+    check("Version", re.search(r'VERSION = "2\.\d+"', q))
     import ast
     texte = None
     for k in ast.parse(q).body:

@@ -550,6 +550,13 @@ GRUPPEN = [
               text="Ob Dragend zusammen mit dem MiSTer startet. Ohne Autostart "
                    "startest du es über Scripts → Frontend_Start.",
               vorgabe="AN nach der Installation", marken=("neustart",)),
+         dict(kinds=("osd_beta",), titel="Dragend-OSD (Beta)",
+              text="Dragend ersetzt das MiSTer-Menü, auf Wunsch auf HDMI und "
+                   "Röhre gleichzeitig. Hier schaltest du es ein und wieder "
+                   "aus. Beim ersten Mal wird es eingerichtet, dafür ist "
+                   "Internet nötig. Das Original bleibt auf der Karte. Ganz "
+                   "entfernen: Scripts, Frontend_OSD_Beta.",
+              vorgabe="AUS", marken=("netz", "neustart")),
          dict(kinds=("network_wait",), titel="Auf NAS warten",
               text="Wartet beim Start auf das Netz und darauf, dass sich die "
                    "ROM-Ordner nicht mehr ändern – für ROMs auf einem NAS. "

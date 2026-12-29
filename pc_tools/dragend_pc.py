@@ -38,6 +38,11 @@ und Covern je System, Sicherung uebers Netz, Fehlerbericht, "Karte pruefen",
 Spielstaende sichern vor dem Einrichten, vorhandene Cover ansehen und
 tauschen, bei der Dragend Town anmelden und das Town-Fenster oeffnen.
 
+NEU IN 2.0 (dragend_pc_fenster.py): eine leere Karte mit Mr. Fusion
+vorbereiten (dragend_pc_fusion.py) und ROM-Patches anwenden
+(dragend_pc_patch.py). Dateien auf dem MiSTer und update_all
+(dragend_pc_dateien.py, ab Build 478).
+
 Verbindung: die Verwaltung im Browser des Frontends (am MiSTer unter
 System -> Netzwerk & Stream einschalten), Port 8090, PIN auf Wunsch. Kein SSH,
 kein Root-Passwort.
@@ -70,13 +75,15 @@ import dragend_pc_sicherung as SICH                      # noqa: E402
 import dragend_pc_mister as MISTER                       # noqa: E402
 import dragend_pc_town as TOWN                           # noqa: E402
 import dragend_pc_seiten as SEITEN                       # noqa: E402
+import dragend_pc_fusion as FUSION                       # noqa: E402
+import dragend_pc_fenster as FENSTER                     # noqa: E402
+import dragend_pc_dateien as DATEIEN                     # noqa: E402
 
-VERSION = "1.9"
+VERSION = "2.0"
 # Ab diesem Frontend-Build kann der MiSTer alles, was das Programm fragt
 # (er meldet seinen Build seit 394 in /api/info). Aelter: Hinweis.
 MINDEST_BUILD = 394
 TITEL = "Dragend PC"
-ANLEITUNG_MISTER = "https://github.com/MiSTer-devel/mr-fusion"
 SYMBOL_PNG = os.path.join(HIER, "dragend.png")
 SYMBOL_ICO = os.path.join(HIER, "dragend.ico")
 
@@ -110,8 +117,7 @@ TEXTE = {
         "ka_sucht": "Suche …", "ka_keine": "Keine MiSTer-Karte gefunden. "
         "MiSTer ausschalten, die Karte in diesen PC stecken und „Neu "
         "suchen“ drücken. Der MiSTer muss schon einmal eingerichtet sein.",
-        "ka_mister": "Noch gar kein MiSTer auf der Karte? So geht es "
-        "(Mr. Fusion)", "ka_leer": "MiSTer-Karte erkannt, %s frei. "
+        "ka_leer": "MiSTer-Karte erkannt, %s frei. "
         "Dragend ist noch nicht drauf.", "ka_halb": "Hier wurde eine "
         "Einrichtung nicht fertig. Einfach noch einmal starten.",
         "ka_da": "Dragend ist schon drauf (Build %s). Updates macht es am "
@@ -341,8 +347,7 @@ TEXTE = {
         "ka_sucht": "Searching …", "ka_keine": "No MiSTer card found. "
         "Switch the MiSTer off, put its card into this PC and press “Search "
         "again”. The MiSTer must have been set up before.",
-        "ka_mister": "No MiSTer on the card at all yet? This is how "
-        "(Mr. Fusion)", "ka_leer": "MiSTer card found, %s free. Dragend is "
+        "ka_leer": "MiSTer card found, %s free. Dragend is "
         "not on it yet.", "ka_halb": "A setup did not finish here. Just "
         "start it again.",
         "ka_da": "Dragend is already on it (build %s). It updates itself on "
@@ -665,7 +670,13 @@ def fortschritt_text(art, st, t):
                   "dragend_einlesen": "sd_l_lesen",
                   "dragend_cover_suchen": "sd_l_cover"}.get(
                       ab, "pr_laeuft")], 0, 1
-    if art in ("sich", "vorher"):
+    if art == "fusion":
+        ab = st.get("abschnitt")
+        n, ges = st.get("bytes_fertig", 0), st.get("bytes_gesamt", 0)
+        if ab == "laden":
+            return t["mf_laden"] % groesse(n), n, ges
+        return t[FENSTER.MF_ABSCHNITT[ab]], n, ges
+    if art in ("sich", "vorher", "mfvorher"):
         ab = st.get("abschnitt")
         n, ges = st.get("bytes_fertig", 0), st.get("bytes_gesamt", 0)
         if ab == "sichern":
@@ -795,9 +806,11 @@ class Taskleiste(object):
 
 
 
-for _s, _t in SEITEN.TEXTE.items():
-    TEXTE[_s].update(_t)
-SEITEN.Seiten.F = F
+for _m in (SEITEN, FENSTER, DATEIEN):
+    for _s, _t in _m.TEXTE.items():
+        TEXTE[_s].update(_t)
+SEITEN.Seiten.F = FENSTER.Fenster.F = DATEIEN.Dateien.F = F
+FENSTER.Fenster.groesse = DATEIEN.Dateien.groesse = staticmethod(groesse)
 
 
 # ------------------------------------------------------------ Oberflaeche
@@ -838,7 +851,7 @@ def wertungen_sortiert(liste, art):
     return sorted(liste, key=lambda x: (-x["spass"], x["anzeige"].lower()))
 
 
-class App(SEITEN.Seiten):
+class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien):
     TAKT_MS = 250
     titel = TITEL
     town_pfad = None                 # Einstellungen des Town-Fensters
@@ -887,6 +900,8 @@ class App(SEITEN.Seiten):
         self.ka_liste, self.sd_platten = [], {}
         self.neu_pc, self.neu_build = None, 0
         self.seiten_anfang()
+        self.fenster_anfang()
+        self.dateien_anfang()
         ctk.set_appearance_mode("dark")
         try:
             root.configure(fg_color=F["bg"])
@@ -1292,10 +1307,10 @@ class App(SEITEN.Seiten):
                                    wraplength=760, justify="left")
         self.ka_info.pack(anchor="w", padx=16, pady=(6, 0))
         self.ka_k_mister = ctk.CTkButton(
-            k, text=t["ka_mister"], anchor="w", fg_color="transparent",
+            k, text=t["mf_knopf"], anchor="w", fg_color="transparent",
             hover_color=F["feld"], text_color=F["tuerkis"], height=24,
             font=self._schrift(12),
-            command=lambda: webbrowser.open(ANLEITUNG_MISTER))
+            command=self.mf_fenster)
         self.ka_k_mister.pack(anchor="w", padx=10, pady=(0, 8))
 
         k = self._karte(s)
@@ -1405,7 +1420,15 @@ class App(SEITEN.Seiten):
                                    wraplength=760, justify="left")
         self.sd_info.pack(anchor="w", padx=16, pady=(4, 8))
 
-        k = kasten("sd_2", pady=10)
+        aussen = kasten("sd_2", pady=10)
+        # MiSTer im Netz: dieser Kasten gilt nur fuer eine Karte im PC
+        self.sd_statt = ctk.CTkFrame(aussen, fg_color="transparent")
+        self._label(self.sd_statt, t["sd_statt"], 12, farbe=F["leise"],
+                    wraplength=760, justify="left").pack(anchor="w", padx=16)
+        self._knopf(self.sd_statt, t["sd_statt_k"], lambda: self.zeige(
+            "mini"), haupt=True).pack(anchor="w", padx=16, pady=(8, 14))
+        k = self.sd_innen = ctk.CTkFrame(aussen, fg_color="transparent")
+        k.pack(fill="x", padx=2, pady=(0, 2))
         self._label(k, t["sd_text"], 12, farbe=F["leise"], wraplength=760,
                     justify="left").pack(anchor="w", padx=16)
         z = reihe(k, pady=(6, 2))
@@ -1675,6 +1698,8 @@ class App(SEITEN.Seiten):
             True, self.rom_pfade)).pack(side="left")
         self._knopf(z, t["dateien_waehlen"], lambda: self._waehlen(
             False, self.rom_pfade)).pack(side="left", padx=8)
+        self._knopf(k, t["pa_knopf"], self.pa_fenster).pack(
+            anchor="w", padx=14, pady=4)
         self.rom_info = self._label(k, "", 12, wraplength=380,
                                     justify="left")
         self.rom_info.pack(anchor="w", padx=14, pady=4)
@@ -1940,7 +1965,8 @@ class App(SEITEN.Seiten):
     def ka_suchen(self):
         """Die Laufwerke in einem Faden ansehen - ein muedes Laufwerk soll
         das Fenster nicht anhalten."""
-        if self.lauf_art in ("karte", "sd", "sich", "pruefen", "vorher"):
+        if self.lauf_art in ("karte", "sd", "sich", "pruefen", "vorher",
+                             "mfvorher", "fusion"):
             return
         for i, k in ((self.ka_info, self.ka_k_neu),
                      (self.sd_info, self.sd_k_neu)):
@@ -2000,6 +2026,11 @@ class App(SEITEN.Seiten):
         else:
             txt = t["sd_nicht"]
         self.sd_info.configure(text=txt)
+        if self.lauf is None:
+            weg, hin = (self.sd_innen, self.sd_statt) if netz else (
+                self.sd_statt, self.sd_innen)
+            weg.pack_forget()
+            hin.pack(fill="x", padx=2, pady=(0, 2))
         frei = k is not None and self.lauf is None
         mini = "normal" if frei and k["stand"] == "da" else "disabled"
         self.sd_k_start.configure(state=mini)
@@ -2789,7 +2820,8 @@ class App(SEITEN.Seiten):
 
     # ------------------------------------------------------------ Laeufe
     def _teile(self, art):
-        if art == "vorher":              # Sicherung vor dem Einrichten
+        # Sicherung vor dem Einrichten, Mr. Fusion
+        if art in ("vorher", "mfvorher", "fusion"):
             art = "karte"
         elif art == "pruefen":
             art = "sd"
@@ -2849,6 +2881,8 @@ class App(SEITEN.Seiten):
         meld.configure(text="\n".join(st.get("meldungen") or []))
         if self.lauf.laeuft():
             self.root.title("%d %% – %s" % (int(100 * anteil), TITEL))
+            if self._mf_schreibt():
+                stopp.configure(state="disabled")
             if self.taskleiste:
                 self.taskleiste.wert(n, gesamt)
             return
@@ -2863,8 +2897,15 @@ class App(SEITEN.Seiten):
 
     def _lauf_ende(self, art, st, lauf=None):
         t = self.t
-        if art in ("karte", "sd", "sich", "pruefen", "vorher"):
-            if art == "vorher":
+        if art in ("karte", "sd", "sich", "pruefen", "vorher", "mfvorher",
+                   "fusion"):
+            if art == "mfvorher":
+                self._mfvorher_ende(st)
+                if self.lauf is not None:
+                    return               # jetzt wird geschrieben
+            elif art == "fusion":
+                self._mf_ende(st)
+            elif art == "vorher":
                 self._vorher_ende(st)
                 if self.lauf is not None:
                     return               # jetzt wird eingerichtet
@@ -2926,6 +2967,9 @@ class App(SEITEN.Seiten):
         self.mi_stand_laden()
 
     def schliessen(self):
+        if self._mf_schreibt():
+            self._meldung("showinfo", self.t["mf_zu"])
+            return
         if self.lauf is not None and self.lauf.laeuft():
             from tkinter import messagebox
             a = messagebox.askyesno(self.t["zu_titel"], self.t["zu_frage"])
@@ -2979,6 +3023,10 @@ def main():
     if sys.argv[1:2] == [MISTER.KENNWORT]:
         # die EXE startet sich selbst als Prozess fuer Dragend
         MISTER.main(sys.argv[2:])
+    if sys.argv[1:2] == [FUSION.KENNWORT]:
+        # mit Administratorrechten gestartet: nur die Karte beschreiben
+        FUSION.schreiber(sys.argv[2:])
+        return
     if sys.argv[1:2] == [TOWN.KENNWORT]:
         # ebenso das Town-Fenster
         TOWN.FENSTER.main(sys.argv[2:])

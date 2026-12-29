@@ -2320,6 +2320,49 @@ TRANSLATIONS = {
               "nichts darueber, was es im Netz gibt."},
     "heute": {"en": "today", "de": "heute"},
     "vor_tagen": {"en": "%d days ago", "de": "vor %d Tagen"},
+    # Build 478: der Schalter fuer das Dragend-OSD
+    "sys_osd_beta_fehlt": {"en": "Dragend OSD (beta): OFF",
+                           "de": "Dragend-OSD (Beta): AUS"},
+    "sys_osd_beta_aus": {"en": "Dragend OSD (beta): OFF",
+                         "de": "Dragend-OSD (Beta): AUS"},
+    "sys_osd_beta_an": {"en": "Dragend OSD (beta): ON",
+                        "de": "Dragend-OSD (Beta): AN"},
+    "sys_osd_beta_neuer": {
+        "en": "Dragend OSD (beta): ON (MiSTer is newer)",
+        "de": "Dragend-OSD (Beta): AN (MiSTer ist neuer)"},
+    "osd_beta_titel": {"en": "Dragend OSD (beta)",
+                       "de": "Dragend-OSD (Beta)"},
+    "osd_beta_was": {
+        "en": "Dragend replaces the MiSTer menu, and HDMI and a CRT can run "
+              "at the same time. The original stays on the card and takes "
+              "over if something goes wrong.",
+        "de": "Dragend ersetzt das MiSTer-Menü, HDMI und Röhre können "
+              "gleichzeitig laufen. Das Original bleibt auf der Karte und "
+              "springt ein, wenn etwas schiefgeht."},
+    "osd_beta_laden": {
+        "en": "Setting it up needs the internet: Dragend installs its newest "
+              "version, then the MiSTer restarts.",
+        "de": "Zum Einrichten ist Internet nötig: Dragend installiert seine "
+              "neueste Fassung, danach startet der MiSTer neu."},
+    "osd_beta_kurz": {
+        "en": "Dragend restarts briefly for this.",
+        "de": "Dragend startet dafür kurz neu."},
+    "osd_beta_lassen": {"en": "Change nothing", "de": "Nichts ändern"},
+    "osd_beta_einrichten": {"en": "Set up and switch on",
+                            "de": "Einrichten und einschalten"},
+    "osd_beta_einschalten": {"en": "Switch on", "de": "Einschalten"},
+    "osd_beta_ausschalten": {"en": "Switch off", "de": "Ausschalten"},
+    "osd_beta_nur_jetzt": {"en": "Off until the next power-on",
+                           "de": "Aus bis zum nächsten Einschalten"},
+    "osd_beta_neustart": {
+        "en": "One moment, Dragend restarts ...",
+        "de": "Einen Moment, Dragend startet kurz neu ..."},
+    "osd_beta_fehler": {
+        "en": "Switching failed, nothing changed",
+        "de": "Umschalten ging nicht, alles bleibt wie es war"},
+    "osd_beta_installer": {
+        "en": "Frontend_Install.sh is missing in Scripts",
+        "de": "Frontend_Install.sh fehlt in Scripts"},
     "sys_update_all": {"en": "Run update_all", "de": "update_all ausführen"},
     "sys_update_all_fehlt": {
         "en": "update_all: not installed",

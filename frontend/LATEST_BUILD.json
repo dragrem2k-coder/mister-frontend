@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-477",
-  "summary": "Dragend Town auf der Hauptseite, Anmelden auch ohne Discord, am MiSTer oder im Browser. Dragend PC sieht die Laufwerke des MiSTer und sichert Spielstände übers Netz.",
-  "details": "BUILD 477. Bei der Dragend Town meldet man sich am MiSTer oder im Browser mit Adresse und Spitzname an, Discord ist dafür nicht mehr nötig (Town-Bot ab 2.4). Wer angemeldet ist, findet die Town auf der Hauptseite und schreibt auch mit dem Pad. Die Verwaltung zeigt Dragend PC 1.9 Laufwerke, Spiele und Cover, gibt Spielstände für die Sicherung heraus und nimmt nur fehlende zurück. Zugangsdaten bleiben draußen."
+  "build_id": "2026-11-28-478",
+  "summary": "Dragend-OSD (Beta) mit einem Schalter ein und aus. Dragend PC 2.0 sieht die Dateien auf SD-Karte und USB-Platte des MiSTer und startet update_all.",
+  "details": "BUILD 478. Unter System, Start & Updates schaltet ein Punkt das Dragend-OSD (Beta) ein und wieder aus und richtet es beim ersten Mal ein. Die Verwaltung gibt Dragend PC 2.0 die Dateien auf SD-Karte, USB-Platte und Netzlaufwerk: ansehen, holen, hinaufschicken, umbenennen, neue Ordner. Gelöschtes kommt in den Papierkorb, Systemdateien und Zugangsdaten sind gesperrt. update_all lässt sich vom PC starten, mitlesen und bedienen."
 }

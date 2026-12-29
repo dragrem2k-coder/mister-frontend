@@ -152,9 +152,18 @@ if ! sudo mount "$MNT"; then
     fehler "die Platte liess sich nicht einhaengen (siehe oben). Es ist alles wie vorher."
 fi
 ABLAGE="$MNT/dragend-town"
-if [ ! -d "$ABLAGE" ]; then sudo mkdir "$ABLAGE"; fi
+# Bei NTFS gehoert ein mit sudo angelegter Ordner root, trotz uid= beim
+# Einhaengen (am echten Server gesehen, 29.12.2026). Deshalb erst als
+# normaler Benutzer. Ein leerer Ordner von einem frueheren Versuch wird
+# ersetzt; rmdir nimmt nur leere.
+if [ ! -d "$ABLAGE" ]; then
+    mkdir "$ABLAGE" 2>/dev/null || sudo mkdir "$ABLAGE"
+fi
 case "$ART" in
-    ntfs|exfat|vfat) ;;
+    ntfs|exfat|vfat)
+        if [ ! -w "$ABLAGE" ] && sudo rmdir "$ABLAGE" 2>/dev/null; then
+            mkdir "$ABLAGE" || fehler "der Ordner auf der Platte laesst sich nicht anlegen."
+        fi ;;
     *) sudo chown "$(id -u):$(id -g)" "$ABLAGE"; sudo chmod 700 "$ABLAGE" ;;
 esac
 probe="$ABLAGE/.probe"

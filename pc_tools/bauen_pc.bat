@@ -60,6 +60,10 @@ echo [2/3] Packen ...
     --hidden-import dragend_pc_town ^
     --hidden-import dragend_pc_pruefen ^
     --hidden-import dragend_pc_seiten ^
+    --hidden-import dragend_pc_fenster ^
+    --hidden-import dragend_pc_fusion ^
+    --hidden-import dragend_pc_patch ^
+    --hidden-import dragend_pc_dateien ^
     --hidden-import dragend_town_pc ^
     dragend_pc.py
 if errorlevel 1 (

@@ -634,6 +634,66 @@ def entfernen(ort):
     return True, lief
 
 
+# ---------------------------------------------------------------------------
+# Der Schalter unter System > Start & Updates (Build 478)
+#
+# NUTZERWUNSCH: "können wir noch einbauen das man das dragend osd per schalter
+# unter system an und aus machen kann? wer es testen will ?"
+#
+# Bis dahin standen Schalter nur im Menue, wenn das Dragend-OSD schon lief.
+# Geschaltet wird weiter mit seinen eigenen Skripten.
+# ---------------------------------------------------------------------------
+_laeuft = {}
+
+
+def menue_stand(ort):
+    """"fehlt", "an" oder "aus": laeuft es gerade? Aendern kann sich das nur
+    mit einem Neustart von Dragend, deshalb einmal nachgesehen."""
+    if not ort.osd_da():
+        return "fehlt"
+    if ort.osd not in _laeuft:
+        _laeuft[ort.osd] = laeuft(ort)
+    return "an" if _laeuft[ort.osd] else "aus"
+
+
+def autostart(ort, an):
+    """Beim Einschalten starten oder nicht -> ist es jetzt so?"""
+    datei = os.path.join(ort.osd, "autostart")
+    if os.path.exists(datei) != an:
+        skript(ort, "Dragend_OSD_Autostart.sh")
+    return os.path.exists(datei) == an
+
+
+def umschalten(ort, an, dauerhaft=True):
+    """-> True: Dragend startet gleich neu, unter dem anderen Menue. Sonst
+    bleibt alles, wie es war."""
+    datei = os.path.join(ort.osd, "autostart")
+    sofort = os.path.join(ort.osd, "start", "MiSTer")
+    war, war_sofort = os.path.exists(datei), os.path.exists(sofort)
+    # Autostart aus nimmt den Sofortstart mit. Der Merker bringt ihn beim
+    # naechsten Einschalten zurueck (am Geraet aufgefallen).
+    merker = os.path.join(ort.osd, "sofort_merker")
+    if dauerhaft:
+        if not autostart(ort, an):
+            return False
+        if an and os.path.exists(merker) and not war_sofort:
+            skript(ort, "Dragend_OSD_Sofort.sh")
+    if (menue_stand(ort) == "an") == an or skript(ort,
+                                                  "Dragend_OSD_Test.sh"):
+        if dauerhaft:
+            if not an and war_sofort:
+                with open(merker, "w"):
+                    pass
+            elif an:
+                _weg(merker)
+        return True
+    if dauerhaft:
+        autostart(ort, war)
+        if war_sofort and not os.path.exists(sofort):
+            skript(ort, "Dragend_OSD_Sofort.sh")
+    return False
+
+
 def verwalten(ort, tasten=Tasten):
     """Scripts -> Frontend_OSD_Beta: einrichten oder zurueck zum Original"""
     da = ort.osd_da()

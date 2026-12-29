@@ -432,8 +432,11 @@ M.video_stand = lambda: "beide"
 if "beide" not in M.TEXTE["de"]:
     M.TEXTE["de"]["beide"] = "HDMI + CRT"
 check("alle Aktionen des OSD haben einen Platz",
-      set(M.ARTEN) <= set(alle) and set(dosd) <= set(M.ARTEN)
-      | set(M.DATEIEN), (sorted(M.ARTEN), dosd))
+      set(M.ARTEN) <= set(alle) | set(O.UEBERHOLT)
+      and set(dosd) <= set(M.ARTEN) | set(M.DATEIEN),
+      (sorted(M.ARTEN), dosd))
+check("fuer das OSD selbst hat Dragend seinen eigenen Schalter (478)",
+      O.UEBERHOLT == ("dosd_osd",) and "osd_beta" in alle)
 b = MENU.system_items()
 M.einfuegen(b)
 M.einfuegen(b)                                   # zweimal schadet nicht
@@ -443,8 +446,13 @@ def arten(name, baum=None):
     return [e[1] for e in (baum or b)["folders"][t(name)]["items"]]
 
 
+check("und deshalb steht seine Zeile nirgends doppelt",
+      "dosd_osd" not in [e[1] for k in b["folders"].values()
+                         for e in k["items"]]
+      and arten("sys_group_start").count("osd_beta") == 1)
+
 check("Start & Updates: hinter dem Autostart",
-      arten("sys_group_start")[:4] == ["autostart", "dosd_osd", "dosd_auto",
+      arten("sys_group_start")[:4] == ["autostart", "osd_beta", "dosd_auto",
                                        "dosd_sofort"],
       arten("sys_group_start"))
 check("Bild & Roehre: hinter Menue-Video",

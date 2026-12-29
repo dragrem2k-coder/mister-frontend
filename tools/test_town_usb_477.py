@@ -67,7 +67,8 @@ esac
 '''
 STUBS = {
     "lsblk": LSBLK,
-    "sudo": '#!/bin/bash\n[ "$1" = "-v" ] && exit 0\nexec "$@"\n',
+    "sudo": '#!/bin/bash\n[ "$1" = "-v" ] && exit 0\n'
+            'echo "sudo $*" >>"$TMPX/log.txt"\nexec "$@"\n',
     "mount": '#!/bin/bash\necho "mount $*" >>"$TMPX/log.txt"\n'
              '[ ! -e "$TMPX/mount_kaputt" ] || { echo "geht nicht" >&2; '
              'exit 32; }\n: >"$TMPX/haengt"\n',
@@ -208,6 +209,10 @@ try:
     rc, aus = lauf("1\n")
     check("NTFS", rc == 0 and re.search(r" ntfs(3|-3g) nofail",
                                         lies(FSTAB)), aus)
+    # am echten Server: mit sudo angelegt gehoerte der Ordner root
+    check("NTFS: Ordner als Benutzer angelegt, nicht mit sudo",
+          os.path.isdir(MNT + "/dragend-town")
+          and "sudo mkdir %s/dragend-town" % MNT not in lies(LOG), lies(LOG))
 
     print("Test 4: was schiefgehen kann")
 

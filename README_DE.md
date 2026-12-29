@@ -236,8 +236,9 @@ Der Installer fragt beim ersten Mal, wie Dragend laufen soll:
   gleich Dragend, das MiSTer-Menü hat Dragends Aussehen, und auf Wunsch laufen
   **HDMI und Röhre gleichzeitig**, jede in eigener Auflösung.
 
-Schon installiert? Dann **Scripts → Frontend_OSD_Beta**. Dasselbe Skript
-entfernt es auch wieder, danach ist alles wie vorher.
+Schon installiert? Dann **System → Start & Updates → Dragend-OSD (Beta)**, dort
+geht es auch wieder aus. Ganz entfernen: **Scripts → Frontend_OSD_Beta**, danach
+ist alles wie vorher.
 
 > **Es ist eine Beta:** neu und auf wenigen Geräten geprüft. `MiSTer` und
 > `menu.rbf` bleiben unverändert auf der Karte. Kommt das Dragend-OSD einmal
@@ -248,8 +249,8 @@ Mehr dazu im [Handbuch, Abschnitt 3b](docs/HANDBUCH.md#3b-dragend-osd-beta-build
 
 ### Zusatzprogramm für Windows: Dragend PC
 
-**[Dragend-PC.exe herunterladen](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.9)** – Dragend PC hat ein **eigenes
-Release** (*Dragend PC pc-v1.9*), getrennt von Dragend selbst: unter
+**[Dragend-PC.exe herunterladen](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.0)** – Dragend PC hat ein **eigenes
+Release** (*Dragend PC pc-v2.0*), getrennt von Dragend selbst: unter
 *Releases* das mit „pc-v“ im Namen. Eine einzelne Datei, ohne Installation.
 
 Neu seit 1.7, alles mit der SD-Karte im PC: Dragend auf die Karte eines fertigen
@@ -365,7 +366,7 @@ Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
 | **Für Streamer** | **Tasten-Anzeige** mit einem Pad im Stil des Systems, **Timer** und **Todeszähler** je Spiel, bedient am Handy oder am Pad, und der **Twitch-Chat** entscheidet im Zufalls-Zock, was gespielt wird |
 | **Uhrzeit** | MiSTer hat keine Batterieuhr; das Frontend holt die Zeit per SNTP, die Zeitzone stellst du einmal in halben Stunden ein |
 | **Miniaturen vorbereiten** | Cover einmalig vorberechnen, damit nichts mehr nachlädt |
-| **Dragend PC** | Zusatzprogramm für Windows: Dragend auf die SD-Karte bringen, Karte prüfen, Miniaturen am PC rechnen, Spielstände sichern (auch übers Netz), Cover tauschen, Cover- und ROM-Ordner hochladen, Dragend Town, Statistik — [Download: eigenes Release pc-v1.9](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.9) (`pc_tools/`) |
+| **Dragend PC** | Zusatzprogramm für Windows: Dragend auf die SD-Karte bringen, eine neue Karte vorbereiten, Karte prüfen, Miniaturen am PC rechnen, Spielstände sichern (auch übers Netz), Cover tauschen, Cover- und ROM-Ordner hochladen, Dateien auf dem MiSTer verwalten, update_all starten, ROMs patchen, Dragend Town, Statistik — [Download: eigenes Release pc-v2.0](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.0) (`pc_tools/`) |
 | **Dragend Town** | Chat und Post am Fernseher, seit Build 477 auch ohne Discord. Auf Wunsch in Discord melden, was du spielst, RA-Erfolge und Netplay-Suche; mit dem Town-Bot dazu eine Live-Tafel, Bestenlisten, die Tafel am Fernseher, Town-Fenster, Post und gemeinsame Wertungen (Town-Wertung, Meinungskasten, Geschmacksvergleich) (`town_bot/`). Am PC zeigt ein kleines Fenster, wer online ist, und man kann mitschreiben ([`pc_tools/`](pc_tools/README.md)) |
 | **Netplay** | Mit misternetplay übers Internet zusammen spielen (NES, SNES, Game Boy): Einrichten mit dem Pad über die Town oder per Script, offene Räume sehen und beitreten. Spiele verteilt Dragend nicht |
 | **C-Modul** | `libdragend.so` rechnet die Bildskalierung 100-fach schneller. Optional; fehlt sie, rechnet Python weiter |

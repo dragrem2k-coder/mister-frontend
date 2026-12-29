@@ -156,9 +156,10 @@ names show the current state and move on to the next.
 - `Browser PIN: OFF`
 - `Stream overlay: OFF`
 
-### Start & updates (7 entries)
+### Start & updates (8 entries)
 
 - `Autostart: OFF`
+- `Dragend OSD (beta): OFF`
 - `Wait for NAS: OFF (auto-detected)`
 - `Timezone: UTC+1 (MiSTer)`
 - `Check for updates: ON`
@@ -214,7 +215,7 @@ in question.
 
 - `Help / overview`
 - `Presentation`
-- `Dragend v5.5 - Build 477`
+- `Dragend v5.5 - Build 478`
 - `Secrets`
 - `Credits`
 
@@ -482,6 +483,7 @@ listed here, by the name of the module in the source code.
 - **ersatzbild** - A picture for everything that has no cover (build 444)
 - **faul** - Load modules only when they are needed (build 408)
 - **fehlerbericht** - Report a bug (build 356)
+- **fern_update** - Start update_all from the PC and follow it (build 478)
 - **filter** - List filter by genre, year, number of players and developer (build 142)
 - **game_state** - Stored state of your games: completed, recently played, favourites, the core last used for each game
 - **gimmick** - The gimmick under System -> Info: Invade-a-Load on the C64 core (build 329)
@@ -508,6 +510,7 @@ listed here, by the name of the module in the source code.
 - **osd_belegung** - Read the pad layout from MiSTer's OSD ("Define joypad buttons") (build 395)
 - **osd_paket** - Set up, update and remove the Dragend OSD (beta, build 467)
 - **padtest** - The controller test under System -> Input & language (build 335)
+- **pc_dateien** - Files on the SD card, USB drive and network drive, for Dragend PC (build 478)
 - **pc_zugriff** - What Dragend PC reads and writes on the MiSTer over the network (build 477)
 - **playtime** - Play time tracking, diary, year in review, milestones
 - **prewarm** - Compute cover thumbnails in advance while idle

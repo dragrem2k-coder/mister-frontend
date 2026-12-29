@@ -38,7 +38,10 @@ TEXTE = {
         "und Schlüssel sind darin geschwärzt.",
         "sd_netz": "MiSTer im Netz  (%s)",
         "sd_netz_da": "Verbunden, Dragend Build %s. Sichern und Zurückbringen "
-        "gehen übers Netz. Miniaturen dafür: Seite „Miniaturen“.",
+        "gehen übers Netz.",
+        "sd_statt": "Dieser Teil ist für eine Karte, die im PC steckt. Für den "
+        "verbundenen MiSTer, mit SD-Karte und USB-Platte, geht das übers Netz.",
+        "sd_statt_k": "Zur Seite „Miniaturen“",
         "sd_netz_alt": "Verbunden, aber Dragend Build %s ist zu alt dafür. "
         "Nötig ist Build 477.",
         "sd_pruefen": "Karte prüfen",
@@ -153,7 +156,10 @@ TEXTE = {
         "are blacked out in it.",
         "sd_netz": "MiSTer on the network  (%s)",
         "sd_netz_da": "Connected, Dragend build %s. Backup and restore work "
-        "over the network. For thumbnails use the page “Thumbnails”.",
+        "over the network.",
+        "sd_statt": "This part is for a card inside the PC. For the connected "
+        "MiSTer, with its SD card and USB drive, it works over the network.",
+        "sd_statt_k": "Go to “Thumbnails”",
         "sd_netz_alt": "Connected, but Dragend build %s is too old for this. "
         "Build 477 is needed.",
         "sd_pruefen": "Check card",
@@ -286,6 +292,12 @@ class Seiten(object):
         self.lw_k_bericht = self._knopf(z, t["lw_bericht"], self.fb_holen,
                                         state="disabled")
         self.lw_k_bericht.pack(side="left", padx=8)
+        self.lw_k_dateien = self._knopf(z, t["da_knopf"], self.da_fenster,
+                                        state="disabled", width=100)
+        self.lw_k_dateien.pack(side="left")
+        self.lw_k_update = self._knopf(z, t["ua_knopf"], self.ua_fenster,
+                                       state="disabled", width=110)
+        self.lw_k_update.pack(side="left", padx=8)
         self.lw_info.pack(anchor="w", pady=(0, 6))
         k = self._karte(s)
         k.pack(fill="both", expand=True)
@@ -308,12 +320,16 @@ class Seiten(object):
         an = "normal" if self.netz_kann() else "disabled"
         self.lw_k_zaehlen.configure(state=an)
         self.lw_k_bericht.configure(state=an)
+        for k in (self.lw_k_dateien, self.lw_k_update):
+            k.configure(state="normal" if self.dateien_kann()
+                        else "disabled")
         if not self.netz_kann():
             self.lw_info.configure(text=t[
                 "lw_verbinden" if self.klient is None else "lw_alt"])
             self.lw_zeigen([])
             return
-        self.lw_info.configure(text=t["lw_tipp"] if self.lw_systeme else "")
+        self.lw_info.configure(text=(t["lw_tipp"] if self.lw_systeme else "")
+                               if self.dateien_kann() else t["da_alt"])
         self.hintergrund(self.klient.laufwerke, self.lw_zeigen)
 
     def lw_zeigen(self, liste):

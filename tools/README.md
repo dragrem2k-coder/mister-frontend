@@ -16771,3 +16771,49 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - PRUEFUNG: `test_dragend_pc_19.py`, `--teil=1` die Module, `--teil=2` die
   Oberflaeche. Gegenstellen sind die echte Verwaltung und ein echter Town-Bot
   (`_dragend_pc_19_server.py`). Unter Windows: `DRAGEND_WINSTUB`.
+
+## Nachtrag Dragend-Server 1.1
+
+- `dragend_server_fern.py` laeuft auf dem Server, nur Standardbibliothek. Es
+  kommt bei jeder Anfrage ueber stdin mit. Neue Anfrage: eine Funktion
+  `m_<name>`. Neuer Fehlergrund: auch ein Satz in `GRUND` (der Test meldet es).
+- Update und Zurueckspielen setzen `leitung.zu_ende`: Reisst die Verbindung ab,
+  macht der Server trotzdem fertig.
+- Wo Linux ein Passwort will, geht ein Konsolenfenster auf (`KONSOLE`). Das
+  Programm nimmt nie eins entgegen.
+- PRUEFUNG: `test_dragend_server.py`, einzelne Teile mit `--nur=update,platte`,
+  die Oberflaeche mit `--fenster[=Bilderordner]`. `_dragend_server_ssh.py` steht
+  dabei an der Stelle von ssh.
+- Seit 1.1 verdeckt `verdecken()` im Protokoll den Netplay-Schluessel und alles
+  aus `geheimnisse()`.
+
+## Nachtrag Build 478: Dateien, update_all und der Schalter fuer das OSD
+
+- `fe/pc_dateien.py`: Was gesperrt ist, entscheidet nur `schloss()`, einmal fuer den
+  Weg, der dasteht, und einmal fuer den Ort, zu dem er wirklich fuehrt. Geloescht
+  wird nur ueber den Papierkorb von `fe/rom_loeschen.py`. Aus mit
+  `frontend/pc_dateien_aus`.
+- `fe/fern_update.py`: Der PC legt nur einen Auftrag hin, `next_action()` holt ihn
+  ab, `update_all_lauf()` ist derselbe Weg wie im Menue. Nach 30 s verfaellt er.
+  Den Text liefert `/dev/vcsu<n>`, Tasten gehen mit TIOCSTI in die sichtbare
+  Konsole.
+- `osd_beta` im Menue: `menue_stand()` und `umschalten()` in `fe/osd_paket.py`. Die
+  Zeile `dosd_osd` des Dragend-OSD laesst `menue_ordnung.einordnen()` dafuer weg
+  (`UEBERHOLT`).
+- PRUEFUNG: `test_dateien_478.py` (der Teil mit den Dateien nur unter Linux, auch auf
+  dem MiSTer), `test_osd_schalter_478.py`.
+- Am Gerät aufgefallen: Nach Aus und wieder An fehlte der Sofortstart, weil
+  `Dragend_OSD_Autostart.sh` ihn beim Ausschalten mitnimmt. `umschalten()` merkt
+  ihn sich jetzt in `dragend_osd/sofort_merker`.
+
+## Nachtrag Dragend PC 2.0
+
+- `dragend_pc_fusion.py`: Adresse und Pruefsummen von Mr. Fusion stehen fest darin.
+  Nie an einem echten Laufwerk testen: `schreiben()` nimmt jedes Ding mit
+  `schreibe()` und `lies()`.
+- Geschrieben wird in einem eigenen Prozess mit Administrator-Rechten
+  (`--mrfusion-schreiben`), er meldet sich ueber 127.0.0.1.
+- Eingaben im Datei-Fenster stehen in einer Zeile darin. Ein eigenes Fenster
+  darueber brachte Tk zum Absturz.
+- PRUEFUNG: `test_dragend_pc_20.py`, `test_dragend_pc_dateien.py [Bilderordner]
+  [de|en]`.

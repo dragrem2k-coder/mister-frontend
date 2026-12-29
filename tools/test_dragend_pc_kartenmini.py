@@ -683,7 +683,7 @@ def test_bau():
             "dragend_pc_sicherung")) and all(
                 "fe%ssicherung.py;." % x in t
                 for t, x in ((wf, "/"), (bat, "\\"))))
-    check("Version 1.9", 'VERSION = "1.9"' in q)
+    check("Version 2.0", 'VERSION = "2.0"' in q)
     texte = None
     for k in ast.parse(q).body:
         if isinstance(k, ast.Assign) and getattr(
