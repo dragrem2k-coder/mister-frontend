@@ -13,6 +13,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Beta: Die Tasten-Anzeige zeigt auch SNAC-Pads.** Dragend liest die Tasten dafür
+  aus dem Speicher des laufenden Spiels. Das geht mit den RA-Cores, bei N64 und
+  Saturn auch mit den normalen. PlayStation und N64 erkennt es von selbst, die
+  übrigen lernst du unter `/steuern` einmal je Spiel an. Eigener Schalter unter
+  `/admin`, ab Werk aus. In Spielen mit Erfolgen im Hardcore-Modus bleibt die
+  Anzeige aus. Am Gerät geprüft ist bisher nur die PlayStation (Build 481).
 - **Dragend PC 2.3: Es merkt sich die Listen vom MiSTer.** ROMs, Cover und
   Anleitungen stehen sofort da, auch nach einem Neustart des Programms. *Neu
   einlesen* liest das gewählte System frisch, daneben steht der Stand. Was du mit

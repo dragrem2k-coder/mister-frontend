@@ -4627,11 +4627,41 @@ Zeigt im Stream ein Pad und darauf, was du gerade drückst. Einschalten unter
 - Welche Taste welche ist, liest Dragend aus den Tastendateien des MiSTer. Hast
   du die Tasten im Core umgelegt, stimmt die Anzeige trotzdem.
 - Das Pad erscheint mit dem ersten Tastendruck im Spiel, bis zu zwei zugleich.
-- **SNAC-Adapter gehen nicht.** Diese Pads hängen direkt am FPGA, Linux und
-  damit Dragend sehen sie nie.
+- **Pads an SNAC-Adaptern** hängen direkt am FPGA, Linux sieht sie nie. Seit
+  Build 481 gibt es dafür eine Beta, siehe unten.
 - Eine Tastatur wird nur angezeigt, wenn sie im MiSTer als Pad belegt ist, und
   dann nur die belegten Tasten.
 - Es kostet nur Rechenzeit, solange ein Spiel läuft und das Overlay offen ist.
+
+**SNAC-Pads (Beta, seit Build 481).** Einschalten unter `/admin` → *SNAC-Pads
+anzeigen (Beta)*, ab Werk aus. Dragend liest die Tasten aus dem Speicher des
+laufenden Spiels, also das, was das Spiel selbst gelesen hat.
+
+| System | Core | Pad finden |
+|---|---|---|
+| PlayStation | RA-Core | von selbst |
+| N64 | RA-Core oder normaler Core | von selbst, wenn das Spiel die übliche Pad-Routine nutzt |
+| Saturn | RA-Core oder normaler Core | anlernen |
+| SNES, Mega Drive, Mega-CD, 32X, Master System, TurboGrafx-16, Atari 7800 | RA-Core | anlernen |
+| NES | RA-Core, nur ohne geladene Erfolge | anlernen |
+| Neo Geo und Handhelds | – | kein SNAC-Anschluss |
+
+- **Anlernen** geht einmal je Spiel: Spiel mit dem SNAC-Pad starten,
+  `http://<MiSTer-IP>:8080/steuern` am Handy öffnen, an eine Stelle gehen, an der
+  du spielen kannst, und *Anlernen* drücken. Dann nennt die Seite eine Taste nach
+  der anderen. Halte jede, bis die nächste kommt. Was dein Pad nicht hat,
+  überspringst du. Dragend merkt sich das Ergebnis (`stream_snac.json`).
+- **Findet es nichts,** sucht der nächste Versuch im ganzen Speicher. Das Spiel
+  darf dabei nicht pausieren.
+- **Hardcore:** In RA-Spielen mit Erfolgen bleibt die Anzeige aus, solange
+  Hardcore an ist, denn RetroAchievements will dort kein Programm, das mitliest.
+  Im Softcore geht sie. Bei N64, Saturn und Atari 7800 bleibt sie im RA-Core mit
+  Hardcore immer aus.
+- **Nach dem Start** wartet Dragend bis zu 45 Sekunden, damit das Spiel erst seine
+  Erfolge laden kann. Danach braucht die Suche bei der PlayStation noch einmal 5
+  bis 30 Sekunden.
+- Dragend zeigt das erste Pad. Geprüft ist bisher die PlayStation, die anderen
+  Systeme sind am Gerät noch nicht ausprobiert.
 
 ### 12.3 Timer und Todeszähler (seit Build 473)
 

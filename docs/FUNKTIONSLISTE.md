@@ -221,7 +221,7 @@ gerade geht.
 
 - `Hilfe / Übersicht`
 - `Vorführung`
-- `Dragend v5.5 - Build 480`
+- `Dragend v5.5 - Build 481`
 - `Geheimnisse`
 - `Mitwirkende`
 
@@ -543,6 +543,7 @@ Quelltext selbst beschrieben ist.
 - **sicherung** - Sicherung & Umzug (Build 356)
 - **skript_schutz** - Fremde Programme in /media/fat/Scripts in Ruhe lassen (Build 456)
 - **skript_wache** - Laeuft gerade ein Skript, das MiSTer gestartet hat? - Build 398
+- **snac** - Beta: die Tasten eines SNAC-Pads fuer die Tasten-Anzeige
 - **speicherplatz** - Speicherplatz-Uebersicht (Build 369)
 - **spielstaende** - Spielstaende sichern (Build 369)
 - **startbild** - Das Bootlogo, sofort (Build 450)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dragend - Timer &amp; Tode</title>
+<title>Dragend - Timer, Tode &amp; SNAC-Pad</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#0d0f14;
@@ -24,6 +24,14 @@
   button.gross{flex:2.2;background:#e0b64a;color:#0d0f14;font-size:24px}
   button.klein{font-size:16px;color:#9aa3b2}
   button:focus-visible{outline:3px solid #fff}
+  #snac{display:none}
+  #snac p{font-size:17px;line-height:1.45;margin:10px 0 14px}
+  #snac b{font-size:40px;margin:2px 0 10px;overflow-wrap:anywhere}
+  #snac b:empty{display:none}
+  #balken{height:10px;background:#2a3140;border-radius:5px;overflow:hidden;
+    margin-bottom:14px}
+  #balken i{display:block;height:100%;width:0;background:#e0b64a}
+  .weg{display:none!important}
   #weg{display:none;background:#5a2430;border-radius:10px;padding:10px;
     margin-bottom:14px;text-align:center}
 </style>
@@ -42,6 +50,15 @@
       <button data-a="timer" class="gross" id="lauf"></button>
       <button data-a="timer_null" data-frage="1" class="klein"></button>
     </div></div>
+  <div class="kasten" id="snac"><span id="w_snac"></span>
+    <p id="s_text"></p><b id="s_taste"></b>
+    <div id="balken"><i></i></div>
+    <div class="reihe">
+      <button data-a="snac_lernen" class="gross" id="s_lernen"></button>
+      <button data-a="snac_weiter" id="s_weiter"></button>
+      <button data-a="snac_stopp" class="klein" id="s_stopp"></button>
+      <button data-a="snac_vergessen" class="klein" id="s_vergessen"></button>
+    </div></div>
 <script>
 const EN=!(navigator.language||"").toLowerCase().startsWith("de");
 const T=EN?{timer:"Timer",an:"Start",aus:"Pause",null:"Reset",
@@ -49,8 +66,79 @@ const T=EN?{timer:"Timer",an:"Start",aus:"Pause",null:"Reset",
   :{timer:"Timer",an:"Start",aus:"Pause",null:"Auf null",
     sicher:"Sicher?",weg:"Keine Verbindung zum MiSTer",kein:"Noch kein Spiel"};
 document.documentElement.lang=EN?"en":"de";
+// Build 481: der Stand der SNAC-Anzeige (fe/snac.py)
+const S=EN?{
+  kein_snac:"This system has no SNAC port.",
+  kein_system:"The SNAC display does not know this system yet.",
+  kein_ra:"This only works with the RA core of this system. Start the game with it.",
+  hardcore:"This game has achievements and hardcore is on. The display stays off then.",
+  hardcore_direkt:"Hardcore is on. The display stays off in the RA core then, it works in the normal core.",
+  nur_leer:"With this core it does not work in games with achievements.",
+  voll:"This game watches too many addresses, there is no room left for the pad.",
+  stumm:"The core does not answer. An older version of the RA core may be the reason.",
+  wartet:"Waiting for the game to load its achievements …",
+  sucht:"Looking for the pad in the memory of the game …",
+  nichts:"No pad found yet. The search starts again by itself.",
+  drueck:"Almost there: press a few buttons on the pad.",
+  da:"The pad has been found.",
+  anlernen:"Not learned yet for this game. Go to a spot where you can play, then press “Learn”. Dragend names the buttons one by one, hold each one until the next is named.",
+  lernt:"Hold until the next button is named:",
+  rechnet:"Working it out …",
+  lernen_nichts:"No buttons found. The game must be running, not paused, and each button must be held. The next try searches more thoroughly and may take longer.",
+  fehler:"The SNAC display has stopped. It starts again with the next game."}
+ :{kein_snac:"Dieses System hat keinen SNAC-Anschluss.",
+  kein_system:"Dieses System kennt die SNAC-Anzeige noch nicht.",
+  kein_ra:"Das geht nur mit dem RA-Core dieses Systems. Starte das Spiel damit.",
+  hardcore:"Dieses Spiel hat Erfolge, und Hardcore ist an. Dann bleibt die Anzeige aus.",
+  hardcore_direkt:"Hardcore ist an. Dann bleibt die Anzeige im RA-Core aus, im normalen Core geht sie.",
+  nur_leer:"Mit diesem Core geht es nicht bei Spielen mit Erfolgen.",
+  voll:"Dieses Spiel beobachtet zu viele Stellen, für das Pad ist kein Platz mehr.",
+  stumm:"Der Core antwortet nicht. Vielleicht ist es eine ältere Fassung des RA-Cores.",
+  wartet:"Warte, bis das Spiel seine Erfolge geladen hat …",
+  sucht:"Suche das Pad im Speicher des Spiels …",
+  nichts:"Noch kein Pad gefunden. Die Suche beginnt von selbst noch einmal.",
+  drueck:"Fast geschafft: Drück ein paar Tasten am Pad.",
+  da:"Das Pad ist gefunden.",
+  anlernen:"Für dieses Spiel noch nicht angelernt. Geh an eine Stelle, an der du spielen kannst, und drück „Anlernen“. Dragend nennt dann die Tasten der Reihe nach, halte jede, bis die nächste genannt wird.",
+  lernt:"Halten, bis die nächste Taste genannt wird:",
+  rechnet:"Ich rechne …",
+  lernen_nichts:"Keine Tasten gefunden. Das Spiel muss laufen, nicht pausieren, und jede Taste muss gehalten werden. Der nächste Versuch sucht gründlicher und kann länger dauern.",
+  fehler:"Die SNAC-Anzeige hat angehalten. Mit dem nächsten Spiel beginnt sie neu."};
+const K=EN?{titel:"SNAC pad (beta)",lernen:"Learn",neu:"Learn again",
+    weiter:"Not on my pad",stopp:"Cancel",vergessen:"Forget",
+    nichts:"Press nothing",fehlt:"Not found: ",hoch:"Up",runter:"Down",
+    links:"Left",rechts:"Right"}
+  :{titel:"SNAC-Pad (Beta)",lernen:"Anlernen",neu:"Neu anlernen",
+    weiter:"Hat mein Pad nicht",stopp:"Abbrechen",vergessen:"Vergessen",
+    nichts:"Nichts drücken",fehlt:"Nicht gefunden: ",hoch:"Hoch",
+    runter:"Runter",links:"Links",rechts:"Rechts"};
+const taste=r=>K[r]||(r[0]==="b"&&r.length===2?r[1]:r.toUpperCase());
+let lief=false;
+function snacZeigen(d){
+  const an=!!d&&d.phase!=="aus";
+  document.getElementById("snac").style.display=an?"block":"none";
+  if(!an) return;
+  const p=d.phase, lernt=p==="lernt", fehlen=d.fehlen||[];
+  $("s_text").textContent=(S[p]||p)
+    +(fehlen.length?" "+K.fehlt+fehlen.map(taste).join(", ")+".":"");
+  $("s_taste").textContent=lernt?(d.taste?taste(d.taste):K.nichts):"";
+  $("balken").classList.toggle("weg",d.prozent===undefined);
+  $("balken").firstElementChild.style.width=(d.prozent||0)+"%";
+  // Anlernen gibt es nur bei den Systemen, die es brauchen
+  const kann=p==="anlernen"||p==="lernen_nichts"||(p==="da"&&!!d.fehlen);
+  $("s_lernen").classList.toggle("weg",!kann);
+  $("s_lernen").textContent=p==="da"?K.neu:K.lernen;
+  $("s_weiter").classList.toggle("weg",!lernt||!d.taste);
+  $("s_stopp").classList.toggle("weg",!lernt);
+  $("s_vergessen").classList.toggle("weg",p!=="da");
+  // Am Handy laege die Ansage sonst unter dem Rand
+  if(lernt&&!lief) $("snac").scrollIntoView({block:"start"});
+  lief=lernt;
+}
 const $=id=>document.getElementById(id);
 let z=null, ab=0;
+$("w_snac").textContent=K.titel; $("s_weiter").textContent=K.weiter;
+$("s_stopp").textContent=K.stopp; $("s_vergessen").textContent=K.vergessen;
 $("w_timer").textContent=T.timer; $("weg").textContent=T.weg;
 function zeit(ms){
   const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60;
@@ -89,6 +177,7 @@ function verbinden(){
     $("lauf").textContent=z.laeuft?T.aus:T.an;
     malen();
   });
+  es.addEventListener("snac",e=>snacZeigen(JSON.parse(e.data)));
   es.onerror=()=>{es.close();$("weg").style.display="block";
     setTimeout(verbinden,2000);};
 }

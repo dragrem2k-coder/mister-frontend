@@ -191,6 +191,7 @@ MODULE = {
     "zufallsauswahl": "Which systems does Zufalls-Zock (the random game draw) "
         "pick from? (build 354)",
     "stream_server": "Web overlay and settings page for OBS",
+    "snac": "Beta: the buttons of a SNAC pad for the input display",
     "streamer": "For streamers: input display, timer, death counter and "
                 "Twitch chat vote",
     # -- Innenleben ------------------------------------------------------------

@@ -772,10 +772,10 @@ OBS = [
          "(<code>:8080/admin</code>). Everything takes effect at once.")),
   ("tabelle", [("Anzeige", "Item"), ("Was sie macht", "What it does")], [
    [("Tasten-Anzeige", "Button display"),
-    ("Zeigt ein Pad und was du drückst, passend zum System. Pads an SNAC "
-     "sieht Dragend nicht.",
-     "Shows a pad and what you press, matching the system. Dragend cannot "
-     "see pads on SNAC.")],
+    ("Zeigt ein Pad und was du drückst, passend zum System. Für Pads an "
+     "SNAC gibt es eine Beta mit eigenem Schalter.",
+     "Shows a pad and what you press, matching the system. For pads "
+     "on SNAC there is a beta with its own switch.")],
    ["Timer",
     ("Läuft von Hand oder mit dem Spiel. Im Menü hält er dann an.",
      "Runs by hand or with the game. It then stops in the menu.")],
@@ -867,9 +867,9 @@ OBS = [
      "case.")],
    [("Das Pad fehlt", "The pad is missing"),
     ("Es erscheint mit dem ersten Tastendruck im Spiel. An SNAC geht es "
-     "nicht.",
-     "It appears with the first button press in the game. It does not work "
-     "on SNAC.")]]),
+     "nur mit der Beta (Handbuch, Abschnitt 12.2).",
+     "It appears with the first button press in the game. On SNAC it only "
+     "works with the beta (manual, section 12.2).")]]),
  ], "szene"),
 ]
 

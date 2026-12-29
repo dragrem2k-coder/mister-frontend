@@ -16873,3 +16873,16 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Der MiSTer merkt sich die Spiele fuer `/api/lesen` 120 s. Wer eben erst gefragt
   hat, bekaeme alte Namen und wuerde sie behalten, deshalb gleicht `_lesen()` ab.
 - PRUEFUNG: `test_dragend_pc_merken.py [Bilderordner] [de|en]`.
+
+## Nachtrag Build 481
+
+- `fe/snac.py` (Beta, Einstellung `snac_pad` im Stream-Overlay): Tasten eines
+  SNAC-Pads aus dem Speicher des Spiels. Drei Zugaenge: Wunschliste der RA-Cores,
+  direkt (N64, Saturn), Kopie (Atari 7800). Welcher Core wie, steht in `KERNE`.
+- Die Wunschliste gehoert dem RA-Programm. Ist sie belegt, haengt Dragend seine
+  Adressen mit Abstand dahinter und stellt nur die Anzahl hoeher. Mit Hardcore und
+  Erfolgen wird nichts eingetragen: nicht lockern.
+- Der NES-Core uebernimmt eine Liste nur mit neuer Nummer, dort geht es deshalb
+  nicht neben RA (`NUR_LEER`).
+- PRUEFUNG: `test_snac_481.py [Abschnitt ...]` mit nachgebautem Core und einem
+  RA-Programm, das an jeder Zugriffsstelle dazwischenfunkt.

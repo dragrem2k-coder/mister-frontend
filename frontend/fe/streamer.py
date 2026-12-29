@@ -17,7 +17,9 @@ Welche Taste welche ist, steht in MiSTers eigenen Dateien
 und die Vorgaben des Cores). NUR LESEN, sie gehoeren MiSTer.
 
 SNAC: die Tasten gehen dort direkt ins FPGA, Linux sieht sie nie. Das Pad
-erscheint deshalb erst, wenn wirklich eine Taste kommt.
+erscheint deshalb erst, wenn wirklich eine Taste kommt. Seit Build 481 kann
+fe/snac.py sie bei einigen Cores aus dem Speicher des Spiels lesen (Beta,
+eigener Schalter, ab Werk aus).
 
 EINE TASTATUR wird nur angezeigt, wenn sie in MiSTer als Pad belegt ist,
 und dann nur die belegten Tasten. Was jemand tippt, geht niemanden an.
@@ -390,6 +392,7 @@ class Leser(threading.Thread):
         self.pads, self.plaetze, self.kurz = {}, [], {}
         self.gesucht, self.marke = 0.0, None
         self.kern = None
+        self.snac = self.herkunft = None    # Build 481, setzt Streamer
 
     def suchen(self, t):
         self.gesucht = t
@@ -441,7 +444,27 @@ class Leser(threading.Thread):
             rollen, stick = stand.get(p, ([], None))
             raus.append({"t": rollen, "s": stick} if stick
                         else {"t": rollen})
+        if self.snac is not None:
+            return self._mit_snac(raus, stand, t)
         return raus
+
+    def _mit_snac(self, raus, stand, t):
+        """Build 481: das SNAC-Pad als erstes dazu - aber nur, wenn es nicht
+        dasselbe Pad ist, das hier schon steht."""
+        if not self.chef.will("snac_pad"):
+            return raus
+        rollen, stick = self.snac.jetzt or ([], None)
+        aktiv = any(r or (s and any(s)) for r, s in stand.values())
+        if not self.herkunft.pruefen(rollen, aktiv, t):
+            return raus
+        if self.chef.will("pad_kuerzel"):
+            was = self.kurz.setdefault("snac", Kuerzel()).pruefen(
+                set(rollen), t)
+            if was:
+                self.chef.aktion(was)
+        neu = {"t": rollen, "s": stick} if stick is not None \
+            else {"t": rollen}
+        return ([neu] + raus)[:self.PLAETZE]
 
     def run(self):
         letzter, gesendet = None, 0.0
@@ -455,8 +478,10 @@ class Leser(threading.Thread):
                 if t - self.gesucht >= self.SUCHEN:
                     self.suchen(t)
                 stand = self.runde(t)
-                if zeigen and stand and (stand != letzter
-                                         or t - gesendet >= self.HERZ):
+                # Ein leerer Stand geht nur hinaus, wenn vorher ein Pad da
+                # war: Sonst bliebe es mit gedrueckten Tasten stehen (481).
+                if zeigen and (stand or letzter) and (
+                        stand != letzter or t - gesendet >= self.HERZ):
                     letzter, gesendet = stand, t
                     self.chef.pad_zeigen(self.art, stand)
                 self.halt.wait(self.TAKT)
@@ -635,7 +660,7 @@ class Streamer(object):
         self.sperre = threading.RLock()
         self.tode, self.spiel, self.titel = {}, "", ""
         self.ms, self.seit = 0.0, None
-        self.leser = None
+        self.leser = self.snac = None
         self._laden()
         server.bediener = self.aktion
         server.frisch["zaehler"] = self.stand
@@ -704,6 +729,8 @@ class Streamer(object):
 
     def aktion(self, was):
         """Aus dem Browser oder vom Pad. False: gibt es nicht."""
+        if was.startswith("snac_"):         # Build 481
+            return self.snac is not None and self.snac.aktion(was)
         with self.sperre:
             n = self.tode.get(self.spiel, 0)
             if was in ("tod_plus", "tod_minus", "tod_null"):
@@ -739,12 +766,31 @@ class Streamer(object):
             self._sichern()
             self.zaehler_zeigen()
         self._leser_weg()
-        self.leser = Leser(self, aussehen(syskey, pfad))
+        art = aussehen(syskey, pfad)
+        self.leser = Leser(self, art)
+        self._snac_dazu(art, syskey, neu)
         self.leser.start()
+
+    def _snac_dazu(self, art, syskey, spiel):
+        """Build 481 (Beta): fe/snac.py laeuft neben dem Leser her. Geht
+        dort etwas schief, bleibt die uebrige Anzeige, wie sie ist."""
+        try:
+            from fe import snac
+            self.snac = snac.Snac(self, art, syskey, spiel, snac.Ablage(
+                os.path.join(os.path.dirname(self.datei),
+                             "stream_snac.json")))
+            self.leser.herkunft = snac.Herkunft()
+            self.leser.snac = self.snac
+            self.snac.start()
+        except Exception as e:                           # noqa: BLE001
+            self.snac = self.leser.snac = None
+            self.log("SNAC-Anzeige: nicht da (%s: %s)"
+                     % (type(e).__name__, e))
 
     def spiel_endet(self):
         self._leser_weg()
         self.senden("pad", None)
+        self.senden("snac", None)
         with self.sperre:
             if self.server.einstellung("timer_art") == "spiel":
                 self._timer(False)
@@ -754,8 +800,14 @@ class Streamer(object):
     def _leser_weg(self):
         if self.leser is not None:
             self.leser.halt.set()
+            if self.snac is not None:
+                self.snac.halt.set()
             self.leser.join(1.0)
             self.leser = None
+        if self.snac is not None:
+            self.snac.halt.set()
+            self.snac.join(1.0)
+            self.snac = None
 
     def abstimmen(self, spiele):
         try:

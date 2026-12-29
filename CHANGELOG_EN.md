@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **Beta: the input display also shows SNAC pads.** Dragend reads the buttons from
+  the memory of the running game. This works with the RA cores, on N64 and Saturn
+  with the normal ones too. PlayStation and N64 are recognised automatically, the
+  others you teach once per game at `/steuern`. It has its own switch at `/admin`
+  and is off by default. In games with achievements in hardcore mode the display
+  stays off. So far only the PlayStation has been checked on the device (build 481).
 - **Dragend PC 2.3: it remembers the lists from the MiSTer.** ROMs, covers and
   manuals are there at once, even after restarting the program. *Read again* reads
   the chosen system afresh, with the time of the last reading next to it. What you

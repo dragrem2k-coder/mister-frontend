@@ -4176,11 +4176,41 @@ corner (*Ecke*) and size (*Größe*).
 - Dragend reads which button is which from the MiSTer's own mapping files. If
   you remapped the buttons in the core, the display still matches.
 - The pad appears with the first button press in the game, up to two at a time.
-- **SNAC adapters do not work.** Those pads are wired straight to the FPGA, so
-  Linux, and with it Dragend, never sees them.
+- **Pads on SNAC adapters** are wired straight to the FPGA, Linux never sees them.
+  Since build 481 there is a beta for them, see below.
 - A keyboard is only shown if it is mapped as a pad on the MiSTer, and then
   only the mapped keys.
 - It only costs computing time while a game runs and the overlay is open.
+
+**SNAC pads (beta, since build 481).** Switch it on at `/admin` under *SNAC-Pads
+anzeigen (Beta)*, it is off by default. Dragend reads the buttons from the memory
+of the running game, so it shows what the game itself has read.
+
+| System | Core | Finding the pad |
+|---|---|---|
+| PlayStation | RA core | automatic |
+| N64 | RA core or normal core | automatic if the game uses the usual pad routine |
+| Saturn | RA core or normal core | teach it |
+| SNES, Mega Drive, Mega-CD, 32X, Master System, TurboGrafx-16, Atari 7800 | RA core | teach it |
+| NES | RA core, only without achievements loaded | teach it |
+| Neo Geo and handhelds | – | no SNAC port |
+
+- **Teaching** is done once per game: start the game with the SNAC pad, open
+  `http://<MiSTer-IP>:8080/steuern` on your phone, go to a spot where you can play
+  and press *Learn*. The page then names one button after the other. Hold each one
+  until the next one comes. Skip what your pad does not have. Dragend remembers the
+  result (`stream_snac.json`).
+- **If it finds nothing,** the next try searches the whole memory. The game must not
+  be paused.
+- **Hardcore:** in RA games with achievements the display stays off while hardcore
+  is on, because RetroAchievements does not want a program reading along there. It
+  works in softcore. On N64, Saturn and Atari 7800 it always stays off in the RA
+  core with hardcore.
+- **After the start** Dragend waits up to 45 seconds so that the game can load its
+  achievements first. On the PlayStation the search then takes another 5 to 30
+  seconds.
+- Dragend shows the first pad. So far the PlayStation has been checked, the other
+  systems have not been tried on the device yet.
 
 ### 12.3 Timer and death counter (since build 473)
 

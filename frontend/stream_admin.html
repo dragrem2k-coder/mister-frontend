@@ -145,8 +145,7 @@
       <h2>Tasten-Anzeige</h2>
       <div class="hint">Zeigt im Spiel ein Pad im Stil des Systems, auf dem
         die gedr&uuml;ckten Tasten aufleuchten. Es erscheint, sobald im Spiel
-        die erste Taste kommt. Mit SNAC-Adaptern geht das nicht: Dort laufen
-        die Tasten am System vorbei, und das Pad bleibt einfach weg.</div>
+        die erste Taste kommt.</div>
       <div class="row"><label>Tasten-Anzeige</label>
         <label class="sw"><input type="checkbox" id="show_pad"><span class="sl"></span></label></div>
       <div class="row"><label>Pad: Ecke</label>
@@ -158,6 +157,15 @@
         </select></div>
       <div class="row"><label>Pad: Gr&ouml;&szlig;e <span id="padval">100%</span></label>
         <input type="range" id="pad_scale" min="50" max="200" step="5"></div>
+      <div class="row"><label>SNAC-Pads anzeigen (Beta)</label>
+        <label class="sw"><input type="checkbox" id="snac_pad"><span class="sl"></span></label></div>
+      <div class="hint">Die Tasten eines SNAC-Pads sieht das System nicht.
+        Dragend liest sie deshalb aus dem Speicher des Spiels. Das geht mit
+        den RA-Cores, bei N64 und Saturn auch mit den normalen. PlayStation
+        und N64 erkennt es meist von selbst, alle anderen lernst du unter
+        <code class="steuerurl">/steuern</code> einmal je Spiel an. In
+        RA-Spielen mit Erfolgen im Hardcore-Modus bleibt die Anzeige aus.
+        Neo Geo und Handhelds haben keinen SNAC-Anschluss.</div>
       <h2>Timer und Todesz&auml;hler</h2>
       <div class="hint">Bedient wird beides im Browser oder am Handy unter
         <code id="steuerurl">/steuern</code>. Die Tode merkt sich Dragend
@@ -225,7 +233,8 @@ const F = ["title","accent","bg","transparent","show_boxart","show_system",
            "show_name",
            "show_ra_wall","ra_wall_corner","ra_wall_cols","ra_wall_rows",
            "ra_wall_cover",
-           "show_pad","pad_corner","pad_scale","pad_kuerzel","show_timer",
+           "show_pad","pad_corner","pad_scale","snac_pad","pad_kuerzel",
+           "show_timer",
            "timer_art","show_tode","zaehler_corner","twitch_kanal",
            "wahl_sekunden",
            "obs_control_enabled","obs_host","obs_port","obs_password",
@@ -263,7 +272,7 @@ function fillForm(c){
   $("corner").value = c.corner||"bottom-left";
   $("scale").value = c.scale||100;
   $("scaleval").textContent = ($("scale").value)+"%";
-  ["show_pad","pad_kuerzel","show_timer","show_tode"].forEach(id=>
+  ["show_pad","snac_pad","pad_kuerzel","show_timer","show_tode"].forEach(id=>
     { $(id).checked = c[id]===true; });
   $("pad_corner").value = c.pad_corner||"bottom-right";
   $("zaehler_corner").value = c.zaehler_corner||"top-left";
@@ -311,6 +320,7 @@ function collect(){
     scale:parseInt($("scale").value,10),
     show_pad:$("show_pad").checked, pad_corner:$("pad_corner").value,
     pad_scale:parseInt($("pad_scale").value,10)||100,
+    snac_pad:$("snac_pad").checked,
     pad_kuerzel:$("pad_kuerzel").checked,
     show_timer:$("show_timer").checked, timer_art:$("timer_art").value,
     show_tode:$("show_tode").checked,
@@ -357,7 +367,8 @@ F.forEach(id=>{
 });
 
 $("obsurl").textContent = location.origin + "/";
-$("steuerurl").textContent = location.origin + "/steuern";
+document.querySelectorAll("#steuerurl,.steuerurl").forEach(e=>
+  { e.textContent = location.origin + "/steuern"; });
 fetch("/config").then(r=>r.json()).then(fillForm);
 
 // kleine State-Anzeige in der Vorschau-Leiste
