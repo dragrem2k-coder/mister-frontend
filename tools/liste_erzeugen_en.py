@@ -101,6 +101,7 @@ MODULE = {
         "C64 core (build 329)",
     "hauptseite": "Arrange the main page yourself - order and visibility of "
         "the categories (build 250)",
+    "hybride": "The category Hybrid & Ports (build 483)",
     "hintergrund": "Your own background picture instead of a plain colour "
         "(build 235)",
     "index_helfer": "Name indexes on the second CPU core - the frontend side "

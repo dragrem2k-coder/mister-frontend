@@ -41,6 +41,7 @@
     background:#1a1e27;border:1px solid rgba(255,255,255,.10);
     box-shadow:0 calc(6px*var(--scale)) calc(18px*var(--scale)) rgba(0,0,0,.5)}
   .boxart.hidden{display:none}
+  .boxart.wartet{opacity:0}
   .meta{display:flex;flex-direction:column;gap:calc(8px*var(--scale));
     padding-bottom:calc(4px*var(--scale));min-width:0}
   .brand{font-size:calc(13px*var(--scale));letter-spacing:.14em;
@@ -761,6 +762,20 @@ let wandAufbau = null;    // Badge-Name -> Element
 // src neu - der Browser laedt dann erneut, und das Bild blitzt kurz
 // weg. Derselbe Gedanke wie beim Raster, das nur bei einem ANDEREN
 // Spiel neu gebaut wird.
+//
+// Build 483: GEHOLT WIRD ERST BEIM STEHENBLEIBEN. Vorher holte das
+// Overlay bei jedem Schritt das ganze Cover, am MiSTer jedes Mal rund
+// 19 ms Rechenzeit - genau waehrend dort geblaettert wird. Bis dahin
+// ist das alte Bild unsichtbar, sein Platz bleibt frei.
+const COVER_RUHE = 300;                  // Millisekunden
+function wennRuhig(){
+  let uhr = 0;
+  return holen => {
+    clearTimeout(uhr);
+    uhr = holen ? setTimeout(holen, COVER_RUHE) : 0;
+  };
+}
+const wandSpaeter = wennRuhig();
 let wandCoverUrl = null;
 
 function wandCover(pos){
@@ -768,12 +783,14 @@ function wandCover(pos){
   if(!bild) return;
   if(pos === 'aus' || !lastState || !lastState.syskey){
     wandCoverUrl = null;
+    wandSpaeter(null);
     bild.removeAttribute('src');
     return;
   }
   const name = lastState.art_name || lastState.name;
   if(!name || name.slice(-1) === '/'){     // Ordner haben kein Cover
     wandCoverUrl = null;
+    wandSpaeter(null);
     bild.removeAttribute('src');
     return;
   }
@@ -783,9 +800,13 @@ function wandCover(pos){
   wandCoverUrl = url;
   // Ein Cover, das es nicht gibt, soll kein zerbrochenes Bild zeigen -
   // dieselbe Behandlung wie bei den Erfolgs-Icons.
-  bild.onerror = () => { bild.style.visibility = 'hidden'; };
-  bild.onload = () => { bild.style.visibility = ''; };
-  bild.src = url;
+  bild.style.visibility = 'hidden';
+  bild.onload = bild.onerror = null;     // siehe karteCover()
+  wandSpaeter(() => {
+    bild.onerror = () => { bild.style.visibility = 'hidden'; };
+    bild.onload = () => { bild.style.visibility = ''; };
+    bild.src = url;
+  });
 }
 
 function renderWall(daten){
@@ -950,6 +971,39 @@ function kartenLeer(){
   });
 }
 
+// Das Cover auf der Karte (Build 483, siehe COVER_RUHE).
+const karteSpaeter = wennRuhig();
+let karteCoverUrl = null;
+
+function karteCover(url){
+  const art = $('boxart');
+  if(!url){
+    karteCoverUrl = null;
+    karteSpaeter(null);
+    art.onload = art.onerror = null;
+    art.classList.add('hidden');
+    return;
+  }
+  if(url === karteCoverUrl) return;
+  karteCoverUrl = url;
+  art.classList.add('wartet');
+  // Das vorige Bild kann noch unterwegs sein. Kaeme es jetzt an, stuende
+  // es neben dem falschen Titel.
+  art.onload = art.onerror = null;
+  karteSpaeter(() => {
+    art.onerror = () => {
+      karteCoverUrl = null;              // beim naechsten Mal neu fragen
+      art.classList.add('hidden');
+      $('card').classList.toggle('leer', kartenLeer());
+    };
+    art.onload = () => {
+      art.classList.remove('hidden', 'wartet');
+      $('card').classList.remove('leer');
+    };
+    art.src = url;
+  });
+}
+
 function applyState(s){
   lastState = s;
   const card = $('card');
@@ -973,17 +1027,14 @@ function applyState(s){
   } else sysEl.classList.add('hidden');
 
   const hasArt = !!s.syskey;
-  const art = $('boxart');
   const artName = s.art_name || s.name;
   // Ordner (Name endet auf '/') haben kein Cover - gar nicht erst anfragen.
   const isFolder = !!artName && artName.slice(-1) === '/';
   if(cfg.show_boxart!==false && hasArt && artName && !isFolder){
     const url = '/art?sys=' + encodeURIComponent(s.syskey) +
                 '&name=' + encodeURIComponent(artName);
-    art.onerror = () => art.classList.add('hidden');
-    art.onload  = () => art.classList.remove('hidden');
-    art.src = url;
-  } else art.classList.add('hidden');
+    karteCover(url);
+  } else karteCover(null);
 
   // Fakten-Zeile: Genre, Jahr, Spielzeit, RetroAchievements - jede
   // einzeln nur sichtbar, wenn die Angabe tatsaechlich vorhanden ist

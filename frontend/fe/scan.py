@@ -25,6 +25,7 @@ from fe.systems import (GAME_SYSTEMS, OPTIONAL_GAME_SYSTEMS,
 from fe.naming import IGNORE_ROM_BASENAMES, JUNK_TAGS, REGION_PRIORITY, nice_name, _is_junk, _is_japan_only
 from fe.naming import disc_basis, disc_marker, disc_rang
 from fe.game_state import _folder_items
+import fe.hybride as HYBRIDE  # Build 483
 from fe.settings import rom_filter_enabled, einzelordner_aufloesen
 from fe.settings import multidisc_buendeln
 import fe.paths
@@ -450,8 +451,15 @@ def scan_cores(skip_dir=None, force=False, melden=None, nur=None, ohne=()):
     Aufruf 230 ms beim Start, ohne zu sagen, wofuer.
 
     nur/ohne (Build 465): Anzeigenamen - nur diese Ordner bzw. alle ausser
-    diesen. Die anderen werden gar nicht erst gelesen."""
+    diesen. Die anderen werden gar nicht erst gelesen.
+
+    Build 483: _Custom Cores, _Pinedra Collection und die Hybride aus
+    _Other bilden zusammen die Kategorie "Hybrid & Ports" (fe/hybride.py),
+    an der Stelle, an der bisher "Custom Cores" stand."""
     cats = []
+    hybrid_ordner, hybrid_platz = [], None
+    mit_hybriden = HYBRIDE.ANZEIGE not in ohne and (
+        nur is None or HYBRIDE.ANZEIGE in nur)
     t_start = time.monotonic()
     t_arcade = 0.0
     n_ordner = 0
@@ -460,6 +468,14 @@ def scan_cores(skip_dir=None, force=False, melden=None, nur=None, ohne=()):
         if not os.path.isdir(d) or os.path.basename(d) in SKIP_DIRS:
             continue
         anzeige = nice_name(os.path.basename(d))
+        if HYBRIDE.ist_ordner(d) or HYBRIDE.ist_sammelordner(d):
+            if mit_hybriden and not (
+                    skip_real and os.path.realpath(d) == skip_real):
+                if hybrid_platz is None:
+                    hybrid_platz = len(cats)
+                hybrid_ordner.append(d)
+            if HYBRIDE.ist_ordner(d):
+                continue
         if anzeige in ohne or (nur is not None and anzeige not in nur):
             continue
         if skip_real and os.path.realpath(d) == skip_real:
@@ -481,6 +497,11 @@ def scan_cores(skip_dir=None, force=False, melden=None, nur=None, ohne=()):
         items = _folder_items(d)
         if items:
             cats.append((anzeige, items, syskey))
+    if hybrid_ordner:
+        n_ordner += len(hybrid_ordner)
+        items = HYBRIDE.sammeln(hybrid_ordner)
+        if items:
+            cats.insert(hybrid_platz, (HYBRIDE.ANZEIGE, items, None))
     gesamt = time.monotonic() - t_start
     CORES_ZEITEN.update(arcade=t_arcade, uebrige=gesamt - t_arcade,
                         ordner=n_ordner)

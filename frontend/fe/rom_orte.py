@@ -54,6 +54,7 @@ AUSGESCHLOSSEN = frozenset(n.lower() for n in (
     "config", "saves", "savestates", "Scripts", "docs", "frontend",
     "MiSTer_Frontend", "_Arcade", "_Computer", "_Console", "_Other",
     "_Utility", "_RA_Cores", "_Netplay", "_Custom Cores", "Cheats",
+    "_Pinedra Collection", "pinedra", "minicast",
     "Filters", "Filters_Audio", "Gamma", "Presets", "Shadow_Masks",
     "wallpapers", "music", "font", "logs", "cifs", "netplay",
     "dragend_papierkorb", "Dragend_Spielstaende", "MiSTer_offline",

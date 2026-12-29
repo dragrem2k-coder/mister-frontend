@@ -350,6 +350,7 @@ def gemerkte_laden():
     umwerfen - dann gibt es eben keine gemerkten Kategorien."""
     import json
     import os
+    from fe.hybride import kategorie_name
     try:
         if not os.path.exists(KATEGORIEN_DATEI):
             return []
@@ -367,7 +368,8 @@ def gemerkte_laden():
                 f = dict(e["filter"])
                 if isinstance(f.get("jahr"), list) and len(f["jahr"]) == 2:
                     f["jahr"] = tuple(f["jahr"])
-                sauber.append({"name": e["name"], "kat": e["kat"],
+                sauber.append({"name": e["name"],
+                               "kat": kategorie_name(e["kat"]),
                                "filter": f})
         return sauber[:KATEGORIEN_MAX]
     except Exception:                                    # noqa: BLE001

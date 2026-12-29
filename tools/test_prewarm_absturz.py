@@ -218,6 +218,9 @@ def _haken_mehrfach(pfad, kaesten):
 fm.thumb_cache_has = lambda p, bw, bh: (gesehen.append((p, bw, bh))
                                         or True)
 fm.prewarm_thumb_mehrfach = _haken_mehrfach
+# Build 483: gerechnet wird nur, wofuer es ein Cover gibt. Die Namen hier
+# sind erfunden, also gelten sie als vorhanden.
+f.cover_da = lambda pfad: True
 try:
     f.run_thumb_prewarm_all()
 finally:

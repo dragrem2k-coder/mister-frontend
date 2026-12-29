@@ -161,6 +161,7 @@ Nachlesen (`CHANGELOG.md`).
    - 8h. Navigations-Soundeffekte
    - 8h-2. Zufalls-Zock: die Ziehung mit Ton
    - 8h-3. Die Hauptseite selbst einrichten
+   - 8h-3b. Die Kategorie „Hybrid & Ports“
    - 8h-4. Gemerkte Filter mit eigenem Namen
    - 8h-5. Core-Updates: was ist neu
    - 8h-6. NFC-Tags über Zaparoo
@@ -870,7 +871,8 @@ Karte liegen – grün „alle fertig“, rot „… fehlen“, grau „keine Co
 Oben stehen die Zahl der gespeicherten Dateien und die Grenze. **A**
 bereitet genau das Fehlende vor, **B** geht zurück. Gezählt wird mit
 denselben Kästen wie beim Vorbereiten; das Ergebnis steht zusätzlich im
-Log (`MINIATUREN PRUEFEN`).
+Log (`MINIATUREN PRUEFEN`). Spiele ohne Cover zählen seit Build 483 weder
+hier noch beim Vorbereiten noch im Auftrag für den PC mit.
 
 **Der Auftrag für PC/Browser (seit Build 393):** nach dem
 Zusammenstellen der Cover prüft das Frontend, was schon im
@@ -1593,6 +1595,24 @@ nur weil es in der gespeicherten Reihenfolge noch nicht steht.
 Ausgeblendet ist nicht gelöscht: die Kategorie steht im Editor weiter
 in der Liste, nur in Grau, und ein Druck auf Links/Rechts holt sie
 zurück.
+
+## 8h-3b. Die Kategorie „Hybrid & Ports“ (Build 483)
+
+Bei einem Hybrid läuft das Spiel auf dem ARM-Prozessor des MiSTer, Bild und Ton gibt
+ein Core im FPGA aus. Diese Spiele stehen seit Build 483 zusammen in *Hybrid & Ports*.
+Die Kategorie hieß vorher *Custom Cores*. Was du dafür eingestellt hattest (Platz,
+ausgeblendet, gemerkte Filter), gilt weiter.
+
+| Ordner auf der Karte | Was davon erscheint |
+|---|---|
+| `_Custom Cores` | alles, wie bisher |
+| `_Pinedra Collection` | alles, je Spiel eine Verknüpfung |
+| `_Other` | nur bekannte Hybride: Quake, Duke Nukem 3D, Blood, Diablo, Sonic Mania, Maldita Castilla, Solarus, Street Fighter III (3S-ARM), PICO-8, OpenBOR |
+
+Dragend zeigt nur, was auf der Karte liegt. Installieren und aktualisieren macht weiter
+update_all, die Spieldaten brauchst du selbst. Gibt es ein Spiel einzeln und von
+Pinedra, stehen beide da, das zweite mit dem Zusatz „- Pinedra“. Eigene Cover gibt es
+hier noch nicht.
 
 ## 8h-4. Gemerkte Filter mit eigenem Namen (Build 250)
 
@@ -4420,6 +4440,10 @@ Karte noch (seit Build 259) das Cover an der Erfolgswand. Gefragt wird
 jetzt dieselbe Stelle, die auch das Frontend fragt; eine zweite Suche
 gibt es nicht mehr. JPEG und PNG gehen dabei **unverändert** an den
 Browser, nur unser `.art` wird in PNG gewandelt.
+
+**Beim Blättern wartet das Cover (seit Build 483).** Geholt wird es erst, wenn du
+rund 0,3 Sekunden auf einem Spiel stehen bleibst. So hat der MiSTer beim Blättern
+nichts für OBS zu tun. Bis dahin bleibt der Platz leer.
 
 **Und seit Build 261 auch aus den gemischten Kategorien.** *Zuletzt
 gespielt*, *Weiterspielen*, *Zufalls-Zock*, *RA-Erfolgsjäger* und

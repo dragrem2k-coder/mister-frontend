@@ -155,6 +155,7 @@ history to read up on (`CHANGELOG.md`).
    - 8h. Navigation sound effects
    - 8h-2. Random Pick: the draw with sound
    - 8h-3. Arranging the main page yourself
+   - 8h-3b. The category "Hybrid & Ports"
    - 8h-4. Remembered filters with a name of your own
    - 8h-5. Core updates: what's new
    - 8h-6. NFC tags via Zaparoo
@@ -810,7 +811,8 @@ the card – green "all ready", red "… missing", grey "no covers". The
 top lines show the number of stored files and the limit. **A** prepares
 exactly what is missing, **B** goes back. It counts with the same boxes
 as the preparation run; the result is also written to the log
-(`MINIATUREN PRUEFEN`).
+(`MINIATUREN PRUEFEN`). Since build 483 games without a cover no longer
+count here, nor when preparing, nor in the job for the PC.
 
 **The job for PC/browser (since build 393):** after collecting the
 covers, the frontend checks what is already in the cache – with its own
@@ -1360,6 +1362,24 @@ Hidden is not deleted: the category stays in the editor's list, only in
 grey, and one press of Left/Right brings it back.
 
 ---
+
+## 8h-3b. The category "Hybrid & Ports" (Build 483)
+
+With a hybrid the game runs on the MiSTer's ARM processor, while a core in the FPGA
+puts out picture and sound. Since build 483 these games are together in *Hybrid &
+Ports*. The category used to be called *Custom Cores*. What you had set for it
+(position, hidden, remembered filters) still applies.
+
+| Folder on the card | What shows up |
+|---|---|
+| `_Custom Cores` | everything, as before |
+| `_Pinedra Collection` | everything, one shortcut per game |
+| `_Other` | only known hybrids: Quake, Duke Nukem 3D, Blood, Diablo, Sonic Mania, Maldita Castilla, Solarus, Street Fighter III (3S-ARM), PICO-8, OpenBOR |
+
+Dragend only shows what is on the card. Installing and updating stays with update_all,
+and you need the game data yourself. If a game is there both on its own and from
+Pinedra, you see both, the second one with "- Pinedra" added. There are no covers of
+their own here yet.
 
 ## 8h-4. Remembered filters with a name of your own (Build 250)
 
@@ -3992,6 +4012,10 @@ nor (since Build 259) the cover beside the achievement wall. It now
 asks the same place the frontend asks; there is no second lookup any
 more. JPEG and PNG go to the browser **unchanged**, only our `.art` is
 converted to PNG.
+
+**While you scroll, the cover waits (since build 483).** It is only fetched once you
+stay on a game for about 0.3 seconds. That way the MiSTer has nothing to do for OBS
+while you scroll. Until then the space stays empty.
 
 **And since Build 261 from the mixed categories too.** *Recently
 played*, *Continue playing*, *Random pick*, *RA hunter* and

@@ -13,6 +13,18 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **New category *Hybrid & Ports*.** It grew out of *Custom Cores* and also shows the
+  games that run half on the FPGA and half on the ARM: Quake, Duke Nukem 3D, Blood,
+  Sonic Mania, Maldita Castilla and others from `_Other`, plus everything from
+  `_Pinedra Collection`. Until now Dragend hid `_Other` completely. You only see what is
+  on the card, installing it stays with update_all (build 483).
+- **Thumbnails on the PC: no more file errors for games without a cover.** The job used
+  to list covers that do not exist, and creating it could keep the MiSTer busy for
+  minutes. *Check thumbnails* no longer counts such games as "missing" either
+  (build 483).
+- **Stream overlay: the cover only loads once you pause.** Before, OBS fetched the whole
+  picture from the MiSTer at every step and slowed it down while scrolling. If you use
+  the overlay as a local file, create that file again once (build 483).
 - **Input display: *show only one pad*.** With several pads on the MiSTer the stream
   only shows the one that was pressed last. The switch *Nur ein Pad zeigen* is at
   `/admin`, off by default, so two players still see both (build 482).

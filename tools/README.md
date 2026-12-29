@@ -16896,3 +16896,16 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Dragend PC: Neue Schalter der Seite "Streamer" gehoeren in `SCHALTER`, kamen sie
   nach Build 473 dazu, auch in `AB`. Ein aelteres Dragend sperrt sie mit Grund.
 - PRUEFUNG: `test_snac_481.py 8`, `test_dragend_pc_stream.py`.
+
+## Nachtrag Build 483
+
+- `fe/hybride.py`: Kategorie "Hybrid & Ports" aus `_Custom Cores`,
+  `_Pinedra Collection` und den Hybriden aus `_Other`. Neuer Hybrid: Dateiname ohne
+  Datum in `HYBRIDE` eintragen. Gespeichert wird die Kategorie weiter als
+  "Custom Cores" (`ALTER_NAME`), sonst gingen Einstellungen verloren.
+- Das Abzeichen heisst weiter `CUSTOM_CORES.art`, neu ist nur das Schild:
+  `PC-Tools/sysart_eigene_abzeichen.py --schild DATEI "HYBRID & PORTS"`.
+- Wer Cover zaehlt oder vorbereitet, nimmt `cover_ziele(..., True)`: Einen Pfad
+  bekommen auch Spiele ohne Cover.
+- Overlay: `/art` nur ueber `wennRuhig()` holen, nie bei jedem Schritt.
+- PRUEFUNG: `test_hybrid_483.py`. Der Teil zum Overlay braucht Chrome.

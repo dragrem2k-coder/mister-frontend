@@ -215,7 +215,7 @@ in question.
 
 - `Help / overview`
 - `Presentation`
-- `Dragend v5.5 - Build 482`
+- `Dragend v5.5 - Build 483`
 - `Secrets`
 - `Credits`
 
@@ -489,6 +489,7 @@ listed here, by the name of the module in the source code.
 - **gimmick** - The gimmick under System -> Info: Invade-a-Load on the C64 core (build 329)
 - **hauptseite** - Arrange the main page yourself - order and visibility of the categories (build 250)
 - **hintergrund** - Your own background picture instead of a plain colour (build 235)
+- **hybride** - The category Hybrid & Ports (build 483)
 - **index_helfer** - Name indexes on the second CPU core - the frontend side (build 446)
 - **index_worker** - The second CPU core for the name indexes (build 446)
 - **kultboy** - Magazine reviews from kultboy.com (build 350)

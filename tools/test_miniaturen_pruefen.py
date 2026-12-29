@@ -258,6 +258,8 @@ try:
                                                     == "fest" else geo[:2])
 
         fe.cover_pfad_und_kasten = _cover
+        # Build 483: gefragt wird vorher, ob es das Cover gibt
+        fe.cover_quelle = lambda sk, name: "/cover/%s.png" % name
         kaesten = len(set(
             (g[1:3] if g[0] == "fest" else g[:2])
             for g in fe.vorbereitungs_kaesten(fe._vorbereitung_geo())))
@@ -289,6 +291,7 @@ try:
     fe = H.make_frontend(page=0)
     fe.cats = [("Mit Covern", n_mit, sk0), ("Ohne", n_ohne, "NES")]
     fe.cover_pfad_und_kasten = _cover
+    fe.cover_quelle = lambda sk, name: "/cover/%s.png" % name
     gerechnet = []
 
     def _mehrfach(pfad, kaesten_):
@@ -348,6 +351,7 @@ try:
         fe = H.make_frontend(page=0)
         fe.cats = [("Mit Covern", n_mit, sk0), ("Ohne", n_ohne, "NES")]
         fe.cover_pfad_und_kasten = _cover
+        fe.cover_quelle = lambda sk, name: "/cover/%s.png" % name
         laeufe = []
         fe.run_thumb_prewarm_all = lambda: laeufe.append(1)
         fe.inp = Skript(fe.inp, ["down", "up", "ok", "back"])

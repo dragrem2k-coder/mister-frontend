@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-482",
-  "summary": "Tasten-Anzeige für Streamer: Mit „Nur ein Pad zeigen“ steht nur das Pad da, auf dem zuletzt gedrückt wurde. SNAC-Pads (Beta) verschwinden neben einem zweiten Pad nicht mehr.",
-  "details": "BUILD 482. Tasten-Anzeige im Stream-Overlay: neuer Schalter „Nur ein Pad zeigen“ unter /admin, ab Werk aus. Sind mehrere Pads am MiSTer, steht nur das da, auf dem zuletzt gedrückt wurde. SNAC-Pads (Beta) verschwinden nicht mehr, wenn gleichzeitig auf einem anderen Pad gedrückt wird oder dessen Stick nicht genau in der Mitte steht. Dazu Dragend PC 2.4: Beide Schalter stehen jetzt auch dort auf der Seite „Streamer“."
+  "build_id": "2026-11-28-483",
+  "summary": "Neue Kategorie „Hybrid & Ports“ mit Quake, Sonic Mania & Co. Der Miniaturen-Auftrag nennt nur noch vorhandene Cover, und das Overlay holt ein Cover erst, wenn du stehen bleibst.",
+  "details": "BUILD 483. Aus der Kategorie „Custom Cores“ ist „Hybrid & Ports“ geworden: Dazu kommen jetzt die Hybride aus _Other (Quake, Duke Nukem 3D, Blood, Sonic Mania, Maldita Castilla und weitere) und alles aus _Pinedra Collection. Der Miniaturen-Auftrag für den PC lässt Spiele ohne Cover weg, ebenso „Miniaturen vorbereiten“ und „Miniaturen prüfen“. Vorher gab das am PC lauter Dateifehler, und das Erstellen des Auftrags dauerte bei großen Sammlungen Minuten. Das Stream-Overlay holt ein Cover erst, wenn du kurz stehen bleibst. Das entlastet den MiSTer beim Blättern."
 }

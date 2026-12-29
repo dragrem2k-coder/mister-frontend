@@ -43,6 +43,7 @@ import io
 import json
 import os
 
+import fe.hybride as HYBRIDE
 import fe.translations as TR
 
 DATEI = "/media/fat/frontend/hauptseite.json"
@@ -133,6 +134,10 @@ def schluessel(name, syskey=None, gemerkte=()):
         return besonders
     if syskey:
         return "sys:" + str(syskey)
+    if roh == HYBRIDE.ANZEIGE:
+        # Build 483: hiess bis dahin anders. Unter dem alten Namen bleibt
+        # gueltig, was der Nutzer eingestellt hat.
+        roh = HYBRIDE.ALTER_NAME
     return "name:" + roh
 
 

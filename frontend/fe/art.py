@@ -6691,6 +6691,7 @@ def _category_art_key(name, syskey):
 # Vergleichs.
 ORDNER_ABZEICHEN = {
     "CUSTOMCORES": "CUSTOM_CORES",
+    "HYBRIDPORTS": "CUSTOM_CORES",      # Build 483: heisst jetzt so
     "PHYSICALDISCCORES": "PHYSICAL_DISC_CORES",
     # Die beiden folgenden sind nur Abkuerzungen derselben Ordner, wie
     # sie in freier Wildbahn ebenfalls vorkommen.

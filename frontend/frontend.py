@@ -22286,14 +22286,15 @@ class Frontend:
             eintraege = self._knoten_eintraege(node)
             ziele, cover = set(), set()
             for it in eintraege:
-                for g in geos:
-                    try:
-                        z = self.cover_pfad_und_kasten(it, sk, g)
-                    except Exception:                    # noqa: BLE001
-                        z = None
-                    if z:
-                        ziele.add(z)
-                        cover.add(z[0])
+                # Build 483: ohne die Spiele, die gar kein Cover haben -
+                # sie standen hier fuer immer unter "fehlen".
+                try:
+                    zs = self.cover_ziele(it, sk, geos, True)
+                except Exception:                        # noqa: BLE001
+                    zs = ()
+                for z in zs:
+                    ziele.add(z)
+                    cover.add(z[0])
             fertig = sum(1 for z in ziele if _thumb_cache_key(*z) in da)
             zeilen.append((HS.ohne_zaehler(name), len(eintraege),
                            len(cover), fertig, len(ziele) - fertig))
@@ -22563,18 +22564,22 @@ class Frontend:
                 if self.inp.read_action(timeout=0) is not None:
                     self.draw(t("thumb_prewarm_aborted", 0, 0), prominent=True)
                     return
-            for _geo in geos:
-                try:
-                    ziel = self.cover_pfad_und_kasten(item, cat_syskey, _geo)
-                except Exception:                    # noqa: BLE001
-                    # ABSICHERUNG (siehe Kopfkommentar dieser Methode):
-                    # ein einzelner ungewoehnlicher Eintrag darf den
-                    # Durchlauf nicht beenden - und schon gar nicht das
-                    # Frontend.
-                    LOG("PREWARM: Eintrag uebersprungen (%r): %s"
-                        % (item[:2] if isinstance(item, tuple) else item,
-                           traceback.format_exc().strip().splitlines()[-1]))
-                    continue
+            # Build 483: nur Spiele, die ein Cover haben. Einen Pfad bekommen
+            # auch die anderen, und der Auftrag fuer den PC nannte damit beim
+            # Nutzer 5370 Dateien, die es nicht gibt. Am MiSTer hielt das
+            # Suchen danach das Schreiben des Auftrags 212 s auf.
+            try:
+                kandidaten = self.cover_ziele(item, cat_syskey, geos, True)
+            except Exception:                        # noqa: BLE001
+                # ABSICHERUNG (siehe Kopfkommentar dieser Methode):
+                # ein einzelner ungewoehnlicher Eintrag darf den
+                # Durchlauf nicht beenden - und schon gar nicht das
+                # Frontend.
+                LOG("PREWARM: Eintrag uebersprungen (%r): %s"
+                    % (item[:2] if isinstance(item, tuple) else item,
+                       traceback.format_exc().strip().splitlines()[-1]))
+                continue
+            for ziel in kandidaten:
                 if not ziel or ziel in gesehen:
                     continue
                 gesehen.add(ziel)
@@ -22771,7 +22776,7 @@ class Frontend:
         keine ueber Zeitstempel."""
         quelldaten_vergessen()
         auftrag = []
-        uebersprungen = 0
+        uebersprungen = fehlend = 0
         alle = list(cover)
         if logos:
             nach_pfad = {}
@@ -22815,6 +22820,11 @@ class Frontend:
                         titel_key="thumb_auftrag_pruefen")
                 except Exception:                        # noqa: BLE001
                     pass
+            # Build 483: was der PC nicht holen kann, gehoert nicht in den
+            # Auftrag. Kostet nichts, der Schluessel fragt dasselbe.
+            if _FA._quelldaten(pfad) is None:
+                fehlend += 1
+                continue
             offen = []
             for (bw, bh) in kaesten:
                 if bw <= 0 or bh <= 0:
@@ -22852,8 +22862,9 @@ class Frontend:
             self.draw(t("thumb_auftrag_failed"), prominent=True)
             return
         LOG("AUFTRAG: %d Miniaturen aus %d Covern nach %s "
-            "(%d lagen schon da)"
-            % (anzahl, len(auftrag), self.AUFTRAG_DATEI, uebersprungen))
+            "(%d lagen schon da, %d Cover ohne Datei weggelassen)"
+            % (anzahl, len(auftrag), self.AUFTRAG_DATEI, uebersprungen,
+               fehlend))
         self.draw(t("thumb_auftrag_done", anzahl), prominent=True)
 
     def _draw_prewarm_progress(self, i, gesamt, gerechnet, t0,

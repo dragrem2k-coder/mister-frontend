@@ -278,13 +278,82 @@ ABZEICHEN = (("ZEITMASCHINE", zeitmaschine, "ZEITMASCHINE"),
              ("TOWN", town, "DRAGEND TOWN"))
 
 
+# ----------------------------------------------------------------------
+# HYBRID & PORTS (Build 483): die Kategorie hiess vorher "Custom Cores".
+# Das Motiv bleibt, nur das Schild darunter wird neu beschrieben - in
+# derselben Pixelschrift, die das Blatt von damals hatte.
+# ----------------------------------------------------------------------
+SCHRIFT_5x8 = {
+    "H": "11011 11011 11011 11111 11111 11011 11011 11011",
+    "Y": "110011 110011 110011 011110 001100 001100 001100 001100",
+    "B": "11110 11011 11011 11110 11110 11011 11011 11110",
+    "R": "11110 11011 11011 11011 11110 11110 11011 11011",
+    "I": "11 11 11 11 11 11 11 11",
+    "D": "11110 11011 11011 11011 11011 11011 11011 11110",
+    "&": "011000 110100 110100 011000 111011 110110 110110 011011",
+    "P": "11110 11011 11011 11011 11110 11000 11000 11000",
+    "O": "01110 11011 11011 11011 11011 11011 11011 01110",
+    "T": "111111 111111 001100 001100 001100 001100 001100 001100",
+    "S": "01111 11000 11000 11110 01111 00011 00011 11110",
+}
+
+
+def schild(pfad, text, oben=226, unten=257, links=48, rechts=272, punkt=3):
+    """Den Namen auf dem Schild eines vorhandenen Abzeichens ersetzen."""
+    import struct
+    import zlib
+    with open(pfad, "rb") as f:
+        roh = f.read()
+    b, h = struct.unpack("<HH", roh[4:8])
+    bild = Image.frombytes("RGB", (b, h), zlib.decompress(roh[8:]),
+                           "raw", "BGRX")
+    # Alte Schrift zudecken: jede Spalte mit der Papierfarbe darueber
+    for x in range(links, rechts):
+        farbe = bild.getpixel((x, oben))
+        for y in range(oben, unten):
+            r, g, bl = bild.getpixel((x, y))
+            if r + g + bl < 560:
+                bild.putpixel((x, y), farbe)
+    # Das Schild links und rechts um sechs Punkte laenger: Der neue Name
+    # ist breiter als der alte
+    for x, dx in ((links - 8, -6), (rechts - 12, 6)):
+        rand = bild.crop((x, oben - 4, x + 20, unten + 4))
+        bild.paste(rand, (x + dx, oben - 4))
+    breite = 0
+    for z in text:
+        breite += 3 if z == " " else len(SCHRIFT_5x8[z].split()[0]) + 1
+    breite -= 1
+    x0 = (b - breite * punkt) // 2
+    y0 = oben + (unten - oben - 8 * punkt) // 2
+    zeichner = ImageDraw.Draw(bild)
+    for z in text:
+        if z == " ":
+            x0 += 3 * punkt
+            continue
+        muster = SCHRIFT_5x8[z].split()
+        for j, zeile in enumerate(muster):
+            for i, an in enumerate(zeile):
+                if an == "1":
+                    zeichner.rectangle(
+                        (x0 + i * punkt, y0 + j * punkt,
+                         x0 + (i + 1) * punkt - 1, y0 + (j + 1) * punkt - 1),
+                        fill=(16, 12, 10))
+        x0 += (len(muster[0]) + 1) * punkt
+    return K.schreiben(bild, pfad)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(
         description="Abzeichen fuer Testarchiv und Zeitmaschine")
     p.add_argument("--ziel", default="frontend/sysart")
     p.add_argument("--vorschau", default=None)
     p.add_argument("--nur", default=None, help="nur diesen Schluessel")
+    p.add_argument("--schild", nargs=2, metavar=("DATEI", "TEXT"),
+                   help="nur den Namen auf einem Abzeichen ersetzen")
     a = p.parse_args(argv)
+    if a.schild:
+        print("%.1f KB" % (schild(*a.schild) / 1024.0))
+        return
     if not os.path.isdir(a.ziel):
         sys.exit("Zielordner fehlt: %s" % a.ziel)
     fertig = []

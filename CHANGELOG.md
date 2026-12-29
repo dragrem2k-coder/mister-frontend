@@ -13,6 +13,20 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Neue Kategorie *Hybrid & Ports*.** Sie ist aus *Custom Cores* entstanden und zeigt
+  dazu die Spiele, die halb auf dem FPGA und halb auf dem ARM laufen: Quake, Duke
+  Nukem 3D, Blood, Sonic Mania, Maldita Castilla und weitere aus `_Other`, dazu alles
+  aus `_Pinedra Collection`. Bisher blendete Dragend `_Other` ganz aus. Zu sehen ist
+  nur, was auf der Karte liegt, eingerichtet wird es weiter mit update_all
+  (Build 483).
+- **Miniaturen am PC: keine Dateifehler mehr bei Spielen ohne Cover.** Der Auftrag
+  nannte bisher auch Cover, die es gar nicht gibt, und sein Erstellen konnte den MiSTer
+  Minuten lang aufhalten. *Miniaturen prüfen* zählt solche Spiele auch nicht mehr als
+  „fehlen“ (Build 483).
+- **Stream-Overlay: Das Cover kommt erst, wenn du kurz stehen bleibst.** Vorher holte
+  OBS bei jedem Schritt das ganze Bild vom MiSTer und bremste ihn beim Blättern. Wer
+  das Overlay als lokale Datei eingebunden hat, legt sie dafür einmal neu an
+  (Build 483).
 - **Tasten-Anzeige: *Nur ein Pad zeigen*.** Sind mehrere Pads am MiSTer, steht im
   Stream nur das, auf dem zuletzt gedrückt wurde. Schalter unter `/admin`, ab Werk
   aus, damit bei zwei Spielern weiter beide zu sehen sind (Build 482).
