@@ -796,6 +796,13 @@ if dran(8):
     for i in range(20):
         an = druecke(["a"] if i % 2 else [], bool(i % 2)) or an
     check("dasselbe Pad ueber USB: kein zweites Bild", not an)
+    h = M.Herkunft()
+    for i in range(12):
+        druecke(["a"] if i % 2 else [], False)
+    an = True
+    for i in range(40):
+        an = druecke(["a"] if i % 2 else [], True) and an
+    check("steht das SNAC-Pad fest, stoert ein zweiter Spieler nicht", an)
 
     class Leise(Chef):
         def __init__(self):
@@ -833,6 +840,76 @@ if dran(8):
           ch.aktionen)
     ch.an["snac_pad"] = False
     check("Schalter aus: weg", le.runde(9.0) == [])
+
+    # Build 482: nur ein Pad
+    class Pad(object):
+        def __init__(self):
+            self.jetzt = ([], [0, 0], set())
+
+        def lesen(self):
+            return self.jetzt
+
+        def schliessen(self):
+            pass
+
+    ch = Leise()
+    ch.an["pad_eins"] = False
+    le = ST.Leser(ch, ST.aussehen("PSX", ""))
+    le.snac, le.herkunft = Attrappe(), M.Herkunft()
+    le.pads = {"x": Pad(), "y": Pad(), "z": Pad()}
+    zeit = [100.0]
+
+    def zug(snac=(), **pads):
+        zeit[0] += 1
+        le.snac.jetzt = (list(snac), None)
+        for n, p in le.pads.items():
+            w = pads.get(n, ())
+            p.jetzt = ([w] if isinstance(w, str) and w != "stick" else [],
+                       [0, 9] if w == "stick" else [0, 0], set())
+        return [("s" in p, p["t"]) for p in le.runde(zeit[0])]
+
+    zug(x="kreuz")
+    for w in (("kreis",), (), ("kreis",), ()):
+        zug(w)
+    check("ohne Schalter stehen beide da", len(zug(("kreuz",))) == 2)
+    ch.an["pad_eins"] = True
+    check("eingeschaltet: sofort nur das SNAC-Pad",
+          zug(("kreuz",)) == [(False, ["kreuz"])], zug(("kreuz",)))
+    check("losgelassen bleibt es stehen", zug() == [(False, [])])
+    check("das andere Pad gedrueckt: es uebernimmt",
+          zug(x="kreis") == [(True, ["kreis"])])
+    check("wer nur weiter haelt, holt sich das Bild nicht zurueck",
+          zug(("dreieck",), x="kreis") == [(False, ["dreieck"])]
+          and zug(("dreieck",), x="kreis") == [(False, ["dreieck"])])
+    check("Stick bewegt: uebernimmt", zug(x="stick")[0][0])
+    check("ein Stick, der haengt, verdraengt niemanden",
+          zug(("l1",), x="stick") == [(False, ["l1"])]
+          and zug(x="stick") == [(False, [])])
+    le.herkunft = M.Herkunft()
+    for w in (("a",), (), ("a",), ()):
+        da = zug(w, x="stick")
+    check("haengender Stick: das SNAC-Pad wird trotzdem erkannt",
+          le.herkunft.zahl == 2 and da == [(False, [])], (da, le.herkunft.zahl))
+    le.herkunft = M.Herkunft()
+    for i in range(12):
+        w = 9 if i % 2 else 0
+        zeit[0] += 1
+        le.snac.jetzt = (["links"] if w else [], None)
+        le.pads["x"].jetzt = ([], [w, 0], set())
+        le.runde(zeit[0])
+    check("dasselbe Pad, mit dem Stick gespielt: kein zweites Bild",
+          le.herkunft.zahl == 0, le.herkunft.zahl)
+    le.herkunft.zahl = 6
+    zug(y="r1")
+    check("auch das dritte Pad kommt dran",
+          zug(z="r2") == [(True, ["r2"])])
+    del le.pads["z"]
+    check("abgezogen: ein anderes, nicht keins", len(zug()) == 1)
+    ch.an["snac_pad"] = False
+    check("ohne SNAC geht es genauso", zug(y="kreis")
+          == [(True, ["kreis"])] and zug(x="kreuz") == [(True, ["kreuz"])])
+    ch.an["pad_eins"] = False
+    check("wieder aus: beide", len(zug()) == 2)
 
     ch = Leise()
     le = ST.Leser(ch, ST.aussehen("PSX", ""))
@@ -890,7 +967,8 @@ if dran(9):
         def senden(self, was, d):
             self.raus.append((was, d))
 
-    check("ab Werk aus", SRV.DEFAULT_CONFIG["snac_pad"] is False)
+    check("ab Werk aus", SRV.DEFAULT_CONFIG["snac_pad"] is False
+          and SRV.DEFAULT_CONFIG["pad_eins"] is False)
     sv = Server()
     log = []
     st = ST.Streamer(sv, os.path.join(TMP, "z.json"), log.append)
@@ -961,7 +1039,19 @@ if dran(10):
     check("die Seite nimmt nichts als HTML an", "innerHTML" not in seite)
     gross = json.dumps({"taste": "a", "nr": 1})
     check("Schalter auf der Einstellseite",
-          'id="snac_pad"' in lies("frontend", "stream_admin.html") and gross)
+          gross and all(lies("frontend", "stream_admin.html").count(n) == 5
+                        for n in ("snac_pad", "pad_eins")),
+          lies("frontend", "stream_admin.html").count("pad_eins"))
+    # Build 482: Die Einstellseite schickt nur den geaenderten Wert, unter
+    # dem Namen ihres Feldes.
+    admin = lies("frontend", "stream_admin.html")
+    felder = set(re.findall(r'"(\w+)"', re.search(
+        r"const F = \[(.*?)\]", admin, re.S).group(1)))
+    werte = set(re.findall(r"(\w+):", re.search(
+        r"function collect\(\)\{(.*?)\n\}", admin, re.S).group(1)))
+    check("jedes Feld der Einstellseite hat seinen Wert, und keins zu viel",
+          felder == werte and "body:JSON.stringify(d)" in admin
+          and "save(id)" in admin, felder ^ werte)
     kopie = {}
     for sk in M.KERNE:
         if M.KERNE[sk][2] == "lernen":

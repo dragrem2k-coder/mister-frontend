@@ -157,6 +157,11 @@
         </select></div>
       <div class="row"><label>Pad: Gr&ouml;&szlig;e <span id="padval">100%</span></label>
         <input type="range" id="pad_scale" min="50" max="200" step="5"></div>
+      <div class="row"><label>Nur ein Pad zeigen</label>
+        <label class="sw"><input type="checkbox" id="pad_eins"><span class="sl"></span></label></div>
+      <div class="hint">Zeigt immer das Pad, auf dem zuletzt gedr&uuml;ckt
+        wurde. F&uuml;r zwei Spieler ausschalten, dann stehen beide
+        nebeneinander.</div>
       <div class="row"><label>SNAC-Pads anzeigen (Beta)</label>
         <label class="sw"><input type="checkbox" id="snac_pad"><span class="sl"></span></label></div>
       <div class="hint">Die Tasten eines SNAC-Pads sieht das System nicht.
@@ -233,7 +238,7 @@ const F = ["title","accent","bg","transparent","show_boxart","show_system",
            "show_name",
            "show_ra_wall","ra_wall_corner","ra_wall_cols","ra_wall_rows",
            "ra_wall_cover",
-           "show_pad","pad_corner","pad_scale","snac_pad","pad_kuerzel",
+           "show_pad","pad_corner","pad_scale","pad_eins","snac_pad","pad_kuerzel",
            "show_timer",
            "timer_art","show_tode","zaehler_corner","twitch_kanal",
            "wahl_sekunden",
@@ -272,7 +277,7 @@ function fillForm(c){
   $("corner").value = c.corner||"bottom-left";
   $("scale").value = c.scale||100;
   $("scaleval").textContent = ($("scale").value)+"%";
-  ["show_pad","snac_pad","pad_kuerzel","show_timer","show_tode"].forEach(id=>
+  ["show_pad","pad_eins","snac_pad","pad_kuerzel","show_timer","show_tode"].forEach(id=>
     { $(id).checked = c[id]===true; });
   $("pad_corner").value = c.pad_corner||"bottom-right";
   $("zaehler_corner").value = c.zaehler_corner||"top-left";
@@ -320,7 +325,7 @@ function collect(){
     scale:parseInt($("scale").value,10),
     show_pad:$("show_pad").checked, pad_corner:$("pad_corner").value,
     pad_scale:parseInt($("pad_scale").value,10)||100,
-    snac_pad:$("snac_pad").checked,
+    pad_eins:$("pad_eins").checked, snac_pad:$("snac_pad").checked,
     pad_kuerzel:$("pad_kuerzel").checked,
     show_timer:$("show_timer").checked, timer_art:$("timer_art").value,
     show_tode:$("show_tode").checked,
@@ -336,12 +341,18 @@ function collect(){
   };
 }
 
-let t=null;
-function save(){
+// Build 482: nur, was hier geaendert wurde. Sonst dreht eine Seite, die noch
+// irgendwo offen steht, alles zurueck, was Dragend PC umgestellt hat.
+let t=null, neu=new Set();
+function save(id){
+  neu.add(id);
   clearTimeout(t);
   t=setTimeout(()=>{
+    const alle=collect(), d={};
+    neu.forEach(n=>{ d[n]=alle[n]; });
+    neu.clear();
     fetch("/config",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(collect())});
+      body:JSON.stringify(d)});
   },120);
 }
 
@@ -357,7 +368,7 @@ F.forEach(id=>{
       $("rowsval").textContent =
         $("ra_wall_rows").value==="0" ? "alle" : $("ra_wall_rows").value;
     reglerText();
-    save();
+    save(id);
   };
   // "input" fuer Text/Farbe/Regler, "change" fuer Checkboxen und das
   // Auswahlfeld (die feuern "input" nicht zuverlaessig) - sonst liessen

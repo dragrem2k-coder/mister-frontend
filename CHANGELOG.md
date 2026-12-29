@@ -13,6 +13,17 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Tasten-Anzeige: *Nur ein Pad zeigen*.** Sind mehrere Pads am MiSTer, steht im
+  Stream nur das, auf dem zuletzt gedrückt wurde. Schalter unter `/admin`, ab Werk
+  aus, damit bei zwei Spielern weiter beide zu sehen sind (Build 482).
+- **SNAC-Pads (Beta) auch neben einem zweiten Pad.** Drückte jemand gleichzeitig auf
+  einem Funk- oder USB-Pad oder stand dessen Stick nicht genau in der Mitte, konnte
+  das SNAC-Pad aus der Anzeige verschwinden (Build 482).
+- **Die Einstellseite des Overlays (`/admin`) schickt nur noch, was du dort änderst.**
+  Stand sie irgendwo noch offen, drehte sie bisher zurück, was Dragend PC inzwischen
+  umgestellt hatte (Build 482).
+- **Dragend PC 2.4:** Die Seite *Streamer* hat jetzt auch die Schalter *Nur ein Pad
+  zeigen* und *SNAC-Pads (Beta)*.
 - **Beta: Die Tasten-Anzeige zeigt auch SNAC-Pads.** Dragend liest die Tasten dafür
   aus dem Speicher des laufenden Spiels. Das geht mit den RA-Cores, bei N64 und
   Saturn auch mit den normalen. PlayStation und N64 erkennt es von selbst, die

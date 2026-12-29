@@ -27,12 +27,14 @@ class Klient(object):
     host, port, pin = "127.0.0.1", 8090, ""
 
 
-def server(port, mit_streamer=True):
+def server(port, mit_streamer=True, ohne=()):
     s = SRV.StreamServer(os.path.join(W, "art"), port=port, host="127.0.0.1",
                          config_path=KONFIG)
     if not mit_streamer:             # wie vor Build 473
         for n in ST.WERTE:
             s._config.pop(n, None)
+    for n in ohne:
+        s._config.pop(n, None)
     if not s.start():
         raise SystemExit("Port %d belegt" % port)
     s._httpd.handle_error = lambda *_a: None      # abgerissene Leitungen
@@ -127,7 +129,7 @@ for n, c in zip(ST.SCHALTER, app.st_felder):
     erg["Schalter %s kommt an" % n] = warten(
         lambda: srv.einstellung(n) is True and app.st_config.get(n) is True) \
         and app.st_var[n].get()
-app.st_felder[3].toggle()
+app.st_felder[ST.SCHALTER.index("pad_kuerzel")].toggle()
 erg["und wieder aus"] = warten(lambda: srv.einstellung("pad_kuerzel")
                                is False) and not app.st_var[
                                    "pad_kuerzel"].get()
@@ -249,6 +251,22 @@ erg["Seite verlassen: Leitung zu"] = app.st_hoerer is None \
     and warten(leer) and warten(lambda: not h.is_alive())
 app._st_kommt((h, "weg", None))      # ein Nachzuegler
 erg["die alte Leitung aendert nichts mehr"] = app.st_zustand == vorher
+aus(srv)
+srv, st = server(PORT, ohne=ST.AB)      # Build 473 bis 480
+app.zeige("stream")
+neu = {n: app.st_felder[ST.SCHALTER.index(n)] for n in ST.AB}
+erg["aelteres Dragend: die neuen Schalter gesperrt, mit Grund"] = warten(
+    lambda: app.st_zustand == "da") and all(
+        str(c.cget("state")) == "disabled" and text(c).endswith(
+            (T["st_ab"] % ("", ST.AB[n]))[-12:]) for n, c in neu.items()) \
+    and str(app.st_felder[0].cget("state")) == "normal"
+bild("stream_alt")
+aus(srv)
+srv, st = server(PORT)
+erg["nach dem Update gehen sie"] = warten(lambda: all(
+    str(c.cget("state")) == "normal" and text(c) == T["st_" + n]
+    for n, c in neu.items()))
+app.zeige("rom")
 aus(srv)
 srv, st = server(PORT, False)
 app.zeige("stream")

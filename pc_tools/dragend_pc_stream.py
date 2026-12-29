@@ -22,7 +22,9 @@ import webbrowser
 
 PORT = 8080
 PAUSE = 3.0                          # bis zum naechsten Versuch
-SCHALTER = ("show_pad", "show_timer", "show_tode", "pad_kuerzel")
+SCHALTER = ("show_pad", "show_timer", "show_tode", "pad_eins", "snac_pad",
+            "pad_kuerzel")
+AB = {"snac_pad": 481, "pad_eins": 482}     # spaeter dazugekommen
 WERTE = SCHALTER + ("timer_art", "twitch_kanal")
 AKTIONEN = ("tod_plus", "tod_minus", "tod_null", "timer", "timer_null")
 KANAL = re.compile(r"^[a-z0-9_]{2,25}$")          # wie fe/streamer.py
@@ -45,6 +47,8 @@ TEXTE = {
         "st_obs_ok": "Kopiert: %s – in OBS als Browser-Quelle eintragen.",
         "st_1": "Im Stream zeigen", "st_show_pad": "Tasten-Anzeige",
         "st_show_timer": "Timer", "st_show_tode": "Todeszähler",
+        "st_pad_eins": "Nur ein Pad zeigen", "st_snac_pad":
+        "SNAC-Pads (Beta)", "st_ab": "%s – ab Build %d",
         "st_pad_kuerzel": "Auch am Pad bedienen (Select halten + Richtung)",
         "st_art": "Der Timer läuft", "st_hand": "von Hand",
         "st_spiel": "mit dem Spiel",
@@ -55,8 +59,8 @@ TEXTE = {
         "Abstimmung ist aus.",
         "st_kanal_falsch": "Das ist kein Kanalname. Erlaubt sind Buchstaben, "
         "Ziffern und _.",
-        "st_mehr": "Ecken, Größen, Farben und der Szenenwechsel in OBS stehen "
-        "unter „Einstellen im Browser“.",
+        "st_mehr": "Ecken, Größen und Farben: „Einstellen im Browser“. SNAC-Pads "
+        "anlernen: „Bedienen im Browser“.",
         "st_timer": "Timer", "st_tode": "Tode", "st_start": "Start",
         "st_pause": "Pause", "st_null": "Auf null", "st_sicher": "Sicher?",
         "st_ging_nicht": "Das kam nicht an. Bitte noch einmal."},
@@ -77,6 +81,8 @@ TEXTE = {
         "st_obs_ok": "Copied: %s – add it in OBS as a browser source.",
         "st_1": "Show in the stream", "st_show_pad": "Button display",
         "st_show_timer": "Timer", "st_show_tode": "Death counter",
+        "st_pad_eins": "Show only one pad", "st_snac_pad":
+        "SNAC pads (beta)", "st_ab": "%s – build %d or later",
         "st_pad_kuerzel": "Also control it with the pad (hold Select + "
         "direction)",
         "st_art": "The timer runs", "st_hand": "by hand",
@@ -87,8 +93,8 @@ TEXTE = {
         "st_kanal_ok": "Saved.", "st_kanal_weg": "Saved, the vote is off.",
         "st_kanal_falsch": "This is not a channel name. Letters, digits and _ "
         "are allowed.",
-        "st_mehr": "Corners, sizes, colours and the scene change in OBS are "
-        "under “Settings in the browser”.",
+        "st_mehr": "Corners, sizes and colours: “Settings in the browser”. "
+        "Teaching SNAC pads: “Controls in the browser”.",
         "st_timer": "Timer", "st_tode": "Deaths", "st_start": "Start",
         "st_pause": "Pause", "st_null": "Reset", "st_sicher": "Sure?",
         "st_ging_nicht": "That did not arrive. Please try again."}}
@@ -241,10 +247,11 @@ class Stream(object):
                 fg_color=F["akzent"], hover_color=F["akzent_hell"],
                 border_color="#4b3f8f", checkbox_width=20,
                 checkbox_height=20)
-            if i < 3:
-                c.grid(row=0, column=i, sticky="w", padx=(0, 26), pady=4)
+            if i < 5:
+                c.grid(row=i // 3, column=i % 3, sticky="w", padx=(0, 26),
+                       pady=4)
             else:
-                c.grid(row=1, column=0, columnspan=3, sticky="w", pady=4)
+                c.grid(row=2, column=0, columnspan=3, sticky="w", pady=4)
             self.st_var[n] = v
             self.st_felder.append(c)
         z = ctk.CTkFrame(k, fg_color="transparent")
@@ -360,8 +367,14 @@ class Stream(object):
             w.configure(state=an)
         for w in self.st_wege:
             w.configure(state="normal" if z in ("da", "alt") else "disabled")
-        for n in SCHALTER:
+        for n, c in zip(SCHALTER, self.st_felder):
             self.st_var[n].set(self.st_config.get(n) is True)
+            if n in AB:              # ein aelteres Dragend kennt ihn nicht
+                fehlt = z == "da" and n not in self.st_config
+                c.configure(text=t["st_ab"] % (t["st_" + n], AB[n]) if fehlt
+                            else t["st_" + n])
+                if fehlt:
+                    c.configure(state="disabled")
         self.st_art.set(t["st_spiel" if self.st_config.get("timer_art")
                           == "spiel" else "st_hand"])
         d = self.st_stand

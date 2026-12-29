@@ -42,6 +42,7 @@ srv, stq = quelle("frontend", "stream_server.py"), quelle(
     "frontend", "fe", "streamer.py")
 check("jeden Schalter gibt es am MiSTer", all(
     re.search(r'^    "%s":' % n, srv, re.M) for n in D.WERTE))
+check("die spaeteren Schalter sind bekannt", set(D.AB) < set(D.SCHALTER))
 check("jeden Knopf gibt es am MiSTer", all('"%s"' % n in stq
                                            for n in D.AKTIONEN))
 check("dieselbe Regel fuer den Kanal", D.KANAL.pattern in stq)
@@ -85,7 +86,7 @@ for sprache in [a for a in sys.argv[1:] if a in ("de", "en")] or ["de"]:
     for n, wert in e.items():
         check("%s: %s" % (sprache, n), bool(wert), wert)
     check("%s: alle Schritte gelaufen, ohne Meldung im Hintergrund"
-          % sprache, len(e) >= 36 and "Traceback" not in r.stderr,
+          % sprache, len(e) >= 40 and "Traceback" not in r.stderr,
           (len(e), r.stderr[-1200:]))
 shutil.rmtree(W, ignore_errors=True)
 print("\n" + ("ALLES GRUEN" if not fehler else "FEHLER: %d" % len(fehler)))

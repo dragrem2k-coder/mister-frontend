@@ -13,6 +13,17 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **Input display: *show only one pad*.** With several pads on the MiSTer the stream
+  only shows the one that was pressed last. The switch *Nur ein Pad zeigen* is at
+  `/admin`, off by default, so two players still see both (build 482).
+- **SNAC pads (beta) next to a second pad.** If somebody pressed a wireless or USB pad
+  at the same time, or its stick did not rest exactly in the middle, the SNAC pad
+  could vanish from the display (build 482).
+- **The settings page of the overlay (`/admin`) only sends what you change there.** If
+  it was still open somewhere, it used to turn back what Dragend PC had changed in the
+  meantime (build 482).
+- **Dragend PC 2.4:** the *Streamer* page now also has the switches *Show only one
+  pad* and *SNAC pads (beta)*.
 - **Beta: the input display also shows SNAC pads.** Dragend reads the buttons from
   the memory of the running game. This works with the RA cores, on N64 and Saturn
   with the normal ones too. PlayStation and N64 are recognised automatically, the

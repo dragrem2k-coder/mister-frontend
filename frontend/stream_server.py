@@ -119,6 +119,7 @@ DEFAULT_CONFIG = {
     "pad_scale": 100,
     "pad_kuerzel": False,        # Select halten + Richtung
     "snac_pad": False,           # Build 481, Beta: SNAC-Pads (fe/snac.py)
+    "pad_eins": False,           # Build 482: nur das zuletzt benutzte Pad
     "show_timer": False,
     "timer_art": "hand",         # hand|spiel (laeuft mit dem Spiel mit)
     "show_tode": False,

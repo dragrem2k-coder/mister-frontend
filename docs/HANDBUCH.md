@@ -4627,6 +4627,9 @@ Zeigt im Stream ein Pad und darauf, was du gerade drückst. Einschalten unter
 - Welche Taste welche ist, liest Dragend aus den Tastendateien des MiSTer. Hast
   du die Tasten im Core umgelegt, stimmt die Anzeige trotzdem.
 - Das Pad erscheint mit dem ersten Tastendruck im Spiel, bis zu zwei zugleich.
+- **Nur ein Pad zeigen** (seit Build 482, ab Werk aus): Es steht immer nur das Pad da,
+  auf dem zuletzt gedrückt wurde. Nützlich, wenn du Dragend mit einem anderen Pad
+  bedienst als das Spiel. Für zwei Spieler ausschalten.
 - **Pads an SNAC-Adaptern** hängen direkt am FPGA, Linux sieht sie nie. Seit
   Build 481 gibt es dafür eine Beta, siehe unten.
 - Eine Tastatur wird nur angezeigt, wenn sie im MiSTer als Pad belegt ist, und
@@ -5404,7 +5407,7 @@ Was die Verwaltung im Browser kann, als eigenes Programm – und dazu ein
 paar Dinge, die ein Programm besser kann. Schritt für Schritt mit Bildern:
 [Dragend mit dem PC einrichten (PDF)](Dragend_mit_dem_PC.pdf).
 
-**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v2.3](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.3) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
+**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v2.4](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.4) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
 einzelne Datei, keine Installation. Windows warnt beim ersten Start
 womöglich („unbekannter Herausgeber“): *Weitere Informationen →
 Trotzdem ausführen*. Ohne EXE (auch Linux und Mac): im Ordner
@@ -5611,7 +5614,8 @@ z. B. zum Suchen nach Covern. In der ROM-Liste geht das genauso.
 
 **Streamer (seit Dragend PC 2.1):** die wichtigsten Schalter des Stream-Overlays
 (Abschnitt 12), sobald das Programm mit dem MiSTer verbunden ist. Tasten-Anzeige,
-Timer, Todeszähler und die Bedienung am Pad ein- und ausschalten, wählen, ob der
+Timer, Todeszähler und die Bedienung am Pad ein- und ausschalten, seit 2.4 auch *Nur
+ein Pad zeigen* (ab Build 482) und *SNAC-Pads (Beta)* (ab Build 481). Wählen, ob der
 Timer von Hand oder mit dem Spiel läuft, den Twitch-Kanal für die Abstimmung
 eintragen, Timer und Tode bedienen. Alles wirkt sofort. *Auf null* fragt beim ersten
 Druck nach. *Adresse für OBS kopieren* legt die Adresse des Overlays in die

@@ -4176,6 +4176,9 @@ corner (*Ecke*) and size (*Größe*).
 - Dragend reads which button is which from the MiSTer's own mapping files. If
   you remapped the buttons in the core, the display still matches.
 - The pad appears with the first button press in the game, up to two at a time.
+- **Nur ein Pad zeigen** (show only one pad, since build 482, off by default): only
+  the pad that was pressed last is shown. Useful if you use a different pad for
+  Dragend than for the game. Switch it off for two players.
 - **Pads on SNAC adapters** are wired straight to the FPGA, Linux never sees them.
   Since build 481 there is a beta for them, see below.
 - A keyboard is only shown if it is mapped as a pad on the MiSTer, and then
@@ -4907,7 +4910,7 @@ What the browser management can do, as a program of its own – plus a
 few things a program does better. Step by step with pictures:
 [Setting up Dragend with the PC (PDF)](Dragend_with_the_PC_EN.pdf).
 
-**Download:** [Dragend-PC.exe in its own release pc-v2.3](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.3) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
+**Download:** [Dragend-PC.exe in its own release pc-v2.4](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.4) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
 installation. Windows may warn on the first start ("unknown publisher"):
 *More info → Run anyway*. Without the EXE (also Linux and Mac): in the
 `pc_tools` folder run `python3 dragend_pc.py` (plus `pip install pillow
@@ -5105,7 +5108,9 @@ list works the same way.
 
 **Streamer (since Dragend PC 2.1):** the main switches of the stream overlay
 (section 12), once the program is connected to the MiSTer. Switch the button
-display, timer, death counter and pad control on and off, choose whether the timer
+display, timer, death counter and pad control on and off, since 2.4 also *Show only
+one pad* (build 482 or later) and *SNAC pads (beta)* (build 481 or later). Choose
+whether the timer
 runs by hand or with the game, enter the Twitch channel for the vote, and use timer
 and deaths. Everything takes effect at once. *Reset* asks on the first press. *Copy
 address for OBS* puts the address of the overlay on the clipboard. *Settings in the

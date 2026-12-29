@@ -16886,3 +16886,13 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   nicht neben RA (`NUR_LEER`).
 - PRUEFUNG: `test_snac_481.py [Abschnitt ...]` mit nachgebautem Core und einem
   RA-Programm, das an jeder Zugriffsstelle dazwischenfunkt.
+
+## Nachtrag Build 482 und Dragend PC 2.4
+
+- `pad_eins` im Stream-Overlay: `Leser.nur_eins()` nimmt das Pad, auf dem zuletzt
+  etwas Neues gedrueckt wurde. Nur der Wechsel zaehlt, nicht das Halten.
+- `Herkunft` (`fe/snac.py`): Steht das SNAC-Pad einmal fest (`FEST`), bleibt es dabei.
+  Ein Stick am anderen Pad zaehlt nur, solange er sich bewegt.
+- Dragend PC: Neue Schalter der Seite "Streamer" gehoeren in `SCHALTER`, kamen sie
+  nach Build 473 dazu, auch in `AB`. Ein aelteres Dragend sperrt sie mit Grund.
+- PRUEFUNG: `test_snac_481.py 8`, `test_dragend_pc_stream.py`.

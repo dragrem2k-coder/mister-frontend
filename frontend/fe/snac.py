@@ -1032,9 +1032,12 @@ class Snac(threading.Thread):
 class Herkunft(object):
     """Ist das im Speicher ein SNAC-Pad oder dasselbe Pad, das Linux schon
     zeigt? Ein SNAC-Pad ist es, wenn im Spiel eine Taste kommt und an keinem
-    Linux-Pad kurz vorher eine gedrueckt war."""
+    Linux-Pad kurz vorher eine gedrueckt war. Steht das einmal fest, bleibt
+    es dabei: Sonst verschwaende das Pad, sobald ein zweiter Spieler am
+    Linux-Pad mitdrueckt (Build 482)."""
     NACH = 0.35
     GENUG = 2
+    FEST = 6
 
     def __init__(self):
         self.linux, self.vorher, self.zahl = -9.0, frozenset(), 0
@@ -1046,7 +1049,7 @@ class Herkunft(object):
         self.vorher = frozenset(rollen)
         if neu:
             if t - self.linux > self.NACH:
-                self.zahl = min(self.zahl + 1, 6)
-            elif self.zahl:
+                self.zahl = min(self.zahl + 1, self.FEST)
+            elif 0 < self.zahl < self.FEST:
                 self.zahl -= 1
         return self.zahl >= self.GENUG

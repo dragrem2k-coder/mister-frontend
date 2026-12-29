@@ -869,7 +869,12 @@ OBS = [
     ("Es erscheint mit dem ersten Tastendruck im Spiel. An SNAC geht es "
      "nur mit der Beta (Handbuch, Abschnitt 12.2).",
      "It appears with the first button press in the game. On SNAC it only "
-     "works with the beta (manual, section 12.2).")]]),
+     "works with the beta (manual, section 12.2).")],
+   [("Es stehen zwei Pads da", "Two pads are shown"),
+    ("Schalte <i>Nur ein Pad zeigen</i> ein, in Dragend PC auf der Seite "
+     "<i>Streamer</i> oder unter <code>/admin</code>.",
+     "Switch on <i>Show only one pad</i>, in Dragend PC on the <i>Streamer</i> "
+     "page or at <code>/admin</code> (<i>Nur ein Pad zeigen</i>).")]]),
  ], "szene"),
 ]
 

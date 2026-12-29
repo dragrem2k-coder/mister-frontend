@@ -393,6 +393,8 @@ class Leser(threading.Thread):
         self.gesucht, self.marke = 0.0, None
         self.kern = None
         self.snac = self.herkunft = None    # Build 481, setzt Streamer
+        self.zuletzt, self.vorher = None, {}    # Build 482, nur_eins()
+        self.sticks = {}
 
     def suchen(self, t):
         self.gesucht = t
@@ -445,8 +447,26 @@ class Leser(threading.Thread):
             raus.append({"t": rollen, "s": stick} if stick
                         else {"t": rollen})
         if self.snac is not None:
-            return self._mit_snac(raus, stand, t)
-        return raus
+            raus = self._mit_snac(raus, stand, t)
+        return self.nur_eins(raus, stand)
+
+    def nur_eins(self, raus, stand):
+        """Build 482: mit "pad_eins" nur das Pad, auf dem zuletzt etwas Neues
+        gedrueckt wurde. Neu, weil sonst ein Stick, der nie ganz in die Mitte
+        kommt, das andere Pad verdraengt. Mitgezaehlt wird immer, damit der
+        Schalter sofort stimmt."""
+        for p, (rollen, stick) in stand.items():
+            jetzt = frozenset(rollen) | (
+                {"stick"} if stick and any(stick) else frozenset())
+            if jetzt - self.vorher.get(p, frozenset()):
+                self.zuletzt = p
+            self.vorher[p] = jetzt
+        if not self.chef.will("pad_eins") or len(raus) < 2:
+            return raus
+        if self.zuletzt not in stand:
+            return raus[:1]
+        rollen, stick = stand[self.zuletzt]
+        return [{"t": rollen, "s": stick} if stick else {"t": rollen}]
 
     def _mit_snac(self, raus, stand, t):
         """Build 481: das SNAC-Pad als erstes dazu - aber nur, wenn es nicht
@@ -454,7 +474,15 @@ class Leser(threading.Thread):
         if not self.chef.will("snac_pad"):
             return raus
         rollen, stick = self.snac.jetzt or ([], None)
-        aktiv = any(r or (s and any(s)) for r, s in stand.values())
+        # Ein Stick zaehlt nur, solange er sich bewegt: Mancher kommt nie
+        # ganz in die Mitte (482).
+        aktiv = any(r for r, _s in stand.values())
+        for p, (_r, s) in stand.items():
+            alt = self.sticks.get(p)
+            if s and (alt is None or max(abs(a - b) for a, b in
+                                         zip(s, alt)) > 1):
+                aktiv = aktiv or alt is not None or any(s)
+                self.sticks[p] = s
         if not self.herkunft.pruefen(rollen, aktiv, t):
             return raus
         if self.chef.will("pad_kuerzel"):
@@ -462,6 +490,7 @@ class Leser(threading.Thread):
                 set(rollen), t)
             if was:
                 self.chef.aktion(was)
+        stand["snac"] = (rollen, stick)
         neu = {"t": rollen, "s": stick} if stick is not None \
             else {"t": rollen}
         return ([neu] + raus)[:self.PLAETZE]
