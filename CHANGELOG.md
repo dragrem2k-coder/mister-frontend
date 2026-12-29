@@ -13,6 +13,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **update_all vom PC: Die Pfeiltasten wirken jetzt auch beim Countdown.** Mit ↑
+  kommt man in die Einstellungen von update_all. Bisher ging der Druck verloren.
+- **Dragend PC 2.1: neue Seite *Streamer*.** Tasten-Anzeige, Timer, Todeszähler und
+  den Twitch-Kanal für die Abstimmung am PC einstellen, Timer und Tode dort
+  bedienen, die Adresse für OBS kopieren. Das Stream-Overlay muss am MiSTer an
+  sein (*System → Netzwerk & Stream*).
 - **Dragend-OSD (Beta) mit einem Schalter.** *System → Start & Updates →
   Dragend-OSD (Beta)* schaltet es ein und wieder aus. Beim ersten Mal richtet
   Dragend es ein, dafür braucht der MiSTer Internet.

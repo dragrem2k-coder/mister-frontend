@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **update_all from the PC: the arrow keys now also work during the countdown.** ↑
+  opens the settings of update_all. The key press used to get lost.
+- **Dragend PC 2.1: new page *Streamer*.** Set the button display, timer, death
+  counter and the Twitch channel for the vote on the PC, use timer and deaths there,
+  copy the address for OBS. The stream overlay has to be on at the MiSTer (*System →
+  Network & stream*).
 - **One switch for the Dragend OSD (beta).** *System → Start & updates → Dragend
   OSD (beta)* switches it on and off again. The first time Dragend sets it up,
   for which the MiSTer needs the internet.

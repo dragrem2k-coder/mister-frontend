@@ -43,6 +43,9 @@ vorbereiten (dragend_pc_fusion.py) und ROM-Patches anwenden
 (dragend_pc_patch.py). Dateien auf dem MiSTer und update_all
 (dragend_pc_dateien.py, ab Build 478).
 
+NEU IN 2.1 (dragend_pc_stream.py): die Seite "Streamer" fuer das
+Stream-Overlay.
+
 Verbindung: die Verwaltung im Browser des Frontends (am MiSTer unter
 System -> Netzwerk & Stream einschalten), Port 8090, PIN auf Wunsch. Kein SSH,
 kein Root-Passwort.
@@ -75,11 +78,12 @@ import dragend_pc_sicherung as SICH                      # noqa: E402
 import dragend_pc_mister as MISTER                       # noqa: E402
 import dragend_pc_town as TOWN                           # noqa: E402
 import dragend_pc_seiten as SEITEN                       # noqa: E402
+import dragend_pc_stream as STREAM                       # noqa: E402
 import dragend_pc_fusion as FUSION                       # noqa: E402
 import dragend_pc_fenster as FENSTER                     # noqa: E402
 import dragend_pc_dateien as DATEIEN                     # noqa: E402
 
-VERSION = "2.0"
+VERSION = "2.1"
 # Ab diesem Frontend-Build kann der MiSTer alles, was das Programm fragt
 # (er meldet seinen Build seit 394 in /api/info). Aelter: Hinweis.
 MINDEST_BUILD = 394
@@ -806,10 +810,11 @@ class Taskleiste(object):
 
 
 
-for _m in (SEITEN, FENSTER, DATEIEN):
+for _m in (SEITEN, FENSTER, DATEIEN, STREAM):
     for _s, _t in _m.TEXTE.items():
         TEXTE[_s].update(_t)
 SEITEN.Seiten.F = FENSTER.Fenster.F = DATEIEN.Dateien.F = F
+STREAM.Stream.F = F
 FENSTER.Fenster.groesse = DATEIEN.Dateien.groesse = staticmethod(groesse)
 
 
@@ -851,14 +856,14 @@ def wertungen_sortiert(liste, art):
     return sorted(liste, key=lambda x: (-x["spass"], x["anzeige"].lower()))
 
 
-class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien):
+class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream):
     TAKT_MS = 250
     titel = TITEL
     town_pfad = None                 # Einstellungen des Town-Fensters
     SEITEN = ("karte", "sd", "lw", "mini", "cover", "rom", "stat", "wert",
-              "town")
+              "stream", "town")
     ZEICHEN = {"karte": "▤", "sd": "▣", "lw": "▧", "town": "☗", "mini": "▦", "cover": "◩", "rom": "◉",
-               "stat": "▥", "wert": "★"}
+               "stat": "▥", "wert": "★", "stream": "◎"}
 
     def __init__(self, root, einst=None, einst_pfad=None, dnd=False):
         import tkinter as tk
@@ -902,6 +907,7 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien):
         self.seiten_anfang()
         self.fenster_anfang()
         self.dateien_anfang()
+        self.stream_anfang()
         ctk.set_appearance_mode("dark")
         try:
             root.configure(fg_color=F["bg"])
@@ -1210,7 +1216,7 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien):
         leiste.pack(side="left", fill="y")
         leiste.pack_propagate(False)
         kopf = ctk.CTkFrame(leiste, fg_color="transparent")
-        kopf.pack(fill="x", padx=14, pady=(18, 20))
+        kopf.pack(fill="x", padx=14, pady=(12, 8))
         self.logo_bild = None
         try:
             from PIL import Image
@@ -1229,7 +1235,7 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien):
         self.nav = {}
         for k in self.SEITEN:
             b = ctk.CTkButton(leiste, text="  %s   %s" % (
-                self.ZEICHEN[k], t["n_" + k]), anchor="w", height=34,
+                self.ZEICHEN[k], t["n_" + k]), anchor="w", height=30,
                 corner_radius=10, fg_color="transparent",
                 hover_color=F["feld2"], text_color=F["leise"],
                 font=self._schrift(14), command=lambda k=k: self.zeige(k))
@@ -1239,6 +1245,7 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien):
         box = ctk.CTkFrame(leiste, fg_color=F["feld"], corner_radius=12)
         box.pack(side="bottom", fill="x", padx=12, pady=14)
         self.k_neu = self._knopf(leiste, "", self.neues_ansehen)
+        self.k_neu.configure(height=26)
         self._label(box, t["mister"], 11, farbe=F["leise"]).pack(
             anchor="w", padx=10, pady=(8, 0))
         self.host = tk.StringVar(value=self.einst.get("host") or "MiSTer")
@@ -1932,6 +1939,7 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien):
         return True
 
     def _seite_neu(self):
+        self.st_leitung()
         if self.seite in ("karte", "sd", "town"):
             self.ka_suchen()
             return

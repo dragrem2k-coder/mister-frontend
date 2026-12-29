@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-478",
-  "summary": "Dragend-OSD (Beta) mit einem Schalter ein und aus. Dragend PC 2.0 sieht die Dateien auf SD-Karte und USB-Platte des MiSTer und startet update_all.",
-  "details": "BUILD 478. Unter System, Start & Updates schaltet ein Punkt das Dragend-OSD (Beta) ein und wieder aus und richtet es beim ersten Mal ein. Die Verwaltung gibt Dragend PC 2.0 die Dateien auf SD-Karte, USB-Platte und Netzlaufwerk: ansehen, holen, hinaufschicken, umbenennen, neue Ordner. Gelöschtes kommt in den Papierkorb, Systemdateien und Zugangsdaten sind gesperrt. update_all lässt sich vom PC starten, mitlesen und bedienen."
+  "build_id": "2026-11-28-479",
+  "summary": "update_all vom PC: Die Pfeiltasten wirken jetzt auch beim Countdown, mit Pfeil hoch kommt man in die Einstellungen. Dragend PC 2.1 hat eine Seite für Streamer.",
+  "details": "BUILD 479. Tasten aus dem Fenster update_all von Dragend PC kommen jetzt von Dragends virtueller Tastatur, also am Stück wie von einer echten. Bisher kamen die drei Zeichen einer Pfeiltaste einzeln an, und update_all verwarf beim Countdown alles nach dem ersten. Dazu Dragend PC 2.1 mit der Seite Streamer: Schalter, Timer und Todeszähler des Stream-Overlays am PC."
 }

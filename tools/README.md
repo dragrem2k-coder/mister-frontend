@@ -16817,3 +16817,23 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   darueber brachte Tk zum Absturz.
 - PRUEFUNG: `test_dragend_pc_20.py`, `test_dragend_pc_dateien.py [Bilderordner]
   [de|en]`.
+
+## Nachtrag Build 479
+
+- Tasten fuer update_all (`fe/fern_update.py`) kommen von der virtuellen Tastatur
+  (`fe/virtuelle_tastatur.py`), nicht mehr einzeln mit TIOCSTI. Der Countdown von
+  update_all liest ein Zeichen und verwirft dann den Rest (`tty.setraw` leert den
+  Eingang). TIOCSTI bleibt der Notweg ohne `/dev/uinput`.
+- PRUEFUNG: `test_dateien_478.py`, Teil 2.
+
+## Nachtrag Dragend PC 2.1
+
+- `dragend_pc_stream.py` spricht mit dem Stream-Overlay selbst (Port 8080), wie
+  dessen Webseiten. Zuhoeren ueber `/events`, nur solange die Seite offen ist.
+  Geschickt wird immer nur der eine geaenderte Wert. Die `obs_*`-Felder fallen
+  gleich beim Lesen weg, darunter das Passwort.
+- Neuer Schalter: `SCHALTER`/`WERTE` dort ergaenzen, dazu den Text `st_<name>`.
+- Die Seitenleiste ist im kleinsten Fenster voll. Eine weitere Seite passt nur,
+  wenn der Hinweis auf eine neue Fassung woanders hinkommt (der Test misst es).
+- PRUEFUNG: `test_dragend_pc_stream.py [Bilderordner] [de|en]`, gegen den echten
+  Overlay-Server.

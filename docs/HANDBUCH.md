@@ -4634,7 +4634,7 @@ Zeigt im Stream ein Pad und darauf, was du gerade drückst. Einschalten unter
 Beide einzeln einschalten unter `/admin` → *Timer und Todeszähler*.
 
 - **Bedienen:** `http://<MiSTer-IP>:8080/steuern` am Handy oder im Browser, mit
-  großen Knöpfen.
+  großen Knöpfen. Oder in Dragend PC auf der Seite *Streamer* (ab 2.1).
 - **Am Pad,** wenn *Auch am Pad bedienen* an ist: Select halten und dazu gut eine halbe
   Sekunde eine Richtung. Hoch: ein Tod mehr. Runter: einer weniger. Rechts:
   Timer an oder aus. Links: Timer auf null. Das Spiel bekommt die Tasten auch.
@@ -5369,7 +5369,7 @@ Farbwählern, Vorschau, Kontrast-Warnung, Export und Import (siehe 8g-2).
 Was die Verwaltung im Browser kann, als eigenes Programm – und dazu ein
 paar Dinge, die ein Programm besser kann.
 
-**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v2.0](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.0) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
+**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v2.1](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.1) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
 einzelne Datei, keine Installation. Windows warnt beim ersten Start
 womöglich („unbekannter Herausgeber“): *Weitere Informationen →
 Trotzdem ausführen*. Ohne EXE (auch Linux und Mac): im Ordner
@@ -5572,6 +5572,17 @@ markieren (Strg/Umschalt für mehrere, Strg+A für alle), dann **Strg+C**
 – oder die rechte Maustaste: *Name kopieren*, *Dateiname kopieren*,
 *Alle Namen kopieren*. In der Zwischenablage steht ein Name je Zeile,
 z. B. zum Suchen nach Covern. In der ROM-Liste geht das genauso.
+
+**Streamer (seit Dragend PC 2.1):** die wichtigsten Schalter des Stream-Overlays
+(Abschnitt 12), sobald das Programm mit dem MiSTer verbunden ist. Tasten-Anzeige,
+Timer, Todeszähler und die Bedienung am Pad ein- und ausschalten, wählen, ob der
+Timer von Hand oder mit dem Spiel läuft, den Twitch-Kanal für die Abstimmung
+eintragen, Timer und Tode bedienen. Alles wirkt sofort. *Auf null* fragt beim ersten
+Druck nach. *Adresse für OBS kopieren* legt die Adresse des Overlays in die
+Zwischenablage. Ecken, Größen, Farben und den Szenenwechsel in OBS öffnet
+*Einstellen im Browser*.
+Am MiSTer muss *System → Netzwerk & Stream → Stream-Overlay* an sein, nötig ist
+Dragend ab Build 473. Nach dem Einschalten Dragend neu starten.
 
 **ROMs patchen (seit Dragend PC 2.0):** auf der Seite *ROMs* der Knopf *ROM
 patchen …*. Eigenes Spiel und Patch wählen (IPS, UPS oder BPS, auch in einer

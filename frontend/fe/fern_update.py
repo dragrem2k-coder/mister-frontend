@@ -18,10 +18,15 @@ import os
 import threading
 import time
 
+from fe import virtuelle_tastatur as VTAST
+
 VCS = "/dev/vcs"
 AKTIV = "/sys/class/tty/tty0/active"
 VERFAELLT = 30                       # so lange darf der Auftrag liegen
 WARTEN_AM_ENDE = 120                 # dann geht es auch ohne Taste zurueck
+# Name -> (Code der Tastatur, Zeichen fuer den Notweg)
+CODES = {"hoch": 103, "runter": 108, "links": 105, "rechts": 106,
+         "enter": 28, "esc": 1}
 TASTEN = {"hoch": b"\x1b[A", "runter": b"\x1b[B", "links": b"\x1b[D",
           "rechts": b"\x1b[C", "enter": b"\n", "esc": b"\x1b"}
 
@@ -60,6 +65,7 @@ class FernUpdate(object):
     def __init__(self, fertig_datei, uhr=time.monotonic):
         self.fertig_datei, self.uhr = fertig_datei, uhr
         self._sperre = threading.Lock()
+        self._tippen = threading.Lock()      # eine Taste nach der anderen
         self.zustand, self.t, self.code = "aus", 0.0, ""
         self.fern = False
 
@@ -90,15 +96,25 @@ class FernUpdate(object):
         return raus
 
     def taste(self, name):
-        """Nur waehrend update_all laeuft, und nur diese paar."""
-        import fcntl
-        import termios
+        """Nur waehrend update_all laeuft, und nur diese paar.
+
+        Build 479: ueber die virtuelle Tastatur. Eine Pfeiltaste ist auf
+        der Konsole drei Zeichen lang. update_all liest beim Countdown
+        eines und verwirft, was danach kommt (tty.setraw). Einzeln
+        eingespeist blieb vom Pfeil nur das erste uebrig, von einer
+        Tastatur kommen alle drei auf einmal."""
         if name not in TASTEN:
             raise ValueError("nicht erlaubt")
         nr = konsole()
         with self._sperre:
             if self.zustand != "laeuft" or not nr:
                 raise ValueError("laeuft nicht")
+        with self._tippen:
+            if VTAST.senden(CODES[name]):
+                return
+        # kein /dev/uinput: der alte Weg, fuer Enter und Esc reicht er
+        import fcntl
+        import termios
         with open("/dev/tty%d" % nr, "r+b", buffering=0) as tty:
             for b in TASTEN[name]:
                 fcntl.ioctl(tty.fileno(), termios.TIOCSTI, bytes([b]))

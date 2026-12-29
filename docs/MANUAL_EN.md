@@ -4183,7 +4183,7 @@ corner (*Ecke*) and size (*Größe*).
 Switch on either one at `/admin` under *Timer und Todeszähler*.
 
 - **Use them** at `http://<MiSTer-IP>:8080/steuern` on your phone or in the
-  browser, with large buttons.
+  browser, with large buttons. Or in Dragend PC on the page *Streamer* (from 2.1).
 - **On the pad,** if *Auch am Pad bedienen* is on: hold Select and add a direction for
   a good half second. Up: one more death. Down: one less. Right: timer on or
   off. Left: timer to zero. The game receives the buttons as well.
@@ -4872,7 +4872,7 @@ pickers, preview, contrast warning, export and import (see 8g-2).
 What the browser management can do, as a program of its own – plus a
 few things a program does better.
 
-**Download:** [Dragend-PC.exe in its own release pc-v2.0](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.0) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
+**Download:** [Dragend-PC.exe in its own release pc-v2.1](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.1) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
 installation. Windows may warn on the first start ("unknown publisher"):
 *More info → Run anyway*. Without the EXE (also Linux and Mac): in the
 `pc_tools` folder run `python3 dragend_pc.py` (plus `pip install pillow
@@ -5066,6 +5066,16 @@ list (Ctrl/Shift for several, Ctrl+A for all), then **Ctrl+C** – or
 right-click: *Copy name*, *Copy file name*, *Copy all names*. The
 clipboard holds one name per line, e.g. for searching covers. The ROM
 list works the same way.
+
+**Streamer (since Dragend PC 2.1):** the main switches of the stream overlay
+(section 12), once the program is connected to the MiSTer. Switch the button
+display, timer, death counter and pad control on and off, choose whether the timer
+runs by hand or with the game, enter the Twitch channel for the vote, and use timer
+and deaths. Everything takes effect at once. *Reset* asks on the first press. *Copy
+address for OBS* puts the address of the overlay on the clipboard. *Settings in the
+browser* opens corners, sizes, colours and the scene change in OBS.
+On the MiSTer, *System → Network & stream → Stream overlay* has to be on, and Dragend
+has to be build 473 or later. Restart Dragend after switching it on.
 
 **Patching ROMs (since Dragend PC 2.0):** the button *Patch a ROM …* on the page
 *ROMs*. Choose your own game and the patch (IPS, UPS or BPS, also inside a ZIP),

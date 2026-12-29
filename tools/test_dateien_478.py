@@ -114,6 +114,18 @@ if sys.platform != "win32":
         == ["nicht erlaubt", "nicht erlaubt", "laeuft nicht"])
 u.beginnt()
 ok("aus dem Menue am Fernseher: nicht fern", not u.fern)
+
+# Build 479: die Tasten kommen von der virtuellen Tastatur
+getippt, senden_echt = [], FU.VTAST.senden
+FU.VTAST.senden = lambda code, *a, **k: getippt.append(code) or True
+for x in ("hoch", "runter", "links", "rechts", "enter", "esc"):
+    u.taste(x)
+ok("jede Taste einmal, als Taste und nicht als Zeichen", getippt
+   == [103, 108, 105, 106, 28, 1], getippt)
+ok("auch dann nichts Fremdes", grund(u.taste, "rm") == "nicht erlaubt"
+   and len(getippt) == 6, getippt)
+ok("jede Taste hat beide Wege", set(FU.CODES) == set(FU.TASTEN))
+FU.VTAST.senden = senden_echt
 u.endet()
 
 print("Teil 3: im Frontend")
