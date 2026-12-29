@@ -67,6 +67,7 @@ echo [2/3] Packen ...
     --hidden-import dragend_pc_stream ^
     --hidden-import dragend_pc_erfolge ^
     --hidden-import dragend_pc_lesen ^
+    --hidden-import dragend_pc_merken ^
     --hidden-import dragend_town_pc ^
     dragend_pc.py
 if errorlevel 1 (

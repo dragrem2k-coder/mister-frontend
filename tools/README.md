@@ -16863,3 +16863,13 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   Browser auf: Die Seite weist Programme ab, und das wird nicht umgangen.
 - PRUEFUNG: `test_dragend_pc_erfolge.py`, `test_dragend_pc_lesen.py`, je mit
   `[Bilderordner] [de|en]`.
+
+## Nachtrag Dragend PC 2.3
+
+- `dragend_pc_merken.py`: Listen je MiSTer (Adresse), Art und System als JSON neben
+  den Einstellungen (`listen/`). Gueltig nur fuer denselben Build und dieselben
+  Ordner. Eigene Aenderungen traegt `spiel_weg()` / `cover_da()` nach, alles andere
+  vergisst die Liste (`_me_lauf()`, `me_datei()`), auch schon vor dem Lauf.
+- Der MiSTer merkt sich die Spiele fuer `/api/lesen` 120 s. Wer eben erst gefragt
+  hat, bekaeme alte Namen und wuerde sie behalten, deshalb gleicht `_lesen()` ab.
+- PRUEFUNG: `test_dragend_pc_merken.py [Bilderordner] [de|en]`.

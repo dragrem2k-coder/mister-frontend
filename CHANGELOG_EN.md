@@ -13,6 +13,10 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **Dragend PC 2.3: it remembers the lists from the MiSTer.** ROMs, covers and
+  manuals are there at once, even after restarting the program. *Read again* reads
+  the chosen system afresh, with the time of the last reading next to it. What you
+  change with the program is updated by itself.
 - **Dragend PC 2.2: new page *Achievements*.** All games you played with
   RetroAchievements, and for each game all achievements with their icons. Switch
   between softcore and hardcore, between unlocked and locked. You can search and

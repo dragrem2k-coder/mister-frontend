@@ -140,11 +140,10 @@ class Lesen(object):
     def lesen_anfang(self):
         self.le_ordner = os.path.join(tempfile.gettempdir(),
                                       "Dragend-PC-Anleitungen")
-        self.le_listen = {}          # System -> Liste vom MiSTer
-        self.le_host = self.le_an = None
+        self.le_alle = None          # die Liste des Systems
+        self.le_an = None
         self.le_gezeigt = []
         self.le_holt = False
-        self.le_nummer = 0
 
     def _seite_lesen(self, s):
         ctk, t, F = self.ctk, self.t, self.F
@@ -177,6 +176,8 @@ class Lesen(object):
         self.le_k_kb = self._knopf(z, t["le_kultboy"], self.le_kultboy,
                                    width=200)
         self.le_k_kb.pack(side="left", padx=10)
+        self.me_leiste(z, "lesen", lambda: self._le_holen(True)).pack(
+            side="right")
         self.le_info = self._label(k, "", 12, farbe=F["leise"], anchor="w",
                                    justify="left")
         self.le_info.pack(side="bottom", fill="x", padx=12)
@@ -198,11 +199,8 @@ class Lesen(object):
         """Beim Oeffnen der Seite."""
         t = self.t
         host = self.klient.host if self.klient is not None else None
-        if host != self.le_host:
-            self.le_host, self.le_listen = host, {}
-            self.le_nummer += 1
         if host is None or self.mister_build < AB_BUILD:
-            self.le_an = None
+            self.le_an = self.le_alle = None
             self.le_info.configure(text=t["le_erst" if host is None
                                           else "le_build"])
             self.le_zeigen(False)
@@ -223,23 +221,17 @@ class Lesen(object):
         if merken:
             self.einst["le_sys"] = s["name"]
             self.einst_sichern()
-        sk, klient, nummer = s["key"], self.klient, self.le_nummer
-        if sk in self.le_listen:
-            self.le_zeigen()
-            return
-        self.le_info.configure(text=self.t["le_laedt"])
-        self.le_zeigen(False)
+        if not self._le_holen():
+            self.le_alle = None
+            self.le_info.configure(text=self.t["le_laedt"])
+            self.le_zeigen(False)
 
+    def _le_holen(self, neu=False):
         def fertig(liste):
-            if nummer == self.le_nummer:
-                self.le_listen[sk] = liste
-                if sk == self.le_an:
-                    self.le_zeigen()
-
-        def fehler(e):
-            if nummer == self.le_nummer and sk == self.le_an:
-                self._le_fehler(e)
-        self.hintergrund(lambda: klient.lesen(sk), fertig, fehler)
+            self.le_alle = liste
+            self.le_zeigen()
+        return self.me_laden("lesen", self.le_sys, fertig, neu,
+                             self._le_fehler)
 
     def _le_fehler(self, e):
         if isinstance(e, (NETZ.PinNoetig, NETZ.Gesperrt)):
@@ -253,7 +245,7 @@ class Lesen(object):
 
     # ------------------------------------------------------ Anzeige
     def le_zeigen(self, text=True):
-        b, alle = self.le_baum, self.le_listen.get(self.le_an)
+        b, alle = self.le_baum, self.le_alle
         b.delete(*b.get_children())
         self.le_gezeigt = gefiltert(alle or (), self.le_suche.get(),
                                     self.le_nur.get())
@@ -315,7 +307,10 @@ class Lesen(object):
         def fehler(e):
             self.le_holt = False
             self._le_knoepfe()
-            self._le_fehler(e)
+            if str(e) in ("nicht da", "nicht erlaubt"):
+                self.me_fehler(e, lambda: self._le_holen(True))
+            else:
+                self._le_fehler(e)
         self.hintergrund(arbeit, fertig, fehler)
 
     def le_kultboy(self):

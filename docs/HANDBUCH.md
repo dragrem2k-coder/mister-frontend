@@ -5374,7 +5374,7 @@ Was die Verwaltung im Browser kann, als eigenes Programm – und dazu ein
 paar Dinge, die ein Programm besser kann. Schritt für Schritt mit Bildern:
 [Dragend mit dem PC einrichten (PDF)](Dragend_mit_dem_PC.pdf).
 
-**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v2.2](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.2) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
+**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v2.3](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.3) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
 einzelne Datei, keine Installation. Windows warnt beim ersten Start
 womöglich („unbekannter Herausgeber“): *Weitere Informationen →
 Trotzdem ausführen*. Ohne EXE (auch Linux und Mac): im Ordner
@@ -5610,6 +5610,18 @@ All auf die Karte. Die geholten Dateien liegen im Temp-Ordner und verschwinden n
 sieben Tagen.
 *Heft-Tests im Browser* öffnet das Spiel bei kultboy.com. Das geht im Browser und
 nicht im Programm, weil die Seite Programme abweist (Abschnitt 8j-3).
+
+**Gemerkte Listen (seit Dragend PC 2.3):** *Cover*, *ROMs* und *Anleitungen &
+Tests* lesen jedes System nur einmal vom MiSTer. Danach steht die Liste sofort da,
+auch beim nächsten Start des Programms. Neben *Neu einlesen* steht, von wann sie
+ist. Hochladen, Löschen, neue Cover und Änderungen unter *Dateien auf dem MiSTer*
+übernimmt das Programm selbst. Nach einem Update All im Programm, nach einem neuen
+Build und wenn eine Platte dazukommt, liest es neu. Kommen Spiele auf anderem Weg
+auf den MiSTer, hilft *Neu einlesen*.
+
+**Sprache:** Beim ersten Start gilt die Sprache von Windows. Beim Verbinden
+übernimmt das Programm die Sprache, die in Dragend eingestellt ist, zu sehen ab dem
+nächsten Start.
 
 **ROMs patchen (seit Dragend PC 2.0):** auf der Seite *ROMs* der Knopf *ROM
 patchen …*. Eigenes Spiel und Patch wählen (IPS, UPS oder BPS, auch in einer

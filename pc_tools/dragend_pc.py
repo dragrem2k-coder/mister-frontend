@@ -85,11 +85,12 @@ import dragend_pc_seiten as SEITEN                       # noqa: E402
 import dragend_pc_stream as STREAM                       # noqa: E402
 import dragend_pc_erfolge as ERFOLGE                     # noqa: E402
 import dragend_pc_lesen as LESEN                         # noqa: E402
+import dragend_pc_merken as MERKEN                       # noqa: E402
 import dragend_pc_fusion as FUSION                       # noqa: E402
 import dragend_pc_fenster as FENSTER                     # noqa: E402
 import dragend_pc_dateien as DATEIEN                     # noqa: E402
 
-VERSION = "2.2"
+VERSION = "2.3"
 # Ab diesem Frontend-Build kann der MiSTer alles, was das Programm fragt
 # (er meldet seinen Build seit 394 in /api/info). Aelter: Hinweis.
 MINDEST_BUILD = 394
@@ -816,11 +817,13 @@ class Taskleiste(object):
 
 
 
-for _m in (SEITEN, FENSTER, DATEIEN, STREAM, ERFOLGE, LESEN):
+for _m in (SEITEN, FENSTER, DATEIEN, STREAM, ERFOLGE, LESEN,
+           MERKEN):
     for _s, _t in _m.TEXTE.items():
         TEXTE[_s].update(_t)
 SEITEN.Seiten.F = FENSTER.Fenster.F = DATEIEN.Dateien.F = F
 STREAM.Stream.F = ERFOLGE.Erfolge.F = LESEN.Lesen.F = F
+MERKEN.Merken.F = F
 FENSTER.Fenster.groesse = DATEIEN.Dateien.groesse = staticmethod(groesse)
 
 
@@ -863,7 +866,7 @@ def wertungen_sortiert(liste, art):
 
 
 class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
-          ERFOLGE.Erfolge, LESEN.Lesen):
+          ERFOLGE.Erfolge, LESEN.Lesen, MERKEN.Merken):
     TAKT_MS = 250
     titel = TITEL
     town_pfad = None                 # Einstellungen des Town-Fensters
@@ -918,6 +921,7 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
         self.stream_anfang()
         self.erfolge_anfang()
         self.lesen_anfang()
+        self.merken_anfang()
         ctk.set_appearance_mode("dark")
         try:
             root.configure(fg_color=F["bg"])
@@ -1565,7 +1569,9 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
         links.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
         self.cv_fehlend_titel = self._label(links, t["ohne_cover"] % "–",
                                             14, True, farbe="#c8c1ee")
-        self.cv_fehlend_titel.pack(anchor="w", padx=14, pady=(12, 4))
+        self.cv_fehlend_titel.pack(anchor="w", padx=14, pady=(12, 0))
+        self.me_leiste(links, "cover", self.cv_neu_lesen).pack(
+            fill="x", padx=14, pady=(0, 6))
         zz = ctk.CTkFrame(links, fg_color="transparent")
         zz.pack(fill="x", padx=12, pady=(0, 6))
         self.cv_art = ctk.CTkSegmentedButton(
@@ -1686,6 +1692,8 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
                      text_color=F["text"]).pack(side="right")
         self._label(z, t["suchen_feld"], 12, farbe=F["leise"]).pack(
             side="right", padx=6)
+        self.me_leiste(links, "rom", lambda: self.rom_liste_laden(
+            True)).pack(fill="x", padx=14, pady=(0, 6))
         rahmen, self.rom_baum = self._baum(links, (
             ("spiel", t["c_spiel"], 200, True),
             ("ordner", t["c_ordner"], 110, True),
@@ -1973,6 +1981,8 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
             self.mi_stand_laden()
         elif self.seite == "cover":
             self.cv_stand_laden()
+        elif self.seite == "rom":
+            self.rom_liste_laden(nur_neues=True)
         elif self.seite == "stat":
             self.stat_laden()
         elif self.seite == "wert":
@@ -2340,22 +2350,31 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
         """Anderes System: Stand holen, alten Vorschlag verwerfen."""
         self.cv_alle_spiele = None
         self.cf_zu()
-        self.cv_stand_laden()
+        if not self.cv_stand_laden():
+            # nicht die Spiele des vorigen Systems stehen lassen
+            for x in (self.cv_k_spiele, self.cv_k_mit, self.cv_k_fehlen):
+                x.configure(text="–")
+            self.cv_k_balken.set(0)
+            self.cv_fehlend = []
+            self.cv_filtern()
         if self.cover_zeilen:
             self.cover_zeilen = []
             self.cv_baum.delete(*self.cv_baum.get_children())
             self.cv_info.configure(text="")
             self.cv_k_hoch.configure(state="disabled")
 
-    def cv_stand_laden(self):
-        s = self._sys(self.cv_sys)
-        if s is None or self.klient is None:
+    def cv_neu_lesen(self):
+        """Der Knopf "Neu einlesen"."""
+        if self.cv_stand_laden(True) or self.klient is None:
             return
-        k = self.klient
+        if self.cv_art.get() == self.t["cv_alle"]:
+            self._cv_alle_laden()
+        else:
+            self.cv_alle_spiele = None
 
+    def cv_stand_laden(self, neu=False):
+        """-> True: Der Stand war gemerkt und steht schon da."""
         def fertig(st):
-            if self._sys(self.cv_sys) is not s:
-                return                       # inzwischen anderes System
             t = self.t
             fehlen = st["spiele"] - st["mit"]
             self.cv_k_spiele.configure(text=str(st["spiele"]))
@@ -2372,7 +2391,7 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
                     text="" if st.get("boxart") else t["boxart_keins"])
             self.cv_fehlend = list(st.get("fehlend") or [])
             self.cv_filtern()
-        self.hintergrund(lambda: k.cover_stand(s["key"]), fertig)
+        return self.me_laden("cover", self.cv_sys, fertig, neu)
 
     def cv_fehlend_klick(self, e):
         zeile = self.cv_fbaum.identify_row(e.y)
@@ -2430,8 +2449,10 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
                 spiel.get("anzeige") or spiel["name"])
             self.cv_meld.configure(text="")
             self.cv_text.configure(text=self.letzte_meldung)
+            self.merker.cover_da(self.me_host(k), s["key"], spiel["name"])
             self.cv_stand_laden()
-        self.hintergrund(arbeit, fertig)
+        self.hintergrund(arbeit, fertig, lambda e: self.me_fehler(
+            e, self.cv_neu_lesen))
 
     def cv_pfade(self, pfade):
         s = self._sys(self.cv_sys)
@@ -2492,6 +2513,7 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
         if s is None or not self._bereit():
             return
         k = self.klient
+        self.me_vergessen("cover", s["key"])
         self.hintergrund(lambda: k.boxart_laden(s["key"]),
                          lambda _e: self._boxart_takt())
 
@@ -2508,6 +2530,7 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
                 self._boxart_poll = self.root.after(2000, self._boxart_takt)
             else:
                 self.cv_boxinfo.configure(text=self.t["boxart_fertig"])
+                self.me_vergessen("cover")
                 self.cv_stand_laden()
         self.hintergrund(k.boxart_stand, fertig)
 
@@ -2523,21 +2546,17 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
             self.rom_liste = []
             self.rom_info.configure(text="")
             self.rom_k_hoch.configure(state="disabled")
-        self.rom_liste_laden()
+        if not self.rom_liste_laden():
+            self.rom_spiele = []             # nicht die des vorigen Systems
+            self._rom_zeigen()
 
-    def rom_liste_laden(self):
-        """Die ROMs des gewaehlten Systems vom MiSTer holen."""
-        s = self._sys(self.rom_sys)
-        if s is None or self.klient is None:
-            return
-        k = self.klient
-
+    def rom_liste_laden(self, neu=False, nur_neues=False):
+        """Die ROMs des gewaehlten Systems: gemerkt oder vom MiSTer."""
         def fertig(spiele):
-            if self._sys(self.rom_sys) is not s:
-                return                       # inzwischen anderes System
             self.rom_spiele = spiele
             self._rom_zeigen()
-        self.hintergrund(lambda: k.spiele(s["key"]), fertig)
+        return self.me_laden("rom", self.rom_sys, fertig, neu,
+                             nur_neues=nur_neues)
 
     def _rom_zeigen(self):
         if not hasattr(self, "rom_baum"):
@@ -2554,8 +2573,9 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
                 x.get("anzeige") or x["name"], x.get("ordner") or "",
                 groesse(x.get("groesse") or 0)))
         if not self.rom_spiele:
-            b.insert("", "end", iid="leer", values=(self.t["keine_roms"],
-                                                    "", ""),
+            b.insert("", "end", iid="leer", values=(
+                self.t["me_liest" if self.me_liest("rom", self.rom_sys)
+                       else "keine_roms"], "", ""),
                      tags=("leise",))
         n = len(self.rom_spiele)
         self.rom_titel.configure(text=self.t["im_system"] % (
@@ -2581,7 +2601,11 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
             self.letzte_meldung = self.t["startet"] % (x.get("anzeige")
                                                        or x["name"])
             self.rom_hinweis.configure(text=self.letzte_meldung)
-        self.hintergrund(lambda: k.starten(s["key"], x["pfad"]), fertig)
+        self.hintergrund(lambda: k.starten(s["key"], x["pfad"]), fertig,
+                         self._rom_fehler)
+
+    def _rom_fehler(self, e):
+        self.me_fehler(e, lambda: self.rom_liste_laden(True))
 
     def rom_loeschen(self, bestaetigt=None):
         """In den Papierkorb des Laufwerks (wiederherstellbar ueber die
@@ -2601,8 +2625,11 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
         def fertig(_e):
             self.letzte_meldung = self.t["geloescht"] % x["datei"]
             self.rom_hinweis.configure(text=self.letzte_meldung)
+            self.merker.spiel_weg(self.me_host(k), s["key"], x["pfad"],
+                                  x["name"])
             self.rom_liste_laden()
-        self.hintergrund(lambda: k.loeschen(s["key"], x["pfad"]), fertig)
+        self.hintergrund(lambda: k.loeschen(s["key"], x["pfad"]), fertig,
+                         self._rom_fehler)
 
     def rom_pfade(self, pfade):
         s = self._sys(self.rom_sys)
@@ -2869,7 +2896,24 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
                 "rom": (self.rom_balken, self.rom_text, self.rom_meld,
                         self.rom_k_stopp)}[art]
 
+    def _me_lauf(self, art, lauf):
+        """Was dieser Lauf aendert, neu lesen. Vor dem Start und danach:
+        Dazwischen kann das Programm zugehen."""
+        if art == "rom":
+            self.me_vergessen(None, lauf.sk, lauf.klient)
+        elif art == "cover":
+            self.me_vergessen("cover", lauf.sk, lauf.klient)
+        elif art == "komplett":
+            self.me_vergessen("cover", None, lauf.klient)
+        elif art == "sd":
+            # Cover auf einer Karte: Welcher MiSTer sie bekommt, weiss
+            # niemand
+            self.merker.vergessen(None, "cover")
+        elif art in ("karte", "fusion"):
+            self.merker.vergessen()
+
     def _lauf_starten(self, art, lauf):
+        self._me_lauf(art, lauf)
         self.lauf, self.lauf_art = lauf, art
         for k in (self.mi_k_start, self.mi_k_auftrag, self.cv_k_hoch,
                   self.rom_k_hoch, self.mi_k_komplett, self.ka_k_start,
@@ -2926,6 +2970,7 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
 
     def _lauf_ende(self, art, st, lauf=None):
         t = self.t
+        self._me_lauf(art, lauf)
         if art in ("karte", "sd", "sich", "pruefen", "vorher", "mfvorher",
                    "fusion"):
             if art == "mfvorher":

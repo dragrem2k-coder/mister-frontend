@@ -576,6 +576,11 @@ SEITEN = [
          "manuals (page @S:cover@). <i>Magazine reviews in the browser</i> "
          "opens kultboy.com with reviews from old German game "
          "magazines.")),
+  ("p", ("Cover, ROMs und Anleitungen merkt sich das Programm. Hast du Spiele "
+         "auf anderem Weg auf den MiSTer kopiert, klick auf <i>Neu "
+         "einlesen</i>.",
+         "The program remembers covers, ROMs and manuals. If you copied games "
+         "to the MiSTer another way, click <i>Read again</i>.")),
  ], "erfolge"),
 
  (("Streamen und Dragend Town", "Streaming and Dragend Town"), [

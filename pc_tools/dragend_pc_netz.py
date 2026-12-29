@@ -16,6 +16,7 @@ import json
 import os
 import socket
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
 
@@ -47,6 +48,10 @@ class Veraltet(Fehler):
 # der MiSTer die Ordner von der kalten Platte, am Geraet bis 43 s gemessen.
 # Mit den ueblichen 30 s fragte das Programm mittendrin noch einmal.
 WARTEN_LISTE = 150
+# Fuer diese beiden Fragen merkt sich der MiSTer die Spiele 120 s lang
+# (SPIELE_MERKEN in fe/verwaltung.py): (Host, Port, System) -> zuletzt
+# gefragt. Wer bald darauf fragt, bekommt vielleicht alte Namen.
+GEFRAGT = {}
 
 
 class Klient(object):
@@ -202,10 +207,12 @@ class Klient(object):
 
     # Cover
     def cover_stand(self, sk):
-        return self.json("GET", "/api/cover_stand?sys=" + quote(sk))
+        return self.json("GET", "/api/cover_stand?sys=" + quote(sk),
+                         warten=WARTEN_LISTE)
 
     def cover_fehlend(self, sk, von, anzahl):
         """Build 417: die Spiele ohne Cover in Teilen (kurze Anfragen)."""
+        GEFRAGT[self.host, self.port, sk] = time.monotonic()
         return self.json("GET", "/api/cover_fehlend?sys=%s&von=%d&anzahl=%d"
                          % (quote(sk), int(von), int(anzahl)))
 
@@ -345,6 +352,7 @@ class Klient(object):
 
     # Build 480: Anleitungen und Heft-Tests
     def lesen(self, sk):
+        GEFRAGT[self.host, self.port, sk] = time.monotonic()
         return self.json("GET", "/api/lesen?sys=" + quote(sk),
                          warten=WARTEN_LISTE)
 

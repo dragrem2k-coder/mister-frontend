@@ -13,6 +13,10 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Dragend PC 2.3: Es merkt sich die Listen vom MiSTer.** ROMs, Cover und
+  Anleitungen stehen sofort da, auch nach einem Neustart des Programms. *Neu
+  einlesen* liest das gewählte System frisch, daneben steht der Stand. Was du mit
+  dem Programm änderst, trägt es selbst nach.
 - **Dragend PC 2.2: neue Seite *Erfolge*.** Alle Spiele, die du mit
   RetroAchievements gespielt hast, und je Spiel alle Erfolge mit Icon. Umschalten
   zwischen Softcore und Hardcore, zwischen geschafft und nicht geschafft. Dazu

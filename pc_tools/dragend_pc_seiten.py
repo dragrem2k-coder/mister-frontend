@@ -610,7 +610,12 @@ class Seiten(object):
         t, b = self.t, self.cv_fbaum
         alle = self.cv_art.get() == t["cv_alle"]
         if alle and self.cv_alle_spiele is None:
-            self._cv_alle_laden()
+            if not self._cv_alle_laden():
+                self.cv_liste = []
+                b.delete(*b.get_children())
+                b.insert("", "end", iid="leer", tags=("leise",), values=(
+                    t["me_liest"] if self.me_liest("alle", self.cv_sys)
+                    else "–", "", ""))
             return
         quelle = self.cv_alle_spiele if alle else self.cv_fehlend
         such = self.cv_such.get().strip().lower()
@@ -628,19 +633,16 @@ class Seiten(object):
                 t["bild_waehlen" if x["pfad"] in fehlt else "cv_ansehen"]))
         if not self.cv_liste:
             b.insert("", "end", iid="leer", values=(
-                t["alle_da"] if not alle and not such else "–", "", ""),
+                t["me_liest"] if self.me_liest("cover", self.cv_sys) else
+                t["alle_da"] if not alle and not such
+                and self._sys(self.cv_sys) else "–", "", ""),
                 tags=("leise",))
 
     def _cv_alle_laden(self):
-        s, k = self._sys(self.cv_sys), self.klient
-        if s is None or k is None:
-            return
-
         def fertig(liste):
-            if self._sys(self.cv_sys) is s:
-                self.cv_alle_spiele = liste
-                self.cv_filtern()
-        self.hintergrund(lambda: k.spiele(s["key"]), fertig)
+            self.cv_alle_spiele = liste
+            self.cv_filtern()
+        return self.me_laden("alle", self.cv_sys, fertig)
 
     def _cv_bild(self, daten, breite=230, hoehe=300):
         """Bytes -> CTkImage, passend verkleinert. None: kein Bild."""
@@ -789,6 +791,8 @@ class Seiten(object):
 
         def fertig(_e):
             self.letzte_meldung = self.t[text]
+            self.merker.cover_da(self.me_host(k), cf["sys"],
+                                 cf["spiel"]["name"])
             self.cv_stand_laden()
             if self.cf is cf:
                 cf["laeuft"], cf["neu"] = False, None
@@ -802,7 +806,7 @@ class Seiten(object):
                 cf["laeuft"] = False
                 cf["ok"].configure(state="normal" if cf["neu"]
                                    else "disabled")
-            self._fehler_zeigen(e)
+            self.me_fehler(e, self.cv_neu_lesen)
         self.hintergrund(lambda: k.cover_hochladen(
             cf["sys"], cf["spiel"]["pfad"], daten), fertig, fehler)
 

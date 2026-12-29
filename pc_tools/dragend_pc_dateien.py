@@ -485,12 +485,16 @@ class Dateien(object):
         lauf.starten()
 
         def blick():
-            if not self._offen(d):
-                lauf.anhalten()              # Fenster zu
-                return
             # erst fragen, ob er laeuft: Sonst ist der Stand aelter als
             # das Ende
             laeuft, st = lauf.laeuft(), lauf.stand()
+            if not laeuft and hasattr(lauf, "wohin"):
+                self.me_datei(lauf.k, lauf.wohin)
+            if not self._offen(d):
+                lauf.anhalten()              # Fenster zu
+                if laeuft:
+                    self.root.after(150, blick)
+                return
             n, g = st["bytes_fertig"], st["bytes_gesamt"]
             d["balken"].set(min(1.0, n / float(g)) if g else 0)
             if laeuft:
@@ -557,6 +561,10 @@ class Dateien(object):
     def _da_hin(self, dateien, ordner, schon, ersetzen, antwort):
         d, t = self.da, self.t
         lauf = HinLauf(self.klient, d["lw"], dateien, ordner, ersetzen)
+        lauf.wohin = {wo for _d, wo, _n in dateien} | {
+            _verbinden(wo, n) for wo, n in ordner}
+        # auch jetzt schon: Das Programm kann dazwischen zugehen
+        self.me_datei(lauf.k, lauf.wohin)
 
         def ende(st):
             n = schon + st["fertig"]
@@ -594,15 +602,18 @@ class Dateien(object):
         if gut and fertig and name and name != vorgabe:
             fertig(name)
 
-    def _da_tun(self, arbeit, danach=""):
-        d = self.da
+    def _da_tun(self, arbeit, danach="", pfade=("",)):
+        """pfade: was sich dadurch aendert, "" heisst vielleicht alles."""
+        d, k = self.da, self.klient
 
         def fertig(_e):
+            self.me_datei(k, pfade)
             if self._offen(d):
                 self.letzte_meldung = danach
                 self.da_laden(danach)
 
         def fehler(e):
+            self.me_datei(k, pfade)
             if self._offen(d):
                 self.da_laden()
                 self._da_fehler(e)
@@ -618,14 +629,15 @@ class Dateien(object):
             lambda n: self._da_tun(
                 lambda: k.datei_tun("name", lw=lw, pfad=pfad, name=n),
                 self.t["da_cover"] if pfad.lower().startswith("games/")
-                and not g[0][1] else ""))
+                and not g[0][1] else "", (pfad, _verbinden(d["pfad"], n))))
 
     def da_anlegen(self):
         d, k = self.da, self.klient
         lw, pfad = d["lw"], d["pfad"]
         self._da_eingabe(
             self.t["da_anlegen"], "", lambda n: self._da_tun(
-                lambda: k.datei_tun("ordner", lw=lw, pfad=pfad, name=n)))
+                lambda: k.datei_tun("ordner", lw=lw, pfad=pfad, name=n),
+                pfade=(_verbinden(pfad, n),)))
 
     def da_weg(self, bestaetigt=None):
         d, g, k = self.da, self._da_gewaehlt(), self.klient
@@ -644,7 +656,7 @@ class Dateien(object):
         def arbeit():
             for p in wege:
                 k.datei_tun("weg", lw=lw, pfad=p)
-        self._da_tun(arbeit)
+        self._da_tun(arbeit, pfade=wege)
 
     def da_zurueck(self):
         g, k = self._da_gewaehlt(), self.klient
@@ -750,10 +762,12 @@ class Dateien(object):
             self._ua_text(e.get("zeilen") or [])
         elif z == "fertig" and u["lief"]:
             u["lief"] = False
+            self.me_vergessen()              # es bringt auch Spiele mit
             self._ua_code("ua_fertig", e.get("code"))
         elif u["weg"]:
             # Nach einem Neustart weiss Dragend nichts mehr vom Lauf
             u["lief"] = False
+            self.me_vergessen()
             self._ua_sagen("ua_da", "gruen")
         u["weg"] = False
 
@@ -777,6 +791,7 @@ class Dateien(object):
     def ua_starten(self):
         u, k = self.ua, self.klient
         u["start"].configure(state="disabled")
+        self.me_vergessen()
         u["nr"] += 1
 
         def fertig(_e):

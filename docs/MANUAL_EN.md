@@ -4877,7 +4877,7 @@ What the browser management can do, as a program of its own – plus a
 few things a program does better. Step by step with pictures:
 [Setting up Dragend with the PC (PDF)](Dragend_with_the_PC_EN.pdf).
 
-**Download:** [Dragend-PC.exe in its own release pc-v2.2](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.2) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
+**Download:** [Dragend-PC.exe in its own release pc-v2.3](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.3) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
 installation. Windows may warn on the first start ("unknown publisher"):
 *More info → Run anyway*. Without the EXE (also Linux and Mac): in the
 `pc_tools` folder run `python3 dragend_pc.py` (plus `pip install pillow
@@ -5101,6 +5101,17 @@ ones as on the TV (section 8s-3); the easiest way to get them is Update All. The
 fetched files are in the temp folder and disappear after seven days.
 *Magazine reviews in the browser* opens the game at kultboy.com. This happens in the
 browser and not in the program because the site turns programs away (section 8j-3).
+
+**Remembered lists (since Dragend PC 2.3):** *Covers*, *ROMs* and *Manuals &
+reviews* read each system from the MiSTer only once. After that the list is there
+at once, also the next time you start the program. Next to *Read again* you see how
+old it is. The program takes over uploads, deletions, new covers and changes made
+under *Files on the MiSTer* by itself. It reads again after an Update All run from
+the program, after a new build and when a drive is added. If games get onto the
+MiSTer another way, use *Read again*.
+
+**Language:** on the first start the language of Windows applies. When connecting,
+the program takes over the language set in Dragend; you see it from the next start.
 
 **Patching ROMs (since Dragend PC 2.0):** the button *Patch a ROM …* on the page
 *ROMs*. Choose your own game and the patch (IPS, UPS or BPS, also inside a ZIP),
