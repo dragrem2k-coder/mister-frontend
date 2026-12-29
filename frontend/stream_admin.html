@@ -275,7 +275,10 @@ function fillForm(c){
   $("obs_control_enabled").checked = c.obs_control_enabled===true;
   $("obs_host").value = c.obs_host||"";
   $("obs_port").value = c.obs_port||4455;
-  $("obs_password").value = c.obs_password||"";
+  // Build 480: Der MiSTer gibt das Passwort nicht mehr heraus. Leer
+  // gelassen bleibt das gespeicherte.
+  $("obs_password").placeholder = c.obs_password_da
+    ? "gespeichert, leer = bleibt" : "";
   $("obs_game_scene").value = c.obs_game_scene||"";
   $("obs_frontend_scene").value = c.obs_frontend_scene||"";
 }

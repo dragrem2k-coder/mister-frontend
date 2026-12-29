@@ -43,6 +43,12 @@ class Veraltet(Fehler):
     als dieses Programm (Build 394)."""
 
 
+# So lange darf eine Spieleliste dauern. Direkt nach dem Einschalten liest
+# der MiSTer die Ordner von der kalten Platte, am Geraet bis 43 s gemessen.
+# Mit den ueblichen 30 s fragte das Programm mittendrin noch einmal.
+WARTEN_LISTE = 150
+
+
 class Klient(object):
     """Eine Verbindung je Faden (Keep-Alive), bei Fehlern neu."""
 
@@ -73,10 +79,12 @@ class Klient(object):
             c.close()
             self._lokal.c = None
 
-    def anfrage(self, methode, pfad, body=None, kopf=None, groesse=None):
+    def anfrage(self, methode, pfad, body=None, kopf=None, groesse=None,
+                warten=None):
         """(status, bytes). body: bytes, eine Datei (dann groesse) oder
         None. Netzfehler -> Fehler; 401 -> PinNoetig; 429 -> Gesperrt;
-        sonst nicht 200 -> Fehler mit dem Text des MiSTer."""
+        sonst nicht 200 -> Fehler mit dem Text des MiSTer.
+        warten: Sekunden bis zur Antwort, wenn es laenger dauern darf."""
         k = {"X-Dragend": "1"}
         if self.pin:
             k["X-Dragend-PIN"] = self.pin
@@ -90,6 +98,9 @@ class Klient(object):
             # gleich eine frische Verbindung
             c = self._verbindung(neu=versuch > 0 or not wiederholbar)
             try:
+                if c.sock is None:
+                    c.connect()
+                c.sock.settimeout(warten or self.timeout)
                 c.request(methode, pfad, body=body, headers=k)
                 r = c.getresponse()
                 daten = r.read()
@@ -120,14 +131,14 @@ class Klient(object):
             raise Fehler(text or ("HTTP %d" % r.status), r.status)
         return r.status, daten
 
-    def json(self, methode, pfad, daten=None):
+    def json(self, methode, pfad, daten=None, warten=None):
         body = None
         kopf = None
         if daten is not None:
             body = json.dumps(daten).encode("utf-8")
             kopf = {"Content-Type": "application/json"}
-        return json.loads(self.anfrage(methode, pfad, body, kopf)[1]
-                          .decode("utf-8"))
+        return json.loads(self.anfrage(methode, pfad, body, kopf,
+                                       warten=warten)[1].decode("utf-8"))
 
     # ------------------------------------------------------- Anfragen
     def info(self):
@@ -137,7 +148,8 @@ class Klient(object):
         return self.json("GET", "/api/systeme")
 
     def spiele(self, sk):
-        return self.json("GET", "/api/spiele?sys=" + quote(sk))
+        return self.json("GET", "/api/spiele?sys=" + quote(sk),
+                         warten=WARTEN_LISTE)
 
     def starten(self, sk, pfad):
         return self.json("POST", "/api/start", {"sys": sk, "pfad": pfad})
@@ -310,6 +322,39 @@ class Klient(object):
 
     def update_all_taste(self, taste):
         return self.json("POST", "/api/update_all_taste", {"taste": taste})
+
+    # Build 480: RetroAchievements
+    def erfolge(self, neu=False):
+        return self.json("GET", "/api/erfolge?neu=%d" % bool(neu))
+
+    def erfolge_spiel(self, nr, neu=False):
+        return self.json("GET", "/api/erfolge_spiel?nr=%d&neu=%d" % (
+            int(nr), bool(neu)))
+
+    def ra_symbol(self, name):
+        """Das Icon vom MiSTer, oder None (hat er nicht)."""
+        try:
+            return self.anfrage("GET", "/api/ra_symbol?name="
+                                + quote(name))[1]
+        except Veraltet:
+            raise
+        except Fehler as e:
+            if e.status == 404:
+                return None
+            raise
+
+    # Build 480: Anleitungen und Heft-Tests
+    def lesen(self, sk):
+        return self.json("GET", "/api/lesen?sys=" + quote(sk),
+                         warten=WARTEN_LISTE)
+
+    def spiel_lesen(self, sk, name):
+        return self.json("GET", "/api/spiel_lesen?sys=%s&name=%s" % (
+            quote(sk), quote(name)))
+
+    def anleitung_teil(self, sk, name, von):
+        return self.anfrage("GET", "/api/anleitung?sys=%s&name=%s&von=%d" % (
+            quote(sk), quote(name), int(von)))[1]
 
     def fehlerbericht(self):
         return self.anfrage("GET", "/api/fehlerbericht")[1]

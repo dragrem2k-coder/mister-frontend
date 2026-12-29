@@ -165,6 +165,14 @@ def fetch_ra_progress(username, api_key, timeout=5.0):
     beim ersten echten Test ein Feldname als falsch herausstellt,
     liefert die Funktion einfach eine leere oder unvollstaendige Liste
     statt abzustuerzen."""
+    entries = ra_fortschritt_roh(username, api_key, timeout)
+    return None if entries is None else _ra_fortschritt_lesen(entries)
+
+
+def ra_fortschritt_roh(username, api_key, timeout=5.0):
+    """Die Eintraege, wie RA sie schickt (Build 480 auch fuer
+    fe/pc_erfolge.py), oder None. Bricht es auf einer spaeteren Seite ab,
+    zaehlt, was schon da ist."""
     # BUILD 327: ALLE SEITEN. Die Abfrage liefert ohne Angabe nur die
     # ersten 100 Spiele (Parameter c, hoechstens 500, dazu o = Versatz) -
     # wer mit mehr Spielen zu tun hatte, sah bei den uebrigen nie einen
@@ -181,12 +189,12 @@ def fetch_ra_progress(username, api_key, timeout=5.0):
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 if resp.status != 200:
                     LOG("fetch_ra_progress: HTTP-Status %d" % resp.status)
-                    return None if not entries else _ra_fortschritt_lesen(entries)
+                    return entries or None
                 raw = resp.read()
             data = json.loads(raw)
         except (urllib.error.URLError, TimeoutError, ValueError, OSError) as e:
             LOG("fetch_ra_progress: fehlgeschlagen: %s" % e)
-            return None if not entries else _ra_fortschritt_lesen(entries)
+            return entries or None
         gesamt = None
         if isinstance(data, dict):
             seite = data.get("Results") or data.get("results") or []
@@ -204,7 +212,7 @@ def fetch_ra_progress(username, api_key, timeout=5.0):
         versatz += len(seite)
         if not gesamt or versatz >= gesamt or len(seite) < RA_SEITE:
             break
-    return _ra_fortschritt_lesen(entries)
+    return entries
 
 
 # Build 327: Seitengroesse und Obergrenze fuer fetch_ra_progress().

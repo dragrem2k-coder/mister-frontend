@@ -13,6 +13,22 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **Dragend PC 2.2: new page *Achievements*.** All games you played with
+  RetroAchievements, and for each game all achievements with their icons. Switch
+  between softcore and hardcore, between unlocked and locked. You can search and
+  sort, too.
+- **Dragend PC 2.2: new page *Manuals & reviews*.** Gets the manual of a game from the
+  MiSTer and opens it on the PC. Reviews from old German magazines open at
+  kultboy.com in the browser. Both pages need build 480 on the MiSTer.
+- **Dragend PC 2.2: game lists shortly after switching on.** The program now waits
+  until the MiSTer has read large folders. It used to give up after a minute.
+- **The stream overlay no longer gives away the OBS password.** Until now any device
+  on the home network could ask for it. It stays saved, the settings page only says
+  that there is one. An empty field leaves it as it is.
+- **New guide: [Setting up Dragend with the PC](docs/Dragend_with_the_PC_EN.pdf).**
+  From an empty SD card to a finished MiSTer, with pictures, in English and German.
+  It replaces the quick guide, the beginner's guide and "Installation & Update".
+  The guide for OBS has been rewritten, too.
 - **update_all from the PC: the arrow keys now also work during the countdown.** ↑
   opens the settings of update_all. The key press used to get lost.
 - **Dragend PC 2.1: new page *Streamer*.** Set the button display, timer, death
@@ -1297,7 +1313,7 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
   use the frontend. Under *System → Display & Sound → Christmas
   decoration*: automatic, always on or off (Build 342).
 - **New: the beginner's guide in English** —
-  [`docs/Dragend_Beginners_EN.pdf`](docs/Dragend_Beginners_EN.pdf),
+  `docs/Dragend_Beginners_EN.pdf`,
   the same eleven pages as the German one (Build 342).
 - **Shorter pauses in the work after start-up.** Reading a large cover
   folder now also happens in small portions, collecting the pad in

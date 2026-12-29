@@ -112,7 +112,48 @@ def fernseher():
         BK.Daten, BK.Api, SB.speichern = alt
 
 
-def tracker():
+def menue(sprache):
+    """Hauptseite, Spieleliste und Galerie fuer die Anleitung zum
+    PC-Programm (tools/pc_anleitung_erzeugen.py), in beiden Sprachen."""
+    import fe.settings as S
+    TR.CURRENT_LANG = sprache
+    namen = {"Favoriten": "Favorites", "Weiterspielen": "Continue Playing",
+             "Zuletzt gespielt": "Recently Played",
+             "Sammlungen": "Collections"}
+
+    def englisch(f):
+        """Was in den Beispieldaten deutsch steht."""
+        if sprache == "en":
+            f.cats = [(namen.get(n, n), k, s) for n, k, s in f.cats]
+        return f
+
+    def daten(_system, name):
+        d = dict(SB.META.get(name, {}))
+        if sprache == "en" and "genre" in d:
+            d["genre"] = d["genre"].replace("Rollenspiel", "RPG")
+        return d
+    fm.get_meta = daten
+    for name, ansicht in (("haupt", "kachelwand"), ("liste", "liste"),
+                          ("galerie", "galerie")):
+        if name == "haupt":
+            S.ANSICHT_HAUPT_FILE = os.path.join(SB._TMP, "ansicht_pc.txt")
+            S.ansicht_haupt_schreiben(ansicht)
+            H._zwischenspeicher_leeren()
+            f = englisch(SB.hauptseite(1920, 1080))
+            f._ansicht_haupt = None
+        else:
+            f = englisch(SB.spieleliste(1920, 1080))
+            f.ansicht_setzen(ansicht)
+        f.draw()
+        ablegen(bild(f.fb).resize((1000, 562), Image.LANCZOS).quantize(
+            200, dither=Image.Dither.NONE),
+                "menue_%s_%s.png" % (name, sprache))
+        if name == "haupt":
+            S.ansicht_haupt_schreiben("liste")
+            H._zwischenspeicher_leeren()
+
+
+def tracker(sprache):
     """Hauptseite mit den beiden Zusatzpunkten"""
     f = SB.hauptseite(1920, 1080)
     alle = f.cats[0][1]
@@ -124,7 +165,7 @@ def tracker():
     f.ansicht_haupt_setzen("liste")
     f.draw()
     ablegen(bild(f.fb).resize((1220, 686), Image.LANCZOS)
-            .crop((0, 0, 1220, 560)), "snes_tracker_en.png")
+            .crop((0, 0, 1220, 560)), "snes_tracker_%s.png" % sprache)
 
 
 def verwaltung():
@@ -177,8 +218,10 @@ def main():
     WN.ERZWUNGEN = False
     SB.cover_vorbereiten()
     SB.daten_unterschieben()
-    TR.CURRENT_LANG = "en"
-    tracker()
+    menue("de")
+    tracker("de")
+    menue("en")
+    tracker("en")
     fernseher()
     verwaltung()
 

@@ -215,7 +215,7 @@ app.tn_fenster()
 erg["tn_fenster"] = gestartet
 
 # kleinstes Fenster: die Leiste passt
-root.geometry("960x640")
+root.geometry("960x680")
 warten(lambda: False, 0.5)
 unten = max(b.winfo_rooty() + b.winfo_height() for b in app.nav.values())
 erg["leiste_passt"] = unten <= app.k_suchen.winfo_rooty() - 40

@@ -215,7 +215,7 @@ in question.
 
 - `Help / overview`
 - `Presentation`
-- `Dragend v5.5 - Build 479`
+- `Dragend v5.5 - Build 480`
 - `Secrets`
 - `Credits`
 
@@ -511,6 +511,8 @@ listed here, by the name of the module in the source code.
 - **osd_paket** - Set up, update and remove the Dragend OSD (beta, build 467)
 - **padtest** - The controller test under System -> Input & language (build 335)
 - **pc_dateien** - Files on the SD card, USB drive and network drive, for Dragend PC (build 478)
+- **pc_erfolge** - RetroAchievements for Dragend PC (build 480)
+- **pc_lesen** - Game manuals and magazine reviews for Dragend PC (build 480)
 - **pc_zugriff** - What Dragend PC reads and writes on the MiSTer over the network (build 477)
 - **playtime** - Play time tracking, diary, year in review, milestones
 - **prewarm** - Compute cover thumbnails in advance while idle

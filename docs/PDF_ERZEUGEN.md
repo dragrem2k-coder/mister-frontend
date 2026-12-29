@@ -1,34 +1,39 @@
 # Die PDFs neu erzeugen
 
-Es sind sechs — drei Dokumente in zwei Sprachen: Kurzanleitung,
-Installation und seit Build 338 die Einsteiger-Anleitung (englisch seit
-Build 342). Jedes hat eine HTML-Quelle im selben
-Ordner. Die Einsteiger-Anleitung (beide Sprachen) übernimmt den `<style>`-Block aus
-`anleitung_source.html` Zeichen für Zeichen und hängt eigene Klassen an. **Änderungen gehören in die HTML-Datei,
-nicht in die PDF.**
+Achtzehn PDFs, neun Anleitungen in zwei Sprachen. Jede hat eine HTML-Quelle im
+selben Ordner. **Änderungen gehören in die Quelle, nicht in die PDF.**
 
-| PDF | Quelle | Inhalt |
+## Die Anleitung für den Anfang und OBS (seit Build 480)
+
+| PDF | Quelle, erzeugt | Inhalt |
 |---|---|---|
-| `Dragend_Anleitung.pdf` | `anleitung_source.html` | 5 Seiten: Titel, Tastatur, Joypad, Funktionen, Ansichten & Cover |
-| `Dragend_Manual_EN.pdf` | `manual_source_en.html` | dasselbe auf Englisch |
-| `Installation_und_Update.pdf` | `installation_source.html` | 4 Seiten: Übersicht, Installation, nach der Installation, Update & Hilfe |
-| `Installation_and_Update_EN.pdf` | `installation_source_en.html` | dasselbe auf Englisch |
-| `Dragend_Einsteiger.pdf` | `einsteiger_source.html` | 13 Seiten: was das Frontend kann und jede Einstellung im Systemmenü erklärt |
-| `Dragend_Beginners_EN.pdf` | `einsteiger_source_en.html` | dasselbe auf Englisch (Build 342) |
+| `Dragend_mit_dem_PC.pdf` | `dragend_mit_dem_pc_source.html` | von der leeren SD-Karte bis zum fertigen MiSTer |
+| `Dragend_with_the_PC_EN.pdf` | `dragend_with_the_pc_source_en.html` | dasselbe auf Englisch |
+| `Dragend_OBS_Einrichtung_DE.pdf` | `obs_source.html` | Stream-Overlay und Szenenwechsel |
+| `Dragend_OBS_Setup_EN.pdf` | `obs_source_en.html` | dasselbe auf Englisch |
+
+Alle vier kommen aus `tools/pc_anleitung_erzeugen.py`. Dort steht jeder Satz
+deutsch und englisch nebeneinander, die Versionen holt es sich selbst.
+`tools/test_doku_englisch.py` merkt, wenn die HTML-Dateien nicht dazu passen.
 
 ```bash
-CHROME=chromium   # oder der Pfad zu deinem Chromium/Chrome
+python3 tools/pc_anleitung_erzeugen.py       # -> vier HTML-Dateien
 
-for p in anleitung_source:Dragend_Anleitung \
-         installation_source:Installation_und_Update \
-         manual_source_en:Dragend_Manual_EN \
-         installation_source_en:Installation_and_Update_EN \
-         einsteiger_source:Dragend_Einsteiger \
-         einsteiger_source_en:Dragend_Beginners_EN; do
+CHROME=chromium   # oder der Pfad zu deinem Chromium/Chrome
+for p in dragend_mit_dem_pc_source:Dragend_mit_dem_PC \
+         dragend_with_the_pc_source_en:Dragend_with_the_PC_EN \
+         obs_source:Dragend_OBS_Einrichtung_DE \
+         obs_source_en:Dragend_OBS_Setup_EN \
+         snes_tracker_source:Einrichtung_SNES_Tracker_SMW_Hacks \
+         secret_codes_source:Geheimcodes_Hinweise; do
   "$CHROME" --headless --disable-gpu --no-sandbox --no-pdf-header-footer \
       --print-to-pdf="docs/${p##*:}.pdf" "file://$PWD/docs/${p%%:*}.html"
 done
 ```
+
+Die Bilder darin sind echt, die Daten darauf erfunden: `pc_*.png` macht
+`tools/bilder_pc.py` (Dragend PC, braucht Windows), `menue_*.png` macht
+`tools/bilder_en.py`.
 
 ## Dragend Town: Einrichtung und Mitspieler (seit Build 407)
 
@@ -79,7 +84,7 @@ node /tmp/town_pdf.js "$PWD/docs/server_linux_source.html" docs/Dragend_Server_L
 ```bash
 python3 tools/liste_erzeugen.py              # beide Funktionslisten (md, html)
 python3 tools/system_pdf_erzeugen.py --pdf   # das Systemmenü, beide Sprachen
-python3 tools/pdf_en_erzeugen.py             # die übrigen sechs
+python3 tools/pdf_en_erzeugen.py             # die übrigen englischen
 ```
 
 Die Übersetzungen stehen in `frontend/fe/system_texte_en.py` (Systemmenü, seit
@@ -90,10 +95,10 @@ Test vergleicht auch den Aufbau und die Befehle der Town- und
 Server-Anleitungen: wer die deutsche ändert, muss die englische mitziehen.
 
 Die Bilder `_anleitung_assets/*_en.png` zeigen Dragend auf Englisch und kommen
-aus `tools/bilder_en.py`. Für SNES-Tracker und Geheimcodes gibt es auf Deutsch
-nur die PDF, keine Quelle.
+aus `tools/bilder_en.py`. SNES-Tracker und Geheimcodes haben seit Build 480 auch auf
+Deutsch eine Quelle: `snes_tracker_source.html` und `secret_codes_source.html`.
 
-## Die Funktionsliste ist der siebte Fall — und läuft anders
+## Die Funktionsliste läuft anders
 
 `Dragend_Funktionsliste.pdf` hat **keine** handgeschriebene HTML-Quelle.
 Sie wird aus dem Quelltext erzeugt, in zwei Schritten:
@@ -110,19 +115,6 @@ chromium --headless --disable-gpu --no-sandbox --no-pdf-header-footer \
 nicht auseinanderlaufen können. Änderungen gehören in
 `tools/liste_erzeugen.py` — eine Änderung in der `.md` oder `.html` ist
 beim nächsten Lauf weg, und `tools/test_funktionsliste.py` merkt es.
-
-## Die vier Dateien hängen zusammen
-
-`installation_source.html` bringt die Gestaltung **nicht** selbst mit —
-sie ist eine Kopie des `<style>`-Blocks aus `anleitung_source.html` plus
-ein paar eigene Klassen. Die beiden englischen Fassungen sind wiederum
-Kopien der deutschen, bei denen **nur die Texte** ausgetauscht wurden:
-Klassen, Maße und Bildpfade sind absichtlich Zeichen für Zeichen
-gleich.
-
-Wer also das Aussehen ändert, ändert es in **allen vier** Dateien —
-sonst sehen die PDFs nicht mehr wie ein Satz aus. Wer einen Text
-ändert, muss an die jeweils andere Sprache denken.
 
 ## Drei Fallen, die schon zugeschnappt sind
 
@@ -146,19 +138,6 @@ und `&raquo;…&laquo;`. In der englischen Fassung müssen daraus
 
 ## Bilder
 
-Die Bilder in `_anleitung_assets/` sind Kopien aus `screenshots/` —
-`tools/screenshots_bauen.py` erzeugt sie, danach kopieren:
-
-```bash
-cp screenshots/preview_1_kategorien.png       docs/_anleitung_assets/shot_categories.png
-cp screenshots/preview_5_trophaeenraum.png    docs/_anleitung_assets/shot_trophy.png
-cp screenshots/preview_2_spieleliste.png      docs/_anleitung_assets/shot_liste.png
-cp screenshots/preview_3_ordner.png           docs/_anleitung_assets/shot_ordner.png
-cp screenshots/preview_9_liste_raster.png     docs/_anleitung_assets/shot_raster.png
-cp screenshots/preview_10_liste_galerie.png   docs/_anleitung_assets/shot_galerie.png
-cp screenshots/preview_7_hauptseite_raster.png docs/_anleitung_assets/shot_kacheln.png
-```
-
 `town_verwaltung.png` ist die echte Verwaltung (`frontend/verwaltung.html`) im
 Browser, Reiter „Town“, mit erfundenen Eingaben – seit Build 411 mit dem
 Häkchen „Wertungen mit der Town teilen“ (Playwright, 900 Punkte breit,
@@ -181,11 +160,8 @@ for a, b in [('preview_16_town_tafel', 'town_tafel'), ('preview_17_town_fenster'
 Nicht nur erzeugen — **hinsehen**. Am schnellsten geht das so:
 
 ```bash
-pdftoppm -r 70 -png docs/Dragend_Manual_EN.pdf /tmp/pruef
+pdftoppm -r 70 -png docs/Dragend_mit_dem_PC.pdf /tmp/pruef
 ```
 
-Lohnende Seiten: **2 (Tastatur)** und **3 (Joypad)** — dort steht die
-Tastenbelegung, und die ändert sich am häufigsten. Bei der
-Installations-PDF **Seite 2**: dort stehen Skriptnamen, und die sind
-schon einmal umbenannt worden (`install_frontend.sh` →
-`Frontend_Install.sh`), ohne dass die PDF davon etwas mitbekommen hat.
+Lohnende Seiten: **8** mit der Tastenbelegung und **14** mit den Skriptnamen.
+Beides hat sich schon geändert, ohne dass eine PDF davon etwas mitbekam.

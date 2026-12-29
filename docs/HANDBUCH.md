@@ -4611,6 +4611,10 @@ konfiguriert, oder das Feature schlicht nicht aktiviert, wird der
 Szenenwechsel-Versuch einfach übersprungen - der Spielstart bzw. die
 Rückkehr zum Menü selbst wird davon nie beeinträchtigt oder verzögert.
 
+**Das Passwort (seit Build 480)** steht nur noch auf dem MiSTer. Das Overlay sagt
+der Einstellseite, dass eines gespeichert ist, nennt es aber nicht mehr. Lässt du
+das Feld leer, bleibt es. Vorher konnte es jedes Gerät im Heimnetz abfragen.
+
 ### 12.2 Tasten-Anzeige (seit Build 473)
 
 Zeigt im Stream ein Pad und darauf, was du gerade drückst. Einschalten unter
@@ -5367,9 +5371,10 @@ Farbwählern, Vorschau, Kontrast-Warnung, Export und Import (siehe 8g-2).
 ## 13k. Dragend PC – das Zusatzprogramm für Windows (seit Build 391)
 
 Was die Verwaltung im Browser kann, als eigenes Programm – und dazu ein
-paar Dinge, die ein Programm besser kann.
+paar Dinge, die ein Programm besser kann. Schritt für Schritt mit Bildern:
+[Dragend mit dem PC einrichten (PDF)](Dragend_mit_dem_PC.pdf).
 
-**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v2.1](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.1) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
+**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v2.2](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.2) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
 einzelne Datei, keine Installation. Windows warnt beim ersten Start
 womöglich („unbekannter Herausgeber“): *Weitere Informationen →
 Trotzdem ausführen*. Ohne EXE (auch Linux und Mac): im Ordner
@@ -5546,7 +5551,8 @@ bedienbar bleibt.
 
 **Aussehen (seit Build 393):** dunkel, in den Farben des Dragend-Logos;
 links die Leiste mit Logo und den Bereichen *Einrichten, SD-Karte, Mein MiSTer,
-Miniaturen, Cover, ROMs, Statistik, Bewertungen, Dragend Town*, unten die Verbindung. Das Programm trägt das
+Miniaturen, Cover, ROMs, Statistik, Bewertungen, Anleitungen & Tests, Erfolge,
+Streamer, Dragend Town*, unten die Verbindung. Das Programm trägt das
 Drachen-Emblem als Symbol (EXE, Fenster, Taskleiste).
 
 **Cover:** System wählen (auch **Arcade**); oben drei Kacheln – Spiele,
@@ -5583,6 +5589,27 @@ Zwischenablage. Ecken, Größen, Farben und den Szenenwechsel in OBS öffnet
 *Einstellen im Browser*.
 Am MiSTer muss *System → Netzwerk & Stream → Stream-Overlay* an sein, nötig ist
 Dragend ab Build 473. Nach dem Einschalten Dragend neu starten.
+
+**Erfolge (seit Dragend PC 2.2, Build 480):** links alle Spiele, die du mit
+RetroAchievements gespielt hast, mit Fortschritt. Suchen und sortieren geht nach
+zuletzt gespielt, Fortschritt oder Name. Rechts die Erfolge des gewählten Spiels
+mit Icon, Punkten und Datum. *Alle*, *Geschafft* und *Nicht geschafft* filtern.
+Oben rechts wechselst du zwischen *Softcore* und *Hardcore*, dann zählen auch
+Prozente und Filter danach. Im Softcore haben Erfolge, die du im Hardcore
+geschafft hast, einen goldenen Rahmen. *Im Browser ansehen* öffnet das Spiel bei
+RetroAchievements.
+Die Daten holt der MiSTer mit dem Zugang aus Abschnitt 8k. Name und Schlüssel
+bleiben dort, das Programm bekommt nur die Listen. Die Icons kommen vom MiSTer,
+fehlende holt der PC bei RetroAchievements und merkt sie sich.
+
+**Anleitungen & Tests (seit Dragend PC 2.2, Build 480):** System wählen, Spiel
+suchen, auf Wunsch *Nur mit Anleitung*. *Anleitung öffnen* (oder ein Doppelklick)
+holt die Anleitung vom MiSTer und zeigt sie im PDF-Programm des PCs. Es sind
+dieselben wie am Fernseher (Abschnitt 8s-3), am einfachsten kommen sie über Update
+All auf die Karte. Die geholten Dateien liegen im Temp-Ordner und verschwinden nach
+sieben Tagen.
+*Heft-Tests im Browser* öffnet das Spiel bei kultboy.com. Das geht im Browser und
+nicht im Programm, weil die Seite Programme abweist (Abschnitt 8j-3).
 
 **ROMs patchen (seit Dragend PC 2.0):** auf der Seite *ROMs* der Knopf *ROM
 patchen …*. Eigenes Spiel und Patch wählen (IPS, UPS oder BPS, auch in einer

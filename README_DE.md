@@ -3,8 +3,7 @@
 **Von Dragrem2K**, mit Beiträgen von **TheRealSuTefan** und **Dfense**.
 
 🇬🇧 **[English version](README.md)** · 📖 [Handbuch](docs/HANDBUCH.md) ·
-📄 [Anleitung als PDF](docs/Dragend_Anleitung.pdf) ·
-🔰 [Für Einsteiger (PDF)](docs/Dragend_Einsteiger.pdf) ·
+🔰 **[Dragend mit dem PC einrichten (PDF)](docs/Dragend_mit_dem_PC.pdf)** ·
 🧭 [Das Systemmenü erklärt (PDF)](docs/Dragend_System_erklaert.pdf) ·
 📝 [Changelog](CHANGELOG.md)
 
@@ -12,7 +11,11 @@ Ein Spiele-Browser für den MiSTer FPGA: Boxart, Spielinfos, Gamepad- und
 Tastatursteuerung, Hintergrundmusik, CRT und HDMI gleichwertig. Reines
 Standard-Python, keine einzige zusätzliche Abhängigkeit auf dem MiSTer.
 
-**⬇ In drei Schritten installiert:** [`Frontend_Install.sh`
+**⬇ Am einfachsten mit dem PC:** [Dragend PC](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.2)
+laden, SD-Karte einstecken, *Dragend auf die Karte bringen* drücken. Die
+[Anleitung](docs/Dragend_mit_dem_PC.pdf) zeigt jeden Schritt, auch mit einer leeren Karte.
+
+**Oder in drei Schritten am MiSTer:** [`Frontend_Install.sh`
 herunterladen](https://github.com/dragrem2k-coder/mister-frontend/releases/download/installer/Frontend_Install.sh), nach `/media/fat/Scripts/` kopieren, am MiSTer
 *Scripts → Frontend Install* ausführen – den Rest lädt und installiert es
 selbst ([Einzelheiten](#installieren-eine-datei-ein-klick)).
@@ -225,7 +228,7 @@ Einstellungen bleiben unangetastet.
 wie vorher. Es wird nichts am System verändert, kein Kernel, kein Image.
 
 Ohne Internet am MiSTer, per SSH, oder von Hand: siehe
-[Installation & Update (PDF)](docs/Installation_und_Update.pdf).
+[Dragend mit dem PC einrichten (PDF)](docs/Dragend_mit_dem_PC.pdf), Seite 14.
 
 ### Dragend-OSD (Beta): Dragend statt des MiSTer-Menüs
 
@@ -249,19 +252,26 @@ Mehr dazu im [Handbuch, Abschnitt 3b](docs/HANDBUCH.md#3b-dragend-osd-beta-build
 
 ### Zusatzprogramm für Windows: Dragend PC
 
-**[Dragend-PC.exe herunterladen](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.1)** – Dragend PC hat ein **eigenes
-Release** (*Dragend PC pc-v2.1*), getrennt von Dragend selbst: unter
+**[Dragend-PC.exe herunterladen](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.2)** – Dragend PC hat ein **eigenes
+Release** (*Dragend PC pc-v2.2*), getrennt von Dragend selbst: unter
 *Releases* das mit „pc-v“ im Namen. Eine einzelne Datei, ohne Installation.
 
-Neu seit 1.7, alles mit der SD-Karte im PC: Dragend auf die Karte eines fertigen
-MiSTer bringen, fehlende Cover laden und die Miniaturen für die Spiele auf der
-Karte rechnen, Spielstände und Einstellungen auf den PC sichern.
+<p align="center">
+  <img src="docs/_anleitung_assets/pc_erfolge_de.png" width="49%" alt="Dragend PC: Erfolge">
+  <img src="docs/_anleitung_assets/pc_karte_de.png" width="49%" alt="Dragend PC: Einrichten">
+</p>
 
-Miniaturen auf dem PC rechnen (aus Stunden werden Minuten), einen ganzen
-Cover-Ordner draufziehen und zuordnen lassen, ROMs – auch ganze Ordner
-mit Unterordnern – aufs MiSTer laden, Statistik. Es findet den MiSTer im
-Heimnetz von selbst; am MiSTer dafür *System → Netzwerk & Stream → Verwaltung im
-Browser* einschalten. Kein SSH, kein Passwort. Anleitung: Handbuch 13k.
+- **Mit der SD-Karte im PC:** eine leere Karte vorbereiten, Dragend darauf bringen,
+  Cover laden und Miniaturen rechnen, Spielstände sichern.
+- **Übers Netz:** Spiele hinaufladen und patchen, Cover tauschen, Dateien verwalten,
+  sichern, update_all starten.
+- **Neu in 2.2:** alle RetroAchievements mit Icons, Spielanleitungen vom MiSTer
+  lesen, Heft-Tests bei Kultboy öffnen.
+- **Dazu:** Stream-Overlay bedienen, Dragend Town, Statistik und eigene Wertungen.
+
+Es findet den MiSTer im Heimnetz von selbst; am MiSTer dafür *System → Netzwerk & Stream → Verwaltung im
+Browser* einschalten. Kein SSH, kein Passwort. Anleitung:
+[als PDF](docs/Dragend_mit_dem_PC.pdf), ausführlich im Handbuch 13k.
 
 ### Empfohlen: Boxarts, Screenshots und Anleitungen über Update All
 
@@ -366,7 +376,7 @@ Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
 | **Für Streamer** | **Tasten-Anzeige** mit einem Pad im Stil des Systems, **Timer** und **Todeszähler** je Spiel, bedient am Handy oder am Pad, und der **Twitch-Chat** entscheidet im Zufalls-Zock, was gespielt wird |
 | **Uhrzeit** | MiSTer hat keine Batterieuhr; das Frontend holt die Zeit per SNTP, die Zeitzone stellst du einmal in halben Stunden ein |
 | **Miniaturen vorbereiten** | Cover einmalig vorberechnen, damit nichts mehr nachlädt |
-| **Dragend PC** | Zusatzprogramm für Windows: Dragend auf die SD-Karte bringen, eine neue Karte vorbereiten, Karte prüfen, Miniaturen am PC rechnen, Spielstände sichern (auch übers Netz), Cover tauschen, Cover- und ROM-Ordner hochladen, Dateien auf dem MiSTer verwalten, update_all starten, ROMs patchen, das Stream-Overlay bedienen, Dragend Town, Statistik — [Download: eigenes Release pc-v2.1](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.1) (`pc_tools/`) |
+| **Dragend PC** | Zusatzprogramm für Windows: Dragend auf die SD-Karte bringen, eine neue Karte vorbereiten, Karte prüfen, Miniaturen am PC rechnen, Spielstände sichern (auch übers Netz), Cover tauschen, Cover- und ROM-Ordner hochladen, Dateien auf dem MiSTer verwalten, update_all starten, ROMs patchen, RetroAchievements ansehen, Spielanleitungen lesen, das Stream-Overlay bedienen, Dragend Town, Statistik — [Download: eigenes Release pc-v2.2](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.2) (`pc_tools/`) |
 | **Dragend Town** | Chat und Post am Fernseher, seit Build 477 auch ohne Discord. Auf Wunsch in Discord melden, was du spielst, RA-Erfolge und Netplay-Suche; mit dem Town-Bot dazu eine Live-Tafel, Bestenlisten, die Tafel am Fernseher, Town-Fenster, Post und gemeinsame Wertungen (Town-Wertung, Meinungskasten, Geschmacksvergleich) (`town_bot/`). Am PC zeigt ein kleines Fenster, wer online ist, und man kann mitschreiben ([`pc_tools/`](pc_tools/README.md)) |
 | **Netplay** | Mit misternetplay übers Internet zusammen spielen (NES, SNES, Game Boy): Einrichten mit dem Pad über die Town oder per Script, offene Räume sehen und beitreten. Spiele verteilt Dragend nicht |
 | **C-Modul** | `libdragend.so` rechnet die Bildskalierung 100-fach schneller. Optional; fehlt sie, rechnet Python weiter |
@@ -408,7 +418,7 @@ zwischen Konsole und Grafikmodus — das Frontend spielt sie sogar selbst
 ein. Der Belegungs-Assistent lehnt sie deshalb ab.
 
 Die vollständige Belegung steht in der
-[Anleitung als PDF](docs/Dragend_Anleitung.pdf).
+[Anleitung als PDF](docs/Dragend_mit_dem_PC.pdf), Seite 8.
 
 ---
 
@@ -416,9 +426,7 @@ Die vollständige Belegung steht in der
 
 | Anleitung | | |
 |---|---|---|
-| Anleitung | [Deutsch](docs/Dragend_Anleitung.pdf) | [English](docs/Dragend_Manual_EN.pdf) |
-| Für Einsteiger | [Deutsch](docs/Dragend_Einsteiger.pdf) | [English](docs/Dragend_Beginners_EN.pdf) |
-| Installation & Update | [Deutsch](docs/Installation_und_Update.pdf) | [English](docs/Installation_and_Update_EN.pdf) |
+| **Dragend mit dem PC einrichten** – hier anfangen | [Deutsch](docs/Dragend_mit_dem_PC.pdf) | [English](docs/Dragend_with_the_PC_EN.pdf) |
 | Das Systemmenü erklärt | [Deutsch](docs/Dragend_System_erklaert.pdf) | [English](docs/Dragend_System_explained_EN.pdf) |
 | Alle Funktionen | [Deutsch](docs/Dragend_Funktionsliste.pdf) | [English](docs/Dragend_Feature_List_EN.pdf) |
 | Dragend Town: für Mitspieler | [Deutsch](docs/Dragend_Town_Mitspieler.pdf) | [English](docs/Dragend_Town_Players_EN.pdf) |

@@ -165,7 +165,7 @@ app.mister_build = 478
 app.lw_laden()
 warten(lambda: False, 0.3)
 erg["Build 478: beide an"] = ging(app.lw_k_dateien) and ging(app.lw_k_update)
-root.geometry("960x640")
+root.geometry("960x680")
 bild("lw")
 
 # ------------------------------------------------------------ Dateien

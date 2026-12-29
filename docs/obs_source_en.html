@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Erzeugt von tools/pc_anleitung_erzeugen.py. Dort aendern, nicht hier. -->
+<title>Setting up OBS</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #101218; }
+body { font-family: Arial, Helvetica, "Segoe UI", sans-serif; color: #fff;
+  font-size: 14.6px; line-height: 1.5;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 210mm; height: 297mm; position: relative; overflow: hidden;
+  background: #101218; page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+.kopf { position: absolute; left: 16mm; right: 16mm; top: 12mm; height: 15mm;
+  display: flex; align-items: center; gap: 5mm;
+  border-bottom: 1px solid #2b3145; }
+.nr { width: 9mm; height: 9mm; border-radius: 50%; background: #7a4dff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: bold; font-size: 14px; flex-shrink: 0; }
+.kopf h1 { font-size: 24px; flex: 1; }
+.kopf img { height: 13mm; }
+.logo, .kopf img { mix-blend-mode: screen; }
+.inhalt { position: absolute; left: 16mm; right: 16mm; top: 33mm;
+  bottom: 18mm; }
+.fuss { position: absolute; left: 16mm; right: 16mm; bottom: 9mm;
+  display: flex; justify-content: space-between; font-size: 9.5px;
+  color: #8c92a0; border-top: 1px solid #262b3a; padding-top: 2.5mm; }
+h2 { color: #22d3ee; font-size: 16px; margin: 6mm 0 2.2mm; }
+.inhalt > h2:first-child { margin-top: 0; }
+p { color: #d5d9e2; margin-bottom: 2.6mm; }
+b { color: #fff; }
+i { font-style: normal; color: #b9a5ff; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 13px;
+  background: #1c2130; border-radius: 3px; padding: 0.3mm 1.2mm;
+  color: #ffd98a; }
+a { color: #22d3ee; text-decoration: none; }
+.bild { display: block; margin: 1mm auto 4.5mm; border-radius: 7px;
+  border: 1px solid #3a4258; }
+.paar { display: flex; gap: 5mm; align-items: flex-start; }
+.paar .bild { margin: 1mm 0 4.5mm; }
+ol { list-style: none; }
+ol li { display: flex; gap: 4mm; margin-bottom: 2.8mm; color: #d5d9e2; }
+ol li > span { width: 6.4mm; height: 6.4mm; border-radius: 50%;
+  border: 1.3px solid #7a4dff; color: #b9a5ff; font-weight: bold;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 11.5px; }
+ul { margin: 0 0 2.6mm 5mm; color: #d5d9e2; }
+ul li { margin-bottom: 1.5mm; }
+.merke { border-left: 3px solid #d2af46; background: #1b1d26;
+  border-radius: 0 6px 6px 0; padding: 2.6mm 4mm; margin: 3mm 0;
+  color: #e6dcc0; }
+.achtung { border-left-color: #ff5c6c; color: #ffd0d4; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 3mm; }
+th { text-align: left; color: #8c92a0; font-size: 12.5px; font-weight: normal;
+  padding: 1mm 2.5mm; border-bottom: 1px solid #3a4258; }
+td { padding: 1.6mm 2.5mm; border-bottom: 1px solid #222737;
+  color: #d5d9e2; vertical-align: top; }
+td:first-child { color: #fff; font-weight: bold; }
+.titel { text-align: center; }
+.titel .logo { width: 62mm; margin: 22mm auto 0; display: block; }
+.titel h1 { font-size: 33px; margin-top: 9mm; }
+.titel .unter { font-size: 17px; color: #c7ccd6; margin-top: 3mm; }
+.titel .fassung { font-size: 12.5px; color: #8c92a0; margin-top: 3mm; }
+.karten { display: flex; gap: 4.5mm; margin-top: 9mm; }
+.karten div { flex: 1; background: #181c28; border: 1px solid #2b3145;
+  border-radius: 9px; padding: 4mm 3.5mm; text-align: left;
+  font-size: 13px; color: #c7ccd6; line-height: 1.42; }
+.karten b { display: block; font-size: 15px; margin: 1.5mm 0 1mm; }
+.karten span { color: #b9a5ff; font-size: 19px; font-weight: bold; }
+.verz { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 12mm;
+  margin-top: 13mm; text-align: left; }
+.verz div { display: flex; justify-content: space-between; font-size: 14px;
+  color: #d5d9e2; border-bottom: 1px dotted #3a4258; padding-bottom: 1mm; }
+.verz span { color: #8c92a0; }
+</style>
+</head>
+<body>
+
+<div class="page"><div class="kopf"><div class="nr">1</div><h1>The overlay in OBS</h1><img src="_anleitung_assets/logo_zeichen.png" alt=""></div>
+<div class="inhalt">
+<p>The stream overlay shows in the stream what is running: cover, title, system, play time and RetroAchievements, and if you like also buttons, timer and deaths. It is a web page that OBS puts on top of your picture. MiSTer and streaming PC have to be on the same home network.</p>
+<ol>
+<li><span>1</span><div>On the MiSTer switch on <i>System → Network &amp; stream → Stream overlay</i> and restart Dragend.</div></li>
+<li><span>2</span><div>In Dragend PC, on the page <i>Streamer</i>, press <b>Copy address for OBS</b>. Without the PC program it is <code>http://ADDRESS-OF-THE-MISTER:8080/</code></div></li>
+<li><span>3</span><div>Add a <b>browser source</b> in OBS, paste the address, set width and height like your canvas, for example 1920 x 1080. The rest of the page is transparent.</div></li></ol>
+<img class="bild" src="_anleitung_assets/pc_stream_en.png" alt="" style="width:172mm">
+<div class="merke">The overlay never shows the picture of the game. For that you need a capture card at the HDMI output of the MiSTer.</div>
+</div><div class="fuss"><span>github.com/dragrem2k-coder/mister-frontend</span><span>Dragend 5.5 &middot; Dragend PC 2.2</span><span>Page 1 / 3</span></div></div>
+
+<div class="page"><div class="kopf"><div class="nr">2</div><h1>Look, buttons, timer</h1><img src="_anleitung_assets/logo_zeichen.png" alt=""></div>
+<div class="inhalt">
+<p><b>Look:</b> <i>Settings in the browser</i> opens the page with colours, corners, sizes and a switch for every single item (<code>:8080/admin</code>). Everything takes effect at once.</p>
+<table><tr><th>Item</th><th>What it does</th></tr>
+<tr><td>Button display</td><td>Shows a pad and what you press, matching the system. Dragend cannot see pads on SNAC.</td></tr>
+<tr><td>Timer</td><td>Runs by hand or with the game. It then stops in the menu.</td></tr>
+<tr><td>Death counter</td><td>Remembers its count for each game, even after a restart.</td></tr>
+<tr><td>Achievements</td><td>Shows a new RetroAchievements achievement right away.</td></tr></table>
+<h2>Using timer and deaths</h2>
+<ul>
+<li>in <b>Dragend PC</b> on the page <i>Streamer</i></li>
+<li>on a <b>phone</b> or in a browser: <code>:8080/steuern</code></li>
+<li>on the <b>pad</b>, if <i>Also control it with the pad</i> is on: hold Select plus a direction. Up: one more death. Down: one less. Right: timer on or off. Left: reset the timer.</li></ul>
+<h2>Chat decides</h2>
+<p>Enter your <b>Twitch channel</b>. The random draw then offers <i>Chat decides</i>, and your viewers vote with 1, 2 or 3. Dragend only reads along, without signing in, and writes nothing in the chat.</p>
+<h2>Single parts</h2>
+<p>Each part also works as a browser source of its own, so you can move it anywhere in OBS: <code>:8080/?nur=pad</code>, likewise <code>karte</code> (card), <code>zaehler</code> (counters), <code>wahl</code> (vote) and <code>erfolge</code> (achievements).</p>
+</div><div class="fuss"><span>github.com/dragrem2k-coder/mister-frontend</span><span>Dragend 5.5 &middot; Dragend PC 2.2</span><span>Page 2 / 3</span></div></div>
+
+<div class="page"><div class="kopf"><div class="nr">3</div><h1>Automatic scene switching</h1><img src="_anleitung_assets/logo_zeichen.png" alt=""></div>
+<div class="inhalt">
+<p>If you stream the game through a capture card, OBS can switch by itself: to the game scene when a game starts, and back to the menu afterwards. This is optional.</p>
+<ol>
+<li><span>1</span><div>Create two scenes in OBS, for example “Menu” and “Game”.</div></li>
+<li><span>2</span><div>In OBS, switch on the server under <i>Tools → WebSocket Server Settings</i>. Port and password are shown there.</div></li>
+<li><span>3</span><div>In Dragend PC <i>Settings in the browser</i>, scroll down to <b>automatic scene switching</b>: enter the address of the OBS PC, port, password and both scene names exactly as in OBS, then switch it on.</div></li></ol>
+<div class="merke">The password stays on the MiSTer. The page only shows that one is saved. If you leave the field empty, it stays as it is.</div>
+<h2>If something does not work</h2>
+<table><tr><th>What is wrong?</th><th>What helps</th></tr>
+<tr><td>OBS shows nothing</td><td>Did you restart Dragend after switching it on? Open the address in a browser on the PC to test it.</td></tr>
+<tr><td>The address is no longer right</td><td>The router gave the MiSTer a new one. Set a fixed one in the router.</td></tr>
+<tr><td>The scene does not switch</td><td>Are both names spelled the same, is the WebSocket server running, and does the Windows firewall let OBS through? The game starts in any case.</td></tr>
+<tr><td>The pad is missing</td><td>It appears with the first button press in the game. It does not work on SNAC.</td></tr></table>
+</div><div class="fuss"><span>github.com/dragrem2k-coder/mister-frontend</span><span>Dragend 5.5 &middot; Dragend PC 2.2</span><span>Page 3 / 3</span></div></div>
+</body>
+</html>

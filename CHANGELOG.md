@@ -13,6 +13,22 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Dragend PC 2.2: neue Seite *Erfolge*.** Alle Spiele, die du mit
+  RetroAchievements gespielt hast, und je Spiel alle Erfolge mit Icon. Umschalten
+  zwischen Softcore und Hardcore, zwischen geschafft und nicht geschafft. Dazu
+  suchen und sortieren.
+- **Dragend PC 2.2: neue Seite *Anleitungen & Tests*.** Holt die Anleitung eines
+  Spiels vom MiSTer und öffnet sie am PC. Die Tests aus alten Heften öffnet sie bei
+  kultboy.com im Browser. Beide Seiten brauchen Build 480 auf dem MiSTer.
+- **Dragend PC 2.2: Spielelisten kurz nach dem Einschalten.** Das Programm wartet
+  jetzt, bis der MiSTer große Ordner gelesen hat. Bisher gab es nach einer Minute auf.
+- **Das Stream-Overlay gibt das OBS-Passwort nicht mehr heraus.** Bisher konnte es
+  jedes Gerät im Heimnetz abfragen. Es bleibt gespeichert, die Seite zum Einstellen
+  sagt nur noch, dass eines da ist. Ein leeres Feld lässt es, wie es ist.
+- **Neue Anleitung: [Dragend mit dem PC einrichten](docs/Dragend_mit_dem_PC.pdf).**
+  Von der leeren SD-Karte bis zum fertigen MiSTer, mit Bildern, deutsch und
+  englisch. Sie ersetzt die Kurzanleitung, die Einsteiger-Anleitung und
+  „Installation & Update“. Neu geschrieben ist auch die Anleitung für OBS.
 - **update_all vom PC: Die Pfeiltasten wirken jetzt auch beim Countdown.** Mit ↑
   kommt man in die Einstellungen von update_all. Bisher ging der Druck verloren.
 - **Dragend PC 2.1: neue Seite *Streamer*.** Tasten-Anzeige, Timer, Todeszähler und
@@ -1342,7 +1358,7 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
   Unter *System → Anzeige & Sound → Weihnachts-Deko*: automatisch,
   immer an oder aus (Build 342).
 - **Neu: die Einsteiger-Anleitung auf Englisch** —
-  [`docs/Dragend_Beginners_EN.pdf`](docs/Dragend_Beginners_EN.pdf),
+  `docs/Dragend_Beginners_EN.pdf`,
   dieselben elf Seiten wie die deutsche (Build 342).
 - **Kürzere Pausen in der Vorarbeit nach dem Start.** Auch das Lesen
   eines großen Cover-Ordners geschieht jetzt in Häppchen; dazwischen

@@ -448,10 +448,20 @@ class StreamServer:
                 except queue.Full:
                     pass
 
+    def _config_aussen(self):
+        """Die Einstellungen, wie sie das Haus verlassen (Build 480): ohne
+        das OBS-Passwort. Bisher bekam es jeder im Heimnetz, der /config
+        oder /events abrief. "obs_password_da" sagt nur, ob eines
+        gespeichert ist."""
+        c = dict(self._config)
+        c["obs_password_da"] = bool(c.get("obs_password"))
+        c["obs_password"] = ""
+        return json.dumps(c)
+
     def _push_config(self):
         with self._lock:
             msg = ("event: config\ndata: " +
-                   json.dumps(self._config) + "\n\n")
+                   self._config_aussen() + "\n\n")
             for q in list(self._clients):
                 try:
                     q.put_nowait(msg)
@@ -661,7 +671,7 @@ class StreamServer:
                     self._send(200, "application/json", body)
                 elif p == "/config":
                     with srv._lock:
-                        body = json.dumps(srv._config).encode()
+                        body = srv._config_aussen().encode()
                     self._send(200, "application/json", body)
                 elif p == "/art":
                     q = urllib.parse.parse_qs(u.query)
@@ -715,10 +725,15 @@ class StreamServer:
                     return
                 with srv._lock:
                     for k, v in data.items():
+                        # Build 480: Ein leeres Passwort heisst "nicht
+                        # geaendert". Die Seite kennt das alte nicht mehr
+                        # und wuerde es sonst mit jedem Speichern loeschen.
+                        if k == "obs_password" and not v:
+                            continue
                         if k in DEFAULT_CONFIG:
                             srv._config[k] = v
                     srv._save_config()
-                    body = json.dumps(srv._config).encode()
+                    body = srv._config_aussen().encode()
                 srv._push_config()
                 self._send(200, "application/json", body)
 
@@ -727,7 +742,7 @@ class StreamServer:
                 with srv._lock:
                     srv._clients.add(q)
                     initial = ("event: config\ndata: " +
-                               json.dumps(srv._config) + "\n\n" +
+                               srv._config_aussen() + "\n\n" +
                                "event: state\ndata: " +
                                json.dumps(srv._state) + "\n\n")
                     # Build 253: die Erfolgs-Wand gehoert mit ins

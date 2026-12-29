@@ -34,7 +34,7 @@ Alles Weitere: [CHANGELOG.md](https://github.com/dragrem2k-coder/mister-frontend
 Wer Dragend schon hat: das Frontend meldet das Update beim Start von
 selbst (Einstellung *Auf Updates prüfen*, ab Werk an). Neu installieren:
 siehe
-[Installation und Update (PDF)](https://github.com/dragrem2k-coder/mister-frontend/blob/main/docs/Installation_und_Update.pdf).
+[Dragend mit dem PC einrichten (PDF)](https://github.com/dragrem2k-coder/mister-frontend/blob/main/docs/Dragend_mit_dem_PC.pdf).
 
 ### Dragend PC – eigener Download
 

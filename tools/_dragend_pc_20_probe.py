@@ -225,7 +225,7 @@ erg["und wieder zurueck"] = bool(app.sd_innen.winfo_ismapped()) \
 # ---------------------------------------------------- ROM patchen
 app.zeige("rom")
 bild("roms")
-root.geometry("960x640")
+root.geometry("960x680")
 bild("roms_klein")
 app.pa_fenster()
 p = app.pa

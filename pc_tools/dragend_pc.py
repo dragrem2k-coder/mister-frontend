@@ -46,6 +46,10 @@ vorbereiten (dragend_pc_fusion.py) und ROM-Patches anwenden
 NEU IN 2.1 (dragend_pc_stream.py): die Seite "Streamer" fuer das
 Stream-Overlay.
 
+NEU IN 2.2 (dragend_pc_erfolge.py): die Seite "Erfolge" mit allen Spielen und
+Erfolgen von RetroAchievements, ab Build 480. Dazu (dragend_pc_lesen.py)
+Spielanleitungen vom MiSTer und Heft-Tests im Browser.
+
 Verbindung: die Verwaltung im Browser des Frontends (am MiSTer unter
 System -> Netzwerk & Stream einschalten), Port 8090, PIN auf Wunsch. Kein SSH,
 kein Root-Passwort.
@@ -79,11 +83,13 @@ import dragend_pc_mister as MISTER                       # noqa: E402
 import dragend_pc_town as TOWN                           # noqa: E402
 import dragend_pc_seiten as SEITEN                       # noqa: E402
 import dragend_pc_stream as STREAM                       # noqa: E402
+import dragend_pc_erfolge as ERFOLGE                     # noqa: E402
+import dragend_pc_lesen as LESEN                         # noqa: E402
 import dragend_pc_fusion as FUSION                       # noqa: E402
 import dragend_pc_fenster as FENSTER                     # noqa: E402
 import dragend_pc_dateien as DATEIEN                     # noqa: E402
 
-VERSION = "2.1"
+VERSION = "2.2"
 # Ab diesem Frontend-Build kann der MiSTer alles, was das Programm fragt
 # (er meldet seinen Build seit 394 in /api/info). Aelter: Hinweis.
 MINDEST_BUILD = 394
@@ -810,11 +816,11 @@ class Taskleiste(object):
 
 
 
-for _m in (SEITEN, FENSTER, DATEIEN, STREAM):
+for _m in (SEITEN, FENSTER, DATEIEN, STREAM, ERFOLGE, LESEN):
     for _s, _t in _m.TEXTE.items():
         TEXTE[_s].update(_t)
 SEITEN.Seiten.F = FENSTER.Fenster.F = DATEIEN.Dateien.F = F
-STREAM.Stream.F = F
+STREAM.Stream.F = ERFOLGE.Erfolge.F = LESEN.Lesen.F = F
 FENSTER.Fenster.groesse = DATEIEN.Dateien.groesse = staticmethod(groesse)
 
 
@@ -856,14 +862,16 @@ def wertungen_sortiert(liste, art):
     return sorted(liste, key=lambda x: (-x["spass"], x["anzeige"].lower()))
 
 
-class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream):
+class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
+          ERFOLGE.Erfolge, LESEN.Lesen):
     TAKT_MS = 250
     titel = TITEL
     town_pfad = None                 # Einstellungen des Town-Fensters
     SEITEN = ("karte", "sd", "lw", "mini", "cover", "rom", "stat", "wert",
-              "stream", "town")
+              "lesen", "erfolge", "stream", "town")
     ZEICHEN = {"karte": "▤", "sd": "▣", "lw": "▧", "town": "☗", "mini": "▦", "cover": "◩", "rom": "◉",
-               "stat": "▥", "wert": "★", "stream": "◎"}
+               "stat": "▥", "wert": "★", "stream": "◎",
+               "erfolge": "✪", "lesen": "❏"}
 
     def __init__(self, root, einst=None, einst_pfad=None, dnd=False):
         import tkinter as tk
@@ -908,6 +916,8 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream):
         self.fenster_anfang()
         self.dateien_anfang()
         self.stream_anfang()
+        self.erfolge_anfang()
+        self.lesen_anfang()
         ctk.set_appearance_mode("dark")
         try:
             root.configure(fg_color=F["bg"])
@@ -915,7 +925,7 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream):
             root.configure(bg=F["bg"])
         root.title(TITEL)
         root.geometry("1120x740")
-        root.minsize(960, 640)
+        root.minsize(960, 680)
         self._symbol()
         self._stil()
         self._bauen()
@@ -963,6 +973,11 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream):
                      font=(SCHRIFT, 10, "bold"))
         st.map("D.Treeview.Heading", background=[("active", F["feld2"])])
         st.layout("D.Treeview", [("Treeview.treearea", {"sticky": "nswe"})])
+
+    einst_pfad_vorgabe = staticmethod(einstellungen_pfad)
+
+    def einst_sichern(self):
+        einstellungen_schreiben(self.einst, self.einst_pfad)
 
     def hintergrund(self, arbeit, fertig=None, fehler=None):
         """arbeit() in einem Faden; fertig(ergebnis)/fehler(ausnahme)
@@ -1235,7 +1250,7 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream):
         self.nav = {}
         for k in self.SEITEN:
             b = ctk.CTkButton(leiste, text="  %s   %s" % (
-                self.ZEICHEN[k], t["n_" + k]), anchor="w", height=30,
+                self.ZEICHEN[k], t["n_" + k]), anchor="w", height=26,
                 corner_radius=10, fg_color="transparent",
                 hover_color=F["feld2"], text_color=F["leise"],
                 font=self._schrift(14), command=lambda k=k: self.zeige(k))
@@ -1945,6 +1960,12 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream):
             return
         if self.seite == "lw":
             self.lw_laden()
+            return
+        if self.seite == "erfolge":
+            self.er_laden()
+            return
+        if self.seite == "lesen":
+            self.le_laden()
             return
         if self.klient is None:
             return

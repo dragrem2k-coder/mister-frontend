@@ -13,7 +13,10 @@ GEPRUEFT WIRD:
   4. Town- und Server-Anleitungen: gleicher Aufbau wie die deutsche, dieselben
      Befehle, alle Bilder da.
   5. Die Geheimcode-Hinweise nennen je Code die richtige Laenge.
+     Seit Build 480 in beiden Sprachen.
   6. Nirgends deutsche Anfuehrungszeichen, ausser in Zitaten.
+  7. Die Anleitung fuer den PC und die fuer OBS passen zu ihrer Quelle
+     (tools/pc_anleitung_erzeugen.py), alle Bilder sind da (Build 480).
 
 Ausfuehren:
     python3 tools/test_doku_englisch.py
@@ -31,6 +34,7 @@ _DOCS = os.path.join(_REPO, "docs")
 sys.path.insert(0, _HIER)
 import liste_erzeugen as L                               # noqa: E402
 import liste_erzeugen_en as LE                           # noqa: E402
+import pc_anleitung_erzeugen as PA                       # noqa: E402
 import pdf_en_erzeugen as PE                             # noqa: E402
 import system_erklaert as SE                             # noqa: E402
 import system_erklaert_en as SEE                         # noqa: E402
@@ -60,9 +64,7 @@ def pdftext(name):
 
 
 PAARE = {
-    "Dragend_Anleitung": "Dragend_Manual_EN",
-    "Dragend_Einsteiger": "Dragend_Beginners_EN",
-    "Installation_und_Update": "Installation_and_Update_EN",
+    "Dragend_mit_dem_PC": "Dragend_with_the_PC_EN",
     "Dragend_OBS_Einrichtung_DE": "Dragend_OBS_Setup_EN",
     "Dragend_System_erklaert": "Dragend_System_explained_EN",
     "Dragend_Funktionsliste": "Dragend_Feature_List_EN",
@@ -195,7 +197,17 @@ for folge in list(ACH.SECRET_CODES.values()) + [ACH.DEV_ROOM_BONUS_CODE]:
 ist = re.findall(r'<span class="l">(.*?)</span>', h)
 check("je Code eine Karte mit der richtigen Laenge",
       Counter(ist) == Counter(soll), Counter(ist) - Counter(soll))
-klar = re.sub(r"<[^>]+>", " ", h).upper()
+hd = lies("docs", "secret_codes_source.html")
+
+
+def zahlen(t):
+    return re.findall(r"\d+", t)
+
+
+ist_de = re.findall(r'<span class="l">(.*?)</span>', hd)
+check("die deutsche hat dieselben Karten in derselben Reihenfolge",
+      [zahlen(x) for x in ist_de] == [zahlen(x) for x in ist], ist_de)
+klar = re.sub(r"<[^>]+>", " ", h + hd).upper()
 verraten = [k for k, f in ACH.SECRET_CODES.items()
             if k.startswith("theme_") and " %s " % "".join(
                 x[-1] for x in f if x.startswith("letter:")) in klar
@@ -215,6 +227,18 @@ for quelle in [q for q, _f in PE.PDFS.values()] + [
                             r"<(pre|style|script|code|title)\b.*?</\1>", " ", h,
                             flags=re.S)))
     check(quelle, not funde, funde[:4])
+
+print()
+print("Test 7: die Anleitungen fuer PC und OBS")
+for (art, sprache), (datei, pdf) in PA.DATEIEN.items():
+    h = lies("docs", datei)
+    check("%s passt zur Quelle" % datei, h == PA.bauen(sprache, art),
+          "python3 tools/pc_anleitung_erzeugen.py")
+    ohne = [b for b in re.findall(r'src="([^"]+)"', h)
+            if not os.path.isfile(os.path.join(_DOCS, b))]
+    check("%s: alle Bilder da" % datei, not ohne, ohne)
+    check("%s da" % pdf,
+          os.path.getsize(os.path.join(_DOCS, pdf)) > 20000)
 
 print()
 if fails:

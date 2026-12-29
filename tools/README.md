@@ -16837,3 +16837,29 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   wenn der Hinweis auf eine neue Fassung woanders hinkommt (der Test misst es).
 - PRUEFUNG: `test_dragend_pc_stream.py [Bilderordner] [de|en]`, gegen den echten
   Overlay-Server.
+
+## Nachtrag Build 480
+
+- `fe/pc_erfolge.py`: die Listen fuer die Seite "Erfolge" in Dragend PC. Der
+  Zugang zu RetroAchievements verlaesst den MiSTer nie.
+- `fe/pc_lesen.py`: Spiele und ihre Anleitungen fuer Dragend PC. Es findet
+  dieselben wie der Fernseher.
+- `stream_server.py` gibt `obs_password` nicht mehr heraus, nur
+  `obs_password_da`. Ein leeres Feld beim Speichern laesst das alte stehen.
+- PDFs: "Dragend mit dem PC einrichten" ersetzt Kurzanleitung,
+  Einsteiger-Anleitung und "Installation & Update". Sie und die Anleitung fuer
+  OBS kommen aus `pc_anleitung_erzeugen.py` (`--pruefen` vergleicht nur). Nach
+  einer neuen Version dort einmal aufrufen und die PDFs neu bauen, siehe
+  docs/PDF_ERZEUGEN.md.
+- `bilder_pc.py` macht die Bilder von Dragend PC mit erfundenen Daten.
+- PRUEFUNG: `test_erfolge_480.py` (Nachbau der Gegenstelle in
+  `_ra_nachbau.py`), `test_doku_englisch.py`.
+
+## Nachtrag Dragend PC 2.2
+
+- `dragend_pc_erfolge.py`: Seite "Erfolge". Icons kommen vom MiSTer, fehlende
+  von RetroAchievements, gemerkt am PC.
+- `dragend_pc_lesen.py`: Seite "Anleitungen & Tests". Kultboy geht nur im
+  Browser auf: Die Seite weist Programme ab, und das wird nicht umgangen.
+- PRUEFUNG: `test_dragend_pc_erfolge.py`, `test_dragend_pc_lesen.py`, je mit
+  `[Bilderordner] [de|en]`.

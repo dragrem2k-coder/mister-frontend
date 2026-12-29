@@ -1,6 +1,6 @@
 # Dragend PC – das Zusatzprogramm für Windows
 
-**Fertig zum Herunterladen: [Dragend-PC.exe im eigenen Release pc-v2.1](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.1)** – getrennt vom Release von Dragend selbst; unter *Releases* das mit „pc-v“ im Namen.
+**Fertig zum Herunterladen: [Dragend-PC.exe im eigenen Release pc-v2.2](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.2)** – getrennt vom Release von Dragend selbst; unter *Releases* das mit „pc-v“ im Namen.
 
 Dragend auf die SD-Karte eines fertigen MiSTer bringen, Cover und Miniaturen
 direkt auf der Karte rechnen, Spielstände auf den PC sichern (alles seit 1.7),
@@ -9,7 +9,9 @@ Laden der fehlenden Cover –, Cover-Ordner zuordnen und hochladen, ROMs
 (auch ganze Ordner mit Unterordnern) aufs MiSTer laden, Statistik. Findet
 den MiSTer im Heimnetz von selbst. Verbindet sich über die *Verwaltung im
 Browser* des Frontends (am MiSTer: System → Netzwerk & Stream → Verwaltung im
-Browser) – kein SSH, kein Passwort. Anleitung: Handbuch Abschnitt 13k.
+Browser) – kein SSH, kein Passwort. Anleitung:
+[Dragend mit dem PC einrichten (PDF)](../docs/Dragend_mit_dem_PC.pdf), ausführlich
+im Handbuch, Abschnitt 13k.
 
 | Datei | Zweck |
 |---|---|
@@ -28,6 +30,8 @@ Browser) – kein SSH, kein Passwort. Anleitung: Handbuch Abschnitt 13k.
 | `dragend_pc_fusion.py` | Mr. Fusion laden, prüfen und auf die Karte schreiben, nur Windows (seit 2.0) |
 | `dragend_pc_patch.py` | IPS, UPS und BPS anwenden (seit 2.0) |
 | `dragend_pc_dateien.py` | Dateien auf dem MiSTer und update_all, ab Build 478 (seit 2.0) |
+| `dragend_pc_erfolge.py` | Seite „Erfolge“: RetroAchievements, ab Build 480 (seit 2.2) |
+| `dragend_pc_lesen.py` | Seite „Anleitungen & Tests“, ab Build 480 (seit 2.2) |
 | `dragend_pc_stream.py` | Die Seite „Streamer“: Schalter, Timer und Todeszähler des Stream-Overlays, ab Build 473 (seit 2.1) |
 | `dragend_pc_update.py` | Hinweis auf neue Fassungen (seit 1.7) |
 | `dragend_kern.py` | Der Rechenkern – Kopien aus `fe/art.py`, Byte für Byte geprüft |

@@ -11,7 +11,7 @@ Funktionsliste ist schlechter als keine.
   Screenshots, die Messwerte aus `--bench`
 - **[Handbuch](docs/HANDBUCH.md)** — jede Einstellung einzeln, mit
   Begründung und Fehlersuche
-- **[Anleitung als PDF](docs/Dragend_Anleitung.pdf)** — zum Ausdrucken
+- **[Anleitung als PDF](docs/Dragend_mit_dem_PC.pdf)** — zum Ausdrucken
 - **[Changelog](CHANGELOG.md)** — was sich wann geändert hat, und
   warum
 

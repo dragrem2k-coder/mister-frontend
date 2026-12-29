@@ -55,8 +55,7 @@ Wer Dragend schon hat: das Frontend meldet das Update von selbst
 Install* noch einmal ausführen. Neu installieren:
 [`Frontend_Install.sh`](https://github.com/dragrem2k-coder/mister-frontend/releases/download/installer/Frontend_Install.sh)
 nach `/media/fat/Scripts/` kopieren und ausführen. Mehr dazu:
-[Installation und Update (PDF)](https://github.com/dragrem2k-coder/mister-frontend/blob/main/docs/Installation_und_Update.pdf),
-[Für Einsteiger (PDF)](https://github.com/dragrem2k-coder/mister-frontend/blob/main/docs/Dragend_Einsteiger.pdf).
+[Dragend mit dem PC einrichten (PDF)](https://github.com/dragrem2k-coder/mister-frontend/blob/main/docs/Dragend_mit_dem_PC.pdf).
 
 ### Dragend PC – eigener Download
 

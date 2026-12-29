@@ -99,9 +99,18 @@ print()
 print("Test 2: in drei Schritten installiert")
 # ---------------------------------------------------------------------
 check("EN: ganz oben, mit dem festen Download",
-      "**⬇ Install in three steps:**" in en[:2000] and DL in en[:2000])
+      "**Or in three steps on the MiSTer:**" in en[:2000]
+      and DL in en[:2000])
+# Seit Build 480 steht der Weg mit dem PC davor
+check("EN: davor Dragend PC und seine Anleitung",
+      -1 < en.find("releases/tag/pc-v") < en.find("in three steps")
+      and "docs/Dragend_with_the_PC_EN.pdf" in en[:2000])
 check("DE: ganz oben, mit dem festen Download",
-      "**⬇ In drei Schritten installiert:**" in de[:2000] and DL in de[:2000])
+      "**Oder in drei Schritten am MiSTer:**" in de[:2000]
+      and DL in de[:2000])
+check("DE: davor Dragend PC und seine Anleitung",
+      -1 < de.find("releases/tag/pc-v") < de.find("in drei Schritten")
+      and "docs/Dragend_mit_dem_PC.pdf" in de[:2000])
 check("Sprung zum Abschnitt trifft eine Ueberschrift",
       "install-one-file-one-click" in slugs(en)
       and "(#install-one-file-one-click)" in en

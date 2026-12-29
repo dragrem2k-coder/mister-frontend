@@ -148,15 +148,14 @@ for name in ("CHANGELOG.md", "CHANGELOG_EN.md"):
               "offener Block steht unterhalb von v%s"
               % (m_c.group(1) if m_c else "?"))
 
-# Build 370: die Einsteiger-Anleitung nennt die Version auf dem Titelblatt
-# und in jeder Fusszeile - beim Bump auf 5.2 waeren das 24 Stellen in
-# zwei Dateien gewesen, die niemand prueft.
-for name in ("einsteiger_source.html", "einsteiger_source_en.html"):
+# Build 370: eine Anleitung nennt die Version in jeder Fusszeile. Seit
+# Build 480 setzt tools/pc_anleitung_erzeugen.py sie selbst ein - nur muss
+# man es nach einer neuen Version auch aufrufen.
+for name in ("dragend_mit_dem_pc_source.html",
+             "dragend_with_the_pc_source_en.html",
+             "obs_source.html", "obs_source_en.html"):
     q = lies("docs", name)
-    titel = re.findall(r'class="cover-version">VERSION (\d+\.\d+)<', q)
-    fuss = re.findall(r"Dragend v(\d+\.\d+) &ndash;", q)
-    check("docs/%s: Titelblatt nennt v%s" % (name, VERSION),
-          titel == [VERSION], str(titel))
+    fuss = re.findall(r"Dragend (\d+\.\d+) &middot;", q)
     check("docs/%s: jede Fusszeile nennt v%s" % (name, VERSION),
           bool(fuss) and set(fuss) == {VERSION},
           "%d Fusszeilen, Versionen %s" % (len(fuss), sorted(set(fuss))))

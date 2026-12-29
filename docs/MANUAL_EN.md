@@ -4160,6 +4160,10 @@ or the feature is simply disabled, the scene-switch attempt is just
 skipped - the actual game launch or return to the menu is never
 affected or delayed by it.
 
+**The password (since build 480)** stays on the MiSTer. The overlay tells the settings
+page that one is saved but no longer names it. If you leave the field empty, it stays.
+Before that, any device on the home network could ask for it.
+
 ### 12.2 Input display (since build 473)
 
 Shows a pad in your stream and what you are pressing on it. Switch it on at
@@ -4870,9 +4874,10 @@ pickers, preview, contrast warning, export and import (see 8g-2).
 ## 13k. Dragend PC – the add-on program for Windows (since build 391)
 
 What the browser management can do, as a program of its own – plus a
-few things a program does better.
+few things a program does better. Step by step with pictures:
+[Setting up Dragend with the PC (PDF)](Dragend_with_the_PC_EN.pdf).
 
-**Download:** [Dragend-PC.exe in its own release pc-v2.1](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.1) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
+**Download:** [Dragend-PC.exe in its own release pc-v2.2](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.2) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
 installation. Windows may warn on the first start ("unknown publisher"):
 *More info → Run anyway*. Without the EXE (also Linux and Mac): in the
 `pc_tools` folder run `python3 dragend_pc.py` (plus `pip install pillow
@@ -5041,7 +5046,8 @@ right away for an older one. The search runs in short parts (since build
 
 **Look (since build 393):** dark, in the colours of the Dragend logo; on
 the left the bar with the logo and the sections *Set up, SD card, My MiSTer,
-Thumbnails, Covers, ROMs, Statistics, Ratings, Dragend Town*, at the bottom the connection. The program
+Thumbnails, Covers, ROMs, Statistics, Ratings, Manuals & reviews, Achievements,
+Streamer, Dragend Town*, at the bottom the connection. The program
 carries the dragon emblem as its icon (EXE, window, taskbar).
 
 **Covers:** choose a system (**Arcade** too); three tiles at the top –
@@ -5076,6 +5082,25 @@ address for OBS* puts the address of the overlay on the clipboard. *Settings in 
 browser* opens corners, sizes, colours and the scene change in OBS.
 On the MiSTer, *System → Network & stream → Stream overlay* has to be on, and Dragend
 has to be build 473 or later. Restart Dragend after switching it on.
+
+**Achievements (since Dragend PC 2.2, build 480):** on the left all games you played
+with RetroAchievements, with progress. Search and sort by last played, progress or
+name. On the right the achievements of the chosen game with icon, points and date.
+*All*, *Unlocked* and *Locked* filter them. At the top right you switch between
+*Softcore* and *Hardcore*, percentages and filters follow. In softcore, achievements
+you earned in hardcore have a golden frame. *Open in the browser* shows the game at
+RetroAchievements.
+The MiSTer gets the data with the access from section 8k. Name and key stay there,
+the program only receives the lists. The icons come from the MiSTer; the PC fetches
+missing ones from RetroAchievements and keeps them.
+
+**Manuals & reviews (since Dragend PC 2.2, build 480):** choose a system, search for a
+game, tick *Only with manual* if you like. *Open manual* (or a double click) gets the
+manual from the MiSTer and shows it in the PDF program of the PC. They are the same
+ones as on the TV (section 8s-3); the easiest way to get them is Update All. The
+fetched files are in the temp folder and disappear after seven days.
+*Magazine reviews in the browser* opens the game at kultboy.com. This happens in the
+browser and not in the program because the site turns programs away (section 8j-3).
 
 **Patching ROMs (since Dragend PC 2.0):** the button *Patch a ROM …* on the page
 *ROMs*. Choose your own game and the patch (IPS, UPS or BPS, also inside a ZIP),

@@ -2,8 +2,7 @@
 # -*- coding: utf-8 -*-
 """Baut die englischen PDFs aus ihren HTML-Quellen.
 
-Die ersten sechs (Anleitung, Einsteiger, Installation) stehen in
-docs/PDF_ERZEUGEN.md. Hier sind die uebrigen. "Das Systemmenue erklaert"
+Die deutschen stehen in docs/PDF_ERZEUGEN.md. "Das Systemmenue erklaert"
 baut tools/system_pdf_erzeugen.py, weil dort ein Skript die Karten auf die
 Seiten verteilt.
 
@@ -21,6 +20,8 @@ DOCS = os.path.join(_REPO, "docs")
 
 # PDF -> (Quelle, Text der Fusszeile oder None: Fuss steht in der Seite)
 PDFS = {
+    "Dragend_with_the_PC_EN": ("dragend_with_the_pc_source_en", None),
+    "Dragend_OBS_Setup_EN": ("obs_source_en", None),
     "Dragend_Town_Setup_EN": ("town_setup_source_en", "Dragend Town – Setup"),
     "Dragend_Town_Players_EN": ("town_players_source_en",
                                 "Dragend Town – for players"),

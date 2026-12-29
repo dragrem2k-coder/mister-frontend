@@ -221,7 +221,7 @@ gerade geht.
 
 - `Hilfe / Übersicht`
 - `Vorführung`
-- `Dragend v5.5 - Build 479`
+- `Dragend v5.5 - Build 480`
 - `Geheimnisse`
 - `Mitwirkende`
 
@@ -520,6 +520,8 @@ Quelltext selbst beschrieben ist.
 - **osd_paket** - Das Dragend-OSD (Beta) einrichten, aktualisieren und entfernen (Build 467)
 - **padtest** - Der Controller-Test unter System -> Eingabe & Sprache (Build 335)
 - **pc_dateien** - Dateien auf SD-Karte, USB-Platte und Netzlaufwerk, fuer Dragend PC (Build 478)
+- **pc_erfolge** - RetroAchievements fuer Dragend PC (Build 480)
+- **pc_lesen** - Spielanleitungen und Heft-Tests fuer Dragend PC (Build 480). liste() die Spiele eines Systems, je mit der Art ihrer Anleitung spiel() Groesse der Anleitung und die Adresse bei kultboy.com teil() ein Stueck der Anleitung Welche ...
 - **pc_zugriff** - Was Dragend PC ueber das Netz am MiSTer liest und schreibt (Build 477)
 - **playtime** - Spielzeit-Tracking, Tagebuch, Jahresrueckblick, Meilensteine
 - **prewarm** - Cover-Miniaturen im Leerlauf vorberechnen

@@ -55,12 +55,9 @@ for datei, woerter, kern in (
         (("README.md",), EN, "Recommended"),
         (("docs", "HANDBUCH.md"), DE, "Empfohlen"),
         (("docs", "MANUAL_EN.md"), EN, "Recommended"),
-        (("docs", "installation_source.html"), DE, "Am besten geeignet"),
-        (("docs", "installation_source_en.html"), EN, "suit it best"),
-        (("docs", "einsteiger_source.html"), DE, "Am besten geeignet"),
-        (("docs", "einsteiger_source_en.html"), EN, "Box art, screenshots and manuals"),
-        (("docs", "anleitung_source.html"), DE[:4], "Am besten geeignet"),
-        (("docs", "manual_source_en.html"), EN[:4], "Best suited")):
+        (("docs", "dragend_mit_dem_pc_source.html"), DE, "Am besten geeignet"),
+        (("docs", "dragend_with_the_pc_source_en.html"), EN,
+         "Box art, screenshots and manuals")):
     t = flach(lies(*datei))
     i = t.find(kern)
     stueck = t[i:i + 1500] if i >= 0 else ""

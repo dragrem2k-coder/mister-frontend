@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-479",
-  "summary": "update_all vom PC: Die Pfeiltasten wirken jetzt auch beim Countdown, mit Pfeil hoch kommt man in die Einstellungen. Dragend PC 2.1 hat eine Seite für Streamer.",
-  "details": "BUILD 479. Tasten aus dem Fenster update_all von Dragend PC kommen jetzt von Dragends virtueller Tastatur, also am Stück wie von einer echten. Bisher kamen die drei Zeichen einer Pfeiltaste einzeln an, und update_all verwarf beim Countdown alles nach dem ersten. Dazu Dragend PC 2.1 mit der Seite Streamer: Schalter, Timer und Todeszähler des Stream-Overlays am PC."
+  "build_id": "2026-11-28-480",
+  "summary": "Für Dragend PC 2.2: Erfolge und Spielanleitungen am PC ansehen. Das Stream-Overlay gibt das OBS-Passwort nicht mehr heraus. Neue Anleitung für den Weg mit dem PC.",
+  "details": "BUILD 480. Neue Wege für Dragend PC 2.2: Die Seite Erfolge zeigt alle mit RetroAchievements gespielten Spiele und jeden Erfolg, der Zugang bleibt dabei auf dem MiSTer. Die Seite Anleitungen & Tests holt Spielanleitungen vom MiSTer und öffnet Heft-Tests bei Kultboy im Browser. Das Stream-Overlay nennt das OBS-Passwort nicht mehr, ein leeres Feld lässt es unverändert. Neue Anleitung als PDF: Dragend mit dem PC einrichten, deutsch und englisch, statt Kurzanleitung, Einsteiger-Anleitung und Installation & Update."
 }

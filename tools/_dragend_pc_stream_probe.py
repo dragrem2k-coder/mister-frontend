@@ -184,7 +184,7 @@ st.ms += 3725000                     # am MiSTer weitergestellt
 st.zaehler_zeigen()
 erg["mit Stunden"] = warten(lambda: text(app.st_zeit).startswith("1:02:0"))
 bild("stream")
-root.geometry("960x640")
+root.geometry("960x680")
 app.neues_zeigen()
 warten(lambda: False, 0.5)
 eng = [n for n, w in (

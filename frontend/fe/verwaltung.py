@@ -1583,6 +1583,10 @@ PC_ABLAGEN = ("/api/spielstand", "/api/sicherung_ablegen",
 # Build 478: Dateien und update_all fuer Dragend PC
 DATEI_WEGE = ("/api/dateien", "/api/datei", "/api/datei_korb",
               "/api/update_all")
+# Build 480: RetroAchievements fuer Dragend PC
+ERFOLG_WEGE = ("/api/erfolge", "/api/erfolge_spiel", "/api/ra_symbol")
+# Build 480: Anleitungen und Heft-Tests fuer Dragend PC
+LESE_WEGE = ("/api/lesen", "/api/spiel_lesen", "/api/anleitung")
 DATEI_TUN = ("/api/datei_name", "/api/datei_ordner", "/api/datei_weg",
              "/api/datei_zurueck", "/api/update_all",
              "/api/update_all_taste")
@@ -1889,6 +1893,45 @@ class Verwaltung(object):
                        letzter=FU.letzter())
         return 200, "application/json", _j(erg)
 
+    def _erfolge_lesen(self, pfad, q):
+        """Build 480: fe/pc_erfolge.py. Der RA-Zugang bleibt hier."""
+        from fe import pc_erfolge as PCE
+
+        def eins(name):
+            return (q.get(name) or [""])[0]
+        if pfad == "/api/ra_symbol":
+            daten = PCE.symbol(eins("name"))
+            if daten is None:
+                return 404, "application/json", _j({"fehler": "kein Icon"})
+            return 200, "image/png", daten
+        neu = eins("neu") == "1"
+        if pfad == "/api/erfolge":
+            return 200, "application/json", _j(PCE.uebersicht(neu))
+        try:
+            nr = int(eins("nr"))
+        except ValueError:
+            raise ValueError("Angaben ungueltig")
+        return 200, "application/json", _j(PCE.spiel(nr, neu))
+
+    def _anleitungen_lesen(self, pfad, q):
+        """Build 480: fe/pc_lesen.py."""
+        from fe import pc_lesen as PCL
+
+        def eins(name):
+            return (q.get(name) or [""])[0]
+        sk = eins("sys")
+        if pfad == "/api/lesen":
+            return 200, "application/json", _j(PCL.liste(
+                self.bestand._spiele_gemerkt(sk), sk))
+        if pfad == "/api/spiel_lesen":
+            return 200, "application/json", _j(PCL.spiel(sk, eins("name")))
+        try:
+            von = int(eins("von") or 0)
+        except ValueError:
+            raise ValueError("Angaben ungueltig")
+        return 200, "application/octet-stream", PCL.teil(
+            sk, eins("name"), von)
+
     def _dateien_tun(self, pfad, k):
         from fe import pc_dateien as PCD
         erg = {"ok": True}
@@ -1981,6 +2024,10 @@ class Verwaltung(object):
                 return self._pc_lesen(pfad, q)
             if pfad in DATEI_WEGE:
                 return self._dateien_lesen(pfad, q)
+            if pfad in ERFOLG_WEGE:
+                return self._erfolge_lesen(pfad, q)
+            if pfad in LESE_WEGE:
+                return self._anleitungen_lesen(pfad, q)
             return 404, "application/json", _j({"fehler": "unbekannt"})
         if methode != "POST":
             return 405, "text/plain", b"nur GET/POST"

@@ -133,7 +133,9 @@ print()
 print("Test 4: die Anleitungen")
 ohne = []
 for n in ("README.md", "README_DE.md", "docs/HANDBUCH.md", "docs/MANUAL_EN.md",
-          "docs/einsteiger_source.html", "docs/einsteiger_source_en.html",
+          "docs/dragend_mit_dem_pc_source.html",
+          "docs/dragend_with_the_pc_source_en.html",
+          "docs/obs_source.html", "docs/obs_source_en.html",
           "docs/FUNKTIONSLISTE.md", "docs/FEATURE_LIST_EN.md",
           "docs/Dragend_System_erklaert.html",
           "docs/Dragend_System_explained_EN.html"):

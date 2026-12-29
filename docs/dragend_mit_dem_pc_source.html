@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- Erzeugt von tools/pc_anleitung_erzeugen.py. Dort aendern, nicht hier. -->
+<title>Dragend mit dem PC einrichten</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #101218; }
+body { font-family: Arial, Helvetica, "Segoe UI", sans-serif; color: #fff;
+  font-size: 14.6px; line-height: 1.5;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 210mm; height: 297mm; position: relative; overflow: hidden;
+  background: #101218; page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+.kopf { position: absolute; left: 16mm; right: 16mm; top: 12mm; height: 15mm;
+  display: flex; align-items: center; gap: 5mm;
+  border-bottom: 1px solid #2b3145; }
+.nr { width: 9mm; height: 9mm; border-radius: 50%; background: #7a4dff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: bold; font-size: 14px; flex-shrink: 0; }
+.kopf h1 { font-size: 24px; flex: 1; }
+.kopf img { height: 13mm; }
+.logo, .kopf img { mix-blend-mode: screen; }
+.inhalt { position: absolute; left: 16mm; right: 16mm; top: 33mm;
+  bottom: 18mm; }
+.fuss { position: absolute; left: 16mm; right: 16mm; bottom: 9mm;
+  display: flex; justify-content: space-between; font-size: 9.5px;
+  color: #8c92a0; border-top: 1px solid #262b3a; padding-top: 2.5mm; }
+h2 { color: #22d3ee; font-size: 16px; margin: 6mm 0 2.2mm; }
+.inhalt > h2:first-child { margin-top: 0; }
+p { color: #d5d9e2; margin-bottom: 2.6mm; }
+b { color: #fff; }
+i { font-style: normal; color: #b9a5ff; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 13px;
+  background: #1c2130; border-radius: 3px; padding: 0.3mm 1.2mm;
+  color: #ffd98a; }
+a { color: #22d3ee; text-decoration: none; }
+.bild { display: block; margin: 1mm auto 4.5mm; border-radius: 7px;
+  border: 1px solid #3a4258; }
+.paar { display: flex; gap: 5mm; align-items: flex-start; }
+.paar .bild { margin: 1mm 0 4.5mm; }
+ol { list-style: none; }
+ol li { display: flex; gap: 4mm; margin-bottom: 2.8mm; color: #d5d9e2; }
+ol li > span { width: 6.4mm; height: 6.4mm; border-radius: 50%;
+  border: 1.3px solid #7a4dff; color: #b9a5ff; font-weight: bold;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 11.5px; }
+ul { margin: 0 0 2.6mm 5mm; color: #d5d9e2; }
+ul li { margin-bottom: 1.5mm; }
+.merke { border-left: 3px solid #d2af46; background: #1b1d26;
+  border-radius: 0 6px 6px 0; padding: 2.6mm 4mm; margin: 3mm 0;
+  color: #e6dcc0; }
+.achtung { border-left-color: #ff5c6c; color: #ffd0d4; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 3mm; }
+th { text-align: left; color: #8c92a0; font-size: 12.5px; font-weight: normal;
+  padding: 1mm 2.5mm; border-bottom: 1px solid #3a4258; }
+td { padding: 1.6mm 2.5mm; border-bottom: 1px solid #222737;
+  color: #d5d9e2; vertical-align: top; }
+td:first-child { color: #fff; font-weight: bold; }
+.titel { text-align: center; }
+.titel .logo { width: 62mm; margin: 22mm auto 0; display: block; }
+.titel h1 { font-size: 33px; margin-top: 9mm; }
+.titel .unter { font-size: 17px; color: #c7ccd6; margin-top: 3mm; }
+.titel .fassung { font-size: 12.5px; color: #8c92a0; margin-top: 3mm; }
+.karten { display: flex; gap: 4.5mm; margin-top: 9mm; }
+.karten div { flex: 1; background: #181c28; border: 1px solid #2b3145;
+  border-radius: 9px; padding: 4mm 3.5mm; text-align: left;
+  font-size: 13px; color: #c7ccd6; line-height: 1.42; }
+.karten b { display: block; font-size: 15px; margin: 1.5mm 0 1mm; }
+.karten span { color: #b9a5ff; font-size: 19px; font-weight: bold; }
+.verz { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 12mm;
+  margin-top: 13mm; text-align: left; }
+.verz div { display: flex; justify-content: space-between; font-size: 14px;
+  color: #d5d9e2; border-bottom: 1px dotted #3a4258; padding-bottom: 1mm; }
+.verz span { color: #8c92a0; }
+</style>
+</head>
+<body>
+
+<div class="page"><div class="inhalt titel" style="top:0">
+<img class="logo" src="_anleitung_assets/logo_zeichen.png" alt="Dragend">
+<h1>Dragend mit dem PC einrichten</h1>
+<div class="unter">Von der leeren SD-Karte bis zum fertigen MiSTer</div>
+<div class="fassung">Dragend 5.5 &middot; Dragend PC 2.2</div>
+<div class="karten">
+<div><span>1</span><b>Karte</b>Leere Karte? Das Programm macht eine MiSTer-Karte daraus.</div>
+<div><span>2</span><b>Dragend</b>Ein Knopf bringt Dragend auf die Karte.</div>
+<div><span>3</span><b>Verbinden</b>Karte in den MiSTer, einschalten, am PC suchen.</div>
+<div><span>4</span><b>Füllen</b>Spiele hinüberziehen, Cover rechnet der PC.</div></div>
+<div class="verz">
+<div>Was du brauchst<span>2</span></div>
+<div>Eine leere Karte vorbereiten<span>3</span></div>
+<div>Dragend auf die Karte bringen<span>4</span></div>
+<div>Erster Start und Verbinden<span>5</span></div>
+<div>Spiele auf den MiSTer<span>6</span></div>
+<div>Cover und Miniaturen<span>7</span></div>
+<div>Tasten und Pad<span>8</span></div>
+<div>Im Menü zurechtkommen<span>9</span></div>
+<div>Dateien, Sicherung, Prüfen<span>10</span></div>
+<div>Auf dem neuesten Stand bleiben<span>11</span></div>
+<div>Erfolge, Anleitungen, Heft-Tests<span>12</span></div>
+<div>Streamen und Dragend Town<span>13</span></div>
+<div>Ohne PC-Programm<span>14</span></div>
+<div>Wenn etwas nicht klappt<span>15</span></div></div>
+</div><div class="fuss"><span>github.com/dragrem2k-coder/mister-frontend</span><span>Dragend 5.5 &middot; Dragend PC 2.2</span><span>Seite 1 / 15</span></div></div>
+
+<div class="page"><div class="kopf"><div class="nr">2</div><h1>Was du brauchst</h1><img src="_anleitung_assets/logo_zeichen.png" alt=""></div>
+<div class="inhalt">
+<p>Dragend ist ein eigenes Menü für den MiSTer. Du siehst deine Spiele nach Systemen sortiert, mit Cover und Beschreibung, und startest sie mit einem Tastendruck. Beendest du ein Spiel, bist du wieder in Dragend. Kernel, Linux und Cores des MiSTer bleiben unverändert.</p>
+<ul>
+<li>einen <b>MiSTer FPGA</b>, am besten mit Netzwerk (Kabel oder WLAN)</li>
+<li>einen <b>PC mit Windows</b> 10 oder 11 und einen Kartenleser</li>
+<li>eine <b>SD-Karte</b>, sinnvoll ab 32 GB. Viele große Spiele liegen besser auf einer USB-Platte am MiSTer</li>
+<li>deine eigenen <b>Spiele</b>. Dragend bringt keine mit</li></ul>
+<h2>Dragend PC laden</h2>
+<p>Dragend PC ist ein Programm aus einer einzigen Datei. Es wird nicht installiert, nur gestartet.</p>
+<ol>
+<li><span>1</span><div><code>Dragend-PC.exe</code> laden:<br><a href="https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.2">github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.2</a><br>Auf GitHub unter <i>Releases</i> ist es das mit „pc-v“ im Namen.</div></li>
+<li><span>2</span><div>Doppelklick. Windows warnt beim ersten Mal vielleicht vor einem unbekannten Herausgeber: <i>Weitere Informationen → Trotzdem ausführen</i>.</div></li>
+<li><span>3</span><div>Unten links steht später die Verbindung zum MiSTer. Für die ersten Schritte brauchst du sie noch nicht.</div></li></ol>
+<h2>Wo fange ich an?</h2>
+<table><tr><th>Deine Lage</th><th>Weiter mit</th></tr>
+<tr><td>Die SD-Karte ist leer oder neu</td><td>Seite 3</td></tr>
+<tr><td>Der MiSTer läuft schon, Dragend fehlt</td><td>Seite 4</td></tr>
+<tr><td>Dragend läuft schon</td><td>Seite 5</td></tr>
+<tr><td>Kein Windows-PC da</td><td>Seite 14</td></tr></table>
+</div><div class="fuss"><span>github.com/dragrem2k-coder/mister-frontend</span><span>Dragend 5.5 &middot; Dragend PC 2.2</span><span>Seite 2 / 15</span></div></div>
+
+<div class="page"><div class="kopf"><div class="nr">3</div><h1>Eine leere Karte vorbereiten</h1><img src="_anleitung_assets/logo_zeichen.png" alt=""></div>
+<div class="inhalt">
+<p>Läuft auf der Karte schon ein MiSTer, überspringe diese Seite. Sonst macht das Programm aus einer leeren SD-Karte eine MiSTer-Karte. Es nimmt dafür Mr. Fusion vom MiSTer-Projekt und lädt es selbst.</p>
+<img class="bild" src="_anleitung_assets/pc_neu_de.png" alt="" style="width:168mm">
+<div class="merke achtung"><b>Dabei wird die ganze Karte gelöscht.</b> Zur Auswahl stehen nur SD-Karten und USB-Sticks, nie die Festplatten des PCs. Sieh trotzdem zweimal hin, welche Karte ausgewählt ist.</div>
+<ol>
+<li><span>1</span><div>Karte in den PC, Seite <i>Einrichten</i>, <i>Neue Karte vorbereiten …</i></div></li>
+<li><span>2</span><div>Karte auswählen. Findet das Programm Spielstände, ist der Haken für die Sicherung auf den PC schon gesetzt.</div></li>
+<li><span>3</span><div><code>LÖSCHEN</code> eintippen und starten. Windows fragt nach der Erlaubnis. Danach wird geschrieben, zurückgelesen und verglichen.</div></li>
+<li><span>4</span><div>Karte in den MiSTer, einschalten und warten, bis das MiSTer-Menü kommt. Das dauert einige Minuten. Dann ausschalten und die Karte zurück in den PC.</div></li></ol>
+</div><div class="fuss"><span>github.com/dragrem2k-coder/mister-frontend</span><span>Dragend 5.5 &middot; Dragend PC 2.2</span><span>Seite 3 / 15</span></div></div>
+
+<div class="page"><div class="kopf"><div class="nr">4</div><h1>Dragend auf die Karte bringen</h1><img src="_anleitung_assets/logo_zeichen.png" alt=""></div>
+<div class="inhalt">
+<img class="bild" src="_anleitung_assets/pc_karte_de.png" alt="" style="width:178mm">
+<ol>
+<li><span>1</span><div>MiSTer ausschalten, SD-Karte in den PC. Auf der Seite <i>Einrichten</i> steht sie schon in der Auswahl.</div></li>
+<li><span>2</span><div>Einstellungen wählen. <b>Verwaltung im Browser</b> bitte anlassen: Darüber spricht das PC-Programm später mit dem MiSTer. Eine PIN schützt sie im Heimnetz.</div></li>
+<li><span>3</span><div><b>Dragend auf die Karte bringen.</b> Rund 70 MB kommen von GitHub. Liegen Spielstände auf der Karte, bietet das Programm vorher eine Sicherung an.</div></li>
+<li><span>4</span><div>Karte in Windows auswerfen, in den MiSTer stecken, einschalten.</div></li></ol>
+<div class="merke">Hier wird nichts formatiert. Spiele, Spielstände, <code>MiSTer.ini</code> und WLAN-Zugang bleiben, wie sie sind. Ist Dragend schon auf der Karte, ändert das Programm daran nichts.</div>
+</div><div class="fuss"><span>github.com/dragrem2k-coder/mister-frontend</span><span>Dragend 5.5 &middot; Dragend PC 2.2</span><span>Seite 4 / 15</span></div></div>
+
+<div class="page"><div class="kopf"><div class="nr">5</div><h1>Erster Start und Verbinden</h1><img src="_anleitung_assets/logo_zeichen.png" alt=""></div>
+<div class="inhalt">
+<p>Beim ersten Einschalten liest Dragend einmal alle Spiele ein und zeigt den Fortschritt. Danach ist die Liste sofort da. Hast du die Einrichtung am Fernseher nicht übersprungen, fragt es nach Sprache, Zeitzone, Covern und eigenen Wertungen. Alles lässt sich später ändern.</p>
+<img class="bild" src="_anleitung_assets/menue_haupt_de.png" alt="" style="width:178mm">
+<h2>PC und MiSTer verbinden</h2>
+<ol>
+<li><span>1</span><div>Beide müssen im selben Heimnetz sein. WLAN richtest du am MiSTer ein: <i>System → Netzwerk &amp; Stream → Netzwerk &amp; Bluetooth</i>.</div></li>
+<li><span>2</span><div>Im Programm unten links <b>Suchen</b>, dann <b>Verbinden</b>. Hast du eine PIN gesetzt, fragt es einmal danach.</div></li>
+<li><span>3</span><div>Wird nichts gefunden: Am MiSTer <i>System → Netzwerk &amp; Stream → Verwaltung im Browser</i> einschalten. Dort steht auch die Adresse, die du von Hand eintragen kannst.</div></li></ol>
+<div class="merke">Ab jetzt bleibt die Karte im MiSTer. Alles Weitere geht übers Netz. Nur für sehr viele Cover auf einmal ist der Weg über die Karte schneller (Seite 7).</div>
+</div><div class="fuss"><span>github.com/dragrem2k-coder/mister-frontend</span><span>Dragend 5.5 &middot; Dragend PC 2.2</span><span>Seite 5 / 15</span></div></div>
+
+<div class="page"><div class="kopf"><div class="nr">6</div><h1>Spiele auf den MiSTer</h1><img src="_anleitung_assets/logo_zeichen.png" alt=""></div>
+<div class="inhalt">
+<img class="bild" src="_anleitung_assets/pc_roms_de.png" alt="" style="width:178mm">
+<ol>
+<li><span>1</span><div>Seite <i>ROMs</i>: System wählen, dann das Ziel, also SD-Karte oder USB-Platte.</div></li>
+<li><span>2</span><div>Dateien oder ganze Ordner ins Fenster ziehen und <b>Hochladen</b>. Unterordner bleiben erhalten.</div></li></ol>
+<ul>
+<li><b>ROM patchen …</b> macht aus einem ROM und einem Patch (IPS, BPS, UPS) eine neue Datei. Das Original bleibt.</li>
+<li><b>In den Papierkorb</b> löscht nicht endgültig. Der Papierkorb liegt am MiSTer, Spielstände bleiben.</li></ul>
+<h2>Wo die Spiele liegen</h2>
+<p>Genau dort, wo der MiSTer sie auch sucht: <code>games/SNES</code>, <code>games/PSX</code> und so weiter, auf der SD-Karte, einer USB-Platte oder einem Netzlaufwerk. Arcade-Spiele holt <i>update_all</i> nach <code>_Arcade</code>.</p>
+<div class="merke">Auf eine USB-Platte mit NTFS schreibt der MiSTer langsam, gemessen 0,6 MB je Sekunde. Für viele große Spiele hängst du die Platte besser direkt an den PC.</div>
+</div><div class="fuss"><span>github.com/dragrem2k-coder/mister-frontend</span><span>Dragend 5.5 &middot; Dragend PC 2.2</span><span>Seite 6 / 15</span></div></div>
+
+<div class="page"><div class="kopf"><div class="nr">7</div><h1>Cover und Miniaturen</h1><img src="_anleitung_assets/logo_zeichen.png" alt=""></div>
+<div class="inhalt">
+<p>Cover zeigt Dragend nicht in voller Größe, sondern als vorbereitete Miniaturen. Der PC lädt und rechnet beides in Minuten, wofür der MiSTer Stunden braucht.</p>
+<img class="bild" src="_anleitung_assets/pc_sd_de.png" alt="" style="width:172mm">
+<table><tr><th>Weg</th><th>So geht es</th></tr>
+<tr><td>Karte im PC</td><td>Seite <i>SD-Karte</i>, <b>Miniaturen auf die Karte rechnen</b>. Liegen die Spiele auf einer USB-Platte, diese auch anstecken und auswählen. Am schnellsten bei einer neuen Sammlung.</td></tr>
+<tr><td>Übers Netz</td><td>Seite <i>Miniaturen</i>, <b>Cover laden und Miniaturen rechnen</b>. Die Karte bleibt im MiSTer.</td></tr>
+<tr><td>Einzelne Cover</td><td>Seite <i>Cover</i>: System wählen, Bild auf die Zeile ziehen. Ein Doppelklick zeigt ein Cover und tauscht es.</td></tr>
+<tr><td>Ohne PC</td><td>Am MiSTer <i>System → Cover &amp; Spieldaten → Cover nachladen</i>, danach <i>Miniaturen vorbereiten</i>.</td></tr></table>
+<div class="merke"><b>Am besten geeignet</b> sind Boxarts, Screenshots und Anleitungen aus Update All: unter <i>Settings → Extra Content</i> die Game Artwork DBs und die Anleitungen einschalten. Dragend liest sie von sich aus. Eigene Cover haben immer Vorrang.</div>
+</div><div class="fuss"><span>github.com/dragrem2k-coder/mister-frontend</span><span>Dragend 5.5 &middot; Dragend PC 2.2</span><span>Seite 7 / 15</span></div></div>
+
+<div class="page"><div class="kopf"><div class="nr">8</div><h1>Tasten und Pad</h1><img src="_anleitung_assets/logo_zeichen.png" alt=""></div>
+<div class="inhalt">
+<p>Ein Pad oder eine Tastatur genügt, mit beidem kommst du überall hin.</p>
+<table><tr><th>In Dragend</th><th>Pad</th><th>Tastatur</th></tr>
+<tr><td>Bewegen</td><td>Steuerkreuz, Stick</td><td>Pfeiltasten</td></tr>
+<tr><td>Auswählen, Spiel starten</td><td>A oder Start</td><td>Enter</td></tr>
+<tr><td>Zurück</td><td>B</td><td>Esc</td></tr>
+<tr><td>Seite blättern</td><td>L / R</td><td>Links / Rechts</td></tr>
+<tr><td>Alles zu diesem Spiel</td><td>X</td><td>F1</td></tr>
+<tr><td>Suchen</td><td>Select + A</td><td>F2 oder /</td></tr>
+<tr><td>Anfang, Ende der Liste</td><td>Select + L / Select + R</td><td>F3 / F4</td></tr>
+<tr><td>Zum Buchstaben</td><td>über X</td><td>Buchstabentaste</td></tr>
+<tr><td>Favorit</td><td>L2</td><td>F8</td></tr>
+<tr><td>Ansicht wechseln</td><td>Select + Y</td><td>F10</td></tr>
+<tr><td>Cover, Bildschirmfoto, Titelbild</td><td>R2</td><td>–</td></tr>
+<tr><td>Erfolge des Spiels</td><td>Select + X</td><td>F6</td></tr>
+<tr><td>Als durchgespielt markieren</td><td>über X</td><td>F7</td></tr>
+<tr><td>Zufälliges Spiel</td><td>über X</td><td>F11</td></tr>
+<tr><td>Nächster Musiktitel</td><td>Y</td><td>F5</td></tr>
+<tr><td>Menü des MiSTer (OSD)</td><td>Mode / Home</td><td>F12</td></tr></table>
+<table><tr><th>Im Spiel</th><th>Pad</th><th>Tastatur</th></tr>
+<tr><td>Zurück zu Dragend</td><td>Start + Select + L + R kurz halten</td><td>F1, oder Esc 0,6 s halten</td></tr>
+<tr><td>Spiel neu starten</td><td>–</td><td>F5</td></tr></table>
+<div class="merke">Fehlt deinem Pad eine Taste? <i>System → Eingabe &amp; Sprache</i> belegt alles neu, der Controller-Test dort zeigt, was dein Pad meldet. Pads an SNAC sieht Dragend nicht: Dort hilft eine Tastatur oder das Menü des MiSTer.</div>
+</div><div class="fuss"><span>github.com/dragrem2k-coder/mister-frontend</span><span>Dragend 5.5 &middot; Dragend PC 2.2</span><span>Seite 8 / 15</span></div></div>
+
+<div class="page"><div class="kopf"><div class="nr">9</div><h1>Im Menü zurechtkommen</h1><img src="_anleitung_assets/logo_zeichen.png" alt=""></div>
+<div class="inhalt">
+<table><tr><th>Auf der Hauptseite</th><th>Was es ist</th></tr>
+<tr><td>Weiterspielen</td><td>Macht an der Stelle weiter, an der du aufgehört hast, mit Bild. Geht bei NES, SNES, PSX, Game Boy, GBA und Master System.</td></tr>
+<tr><td>Zuletzt gespielt, Favoriten</td><td>Deine letzten Spiele und alles, was du markiert hast.</td></tr>
+<tr><td>Die Systeme, Arcade, Computer</td><td>Je System eine Kategorie, wenn Spiele da sind.</td></tr>
+<tr><td>Sammlungen</td><td>Zusammenstellungen über alle Systeme.</td></tr>
+<tr><td>Zufalls-Zock</td><td>Drei Spiele zur Wahl, wenn du dich nicht entscheiden kannst.</td></tr>
+<tr><td>System</td><td>Alle Einstellungen, immer ganz unten.</td></tr></table>
+<div class="paar"><img class="bild" src="_anleitung_assets/menue_liste_de.png" alt="" style="width:86mm"><img class="bild" src="_anleitung_assets/menue_galerie_de.png" alt="" style="width:86mm"></div>
+<p><b>Ansichten:</b> <i>F10</i> oder <i>Select + Y</i> wechselt zwischen Liste, Raster, Galerie und mehr. Die Vorgabe steht unter <i>System → Listen &amp; Hauptseite</i>.</p>
+<p><b>Kontextmenü:</b> <i>X</i> oder <i>F1</i> auf einem Spiel zeigt Steckbrief, Anleitung, Favorit, eigene Tasten und Einstellungen nur für dieses Spiel, einen anderen Core und die Suche.</p>
+<p><b>Mehrere Cores:</b> Gibt es für ein System mehrere, fragt Dragend beim Start: normaler Core, RetroAchievements oder Netplay.</p>
+<p><b>Computer:</b> C64, Amiga, Amstrad CPC und DOS brauchen teils eigene Dateien. <i>System → Spiele &amp; Cores → Computer-Check</i> nennt, was fehlt.</p>
+<div class="merke">Einstellung nicht gefunden? <i>System → Einstellung suchen</i>. Jeden Punkt einzeln erklärt die PDF „Das Systemmenü erklärt“.</div>
+</div><div class="fuss"><span>github.com/dragrem2k-coder/mister-frontend</span><span>Dragend 5.5 &middot; Dragend PC 2.2</span><span>Seite 9 / 15</span></div></div>
+
+<div class="page"><div class="kopf"><div class="nr">10</div><h1>Dateien, Sicherung, Prüfen</h1><img src="_anleitung_assets/logo_zeichen.png" alt=""></div>
+<div class="inhalt">
+<img class="bild" src="_anleitung_assets/pc_mister_de.png" alt="" style="width:164mm">
+<p><b>Mein MiSTer</b> zeigt freien Platz, zählt Spiele und Cover und holt bei Problemen den Fehlerbericht. Passwörter sind darin geschwärzt.</p>
+<h2>Dateien</h2>
+<p><i>Mein MiSTer → Dateien …</i> ersetzt WinSCP: Dateien holen, hinaufschicken, umbenennen, in den Papierkorb legen, auf SD-Karte, USB-Platte und Netzlaufwerk. Was der MiSTer zum Laufen braucht, ist gesperrt.</p>
+<h2>Sicherung auf den PC</h2>
+<p>Seite <i>SD-Karte</i>, <b>Jetzt sichern</b>. Es geht mit der Karte im PC und übers Netz. In die ZIP kommen Spielstände, Savestates, Tasten, Einstellungen, Favoriten und Spielzeiten. Zugangsdaten bleiben draußen, Spiele und Cover auch.</p>
+<p><b>Spielstände zurückbringen …</b> kopiert nur, was fehlt. Ein vorhandener Spielstand wird nie überschrieben.</p>
+<h2>Karte prüfen</h2>
+<p>Sieht nach, ob Platz frei ist, ob Dragend von selbst startet, ob Dateien fehlen oder beschädigt sind und wie viele Spiele kein Cover haben. Geändert wird nichts.</p>
+</div><div class="fuss"><span>github.com/dragrem2k-coder/mister-frontend</span><span>Dragend 5.5 &middot; Dragend PC 2.2</span><span>Seite 10 / 15</span></div></div>
+
+<div class="page"><div class="kopf"><div class="nr">11</div><h1>Auf dem neuesten Stand bleiben</h1><img src="_anleitung_assets/logo_zeichen.png" alt=""></div>
+<div class="inhalt">
+<table><tr><th>Was</th><th>Wie</th></tr>
+<tr><td>Dragend</td><td>Dragend meldet selbst, wenn es etwas Neues gibt, das PC-Programm auch. Dann am MiSTer im OSD <i>Scripts → Frontend Install</i> ausführen. Cover, Musik und Einstellungen bleiben.</td></tr>
+<tr><td>Cores und MiSTer</td><td>Im PC-Programm <i>Mein MiSTer → update_all …</i> Der Text vom Fernseher steht im Fenster, die Knöpfe wirken wie die Tasten dort. Am MiSTer: <i>System → Start &amp; Updates</i>.</td></tr>
+<tr><td>Dragend PC</td><td>Links unten steht, wenn es eine neue Fassung gibt. Neue EXE laden, die alte ersetzen.</td></tr></table>
+<div class="merke">Für update_all muss am MiSTer die Spieleliste von Dragend zu sehen sein, nicht ein Spiel. Der MiSTer kann danach neu starten.</div>
+<p>Läuft eine neue Fassung nicht rund, holst du die alte zurück: <i>System → Start &amp; Updates → Vorige Version zurückholen</i>.</p>
+<h2>Dragend-OSD (Beta)</h2>
+<p>Damit ersetzt Dragend das Menü des MiSTer, ist nach dem Einschalten schneller da und zeigt auf Wunsch HDMI und Röhre gleichzeitig. Ein- und ausschalten: <i>System → Start &amp; Updates</i>. Ganz entfernen: im OSD <i>Scripts → Frontend_OSD_Beta</i>. Das Original bleibt auf der Karte.</p>
+<h2>Röhrenfernseher</h2>
+<p><i>System → Bild &amp; Röhre</i> stellt das Bild auf 15 kHz um und rückt den Rand zurecht, falls etwas abgeschnitten ist. Dragend rechnet für die Röhre eigene kleine Miniaturen.</p>
+</div><div class="fuss"><span>github.com/dragrem2k-coder/mister-frontend</span><span>Dragend 5.5 &middot; Dragend PC 2.2</span><span>Seite 11 / 15</span></div></div>
+
+<div class="page"><div class="kopf"><div class="nr">12</div><h1>Erfolge, Anleitungen, Heft-Tests</h1><img src="_anleitung_assets/logo_zeichen.png" alt=""></div>
+<div class="inhalt">
+<img class="bild" src="_anleitung_assets/pc_erfolge_de.png" alt="" style="width:130mm">
+<p><b>Erfolge</b> zeigt alle Spiele, die du mit RetroAchievements gespielt hast, und je Spiel, was geschafft ist und was noch fehlt. Oben rechts wechselst du zwischen Softcore und Hardcore, erspielte Hardcore-Erfolge haben einen goldenen Rahmen.</p>
+<p>Dafür braucht Dragend deinen RetroAchievements-Namen und den Web API Key aus deinem RA-Konto (<i>Settings → Keys</i>), je eine Zeile in <code>/media/fat/frontend/retroachievements.cfg</code>. Am einfachsten geht das mit der Karte im PC und einem Texteditor. Der Schlüssel bleibt auf dem MiSTer.</p>
+<img class="bild" src="_anleitung_assets/pc_lesen_de.png" alt="" style="width:110mm">
+<p><b>Anleitungen &amp; Tests:</b> <i>Anleitung öffnen</i> holt die Spielanleitung vom MiSTer und zeigt sie am PC. Die Anleitungen liefert Update All (Seite 7). <i>Heft-Tests im Browser</i> öffnet kultboy.com mit Tests aus alten deutschen Spieleheften.</p>
+</div><div class="fuss"><span>github.com/dragrem2k-coder/mister-frontend</span><span>Dragend 5.5 &middot; Dragend PC 2.2</span><span>Seite 12 / 15</span></div></div>
+
+<div class="page"><div class="kopf"><div class="nr">13</div><h1>Streamen und Dragend Town</h1><img src="_anleitung_assets/logo_zeichen.png" alt=""></div>
+<div class="inhalt">
+<img class="bild" src="_anleitung_assets/pc_stream_de.png" alt="" style="width:132mm">
+<ol>
+<li><span>1</span><div>Am MiSTer <i>System → Netzwerk &amp; Stream → Stream-Overlay</i> einschalten und Dragend neu starten.</div></li>
+<li><span>2</span><div>Seite <i>Streamer</i>: <b>Adresse für OBS kopieren</b> und in OBS als Browser-Quelle eintragen.</div></li>
+<li><span>3</span><div>Tasten-Anzeige, Timer und Todeszähler nach Wunsch einschalten. Mit einem Twitch-Kanal darf der Chat beim Zufalls-Zock abstimmen.</div></li></ol>
+<img class="bild" src="_anleitung_assets/pc_town_de.png" alt="" style="width:124mm">
+<p><b>Dragend Town</b> zeigt dir, wer gerade am MiSTer sitzt, mit Chat, Wertung und Netplay-Räumen. Die Adresse bekommst du von dem, der die Town betreibt. Seite <i>Dragend Town</i>: Adresse und Spitzname eintragen, wählen, was andere sehen, <b>Anmelden</b>. Discord brauchst du dafür nicht.</p>
+</div><div class="fuss"><span>github.com/dragrem2k-coder/mister-frontend</span><span>Dragend 5.5 &middot; Dragend PC 2.2</span><span>Seite 13 / 15</span></div></div>
+
+<div class="page"><div class="kopf"><div class="nr">14</div><h1>Ohne PC-Programm</h1><img src="_anleitung_assets/logo_zeichen.png" alt=""></div>
+<div class="inhalt">
+<p>Dragend braucht das PC-Programm nicht. Einrichten, Cover laden und Sichern geht auch am MiSTer allein. Das MiSTer-System muss dafür schon auf der Karte sein.</p>
+<h2>A: eine Datei, ein Klick</h2>
+<ol>
+<li><span>1</span><div><a href="https://github.com/dragrem2k-coder/mister-frontend/releases/download/installer/Frontend_Install.sh"><code>Frontend_Install.sh</code></a> von GitHub laden (<i>Releases → Dragend Installer</i>).</div></li>
+<li><span>2</span><div>Nach <code>/media/fat/Scripts/</code> kopieren, mit der Karte an einem Rechner oder per SFTP.</div></li>
+<li><span>3</span><div>Im OSD des MiSTer <i>Scripts → Frontend Install</i>. Das Skript fragt: normal oder Dragend-OSD (Beta). Danach lädt es alles selbst und startet Dragend.</div></li></ol>
+<h2>B: per SSH</h2>
+<p><code>curl -Ls https://raw.githubusercontent.com/dragrem2k-coder/mister-frontend/main/Scripts/Frontend_Install_Remote.sh | bash</code></p>
+<h2>C: ohne Internet am MiSTer</h2>
+<p>Das Paket von GitHub laden (<i>Code → Download ZIP</i>), auf die Karte entpacken und im Ordner starten: <code>./Scripts/Frontend_Install_Offline.sh --yes</code></p>
+<h2>Vom Handy, Mac oder Linux aus</h2>
+<p>Vieles aus dem PC-Programm gibt es auch als Webseite: am MiSTer <i>System → Netzwerk &amp; Stream → Verwaltung im Browser</i> einschalten und die angezeigte Adresse im Browser öffnen. Auf Mac und Linux läuft das PC-Programm mit Python, siehe <code>pc_tools/README.md</code>.</p>
+<h2>Wieder entfernen</h2>
+<p>Im OSD <i>Scripts → Frontend Uninstall</i>. Das Skript fragt, ob eigene Cover, Musik und Einstellungen bleiben sollen. Der MiSTer ist danach wie vorher.</p>
+</div><div class="fuss"><span>github.com/dragrem2k-coder/mister-frontend</span><span>Dragend 5.5 &middot; Dragend PC 2.2</span><span>Seite 14 / 15</span></div></div>
+
+<div class="page"><div class="kopf"><div class="nr">15</div><h1>Wenn etwas nicht klappt</h1><img src="_anleitung_assets/logo_zeichen.png" alt=""></div>
+<div class="inhalt">
+<table><tr><th>Was ist los?</th><th>Was hilft</th></tr>
+<tr><td>Ich weiß es nicht</td><td><i>System → Sicherung &amp; Hilfe → Erste Hilfe</i> sieht nach und sagt, was zu tun ist. Verändert wird nichts.</td></tr>
+<tr><td>Der PC findet die Karte nicht</td><td>Karte neu einstecken, <i>Neu suchen</i>. Fragt Windows, ob es sie formatieren soll: Nein. Oft hilft ein anderer Kartenleser.</td></tr>
+<tr><td>Der PC findet den MiSTer nicht</td><td>Läuft Dragend, und ist die <i>Verwaltung im Browser</i> an? Sonst die Adresse von Hand eintragen (Seite 5).</td></tr>
+<tr><td>Nach dem Einrichten kommt kein Dragend</td><td>Kurz warten, der erste Start liest alles ein. Danach im OSD <i>Scripts → Frontend Start</i>.</td></tr>
+<tr><td>Neue Spiele fehlen</td><td><i>System → Spiele &amp; Cores → Spieleliste neu einlesen</i>. Heißt der Ordner anders: <i>ROM-Ordner suchen</i>.</td></tr>
+<tr><td>Ein Spiel startet nicht</td><td>Ist der Core da? <i>System → Spiele &amp; Cores → Core-Übersicht</i>. Bei Arcade hilft dort die <i>Arcade-Prüfung</i>.</td></tr>
+<tr><td>Das Blättern stockt</td><td>Miniaturen rechnen lassen (Seite 7).</td></tr>
+<tr><td>Zurück ins Menü des MiSTer</td><td><i>System → Dragend beenden</i>, oder F12 für das OSD.</td></tr></table>
+<h2>Für den Notfall, per SSH</h2>
+<table><tr><th>Befehl</th><th>Wirkung</th></tr>
+<tr><td><code>tail -50 /tmp/frontend.log</code></td><td>zeigt, was Dragend zuletzt gemacht hat</td></tr>
+<tr><td><code>kill $(cat /tmp/frontend.lock)</code></td><td>beendet ein hängendes Dragend</td></tr>
+<tr><td><code>touch /media/fat/frontend/disable</code></td><td>schaltet den Autostart ab</td></tr></table>
+<h2>Fehler melden</h2>
+<p>Am PC <i>Mein MiSTer → Fehlerbericht holen …</i>, am MiSTer <i>System → Sicherung &amp; Hilfe → Fehler melden</i>. Den Bericht mit ein paar Sätzen auf GitHub unter <i>Issues</i> anhängen.</p>
+<p><b>Mehr lesen:</b> Das Handbuch <code>docs/HANDBUCH.md</code> erklärt jede Funktion. Eigene PDFs gibt es für das Systemmenü, Dragend Town, OBS und den eigenen Server.</p>
+</div><div class="fuss"><span>github.com/dragrem2k-coder/mister-frontend</span><span>Dragend 5.5 &middot; Dragend PC 2.2</span><span>Seite 15 / 15</span></div></div>
+</body>
+</html>
