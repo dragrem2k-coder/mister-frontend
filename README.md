@@ -248,8 +248,8 @@ More in the [manual, section 3b](docs/MANUAL_EN.md#3b-dragend-osd-beta-build-467
 
 ### Add-on program for Windows: Dragend PC
 
-**[Download Dragend-PC.exe](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.8)** – Dragend PC has its **own release**
-(*Dragend PC pc-v1.8*), separate from Dragend itself: under *Releases*
+**[Download Dragend-PC.exe](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.9)** – Dragend PC has its **own release**
+(*Dragend PC pc-v1.9*), separate from Dragend itself: under *Releases*
 the one with “pc-v” in its name. A single file, no installation.
 
 New since 1.7, all with the SD card in the PC: put Dragend on the card of a working
@@ -365,8 +365,8 @@ win.
 | **For streamers** | **Input display** with a pad in the style of the system, **timer** and per-game **death counter**, used from your phone or on the pad, and your **Twitch chat** decides in Random Pick which game to play |
 | **Clock** | MiSTer has no battery clock; the frontend fetches the time over SNTP, and you set the time zone once in half-hour steps |
 | **Prepare thumbnails** | Pre-compute covers once so nothing loads in later |
-| **Dragend PC** | Add-on program for Windows: put Dragend on the SD card, compute thumbnails on the PC, back up saves, upload cover and ROM folders, statistics — [download: own release pc-v1.8](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.8) (`pc_tools/`) |
-| **Dragend Town** | On request post to Discord what you play, RA achievements and netplay searches; with the Town bot also a live board, leaderboards, the board on the TV, Town window, mail and shared ratings (town rating, opinion box, taste comparison) (`town_bot/`). On the PC a small window shows who is online ([`pc_tools/`](pc_tools/README.md)) |
+| **Dragend PC** | Add-on program for Windows: put Dragend on the SD card, check the card, compute thumbnails on the PC, back up saves (also over the network), swap covers, upload cover and ROM folders, Dragend Town, statistics — [download: own release pc-v1.9](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.9) (`pc_tools/`) |
+| **Dragend Town** | Chat and post on the TV, since build 477 also without Discord. On request post to Discord what you play, RA achievements and netplay searches; with the Town bot also a live board, leaderboards, the board on the TV, Town window, mail and shared ratings (town rating, opinion box, taste comparison) (`town_bot/`). On the PC a small window shows who is online and lets you write ([`pc_tools/`](pc_tools/README.md)) |
 | **Netplay** | Play together over the internet with misternetplay (NES, SNES, Game Boy): set up with the pad through the town or with a script, see open rooms and join. Dragend does not distribute games |
 | **C module** | `libdragend.so` scales images about 100× faster. Optional; without it Python does the work |
 | **Picture guard** | Brings the picture back when MiSTer re-initialises the framebuffer and the Linux console shows through (kernel 6.18) |

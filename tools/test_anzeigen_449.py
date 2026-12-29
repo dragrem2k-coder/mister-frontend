@@ -400,7 +400,7 @@ finally:
 print("Test 8: Bot 2.2")
 daten = K.Daten(":memory:")
 api = K.Api(daten, "de")
-check("Version", K.VERSION == "2.3")
+check("Version", K.VERSION == "2.4")
 check("ohne Netplay: None", api._netplay_offen() is None)
 api.netplay_raeume = lambda: None
 check("Server nicht erreichbar: None", api._netplay_offen() is None)

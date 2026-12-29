@@ -243,6 +243,8 @@ GRUPPEN = (
       "rom_papierkorb", "rueckfall", "erste_hilfe", "netzwerk",
       "verwaltung", "verwaltung_pin",
       "fehlerbericht",
+      # Build 477: anmelden ohne Discord
+      "town_anmelden",
       # Build 399: Dragend Town
       "town_test", "town_spielt", "town_erfolge", "town_netplay_an",
       # Build 400: der Town-Bot

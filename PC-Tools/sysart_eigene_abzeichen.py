@@ -210,8 +210,72 @@ def testarchiv():
     return bild
 
 
+# ----------------------------------------------------------------------
+# DRAGEND TOWN (Build 477): drei Haeuser mit Licht, darueber eine
+# Sprechblase
+# ----------------------------------------------------------------------
+def _haus(bild, x0, unten, b, h, wand, dach):
+    """Ein Haus mit Satteldach. unten: die Zeile unter dem Haus."""
+    for y in range(unten - h, unten):
+        for x in range(x0, x0 + b):
+            _setzen(bild, x, y, tuple(int(c * 0.78) for c in wand)
+                    if x >= x0 + b - 2 else wand)
+    k = 0
+    while b + 2 - 2 * k > 0:
+        for x in range(x0 - 1 + k, x0 + b + 1 - k):
+            _setzen(bild, x, unten - h - 1 - k,
+                    dach if k % 2 == 0 else tuple(int(c * 0.82)
+                                                  for c in dach))
+        k += 1
+
+
+def _fenster(bild, x, y):
+    for dy in range(4):
+        for dx in range(3):
+            _setzen(bild, x + dx, y + dy, SONNE if dy < 3 else GOLD)
+
+
+def town():
+    b, h = 44, 40
+    bild = _leer(b, h)
+    boden = 37
+    _haus(bild, 3, boden, 11, 11, TUERKIS, BLAU_DUNKEL)
+    _haus(bild, 30, boden, 11, 13, (240, 150, 90), ROT_DUNKEL)
+    _haus(bild, 15, boden, 14, 14, ZIFFERBLATT, ROT)
+    for x, y in ((5, 28), (10, 28), (32, 27), (37, 27), (17, 26), (24, 26)):
+        _fenster(bild, x, y)
+    # Tuer in der Mitte
+    for y in range(boden - 6, boden):
+        for x in range(20, 24):
+            _setzen(bild, x, y, GOLD_DUNKEL)
+    _setzen(bild, 22, boden - 3, GOLD_HELL)
+    # Strasse
+    for x in range(1, 43):
+        _setzen(bild, x, boden, GRAU)
+        _setzen(bild, x, boden + 1, (90, 84, 76))
+    _kontur_drumherum(bild)
+    # Die Sprechblase, mit drei Punkten
+    for y in range(1, 10):
+        for x in range(25, 42):
+            ecke = x in (25, 41) and y in (1, 9)
+            rand = x in (25, 41) or y in (1, 9)
+            if not ecke:
+                _setzen(bild, x, y, KONTUR if rand else WEISS)
+    for x, y in ((28, 9), (29, 9), (28, 10)):
+        _setzen(bild, x, y, WEISS)
+    for x, y in ((27, 10), (27, 11), (28, 11), (29, 10), (30, 10)):
+        _setzen(bild, x, y, KONTUR)
+    for x in (29, 33, 37):
+        for dx in (0, 1):
+            _setzen(bild, x + dx, 5, BLAU)
+            _setzen(bild, x + dx, 6, BLAU)
+    _stern(bild, 5, 6, GOLD)
+    return bild
+
+
 ABZEICHEN = (("ZEITMASCHINE", zeitmaschine, "ZEITMASCHINE"),
-             ("TESTARCHIV", testarchiv, "TESTARCHIV"))
+             ("TESTARCHIV", testarchiv, "TESTARCHIV"),
+             ("TOWN", town, "DRAGEND TOWN"))
 
 
 def main(argv=None):
@@ -219,11 +283,14 @@ def main(argv=None):
         description="Abzeichen fuer Testarchiv und Zeitmaschine")
     p.add_argument("--ziel", default="frontend/sysart")
     p.add_argument("--vorschau", default=None)
+    p.add_argument("--nur", default=None, help="nur diesen Schluessel")
     a = p.parse_args(argv)
     if not os.path.isdir(a.ziel):
         sys.exit("Zielordner fehlt: %s" % a.ziel)
     fertig = []
     for schluessel, motiv, text in ABZEICHEN:
+        if a.nur and schluessel != a.nur:
+            continue
         pixel = motiv()
         gross = pixel.resize((pixel.width * RASTER, pixel.height * RASTER),
                              Image.NEAREST)

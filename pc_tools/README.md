@@ -1,6 +1,6 @@
 # Dragend PC – das Zusatzprogramm für Windows
 
-**Fertig zum Herunterladen: [Dragend-PC.exe im eigenen Release pc-v1.8](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.8)** – getrennt vom Release von Dragend selbst; unter *Releases* das mit „pc-v“ im Namen.
+**Fertig zum Herunterladen: [Dragend-PC.exe im eigenen Release pc-v1.9](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.9)** – getrennt vom Release von Dragend selbst; unter *Releases* das mit „pc-v“ im Namen.
 
 Dragend auf die SD-Karte eines fertigen MiSTer bringen, Cover und Miniaturen
 direkt auf der Karte rechnen, Spielstände auf den PC sichern (alles seit 1.7),
@@ -20,7 +20,10 @@ Browser) – kein SSH, kein Passwort. Anleitung: Handbuch Abschnitt 13k.
 | `dragend_pc_karte.py` | Dragend auf die SD-Karte bringen – dieselben Regeln wie `Frontend_Install_Offline.sh` (seit 1.7) |
 | `dragend_pc_kartenmini.py` | Cover und Miniaturen auf der SD-Karte: der Komplettlauf ohne MiSTer (seit 1.7) |
 | `dragend_pc_mister.py` | Lässt Dragends eigenen Code am PC die Karte ansehen und den Miniaturen-Auftrag schreiben, in einem eigenen Prozess (seit 1.7) |
-| `dragend_pc_sicherung.py` | Spielstände und Einstellungen sichern, Spielstände zurückbringen (seit 1.7) |
+| `dragend_pc_sicherung.py` | Spielstände und Einstellungen sichern, Spielstände zurückbringen (seit 1.7), auch übers Netz (seit 1.9) |
+| `dragend_pc_town.py` | Bei der Dragend Town anmelden, das Town-Fenster öffnen (seit 1.9) |
+| `dragend_pc_pruefen.py` | „Karte prüfen“, liest nur (seit 1.9) |
+| `dragend_pc_seiten.py` | Die Seiten von 1.9: Mein MiSTer, Dragend Town, Cover-Fenster (seit 1.9) |
 | `dragend_pc_update.py` | Hinweis auf neue Fassungen (seit 1.7) |
 | `dragend_kern.py` | Der Rechenkern – Kopien aus `fe/art.py`, Byte für Byte geprüft |
 | `dragend.ico`, `dragend.png` | Das Programmsymbol – das Drachen-Emblem aus dem Dragend-Logo (`tools/pc_icon_erzeugen.py`) |

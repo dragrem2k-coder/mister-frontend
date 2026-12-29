@@ -71,7 +71,9 @@ with tarfile.open(paket) as tar:
 erwartet = {"dragend_town_bot_linux"} | {
     "dragend_town_bot_linux/" + n for n in (
         "dragend_town_bot.py", "town_kern.py", "town_server.py",
-        "town_netplay.py", "installieren.sh", "dienst_einrichten.sh", "requirements.txt",
+        "town_netplay.py", "town_sicherung.py", "town_verwalten.py",
+        "installieren.sh", "dienst_einrichten.sh", "usb_platte.sh",
+        "verwalten.sh", "requirements.txt",
         "LIESMICH.md")}
 check("genau Programm und Beigaben in einem Ordner",
       set(eintraege) == erwartet, sorted(eintraege))

@@ -680,7 +680,9 @@ EIGENE = {"CONTINUE": fm.t("continue_cat"), "RECENT": fm.t("recent_cat"),
           "ZUFALLSZOCK": fm.t("zufallszock_title"), "SYSTEM": "System",
           # Build 356: die zwei, die noch fehlten.
           "FAVORITES": fm.t("favorites_cat"),
-          "RA_HUNTER": fm.t("ra_hunter_cat") + " (7)"}
+          "RA_HUNTER": fm.t("ra_hunter_cat") + " (7)",
+          # Build 477
+          "TOWN": fm.t("town_cat")}
 f = seite(1920, 1080, "kachelwand")
 for key, name in EIGENE.items():
     pfad = f._kat_logo_pfad(name, None, foto=True)

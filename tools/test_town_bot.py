@@ -620,9 +620,16 @@ try:
                                        "netplay-adresse",  # Build 426
                                        "quiz",          # Build 413 (1.8)
                                        "spiel", "town-adresse",
+                                       # Build 477 (Bot 2.4)
+                                       "town-anmeldung",
+                                       "town-chat-loeschen",
                                        "town-einrichten",
+                                       "town-entsperren",
                                        # Build 411 (Bot 1.7)
-                                       "town-hits", "wer", "wertung"],
+                                       "town-hits",
+                                       # Build 477 (Bot 2.4)
+                                       "town-netplay", "town-sperren",
+                                       "town-spieler", "wer", "wertung"],
                   namen)
             ein = bot.tree.get_command("town-einrichten")
             check("/town-einrichten nur fuer Admins",
@@ -827,12 +834,21 @@ try:
         gestartet = []
         _run = B.TownBot.run
 
+        # Build 477 (Bot 2.4): ohne Discord laeuft die Town weiter. Hier
+        # wird das nur vermerkt und dann "Strg+C" gedrueckt.
+        ohne = []
+
+        def ohne_discord(np, api_, daten_, sprache, sekunden=None):
+            ohne.append(sekunden)
+            raise KeyboardInterrupt
+
         def start(argv, fehler=None):
             def run(self, token, **kw):
                 gestartet.append(token)
                 if fehler:
                     raise fehler
             B.TownBot.run = run
+            _ohne, B.ohne_discord = B.ohne_discord, ohne_discord
             aus = io.StringIO()
             _env2 = os.environ.pop("DRAGEND_TOWN_TOKEN", None)
             try:
@@ -840,6 +856,7 @@ try:
                     rc_ = B.main(argv)
             finally:
                 B.TownBot.run = _run
+                B.ohne_discord = _ohne
                 if _env2 is not None:
                     os.environ["DRAGEND_TOWN_TOKEN"] = _env2
             return rc_, aus.getvalue()
@@ -869,12 +886,21 @@ try:
         rc, aus = start(["--ordner", ordner, "--port", str(freier_port()),
                          "--adresse", "http://x:1"],
                         fehler=ValueError("kaputt: %s" % TOK))
-        check("anderer Fehler beim Start: Meldung statt Absturz, ohne Token",
-              rc == 1 and "Fehler: ValueError" in aus and TOK not in aus, aus)
+        check("anderer Fehler beim Start: Meldung statt Absturz, ohne Token, "
+              "die Town laeuft weiter und versucht es wieder",
+              rc == 0 and "Fehler: ValueError" in aus and TOK not in aus
+              and ohne == [B.DISCORD_PAUSE], (aus, ohne))
         rc, aus = start(["--ordner", ordner, "--port", str(freier_port()),
                          "--adresse", "http://x:1"],
                         fehler=ConnectionError("weg"))
-        check("kein Internet: Hinweis", rc == 1 and "Internet" in aus, aus)
+        check("kein Internet: Hinweis, neuer Versuch", rc == 0
+              and "Internet" in aus and ohne[1:] == [B.DISCORD_PAUSE], aus)
+        rc, aus = start(["--ordner", ordner, "--port", str(freier_port()),
+                         "--adresse", "http://x:1"],
+                        fehler=discord.LoginFailure("nein"))
+        check("falscher Token: Hinweis, ohne Discord weiter, kein zweiter "
+              "Versuch", rc == 0 and "lehnt den Token ab" in aus
+              and ohne[2:] == [None], (aus, ohne))
         # Build 407 (Bot 1.6)
         rc, aus = start(["--ordner", ordner, "--port", str(freier_port())])
         check("ohne Adresse: Heimnetz, mit Hinweis auf Funnel und "

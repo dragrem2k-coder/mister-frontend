@@ -3588,6 +3588,8 @@ class Frontend:
             # Auswahl, im Gegensatz zur automatischen Verlaufsliste.
             pos = (1 if continue_game else 0) + (1 if recent_items else 0)
             self.cats.insert(pos, (t("favorites_cat"), _wrap_flat(favorite_items), None))
+        # Build 477: Dragend Town, wenn sie eingerichtet ist
+        self._town_kat_einsetzen()
         # Nutzerwunsch (Hauptmenue aufraeumen, "zu viele Eintraege"):
         # "Consoles", "Console (autoboot)" und "RA Cores" wandern
         # gemeinsam in einen neuen "Cores"-Unterordner im System-Menue
@@ -4090,6 +4092,107 @@ class Frontend:
         return (time.monotonic() - self._confirm_dialog_opened_at
                 < CONFIRM_DIALOG_IGNORE_OK_WINDOW)
 
+    # ------------------------------------------------------------------
+    # BUILD 477: DRAGEND TOWN AUF DER HAUPTSEITE
+    #
+    # NUTZER: "ausserdem haette ich gerne Dragend Town auf der Hauptseite,
+    # wenn die Nutzer es eingerichtet haben, sodass man nicht immer ueber
+    # System muss". Eine Kategorie wie die Zeitmaschine, mit denselben
+    # Punkten wie im Systemmenue. Nur mit dem Town-Bot: ein Webhook kann
+    # nichts anzeigen. Ausblenden und verschieben geht wie bei jeder anderen
+    # Kategorie (fe/hauptseite.py, Kuerzel "town_cat").
+    # ------------------------------------------------------------------
+    def _town_kat_index(self):
+        name = t("town_cat")
+        for i, (n, _k, sk) in enumerate(self.cats or ()):
+            if sk is None and n == name:
+                return i
+        return None
+
+    def _town_kat_punkte(self):
+        """Die Zeilen. Zahlen kommen aus dem, was der Herzschlag-Faden
+        zuletzt geholt hat - hier wartet nichts auf das Netz."""
+        d = TOWN.laden()
+        if TOWN.modus(d) != "bot":
+            return []
+        town = getattr(self, "town", None)
+
+        def zahl(schluessel, n):
+            text = t(schluessel)
+            return "%s (%d)" % (text, n) if n else text
+        punkte = [
+            (t("sys_town_fenster"), "town_fenster", None),
+            (zahl("sys_town_post_kurz", getattr(town, "post_neu", None)
+                  if d.get("post") else 0), "town_post", None),
+            (zahl("sys_town_tafel", getattr(town, "online_andere", None)),
+             "town_tafel", None),
+            (t("sys_town_quiz"), "town_quiz", None)]
+        if d.get("wertungen"):
+            punkte.append((t("sys_town_vergleich"), "town_vergleich", None))
+        try:
+            if NETPLAY_RAEUME.kerne_da():
+                punkte.append((NETPLAY_RAEUME.menue_text(
+                    t, getattr(town, "netplay_liste", None)),
+                    "netplay_raeume", None))
+        except Exception:                                # noqa: BLE001
+            pass
+        return punkte
+
+    def _town_kat_einsetzen(self):
+        """Hinter Weiterspielen und Zuletzt gespielt einfuegen."""
+        punkte = self._town_kat_punkte()
+        if not punkte:
+            return False
+        vorn = (t("continue_cat"), t("recent_cat"))
+        pos = 0
+        while pos < len(self.cats) and self.cats[pos][2] is None \
+                and self.cats[pos][0] in vorn:
+            pos += 1
+        self.cats.insert(pos, (t("town_cat"), _wrap_flat(punkte), None))
+        return True
+
+    def _sync_town_category(self):
+        """Nach dem Einrichten, Abmelden oder Umschalten: die Kategorie da,
+        weg oder mit neuen Zeilen. Man bleibt, wo man ist."""
+        if not self.cats:
+            return
+        jetzt = (self.cats[self.cat_i][0], self.cats[self.cat_i][2])
+        i = self._town_kat_index()
+        self.cats = [c for k, c in enumerate(self.cats) if k != i]
+        self._town_kat_einsetzen()
+        self._hauptseite_anwenden()
+        for k, c in enumerate(self.cats):
+            if (c[0], c[2]) == jetzt:
+                self.cat_i = k
+                break
+        else:
+            self.cat_i = min(self.cat_i, len(self.cats) - 1)
+            if self.page == 1:
+                self.page = 0
+                self.nav_path = []
+                self._nav_position_stack = []
+        # Merker haengen an id() und an der Zahl der Kategorien
+        self._anzeige_cache = self._filter_cache = None
+        self._kat_zahlen_cache = None
+
+    def _town_kat_auffrischen(self):
+        """Die Zahlen in der offenen Town-Liste nachfuehren. True, wenn sich
+        etwas geaendert hat."""
+        i = self._town_kat_index()
+        if i is None or self.page != 1 or self.cat_i != i or self.nav_path:
+            return False
+        neu = self._town_kat_punkte()
+        if not neu or neu == list(self.cats[i][1].get("items") or ()):
+            return False
+        # Eine neue Liste, kein Umschreiben an Ort und Stelle: Daran merkt
+        # auch das zweite Bild auf der Roehre (Dragend-OSD) die Aenderung.
+        cats = list(self.cats)
+        cats[i] = (cats[i][0], _wrap_flat(neu), None)
+        self.cats = cats
+        self.item_i = min(self.item_i, len(neu) - 1)
+        self._anzeige_cache = self._filter_cache = None
+        return True
+
     def _hauptseite_anwenden(self):
         """Reihenfolge und Sichtbarkeit der Kategorien aus der
         Einstellung anwenden (Build 250).
@@ -4169,6 +4272,10 @@ class Frontend:
         if favs:
             recent_name = t("recent_cat")
             pos = 1 if (self.cats and self.cats[0][0] == recent_name) else 0
+            # Build 477: die Town steht davor, wie beim Aufbau
+            town = self._town_kat_index()
+            if town is not None and town <= 2:
+                pos = max(pos, town + 1)
             self.cats.insert(pos, (fav_name, _wrap_flat(favs), None))
         # UND DANACH DIE EIGENE REIHENFOLGE WIEDER DARUEBER (Build
         # 250). Das insert() oben ist hart auf 0 oder 1 - wer Favoriten
@@ -10336,6 +10443,22 @@ class Frontend:
                       "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"]
                      + [("space", " "), ("del", None), ("done", None)])
 
+    # Build 477: andere Raster fuer Adresse, Spitzname und Nachricht. Kleine
+    # Buchstaben, "shift" schaltet um. Als Tupel, damit das zweite Bild auf
+    # der Roehre (Dragend-OSD) den Wechsel mitbekommt.
+    PICKER_ZEICHEN = {"adresse": "abcdefghijklmnopqrstuvwxyz0123456789.-:/",
+                      "name": "abcdefghijklmnopqrstuvwxyz0123456789-_",
+                      "text": "abcdefghijklmnopqrstuvwxyz\u00e4\u00f6\u00fc"
+                              "\u00df0123456789.,?!:-"}
+
+    def _picker_felder_fuer(self, art, gross=False):
+        zeichen = self.PICKER_ZEICHEN[art]
+        felder = [("letter", c.upper() if gross and c != "\u00df" else c)
+                  for c in zeichen]
+        if art != "adresse":
+            felder += [("shift", None), ("space", " ")]
+        return tuple(felder + [("del", None), ("done", None)])
+
     def _picker_zeilen(self):
         """Die Felder in Zeilen zerlegt - die letzte Zeile ist kuerzer."""
         f = self.PICKER_FELDER
@@ -10485,6 +10608,8 @@ class Frontend:
                     label = "_"
                 elif art == "del":
                     label = "<"
+                elif art == "shift":
+                    label = "^"
                 else:
                     label = "OK"
                 tw = len(label) * 8 * zeichen_s
@@ -10507,7 +10632,7 @@ class Frontend:
     # auf der Roehre noch in eine Kategorienzeile passt.
     NAME_MAX = 28
 
-    def name_abfragen(self, titel, vorschlag="", maxlen=None):
+    def name_abfragen(self, titel, vorschlag="", maxlen=None, art_=None):
         """Einen Namen abfragen - mit dem Buchstabenwaehler aus der
         Suche (Build 250). Liefert den Namen oder None bei Abbruch.
 
@@ -10541,6 +10666,12 @@ class Frontend:
         # Dialog darf sie nicht ueberschreiben.
         _alt_i = self._picker_i
         self._picker_i = 0
+        # Build 477: art_ "adresse", "name" oder "text" nimmt ein eigenes
+        # Raster mit kleinen Buchstaben und Satzzeichen. Am Satzanfang
+        # steht es auf gross.
+        gross = art_ in ("name", "text") and not name
+        if art_:
+            self.PICKER_FELDER = self._picker_felder_fuer(art_, gross)
         try:
             while True:
                 fb.clear(C_BG)
@@ -10571,12 +10702,18 @@ class Frontend:
                     continue
                 if isinstance(akt, str) and akt.startswith("letter:"):
                     _z = akt.split(":", 1)[1]
+                    if art_ and not gross:
+                        _z = _z.lower()
                     if len(name) < grenze:
                         name += _z
                     continue
                 if akt != "ok":
                     continue
                 art, wert = self.PICKER_FELDER[self._picker_i]
+                if art == "shift":
+                    gross = not gross
+                    self.PICKER_FELDER = self._picker_felder_fuer(art_, gross)
+                    continue
                 if art == "done":
                     # EIN LEERER NAME IST EIN ABBRUCH, kein leerer
                     # Name. Sonst entstuende eine Kategorie ohne
@@ -10587,7 +10724,12 @@ class Frontend:
                     name = name[:-1]
                 elif len(name) < grenze:
                     name += wert
+                    if gross and art_ and art == "letter":
+                        gross = False
+                        self.PICKER_FELDER = self._picker_felder_fuer(art_)
         finally:
+            if art_:
+                self.__dict__.pop("PICKER_FELDER", None)
             self._picker_i = _alt_i
             self._force_full_redraw = True
 
@@ -12989,15 +13131,18 @@ class Frontend:
         return True
 
     def _netplay_zahl_takt(self):
-        if (self.page != 1 or not self.nav_path or self.confirm_quit
-                or self.confirm_update or self._search_mode):
+        if (self.page != 1 or self.confirm_quit
+                or self.confirm_update or self._search_mode
+                or (not self.nav_path
+                    and self.cat_i != self._town_kat_index())):
             return
         jetzt = time.monotonic()
         if jetzt < getattr(self, "_np_zahl_naechste", 0.0):
             return
         self._np_zahl_naechste = jetzt + self.NETPLAY_ZAHL_TAKT
         try:
-            if self._netplay_zahl_auffrischen():
+            if self._netplay_zahl_auffrischen() \
+                    or self._town_kat_auffrischen():
                 self._force_full_redraw = True
                 self.draw()
         except Exception:                                # noqa: BLE001
@@ -21694,6 +21839,7 @@ class Frontend:
             auftrag_datei=self.AUFTRAG_DATEI,
             # Build 412: das eigene Farbschema im Browser
             theme_fn=self._theme_stand_web, theme_datei=THEME_EIGEN_FILE)
+        self.verwaltung.bericht_fn = self._fehlerbericht_info
         if not self.verwaltung.start():
             self.verwaltung = None
             return False
@@ -21806,6 +21952,7 @@ class Frontend:
             # Beschriftungen im Systemmenue nennen jetzt den Namen.
             try:
                 self._refresh_system_category()
+                self._sync_town_category()       # Build 477
             except Exception:                            # noqa: BLE001
                 pass
         if arten:
@@ -28605,20 +28752,8 @@ class Frontend:
         fe/fehlerbericht.py): Protokoll, Absturzprotokoll und den letzten
         Bench geschwaerzt in eine ZIP-Datei auf der Karte, und zeigen,
         wo sie liegt. -> Pfad oder None."""
-        W, H = self.fb.width, self.fb.height
         self._textseite(t("fb_titel"), [(t("fb_wird"), C_DIM)], hint="")
-        try:
-            spiele = sum(_count_tree_items(node)
-                         for _n, node, sk in self.cats if sk)
-        except Exception:                                # noqa: BLE001
-            spiele = "?"
-        try:
-            ansicht = self.aktuelle_ansicht_haupt()
-        except Exception:                                # noqa: BLE001
-            ansicht = "?"
-        info = {"Aufloesung": "%dx%d" % (W, H), "Spiele": spiele,
-                "Kategorien": len(self.cats), "Ansicht": ansicht,
-                "Sprache": current_lang()}
+        info = self._fehlerbericht_info()
         try:
             pfad, teile = FEHLERBERICHT.erstellen(info)
         except Exception as e:                           # noqa: BLE001
@@ -28634,6 +28769,23 @@ class Frontend:
             (t("fb_inhalt", ", ".join(teile)), C_DIM), ("", None),
             (t("fb_hinweis"), C_TEXT)])
         return pfad
+
+    def _fehlerbericht_info(self):
+        """Was im Kopf des Fehlerberichts steht - fuer das Menue und fuer
+        Dragend PC (Build 477)."""
+        W, H = self.fb.width, self.fb.height
+        try:
+            spiele = sum(_count_tree_items(node)
+                         for _n, node, sk in self.cats if sk)
+        except Exception:                                # noqa: BLE001
+            spiele = "?"
+        try:
+            ansicht = self.aktuelle_ansicht_haupt()
+        except Exception:                                # noqa: BLE001
+            ansicht = "?"
+        return {"Aufloesung": "%dx%d" % (W, H), "Spiele": spiele,
+                "Kategorien": len(self.cats), "Ansicht": ansicht,
+                "Sprache": current_lang()}
 
     def sicherung_bildschirm(self):
         """System -> Sicherung & Hilfe -> Sicherung & Umzug (Build 356,
@@ -29929,7 +30081,7 @@ class Frontend:
             return None
         kind = markiert[1]
         try:
-            if self.cats[self.cat_i][0] != "System":
+            if self.cats[self.cat_i][0] not in ("System", t("town_cat")):
                 return None
         except (IndexError, TypeError):
             return None
@@ -34055,7 +34207,7 @@ class Frontend:
         """Die Kategorien fuer den Sammlungs-Index - ohne das Testarchiv
         selbst (es wird bei jeder Wertung neu gebaut) und ohne das
         Systemmenue - und ihr Merk-Schluessel."""
-        ohne = (t("testarchiv_cat"), "System")
+        ohne = (t("testarchiv_cat"), t("town_cat"), "System")
         kats = [c for c in self.cats if not (c[2] is None and c[0] in ohne)]
         return kats, tuple(id(c[1]) for c in kats)
 
@@ -34456,7 +34608,7 @@ class Frontend:
             if tiefe < 12:
                 for sub in ordner:
                     lauf(sub, sk, tiefe + 1)
-        ohne = (t("testarchiv_cat"), "System")
+        ohne = (t("testarchiv_cat"), t("town_cat"), "System")
         for kat in self.cats:
             if kat[2] is None and kat[0] in ohne:
                 continue
@@ -34860,21 +35012,22 @@ class Frontend:
         self._textseite(t("town_fenster_titel"), [(text, C_TEXT)], hint="")
         self.inp.read_action(timeout=1.5)
 
-    def _town_eingabe(self, titel, vorgabe=""):
+    def _town_eingabe(self, titel, vorgabe="", grenze=TOWN.TEXT_LAENGE,
+                      hinweis="town_eingabe_hinweis"):
         """Eine Nachricht mit der Tastatur tippen. Enter schickt, Esc oder
         B bricht ab. -> der Text oder None."""
-        text = vorgabe[:TOWN.TEXT_LAENGE]
-        hint = t("town_eingabe_hinweis")
+        text = vorgabe[:grenze]
+        hint = t(hinweis)
         while True:
             self._textseite(titel, [
                 (text + "_", C_TITLE), ("", None),
-                ("%d/%d" % (len(text), TOWN.TEXT_LAENGE), C_DIM)], hint=hint)
+                ("%d/%d" % (len(text), grenze), C_DIM)], hint=hint)
             k = self.inp.read_text_key(timeout=None)
             if k is None:
                 continue
             art, wert = k
             if art == "zeichen":
-                if len(text) < TOWN.TEXT_LAENGE:
+                if len(text) < grenze:
                     text += wert
             elif art == "loeschen":
                 text = text[:-1]
@@ -34892,13 +35045,123 @@ class Frontend:
         if vorgabe:
             return self._town_eingabe(titel, vorgabe)
         wahl = self._wizard_choice(
-            titel, [t("town_mit_tastatur")] + [t(k) for k in self.TOWN_SCHNELL],
+            titel, [t("town_mit_tastatur"), t("town_mit_pad")]
+            + [t(k) for k in self.TOWN_SCHNELL],
             hint_key="choice_hint_plain")
         if wahl is None:
             return None
         if wahl == 0:
             return self._town_eingabe(titel)
-        return t(self.TOWN_SCHNELL[wahl - 1])
+        if wahl == 1:
+            # Build 477: ohne Tastatur eigene Worte schreiben
+            text = self.name_abfragen(titel, maxlen=TOWN.TEXT_LAENGE,
+                                      art_="text")
+            return TOWN.text_saeubern(text) or None if text else None
+        return t(self.TOWN_SCHNELL[wahl - 2])
+
+    # ------------------------------------------------------------------
+    # BUILD 477: ANMELDEN OHNE DISCORD (fe/town_anmelden.py, Bot ab 2.4)
+    # ------------------------------------------------------------------
+    def _town_feld(self, titel, art, vorgabe="", grenze=32, zeilen=None):
+        """Adresse oder Spitzname, mit Tastatur oder Pad. -> Text, None."""
+        wahl = self._wizard_choice(
+            titel, [t("town_an_pad"), t("town_an_tastatur")],
+            hint_key="choice_hint_plain", lines=zeilen)
+        if wahl is None:
+            return None
+        if wahl == 1:
+            return self._town_eingabe(titel, vorgabe, grenze,
+                                      "town_an_eingabe")
+        return self.name_abfragen(titel, vorgabe, grenze, art_=art)
+
+    def _town_an_fehler(self, grund):
+        """Sagen, warum es nicht ging. True: noch einmal versuchen."""
+        return self._wizard_choice(
+            t("town_an_titel"), [t("town_an_nochmal"), t("town_post_zurueck")],
+            hint_key="choice_hint_plain", lines=[t("town_an_" + grund)]) == 0
+
+    def town_anmelden_bildschirm(self):
+        """System -> Dragend Town -> Anmelden. -> Meldung oder None."""
+        import fe.town_anmelden as TA
+        d = self.town.einstellungen()
+        if TOWN.modus(d) == "bot":
+            wahl = self._wizard_choice(
+                t("town_an_schon", TOWN.anzeigename(d)),
+                [t("town_post_zurueck"), t("town_an_neu"), t("town_an_ab")],
+                hint_key="choice_hint_plain")
+            if wahl == 2:
+                return self._town_abmelden(TA)
+            if wahl != 1:
+                return None
+        adresse = d.get("server") or ""
+        name = d.get("name") or ""
+        server = None
+        while server is None:
+            adresse = self._town_feld(t("town_an_adresse_titel"), "adresse",
+                                      adresse, 120, [t("town_an_erklaerung")])
+            if adresse is None:
+                return None
+            self._textseite(t("town_an_titel"), [(t("town_an_sucht"), C_DIM)],
+                            hint="")
+            server, grund = TA.suchen(adresse)
+            if server is None and not self._town_an_fehler(grund):
+                return None
+        sichtbar = None
+        while True:
+            name = self._town_feld(t("town_an_name_titel"), "name", name,
+                                   TOWN.NAME_MAX)
+            if name is None:
+                return None
+            if sichtbar is None:
+                sichtbar = self._wizard_choice(
+                    t("town_an_sicht_titel"),
+                    [t("town_an_sicht_alles"), t("town_an_sicht_online"),
+                     t("town_an_sicht_nichts")],
+                    hint_key="choice_hint_plain",
+                    lines=[t("town_an_sicht_text")])
+                if sichtbar is None:
+                    return None
+            self._textseite(t("town_an_titel"), [(t("town_an_laeuft"), C_DIM)],
+                            hint="")
+            ok, grund = TA.einrichten(
+                server, name, ("alles", "online", "nichts")[sichtbar])
+            if ok:
+                break
+            if not self._town_an_fehler(grund):
+                return None
+        threading.Thread(target=self._town_neu_verbunden,
+                         daemon=True).start()
+        self._refresh_system_category()
+        self._sync_town_category()
+        return t("town_an_fertig", TOWN.anzeigename())
+
+    def _town_neu_verbunden(self):
+        """Dem Bot gleich sagen, was eingeschaltet ist, statt erst mit dem
+        naechsten Herzschlag. In einem Faden."""
+        try:
+            self.town.abgleichen()
+            self.town.herzschlag_einmal()
+            self.town.online_holen()
+        except Exception as e:                           # noqa: BLE001
+            LOG("Town: nach dem Anmelden: %s" % type(e).__name__)
+
+    def _town_abmelden(self, TA):
+        if self._wizard_choice(
+                t("town_an_ab_frage"),
+                [t("town_post_zurueck"), t("town_an_ab_ja")],
+                hint_key="choice_hint_plain",
+                lines=[t("town_an_ab_text")]) != 1:
+            return None
+        self._textseite(t("town_an_titel"), [(t("town_an_laeuft"), C_DIM)],
+                        hint="")
+        ok, status = TA.abmelden()
+        if not ok:
+            if status == 404:
+                return t("town_an_alt")
+            return self._town_ergebnis(False, status, "")
+        self._refresh_system_category()
+        self._sync_town_category()
+        return t("town_an_ab_fertig")
 
     def _town_weg_schluessel(self):
         """Build 407: "nicht erreichbar" - mit Firewall-Hinweis fuer den
@@ -34917,9 +35180,10 @@ class Frontend:
         if status == 429:
             return t("town_zu_schnell")
         return t({0: self._town_weg_schluessel(),
-                  401: "town_bot_schluessel"}.get(
+                  401: "town_bot_schluessel",
+                  403: "town_gesperrt"}.get(
             status, "town_nicht_geklappt"),
-            *((status,) if status not in (0, 401) else ()))
+            *((status,) if status not in (0, 401, 403) else ()))
 
     def town_fenster_bildschirm(self, schreiben_vorgabe=""):
         """Das Town-Fenster: Verlauf wie im Discord-Kanal (gespielt,
@@ -35124,8 +35388,9 @@ class Frontend:
             # Build 404: der Grund statt nur einer Zahl
             return t({0: self._town_weg_schluessel(),
                       401: "town_bot_schluessel",
+                      403: "town_gesperrt",
                       429: "town_bot_gesperrt"}.get(status, "town_test_fehler"),
-                     *((status,) if status not in (0, 401, 429) else ()))
+                     *((status,) if status not in (0, 401, 403, 429) else ()))
         ok, status = TOWN.senden_jetzt(d["webhook"], t(
             "town_test_text", TOWN.entschaerfen(TOWN.anzeigename(d))))
         return t("town_test_ok") if ok else t("town_test_fehler", status)
@@ -40436,6 +40701,16 @@ class Frontend:
                             self._anzeige_geaendert()
                             self._sync_testarchiv_category()
                             self._refresh_system_category()
+                        elif kind == "town_anmelden":
+                            # Build 477: ohne Discord anmelden
+                            meldung = None
+                            try:
+                                meldung = self.town_anmelden_bildschirm()
+                            except Exception:            # noqa: BLE001
+                                LOG("town_anmelden CRASH:\n"
+                                    + traceback.format_exc())
+                            self._force_full_redraw = True
+                            self.draw(message=meldung)
                         elif kind == "town_test":
                             # Build 399: Dragend Town - Testnachricht
                             # bzw. der Hinweis, wie man einrichtet.
@@ -40478,6 +40753,7 @@ class Frontend:
                             # (alles hochladen bzw. beim Bot loeschen)
                             # laeuft im Hintergrund - nichts wartet.
                             TOWN.umschalten("wertungen")
+                            self._sync_town_category()
                             threading.Thread(
                                 target=self.town.wertungen_takt,
                                 kwargs={"sofort": True},

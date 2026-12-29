@@ -30,6 +30,17 @@ eigener Python-Umgebung an, start.sh startet von Hand (erster Start: Token
 eingeben), dienst_einrichten.sh macht daraus einen systemd-Dienst. Unter
 Linux/macOS ist town_bot.json nur fuer den eigenen Benutzer lesbar (600).
 
+OHNE DISCORD (Build 477, Bot 2.4 - Nutzer: "kann man denn so einrichten
+das man auch ohne discord chatten kann ... das man nicht unbedingt einen
+discord account haben muss"): Mitspieler koennen sich direkt aus Dragend
+anmelden (town_kern.Api._anmelden). Und der Bot haengt nicht mehr an
+Discord: Ist Discord nicht erreichbar oder der Token falsch, laeuft die
+Town weiter und versucht es spaeter noch einmal; mit "ohne_discord": true
+in town_bot.json laeuft sie ganz ohne. Der Betreiber verwaltet mit
+--verwalten (town_verwalten.py) oder in Discord mit /town-spieler,
+/town-sperren, /town-entsperren, /town-netplay, /town-anmeldung und
+/town-chat-loeschen. Taeglich sichert town_sicherung.py.
+
 DER TOKEN IST EIN GEHEIMNIS. Er steht nur in town_bot.json neben dem
 Programm, wird nie ausgegeben und nie ins Repo gelegt.
 """
@@ -50,9 +61,11 @@ from discord import app_commands
 import town_kern as K
 import town_netplay as TN
 import town_server as S
+import town_sicherung as TS
 
 CONFIG = "town_bot.json"
 TAKT = 15.0                # Sekunden zwischen zwei Runden
+DISCORD_PAUSE = 90.0       # danach wieder versuchen (hoechstens 1000 am Tag)
 TAFEL_SPAETESTENS = 60.0   # so oft wird die Tafel mindestens neu gezeigt
 
 
@@ -108,6 +121,7 @@ def ersteinrichtung(pfad, cfg):
     print(__doc__.split("\n\n")[0])
     print("""
 ERSTER START - einmal den Bot-Token eintragen.
+(Ganz ohne Discord: einfach nur Enter druecken.)
 
   1. https://discord.com/developers/applications -> New Application
      (Name z. B. "Dragend Town").
@@ -126,10 +140,17 @@ Der Token wird nur in %s gespeichert - gib ihn niemandem.
             "Bot-Token einfuegen (Rechtsklick; wird nicht angezeigt): "))
         if token_gueltig(token):
             break
+        if not token and input("Ohne Discord betreiben? [j/N] ").strip()\
+                .lower() == "j":
+            break
         print("Das ist kein Bot-Token (drei Teile mit Punkten dazwischen). "
               "Im Entwicklerportal unter \"Bot\" kopieren und noch einmal "
               "einfuegen.")
-    cfg["token"] = token
+    if token:
+        cfg["token"] = token
+        cfg.pop("ohne_discord", None)
+    else:
+        cfg["ohne_discord"] = True
     port = input("Port fuer Dragend [%d]: " % S.PORT).strip()
     cfg["port"] = int(port) if port.isdigit() else S.PORT
     print("Adresse, unter der Dragend den Bot erreicht. Enter = dieser PC "
@@ -304,6 +325,94 @@ class TownBot(discord.Client):
             await ia.response.send_message(
                 K.quiz_text(bot.daten, time.time(), bot.sprache))
 
+        # Build 477 (Bot 2.4): fuer den Betreiber - die Spieler
+        async def einer(ia, name):
+            """Der Spieler zum Namen - oder None, dann ist schon
+            geantwortet."""
+            treffer = bot.daten.spieler_finden(name)
+            if len(treffer) == 1:
+                return treffer[0]
+            await ia.response.send_message(
+                "❌ Niemand heißt so - /town-spieler zeigt alle."
+                if not treffer else
+                "❌ Den Namen gibt es mehrfach, bitte die Nummer nehmen: "
+                + ", ".join("`#%d`" % e["id"] for e in treffer),
+                ephemeral=True)
+            return None
+
+        def admin(name, text):
+            def rahmen(fn):
+                fn = app_commands.default_permissions(manage_guild=True)(fn)
+                fn = app_commands.guild_only()(fn)
+                return self.tree.command(
+                    name=name, description=text + " Nur fuer Admins.")(fn)
+            return rahmen
+
+        @admin("town-spieler", "Alle angemeldeten Spieler zeigen.")
+        async def town_spieler(ia: discord.Interaction):
+            zeilen = ["`#%d` %s%s%s" % (
+                e["id"], K.entschaerfen(e["name"]),
+                "" if e["discord"] else " – ohne Discord"
+                + (", mit Netplay" if e["netplay"] else ""),
+                " – **gesperrt**" if e["gesperrt"] else "")
+                for e in bot.daten.spieler_liste()]
+            text = "\n".join(["**%d Spieler**" % len(zeilen)] + zeilen)
+            if len(text) > 1900:
+                text = text[:1900].rsplit("\n", 1)[0] + "\n…"
+            await ia.response.send_message(text, ephemeral=True)
+
+        @admin("town-sperren", "Einen Spieler aussperren.")
+        async def town_sperren(ia: discord.Interaction, name: str):
+            e = await einer(ia, name)
+            if e:
+                bot.daten.sperren(e["id"], True)
+                bot._tafel_alt = None
+                await ia.response.send_message(
+                    "🔒 %s ist gesperrt." % K.entschaerfen(e["name"]),
+                    ephemeral=True)
+
+        @admin("town-entsperren", "Einen Spieler wieder hereinlassen.")
+        async def town_entsperren(ia: discord.Interaction, name: str):
+            e = await einer(ia, name)
+            if e:
+                bot.daten.sperren(e["id"], False)
+                await ia.response.send_message(
+                    "🔓 %s ist wieder frei." % K.entschaerfen(e["name"]),
+                    ephemeral=True)
+
+        @admin("town-netplay", "Netplay-Zugang fuer einen Spieler ohne "
+                               "Discord erlauben.")
+        async def town_netplay(ia: discord.Interaction, name: str,
+                               erlauben: bool = True):
+            e = await einer(ia, name)
+            if e:
+                bot.daten.netplay_erlauben(e["id"], erlauben)
+                await ia.response.send_message(
+                    ("✅ %s kann jetzt in Dragend „Netplay einrichten“."
+                     if erlauben else "✅ %s bekommt den Netplay-Zugang "
+                     "nicht mehr. Wer ihn schon geholt hat, behält ihn.")
+                    % K.entschaerfen(e["name"]), ephemeral=True)
+
+        @admin("town-anmeldung", "Anmelden ohne Discord an- oder "
+                                 "ausschalten.")
+        async def town_anmeldung(ia: discord.Interaction, an: bool):
+            bot.daten.anmelden_offen_setzen(an)
+            await ia.response.send_message(
+                "✅ Anmelden ohne Discord ist jetzt **%s**."
+                % ("an" if an else "aus"), ephemeral=True)
+
+        @admin("town-chat-loeschen", "Alle Chat-Nachrichten eines Spielers "
+                                     "loeschen.")
+        async def town_chat_loeschen(ia: discord.Interaction, name: str):
+            e = await einer(ia, name)
+            if e:
+                n = bot.daten.chat_loeschen(sid=e["id"])
+                await ia.response.send_message(
+                    "🗑️ %d Nachricht(en) von %s sind im Town-Fenster "
+                    "gelöscht. Was hier im Kanal steht, bitte von Hand "
+                    "löschen." % (n, K.entschaerfen(e["name"])),
+                    ephemeral=True)
+
         # Build 424 (Bot 2.0): die offenen Netplay-Raeume
         @self.tree.command(name="netplay",
                            description="Offene Netplay-Raeume auf dem "
@@ -370,7 +479,14 @@ class TownBot(discord.Client):
         except discord.HTTPException as e:
             print("Befehle fuer %s nicht angemeldet: %s" % (guild.name, e))
 
+    async def on_disconnect(self):
+        self.api.discord = "getrennt"
+
+    async def on_resumed(self):
+        self.api.discord = "an"
+
     async def on_ready(self):
+        self.api.discord = "an"
         print("In Discord als %s - auf %d Server(n)." % (self.user,
                                                           len(self.guilds)))
         for g in self.guilds:
@@ -414,23 +530,9 @@ class TownBot(discord.Client):
         Abfrage wartet auf das Netz) und Neues melden."""
         if self.netplay is None:
             return
-        ereignisse = await self.loop.run_in_executor(
-            None, self.netplay.abfragen)
-        for art, r in ereignisse:
-            text = TN.meldung(art, r, self.sprache, K.entschaerfen)
-            try:
-                self.api.ausgang.put_nowait(text)
-            except queue.Full:
-                pass
-            if art == "wartet":
-                # wie "sucht Mitspieler" aus Dragend: Town-Fenster, Ticker
-                self.daten.verlauf_dazu(
-                    "netplay", r["host"], "%s (%s)" % (
-                        TN.spiel_ohne_endung(r["spiel"]), r["system"]),
-                    time.time())
-            fenster_zeile("Netplay: %s %s - %s (%s)" % (
-                r["host"], "wartet" if art == "wartet" else "spielt",
-                TN.spiel_ohne_endung(r["spiel"]), r["system"]))
+        await self.loop.run_in_executor(
+            None, netplay_runde, self.netplay, self.api, self.daten,
+            self.sprache)
 
     def _netplay_tafel(self):
         """Die Zeilen fuer die Tafel - oder None ohne Netplay-Server."""
@@ -516,6 +618,47 @@ def fenster_zeile(text):
     print("%s  %s" % (time.strftime("%H:%M:%S"), text), flush=True)
 
 
+def netplay_runde(netplay, api, daten, sprache):
+    """Eine Abfrage des Netplay-Servers: Neues in den Kanal, ins
+    Town-Fenster und ins Protokoll (mit und ohne Discord dasselbe)."""
+    for art, r in netplay.abfragen():
+        try:
+            api.ausgang.put_nowait(
+                TN.meldung(art, r, sprache, K.entschaerfen))
+        except queue.Full:
+            pass
+        if art == "wartet":
+            # wie "sucht Mitspieler" aus Dragend: Town-Fenster, Ticker
+            daten.verlauf_dazu(
+                "netplay", r["host"], "%s (%s)" % (
+                    TN.spiel_ohne_endung(r["spiel"]), r["system"]),
+                time.time())
+        fenster_zeile("Netplay: %s %s - %s (%s)" % (
+            r["host"], "wartet" if art == "wartet" else "spielt",
+            TN.spiel_ohne_endung(r["spiel"]), r["system"]))
+
+
+def ohne_discord(netplay, api, daten, sprache, sekunden=None,
+                 schlaf=time.sleep):
+    """Die Town ohne Discord: Netplay-Raeume beobachten, Meldungen fuer den
+    Kanal verwerfen (sonst kaemen sie Stunden spaeter alle auf einmal).
+    sekunden: danach zurueck, um Discord wieder zu versuchen; None = bis zum
+    Beenden. Chat, Post und Tafel laufen im HTTP-Teil, nicht hier."""
+    rest = sekunden
+    while rest is None or rest > 0:
+        if netplay is not None:
+            try:
+                netplay_runde(netplay, api, daten, sprache)
+            except Exception as e:                       # noqa: BLE001
+                print("Fehler im Takt: %s" % type(e).__name__)
+        while not api.ausgang.empty():
+            api.ausgang.get_nowait()
+        schritt = TAKT if rest is None else min(TAKT, rest)
+        schlaf(schritt)
+        if rest is not None:
+            rest -= schritt
+
+
 def netplay_einrichten(cfg, ordner):
     """Build 424 (Bot 2.0): der Netplay-Server, wenn einer da ist -
     town_netplay.Anbindung oder None. Sagt im Fenster, was gilt (nie den
@@ -563,9 +706,15 @@ def main(argv=None):
     ap.add_argument("--adresse", default=None,
                     help="wie Dragend den Bot erreicht (fuer /anmelden)")
     ap.add_argument("--sprache", default=None, choices=("de", "en"))
+    ap.add_argument("--verwalten", action="store_true",
+                    help="Spieler sperren, Nachrichten loeschen ... "
+                         "(der Bot darf weiterlaufen)")
     a = ap.parse_args(argv)
     os.makedirs(a.ordner, exist_ok=True)
     pfad = os.path.join(a.ordner, CONFIG)
+    if a.verwalten:
+        import town_verwalten
+        return town_verwalten.main(a.ordner, lambda: config_laden(pfad))
     cfg = config_laden(pfad)
     aus_env = bool(os.environ.get("DRAGEND_TOWN_TOKEN"))
     roh = os.environ.get("DRAGEND_TOWN_TOKEN") or cfg.get("token") or ""
@@ -580,13 +729,13 @@ def main(argv=None):
         cfg["token"] = token
         config_speichern(pfad, cfg)
         print("Token bereinigt (es war ein unsichtbares Zeichen darin).")
-    if not token:
+    if not token and cfg.get("ohne_discord") is not True:
         if not sys.stdin or not sys.stdin.isatty():
             print("Kein Token: DRAGEND_TOWN_TOKEN setzen oder einmal von "
                   "Hand starten.")
             return 2
         cfg = ersteinrichtung(pfad, cfg)
-        token = cfg["token"]
+        token = cfg.get("token") or ""
     port = a.port or int(cfg.get("port") or S.PORT)
     sprache = a.sprache or cfg.get("sprache") or "de"
     auto = "http://%s:%d" % (S.lan_adresse(), port)
@@ -622,6 +771,8 @@ def main(argv=None):
               "Mitspieler von aussen:\nTailscale Funnel einrichten und in "
               "Discord /town-adresse eingeben (Einrichtung, Kapitel 10).")
     print("Angemeldete Spieler: %d" % daten.anzahl_spieler())
+    print("Anmelden ohne Discord: %s" % (
+        "an" if daten.anmelden_offen() else "aus"))
     if os.name == "nt":
         print("Fenster offen lassen - Schliessen beendet den Bot.")
         firewall = "die Windows-Firewall"
@@ -657,41 +808,68 @@ def main(argv=None):
     elif netplay is not None:
         print("Fuer \"Netplay einrichten\" in Dragend: in Discord "
               "/netplay-adresse <deine Adresse>:7845 eingeben.\n")
-    bot = TownBot(daten, api, adresse, sprache, lesen=lesen,
-                  adresse_speichern=adresse_speichern, adresse_auto=auto,
-                  netplay=netplay, zugang=zugang,
-                  zugang_speichern=zugang_speichern)
-    try:
+    sicherung = TS.Sicherung(daten, a.ordner, lambda: config_laden(pfad),
+                             protokoll=fenster_zeile)
+    sicherung.starten()
+    stand = {"lesen": lesen, "adresse": adresse}
+
+    def discord_lauf():
+        """Mit Discord verbinden; kehrt erst beim Beenden zurueck."""
+        bot = TownBot(daten, api, stand["adresse"], sprache,
+                      lesen=stand["lesen"],
+                      adresse_speichern=adresse_speichern, adresse_auto=auto,
+                      netplay=netplay, zugang=zugang,
+                      zugang_speichern=zugang_speichern)
         try:
             bot.run(token, log_level=logging.WARNING)
-        except discord.PrivilegedIntentsRequired:
-            # Build 405: "Message Content Intent" ist nicht freigegeben -
-            # dann ohne Mitlesen des Kanals weiter.
-            print("Hinweis: Was im Discord-Kanal geschrieben wird, sieht man "
-                  "am MiSTer erst,\nwenn im Entwicklerportal unter \"Bot\" "
-                  "der Schalter \"Message Content Intent\" an ist.\n"
-                  "Der Bot laeuft jetzt ohne diese Funktion weiter.\n")
-            bot = TownBot(daten, api, bot.adresse, sprache, lesen=False,
-                          adresse_speichern=adresse_speichern,
-                          adresse_auto=auto, netplay=netplay,
-                          zugang=zugang, zugang_speichern=zugang_speichern)
-            bot.run(token, log_level=logging.WARNING)
-    except discord.LoginFailure:
-        print("Discord lehnt den Token ab. In %s den Eintrag \"token\" "
-              "loeschen und neu starten." % pfad)
-        # 2 wie "kein Token": der Linux-Dienst versucht es dann nicht weiter
-        return 2
-    except Exception as e:                               # noqa: BLE001
-        # Build 402: verstaendlich statt PyInstaller-Absturz - und ohne
-        # den Token, falls er in der Meldung steckt
-        text = str(e).replace(token, "***")[:200]
-        print("Fehler: %s: %s" % (type(e).__name__, text))
-        if isinstance(e, (OSError, asyncio.TimeoutError)):
-            print("Hat dieser PC Internet? Discord ist nicht erreichbar.")
-        return 1
+        finally:
+            stand["adresse"] = bot.adresse       # /town-adresse von eben
+
+    try:
+        if not token:
+            print("Ohne Discord: Chat, Post, Tafel und Bestenlisten laufen "
+                  "trotzdem.")
+            ohne_discord(netplay, api, daten, sprache)
+        while True:
+            try:
+                api.discord = "getrennt"
+                discord_lauf()
+                return 0
+            except discord.PrivilegedIntentsRequired:
+                if not stand["lesen"]:
+                    raise
+                # Build 405: "Message Content Intent" ist nicht freigegeben -
+                # dann ohne Mitlesen des Kanals weiter.
+                print("Hinweis: Was im Discord-Kanal geschrieben wird, sieht "
+                      "man am MiSTer erst,\nwenn im Entwicklerportal unter "
+                      "\"Bot\" der Schalter \"Message Content Intent\" an "
+                      "ist.\nDer Bot laeuft jetzt ohne diese Funktion "
+                      "weiter.\n")
+                stand["lesen"] = False
+            except discord.LoginFailure:
+                # Bot 2.4: nicht mehr beenden - die Town haengt nicht an
+                # Discord. Noch einmal versuchen hilft hier nicht.
+                api.discord = "token"
+                print("Discord lehnt den Token ab. In %s den Eintrag "
+                      "\"token\" loeschen und neu starten.\nDie Town laeuft "
+                      "so lange ohne Discord weiter." % pfad)
+                ohne_discord(netplay, api, daten, sprache)
+            except Exception as e:                       # noqa: BLE001
+                # Build 402: verstaendlich statt PyInstaller-Absturz - und
+                # ohne den Token, falls er in der Meldung steckt
+                text = str(e).replace(token, "***")[:200]
+                print("Fehler: %s: %s" % (type(e).__name__, text))
+                if isinstance(e, (OSError, asyncio.TimeoutError)):
+                    print("Hat dieser PC Internet? Discord ist nicht "
+                          "erreichbar.")
+                print("Die Town laeuft ohne Discord weiter, neuer Versuch in "
+                      "%d Sekunden." % DISCORD_PAUSE)
+                ohne_discord(netplay, api, daten, sprache, DISCORD_PAUSE)
+    except KeyboardInterrupt:
+        return 0
     finally:
+        sicherung.stoppen()
         server.stop()
-    return 0
 
 
 if __name__ == "__main__":

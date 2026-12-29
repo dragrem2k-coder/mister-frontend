@@ -31,7 +31,8 @@ BENUTZER="$(stat -c %U "$ORDNER")"
 case "$ORDNER" in
     *" "*) fehler "der Ordner darf keine Leerzeichen enthalten." ;;
 esac
-# Ohne Token wuerde der Dienst nur scheitern (er kann nicht nachfragen).
+# Ohne Token wuerde der Dienst nur scheitern (er kann nicht nachfragen) -
+# ausser, er soll ohne Discord laufen (Bot 2.4).
 "$ORDNER/.venv/bin/python" - "$ORDNER/town_bot.json" <<'PRUEFEN' \
     || fehler "noch kein Token - erst einmal $ORDNER/start.sh von Hand starten."
 import json, sys
@@ -39,13 +40,15 @@ try:
     d = json.load(open(sys.argv[1], encoding="utf-8"))
 except (OSError, ValueError):
     sys.exit(1)
-sys.exit(0 if isinstance(d, dict) and d.get("token") else 1)
+sys.exit(0 if isinstance(d, dict) and (
+    d.get("token") or d.get("ohne_discord") is True) else 1)
 PRUEFEN
 
 # Nach einem Stromausfall ist der Rechner schneller da als der Router: der
 # Bot versucht es dann alle 90 s weiter, ohne Obergrenze (90 s, weil Discord
-# hoechstens 1000 Anmeldungen am Tag erlaubt). Ende 2 heisst "kein oder
-# falscher Token" - das heilt kein Neustart, da bleibt er stehen.
+# hoechstens 1000 Anmeldungen am Tag erlaubt). Ende 2 heisst "kein Token" -
+# das heilt kein Neustart, da bleibt er stehen. Ein falscher Token beendet
+# ihn seit Bot 2.4 nicht mehr: Die Town laeuft dann ohne Discord.
 cat > "$DIENST" <<DIENSTDATEI
 [Unit]
 Description=Dragend Town Bot

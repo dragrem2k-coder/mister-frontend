@@ -194,8 +194,9 @@ and password must be in
 file but never creates it, and at most changes the one line
 in question.
 
-### Dragend Town (2 entries)
+### Dragend Town (3 entries)
 
+- `Sign up for the town`
 - `Set up: in the browser`
 - `Retro quiz of the day`
 
@@ -213,7 +214,7 @@ in question.
 
 - `Help / overview`
 - `Presentation`
-- `Dragend v5.5 - Build 476`
+- `Dragend v5.5 - Build 477`
 - `Secrets`
 - `Credits`
 
@@ -507,6 +508,7 @@ listed here, by the name of the module in the source code.
 - **osd_belegung** - Read the pad layout from MiSTer's OSD ("Define joypad buttons") (build 395)
 - **osd_paket** - Set up, update and remove the Dragend OSD (beta, build 467)
 - **padtest** - The controller test under System -> Input & language (build 335)
+- **pc_zugriff** - What Dragend PC reads and writes on the MiSTer over the network (build 477)
 - **playtime** - Play time tracking, diary, year in review, milestones
 - **prewarm** - Compute cover thumbnails in advance while idle
 - **problemloeser** - First aid: the troubleshooter (build 377)
@@ -536,6 +538,7 @@ listed here, by the name of the module in the source code.
 - **system_texte** - The texts for "The system menu explained" (build 357)
 - **system_texte_en** - The English texts for "What does this do?" in the system menu (build 462)
 - **town** - Dragend Town - Dragend writes to a Discord channel (build 399)
+- **town_anmelden** - Signing up for Dragend Town without Discord (build 477, bot 2.4 or newer)
 - **town_wertung** - Shared ratings through Dragend Town (build 411)
 - **uhrfest** - Waiting that survives a jump of the clock (build 431)
 - **versionen** - Regions and versions under one title (build 360)

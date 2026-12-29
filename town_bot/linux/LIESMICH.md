@@ -19,7 +19,7 @@ gibt es stattdessen die EXE (Handbuch, Kapitel 8l-3).
       sudo apt install python3 python3-venv
 
 - Den Bot-Token aus dem Discord-Entwicklerportal (wie bei der EXE, siehe
-  Handbuch 8l-3, „Den Bot einrichten“).
+  Handbuch 8l-3, „Den Bot einrichten“). Ohne Discord brauchst du keinen.
 
 ## Installieren
 
@@ -47,7 +47,8 @@ dauern.
 
 Er fragt einmal nach dem Bot-Token (Einfügen im Terminal: Strg+Umschalt+V
 oder Rechtsklick), dem Port (Enter = 8091) und der Adresse (Enter =
-automatisch im Heimnetz). Steht da „Dragend Town Bot 1.9“ und „Town-Server
+automatisch im Heimnetz). Ohne Token fragt er, ob die Town ohne Discord
+laufen soll. Steht da „Dragend Town Bot 2.4“ und „Town-Server
 für Dragend: http://…“, läuft er. Mit **Strg+C** beenden.
 
 Der Token liegt danach nur in `~/dragend-town/town_bot.json`, lesbar nur
@@ -73,9 +74,42 @@ Neues Paket auspacken, wieder `./installieren.sh` (derselbe Zielordner),
 dann `sudo systemctl restart dragend-town-bot`. Token, Spieler und
 Bestenlisten (`town_bot.json`, `town.db`) bleiben.
 
+## Verwalten (ab Bot 2.4)
+
+    ~/dragend-town/verwalten.sh
+
+Spieler anzeigen, sperren und löschen, neue Schlüssel vergeben, Nachrichten
+löschen, Netplay erlauben, das Anmelden ohne Discord ein- oder ausschalten.
+Der Bot läuft dabei weiter.
+
+**Netplay:** Wer sich ohne Discord anmeldet, bekommt den Netplay-Zugang erst,
+wenn du ihn erlaubst (Punkt 6, oder in Discord `/town-netplay`).
+
+## Sicherung und USB-Platte (ab Bot 2.4)
+
+Einmal am Tag legt der Bot eine Kopie von `town.db` nach
+`~/dragend-town/sicherung`, die letzten sieben Tage bleiben. Mit einer
+USB-Platte dazu die letzten 30 Tage:
+
+    ~/dragend-town/usb_platte.sh
+
+Das Skript zeigt die angesteckten Platten, du suchst eine aus. Es formatiert
+nichts und löscht nichts, dazu kommt nur der Ordner `dragend-town`. Die Platte
+hängt danach unter `/mnt/dragend-usb`, der übrige Platz ist frei für anderes.
+Abmelden: `~/dragend-town/usb_platte.sh --entfernen`.
+
+Der Token ist in dieser Sicherung nicht dabei.
+
+**Zurückspielen:** Bot anhalten, die gewünschte Datei als `town.db` nach
+`~/dragend-town` kopieren, Bot starten.
+
 ## Dragend verbinden
 
-Wie bei der EXE: in Discord `/anmelden`, die Antwort (Town-Server und
+Ohne Discord (ab Bot 2.4 und Dragend Build 477): am MiSTer *System → Dragend
+Town → Bei der Town anmelden*, dort die Adresse des Linux-Rechners eingeben,
+z. B. `192.168.178.50:8091`.
+
+Mit Discord wie bei der EXE: in Discord `/anmelden`, die Antwort (Town-Server und
 Schlüssel) in Dragend eintragen. Der Town-Server ist die Adresse des
 Linux-Rechners im Heimnetz, z. B. `http://192.168.178.50:8091`.
 

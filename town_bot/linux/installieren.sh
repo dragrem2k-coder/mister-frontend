@@ -5,7 +5,7 @@
 #   ./installieren.sh /pfad/zum/ordner -> dorthin
 #
 # Als normaler Benutzer ausfuehren, NICHT mit sudo. Legt im Zielordner eine
-# eigene Python-Umgebung (.venv) mit discord.py an und kopiert die drei
+# eigene Python-Umgebung (.venv) mit discord.py an und kopiert die
 # Programmdateien hinein. Ein zweiter Aufruf aktualisiert nur das Programm:
 # town_bot.json (Token) und town.db (Spieler, Bestenlisten) bleiben.
 set -euo pipefail
@@ -17,6 +17,7 @@ else
     PROGRAMM="$(cd "$QUELLE/.." && pwd)"   # town_bot/linux im Repo
 fi
 ZIEL="${1:-$HOME/dragend-town}"
+DATEIEN="dragend_town_bot.py town_kern.py town_netplay.py town_server.py town_sicherung.py town_verwalten.py"
 
 fehler() { echo "FEHLER: $*" >&2; exit 1; }
 
@@ -24,7 +25,7 @@ fehler() { echo "FEHLER: $*" >&2; exit 1; }
 case "$ZIEL" in
     *" "*) fehler "der Zielordner darf keine Leerzeichen enthalten: $ZIEL" ;;
 esac
-for f in dragend_town_bot.py town_kern.py town_netplay.py town_server.py; do
+for f in $DATEIEN; do
     [ -f "$PROGRAMM/$f" ] || fehler "$f fehlt in $PROGRAMM"
 done
 
@@ -40,12 +41,14 @@ ZIEL="$(cd "$ZIEL" && pwd)"
 echo "Installiere nach $ZIEL"
 
 # Programm (Daten bleiben unberuehrt)
-for f in dragend_town_bot.py town_kern.py town_netplay.py town_server.py; do
+for f in $DATEIEN; do
     cp "$PROGRAMM/$f" "$ZIEL/$f"
 done
 cp "$QUELLE/requirements.txt" "$ZIEL/requirements.txt"
-cp "$QUELLE/dienst_einrichten.sh" "$ZIEL/dienst_einrichten.sh"
-chmod 755 "$ZIEL/dienst_einrichten.sh"
+for f in dienst_einrichten.sh usb_platte.sh verwalten.sh; do
+    cp "$QUELLE/$f" "$ZIEL/$f"
+    chmod 755 "$ZIEL/$f"
+done
 if [ -f "$QUELLE/LIESMICH.md" ]; then
     cp "$QUELLE/LIESMICH.md" "$ZIEL/LIESMICH.md"
 fi
@@ -73,7 +76,7 @@ chmod 755 "$ZIEL/start.sh"
 
 # Pruefen
 (cd "$ZIEL" && "$ZIEL/.venv/bin/python" -c \
-    'import discord, town_kern, town_netplay, town_server; print("Bot", town_kern.VERSION, "- discord.py", discord.__version__)') \
+    'import discord, town_kern, town_netplay, town_server, town_sicherung, town_verwalten; print("Bot", town_kern.VERSION, "- discord.py", discord.__version__)') \
     || fehler "Pruefung fehlgeschlagen - siehe Meldung oben."
 # Token und Spielerdaten nur fuer den Besitzer
 for f in town_bot.json town.db; do
@@ -88,9 +91,12 @@ Fertig. So geht es weiter:
 
   1. Einmal von Hand starten und den Bot-Token eingeben:
        $ZIEL/start.sh
+     (Ohne Discord: nur Enter druecken.)
      Laeuft er ("Dragend Town Bot ..."), mit Strg+C beenden.
   2. Als Dienst einrichten (startet ab jetzt von selbst, auch nach
      einem Neustart):
        sudo $ZIEL/dienst_einrichten.sh
   3. Was er tut:   journalctl -u dragend-town-bot -f
+  4. Spieler und Chat verwalten:         $ZIEL/verwalten.sh
+  5. Taeglich auf eine USB-Platte sichern:  $ZIEL/usb_platte.sh
 FERTIG

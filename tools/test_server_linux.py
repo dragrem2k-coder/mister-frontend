@@ -130,6 +130,10 @@ check("Dateien nur fuer den Besitzer", all(
     stat.S_IMODE(os.stat(os.path.join(ziel, n)).st_mode) == 0o600
     for n in ("town_bot.json", "town.db")))
 check("Token da", ruf("token", ziel) == 0)
+ohne = os.path.join(TMP, "ohne")
+schreib(ohne + "/town_bot.json", json.dumps({"ohne_discord": True}))
+check("ohne Discord zaehlt auch als eingerichtet (Bot 2.4)",
+      ruf("token", ohne) == 0)
 check("eine Adresse aus dem Internet bleibt",
       U.bot_uebernehmen({"adresse": "https://a.b.ts.net"})[0]["adresse"]
       == "https://a.b.ts.net")
@@ -260,7 +264,9 @@ check("keine echte Adresse im Repo", not re.search(
 print("Test 4: der Bot")
 B = lies(os.path.join(REPO, "town_bot", "dragend_town_bot.py"))
 i = B.index("except discord.LoginFailure")
-check("falscher Token endet mit 2", "return 2" in B[i:i + 330])
+# Bot 2.4: bis dahin beendete sich der Bot mit 2 - und mit ihm der Chat.
+check("falscher Token: die Town laeuft ohne Discord weiter",
+      "ohne_discord(" in B[i:i + 700] and "return" not in B[i:i + 700])
 
 shutil.rmtree(TMP, ignore_errors=True)
 print()

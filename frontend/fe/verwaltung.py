@@ -1574,6 +1574,13 @@ class MiniaturAuftrag(object):
         return "neu"
 
 
+# Build 477: was Dragend PC zusaetzlich liest und zurueckbringt
+PC_WEGE = ("/api/laufwerke", "/api/bestand", "/api/sicherung_liste",
+           "/api/sicherung_datei", "/api/sicherung_crc",
+           "/api/sicherung_dragend", "/api/fehlerbericht")
+PC_ABLAGEN = ("/api/spielstand", "/api/sicherung_ablegen")
+
+
 class Verwaltung(object):
     """Der Webserver. start_fn(sk, pfad) gibt den Startauftrag an die
     Hauptschleife; sprache_fn() liefert "de" oder "en"."""
@@ -1595,6 +1602,8 @@ class Verwaltung(object):
         self.town_datei = town_datei
         self.town_senden = town_senden
         self.town_bot = town_bot            # Build 400: fuer Tests
+        self.town_oeffnen = None            # Build 477: ebenso
+        self.bericht_fn = None              # Build 477: fuer Dragend PC
         self.start_fn = start_fn
         self.geaendert_fn = geaendert_fn or (lambda art: None)
         self.profil_fn = profil_fn or (lambda: "hd")
@@ -1811,6 +1820,41 @@ class Verwaltung(object):
                                      for f in THEME_FELDER},
                           "monochrome": daten["monochrome"]}}
 
+    # ------------------------------ Build 477: Dragend PC (fe/pc_zugriff)
+    def _pc_lesen(self, pfad, q):
+        from fe import pc_zugriff as PCZ
+
+        def eins(name):
+            return (q.get(name) or [""])[0]
+
+        def zahl(name):
+            try:
+                return int(eins(name))
+            except ValueError:
+                raise ValueError("Angaben ungueltig")
+        if pfad == "/api/laufwerke":
+            erg = PCZ.laufwerke()
+        elif pfad == "/api/bestand":
+            erg = PCZ.bestand(self.bestand, eins("sys"), zahl("von"),
+                              zahl("anzahl"))
+        elif pfad == "/api/sicherung_liste":
+            erg = PCZ.liste()
+        elif pfad == "/api/sicherung_crc":
+            erg = {"crc": PCZ.pruefsumme(eins("name"))}
+        elif pfad == "/api/sicherung_datei":
+            return 200, "application/octet-stream", PCZ.datei_teil(
+                eins("name"), zahl("von"))
+        elif pfad == "/api/sicherung_dragend":
+            return 200, "application/zip", PCZ.dragend_sicherung()
+        else:
+            info = None
+            try:
+                info = self.bericht_fn() if self.bericht_fn else None
+            except Exception as e:                       # noqa: BLE001
+                self.log("Verwaltung: Fehlerbericht: %s" % e)
+            return 200, "application/zip", PCZ.fehlerbericht(info)[1]
+        return 200, "application/json", _j(erg)
+
     def _api(self, methode, pfad, q, kopf, koerper, lesen):
         b = self.bestand
         if methode == "GET":
@@ -1871,6 +1915,8 @@ class Verwaltung(object):
                 if not c:
                     return 404, "application/json", _j({"fehler": "kein Cover"})
                 return 200, c[0], c[1]
+            if pfad in PC_WEGE:
+                return self._pc_lesen(pfad, q)
             return 404, "application/json", _j({"fehler": "unbekannt"})
         if methode != "POST":
             return 405, "text/plain", b"nur GET/POST"
@@ -1916,6 +1962,21 @@ class Verwaltung(object):
             daten = lesen(groesse)
             erg = self.mini.ablegen(i, (q.get("k") or [""])[0], daten)
             return 200, "application/json", _j({"ergebnis": erg})
+        if pfad in PC_ABLAGEN:
+            # Build 477: Sicherung von Dragend PC zurueck
+            from fe import pc_zugriff as PCZ
+            name = (q.get("name") or [""])[0]
+            try:
+                groesse = int(kopf.get("Content-Length", "-1"))
+                zeit = int((q.get("zeit") or ["0"])[0])
+            except ValueError:
+                raise ValueError("Angaben ungueltig")
+            neu = PCZ.spielstand_schreiben(name, lesen, groesse, zeit) \
+                if pfad == "/api/spielstand" else \
+                PCZ.sicherung_ablegen(name, lesen, groesse)
+            if neu:
+                self.log("Verwaltung: zurueckgebracht: %s" % name)
+            return 200, "application/json", _j({"neu": neu})
         if pfad == "/api/miniaturen_paket":
             # Build 413: viele Miniaturen in einer Anfrage
             try:
@@ -1962,6 +2023,19 @@ class Verwaltung(object):
             return 200, "application/json", _j({"ok": True})
         if pfad == "/api/town":
             return 200, "application/json", _j(self._town_setzen(k))
+        if pfad == "/api/town_anmelden":
+            # Build 477: ohne Discord anmelden (Bot ab 2.4). Der Schluessel
+            # bleibt auf dem MiSTer, die Seite sieht ihn nur gekuerzt.
+            from fe import town_anmelden as TA
+            ok, grund = TA.einrichten(
+                k.get("server"), k.get("name"),
+                sichtbar=str(k.get("sichtbar") or "online"),
+                pfad=self.town_datei, oeffnen=self.town_oeffnen)
+            if ok:
+                self.log("Verwaltung: bei der Town angemeldet")
+                self.geaendert_fn("town")
+            return 200, "application/json", _j(
+                dict(self._town_stand(), ok=ok, grund=grund or ""))
         if pfad == "/api/theme":
             return 200, "application/json", _j(self._theme_setzen(k))
         if pfad == "/api/town_test":
@@ -2051,7 +2125,8 @@ class Verwaltung(object):
                 u = urllib.parse.urlparse(self.path)
                 koerper = None
                 roh = u.path in ("/api/hochladen", "/api/cover",
-                                 "/api/miniatur", "/api/miniaturen_paket")
+                                 "/api/miniatur", "/api/miniaturen_paket") \
+                    or u.path in PC_ABLAGEN
                 if not roh:
                     try:
                         n = int(self.headers.get("Content-Length", 0))

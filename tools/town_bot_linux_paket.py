@@ -5,9 +5,10 @@
     python3 tools/town_bot_linux_paket.py [ziel.tar.gz]
 
 Legt Dragend_Town_Bot_Linux.tar.gz an (Vorgabe: im aktuellen Ordner) mit
-einem Ordner dragend_town_bot_linux/: die drei Programmdateien aus
+einem Ordner dragend_town_bot_linux/: die Programmdateien aus
 town_bot/ und alles aus town_bot/linux/ (installieren.sh,
-dienst_einrichten.sh, requirements.txt, LIESMICH.md). Kein Token, keine
+dienst_einrichten.sh, usb_platte.sh, verwalten.sh, requirements.txt,
+LIESMICH.md). Kein Token, keine
 Daten - die entstehen erst auf dem Linux-Rechner.
 
 Wie die EXE nur fuer den Server-Admin, deshalb kein Release.
@@ -22,10 +23,10 @@ BOT = os.path.join(os.path.dirname(HIER), "town_bot")
 LINUX = os.path.join(BOT, "linux")
 ORDNER = "dragend_town_bot_linux"
 PROGRAMM = ("dragend_town_bot.py", "town_kern.py", "town_netplay.py",
-            "town_server.py")
-BEIGABEN = ("installieren.sh", "dienst_einrichten.sh", "requirements.txt",
-            "LIESMICH.md")
-AUSFUEHRBAR = ("installieren.sh", "dienst_einrichten.sh")
+            "town_server.py", "town_sicherung.py", "town_verwalten.py")
+AUSFUEHRBAR = ("installieren.sh", "dienst_einrichten.sh", "usb_platte.sh",
+               "verwalten.sh")
+BEIGABEN = AUSFUEHRBAR + ("requirements.txt", "LIESMICH.md")
 
 
 def dateien():

@@ -2458,6 +2458,18 @@ ROMs are **not** traded via Town.
 
 ## 8l-3. Dragend Town with the Town bot (build 400)
 
+**The easiest way to sign up (since build 477, bot 2.4), without Discord:** *System
+→ Dragend Town → Sign up for the town*. You need the address of the Town (from
+whoever runs it) and a nickname. Enter them with the pad or a keyboard; it works
+the same way in the browser management (tab *Town*) and with Dragend PC. Then
+choose what others see: online and your game, only that you are online, or
+nothing. You can chat either way.
+
+Once signed up you have **Dragend Town on the main page**, with chat, post and
+board. Write with a keyboard or with *Write with the pad ...*. Under *My access*
+you sign off, which deletes your data in the Town. For players without Discord,
+whoever runs the Town has to allow netplay first.
+
 The webhook from 8l-2 can only post. The **Town bot** also remembers who
 is on the MiSTer right now and keeps count. That gives you:
 
@@ -2504,6 +2516,16 @@ starts by itself as a systemd service. Log: `journalctl -u dragend-town-bot
 -f`. `town_bot.json` and `town.db` are readable only by your user there.
 Everything else (fixed IP in the router, firewall, updating) is in
 `town_bot/linux/LIESMICH.md` (German).
+
+**Bot 2.4 (since build 477):** if Discord cannot be reached, the Town keeps
+running. If you enter no token at the first start, it runs without Discord
+altogether. Once a day the bot backs up `town.db` to `sicherung/` (seven days).
+`~/dragend-town/usb_platte.sh` adds a USB drive (30 days): the script formats
+nothing and only creates the folder `dragend-town`. `~/dragend-town/verwalten.sh`
+(German) lists and blocks players, deletes messages, allows netplay and switches
+signing up without Discord on or off. In Discord there are `/town-spieler`,
+`/town-sperren`, `/town-entsperren`, `/town-netplay`, `/town-anmeldung` and
+`/town-chat-loeschen` for this (admins only).
 
 **Bot and netplay server together on a small Linux computer** (Ubuntu
 Server, Intel/AMD), set up from Windows 11 with PowerShell only:
@@ -4849,7 +4871,7 @@ pickers, preview, contrast warning, export and import (see 8g-2).
 What the browser management can do, as a program of its own – plus a
 few things a program does better.
 
-**Download:** [Dragend-PC.exe in its own release pc-v1.8](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.8) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
+**Download:** [Dragend-PC.exe in its own release pc-v1.9](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.9) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
 installation. Windows may warn on the first start ("unknown publisher"):
 *More info → Run anyway*. Without the EXE (also Linux and Mac): in the
 `pc_tools` folder run `python3 dragend_pc.py` (plus `pip install pillow
@@ -4869,6 +4891,10 @@ Dragend does not have to be running yet.
    GitHub (*Code → Download ZIP*).
 4. Eject the card in Windows, put it into the MiSTer, switch on. The first
    start takes a little longer. After that, *Search* finds the MiSTer.
+
+If there are saved games on the card, the program (since 1.9) offers a backup to
+the PC before setting it up. **Back up, then set up** does both in a row. If the
+backup is not finished, it does not set up anything.
 
 Nothing is ever formatted. Games, saves, `MiSTer.ini` and WiFi access stay as
 they are. `linux/user-startup.sh` gets one more line, the old version is kept
@@ -4904,6 +4930,28 @@ Discord.
 The program never overwrites an existing save. It puts the Dragend settings on
 the card; you restore them on the MiSTer with the backup page under *System*. It
 does not write back `MiSTer.ini` and buttons, they are in the ZIP for reference.
+
+**The same over the network (since Dragend PC 1.9):** once the MiSTer is connected,
+it is in the list on the page *SD card* too. *Back up now* and *Bring saves back …*
+then work over the network and the card stays in the MiSTer. This needs build 477.
+
+**Check card (since Dragend PC 1.9):** the button on the page *SD card*. The
+program looks at the free space, whether Dragend starts by itself and is up to
+date, whether a file is missing or damaged, and how many games have no cover yet.
+Files and covers can only be compared if the card has the same build as GitHub.
+Nothing is changed.
+
+**My MiSTer (since Dragend PC 1.9, build 477):** a page with the drives of the
+connected MiSTer and their free space. *Count games and covers* shows per system
+how many games there are, how many lack a cover and on which drive they are. A
+double click on a system opens its covers. *Get error report …* saves the error
+report of the MiSTer as a ZIP on the PC, with passwords and keys blacked out.
+
+**Dragend Town (since Dragend PC 1.9):** enter the address of the Town and a
+nickname, choose what others see, **Sign up**. The access goes to the connected
+MiSTer or onto a card with Dragend. *Open the Town window* shows in a small window
+of its own who is there and what happened last, and you write at the bottom. It
+stays open when you close Dragend PC.
 
 **New versions (since Dragend PC 1.7):** at start the program asks GitHub once
 whether it or the Dragend on the MiSTer is outdated and says so at the bottom
@@ -4950,8 +4998,8 @@ right away for an older one. The search runs in short parts (since build
 417 and Dragend PC 1.4) so the frontend on the TV stays usable meanwhile.
 
 **Look (since build 393):** dark, in the colours of the Dragend logo; on
-the left the bar with the logo and the sections *Set up, Thumbnails, Covers,
-ROMs, Statistics, Ratings*, at the bottom the connection. The program
+the left the bar with the logo and the sections *Set up, SD card, My MiSTer,
+Thumbnails, Covers, ROMs, Statistics, Ratings, Dragend Town*, at the bottom the connection. The program
 carries the dragon emblem as its icon (EXE, window, taskbar).
 
 **Covers:** choose a system (**Arcade** too); three tiles at the top –
@@ -4964,6 +5012,12 @@ along. On the right for many at once: drop a folder of images
 *Upload selected*. A file name that occurs in several sub-folders counts
 once. *Fetch missing on the MiSTer* starts the box art download for this
 system.
+
+**Swapping existing covers (since Dragend PC 1.9):** switch the list to *All
+games*, search if you like, then double-click the game. A window shows the current
+cover on the left and the new one on the right as soon as you have chosen a
+picture or dropped it there. *Apply* sets it, *Bring the old one back* undoes it.
+The old picture stays on the MiSTer with the extension `.dragend_alt`.
 
 **Copying names (since build 394):** select rows of the *Without cover*
 list (Ctrl/Shift for several, Ctrl+A for all), then **Ctrl+C** – or
@@ -5254,6 +5308,7 @@ own achievement popup or start box does not exist in the RA program yet.
 
 | Entry | Action |
 |---|---|
+| Sign up for the town / *My access (name)* (since build 477, with Town bot 2.4 or newer) | `town_anmelden` |
 | Send test message (as …) / *Set up: in the browser* | `town_test` |
 | History & messages (since build 405, with Town bot) | `town_fenster` |
 | Post (since build 405, with Town bot) | `town_post` |

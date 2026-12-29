@@ -9,9 +9,11 @@ ich am pc sehe wer gerade online ist und was macht ?"
 Das Programm fragt den Town-Bot, was er dem MiSTer auch sagt:
   GET /api/tafel     wer da ist, welches Spiel, wie lange, offene Raeume
   GET /api/verlauf   was zuletzt passiert ist
-Am Bot aendert sich dafuer nichts. Es LIEST nur: Es meldet niemanden an,
-schreibt nichts in den Kanal und macht einen selbst nicht "online".
-/api/hallo ruft es deshalb nie auf (das schreibt in Discord).
+Am Bot aendert sich dafuer nichts. Es meldet niemanden an und macht einen
+selbst nicht "online". Von allein schreibt es nichts. Seit 1.1 geht unten
+eine Nachricht in die Town, aber nur, wenn man "Senden" drueckt:
+  POST /api/nachricht
+/api/hallo ruft es nie auf (das schreibt in Discord).
 
 Adresse und Schluessel sind dieselben wie in Dragend. Ein neues
 /anmelden waere falsch: Damit gilt der Schluessel am MiSTer nicht mehr.
@@ -41,7 +43,7 @@ import urllib.error
 import urllib.request
 
 HIER = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
-VERSION = "1.0"
+VERSION = "1.1"
 TITEL = "Dragend-Town"
 KENNUNG = ("DragendTownPC/%s "
            "(+https://github.com/dragrem2k-coder/mister-frontend)" % VERSION)
@@ -55,6 +57,7 @@ WIEDER_DA = 600.0              # erst nach so langer Pause wieder melden
 ANTWORT_MAX = 512 * 1024
 ONLINE_MAX = 30
 VERLAUF_ZEILEN = 20
+TEXT_MAX = 200                 # eine Nachricht (wie beim Bot)
 
 # Farben wie in Dragend PC
 F = {"bg": "#0e0b1c", "karte": "#17132e", "rand": "#2a2350",
@@ -102,6 +105,11 @@ TEXTE = {
         "x_datei": "In dieser Datei stehen keine Adresse und kein Schlüssel.",
         "x_schreiben": "Die Einstellungen ließen sich nicht speichern.",
         "kommt": "%s ist da",
+        "senden": "Senden", "s_geht": "wird gesendet …",
+        "s_ok": "Gesendet.", "s_bremse": "Einen Moment bitte, dann geht die "
+                                         "nächste Nachricht.",
+        "s_gesperrt": "Der Betreiber hat dich gesperrt.",
+        "s_fehler": "Die Nachricht ging nicht raus. Bitte noch einmal.",
     },
     "en": {
         "da": "Here right now", "raeume": "Netplay: open room",
@@ -141,6 +149,10 @@ TEXTE = {
         "x_datei": "This file contains no address and no key.",
         "x_schreiben": "The settings could not be saved.",
         "kommt": "%s is here",
+        "senden": "Send", "s_geht": "sending …", "s_ok": "Sent.",
+        "s_bremse": "One moment please, then you can send the next message.",
+        "s_gesperrt": "The operator has blocked you.",
+        "s_fehler": "The message was not sent. Please try again.",
     },
 }
 
@@ -244,6 +256,27 @@ class _KeineUmleitung(urllib.request.HTTPRedirectHandler):
 
     def redirect_request(self, *a, **kw):
         return None
+
+
+def senden(server, schluessel, text, timeout=8.0):
+    """Eine Nachricht in die Town. -> "ok", "bremse", "gesperrt",
+    "schluessel" oder "fehler"."""
+    anfrage = urllib.request.Request(
+        server + "/api/nachricht", method="POST",
+        data=json.dumps({"text": text[:TEXT_MAX]}).encode("utf-8"),
+        headers={KOPF: schluessel, "User-Agent": KENNUNG,
+                 "Content-Type": "application/json"})
+    try:
+        with urllib.request.build_opener(_KeineUmleitung).open(
+                anfrage, timeout=timeout) as r:
+            r.read(ANTWORT_MAX)
+            return "ok"
+    except urllib.error.HTTPError as e:
+        e.close()
+        return {401: "schluessel", 403: "gesperrt", 429: "bremse"}.get(
+            e.code, "fehler")
+    except Exception:                                    # noqa: BLE001
+        return "fehler"
 
 
 def holen(server, schluessel, pfad, timeout=8.0):
@@ -455,7 +488,8 @@ def lage_pruefen(lage, grenzen):
 
 
 class App(object):
-    def __init__(self, root, sprache=None, pfad=None, abfrager=None):
+    def __init__(self, root, sprache=None, pfad=None, abfrager=None,
+                 sender=senden):
         import tkinter as tk
         self.tk = tk
         self.root = root
@@ -463,6 +497,8 @@ class App(object):
         self.pfad = pfad
         self.d = einstellungen_lesen(pfad)
         self.abfrager = abfrager or Abfrager()
+        self.sender, self.gesendet = sender, queue.Queue()
+        self.sendet = False
         self.nummer = 0
         self.stand = None
         self.stand_um = 0.0            # monotonic des letzten Standes
@@ -493,6 +529,7 @@ class App(object):
         except tk.TclError:
             pass
         self._kopf()
+        self._schreibzeile()
         self._liste()
         root.protocol("WM_DELETE_WINDOW", self.ende)
         if fertig(self.d):
@@ -536,6 +573,52 @@ class App(object):
         self._schild(m, TITEL, groesse=15, fett=True).pack(anchor="w")
         self.lage = self._schild(m, "", "leise", 9)
         self.lage.pack(anchor="w")
+
+    # --------------------------------------------- Schreiben (seit 1.1)
+    def _schreibzeile(self):
+        tk, p = self.tk, self.px
+        self.unten = tk.Frame(self.root, bg=F["bg"])
+        self.unten.pack(side="bottom", fill="x", padx=p(14), pady=p(10))
+        self.s_info = self._schild(self.unten, "", "leise", 9)
+        self.s_info.pack(side="bottom", anchor="w")
+        self.s_knopf = self._knopf(self.unten, self.tx["senden"],
+                                   self.schicken, True)
+        self.s_knopf.pack(side="right", padx=(p(8), 0))
+        self.s_text = tk.StringVar(self.root)
+        self.s_text.trace_add("write", lambda *_a: self._kuerzen())
+        self.s_feld = tk.Entry(
+            self.unten, textvariable=self.s_text, relief="flat", bd=0,
+            bg=F["feld"], fg=F["text"], insertbackground=F["text"],
+            font=("Segoe UI", 11))
+        self.s_feld.pack(side="left", fill="x", expand=True, ipady=p(6))
+        self.s_feld.bind("<Return>", lambda _e: self.schicken())
+
+    def _kuerzen(self):
+        if len(self.s_text.get()) > TEXT_MAX:
+            self.s_text.set(self.s_text.get()[:TEXT_MAX])
+
+    def schicken(self):
+        text = " ".join(self.s_text.get().split())
+        if not text or self.sendet or not fertig(self.d):
+            return
+        self.sendet = True
+        self.s_knopf.configure(state="disabled")
+        self.s_info.configure(text=self.tx["s_geht"], fg=F["leise"])
+        ziel = self.d["server"], self.d["schluessel"]
+        threading.Thread(target=lambda: self.gesendet.put(
+            self.sender(ziel[0], ziel[1], text)), daemon=True).start()
+
+    def _geschickt(self, erg):
+        self.sendet = False
+        self.s_knopf.configure(state="normal")
+        self.s_info.configure(
+            text=self.tx["f_schluessel" if erg == "schluessel"
+                         else "s_" + erg],
+            fg=F["gruen" if erg == "ok" else "rot"])
+        if erg == "ok":
+            self.s_text.set("")
+            self.nummer = self.abfrager.verbinden(self.d["server"],
+                                                  self.d["schluessel"])
 
     def _liste(self):
         tk = self.tk
@@ -600,6 +683,8 @@ class App(object):
                 break
             if nummer == self.nummer:
                 self.annehmen(art, wert)
+        if self.sendet and not self.gesendet.empty():
+            self._geschickt(self.gesendet.get())
         self.zeigen()
         self.uhr = self.root.after(500, self.takt)
 
@@ -713,6 +798,7 @@ class App(object):
             return self._einst_zu()
         tk, p, tx = self.tk, self.px, self.tx
         self.rahmen.pack_forget()
+        self.unten.pack_forget()
         e = self.einst = tk.Frame(self.root, bg=F["bg"])
         e.pack(fill="both", expand=True, padx=p(16), pady=p(6))
         # Zuerst die Knoepfe unten: Sie bleiben auch im kleinsten Fenster
@@ -815,6 +901,8 @@ class App(object):
             return
         self.einst.destroy()
         self.einst = None
+        self.unten.pack(side="bottom", fill="x", padx=self.px(14),
+                        pady=self.px(10))
         self.rahmen.pack(fill="both", expand=True)
         self.zeigen()
 
@@ -874,13 +962,14 @@ def windows_vorbereiten():
             pass
 
 
-def main():
+def main(argv=()):
     import tkinter as tk
     windows_vorbereiten()
     root = tk.Tk()
-    App(root)
+    # Dragend PC (1.9) gibt seine Sprache mit
+    App(root, argv[0] if argv and argv[0] in TEXTE else None)
     root.mainloop()
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

@@ -13,6 +13,33 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Dragend Town ohne Discord.** Zum Mitmachen genügen die Adresse der Town und
+  ein Spitzname. Anmelden geht am MiSTer mit dem Pad (*System → Dragend Town*),
+  im Browser oder mit Dragend PC. Der Weg über Discord bleibt. Auf dem Server
+  muss der Town-Bot 2.4 laufen.
+- **Dragend Town auf der Hauptseite.** Wer angemeldet ist, findet dort Chat, Post
+  und die Tafel als eigene Kategorie. Schreiben geht jetzt auch mit dem Pad
+  über eine Bildschirmtastatur.
+- **Town-Bot 2.4:**
+  - Die Town läuft weiter, wenn Discord nicht erreichbar ist, auf Wunsch auch
+    ganz ohne Discord.
+  - Jeden Tag eine Sicherung, auch auf eine USB-Platte (`usb_platte.sh`).
+  - Spieler sperren, Nachrichten löschen und Netplay erlauben: `verwalten.sh`
+    oder Befehle in Discord.
+- **Dragend PC 1.9:**
+  - *Mein MiSTer* zeigt übers Netz, wie viel Platz auf SD-Karte und USB-Platte
+    ist und wie viele Spiele und Cover je System daliegen.
+  - Die Sicherung auf den PC geht jetzt auch übers Netz.
+  - Vor dem Einrichten einer Karte bietet das Programm an, die Spielstände zu
+    sichern.
+  - *Karte prüfen* findet fehlende oder beschädigte Dateien, zu wenig Platz und
+    fehlende Cover.
+  - Vorhandene Cover ansehen und gegen ein anderes Bild tauschen.
+  - Bei der Dragend Town anmelden und das Town-Fenster öffnen. Dort kann man
+    jetzt auch schreiben.
+  - Den Fehlerbericht vom MiSTer holen.
+  - Sicherung übers Netz, Laufwerke und Fehlerbericht brauchen Build 477 auf
+    dem MiSTer.
 - **Neu für Streamer** (alles ab Werk aus, eingeschaltet wird es auf der
   Einstellseite des Stream-Overlays, `http://<MiSTer-IP>:8080/admin`):
   - **Tasten-Anzeige.** Im Stream erscheint ein Pad im Stil des Systems und

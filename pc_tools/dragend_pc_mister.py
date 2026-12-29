@@ -568,7 +568,7 @@ def module_vorladen():
     import html, http.client, http.server, importlib.util # noqa: F401,E401
     import ipaddress, itertools, logging, math, mmap      # noqa: F401,E401
     import operator, pickle, platform, pstats, queue      # noqa: F401,E401
-    import random, re, select, signal, socket, ssl        # noqa: F401,E401
+    import random, re, secrets, select, signal, socket, ssl # noqa: F401,E401
     import struct, subprocess, tempfile, threading        # noqa: F401,E401
     import traceback, unicodedata, urllib.error           # noqa: F401,E401
     import urllib.parse, urllib.request, warnings, wave   # noqa: F401,E401

@@ -168,6 +168,8 @@ TEXTE = {
         "grund_bot_zu_alt": "der Town-Bot ist zu alt (ab 2.1).",
         "grund_schluessel": "der Town-Schluessel gilt nicht mehr (Discord: /anmelden).",
         "grund_gesperrt": "zu viele Anfragen - in ein paar Minuten noch einmal.",
+        "grund_nicht_erlaubt": "der Betreiber der Town muss dich erst fuer Netplay freigeben - schreib ihm kurz.",
+        "grund_ausgesperrt": "der Betreiber der Town hat diesen Zugang gesperrt.",
         "grund_kein_netplay": "beim Town-Bot ist kein Netplay-Server eingerichtet.",
         "grund_unsicher": "die Verbindung zur Town ist nicht verschluesselt - der Betreiber muss Tailscale Funnel (https) nutzen.",
         "grund_keine_adresse": "der Betreiber hat noch keine Netplay-Adresse hinterlegt (Discord: /netplay-adresse).",
@@ -234,6 +236,8 @@ TEXTE = {
         "grund_bot_zu_alt": "the Town bot is too old (2.1 or newer).",
         "grund_schluessel": "the town key is no longer valid (Discord: /anmelden).",
         "grund_gesperrt": "too many requests - try again in a few minutes.",
+        "grund_nicht_erlaubt": "the owner of the town has to clear you for netplay first - drop them a line.",
+        "grund_ausgesperrt": "the owner of the town has blocked this access.",
         "grund_kein_netplay": "the Town bot has no netplay server set up.",
         "grund_unsicher": "the connection to the town is not encrypted - the owner has to use Tailscale Funnel (https).",
         "grund_keine_adresse": "the owner has not set a netplay address yet (Discord: /netplay-adresse).",
@@ -539,7 +543,9 @@ def ini_setzen(wurzel, werte, beispiel=None):
 GRUENDE = ("kein_bot", "nicht_erreichbar", "bot_zu_alt", "schluessel",
            "gesperrt", "kein_netplay", "unsicher", "keine_adresse",
            "keine_ini", "ini_gesperrt", "kein_schluessel",
-           "adresse_ungueltig", "antwort_ungueltig")
+           "adresse_ungueltig", "antwort_ungueltig",
+           # Build 477, Bot 2.4: ohne Discord erst nach Freigabe
+           "nicht_erlaubt", "ausgesperrt")
 
 
 def grund_text(grund):
@@ -576,6 +582,7 @@ def town_zugang(laden=None, anfrage=None, timeout=8.0):
         timeout=timeout)
     if not ok:
         return None, {404: "bot_zu_alt", 401: "schluessel",
+                      403: "ausgesperrt",
                       429: "gesperrt"}.get(status, "nicht_erreichbar")
     antwort = antwort if isinstance(antwort, dict) else {}
     if not antwort.get("ok"):

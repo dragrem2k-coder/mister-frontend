@@ -58,7 +58,9 @@ SYSTEM = "system"
 # Sprache unabhaengig.
 BESONDERE = ("continue_cat", "recent_cat", "favorites_cat",
              "collections_cat", "ra_hunter_cat", "zufallszock_title",
-             "zm_cat")
+             "zm_cat",
+             # Build 477
+             "town_cat")
 
 # Build 340: das Kuerzel, unter dem der Zufalls-Zock bis Build 339
 # gespeichert wurde. Bewusst zusammengesetzt - der alte Name soll im

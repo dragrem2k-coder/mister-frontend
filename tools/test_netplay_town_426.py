@@ -189,8 +189,9 @@ check("/netplay-adresse nur fuer Admins, speichert in town_bot.json",
       >= 3 and 'stand["netplay_adresse_extern"] = neu' in qb)
 check("main: Zugang an die Schnittstelle und an den Bot",
       "api.netplay_zugang = zugang.holen" in qb
-      and qb.count("zugang_speichern=zugang_speichern") == 2
-      and qb.count("zugang=zugang") == 2)
+      # Bot 2.4: gestartet wird nur noch an einer Stelle
+      and qb.count("zugang_speichern=zugang_speichern") == 1
+      and qb.count("zugang=zugang,") == 1)
 try:
     import discord                                       # noqa: F401
     import dragend_town_bot as B

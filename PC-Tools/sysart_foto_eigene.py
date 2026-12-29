@@ -514,13 +514,78 @@ def ra_jaeger():
     return fertig(b, "ra_jaeger")
 
 
+def town():
+    """Build 477: ein kleiner Ort bei Nacht, darueber eine Sprechblase."""
+    b = leinwand()
+    ellipse_schatten(b, (W * 0.10, H * 0.62, W * 0.90, H * 0.96))
+    iso = Iso(W * 0.50, H * 0.575, 1.95 * SS)
+    P = iso.p
+    # Grundplatte mit Wiese und Weg
+    quader(b, iso, -56, -56, -8, 112, 112, 8, (70, 150, 84),
+           links=(120, 84, 56), rechts=(120, 84, 56))
+    flaeche(b, [P(-8, -56, 0), P(8, -56, 0), P(8, 56, 0), P(-8, 56, 0)],
+            (196, 186, 170), (168, 158, 144))
+
+    def haus(x, y, w, d, h, wand, dach, giebel=16):
+        quader(b, iso, x, y, 0, w, d, h, wand)
+        first1, first2 = P(x + w / 2.0, y, h + giebel), \
+            P(x + w / 2.0, y + d, h + giebel)
+        u = 3                       # Dachueberstand
+        links = [P(x - u, y + d + u, h - 2), P(x - u, y - u, h - 2),
+                 (first1[0], first1[1]), (first2[0], first2[1])]
+        rechts = [P(x + w + u, y + d + u, h - 2),
+                  P(x + w + u, y - u, h - 2), first1, first2]
+        flaeche(b, links, heller(dach, 0.22), heller(dach, 0.02))
+        # Giebel vorn
+        flaeche(b, [P(x, y + d, h), P(x + w, y + d, h), first2],
+                heller(wand, -0.05), heller(wand, -0.2))
+        flaeche(b, rechts, heller(dach, -0.14), heller(dach, -0.34))
+
+        def fenster(px, pz, gr=7):
+            flaeche(b, [P(px, y + d, pz + gr), P(px + gr, y + d, pz + gr),
+                        P(px + gr, y + d, pz), P(px, y + d, pz)],
+                    (255, 240, 170), (250, 196, 70))
+        n = 2 if w > 24 else 1
+        for k in range(n):
+            fenster(x + (w - 7 * n) / (n + 1.0) * (k + 1) + 7 * k, h - 13)
+        flaeche(b, [P(x + w, y + d * 0.30, h - 6),
+                    P(x + w, y + d * 0.62, h - 6),
+                    P(x + w, y + d * 0.62, h - 15),
+                    P(x + w, y + d * 0.30, h - 15)],
+                (255, 226, 140), (226, 164, 50))
+    haus(-48, -48, 30, 30, 34, (232, 226, 210), (196, 60, 52))
+    haus(16, -46, 32, 30, 26, (92, 176, 196), (48, 60, 132))
+    haus(-48, 10, 28, 32, 24, (240, 176, 100), (150, 50, 60))
+    haus(18, 12, 30, 32, 30, (222, 214, 236), (108, 74, 176))
+    # Sprechblase oben rechts
+    x0, y0, x1, y1 = W * 0.60, H * 0.07, W * 0.88, H * 0.29
+    ellipse_schatten(b, (x0, y0 + 12 * SS, x1, y1 + 14 * SS), weich=16,
+                     staerke=110)
+    d = ImageDraw.Draw(b)
+    d.polygon([(x0 + 26 * SS, y1 - 6 * SS), (x0 + 58 * SS, y1 - 6 * SS),
+               (x0 + 18 * SS, y1 + 24 * SS)], fill=(236, 240, 250, 255))
+    maske = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(maske).rounded_rectangle((x0, y0, x1, y1), 24 * SS,
+                                            fill=255)
+    b.paste(verlauf((W, H), (255, 255, 255), (224, 230, 246), (0, 1)),
+            (0, 0), maske)
+    mitte, r = (y0 + y1) / 2, 9 * SS
+    for k in (-1, 0, 1):
+        cx = (x0 + x1) / 2 + k * 30 * SS
+        d.ellipse((cx - r, mitte - r, cx + r, mitte + r),
+                  fill=(80, 110, 230, 255))
+    return fertig(b, "town")
+
+
 # Kategorie-Schluessel (fe/art._category_art_key) -> Motiv
 MOTIVE = (("CONTINUE", weiterspielen), ("RECENT", zuletzt),
           ("CUSTOM_CORES", custom_cores), ("COLLECTIONS", sammlung),
           ("TESTARCHIV", testarchiv), ("ZEITMASCHINE", zeitmaschine),
           ("ZUFALLSZOCK", zufallszock), ("SYSTEM", system),
           # Build 356: "HD Bilder fuer die zwei Kategorien"
-          ("FAVORITES", favoriten), ("RA_HUNTER", ra_jaeger))
+          ("FAVORITES", favoriten), ("RA_HUNTER", ra_jaeger),
+          # Build 477
+          ("TOWN", town))
 
 
 def main(argv=None):
@@ -528,12 +593,15 @@ def main(argv=None):
         description="HD-Kategoriebilder fuer die Sonderkategorien")
     p.add_argument("--ziel", default="frontend/sysart_foto")
     p.add_argument("--vorschau", default=None)
+    p.add_argument("--nur", default=None, help="nur diesen Schluessel")
     a = p.parse_args(argv)
     if not os.path.isdir(a.ziel):
         sys.exit("Zielordner fehlt: %s" % a.ziel)
     import sysart_karten as K
     fertig_ = []
     for schluessel, motiv in MOTIVE:
+        if a.nur and schluessel != a.nur:
+            continue
         bild = motiv()
         n = K.schreiben(bild, os.path.join(a.ziel, schluessel + ".art"))
         print("%-18s 420x320  %.1f KB" % (schluessel + ".art", n / 1024.0))

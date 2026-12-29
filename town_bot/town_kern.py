@@ -15,8 +15,9 @@ zurueckgibt. Das ist dieser Bot: ein kleines Programm, das
   - in Discord schreibt, die Tafel aktualisiert und Befehle beantwortet
     (dragend_town_bot.py - der einzige Teil, der discord.py braucht).
 
-WER DARF? Jeder Mitspieler holt sich in Discord mit /anmelden einen
-persoenlichen Schluessel. Gespeichert wird nur sein SHA-256 - wer die
+WER DARF? Jeder Mitspieler hat einen persoenlichen Schluessel: aus
+Discord mit /anmelden oder - seit Bot 2.4 - ohne Discord, direkt aus
+Dragend (POST /api/anmelden, siehe Daten.selbst_anmelden). Gespeichert wird nur sein SHA-256 - wer die
 Datenbank sieht, kennt keinen Schluessel. Ohne gueltigen Schluessel
 gibt es nichts (401), nach zu vielen Fehlversuchen einer Adresse eine
 Minute lang gar nichts (429). Jede Anfrage ist klein (MAX_KOERPER),
@@ -35,7 +36,7 @@ import threading
 import time
 from collections import deque
 
-VERSION = "2.3"
+VERSION = "2.4"
 ONLINE_SEK = 180               # so lange gilt man nach einem Lebenszeichen
 MAX_KOERPER = 8192
 MAX_TEXT = 120
@@ -72,6 +73,13 @@ WERTUNG_MELDUNGEN_JE_MINUTE = 4
 TOWN_MIN = 2                   # ab so vielen Wertungen eine Town-Wertung
 # Build 413 (Bot 1.8): das Retro-Quiz des Tages
 QUIZ_FRAGEN = 10
+# Build 477 (Bot 2.4): anmelden ohne Discord
+NAME_MIN = 2
+ANMELDEN_VERSUCHE = 15         # je Adresse und Stunde (auch vergebene Namen)
+ANMELDEN_JE_ADRESSE = 5        # neue Spieler je Adresse und Tag
+ANMELDEN_JE_TAG = 40           # neue Spieler insgesamt am Tag
+SPIELER_MAX = 1000
+SCHLUESSEL_MIN = 32            # den Schluessel erzeugt hier Dragend
 QUIZ_PUNKTE_MAX = 1500         # 10 Fragen zu hoechstens 150 Punkten
 _WERTUNG_K = re.compile(r"^[A-Za-z0-9_\-]{1,24}\|[^|]{1,100}(\|hack)?$")
 _FAZIT = re.compile(r"^[a-z_]{1,20}$")
@@ -111,6 +119,7 @@ TEXTE = {
         "erfolg": "🏆 **%s**: %s (+%d) – %s",
         "netplay": "🤝 **%s** sucht Mitspieler fürs Netplay: %s (%s)",
         "hallo": "👋 **%s** ist mit der Dragend Town verbunden.",
+        "neu": "👋 **%s** ist neu in der Dragend Town (ohne Discord).",
         "nachricht": "💬 **%s**: %s",
         "dm": "✉️ **%s** schreibt dir (Dragend Town): %s\n"
               "_Antworten am MiSTer: System → Dragend Town → Post._",
@@ -152,6 +161,7 @@ TEXTE = {
         "erfolg": "🏆 **%s**: %s (+%d) – %s",
         "netplay": "🤝 **%s** is looking for a netplay partner: %s (%s)",
         "hallo": "👋 **%s** is connected to Dragend Town.",
+        "neu": "👋 **%s** is new in Dragend Town (without Discord).",
         "nachricht": "💬 **%s**: %s",
         "dm": "✉️ **%s** writes to you (Dragend Town): %s\n"
               "_Reply on the MiSTer: System → Dragend Town → Post._",
@@ -242,6 +252,7 @@ class Daten(object):
     def __init__(self, pfad):
         self.db = sqlite3.connect(pfad, check_same_thread=False)
         self.sperre = threading.Lock()
+        self._anmelde_sperre = threading.Lock()
         with self.sperre:
             self.db.executescript("""
                 CREATE TABLE IF NOT EXISTS spieler(
@@ -283,7 +294,9 @@ class Daten(object):
             spalten = {z[1] for z in
                        self.db.execute("PRAGMA table_info(spieler)")}
             # Build 411: "wertungen" - teilt der Spieler seine Wertungen?
-            for neu in ("post", "dm", "wertungen"):
+            # Bot 2.4: "gesperrt" - vom Betreiber ausgesperrt; "netplay" -
+            # darf ein Spieler OHNE Discord den Netplay-Schluessel holen?
+            for neu in ("post", "dm", "wertungen", "gesperrt", "netplay"):
                 if neu not in spalten:
                     self.db.execute("ALTER TABLE spieler ADD COLUMN %s "
                                     "INTEGER DEFAULT 0" % neu)
@@ -328,6 +341,15 @@ class Daten(object):
                        (str(discord_id),))
         if not z:
             return False
+        self.spieler_loeschen(z[0])
+        return True
+
+    def spieler_loeschen(self, sid):
+        """Alles, was zu diesem Spieler gehoert. Wer gesperrt ist, bleibt
+        als leere Zeile stehen - sonst hoebe Ab- und Anmelden die Sperre
+        auf."""
+        z = (sid,)
+        gesperrt = self.ist_gesperrt(sid)
         self._schreiben(("DELETE FROM ereignisse WHERE spieler_id=?", z),
                         ("DELETE FROM status WHERE spieler_id=?", z),
                         ("DELETE FROM verlauf WHERE spieler_id=?", z),
@@ -335,8 +357,120 @@ class Daten(object):
                         ("DELETE FROM block WHERE wer=? OR wen=?", z + z),
                         ("DELETE FROM wertung WHERE spieler_id=?", z),
                         ("DELETE FROM quiz WHERE spieler_id=?", z),
+                        ("UPDATE spieler SET post=0, dm=0, wertungen=0 "
+                         "WHERE id=?", z) if gesperrt else
                         ("DELETE FROM spieler WHERE id=?", z))
-        return True
+
+    # ------------------------------ Bot 2.4: ohne Discord, Verwalten
+    def name_vergeben(self, name, ausser=None):
+        """Gibt es den Namen schon (Gross/klein egal)?"""
+        such = saeubern(name, NAME_MAX).casefold()
+        return any((n or "").casefold() == such and i != ausser
+                   for i, n in self._alle("SELECT id, name FROM spieler"))
+
+    def selbst_anmelden(self, name, schluessel, jetzt):
+        """Anmelden OHNE Discord -> "ok", "da", "name" oder "voll".
+
+        Den Schluessel erzeugt Dragend selbst und schickt ihn mit. So geht
+        nichts verloren, wenn die Antwort unterwegs haengen bleibt: Dragend
+        fragt mit demselben Schluessel noch einmal und bekommt "da" - statt
+        "Name vergeben" fuer den eigenen Namen. Ein vergebener Name wird
+        nie uebernommen, sonst koennte sich jeder als jemand anderes
+        ausgeben."""
+        h = schluessel_hash(schluessel)
+        name = saeubern(name, NAME_MAX)
+        with self._anmelde_sperre:
+            z = self._eins("SELECT name FROM spieler WHERE schluessel_hash=?",
+                           (h,))
+            if z:
+                return "da" if (z[0] or "").casefold() == name.casefold() \
+                    else "name"
+            if self.name_vergeben(name):
+                return "name"
+            if self.anzahl_spieler() >= SPIELER_MAX:
+                return "voll"
+            self._schreiben(("INSERT INTO spieler(discord_id, name, "
+                             "schluessel_hash, angelegt) "
+                             "VALUES(NULL,?,?,?)", (name, h, jetzt)))
+            return "ok"
+
+    def ist_gesperrt(self, sid):
+        z = self._eins("SELECT gesperrt FROM spieler WHERE id=?", (sid,))
+        return bool(z and z[0])
+
+    def sperren(self, sid, an):
+        befehle = [("UPDATE spieler SET gesperrt=? WHERE id=?",
+                    (1 if an else 0, sid))]
+        if an:                        # sofort von der Tafel
+            befehle.append(("DELETE FROM status WHERE spieler_id=?", (sid,)))
+        self._schreiben(*befehle)
+
+    def netplay_erlaubt(self, sid):
+        """Der Netplay-Schluessel ist fuer alle derselbe und laesst sich
+        niemandem wieder wegnehmen. Wer aus Discord kommt, bekommt ihn wie
+        bisher; wer sich selbst angemeldet hat, erst nach einem Ja."""
+        z = self._eins("SELECT discord_id, netplay FROM spieler WHERE id=?",
+                       (sid,))
+        return bool(z and (z[0] or z[1]))
+
+    def netplay_erlauben(self, sid, an):
+        self._schreiben(("UPDATE spieler SET netplay=? WHERE id=?",
+                         (1 if an else 0, sid)))
+
+    def neuer_schluessel_fuer(self, sid):
+        """Fuer jemanden ohne Discord, der seinen verloren hat."""
+        s = neuer_schluessel()
+        self._schreiben(("UPDATE spieler SET schluessel_hash=? WHERE id=?",
+                         (schluessel_hash(s), sid)))
+        return s
+
+    def spieler_liste(self):
+        """Alle, fuer den Betreiber: nach Namen sortiert."""
+        zeilen = self._alle(
+            "SELECT p.id, p.name, p.discord_id, p.angelegt, s.zuletzt, "
+            "p.gesperrt, p.netplay FROM spieler p "
+            "LEFT JOIN status s ON s.spieler_id=p.id")
+        raus = [{"id": i, "name": n or "", "discord": bool(d),
+                 "angelegt": a, "zuletzt": z, "gesperrt": bool(g),
+                 "netplay": bool(d or np)}
+                for i, n, d, a, z, g, np in zeilen]
+        raus.sort(key=lambda e: (e["name"].casefold(), e["id"]))
+        return raus
+
+    def spieler_finden(self, text):
+        """Ein Name oder "#Nummer" -> [Eintrag, ...] aus spieler_liste()."""
+        text = saeubern(text, NAME_MAX + 8)
+        if re.match(r"^#\d{1,9}$", text):
+            return [e for e in self.spieler_liste()
+                    if e["id"] == int(text[1:])]
+        return [e for e in self.spieler_liste()
+                if e["name"].casefold() == text.casefold()]
+
+    def anmelden_offen(self):
+        """Darf man sich ohne Discord anmelden? Vorgabe: ja."""
+        return self.einstellung("anmelden_ohne_discord", "1") == "1"
+
+    def anmelden_offen_setzen(self, an):
+        self.einstellung_setzen("anmelden_ohne_discord", 1 if an else 0)
+
+    def chat_loeschen(self, eid=None, sid=None):
+        """Eine Chat-Nachricht (eid) oder alle eines Spielers (sid) aus
+        dem Verlauf. -> wie viele. Die Kopie in Discord bleibt."""
+        wo, wert = ("id=?", eid) if eid is not None else ("spieler_id=?", sid)
+        wo += " AND art IN ('nachricht','discord')"
+        n = self._eins("SELECT COUNT(*) FROM verlauf WHERE " + wo, (wert,))[0]
+        if n:
+            self._schreiben(("DELETE FROM verlauf WHERE " + wo, (wert,)))
+        return n
+
+    def sichern(self, ziel):
+        """Eine saubere Kopie der Datenbank, auch im laufenden Betrieb."""
+        with self.sperre:
+            kopie = sqlite3.connect(ziel)
+            try:
+                self.db.backup(kopie)
+            finally:
+                kopie.close()
 
     def spieler(self, schluessel):
         """(id, name) zum Schluessel - oder None."""
@@ -367,6 +501,7 @@ class Daten(object):
             "SELECT p.name, s.zustand, s.spiel, s.system, s.seit "
             "FROM status s JOIN spieler p ON p.id = s.spieler_id "
             "WHERE s.tafel=1 AND s.zustand!='weg' AND s.zuletzt>=? "
+            "AND COALESCE(p.gesperrt,0)=0 "
             "AND s.spieler_id!=?",
             (jetzt - ONLINE_SEK, -1 if ohne is None else ohne))
         raus = [{"name": n, "zustand": z, "spiel": sp or "",
@@ -481,7 +616,8 @@ class Daten(object):
             (sid, sid))
         return [{"id": i, "name": n, "online": n in online,
                  "blockiert": bool(b)}
-                for i, n, post, b in zeilen if post or b]
+                for i, n, post, b in zeilen
+                if (post and not self.ist_gesperrt(i)) or b]
 
     def post_aufraeumen(self, jetzt):
         self._schreiben(("DELETE FROM post WHERE (gelesen IS NOT NULL AND "
@@ -842,12 +978,22 @@ class Api(object):
         # Build 449 (Bot 2.2): () -> Liste der Raeume oder None
         self.netplay_raeume = None
         self._zugang_gemeldet = {}
+        # Bot 2.4: "aus" (ohne Token), "an", "getrennt" oder "token"
+        # (abgelehnt) - gesetzt vom Discord-Teil, gezeigt von status.sh
+        self.discord = "aus"
+        # Bot 2.4: anmelden ohne Discord
+        self._anmelde_versuche = Ratenbremse(ANMELDEN_VERSUCHE, 3600.0)
+        self._anmelde_adresse = Ratenbremse(ANMELDEN_JE_ADRESSE, 86400.0)
+        self._anmelde_tag = Ratenbremse(ANMELDEN_JE_TAG, 86400.0)
 
     def anfrage(self, methode, pfad, kopf, koerper, ip, sicher=False):
         jetzt = self.uhr()
         pfad = (pfad or "").split("?", 1)[0]
+        if (methode, pfad) == ("POST", "/api/anmelden"):
+            return self._anmelden(koerper, ip, jetzt)
         wege = {("GET", "/api/tafel"): self._tafel,
                 ("POST", "/api/hallo"): self._hallo,
+                ("POST", "/api/abmelden"): self._abmelden,
                 ("POST", "/api/status"): self._status,
                 ("POST", "/api/ereignis"): self._ereignis,
                 # Build 405: Town-Fenster und Freundesnachrichten
@@ -884,6 +1030,8 @@ class Api(object):
                                "in Discord /anmelden, neuen Schluessel "
                                "eintragen." % ip)
             return 401, {"fehler": "Schluessel ungueltig"}
+        if self.daten.ist_gesperrt(sp[0]) and pfad != "/api/abmelden":
+            return 403, {"fehler": "gesperrt"}
         if not self.je_schluessel.zaehlen(sp[0], jetzt):
             return 429, {"fehler": "zu viele Anfragen"}
         daten = {}
@@ -904,6 +1052,59 @@ class Api(object):
             return weg(sp, daten, jetzt)
         except ValueError as e:
             return 400, {"fehler": str(e)}
+
+    # ------------------------------------------- Bot 2.4: ohne Discord
+    def _anmelden(self, koerper, ip, jetzt):
+        """Die einzige Anfrage ohne gueltigen Schluessel. {"name",
+        "schluessel"} -> 200, oder 403 zu, 409 Name vergeben, 429 zu oft,
+        507 voll, 400 Unsinn."""
+        if self.fehlversuche.gesperrt(ip, jetzt):
+            return 429, {"fehler": "zu viele Fehlversuche"}
+        if not self.daten.anmelden_offen():
+            return 403, {"fehler": "anmelden zu"}
+        if not self._anmelde_versuche.zaehlen(ip, jetzt):
+            return 429, {"fehler": "zu viele Versuche"}
+        if len(koerper or b"") > MAX_KOERPER:
+            return 413, {"fehler": "zu gross"}
+        try:
+            d = json.loads((koerper or b"{}").decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            return 400, {"fehler": "kein JSON"}
+        if not isinstance(d, dict):
+            return 400, {"fehler": "kein Objekt"}
+        name = saeubern(d.get("name"), NAME_MAX)
+        if len(name) < NAME_MIN:
+            return 400, {"fehler": "name"}
+        schluessel = d.get("schluessel")
+        if not schluessel_form(schluessel) \
+                or len(schluessel) < SCHLUESSEL_MIN:
+            return 400, {"fehler": "schluessel"}
+        # erst sehen, ob noch Platz ist, gezaehlt wird nur ein Erfolg
+        if self.daten.spieler(schluessel) is None and (
+                self._anmelde_adresse.gesperrt(ip, jetzt)
+                or self._anmelde_tag.gesperrt("alle", jetzt)):
+            return 429, {"fehler": "zu viele Anmeldungen"}
+        erg = self.daten.selbst_anmelden(name, schluessel, jetzt)
+        if erg == "name":
+            return 409, {"fehler": "name vergeben"}
+        if erg == "voll":
+            return 507, {"fehler": "voll"}
+        if erg == "ok":
+            self._anmelde_adresse.zaehlen(ip, jetzt)
+            self._anmelde_tag.zaehlen("alle", jetzt)
+            self.protokoll("Neu in der Town, ohne Discord: %s" % name)
+            try:
+                self.ausgang.put_nowait(t(self.sprache, "neu",
+                                          entschaerfen(name)))
+            except queue.Full:
+                pass
+        return 200, {"ok": True, "name": name, "version": VERSION}
+
+    def _abmelden(self, sp, _d, _jetzt):
+        """Sich selbst mit allen Daten loeschen - wie /abmelden."""
+        self.daten.spieler_loeschen(sp[0])
+        self.protokoll("Abgemeldet: %s" % sp[1])
+        return 200, {"ok": True}
 
     def _hallo(self, sp, _d, jetzt, ip="?"):
         """Die Testnachricht aus Dragend: Antwort mit dem Namen UND
@@ -1260,6 +1461,11 @@ class Api(object):
         im Fenster."""
         if self.netplay_zugang is None:
             return 200, {"ok": False, "grund": "kein_netplay"}
+        if not self.daten.netplay_erlaubt(sp[0]):
+            self.protokoll("%s moechte den Netplay-Zugang (ohne Discord "
+                           "angemeldet) - erlauben mit /town-netplay oder "
+                           "verwalten.sh." % sp[1])
+            return 200, {"ok": False, "grund": "nicht_erlaubt"}
         if not sicher:
             self.protokoll("Netplay-Zugang fuer %s abgelehnt: Verbindung "
                            "ohne Verschluesselung (von %s) - Tailscale Funnel "

@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-476",
-  "summary": "Miniaturen vom PC kommen jetzt auch übers Netz in der kleinen Fassung an: weniger als halb so groß und schneller geladen. Dafür brauchst du Dragend PC 1.8.",
-  "details": "BUILD 476. Die Verwaltung nimmt große Miniaturen als JPEG an, so wie Dragend sie selbst ablegt, und prüft jede vor dem Ablegen. Dragend PC 1.8 erkennt das von selbst, ältere Fassungen laufen wie bisher."
+  "build_id": "2026-11-28-477",
+  "summary": "Dragend Town auf der Hauptseite, Anmelden auch ohne Discord, am MiSTer oder im Browser. Dragend PC sieht die Laufwerke des MiSTer und sichert Spielstände übers Netz.",
+  "details": "BUILD 477. Bei der Dragend Town meldet man sich am MiSTer oder im Browser mit Adresse und Spitzname an, Discord ist dafür nicht mehr nötig (Town-Bot ab 2.4). Wer angemeldet ist, findet die Town auf der Hauptseite und schreibt auch mit dem Pad. Die Verwaltung zeigt Dragend PC 1.9 Laufwerke, Spiele und Cover, gibt Spielstände für die Sicherung heraus und nimmt nur fehlende zurück. Zugangsdaten bleiben draußen."
 }

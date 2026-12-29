@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Dragend PC 1.7: Spielstaende und Einstellungen der SD-Karte auf den PC
-sichern und Spielstaende auf eine Karte zurueckbringen.
+sichern und Spielstaende auf eine Karte zurueckbringen. Seit 1.9 auch
+uebers Netz, ohne die Karte herauszunehmen (NetzSicherung, NetzZurueck).
 
 EINE ZIP je Sicherung, darin:
   saves/ savestates/   die Spielstaende
@@ -168,10 +169,10 @@ class SicherungLauf(_Lauf):
             DRAGEND.gehoert_hinein, DRAGEND._build = alt
         return pfad
 
-    def _sichern(self):
+    def _quelle(self):
+        """-> [(Pfad, Name in der ZIP, Groesse, Zeit)]"""
         if not KARTE.ist_mister(self.wurzel):
             raise KartenFehler("keine_karte")
-        os.makedirs(self.ordner, exist_ok=True)
         if os.path.splitdrive(os.path.abspath(self.ordner))[0].upper() == \
                 os.path.splitdrive(os.path.abspath(self.wurzel))[0].upper() \
                 and os.path.commonpath([
@@ -179,7 +180,17 @@ class SicherungLauf(_Lauf):
                     os.path.abspath(self.wurzel)]) == \
                 os.path.abspath(self.wurzel):
             raise KartenFehler("ziel_karte")
-        dateien = plan(self.wurzel)
+        return plan(self.wurzel)
+
+    def _stuecke(self, d):
+        """Der Inhalt einer Datei in Teilen."""
+        with open(d[0], "rb") as q:
+            for b in iter(lambda: q.read(1024 * 1024), b""):
+                yield b
+
+    def _sichern(self):
+        dateien = self._quelle()
+        os.makedirs(self.ordner, exist_ok=True)
         gesamt = sum(d[2] for d in dateien)
         if shutil.disk_usage(self.ordner).free < gesamt + RESERVE:
             raise KartenFehler("platz_pc", "%d MB" % (
@@ -209,13 +220,10 @@ class SicherungLauf(_Lauf):
                     i = zipfile.ZipInfo(name, _zeit(zeit))
                     i.compress_type = zipfile.ZIP_DEFLATED
                     i.file_size = gr
-                    with open(p, "rb") as q, z.open(i, "w") as f:
-                        while True:
+                    with z.open(i, "w") as f:
+                        for b in self._stuecke((p, name, gr, zeit)):
                             if self._stopp.is_set():
                                 return
-                            b = q.read(1024 * 1024)
-                            if not b:
-                                break
                             f.write(b)
                             self._plus("bytes_fertig", len(b))
                     self._plus("fertig")
@@ -231,6 +239,54 @@ class SicherungLauf(_Lauf):
             shutil.rmtree(tmp, ignore_errors=True)
             if os.path.exists(halb):
                 os.remove(halb)
+
+
+class NetzSicherung(SicherungLauf):
+    """Dieselbe ZIP, geholt vom MiSTer im Netz (ab Build 477)."""
+
+    def __init__(self, klient, ordner, jetzt=None):
+        SicherungLauf.__init__(self, "", ordner, jetzt)
+        self.klient = klient
+
+    def _quelle(self):
+        raus = []
+        for name, gr, zeit in self.klient.sicherung_liste():
+            # Der MiSTer laesst Zugangsdaten schon weg, hier noch einmal
+            if name_gut(name) and (name.split("/")[0] in SPIELSTAENDE
+                                   or not geheim(name)):
+                raus.append((name, name, int(gr), zeit))
+        return raus
+
+    def _stuecke(self, d):
+        n = 0
+        while True:
+            b = self.klient.sicherung_teil(d[1], n)
+            if not b:
+                return
+            n += len(b)
+            yield b
+            if n >= d[2]:
+                return
+
+    def _dragend(self, tmp):
+        p = os.path.join(tmp, "Dragend_Sicherung_%s.zip" % time.strftime(
+            "%Y-%m-%d_%H%M", time.localtime(self.jetzt)))
+        with open(p, "wb") as f:
+            f.write(self.klient.sicherung_dragend())
+        return p
+
+
+def name_gut(name):
+    """Namen aus einer Datei oder aus dem Netz landen auf einer Platte."""
+    t = name.split("/")
+    return not (".." in t or "." in t or "" in t or "\\" in name
+                or ":" in name)
+
+
+def staende_zahl(wurzel):
+    """Wie viele Spielstaende auf der Karte liegen - die Frage vor dem
+    Einrichten."""
+    return sum(len(_dateien(wurzel, o)) for o in SPIELSTAENDE)
 
 
 def oeffnen(pfad):
@@ -251,9 +307,7 @@ def oeffnen(pfad):
     staende, eigene = [], None
     for i in z.infolist():
         t = i.filename.split("/")
-        # Namen aus der Datei landen auf der Karte
-        if i.is_dir() or ".." in t or "" in t or "\\" in i.filename \
-                or ":" in i.filename:
+        if i.is_dir() or not name_gut(i.filename):
             continue
         if t[0] in SPIELSTAENDE and len(t) > 1:
             staende.append(i)
@@ -281,9 +335,34 @@ class ZurueckLauf(_Lauf):
     def _ziel(self, name):
         return os.path.join(self.wurzel, *name.split("/"))
 
-    def _zurueck(self):
+    # ---- was bei der Karte und im Netz verschieden ist
+    def _bereit(self):
         if not KARTE.ist_mister(self.wurzel):
             raise KartenFehler("keine_karte")
+
+    def _stand(self, i):
+        """None: fehlt dort, True: derselbe, False: ein anderer."""
+        ziel = self._ziel(i.filename)
+        return self._gleich(ziel, i) if os.path.exists(ziel) else None
+
+    def _frei(self):
+        return shutil.disk_usage(self.wurzel).free
+
+    def _ablegen(self, z, i):
+        self._schreiben(z, i, self._ziel(i.filename))
+        return True
+
+    def _eigene(self, z, eigene):
+        if KARTE.stand(self.wurzel)[0] != "da":
+            return False
+        ziel = self._ziel("frontend/sicherung/"
+                          + eigene.filename.split("/")[1])
+        if not os.path.exists(ziel):
+            self._schreiben(z, eigene, ziel)
+        return True
+
+    def _zurueck(self):
+        self._bereit()
         z, staende, eigene = oeffnen(self.datei)
         with z:
             # erst alles pruefen, dann schreiben
@@ -291,30 +370,25 @@ class ZurueckLauf(_Lauf):
                 raise KartenFehler("keine_sicherung")
             neu = []
             for i in staende:
-                ziel = self._ziel(i.filename)
-                if not os.path.exists(ziel):
+                if self._stopp.is_set():
+                    return
+                da = self._stand(i)
+                if da is None:
                     neu.append(i)
-                elif self._gleich(ziel, i):
-                    self._plus("gleich")
                 else:
-                    self._plus("anders")
+                    self._plus("gleich" if da else "anders")
             gesamt = sum(i.file_size for i in neu)
-            if shutil.disk_usage(self.wurzel).free < gesamt + RESERVE:
+            if self._frei() < gesamt + RESERVE:
                 raise KartenFehler("platz", "%d MB" % (
                     (gesamt + RESERVE) // 1048576))
             self._setzen(gesamt=len(neu), bytes_gesamt=gesamt)
             for i in neu:
                 if self._stopp.is_set():
                     return
-                self._schreiben(z, i, self._ziel(i.filename))
-                self._plus("neu")
+                self._plus("neu" if self._ablegen(z, i) else "anders")
                 self._plus("fertig")
                 self._plus("bytes_fertig", i.file_size)
-            if eigene is not None and KARTE.stand(self.wurzel)[0] == "da":
-                ziel = self._ziel("frontend/sicherung/"
-                                  + eigene.filename.split("/")[1])
-                if not os.path.exists(ziel):
-                    self._schreiben(z, eigene, ziel)
+            if eigene is not None and self._eigene(z, eigene):
                 self._setzen(dragend=True)
 
     @staticmethod
@@ -340,3 +414,33 @@ class ZurueckLauf(_Lauf):
         finally:
             if os.path.exists(tmp):
                 os.remove(tmp)
+
+
+class NetzZurueck(ZurueckLauf):
+    """Spielstaende uebers Netz zurueck, auch hier nur fehlende."""
+
+    def __init__(self, klient, datei):
+        ZurueckLauf.__init__(self, "", datei)
+        self.klient = klient
+
+    def _bereit(self):
+        self.klient.info()
+
+    def _stand(self, i):
+        c = self.klient.sicherung_crc(i.filename)
+        return None if c is None else c == i.CRC
+
+    def _frei(self):
+        for d in self.klient.laufwerke():
+            if d["art"] == "sd":
+                return d["frei"]
+        return 0
+
+    def _ablegen(self, z, i):
+        return self.klient.spielstand(
+            i.filename, z.read(i), time.mktime(i.date_time + (0, 0, -1)))
+
+    def _eigene(self, z, eigene):
+        self.klient.sicherung_ablegen(eigene.filename.split("/")[1],
+                                      z.read(eigene))
+        return True

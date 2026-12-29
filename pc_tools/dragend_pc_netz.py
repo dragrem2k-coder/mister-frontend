@@ -216,6 +216,63 @@ class Klient(object):
     def boxart_stand(self):
         return self.json("GET", "/api/boxart_stand")
 
+    def cover_lesen(self, sk, pfad):
+        """Das Cover, das Dragend zu diesem Spiel zeigt - oder None."""
+        try:
+            return self.anfrage("GET", "/api/cover?sys=%s&pfad=%s" % (
+                quote(sk), quote(pfad)))[1]
+        except Veraltet:
+            raise
+        except Fehler as e:
+            if e.status == 404:
+                return None
+            raise
+
+    # Town (1.9)
+    def town(self):
+        return self.json("GET", "/api/town")
+
+    def town_setzen(self, d):
+        return self.json("POST", "/api/town", d)
+
+    # Laufwerke, Sicherung, Fehlerbericht (1.9, MiSTer ab Build 477)
+    def laufwerke(self):
+        return self.json("GET", "/api/laufwerke")
+
+    def bestand(self, sk, von, anzahl):
+        return self.json("GET", "/api/bestand?sys=%s&von=%d&anzahl=%d" % (
+            quote(sk), int(von), int(anzahl)))
+
+    def sicherung_liste(self):
+        return self.json("GET", "/api/sicherung_liste")
+
+    def sicherung_teil(self, name, von):
+        return self.anfrage("GET", "/api/sicherung_datei?name=%s&von=%d" % (
+            quote(name), int(von)))[1]
+
+    def sicherung_crc(self, name):
+        return self.json("GET", "/api/sicherung_crc?name="
+                         + quote(name))["crc"]
+
+    def sicherung_dragend(self):
+        return self.anfrage("GET", "/api/sicherung_dragend")[1]
+
+    def _ablegen(self, weg, daten):
+        return json.loads(self.anfrage("POST", weg, bytes(daten))[1]
+                          .decode("utf-8"))["neu"]
+
+    def spielstand(self, name, daten, zeit=0):
+        """True: abgelegt. False: Es gab schon einen, der bleibt."""
+        return self._ablegen("/api/spielstand?name=%s&zeit=%d" % (
+            quote(name), int(zeit)), daten)
+
+    def sicherung_ablegen(self, name, daten):
+        return self._ablegen("/api/sicherung_ablegen?name=" + quote(name),
+                             daten)
+
+    def fehlerbericht(self):
+        return self.anfrage("GET", "/api/fehlerbericht")[1]
+
     # ROMs
     def hochladen(self, sk, ziel, ordner, name, datei, ersetzen=False,
                   fortschritt=None):

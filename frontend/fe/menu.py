@@ -637,6 +637,10 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         return t("sys_town_%s_%s" % (schl, "an" if _town.get(schl)
                                      else "aus"))
     town_items = [
+        # Build 477: ohne Discord anmelden (Bot ab 2.4)
+        (t("sys_town_zugang", TOWN.anzeigename(_town))
+         if TOWN.modus(_town) == "bot" else t("sys_town_anmelden"),
+         "town_anmelden", None),
         (t("sys_town_test", TOWN.anzeigename(_town))
          if TOWN.eingerichtet(_town) else t("sys_town_einrichten"),
          "town_test", None),

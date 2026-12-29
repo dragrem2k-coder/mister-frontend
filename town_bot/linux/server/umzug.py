@@ -10,6 +10,7 @@
     umzug.py ini QUELLE ZIEL        netplay-server.ini uebernehmen oder neu
     umzug.py bot UMZUG ZIEL         town_bot.json und town.db uebernehmen
     umzug.py token ZIEL             0, wenn der Bot schon einen Token hat
+                                    (oder ohne Discord laufen soll)
     umzug.py schluessel ZIEL        netplay-server.ini von der Eingabe:
                                     Schluessel und Port an den Bot
     umzug.py port | botport ZIEL    die Ports
@@ -238,7 +239,7 @@ def ini(quelle, ziel):
 def bot(umzug, ziel):
     quelle, pfad = os.path.join(umzug, JSON), os.path.join(ziel, JSON)
     if os.path.exists(quelle):
-        if json_lesen(pfad).get("token"):
+        if token(ziel) == 0:
             print("%s ist hier schon da - bleibt." % JSON)
         else:
             neu, hinweise = bot_uebernehmen(json_lesen(quelle))
@@ -260,7 +261,8 @@ def bot(umzug, ziel):
 
 
 def token(ziel):
-    return 0 if json_lesen(os.path.join(ziel, JSON)).get("token") else 1
+    d = json_lesen(os.path.join(ziel, JSON))
+    return 0 if d.get("token") or d.get("ohne_discord") is True else 1
 
 
 def schluessel(ziel, text):

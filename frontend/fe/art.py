@@ -6664,6 +6664,9 @@ def _category_art_key(name, syskey):
         return "TESTARCHIV"
     if name.split(" \xb7 ")[0] in alle_fassungen("zm_cat"):
         return "ZEITMASCHINE"
+    # Build 477: Dragend Town auf der Hauptseite
+    if name in alle_fassungen("town_cat"):
+        return "TOWN"
     # NEU (Build 112, Nutzerwunsch: zwei weitere Abzeichen fuer "Custom
     # Cores" und "Physical Disc Cores").
     #

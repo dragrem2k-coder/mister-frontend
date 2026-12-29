@@ -95,8 +95,12 @@ def _handler(api):
 
         def do_GET(self):
             if self.path in ("/", "/index.html"):
-                return self._antwort(200, {"dienst": "Dragend Town Bot",
-                                           "version": K.VERSION})
+                # Bot 2.4: "anmelden" - geht es ohne Discord? Danach
+                # richten sich Dragend und Dragend PC.
+                return self._antwort(200, {
+                    "dienst": "Dragend Town Bot", "version": K.VERSION,
+                    "anmelden": api.daten.anmelden_offen(),
+                    "discord": api.discord})
             status, daten = api.anfrage("GET", self.path, self._kopf(), b"",
                                         self._ip())
             self._antwort(status, daten)

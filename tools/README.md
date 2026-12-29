@@ -16740,3 +16740,34 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   auch. Der MiSTer stellt solche Dateien wie bisher selbst um.
 - PRUEFUNG: `test_miniaturen_jpeg_476.py` (am PC liest Pillow statt der
   Bibliothek), `test_miniaturen_browser.py`.
+
+## Nachtrag Build 477: Town ohne Discord und auf der Hauptseite
+
+- `fe/town_anmelden.py`: `suchen()` prueft, ob unter der Adresse eine Town ab Bot
+  2.4 antwortet, `anmelden()` legt den Schluessel selbst an. Bricht es dazwischen
+  ab, nimmt der naechste Versuch denselben Schluessel (`_offen`).
+- Die Kategorie `TOWN` haengt `_sync_town_category()` ein, sobald ein Zugang da
+  ist. Sie verschiebt alles dahinter: Plaetze in `self.cats` nie merken.
+- Die Bildschirmtastatur ist `name_abfragen(..., art_=)`.
+- Bot 2.4: `town_sicherung.py`, `town_verwalten.py`, `linux/usb_platte.sh`,
+  `linux/verwalten.sh`. Wer sich ohne Discord anmeldet, bekommt den
+  Netplay-Zugang erst nach Freigabe.
+- `fe/pc_zugriff.py`: Laufwerke, Bestand, Sicherung und Fehlerbericht fuer Dragend
+  PC. `geheim()` muss wortgleich mit `pc_tools/dragend_pc_sicherung.py` bleiben,
+  der Test vergleicht beide.
+- PRUEFUNG: `test_town_ohne_discord_477.py`, `test_town_usb_477.py` (braucht
+  bash), `test_town_hauptseite_477.py [Bilderordner]`, `test_pc_zugriff_477.py`.
+
+## Nachtrag Dragend PC 1.9
+
+- Die neuen Seiten stehen in `dragend_pc_seiten.py`, `App` erbt davon.
+- `dragend_pc_town.py` laedt `fe/town.py` und `fe/town_anmelden.py` (in der EXE
+  aus `fe_town`), ohne dass `fe` in `sys.modules` bleibt.
+- Das Town-Fenster ist dieselbe EXE mit `--dragend-town`. Ohne
+  `PYINSTALLER_RESET_ENVIRONMENT` benutzt sie den Ordner der ersten mit und
+  verliert ihn, wenn die sich beendet.
+- Vor dem Einrichten zaehlt `ka_vorher()` die Spielstaende. Eingerichtet wird nach
+  „Sichern“ nur, wenn die Sicherung fertig und geprueft ist.
+- PRUEFUNG: `test_dragend_pc_19.py`, `--teil=1` die Module, `--teil=2` die
+  Oberflaeche. Gegenstellen sind die echte Verwaltung und ein echter Town-Bot
+  (`_dragend_pc_19_server.py`). Unter Windows: `DRAGEND_WINSTUB`.

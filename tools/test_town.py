@@ -335,18 +335,21 @@ try:
     # Build 413: das Retro-Quiz steht immer da (geht auch ohne Town)
     check("Systemmenue: Gruppe da, ohne Einrichtung nur 'Einrichten' "
           "und das Quiz",
-          [e[1] for e in town_gruppe()["items"]] == ["town_test",
+          # Build 477: davor das Anmelden ohne Discord
+          [e[1] for e in town_gruppe()["items"]] == ["town_anmelden",
+                                                       "town_test",
                                                        "town_quiz"]
-          and town_gruppe()["items"][0][0] == fm.t("sys_town_einrichten"))
+          and town_gruppe()["items"][0][0] == fm.t("sys_town_anmelden")
+          and town_gruppe()["items"][1][0] == fm.t("sys_town_einrichten"))
     TOWN.speichern({"webhook": HOOK, "name": "Dragrem"})
     g = town_gruppe()["items"]
     # Build 468: die Schalter stehen in der Gruppe unter "Erweitert"
     schalter = town_gruppe()["folders"][fm.t("sys_mehr")]["items"]
     check("eingerichtet: Test + drei Schalter (alle AUS)",
-          [e[1] for e in g] == ["town_test", "town_quiz"]
+          [e[1] for e in g] == ["town_anmelden", "town_test", "town_quiz"]
           and [e[1] for e in schalter] == ["town_spielt", "town_erfolge",
                                            "town_netplay_an"]
-          and g[0][0] == fm.t("sys_town_test", "Dragrem")
+          and g[1][0] == fm.t("sys_town_test", "Dragrem")
           and schalter[0][0] == fm.t("sys_town_spielt_aus"),
           [e[0] for e in g + schalter])
     check("die Gruppe steht direkt nach RetroAchievements", list(

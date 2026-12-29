@@ -181,9 +181,33 @@ tr.waehlbar{cursor:pointer}tr.waehlbar:hover td{background:var(--fl2)}tr.gewaehl
   </section>
   <section id="ansicht-town" class="versteckt">
     <div class="karte">
-      <h2 data-t="town_titel">Dragend Town (Discord)</h2>
-      <p class="klein" data-t="town_text">Dragend schreibt in einen Kanal auf dem Discord-Server – nur, was du hier einschaltest. Die Webhook-Adresse bekommst du vom Admin des Servers; gib sie nicht weiter.</p>
+      <h2 data-t="town_titel">Dragend Town</h2>
+      <p class="klein" data-t="town_text">Chatten, Nachrichten schreiben und sehen, wer gerade da ist. Gemeldet wird nur, was du hier einschaltest.</p>
       <div id="town-stand" class="klein" style="margin:4px 0 12px;font-weight:600"></div>
+      <details id="town-an-kasten">
+      <summary data-t="town_an_kopf">Anmelden (ohne Discord)</summary>
+      <p class="klein" data-t="town_an_text">Du brauchst nur die Adresse der Town, die bekommst du vom Betreiber, und einen Spitznamen.</p>
+      <label class="klein" for="town-an-server" data-t="town_an_server">Adresse der Town</label>
+      <div class="zeile" style="margin-top:4px">
+        <input type="text" id="town-an-server" autocomplete="off" style="flex:1 1 320px" placeholder="192.168.178.30:8091">
+      </div>
+      <label class="klein" for="town-an-name" data-t="town_an_name">Dein Spitzname</label>
+      <div class="zeile" style="margin-top:4px">
+        <input type="text" id="town-an-name" maxlength="32">
+      </div>
+      <label class="klein" for="town-an-sicht" data-t="town_an_sicht">Was dürfen andere sehen?</label>
+      <div class="zeile" style="margin-top:4px">
+        <select id="town-an-sicht">
+          <option value="alles" data-t="town_an_alles">Online und was ich spiele</option>
+          <option value="online" data-t="town_an_online">Nur, dass ich online bin</option>
+          <option value="nichts" data-t="town_an_nichts">Nichts</option>
+        </select>
+        <button class="knopf gut" id="town-an-los" data-t="town_an_los">Anmelden</button>
+      </div>
+      </details>
+      <details id="town-discord" style="margin-top:12px">
+      <summary data-t="town_discord_kopf">Über Discord verbinden</summary>
+      <p class="klein" data-t="town_webhook_text">Mit einem Webhook schreibt Dragend nur in einen Kanal. Die Adresse bekommst du vom Admin des Servers; gib sie nicht weiter.</p>
       <label class="klein" for="town-webhook" data-t="town_webhook">Webhook-Adresse</label>
       <div class="zeile" style="margin-top:4px">
         <input type="password" id="town-webhook" autocomplete="off" style="flex:1 1 320px" placeholder="discord.com/api/webhooks/…">
@@ -198,7 +222,9 @@ tr.waehlbar{cursor:pointer}tr.waehlbar:hover td{background:var(--fl2)}tr.gewaehl
       <div class="zeile" style="margin-top:4px">
         <input type="password" id="town-schluessel" autocomplete="off" style="flex:1 1 320px">
       </div>
-      <label class="klein" for="town-name" data-t="town_name">Spitzname in Discord</label>
+      </details>
+      <h3 class="klein" style="margin:16px 0 4px" data-t="town_schalter_kopf">Einstellungen</h3>
+      <label class="klein" for="town-name" data-t="town_name">Spitzname</label>
       <div class="zeile" style="margin-top:4px">
         <input type="text" id="town-name" maxlength="32">
       </div>
@@ -525,8 +551,14 @@ const T = {
     fa_import_ok:"Geladen – noch nicht gespeichert.",fa_kontrast:"Wenig Kontrast: %s – Kontrast %s:1 (lesbar ab etwa 3:1).",
     fa_k_text:"Text auf Hintergrund",fa_k_panel:"Text auf Fläche",fa_k_titel:"Titel auf Hintergrund",fa_k_dim:"Gedimmtes auf Hintergrund",
     fa_C_BG:"Hintergrund",fa_C_PANEL:"Fläche (Kästen, Leisten)",fa_C_TEXT:"Text",fa_C_DIM:"Gedimmt (Hinweise)",fa_C_TITLE:"Titel",fa_C_ACCENT:"Akzent (Auswahl)",
-    town_tab:"Town",town_titel:"Dragend Town (Discord)",town_text:"Dragend schreibt in einen Kanal auf dem Discord-Server – nur, was du hier einschaltest. Die Webhook-Adresse bekommst du vom Admin des Servers; gib sie nicht weiter.",
-    town_webhook:"Webhook-Adresse",town_name:"Spitzname in Discord",town_spielt:"„Spielt gerade“ melden",town_erfolge:"RA-Erfolge melden",town_netplay:"Netplay-Suche im Kontextmenü",
+    town_tab:"Town",town_titel:"Dragend Town",town_text:"Chatten, Nachrichten schreiben und sehen, wer gerade da ist. Gemeldet wird nur, was du hier einschaltest.",
+    town_an_kopf:"Anmelden (ohne Discord)",town_an_text:"Du brauchst nur die Adresse der Town, die bekommst du vom Betreiber, und einen Spitznamen.",town_an_server:"Adresse der Town",town_an_name:"Dein Spitzname",
+    town_an_sicht:"Was dürfen andere sehen?",town_an_alles:"Online und was ich spiele",town_an_online:"Nur, dass ich online bin",town_an_nichts:"Nichts",town_an_los:"Anmelden",town_an_ersetzen:"Du bist schon angemeldet. Den alten Zugang ersetzen?",
+    town_an_fertig:"Willkommen in der Town, %s! Sie steht jetzt auch auf der Hauptseite von Dragend.",town_discord_kopf:"Über Discord verbinden",town_schalter_kopf:"Einstellungen",
+    town_webhook_text:"Mit einem Webhook schreibt Dragend nur in einen Kanal. Die Adresse bekommst du vom Admin des Servers; gib sie nicht weiter.",
+    town_an_g:{adresse:"Das ist keine Adresse. Beispiel: 192.168.178.30:8091",name:"Der Spitzname braucht mindestens 2 Zeichen.",vergeben:"Den Namen hat in der Town schon jemand. Bitte einen anderen wählen.",zu:"Die Town nimmt gerade niemanden neu auf. Frag den Betreiber.",alt:"Der Town-Bot dort ist zu alt dafür (nötig ist 2.4). Frag den Betreiber.",fremd:"Dort antwortet etwas, aber keine Dragend Town. Stimmt die Adresse?",weg:"Dort antwortet niemand. Stimmt die Adresse, und hat der MiSTer Internet?",oft:"Zu viele Versuche. Bitte später noch einmal.",voll:"Die Town ist voll.",speichern:"Ließ sich auf dem MiSTer nicht speichern. Ist die SD-Karte voll?",sonst:"Das hat nicht geklappt. Bitte noch einmal."},
+    town_gesperrt:"Der Betreiber der Town hat diesen Zugang gesperrt.",
+    town_webhook:"Webhook-Adresse",town_name:"Spitzname",town_spielt:"„Spielt gerade“ melden",town_erfolge:"RA-Erfolge melden",town_netplay:"Netplay-Suche im Kontextmenü",
     town_speichern:"Speichern",town_test:"Testnachricht",town_weg:"Webhook entfernen",town_ein:"Eingerichtet: %s",town_aus:"Noch nicht eingerichtet.",
     town_gespeichert:"Gespeichert.",town_post:"Nachrichten empfangen (nur mit Town-Bot)",town_dm:"… auch als Discord-Nachricht",town_wertungen:"Wertungen teilen (nur mit Town-Bot ab 1.7)",town_ticker:"Town-Ticker unten auf der Hauptseite (nur mit Town-Bot)",town_bot_kopf:"Oder mit dem Town-Bot (Tafel, Bestenlisten)",
     town_bot_text:"In Discord /anmelden eingeben – der Bot schickt dir Server und Schlüssel. Ist beides eingetragen, geht alles über den Bot.",
@@ -582,8 +614,14 @@ const T = {
     fa_import_ok:"Loaded – not saved yet.",fa_kontrast:"Low contrast: %s – contrast %s:1 (readable from about 3:1).",
     fa_k_text:"text on background",fa_k_panel:"text on panel",fa_k_titel:"title on background",fa_k_dim:"dimmed on background",
     fa_C_BG:"Background",fa_C_PANEL:"Panel (boxes, bars)",fa_C_TEXT:"Text",fa_C_DIM:"Dimmed (hints)",fa_C_TITLE:"Title",fa_C_ACCENT:"Accent (selection)",
-    town_tab:"Town",town_titel:"Dragend Town (Discord)",town_text:"Dragend posts into a channel on the Discord server – only what you switch on here. You get the webhook address from the server admin; don't pass it on.",
-    town_webhook:"Webhook address",town_name:"Nickname in Discord",town_spielt:"Post \"now playing\"",town_erfolge:"Post RA achievements",town_netplay:"Netplay search in context menu",
+    town_tab:"Town",town_titel:"Dragend Town",town_text:"Chat, write messages and see who is around. Only what you switch on here is reported.",
+    town_an_kopf:"Sign up (without Discord)",town_an_text:"You only need the address of the town, which you get from whoever runs it, and a nickname.",town_an_server:"Address of the town",town_an_name:"Your nickname",
+    town_an_sicht:"What may others see?",town_an_alles:"Online, and what I play",town_an_online:"Only that I am online",town_an_nichts:"Nothing",town_an_los:"Sign up",town_an_ersetzen:"You are already signed up. Replace the old access?",
+    town_an_fertig:"Welcome to the town, %s! It is on Dragend's main page now, too.",town_discord_kopf:"Connect through Discord",town_schalter_kopf:"Settings",
+    town_webhook_text:"With a webhook, Dragend only posts into one channel. You get the address from the server admin; don't pass it on.",
+    town_an_g:{adresse:"That is not an address. Example: 192.168.178.30:8091",name:"The nickname needs at least 2 characters.",vergeben:"Someone in the town already has this name. Please choose another one.",zu:"The town does not take new players right now. Ask whoever runs it.",alt:"The Town bot there is too old for this (2.4 or newer needed). Ask whoever runs it.",fremd:"Something answers there, but it is not a Dragend Town. Is the address right?",weg:"Nobody answers there. Is the address right, and does the MiSTer have internet?",oft:"Too many attempts. Please try again later.",voll:"The town is full.",speichern:"Could not be saved on the MiSTer. Is the SD card full?",sonst:"That did not work. Please try again."},
+    town_gesperrt:"The owner of the town has blocked this access.",
+    town_webhook:"Webhook address",town_name:"Nickname",town_spielt:"Post \"now playing\"",town_erfolge:"Post RA achievements",town_netplay:"Netplay search in context menu",
     town_speichern:"Save",town_test:"Test message",town_weg:"Remove webhook",town_ein:"Set up: %s",town_aus:"Not set up yet.",
     town_gespeichert:"Saved.",town_post:"Receive messages (Town bot only)",town_dm:"… also as Discord message",town_wertungen:"Share my ratings with the town (Town bot 1.7 or newer only)",town_ticker:"Town ticker at the bottom of the main page (Town bot only)",town_bot_kopf:"Or with the Town bot (board, leaderboards)",
     town_bot_text:"Type /anmelden in Discord – the bot sends you server and key. With both entered, everything goes through the bot.",
@@ -1145,8 +1183,22 @@ function townZeigen(j){
   $("town-test").disabled = !j.eingerichtet; $("town-weg").disabled = !j.webhook; $("town-bot-weg").disabled = !j.server;
 }
 async function townLaden(){
-  try{ townZeigen(await api("/api/town")); }catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message, true); }
+  try{ const j = await api("/api/town"); townZeigen(j);
+    // Build 477: ohne Zugang steht das Anmelden offen da
+    $("town-an-kasten").open = j.modus!=="bot"; $("town-discord").open = j.modus==="webhook";
+    $("town-an-server").value = j.server || ""; $("town-an-name").value = j.name || ""; }catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message, true); }
 }
+$("town-an-los").onclick = async () => {
+  const knopf = $("town-an-los");
+  if($("town-bot-weg").disabled===false && !confirm(L.town_an_ersetzen)) return;
+  knopf.disabled = true;
+  try{ const j = await api("/api/town_anmelden", {server:$("town-an-server").value.trim(),
+      name:$("town-an-name").value.trim(), sichtbar:$("town-an-sicht").value});
+    if(j.ok){ townZeigen(j); $("town-an-kasten").open = false; }
+    meldung(j.ok ? f(L.town_an_fertig, j.name) : (L.town_an_g[j.grund] || L.town_an_g.sonst), !j.ok); }
+  catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message, true); }
+  knopf.disabled = false;
+};
 $("town-speichern").onclick = async () => {
   try{ townZeigen(await api("/api/town", {webhook:$("town-webhook").value.trim(), name:$("town-name").value.trim(),
       server:$("town-server").value.trim(), schluessel:$("town-schluessel").value.trim(),
@@ -1162,7 +1214,7 @@ $("town-test").onclick = async () => {
     // Build 407: eigener Schluessel fuer die Meldung - "town_bot_weg" ist
     // die Beschriftung des Knopfs "Town-Bot entfernen" (bis Build 406
     // standen beide im selben Objekt, die Meldung ueberschrieb den Knopf).
-    const grund = j.bot && ({0:(j.https ? L.town_bot_fern_https : L.town_bot_fern), 401:L.town_bot_schluessel, 429:L.town_bot_gesperrt})[j.status];
+    const grund = j.bot && ({0:(j.https ? L.town_bot_fern_https : L.town_bot_fern), 401:L.town_bot_schluessel, 403:L.town_gesperrt, 429:L.town_bot_gesperrt})[j.status];
     meldung(j.ok ? (j.name ? f(L.town_bot_ok, j.name) : L.town_test_ok) : (grund || f(L.town_test_fehler, j.status)), !j.ok); }
   catch(e){ if(e.message!=="PIN") meldung(L.fehler+e.message, true); }
 };

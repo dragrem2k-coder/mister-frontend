@@ -341,10 +341,19 @@ tailscale funnel status</pre>
 scp name@192.168.178.60:dragend-sicherung/* .</pre>
   <p>Der zweite Befehl holt die Sicherungen in den Ordner, in dem deine PowerShell gerade steht. In der Datei sind Token, Spieler,
   Schlüssel und Zertifikat. <b>Hebe sie privat auf.</b></p>
+  <h3>Spieler und Chat verwalten (ab Bot 2.4)</h3>
+  <pre>ssh -t name@192.168.178.60 dragend-town/verwalten.sh</pre>
+  <p>Zeigt eine Liste mit Zahlen: Spieler sperren, Nachrichten löschen, Netplay erlauben, Anmelden ohne Discord ein- oder ausschalten.</p>
+  <h3>Eine USB-Platte für die tägliche Sicherung (ab Bot 2.4)</h3>
+  <p>Platte am FUTRO anstecken, dann:</p>
+  <pre>ssh -t name@192.168.178.60 dragend-town/usb_platte.sh</pre>
+  <p>Du suchst die Platte aus einer Liste aus. Formatiert wird nichts, es kommt nur der Ordner <code>dragend-town</code> dazu.
+  Der Bot legt dort jeden Tag eine Kopie der Spieler, Bestenlisten und Nachrichten ab und hebt 30 davon auf. Token und Schlüssel sind
+  nicht dabei, dafür bleibt <code>sicherung.sh</code>.</p>
   <h3>Ubuntu aktualisieren – etwa einmal im Monat</h3>
   <pre>ssh -t name@192.168.178.60 "sudo apt update &amp;&amp; sudo apt upgrade -y &amp;&amp; sudo apt clean"</pre>
   <p>Wichtige Sicherheitsupdates holt Ubuntu Server von selbst.</p>
-  <h3>Neue Fassung von Bot oder Netplay-Server</h3>
+  <h3 style="break-before:page">Neue Fassung von Bot oder Netplay-Server</h3>
   <p>Das neue Paket auspacken, dort die PowerShell öffnen und mit <code>-Neu</code> starten. Token, Spieler und Schlüssel bleiben.</p>
   <pre>powershell -ExecutionPolicy Bypass -File .\Server-Einrichten.ps1 -Neu</pre>
   <div class="kasten warn"><b class="k">Den Netplay-Server nicht allein aktualisieren</b>
@@ -414,6 +423,7 @@ ssh -t $ziel "cd dragend_server_linux &amp;&amp; ./einrichten.sh"</pre>
     <tr><th style="width:44%">Ort</th><th>Inhalt</th></tr>
     <tr><td><code>~/dragend_server_linux</code></td><td>das ausgepackte Paket mit <code>einrichten.sh</code>, <code>status.sh</code> und <code>sicherung.sh</code></td></tr>
     <tr><td><code>~/dragend-town</code></td><td>der Bot mit <code>town_bot.json</code> (Token) und <code>town.db</code> (Spieler)</td></tr>
+    <tr><td><code>/mnt/dragend-usb</code></td><td>die USB-Platte, falls eingerichtet; im Ordner <code>dragend-town</code> liegen die täglichen Sicherungen</td></tr>
     <tr><td><code>/opt/netplay-server</code></td><td>der Netplay-Server mit <code>netplay-server.ini</code> (Schlüssel) und <code>data</code> (Zertifikat)</td></tr>
     <tr><td><code>~/dragend-sicherung</code></td><td>die letzten zehn Sicherungen</td></tr>
     <tr><td><code>~/dragend_server_linux/umzug-erledigt-…</code></td><td>die übernommenen Dateien vom alten PC. Läuft alles, kannst du den Ordner löschen.</td></tr>

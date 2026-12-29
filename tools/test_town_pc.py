@@ -164,9 +164,14 @@ try:
           and api.ausgang.qsize() == n)
     quelle = open(os.path.join(_WURZEL, "pc_tools", "dragend_town_pc.py"),
                   encoding="utf-8").read()
-    check("es fragt nur Tafel und Verlauf",
+    check("es fragt nur Tafel und Verlauf, dazu die Nachricht (1.1)",
           set(re.findall(r'"(/api/\w+)"', quelle))
-          == {"/api/tafel", "/api/verlauf"} and "data=" not in quelle)
+          == {"/api/tafel", "/api/verlauf", "/api/nachricht"}
+          and quelle.count("data=") == 1)
+    # gesendet wird nur auf Knopfdruck oder Eingabetaste
+    check("Nachrichten nie von allein", quelle.count("self.sender(") == 1
+          and quelle.count("self.schicken") == 2
+          and quelle.count("senden(") == 1)
     check("im Takt bleibt es weit unter der Bremse des Bots",
           2 * 60 / P.TAKT <= K.ANFRAGEN_JE_MINUTE / 4
           and P.VERALTET == K.ONLINE_SEK)
@@ -499,6 +504,21 @@ try:
         app.einstellungen()
         check("noch einmal speichern verbindet neu", app.speichern()
               and len(ab.ziele) == 2 and app.fehler is None)
+        post = []
+        app.sender = lambda server, schl, text: (
+            post.append(text), "bremse" if len(post) == 1 else "ok")[1]
+
+        def senden(text):
+            app.s_text.set(text)
+            app.schicken()
+            app._geschickt(app.gesendet.get(timeout=5))
+            return app.s_text.get()
+        check("nicht angekommen: der Text bleibt stehen",
+              senden("Hallo  Town") == "Hallo  Town"
+              and app.s_info.cget("text") == de["s_bremse"])
+        check("angekommen: die Zeile ist wieder leer",
+              senden("Hallo  Town") == "" and post == ["Hallo Town"] * 2
+              and app.s_info.cget("text") == de["s_ok"])
         root.geometry("620x900+60+40")
         root.update()
         app.ende()

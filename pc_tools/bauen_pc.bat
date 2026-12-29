@@ -42,6 +42,10 @@ echo [2/3] Packen ...
     --add-data "dragend.png;." ^
     --add-data "dragend.ico;." ^
     --add-data "..\frontend\fe\sicherung.py;." ^
+    --add-data "..\frontend\fe\faul.py;fe_town" ^
+    --add-data "..\frontend\fe\town_wertung.py;fe_town" ^
+    --add-data "..\frontend\fe\town.py;fe_town" ^
+    --add-data "..\frontend\fe\town_anmelden.py;fe_town" ^
     --collect-all tkinterdnd2 ^
     --collect-all customtkinter ^
     --hidden-import dragend_kern ^
@@ -53,6 +57,10 @@ echo [2/3] Packen ...
     --hidden-import dragend_pc_kartenmini ^
     --hidden-import dragend_pc_mister ^
     --hidden-import dragend_pc_sicherung ^
+    --hidden-import dragend_pc_town ^
+    --hidden-import dragend_pc_pruefen ^
+    --hidden-import dragend_pc_seiten ^
+    --hidden-import dragend_town_pc ^
     dragend_pc.py
 if errorlevel 1 (
     echo FEHLER beim Packen.

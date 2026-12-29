@@ -369,7 +369,10 @@ check("EXE-Bau: town_netplay als hidden-import",
 inst = open(os.path.join(REPO, "town_bot", "linux", "installieren.sh"),
             encoding="utf-8").read()
 check("Linux-Installer kopiert und prueft town_netplay",
-      inst.count("town_netplay.py") >= 2 and "town_netplay" in inst)
+      # Bot 2.4: die Dateien stehen einmal in DATEIEN
+      "town_netplay.py" in inst.split('DATEIEN="')[1].split('"')[0]
+      and inst.count("for f in $DATEIEN") == 2
+      and "import discord, town_kern, town_netplay" in inst)
 import town_bot_linux_paket as P                         # noqa: E402
 check("Linux-Paket enthaelt town_netplay.py", "town_netplay.py" in
       P.PROGRAMM)
@@ -544,9 +547,9 @@ try:
     NP.raeume = lambda o: [1, 2, 3]
     tk = town_kinds()
     check("mit Cores: nach dem Quiz, mit der Zahl",
-          [k for _l, k in tk][:3] == ["town_test", "town_quiz",
-                                      "netplay_raeume"]
-          and tk[2][0] == fm.t("sys_netplay_raeume", 3), tk)
+          [k for _l, k in tk][:4] == ["town_anmelden", "town_test",
+                                      "town_quiz", "netplay_raeume"]
+          and tk[3][0] == fm.t("sys_netplay_raeume", 3), tk)
     NP.zustand = lambda *a, **k: (NP.AUS, None)
     check("nicht bereit: ohne Zahl",
           (fm.t("sys_netplay_raeume_aus"), "netplay_raeume") in town_kinds())

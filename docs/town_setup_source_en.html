@@ -348,6 +348,10 @@ In Discord als Dragend Town#1234 - auf 1 Server(n).</pre>
   <div class="kasten tipp"><b class="k">There is a separate guide for your players</b>
   Send everyone the invite link to your Discord server and <b>Dragend_Town_Players_EN.pdf</b> (in the repo under
   <code>docs/</code>). It explains everything step by step, with pictures – here is the short version.</div>
+  <div class="kasten info"><b class="k">Without Discord (bot 2.4, Dragend build 477 or newer)</b>
+  Just give the player the address of the Town. They sign up on the MiSTer themselves under
+  <span class="pfad">System → Dragend Town → Sign up for the town</span>. You allow netplay for them with
+  <code>/town-netplay</code>. Switch off signing up without Discord with <code>/town-anmeldung</code>.</div>
   <ol class="schritte">
     <li><b class="t">Register in Discord</b>
       Enter <code>/anmelden</code> in any channel of the server (with a nickname if you like).
@@ -362,7 +366,7 @@ In Discord als Dragend Town#1234 - auf 1 Server(n).</pre>
     <li><b class="t">Save, then test message</b>
       Expected: “Connected to the Town bot as <i>nickname</i> – a test message is in the Discord channel.”</li>
   </ol>
-  <h3>What each switch does (with the bot)</h3>
+  <h3 style="break-before:page">What each switch does (with the bot)</h3>
   <table>
     <tr><th style="width:30%">Switch</th><th>Effect</th></tr>
     <tr><td>Post “now playing”</td><td>Announcement when a game starts; the game is on the board; the play time counts for the leaderboard (rounds of 1 minute or more).</td></tr>
@@ -412,6 +416,11 @@ In Discord als Dragend Town#1234 - auf 1 Server(n).</pre>
     <tr><td><code>/netplay</code></td><td>the open netplay rooms (from 2.0, only with a netplay server)</td><td>everyone</td></tr>
     <tr><td><code>/netplay-adresse</code> [address]</td><td>the address of the netplay server that Dragend enters for the players (from 2.1); empty = show, <code>aus</code> = switch off. Setup: manual 8l-6</td><td>admins</td></tr>
     <tr><td><code>/town-einrichten</code></td><td>this channel becomes the town channel with the board</td><td>admins</td></tr>
+    <tr><td><code>/town-spieler</code></td><td>all players, including those without Discord (2.4 or newer)</td><td>admins</td></tr>
+    <tr><td><code>/town-sperren</code>, <code>/town-entsperren</code></td><td>block a player or let them back in (2.4 or newer)</td><td>admins</td></tr>
+    <tr><td><code>/town-netplay</code></td><td>allow or take away netplay for a player without Discord (2.4 or newer)</td><td>admins</td></tr>
+    <tr><td><code>/town-anmeldung</code></td><td>switch signing up without Discord on or off (2.4 or newer)</td><td>admins</td></tr>
+    <tr><td><code>/town-chat-loeschen</code></td><td>delete all messages of a player from the Town window (2.4 or newer)</td><td>admins</td></tr>
     <tr><td><code>/town-adresse</code> [address]</td><td>which address <code>/anmelden</code> sends out (chapter 10); empty = show, <code>auto</code> = home network</td><td>admins</td></tr>
   </table>
   <h3>The board in Discord</h3>

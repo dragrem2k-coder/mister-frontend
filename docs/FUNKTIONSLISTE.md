@@ -200,8 +200,9 @@ Frontend liest diese Datei, legt sie aber nie an und
 aendert darin hoechstens die eine Zeile, um die es
 gerade geht.
 
-### Dragend Town (2 Eintraege)
+### Dragend Town (3 Eintraege)
 
+- `Bei der Town anmelden`
 - `Einrichten: im Browser`
 - `Retro-Quiz des Tages`
 
@@ -219,7 +220,7 @@ gerade geht.
 
 - `Hilfe / Übersicht`
 - `Vorführung`
-- `Dragend v5.5 - Build 476`
+- `Dragend v5.5 - Build 477`
 - `Geheimnisse`
 - `Mitwirkende`
 
@@ -516,6 +517,7 @@ Quelltext selbst beschrieben ist.
 - **osd_belegung** - Die Pad-Belegung aus MiSTers OSD ("Define joypad buttons") lesen - Build 395
 - **osd_paket** - Das Dragend-OSD (Beta) einrichten, aktualisieren und entfernen (Build 467)
 - **padtest** - Der Controller-Test unter System -> Eingabe & Sprache (Build 335)
+- **pc_zugriff** - Was Dragend PC ueber das Netz am MiSTer liest und schreibt (Build 477)
 - **playtime** - Spielzeit-Tracking, Tagebuch, Jahresrueckblick, Meilensteine
 - **prewarm** - Cover-Miniaturen im Leerlauf vorberechnen
 - **problemloeser** - Erste Hilfe: der Problemloeser (Build 377)
@@ -545,6 +547,7 @@ Quelltext selbst beschrieben ist.
 - **system_texte** - Die Texte fuer "Das Systemmenue erklaert" (Build 357)
 - **system_texte_en** - Die englischen Texte fuer "Was macht das?" im Systemmenue (Build 462)
 - **town** - Dragend Town - Dragend schreibt in einen Discord-Kanal (Build 399)
+- **town_anmelden** - Bei der Dragend Town anmelden, ohne Discord (Build 477, Bot ab 2.4)
 - **town_wertung** - Gemeinsame Wertungen ueber Dragend Town (Build 411)
 - **uhrfest** - Warten, das einen Uhrsprung uebersteht (Build 431)
 - **versionen** - Regionen und Versionen unter

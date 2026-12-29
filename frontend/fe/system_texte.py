@@ -666,14 +666,23 @@ GRUPPEN = [
               bedingt="sinnvoll, wenn RA in MiSTer selbst eingerichtet ist"),
      ]),
     ("sys_group_town", "Dragend Town",
-     "Dragend schreibt in einen Kanal auf dem Dragend-Discord-Server "
-     "– nur, was du einschaltest. Eingerichtet wird im Browser "
-     "(Verwaltung, Reiter „Town“).",
+     "Chatten, Nachrichten schreiben und sehen, wer gerade da ist und was "
+     "er spielt. Zum Anmelden brauchst du nur die Adresse der Town und einen "
+     "Spitznamen, Discord ist nicht nötig. Danach steht Dragend Town auch "
+     "auf der Hauptseite. Gemeldet wird nur, was du einschaltest.",
      [
+         dict(kinds=("town_anmelden",), titel="Bei der Town anmelden / Mein Zugang",
+              text="Adresse der Town (vom Betreiber) und Spitzname eingeben, "
+                   "mit dem Pad oder einer Tastatur, und wählen, was andere "
+                   "sehen dürfen. Den Schlüssel legt Dragend selbst an. Bist "
+                   "du schon angemeldet, kannst du dich hier neu anmelden "
+                   "oder abmelden: Dabei werden deine Daten in der Town "
+                   "gelöscht. Der Town-Bot muss 2.4 oder neuer sein.",
+              vorgabe=None, marken=("netz",)),
          dict(kinds=("town_test",), titel="Testnachricht / Einrichten",
               text="Ist Town eingerichtet, schickt dieser Punkt eine "
                    "Testnachricht – mit dem Town-Bot prüft er die "
-                   "Verbindung. Sonst steht hier, wie es geht: im Browser "
+                   "Verbindung. Sonst steht hier der Weg über Discord: im Browser "
                    "die Verwaltung öffnen (http://<MiSTer>:8090), Reiter "
                    "„Town“, Webhook-Adresse oder Server und Schlüssel aus "
                    "/anmelden eintragen. Beides ist geheim und wird im "

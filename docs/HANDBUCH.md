@@ -2635,6 +2635,19 @@ ROMs werden über Town **nicht** getauscht.
 
 ## 8l-3. Dragend Town mit dem Town-Bot (Build 400)
 
+**Am einfachsten anmelden (seit Build 477, Bot 2.4), ohne Discord:** *System →
+Dragend Town → Bei der Town anmelden*. Du brauchst die Adresse der Town (vom
+Betreiber) und einen Spitznamen. Eingeben geht mit dem Pad oder einer Tastatur,
+genauso in der Verwaltung im Browser (Reiter *Town*) und mit Dragend PC. Danach
+wählst du, was andere sehen: online und dein Spiel, nur dass du online bist, oder
+nichts. Chatten kannst du in jedem Fall.
+
+Wer angemeldet ist, hat **Dragend Town auf der Hauptseite**, mit Chat, Post und
+Tafel. Nachrichten schreibst du mit einer Tastatur oder über *Mit dem Pad
+schreiben …*. Unter *Mein Zugang* meldest du dich ab, dabei werden deine Daten in
+der Town gelöscht. Netplay über die Town muss der Betreiber bei Anmeldungen ohne
+Discord erst erlauben.
+
 Der Webhook aus 8l-2 kann nur schreiben. Der **Town-Bot** merkt sich
 außerdem, wer gerade am MiSTer ist, und zählt mit. Damit gibt es:
 
@@ -2680,6 +2693,16 @@ systemd-Dienst von selbst. Protokoll: `journalctl -u dragend-town-bot -f`.
 `town_bot.json` und `town.db` sind dort nur für deinen Benutzer lesbar.
 Alles Weitere (feste IP in der Fritzbox, Firewall, Aktualisieren) steht in
 `town_bot/linux/LIESMICH.md`.
+
+**Bot 2.4 (seit Build 477):** Ist Discord nicht erreichbar, läuft die Town weiter.
+Wer beim ersten Start keinen Token eingibt, betreibt sie ganz ohne Discord. Der
+Bot sichert `town.db` einmal am Tag nach `sicherung/` (sieben Tage). Mit
+`~/dragend-town/usb_platte.sh` kommt eine USB-Platte dazu (30 Tage): Das Skript
+formatiert nichts und legt nur den Ordner `dragend-town` an.
+`~/dragend-town/verwalten.sh` zeigt und sperrt Spieler, löscht Nachrichten,
+erlaubt Netplay und schaltet das Anmelden ohne Discord ein oder aus. In Discord
+gibt es dafür `/town-spieler`, `/town-sperren`, `/town-entsperren`,
+`/town-netplay`, `/town-anmeldung` und `/town-chat-loeschen` (nur Admins).
 
 **Bot und Netplay-Server zusammen auf einem kleinen Linux-Rechner**
 (Ubuntu Server, Intel/AMD), komplett von Windows 11 aus per PowerShell:
@@ -5345,7 +5368,7 @@ Farbwählern, Vorschau, Kontrast-Warnung, Export und Import (siehe 8g-2).
 Was die Verwaltung im Browser kann, als eigenes Programm – und dazu ein
 paar Dinge, die ein Programm besser kann.
 
-**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v1.8](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.8) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
+**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v1.9](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v1.9) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
 einzelne Datei, keine Installation. Windows warnt beim ersten Start
 womöglich („unbekannter Herausgeber“): *Weitere Informationen →
 Trotzdem ausführen*. Ohne EXE (auch Linux und Mac): im Ordner
@@ -5366,6 +5389,10 @@ tkinterdnd2`), unter Windows `starten_pc.bat`.
    GitHub (*Code → Download ZIP*).
 4. Karte in Windows auswerfen, in den MiSTer stecken, einschalten. Der erste
    Start dauert etwas länger. Danach findet *Suchen* den MiSTer.
+
+Liegen Spielstände auf der Karte, bietet das Programm seit 1.9 vor dem Einrichten
+eine Sicherung auf den PC an. **Sichern, dann einrichten** macht beides
+nacheinander. Wird die Sicherung nicht fertig, richtet es auch nichts ein.
 
 Formatiert wird nie. Spiele, Spielstände, `MiSTer.ini` und WLAN-Zugang bleiben,
 wie sie sind. In `linux/user-startup.sh` kommt eine Zeile dazu, die alte
@@ -5403,6 +5430,30 @@ fehlt. Einen vorhandenen Spielstand überschreibt das Programm nie. Dragends
 Einstellungen legt es auf die Karte, zurückgespielt werden sie am MiSTer unter
 *System* mit der *Sicherung*. `MiSTer.ini` und Tasten schreibt es nicht zurück,
 sie liegen in der ZIP zum Nachsehen.
+
+**Dasselbe übers Netz (seit Dragend PC 1.9):** Ist der MiSTer verbunden, steht er
+auf der Seite *SD-Karte* mit in der Auswahl. *Jetzt sichern* und *Spielstände
+zurückbringen …* laufen dann übers Netz, die Karte bleibt im MiSTer. Dafür
+braucht er Build 477.
+
+**Karte prüfen (seit Dragend PC 1.9):** der Knopf auf der Seite *SD-Karte*. Das
+Programm sieht nach, ob Platz frei ist, ob Dragend von selbst startet und aktuell
+ist, ob eine Datei fehlt oder beschädigt ist und wie viele Spiele noch kein Cover
+haben. Dateien und Cover lassen sich nur vergleichen, wenn auf der Karte derselbe
+Build ist wie auf GitHub. Geändert wird nichts.
+
+**Mein MiSTer (seit Dragend PC 1.9, Build 477):** Eigene Seite mit den Laufwerken
+des verbundenen MiSTer und ihrem freien Platz. *Spiele und Cover zählen* zeigt je
+System, wie viele Spiele da sind, wie vielen ein Cover fehlt und auf welchem
+Laufwerk sie liegen. Ein Doppelklick auf ein System öffnet seine Cover.
+*Fehlerbericht holen …* speichert den Fehlerbericht des MiSTer als ZIP auf dem PC,
+Passwörter und Schlüssel sind darin geschwärzt.
+
+**Dragend Town (seit Dragend PC 1.9):** Adresse der Town und Spitzname eintragen,
+wählen, was andere sehen, **Anmelden**. Der Zugang landet auf dem verbundenen
+MiSTer oder auf einer Karte mit Dragend. *Town-Fenster öffnen* zeigt in einem
+eigenen kleinen Fenster, wer da ist und was zuletzt passiert ist, unten schreibt
+man mit. Es bleibt offen, wenn Dragend PC zugeht.
 
 **Neue Fassungen (seit Dragend PC 1.7):** Beim Start fragt das Programm einmal
 GitHub, ob es selbst oder Dragend auf dem MiSTer veraltet ist, und zeigt das
@@ -5451,8 +5502,8 @@ Teilen (seit Build 417 und Dragend PC 1.4), damit das Frontend am Fernseher dabe
 bedienbar bleibt.
 
 **Aussehen (seit Build 393):** dunkel, in den Farben des Dragend-Logos;
-links die Leiste mit Logo und den Bereichen *Einrichten, Miniaturen, Cover, ROMs,
-Statistik, Bewertungen*, unten die Verbindung. Das Programm trägt das
+links die Leiste mit Logo und den Bereichen *Einrichten, SD-Karte, Mein MiSTer,
+Miniaturen, Cover, ROMs, Statistik, Bewertungen, Dragend Town*, unten die Verbindung. Das Programm trägt das
 Drachen-Emblem als Symbol (EXE, Fenster, Taskleiste).
 
 **Cover:** System wählen (auch **Arcade**); oben drei Kacheln – Spiele,
@@ -5465,6 +5516,13 @@ Unterordnern) auf das Feld ziehen – oder *Ordner wählen*. Die Bilder werden �
 Haken weg oder dazu, dann *Ausgewählte hochladen*. Ein Dateiname, der in
 mehreren Unterordnern vorkommt, zählt einmal. *Fehlende am MiSTer laden*
 startet den Boxart-Download für dieses System.
+
+**Vorhandene Cover tauschen (seit Dragend PC 1.9):** Über der Liste auf *Alle
+Spiele* umschalten, auf Wunsch suchen, dann ein Doppelklick auf das Spiel. Ein
+Fenster zeigt links das jetzige Cover und rechts das neue, sobald du ein Bild
+gewählt oder hineingezogen hast. *Übernehmen* setzt es, *Altes zurückholen* macht
+es rückgängig. Das alte Bild bleibt mit der Endung `.dragend_alt` auf dem MiSTer
+liegen.
 
 **Namen kopieren (seit Build 394):** Zeilen der Liste *Ohne Cover*
 markieren (Strg/Umschalt für mehrere, Strg+A für alle), dann **Strg+C**
@@ -5761,6 +5819,7 @@ RA-Programm bisher nicht.
 
 | Menüpunkt | Aktion |
 |---|---|
+| Bei der Town anmelden bzw. *Mein Zugang (Name)* (seit Build 477, mit Town-Bot ab 2.4) | `town_anmelden` |
 | Testnachricht senden (als …) bzw. *Einrichten: im Browser* | `town_test` |
 | Verlauf & Nachrichten (seit Build 405, mit Town-Bot) | `town_fenster` |
 | Post (seit Build 405, mit Town-Bot) | `town_post` |

@@ -341,6 +341,10 @@ In Discord als Dragend Town#1234 - auf 1 Server(n).</pre>
   <div class="kasten tipp"><b class="k">Für deine Mitspieler gibt es eine eigene Anleitung</b>
   Schick jedem den Einladungslink zu deinem Discord-Server und <b>Dragend_Town_Mitspieler.pdf</b> (im Repo unter
   <code>docs/</code>). Darin steht alles Schritt für Schritt, mit Bildern – hier die Kurzfassung.</div>
+  <div class="kasten info"><b class="k">Ohne Discord (Bot 2.4, Dragend ab Build 477)</b>
+  Gib dem Mitspieler nur die Adresse der Town. Das Anmelden geht dann am MiSTer unter
+  <span class="pfad">System → Dragend Town → Bei der Town anmelden</span>. Netplay erlaubst du danach mit
+  <code>/town-netplay</code>. Abschalten kannst du das Anmelden ohne Discord mit <code>/town-anmeldung</code>.</div>
   <ol class="schritte">
     <li><b class="t">In Discord anmelden</b>
       In einem beliebigen Kanal des Servers <code>/anmelden</code> eingeben (auf Wunsch mit Spitzname).
@@ -355,7 +359,7 @@ In Discord als Dragend Town#1234 - auf 1 Server(n).</pre>
     <li><b class="t">Speichern, dann Testnachricht</b>
       Erwartet: „Mit dem Town-Bot verbunden als <i>Spitzname</i>.“</li>
   </ol>
-  <h3>Was welcher Schalter bewirkt (mit Bot)</h3>
+  <h3 style="break-before:page">Was welcher Schalter bewirkt (mit Bot)</h3>
   <table>
     <tr><th style="width:30%">Schalter</th><th>Wirkung</th></tr>
     <tr><td>„Spielt gerade“ melden</td><td>Meldung beim Spielstart; das Spiel steht auf der Tafel; die Spielzeit zählt für die Bestenliste (Runden ab 1 Minute).</td></tr>
@@ -405,6 +409,11 @@ In Discord als Dragend Town#1234 - auf 1 Server(n).</pre>
     <tr><td><code>/netplay</code></td><td>die offenen Netplay-Räume (ab 2.0, nur mit Netplay-Server)</td><td>alle</td></tr>
     <tr><td><code>/netplay-adresse</code> [Adresse]</td><td>die Adresse des Netplay-Servers, die Dragend bei Mitspielern einträgt (ab 2.1); leer = anzeigen, <code>aus</code> = abschalten. Einrichtung: Handbuch 8l-6</td><td>Admins</td></tr>
     <tr><td><code>/town-einrichten</code></td><td>dieser Kanal wird der Town-Kanal mit Tafel</td><td>Admins</td></tr>
+    <tr><td><code>/town-spieler</code></td><td>alle Spieler, auch die ohne Discord (ab 2.4)</td><td>Admins</td></tr>
+    <tr><td><code>/town-sperren</code>, <code>/town-entsperren</code></td><td>einen Spieler aussperren oder wieder zulassen (ab 2.4)</td><td>Admins</td></tr>
+    <tr><td><code>/town-netplay</code></td><td>Netplay-Zugang für einen Spieler ohne Discord erlauben oder wegnehmen (ab 2.4)</td><td>Admins</td></tr>
+    <tr><td><code>/town-anmeldung</code></td><td>Anmelden ohne Discord ein- oder ausschalten (ab 2.4)</td><td>Admins</td></tr>
+    <tr><td><code>/town-chat-loeschen</code></td><td>alle Nachrichten eines Spielers aus dem Town-Fenster löschen (ab 2.4)</td><td>Admins</td></tr>
     <tr><td><code>/town-adresse</code> [Adresse]</td><td>welche Adresse <code>/anmelden</code> verschickt (Kapitel 10); leer = anzeigen, <code>auto</code> = Heimnetz</td><td>Admins</td></tr>
   </table>
   <h3>Die Tafel im Discord</h3>

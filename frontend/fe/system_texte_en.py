@@ -62,9 +62,10 @@ GRUPPEN = {
         "the popups that MiSTer itself shows."),
     "sys_group_town": (
         "Dragend Town",
-        "Dragend writes to a channel on the Dragend Discord server – "
-        "only what you switch on. It is set up in the browser (browser "
-        "management, tab “Town”)."),
+        "Chat, write messages and see who is around and what they play. To "
+        "sign up you only need the address of the town and a nickname, "
+        "Discord is not required. After that, Dragend Town is on the main "
+        "page as well. Only what you switch on is reported."),
     "sys_group_stats": (
         "Statistics & achievements",
         "What Dragend keeps count of while you play – and your own "
@@ -106,10 +107,18 @@ TEXTE = {
         "changes the one line in question and never creates the file.",
         None, "in this form if RA is set up in MiSTer itself"),
     # -- Dragend Town -----------------------------------------------------
+    "town_anmelden": (
+        "Sign up for the town / My access",
+        "Enter the address of the town (from whoever runs it) and a nickname, "
+        "with the pad or a keyboard, and choose what others may see. Dragend "
+        "creates the key itself. If you are already signed up, you can sign "
+        "up again or sign off here: signing off deletes your data in the "
+        "town. The Town bot has to be 2.4 or newer.",
+        None, None),
     "town_test": (
         "Send test message / set up",
         "If the town is set up, this sends a test message – with the Town "
-        "bot it checks the connection. Otherwise it tells you what to do: "
+        "bot it checks the connection. Otherwise it shows the way via Discord: "
         "open the browser management (http://<MiSTer>:8090), tab “Town”, and "
         "enter the webhook address, or the server and key from /anmelden. "
         "Both are secret and are blacked out in the error report.",

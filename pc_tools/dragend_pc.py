@@ -33,6 +33,11 @@ SD-KARTE (1.7): Cover und Miniaturen fuer die Spiele auf der Karte rechnen
 und direkt darauf ablegen (dragend_pc_kartenmini.py), Spielstaende und
 Einstellungen auf den PC sichern (dragend_pc_sicherung.py).
 
+NEU IN 1.9 (dragend_pc_seiten.py): "Mein MiSTer" mit Laufwerken, Spielen
+und Covern je System, Sicherung uebers Netz, Fehlerbericht, "Karte pruefen",
+Spielstaende sichern vor dem Einrichten, vorhandene Cover ansehen und
+tauschen, bei der Dragend Town anmelden und das Town-Fenster oeffnen.
+
 Verbindung: die Verwaltung im Browser des Frontends (am MiSTer unter
 System -> Netzwerk & Stream einschalten), Port 8090, PIN auf Wunsch. Kein SSH,
 kein Root-Passwort.
@@ -63,8 +68,10 @@ import dragend_pc_update as NEU                          # noqa: E402
 import dragend_pc_kartenmini as KMINI                    # noqa: E402
 import dragend_pc_sicherung as SICH                      # noqa: E402
 import dragend_pc_mister as MISTER                       # noqa: E402
+import dragend_pc_town as TOWN                           # noqa: E402
+import dragend_pc_seiten as SEITEN                       # noqa: E402
 
-VERSION = "1.8"
+VERSION = "1.9"
 # Ab diesem Frontend-Build kann der MiSTer alles, was das Programm fragt
 # (er meldet seinen Build seit 394 in /api/info). Aelter: Hinweis.
 MINDEST_BUILD = 394
@@ -149,8 +156,8 @@ TEXTE = {
         "fehlgeschlagen (%s). Ist sie schreibgeschützt?",
         "ka_f_pin_falsch": "Die PIN braucht genau vier Ziffern.",
         # ---- 1.7: die SD-Karte im PC
-        "n_sd": "SD-Karte", "sd_sub": "Miniaturen für die Spiele auf der "
-        "Karte rechnen und Spielstände sichern – die Karte steckt im PC.",
+        "n_sd": "SD-Karte", "sd_sub": "Karte prüfen, Miniaturen "
+        "rechnen, Spielstände sichern – auch vom verbundenen MiSTer.",
         "sd_1": "1 · SD-Karte", "sd_2": "2 · Cover und Miniaturen",
         "sd_3": "3 · Sicherung auf den PC",
         "sd_da": "Dragend Build %s, %s frei.",
@@ -249,8 +256,8 @@ TEXTE = {
         "boxart_laeuft": "Boxart-Download läuft …", "boxart_fertig":
         "Boxart-Download beendet.", "ohne_cover": "Ohne Cover (%s)",
         "bild_waehlen": "Bild wählen …", "cv_zeile_hinweis":
-        "Bild auf eine Zeile ziehen oder „Bild wählen …“. Markieren und "
-        "Strg+C (oder rechte Maustaste) kopiert die Namen.",
+        "Doppelklick zeigt das Cover. Bild auf eine Zeile ziehen setzt "
+        "eins. Markieren und Strg+C (oder rechte Maustaste) kopiert Namen.",
         "alle_da": "Alle Spiele haben ein Cover.",
         "cv_einzeln_ok": "Cover gesetzt: %s", "ablage_cover":
         "Viele auf einmal: Bilder-Ordner hierher ziehen\n"
@@ -380,8 +387,8 @@ TEXTE = {
         "it write-protected?",
         "ka_f_pin_falsch": "The PIN needs exactly four digits.",
         # ---- 1.7: the SD card in the PC
-        "n_sd": "SD card", "sd_sub": "Compute thumbnails for the games on "
-        "the card and back up saves – with the card in this PC.",
+        "n_sd": "SD card", "sd_sub": "Check the card, compute "
+        "thumbnails, back up saves – also from the connected MiSTer.",
         "sd_1": "1 · SD card", "sd_2": "2 · Covers and thumbnails",
         "sd_3": "3 · Backup to the PC",
         "sd_da": "Dragend build %s, %s free.",
@@ -478,8 +485,8 @@ TEXTE = {
         "boxart_laeuft": "Box art download running …", "boxart_fertig":
         "Box art download finished.", "ohne_cover": "Without cover (%s)",
         "bild_waehlen": "Choose image …", "cv_zeile_hinweis":
-        "Drop an image onto a row or “Choose image …”. Select and Ctrl+C "
-        "(or right-click) copies the names.",
+        "Double-click shows the cover. Drop an image onto a row to set "
+        "one. Select and Ctrl+C (or right-click) copies the names.",
         "alle_da": "Every game has a cover.",
         "cv_einzeln_ok": "Cover set: %s", "ablage_cover":
         "Many at once: drop an image folder here\nmatched by file name",
@@ -649,7 +656,16 @@ def fortschritt_text(art, st, t):
         if ab in texte:
             return t[texte[ab]], 0, 1
         return fortschritt_text("komplett", st, t)
-    if art == "sich":
+    if art == "pruefen":
+        ab = st.get("abschnitt")
+        n, ges = st.get("bytes_fertig", 0), st.get("bytes_gesamt", 0)
+        if ab == "laden":
+            return t["sd_l_paket"] % groesse(n), n, ges or 1
+        return t[{"vergleichen": "pr_vergleich",
+                  "dragend_einlesen": "sd_l_lesen",
+                  "dragend_cover_suchen": "sd_l_cover"}.get(
+                      ab, "pr_laeuft")], 0, 1
+    if art in ("sich", "vorher"):
         ab = st.get("abschnitt")
         n, ges = st.get("bytes_fertig", 0), st.get("bytes_gesamt", 0)
         if ab == "sichern":
@@ -779,6 +795,11 @@ class Taskleiste(object):
 
 
 
+for _s, _t in SEITEN.TEXTE.items():
+    TEXTE[_s].update(_t)
+SEITEN.Seiten.F = F
+
+
 # ------------------------------------------------------------ Oberflaeche
 SCHRIFT = "Segoe UI" if sys.platform == "win32" else "DejaVu Sans"
 
@@ -817,10 +838,13 @@ def wertungen_sortiert(liste, art):
     return sorted(liste, key=lambda x: (-x["spass"], x["anzeige"].lower()))
 
 
-class App(object):
+class App(SEITEN.Seiten):
     TAKT_MS = 250
-    SEITEN = ("karte", "sd", "mini", "cover", "rom", "stat", "wert")
-    ZEICHEN = {"karte": "▤", "sd": "▣", "mini": "▦", "cover": "◩", "rom": "◉",
+    titel = TITEL
+    town_pfad = None                 # Einstellungen des Town-Fensters
+    SEITEN = ("karte", "sd", "lw", "mini", "cover", "rom", "stat", "wert",
+              "town")
+    ZEICHEN = {"karte": "▤", "sd": "▣", "lw": "▧", "town": "☗", "mini": "▦", "cover": "◩", "rom": "◉",
                "stat": "▥", "wert": "★"}
 
     def __init__(self, root, einst=None, einst_pfad=None, dnd=False):
@@ -862,6 +886,7 @@ class App(object):
         self.veraltet = False
         self.ka_liste, self.sd_platten = [], {}
         self.neu_pc, self.neu_build = None, 0
+        self.seiten_anfang()
         ctk.set_appearance_mode("dark")
         try:
             root.configure(fg_color=F["bg"])
@@ -1068,7 +1093,7 @@ class App(object):
     def _kopier_zeilen(self, baum):
         """[(Name, Dateiname)] je Zeile der Liste, in ihrer Reihenfolge."""
         if baum is getattr(self, "cv_fbaum", None):
-            quelle = self.cv_fehlend
+            quelle = self.cv_liste
         else:
             quelle = (getattr(self, "rom_gezeigt", None) or [])[:5000]
         return [(x.get("anzeige") or x.get("name") or "",
@@ -1189,7 +1214,7 @@ class App(object):
         self.nav = {}
         for k in self.SEITEN:
             b = ctk.CTkButton(leiste, text="  %s   %s" % (
-                self.ZEICHEN[k], t["n_" + k]), anchor="w", height=37,
+                self.ZEICHEN[k], t["n_" + k]), anchor="w", height=34,
                 corner_radius=10, fg_color="transparent",
                 hover_color=F["feld2"], text_color=F["leise"],
                 font=self._schrift(14), command=lambda k=k: self.zeige(k))
@@ -1373,6 +1398,9 @@ class App(object):
         self.sd_wahl.pack(side="left")
         self.sd_k_neu = self._knopf(z, t["ka_neu"], self.ka_suchen)
         self.sd_k_neu.pack(side="left", padx=8)
+        self.sd_k_pruefen = self._knopf(z, t["sd_pruefen"], self.pr_starten,
+                                        state="disabled")
+        self.sd_k_pruefen.pack(side="left")
         self.sd_info = self._label(k, "", 12, farbe=F["leise"],
                                    wraplength=760, justify="left")
         self.sd_info.pack(anchor="w", padx=16, pady=(4, 8))
@@ -1492,13 +1520,34 @@ class App(object):
         links.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
         self.cv_fehlend_titel = self._label(links, t["ohne_cover"] % "–",
                                             14, True, farbe="#c8c1ee")
-        self.cv_fehlend_titel.pack(anchor="w", padx=14, pady=(12, 6))
+        self.cv_fehlend_titel.pack(anchor="w", padx=14, pady=(12, 4))
+        zz = ctk.CTkFrame(links, fg_color="transparent")
+        zz.pack(fill="x", padx=12, pady=(0, 6))
+        self.cv_art = ctk.CTkSegmentedButton(
+            zz, values=[t["cv_ohne"], t["cv_alle"]],
+            command=self.cv_filtern,
+            selected_color=F["auswahl"], selected_hover_color=F["akzent"],
+            unselected_color=F["feld"], unselected_hover_color=F["feld2"],
+            fg_color=F["feld"], text_color=F["text"], font=self._schrift(12))
+        self.cv_art.set(t["cv_ohne"])
+        self.cv_art.pack(side="left")
+        self.cv_such = self.tk.StringVar()
+        feld = ctk.CTkEntry(
+            zz, placeholder_text=t["cv_suchen"], height=28, width=120,
+            fg_color=F["bg"], border_color=F["rand"], text_color=F["text"])
+        feld.pack(side="left", fill="x", expand=True, padx=(8, 0))
+
+        def gesucht(_e=None):
+            self.cv_such.set(feld.get())
+            self.cv_filtern()
+        feld.bind("<KeyRelease>", gesucht)
         rahmen, self.cv_fbaum = self._baum(links, (
             ("spiel", t["c_spiel"], 160, True),
             ("datei", t["c_datei"], 120, True),
             ("tun", "", 112, False)), hoehe=12, auswahl="extended")
         rahmen.pack(fill="both", expand=True, padx=12)
         self.cv_fbaum.bind("<Button-1>", self.cv_fehlend_klick)
+        self.cv_fbaum.bind("<Double-1>", self.cv_doppelt)
         if self.dnd:
             self._drop(self.cv_fbaum, self.cv_fehlend_drop)
         self.cv_hinweis = self._label(links, t["cv_zeile_hinweis"], 11,
@@ -1743,6 +1792,11 @@ class App(object):
             if info.get("sprache") in TEXTE:
                 self.einst["sprache"] = info["sprache"]
             einstellungen_schreiben(self.einst, self.einst_pfad)
+            self.lw_systeme, self.cv_alle_spiele = {}, None
+            self.lw_nummer += 1
+            self.lw_baum.delete(*self.lw_baum.get_children())
+            self.cf_zu()
+            self.tn_ziele_setzen()
             self._systeme_fuellen()
             self._seite_neu()
             if danach:
@@ -1853,8 +1907,11 @@ class App(object):
         return True
 
     def _seite_neu(self):
-        if self.seite in ("karte", "sd"):
+        if self.seite in ("karte", "sd", "town"):
             self.ka_suchen()
+            return
+        if self.seite == "lw":
+            self.lw_laden()
             return
         if self.klient is None:
             return
@@ -1883,7 +1940,7 @@ class App(object):
     def ka_suchen(self):
         """Die Laufwerke in einem Faden ansehen - ein muedes Laufwerk soll
         das Fenster nicht anhalten."""
-        if self.lauf_art in ("karte", "sd", "sich"):
+        if self.lauf_art in ("karte", "sd", "sich", "pruefen", "vorher"):
             return
         for i, k in ((self.ka_info, self.ka_k_neu),
                      (self.sd_info, self.sd_k_neu)):
@@ -1893,9 +1950,10 @@ class App(object):
         def fertig(beide):
             liste, platten = beide
             self.ka_liste = liste
-            namen = [self._ka_name(k) for k in liste]
-            for wahl, knopf in ((self.ka_wahl, self.ka_k_neu),
-                                (self.sd_wahl, self.sd_k_neu)):
+            for wahl, knopf, quellen in (
+                    (self.ka_wahl, self.ka_k_neu, liste),
+                    (self.sd_wahl, self.sd_k_neu, self.sd_quellen())):
+                namen = [self._ka_name(k) for k in quellen]
                 knopf.configure(state="normal")
                 wahl.configure(values=namen or [""])
                 if wahl.get() not in namen or not namen:
@@ -1907,6 +1965,7 @@ class App(object):
                 self.sd_usb.set(keine)
             self.ka_zeigen()
             self.sd_zeigen()
+            self.tn_ziele_setzen()
 
         def fehler(e):
             fertig(([], []))
@@ -1916,11 +1975,13 @@ class App(object):
 
     @staticmethod
     def _ka_name(k):
+        if k.get("netz"):
+            return k["name"]
         return "%s  %s  (%s)" % (k["wurzel"], k["name"],
                                  groesse(k["gesamt"]))
 
     def ka_karte(self, wahl=None):
-        for k in self.ka_liste:
+        for k in self.ka_liste if wahl is None else self.sd_quellen():
             if self._ka_name(k) == (wahl or self.ka_wahl).get():
                 return k
         return None
@@ -1928,8 +1989,12 @@ class App(object):
     # ---------------------------------------- Seite "SD-Karte" (1.7)
     def sd_zeigen(self):
         k, t = self.ka_karte(self.sd_wahl), self.t
+        netz = k is not None and k.get("netz")
         if k is None:
             txt = t["ka_keine"]
+        elif netz:
+            txt = t["sd_netz_da" if self.netz_kann() else "sd_netz_alt"] \
+                % (k["build"] or "?")
         elif k["stand"] == "da":
             txt = t["sd_da"] % (k["build"] or "?", groesse(k["frei"]))
         else:
@@ -1939,8 +2004,11 @@ class App(object):
         mini = "normal" if frei and k["stand"] == "da" else "disabled"
         self.sd_k_start.configure(state=mini)
         self.sd_k_paket.configure(state=mini)
+        self.sd_k_pruefen.configure(
+            state="normal" if frei and not netz else "disabled")
         for b in (self.si_k_start, self.si_k_zurueck):
-            b.configure(state="normal" if frei else "disabled")
+            b.configure(state="normal" if frei and (
+                not netz or self.netz_kann()) else "disabled")
 
     def sd_paket(self):
         from tkinter import filedialog
@@ -1951,7 +2019,7 @@ class App(object):
 
     def sd_starten(self, paket=None):
         k = self.ka_karte(self.sd_wahl)
-        if k is None or self.lauf is not None:
+        if k is None or k.get("netz") or self.lauf is not None:
             return
         self._lauf_starten("sd", KMINI.KartenMini(
             k["wurzel"], bool(self.sd_cover.get()),
@@ -1971,8 +2039,9 @@ class App(object):
     def si_sichern(self):
         k = self.ka_karte(self.sd_wahl)
         if k is not None and self.lauf is None:
-            self._lauf_starten("sich", SICH.SicherungLauf(
-                k["wurzel"], self.si_ordner()))
+            self._lauf_starten("sich", SICH.NetzSicherung(
+                self.klient, self.si_ordner()) if k.get("netz")
+                else SICH.SicherungLauf(k["wurzel"], self.si_ordner()))
 
     def si_zurueck(self, datei=None, bestaetigt=None):
         k = self.ka_karte(self.sd_wahl)
@@ -1990,7 +2059,9 @@ class App(object):
             bestaetigt = messagebox.askyesno(
                 TITEL, self.t["sd_z_frage"] % self._ka_name(k))
         if bestaetigt:
-            self._lauf_starten("sich", SICH.ZurueckLauf(k["wurzel"], datei))
+            self._lauf_starten("sich", SICH.NetzZurueck(
+                self.klient, datei) if k.get("netz")
+                else SICH.ZurueckLauf(k["wurzel"], datei))
 
     def _sd_ende(self, art, st):
         t = self.t
@@ -2073,9 +2144,9 @@ class App(object):
             self._meldung("showerror", self.t["ka_f_" + e.grund])
             return
         if bestaetigt is None:
-            from tkinter import messagebox
-            bestaetigt = messagebox.askyesno(
-                TITEL, self.t["ka_frage"] % self._ka_name(k))
+            # 1.9: erst nach Spielstaenden sehen und die Sicherung anbieten
+            self.ka_vorher(k, paket)
+            return
         if not bestaetigt:
             return
         self._lauf_starten("karte", KARTE.KartenLauf(
@@ -2099,13 +2170,16 @@ class App(object):
             if self.taskleiste:
                 self.taskleiste.blinken()
             self.root.bell()
-            self._meldung("showinfo", t[
-                "ka_fertig" if self.ka_auto.get() else "ka_fertig_ohne"]
-                % (st.get("build") or "?"))
+            txt = t["ka_fertig" if self.ka_auto.get()
+                    else "ka_fertig_ohne"] % (st.get("build") or "?")
+            if self.ka_sicherung:
+                txt += t["vs_fertig"] % self.ka_sicherung
+            self._meldung("showinfo", txt)
             if self.ka_verw.get() and self.ka_pin.get().strip():
                 # die PIN gleich merken, sonst fragt das Verbinden danach
                 self.einst["pin"] = self.ka_pin.get().strip()
                 einstellungen_schreiben(self.einst, self.einst_pfad)
+        self.ka_sicherung = ""
         self.ka_suchen()
 
     # --------------------------------------------- neuere Fassungen
@@ -2204,6 +2278,8 @@ class App(object):
     # ------------------------------------------------------------ Cover
     def cv_system_neu(self):
         """Anderes System: Stand holen, alten Vorschlag verwerfen."""
+        self.cv_alle_spiele = None
+        self.cf_zu()
         self.cv_stand_laden()
         if self.cover_zeilen:
             self.cover_zeilen = []
@@ -2235,17 +2311,7 @@ class App(object):
                 self.cv_boxinfo.configure(
                     text="" if st.get("boxart") else t["boxart_keins"])
             self.cv_fehlend = list(st.get("fehlend") or [])
-            self.cv_fehlend_titel.configure(text=t["ohne_cover"]
-                                            % len(self.cv_fehlend))
-            b = self.cv_fbaum
-            b.delete(*b.get_children())
-            for i, x in enumerate(self.cv_fehlend):
-                b.insert("", "end", iid=str(i), values=(
-                    x.get("anzeige") or x["name"],
-                    os.path.basename(x["pfad"]), t["bild_waehlen"]))
-            if not self.cv_fehlend:
-                b.insert("", "end", iid="leer", values=(t["alle_da"], "",
-                                                        ""), tags=("leise",))
+            self.cv_filtern()
         self.hintergrund(lambda: k.cover_stand(s["key"]), fertig)
 
     def cv_fehlend_klick(self, e):
@@ -2254,11 +2320,21 @@ class App(object):
             return
         if self.cv_fbaum.identify_column(e.x) != "#3":
             return
+        # wer schon ein Cover hat: ansehen und tauschen (1.9)
+        if self.cv_fbaum.set(zeile, "tun") == self.t["cv_ansehen"]:
+            self.cv_fenster(int(zeile))
+            return
         from tkinter import filedialog
         p = filedialog.askopenfilename(parent=self.root, filetypes=[
             ("Bilder", "*.png *.jpg *.jpeg")])
         if p:
             self.cv_einzeln(int(zeile), p)
+
+    def cv_doppelt(self, e):
+        zeile = self.cv_fbaum.identify_row(e.y)
+        if zeile and zeile != "leer" \
+                and self.cv_fbaum.identify_column(e.x) != "#3":
+            self.cv_fenster(int(zeile))
 
     def cv_fehlend_drop(self, pfade, e):
         try:
@@ -2275,9 +2351,9 @@ class App(object):
         """Ein Bild fuer das i-te Spiel ohne Cover hochladen."""
         s = self._sys(self.cv_sys)
         if s is None or not self._bereit() or not (
-                0 <= i < len(self.cv_fehlend)):
+                0 <= i < len(self.cv_liste)):
             return
-        spiel = self.cv_fehlend[i]
+        spiel = self.cv_liste[i]
         k = self.klient
 
         def arbeit():
@@ -2713,6 +2789,10 @@ class App(object):
 
     # ------------------------------------------------------------ Laeufe
     def _teile(self, art):
+        if art == "vorher":              # Sicherung vor dem Einrichten
+            art = "karte"
+        elif art == "pruefen":
+            art = "sd"
         return {"karte": (self.ka_balken, self.ka_text, self.ka_meld,
                           self.ka_k_stopp),
                 "sd": (self.sd_balken, self.sd_text, self.sd_meld,
@@ -2733,7 +2813,7 @@ class App(object):
         for k in (self.mi_k_start, self.mi_k_auftrag, self.cv_k_hoch,
                   self.rom_k_hoch, self.mi_k_komplett, self.ka_k_start,
                   self.ka_k_paket, self.sd_k_start, self.sd_k_paket,
-                  self.si_k_start, self.si_k_zurueck):
+                  self.si_k_start, self.si_k_zurueck, self.sd_k_pruefen):
             k.configure(state="disabled")
         self._teile(art)[3].configure(state="normal")
         self._teile(art)[2].configure(text="")
@@ -2773,17 +2853,24 @@ class App(object):
                 self.taskleiste.wert(n, gesamt)
             return
         # vorbei
-        art, self.lauf, self.lauf_art = self.lauf_art, None, None
+        art, lauf = self.lauf_art, self.lauf
+        self.lauf = self.lauf_art = None
         stopp.configure(state="disabled")
         self.root.title(TITEL)
         if self.taskleiste:
             self.taskleiste.aus()
-        self._lauf_ende(art, st)
+        self._lauf_ende(art, st, lauf)
 
-    def _lauf_ende(self, art, st):
+    def _lauf_ende(self, art, st, lauf=None):
         t = self.t
-        if art in ("karte", "sd", "sich"):
-            if art == "karte":
+        if art in ("karte", "sd", "sich", "pruefen", "vorher"):
+            if art == "vorher":
+                self._vorher_ende(st)
+                if self.lauf is not None:
+                    return               # jetzt wird eingerichtet
+            elif art == "pruefen":
+                self._pr_ende(lauf, st)
+            elif art == "karte":
                 self._ka_ende(st)
             else:
                 self._sd_ende(art, st)
@@ -2892,6 +2979,10 @@ def main():
     if sys.argv[1:2] == [MISTER.KENNWORT]:
         # die EXE startet sich selbst als Prozess fuer Dragend
         MISTER.main(sys.argv[2:])
+    if sys.argv[1:2] == [TOWN.KENNWORT]:
+        # ebenso das Town-Fenster
+        TOWN.FENSTER.main(sys.argv[2:])
+        return
     windows_kennung()
     root, dnd = fenster_bauen()
     App(root, dnd=dnd)

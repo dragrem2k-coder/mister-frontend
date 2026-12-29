@@ -170,6 +170,10 @@ MODULE = {
     "system_texte_en": "The English texts for \"What does this do?\" in the "
         "system menu (build 462)",
     "town": "Dragend Town - Dragend writes to a Discord channel (build 399)",
+    "town_anmelden": "Signing up for Dragend Town without Discord (build 477, "
+                     "bot 2.4 or newer)",
+    "pc_zugriff": "What Dragend PC reads and writes on the MiSTer over the "
+                  "network (build 477)",
     "town_wertung": "Shared ratings through Dragend Town (build 411)",
     "uhrfest": "Waiting that survives a jump of the clock (build 431)",
     "versionen": "Regions and versions under one title (build 360)",

@@ -38,7 +38,7 @@ jobs:
         run: python tools/test_pc_kern.py
 
       - name: Programm laesst sich laden
-        run: python -c "import sys; sys.path.insert(0, 'pc_tools'); import customtkinter, tkinterdnd2, dragend_pc, dragend_pc_netz, dragend_pc_arbeit, dragend_pc_cover, dragend_pc_karte, dragend_pc_update, dragend_pc_kartenmini, dragend_pc_mister, dragend_pc_sicherung; print('ok', dragend_pc.VERSION, customtkinter.__version__)"
+        run: python -c "import sys; sys.path.insert(0, 'pc_tools'); import customtkinter, tkinterdnd2, dragend_pc, dragend_pc_netz, dragend_pc_arbeit, dragend_pc_cover, dragend_pc_karte, dragend_pc_update, dragend_pc_kartenmini, dragend_pc_mister, dragend_pc_sicherung, dragend_pc_town, dragend_pc_pruefen, dragend_pc_seiten; print('ok', dragend_pc.VERSION, customtkinter.__version__)"
 
       - name: EXE bauen
         working-directory: pc_tools
@@ -49,6 +49,10 @@ jobs:
           --add-data "dragend.png;."
           --add-data "dragend.ico;."
           --add-data "../frontend/fe/sicherung.py;."
+          --add-data "../frontend/fe/faul.py;fe_town"
+          --add-data "../frontend/fe/town_wertung.py;fe_town"
+          --add-data "../frontend/fe/town.py;fe_town"
+          --add-data "../frontend/fe/town_anmelden.py;fe_town"
           --collect-all tkinterdnd2
           --collect-all customtkinter
           --hidden-import dragend_kern
@@ -60,6 +64,10 @@ jobs:
           --hidden-import dragend_pc_kartenmini
           --hidden-import dragend_pc_mister
           --hidden-import dragend_pc_sicherung
+          --hidden-import dragend_pc_town
+          --hidden-import dragend_pc_pruefen
+          --hidden-import dragend_pc_seiten
+          --hidden-import dragend_town_pc
           dragend_pc.py
 
       - name: EXE startet (Selbsttest)
@@ -86,7 +94,8 @@ jobs:
 
             Dragend auf die SD-Karte eines MiSTer bringen,
             Miniaturen auf dem PC rechnen, Cover-Ordner zuordnen und hochladen,
-            ROMs (auch ganze Ordner) aufs MiSTer laden, Statistik.
+            ROMs (auch ganze Ordner) aufs MiSTer laden, Spielstände sichern,
+            bei der Dragend Town anmelden, Statistik.
 
             Neu mit Dragend: Karte in den PC stecken und *Einrichten* wählen.
             Dragend läuft schon:

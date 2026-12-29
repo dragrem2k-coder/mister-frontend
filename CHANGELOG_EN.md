@@ -13,6 +13,32 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **Dragend Town without Discord.** All you need is the address of the Town and a
+  nickname. Sign up on the MiSTer with the pad (*System → Dragend Town*), in the
+  browser or with Dragend PC. The way through Discord stays. The server has to
+  run Town bot 2.4.
+- **Dragend Town on the main page.** Once you are signed up, chat, post and the
+  board are a category of their own there. You can now also write with the pad,
+  using an on-screen keyboard.
+- **Town bot 2.4:**
+  - The Town keeps running when Discord cannot be reached, or without Discord
+    altogether if you like.
+  - A backup every day, also onto a USB drive (`usb_platte.sh`).
+  - Block players, delete messages and allow netplay: `verwalten.sh` or commands
+    in Discord.
+- **Dragend PC 1.9:**
+  - *My MiSTer* shows over the network how much space is left on the SD card and
+    the USB drive, and how many games and covers there are per system.
+  - The backup to the PC now also works over the network.
+  - Before setting up a card, the program offers to back up the saved games.
+  - *Check card* finds missing or damaged files, too little space and missing
+    covers.
+  - View existing covers and swap them for another picture.
+  - Sign up for Dragend Town and open the Town window. You can now write there
+    too.
+  - Get the error report from the MiSTer.
+  - Backup over the network, drives and the error report need build 477 on the
+    MiSTer.
 - **New for streamers** (all off by default, switched on at the settings page
   of the stream overlay, `http://<MiSTer-IP>:8080/admin`):
   - **Input display.** Your stream shows a pad in the style of the system and
