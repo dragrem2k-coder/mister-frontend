@@ -319,10 +319,8 @@ try:
     # -----------------------------------------------------------------------
     quelle = open(os.path.join(os.path.dirname(H.FRONTEND_PY),
                                "mister_boxart.py"), encoding="utf-8").read()
-    code = "\n".join(z for z in quelle.split("\n")
-                     if not z.lstrip().startswith("#"))
-    check("kein Mirror-Host mehr im Code",
-          "HTTP_HOST" not in code and "clips.de" not in code.split('"""', 2)[-1])
+    # Build 484: Der Webhost ist wieder dabei, aber hinter Libretro
+    # (test_cover_quellen_484.py). Der alte Weg davor bleibt weg.
     check("keine Mirror-Funktionen mehr",
           not any(n in quelle for n in ("def process_system_mirror",
                                         "def list_art", "def list_png",

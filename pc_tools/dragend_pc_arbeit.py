@@ -557,13 +557,14 @@ class KomplettLauf(_Lauf):
     def _laden(self, arbeit, profil):
         from concurrent.futures import ThreadPoolExecutor
         je_db = {}
+        quellen = self.quellen = COVER.CoverQuellen(self.holen)
         for sk, e in arbeit:
             je_db.setdefault(e["db"], []).append((sk, e))
         for db in sorted(je_db):
             if self._stopp.is_set():
                 return
             teil = je_db[db]
-            namen, _quelle = COVER.list_covers(db, self.holen)
+            namen, _quelle = COVER.list_covers(db, self.holen, quellen)
             if not namen:
                 self._plus("nicht_gefunden", len(teil))
                 self._plus("fertig", len(teil))
@@ -595,9 +596,11 @@ class KomplettLauf(_Lauf):
     def _ein_cover(self, sk, e, db, idx_exact, idx_strip, tri, profil):
         cover, _wie = COVER.match_rom(e["name"], idx_exact, idx_strip, tri)
         if not cover:
+            cover = self.quellen.host_name(db, e["name"])
+        if not cover:
             self._plus("nicht_gefunden")
             return
-        roh = COVER.download_cover(db, cover, self.holen)
+        roh = self.quellen.cover(db, cover)
         if not roh:
             self._plus("nicht_gefunden")
             return

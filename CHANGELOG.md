@@ -13,6 +13,15 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Cover nachladen findet wieder alles.** Libretro führt viele Cover in seiner Liste,
+  liefert sie dann aber nicht aus, darunter bekannte Spiele wie Super Mario World und
+  EarthBound. Bei einer Stichprobe war es jedes vierte. Diese Cover kommen jetzt vom
+  Webhost von Dragend, erst danach von GitHub. Hast du schon geladen, starte es
+  einfach noch einmal: Geholt wird nur, was fehlt (Build 484).
+- **Cover, die bei GitHub nur ein Verweis sind, werden geladen.** Dort kam statt des
+  Bildes der Name eines anderen Covers, und das Spiel blieb leer (Build 484).
+- **Dragend PC 2.5:** *Cover laden und Miniaturen rechnen* nutzt dieselben drei
+  Quellen.
 - **Neue Kategorie *Hybrid & Ports*.** Sie ist aus *Custom Cores* entstanden und zeigt
   dazu die Spiele, die halb auf dem FPGA und halb auf dem ARM laufen: Quake, Duke
   Nukem 3D, Blood, Sonic Mania, Maldita Castilla und weitere aus `_Other`, dazu alles

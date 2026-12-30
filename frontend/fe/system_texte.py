@@ -268,7 +268,8 @@ GRUPPEN = [
          dict(kinds=("boxart_download",),
               titel="Cover nachladen",
               text="Lädt fehlende Cover: zuerst was MiSTer schon hat (Update "
-                   "All, Artpacks), dann von thumbnails.libretro.com. Am besten "
+                   "All, Artpacks), dann aus dem Netz (Libretro, Webhost von "
+                   "Dragend, GitHub). Am besten "
                    "geeignet sind Boxarts, Screenshots und Anleitungen aus "
                    "Update All (Settings → Extra Content) – sie liegen genau "
                    "dort, wo das Frontend sucht. Seit Build 435 auf Wunsch "

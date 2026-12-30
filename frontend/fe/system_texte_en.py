@@ -864,7 +864,8 @@ TEXTE = {
     "boxart_download": (
         "Download covers",
         "Downloads missing covers: first what MiSTer already has (Update All, "
-        "art packs), then from thumbnails.libretro.com. Best suited are box "
+        "art packs), then from the internet (Libretro, Dragend's web host, "
+        "GitHub). Best suited are box "
         "art, screenshots and manuals from Update All (Settings → Extra "
         "Content) – they are exactly where the frontend looks. Since build "
         "435 in the background if you like: the frontend stays usable, and "

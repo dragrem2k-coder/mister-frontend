@@ -1,6 +1,6 @@
 # Dragend PC – das Zusatzprogramm für Windows
 
-**Fertig zum Herunterladen: [Dragend-PC.exe im eigenen Release pc-v2.4](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.4)** – getrennt vom Release von Dragend selbst; unter *Releases* das mit „pc-v“ im Namen.
+**Fertig zum Herunterladen: [Dragend-PC.exe im eigenen Release pc-v2.5](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.5)** – getrennt vom Release von Dragend selbst; unter *Releases* das mit „pc-v“ im Namen.
 
 Dragend auf die SD-Karte eines fertigen MiSTer bringen, Cover und Miniaturen
 direkt auf der Karte rechnen, Spielstände auf den PC sichern (alles seit 1.7),

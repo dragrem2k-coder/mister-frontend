@@ -47,6 +47,10 @@ NAME_B = "won" + "ne"                    # mit "oder" und dem Reim dahinter
 KURZ = "w" + "ot"
 MUSTER = re.compile(r"%s|%s[- ]oder|%s%s|(?<![A-Za-z0-9])%s(?![A-Za-z0-9])"
                     % (NAME_A, NAME_B, NAME_B, "ton" + "ne", KURZ), re.I)
+# Build 484: Der Webhost fuer die Cover ist wieder dabei (Wunsch vom
+# 30.12.2026). Seine Adresse steht nur in diesen beiden Dateien, je einmal.
+ADRESSE = re.compile(r'^COVER_HOST = "http://%s\w*\.de/boxarts/png/"$' % NAME_A)
+ADRESSE_IN = ("frontend/mister_boxart.py", "pc_tools/dragend_pc_cover.py")
 TEXT = (".py", ".sh", ".yml", ".md", ".html", ".json", ".c", ".h", ".txt",
         ".bat", ".spec", ".csv", ".css", ".js")
 
@@ -70,7 +74,8 @@ for d in dateien:
     except (UnicodeDecodeError, OSError):
         continue
     for nr, zeile in enumerate(inhalt.split("\n"), 1):
-        if MUSTER.search(zeile):
+        if MUSTER.search(zeile) and not (d in ADRESSE_IN
+                                         and ADRESSE.match(zeile)):
             treffer.append((d, nr))
 check("%d Dateien durchsucht - kein Treffer" % len(dateien), not treffer,
       treffer[:8])

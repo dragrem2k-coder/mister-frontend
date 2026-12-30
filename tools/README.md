@@ -16909,3 +16909,15 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   bekommen auch Spiele ohne Cover.
 - Overlay: `/art` nur ueber `wennRuhig()` holen, nie bei jedem Schritt.
 - PRUEFUNG: `test_hybrid_483.py`. Der Teil zum Overlay braucht Chrome.
+
+## Nachtrag Build 484 und Dragend PC 2.5
+
+- Cover aus dem Netz holt nur `CoverQuellen`: Libretro, Webhost, GitHub. Der Block
+  steht wortgleich in `frontend/mister_boxart.py` und `pc_tools/dragend_pc_cover.py`,
+  Aenderungen immer in beiden.
+- Die Adresse des Webhosts steht nur dort, je einmal (`COVER_HOST`).
+  `test_namen_entfernt.py` laesst genau diese Zeile durch.
+- Neues System auf dem Webhost: Ordner in `COVER_HOST_ORDNER` eintragen. Gelesen wird
+  nur `png/`, nicht `art/` und `art_hd/`.
+- Libretro steht vorn, damit der Webhost nur rund ein Viertel der Last hat.
+- PRUEFUNG: `test_cover_quellen_484.py`, ohne Netz.

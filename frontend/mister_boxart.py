@@ -3,7 +3,7 @@
 """
 mister_boxart.py - Boxart-Downloader fuer den MiSTer
 ========================================================
-v4.0
+v4.2
 Keine Abhaengigkeiten - nur Python-Standardbibliothek.
 
 ZWEI STUFEN, automatisch der Reihe nach (Build 336):
@@ -13,11 +13,9 @@ ZWEI STUFEN, automatisch der Reihe nach (Build 336):
      steht gleich am Anfang auf dem Bildschirm. Was dort liegt, wird
      nicht geladen: das Frontend zeigt es ohnehin. Kostet null
      Bandbreite und null Platz.
-  1. LIBRETRO: fuer alles, was dann noch fehlt, PNG-Cover von
-     thumbnails.libretro.com (Rueckfall: GitHub).
-
-ENTFERNT (Build 336, Nutzerwunsch): die Mirror-Quelle, die bis dahin
-zwischen Stufe 0 und libretro lag.
+  1. DAS NETZ: fuer alles, was dann noch fehlt, PNG-Cover von
+     thumbnails.libretro.com. Kommt von dort kein Bild, vom Webhost von
+     Dragend, zuletzt von GitHub (siehe CoverQuellen, Build 484).
 
 Aufruf (SSH oder ueber die Scripts-Kategorie des Frontends):
   python3 /media/fat/frontend/mister_boxart.py            # alle Systeme, CRT-Profil
@@ -46,6 +44,10 @@ fuer immer uebersprungen. Der Lauf dauert damit natuerlich so lange wie
 beim ersten Mal - er laesst sich jederzeit abbrechen und fortsetzen.
 
 Versionshistorie:
+  v4.2 - (Build 484) Der Webhost ist wieder dabei, diesmal hinter
+         Libretro: Dort fehlt jedes vierte Cover, das die Liste nennt.
+         Verweise bei GitHub werden aufgeloest. Den Webhost abschalten:
+         leere Datei /media/fat/frontend/cover_host_aus.
   v4.1 - (Build 336) Mirror-Quelle entfernt; vor dem Download wird
          angezeigt, was update_all schon geliefert hat, und solche
          Cover werden auch im Modus "neu" nicht geladen.
@@ -451,8 +453,7 @@ def original_ablegen(out_dir, rom, daten):
 
 
 # ---------------------------------------------------------------------------
-# DOWNLOAD: libretro (seit Build 336 die einzige Quelle im Netz), siehe
-# Modul-Docstring.
+# DOWNLOAD: Libretro, Webhost, GitHub (Build 484), siehe Modul-Docstring.
 # ---------------------------------------------------------------------------
 
 LIBRETRO_BASE = "https://thumbnails.libretro.com"
@@ -702,6 +703,180 @@ def http_get(url, timeout=45):
             return http_get(url, timeout)
         raise
 
+# Dieser Block steht wortgleich in pc_tools/dragend_pc_cover.py.
+# ---- Webhost (Anfang) ----
+# Build 484: Libretro fuehrt viele Cover in seiner Liste, liefert sie dann
+# aber nicht aus (HTTP 404, gemessen am 30.12.2026: jedes vierte). Danach
+# kommt deshalb der Webhost von Dragend, dann GitHub. Dort liegen nur
+# PNG/JPG, je Datenbank ein Ordner. Fuer Arcade und DOS gibt es dort nichts.
+COVER_HOST = "http://dennsen86clips.de/boxarts/png/"
+COVER_HOST_ORDNER = {
+    "Amstrad - CPC": "Amstrad",
+    "Atari - 2600": "ATARI2600",
+    "Atari - 5200": "ATARI5200",
+    "Atari - 7800": "ATARI7800",
+    "Atari - Jaguar": "JAGUAR",
+    "Atari - Lynx": "Lynx48",
+    "Bandai - WonderSwan": "WonderSwan",
+    "Bandai - WonderSwan Color": "WonderSwanColor",
+    "Coleco - ColecoVision": "Coleco",
+    "Commodore - 64": "C64",
+    "Commodore - Amiga": "Amiga",
+    "Mattel - Intellivision": "Intellivision",
+    "NEC - PC Engine - TurboGrafx 16": "TGFX16",
+    "NEC - PC Engine CD - TurboGrafx-CD": "TGFX16-CD",
+    "Nintendo - Family Computer Disk System": "FDS",
+    "Nintendo - Game Boy": "GAMEBOY",
+    "Nintendo - Game Boy Advance": "GBA",
+    "Nintendo - Game Boy Color": "GBC",
+    "Nintendo - Nintendo 64": "N64",
+    "Nintendo - Nintendo Entertainment System": "NES",
+    "Nintendo - Super Nintendo Entertainment System": "SNES",
+    "Nintendo - Virtual Boy": "VB",
+    "SNK - Neo Geo": "NEOGEO",
+    "SNK - Neo Geo CD": "NEOGEOCD",
+    "Sega - 32X": "S32X",
+    "Sega - Game Gear": "GameGear",
+    "Sega - Master System - Mark III": "SMS",
+    "Sega - Mega Drive - Genesis": "GENESIS",
+    "Sega - Mega-CD - Sega CD": "MegaCD",
+    "Sega - SG-1000": "SG1000",
+    "Sega - Saturn": "Saturn",
+    "Sony - PlayStation": "PSX",
+}
+
+
+def ist_bild(daten):
+    return bool(daten) and (daten[:4] == b"\x89PNG"
+                            or daten[:3] == b"\xff\xd8\xff")
+
+
+class CoverQuellen(object):
+    """Ein Cover holen: Libretro, dann der Webhost, dann GitHub. Es zaehlt
+    nur ein echtes Bild, sonst ist die naechste Quelle dran.
+
+    Antwortet der Webhost zweimal hintereinander gar nicht, bleibt er eine
+    Minute aussen vor, beim naechsten Mal zwei, dann vier. Sonst wartete
+    jedes einzelne Cover auf ihn."""
+
+    HOST_FRIST = 20
+    HOST_FEHLER = 2
+    HOST_PAUSE = 60.0
+
+    def __init__(self, holen, host_an=True, uhr=time.monotonic):
+        self.holen, self.host_an, self.uhr = holen, host_an, uhr
+        self.sperre = threading.Lock()          # Zaehler und Pause
+        self.listen_sperre = threading.Lock()   # eine Liste nur einmal laden
+        self.listen = {}
+        self.fehler, self.pause_bis = 0, None
+        self.pause = self.HOST_PAUSE
+        self.zahl = {"Libretro": 0, "Webhost": 0, "GitHub": 0}
+
+    def _vom_host(self, url):
+        """Bytes oder None."""
+        with self.sperre:
+            if not self.host_an or (self.pause_bis is not None
+                                    and self.uhr() < self.pause_bis):
+                return None
+        try:
+            daten = self.holen(url, timeout=self.HOST_FRIST)
+        except Exception as e:                           # noqa: BLE001
+            # Ein 404 ist eine Antwort, der Webhost lebt
+            lebt = bool(getattr(e, "http", None) or getattr(e, "code", None))
+            daten = None
+        else:
+            lebt = True
+        with self.sperre:
+            if lebt:
+                self.fehler, self.pause = 0, self.HOST_PAUSE
+            else:
+                self.fehler += 1
+            if self.fehler >= self.HOST_FEHLER:
+                self.fehler = 0
+                self.pause_bis = self.uhr() + self.pause
+                self.pause *= 2
+        return daten
+
+    def host_liste(self, db):
+        """{Dateiname: Adresse} einer Datenbank auf dem Webhost, dazu der
+        Index fuer match_rom(). Eine Liste, die nicht kam, wird beim
+        naechsten Cover noch einmal versucht."""
+        ordner = COVER_HOST_ORDNER.get(db)
+        if ordner is None:
+            return {}, {}, {}
+        with self.listen_sperre:
+            if db in self.listen:
+                return self.listen[db]
+            basis = COVER_HOST + urllib.parse.quote(ordner) + "/"
+            daten = self._vom_host(basis)
+            if daten is None:
+                return {}, {}, {}
+            dateien = {}
+            for h in re.findall(r'href="([^"?/]+\.(?:png|jpe?g))"',
+                                daten.decode("utf-8", "replace"), re.I):
+                name = html.unescape(urllib.parse.unquote(h))
+                if "/" not in name:
+                    dateien[name] = basis + urllib.parse.quote(name)
+            self.listen[db] = (dateien,) + build_index(dateien)
+            return self.listen[db]
+
+    def host_name(self, db, rom):
+        """Das passende Cover auf dem Webhost fuer ein Spiel, das Libretro
+        nicht kennt, oder None. Nur gleiche Namen, nichts Aehnliches."""
+        _dateien, genau, ohne = self.host_liste(db)
+        return match_rom(rom, genau, ohne, {})[0]
+
+    def _host(self, db, name):
+        dateien, genau, _ohne = self.host_liste(db)
+        if name not in dateien:
+            name = (genau.get(norm(os.path.splitext(name)[0])) or [None])[0]
+        return self._vom_host(dateien[name]) if name else None
+
+    def _libretro(self, db, name):
+        return self.holen("%s/%s/Named_Boxarts/%s" % (
+            LIBRETRO_BASE, urllib.parse.quote(db),
+            urllib.parse.quote(name)), timeout=90)
+
+    def _github(self, db, name):
+        """GitHub liefert fuer einen Verweis auf ein anderes Cover nur
+        dessen Namen als Text. Dem wird gefolgt."""
+        for _ in range(4):
+            daten = self.holen("%s/%s/master/Named_Boxarts/%s" % (
+                GITHUB_RAW, db.replace(" ", "_"),
+                urllib.parse.quote(name)), timeout=90)
+            if ist_bild(daten) or not daten or len(daten) > 300:
+                return daten
+            ziel = daten.decode("utf-8", "replace").strip()
+            if ziel.startswith("./"):
+                ziel = ziel[2:]
+            if "/" in ziel or not ziel.lower().endswith(
+                    (".png", ".jpg", ".jpeg")):
+                return None
+            name = ziel
+        return None
+
+    def cover(self, db, name):
+        """Die Bytes des Covers oder None."""
+        for quelle, hole in (("Libretro", self._libretro),
+                             ("Webhost", self._host),
+                             ("GitHub", self._github)):
+            try:
+                daten = hole(db, name)
+            except Exception:                            # noqa: BLE001
+                continue
+            if ist_bild(daten):
+                with self.sperre:
+                    self.zahl[quelle] += 1
+                return daten
+        return None
+# ---- Webhost (Ende) ----
+
+
+COVER_HOST_AUS = "/media/fat/frontend/cover_host_aus"
+QUELLEN = CoverQuellen(lambda url, timeout=45: http_get(url, timeout),
+                       host_an=not os.path.exists(COVER_HOST_AUS))
+
+
 def list_covers(sysname):
     url = "%s/%s/Named_Boxarts/" % (LIBRETRO_BASE,
                                     urllib.parse.quote(sysname))
@@ -712,8 +887,12 @@ def list_covers(sysname):
                 if not n.startswith("http")]
         if names:
             return names, "thumbnails.libretro.com"
+        err1 = "leere Liste"
     except Exception as e:
         err1 = e
+    names = list(QUELLEN.host_liste(sysname)[0])
+    if names:
+        return names, "Webhost"
     try:
         repo = sysname.replace(" ", "_")
         url = "%s/%s/git/trees/master?recursive=1" % (GITHUB_API, repo)
@@ -727,18 +906,7 @@ def list_covers(sysname):
         return [], None
 
 def download_cover(sysname, covername):
-    urls = [
-        "%s/%s/Named_Boxarts/%s" % (LIBRETRO_BASE,
-            urllib.parse.quote(sysname), urllib.parse.quote(covername)),
-        "%s/%s/master/Named_Boxarts/%s" % (GITHUB_RAW,
-            sysname.replace(" ", "_"), urllib.parse.quote(covername)),
-    ]
-    for url in urls:
-        try:
-            return http_get(url, timeout=90)
-        except Exception:
-            continue
-    return None
+    return QUELLEN.cover(sysname, covername)
 
 PROFILES = {"sd": (104, 168), "hd": (300, 350)}   # nur fuer den Fallback-Pfad
                                                   # gebraucht - der Mirror liefert
@@ -793,6 +961,8 @@ except Exception:                                        # noqa: BLE001
 def process_one_rom_fallback(rom, sysname, idx_exact, idx_strip, tri, out_dir, box):
     cover, how = match_rom(rom, idx_exact, idx_strip, tri)
     if not cover:
+        cover, how = QUELLEN.host_name(sysname, rom), "Webhost"
+    if not cover:
         return (rom, "missing", None)
     png = download_cover(sysname, cover)
     if not png:
@@ -822,11 +992,11 @@ def process_one_rom_fallback(rom, sysname, idx_exact, idx_strip, tri, out_dir, b
             return (rom, "png_error", str(e))
 
 def process_system_fallback(syskey, roms, sysname, out_dir, box, gesamt):
-    """Der libretro-Weg - seit Build 336 der einzige Download, fuer
-    alle ROMs, fuer die auf dem Geraet noch kein Cover liegt."""
+    """Der Download fuer alle ROMs, fuer die auf dem Geraet noch kein
+    Cover liegt."""
     if not roms:
         return []
-    print("  Fallback (%s): %d ROMs ueber thumbnails.libretro.com ..." % (sysname, len(roms)))
+    print("  Aus dem Netz (%s): %d ROMs ..." % (sysname, len(roms)))
     covers, quelle = list_covers(sysname)
     if not covers:
         return list(roms)
@@ -944,7 +1114,7 @@ def update_all_melden(wurzeln=None):
               "Extra Content -> Game Artwork DBs laedt fertige Cover fuer "
               "fast alle Systeme; danach muss hier kaum noch etwas geladen "
               "werden.")
-    print("Geladen wird nur, was dann noch fehlt (thumbnails.libretro.com).")
+    print("Geladen wird nur, was dann noch fehlt (Libretro, Webhost, GitHub).")
     return systeme, cover
 
 
@@ -1029,11 +1199,8 @@ def process_system(syskey, roms, ext_sysname_map, art_base, remote_dir, box, ges
     #                                   Cover, laeuft schon oben; was
     #                                   dort liegt, kommt gar nicht erst
     #                                   in diese Liste
-    #   1. libretro                   - thumbnails.libretro.com, Rueckfall
-    #                                   GitHub
-    #
-    # Die Mirror-Stufen dazwischen sind entfernt -
-    # Nutzerwunsch, Build 336.
+    #   1. das Netz                   - Libretro, Webhost, GitHub (siehe
+    #                                   CoverQuellen, Build 484)
     still_missing = [(n, sysname) for sysname, names in by_sysname.items()
                      for n in names]
 
@@ -1101,6 +1268,9 @@ def main():
         elif not find_arcade_folders():
             print("== ARCADE: kein _Arcade-Ordner gefunden, uebersprungen")
 
+    if gesamt["neu"]:
+        print("\nQuellen: " + ", ".join(
+            "%s %d" % z for z in QUELLEN.zahl.items() if z[1]))
     mins = (time.time() - t_start) / 60
     print("\nFertig: %(roms)d ROMs, %(neu)d neu, %(vorhanden)d vorhanden "
           "(davon %(update_all)d von update_all), %(fehlend)d ohne Cover"

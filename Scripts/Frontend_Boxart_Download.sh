@@ -2,11 +2,10 @@
 # ============================================================
 # Boxart-Download fuer das MiSTer-Frontend
 # Legt Cover unter /media/fat/frontend/art/ (bzw. art_hd/ fuer
-# HD) ab. Seit Build 336 (mister_boxart.py v4.1): zuerst wird
-# nachgesehen, was update_all (Game Artwork DBs) schon auf die
-# Karte gelegt hat - das wird nicht geladen. Fuer den Rest
-# thumbnails.libretro.com (Rueckfall GitHub). Die fruehere
-# Mirror-Quelle ist entfernt. Details siehe Kopfkommentar in
+# HD) ab. Zuerst wird nachgesehen, was update_all (Game Artwork
+# DBs) schon auf die Karte gelegt hat - das wird nicht geladen.
+# Der Rest kommt aus dem Netz: Libretro, Webhost von Dragend,
+# GitHub (Build 484). Details siehe Kopfkommentar in
 # mister_boxart.py.
 #
 # Startbar aus dem MiSTer-OSD (Scripts), aus der Scripts-

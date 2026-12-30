@@ -13,6 +13,15 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **Download covers finds everything again.** Libretro lists many covers but then does
+  not deliver them, including well-known games such as Super Mario World and
+  EarthBound. In a sample it was one in four. These covers now come from Dragend's own
+  web host, and only after that from GitHub. If you have downloaded before, just run it
+  again: it only fetches what is missing (build 484).
+- **Covers that are only a link on GitHub are loaded.** Instead of the picture you got
+  the name of another cover, and the game stayed empty (build 484).
+- **Dragend PC 2.5:** *Fetch covers and compute thumbnails* uses the same three
+  sources.
 - **New category *Hybrid & Ports*.** It grew out of *Custom Cores* and also shows the
   games that run half on the FPGA and half on the ARM: Quake, Duke Nukem 3D, Blood,
   Sonic Mania, Maldita Castilla and others from `_Other`, plus everything from

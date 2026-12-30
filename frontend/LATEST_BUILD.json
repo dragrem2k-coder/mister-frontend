@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-483",
-  "summary": "Neue Kategorie „Hybrid & Ports“ mit Quake, Sonic Mania & Co. Der Miniaturen-Auftrag nennt nur noch vorhandene Cover, und das Overlay holt ein Cover erst, wenn du stehen bleibst.",
-  "details": "BUILD 483. Aus der Kategorie „Custom Cores“ ist „Hybrid & Ports“ geworden: Dazu kommen jetzt die Hybride aus _Other (Quake, Duke Nukem 3D, Blood, Sonic Mania, Maldita Castilla und weitere) und alles aus _Pinedra Collection. Der Miniaturen-Auftrag für den PC lässt Spiele ohne Cover weg, ebenso „Miniaturen vorbereiten“ und „Miniaturen prüfen“. Vorher gab das am PC lauter Dateifehler, und das Erstellen des Auftrags dauerte bei großen Sammlungen Minuten. Das Stream-Overlay holt ein Cover erst, wenn du kurz stehen bleibst. Das entlastet den MiSTer beim Blättern."
+  "build_id": "2026-11-28-484",
+  "summary": "Cover nachladen findet wieder alles: Fehlt ein Cover bei Libretro, kommt es vom Webhost von Dragend und erst danach von GitHub. Das gilt auch für Dragend PC 2.5.",
+  "details": "BUILD 484. „Cover nachladen“ hat eine dritte Quelle: Libretro führt viele Cover in seiner Liste, liefert sie dann aber nicht aus, darunter bekannte Spiele wie Super Mario World und EarthBound. Diese Cover kommen jetzt vom Webhost von Dragend, erst danach von GitHub. Cover, die bei GitHub nur ein Verweis auf ein anderes sind, werden auch geladen. Dragend PC 2.5 macht es genauso. Wer schon geladen hat, startet „Cover nachladen“ einfach noch einmal: Geholt wird nur, was fehlt."
 }

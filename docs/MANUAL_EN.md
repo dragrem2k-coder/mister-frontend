@@ -626,10 +626,17 @@ python3 /media/fat/frontend/mister_gameinfo.py           # year/genre/players/de
    or next to it, and says so right at the start ("Found: … covers in …
    systems"). Those games are not downloaded, not even in `neu` mode -
    the frontend shows them anyway.
-2. **thumbnails.libretro.com** (GitHub as fallback) for whatever is
-   still missing.
+2. **From the internet**, for whatever is still missing. For each cover
+   in this order, until a picture arrives (since build 484):
+   **thumbnails.libretro.com**, then **Dragend's own web host**, then
+   **GitHub**.
 
-The former mirror source was removed in Build 336.
+The web host is needed because Libretro lists many covers but does not
+deliver them (on 30 December 2026 one in four of a sample). It has 32
+systems, arcade and DOS are not among them. If it does not answer, the
+download carries on without it. If you do not want to use it, create an
+empty file `/media/fat/frontend/cover_host_aus`. At the end you see how
+many covers came from which source.
 
 **Where the game info comes from:** the libretro database (GitHub) –
 genre, year, player count and since build 414 also **developer,
@@ -4934,7 +4941,7 @@ What the browser management can do, as a program of its own – plus a
 few things a program does better. Step by step with pictures:
 [Setting up Dragend with the PC (PDF)](Dragend_with_the_PC_EN.pdf).
 
-**Download:** [Dragend-PC.exe in its own release pc-v2.4](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.4) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
+**Download:** [Dragend-PC.exe in its own release pc-v2.5](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.5) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
 installation. Windows may warn on the first start ("unknown publisher"):
 *More info → Run anyway*. Without the EXE (also Linux and Mac): in the
 `pc_tools` folder run `python3 dragend_pc.py` (plus `pip install pillow
@@ -5081,9 +5088,9 @@ PC
 1. looks for games without a cover in all systems – the same ones
    *Download covers* on the MiSTer would fetch (no betas, hacks or
    Japan-only versions, the best region per game),
-2. fetches the covers itself, from the same source
-   (thumbnails.libretro.com, GitHub as fallback) with the same matching
-   as the MiSTer,
+2. fetches the covers itself, from the same sources (Libretro, since 2.5
+   also Dragend's own web host, then GitHub) with the same matching as
+   the MiSTer,
 3. stores them as **JPEG**, only in the cover folder of the current mode
    (HDMI `art_hd`, CRT `art`) – the MiSTer's own download stores the PNG
    **and** a JPEG working copy, here only the JPEG lands; transparent

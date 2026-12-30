@@ -681,11 +681,17 @@ python3 /media/fat/frontend/mister_gameinfo.py           # Jahr/Genre/Spieler/En
    daneben abgelegt hat, und sagt das gleich am Anfang („Gefunden: …
    Cover in … Systemen“). Diese Spiele werden nicht geladen, auch
    nicht im Modus `neu` - das Frontend zeigt sie ohnehin an.
-2. **thumbnails.libretro.com** (Rückfall GitHub) für alles, was dann
-   noch fehlt.
+2. **Aus dem Netz**, für alles, was dann noch fehlt. Je Cover der Reihe
+   nach, bis ein Bild kommt (seit Build 484):
+   **thumbnails.libretro.com**, dann der **Webhost von Dragend**, dann
+   **GitHub**.
 
-Die frühere Spiegel-Quelle ist seit Build 336
-entfernt.
+Den Webhost braucht es, weil Libretro viele Cover zwar in seiner Liste
+führt, aber nicht ausliefert (am 30.12.2026 jedes vierte einer
+Stichprobe). Er hat 32 Systeme, Arcade und DOS sind nicht dabei.
+Antwortet er nicht, geht es ohne ihn weiter. Wer ihn nicht nutzen will,
+legt eine leere Datei `/media/fat/frontend/cover_host_aus` an. Am Ende
+steht, wie viele Cover aus welcher Quelle kamen.
 
 **Woher die Spielinfos kommen:** aus der libretro-Datenbank (GitHub) –
 Gattung, Jahr, Spielerzahl und seit Build 414 auch **Entwickler,
@@ -5431,7 +5437,7 @@ Was die Verwaltung im Browser kann, als eigenes Programm – und dazu ein
 paar Dinge, die ein Programm besser kann. Schritt für Schritt mit Bildern:
 [Dragend mit dem PC einrichten (PDF)](Dragend_mit_dem_PC.pdf).
 
-**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v2.4](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.4) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
+**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v2.5](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.5) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
 einzelne Datei, keine Installation. Windows warnt beim ersten Start
 womöglich („unbekannter Herausgeber“): *Weitere Informationen →
 Trotzdem ausführen*. Ohne EXE (auch Linux und Mac): im Ordner
@@ -5585,8 +5591,9 @@ PC
 1. sucht in allen Systemen die Spiele ohne Cover – dieselben, für die
    auch *Cover nachladen* am MiSTer laden würde (ohne Beta, Hacks und
    rein japanische Fassungen, je Spiel die beste Region),
-2. holt die Cover selbst, aus derselben Quelle (thumbnails.libretro.com,
-   Rückfall GitHub) und mit derselben Zuordnung wie der MiSTer,
+2. holt die Cover selbst, aus denselben Quellen (Libretro, seit 2.5 auch
+   der Webhost von Dragend, dann GitHub) und mit derselben Zuordnung wie
+   der MiSTer,
 3. legt sie als **JPEG** ab, und zwar nur im Cover-Ordner der jetzigen
    Betriebsart (HDMI `art_hd`, CRT `art`) – der MiSTer legt beim eigenen
    Download das PNG **und** eine JPEG-Arbeitskopie ab, hier landet nur
