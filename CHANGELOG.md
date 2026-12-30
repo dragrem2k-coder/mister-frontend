@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Ein Update bleibt unter dem Dragend-OSD nicht mehr verdeckt stehen.** Mit der
+  Menü-Taste legte sich das Menü über den Installer, und der wartete dahinter auf eine
+  Taste. Dragend holt ihn jetzt wieder nach vorn, und vor dem Neustart wartet er
+  höchstens 20 Sekunden. Beides wirkt ab dem Update nach diesem (Build 486).
+- **Das Abzeichen *Hybrid & Ports* kommt auch bei einem Update an.** Bisher blieb dort
+  das alte Schild „Custom Cores“ liegen, nur Neuinstallationen hatten das richtige.
+  Dragend tauscht es beim ersten Start aus. Ein eigenes Bild bleibt (Build 485).
 - **Cover nachladen findet wieder alles.** Libretro führt viele Cover in seiner Liste,
   liefert sie dann aber nicht aus, darunter bekannte Spiele wie Super Mario World und
   EarthBound. Bei einer Stichprobe war es jedes vierte. Diese Cover kommen jetzt vom

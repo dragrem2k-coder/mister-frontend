@@ -643,6 +643,29 @@ def entfernen(ort):
 # Bis dahin standen Schalter nur im Menue, wenn das Dragend-OSD schon lief.
 # Geschaltet wird weiter mit seinen eigenen Skripten.
 # ---------------------------------------------------------------------------
+# Solange eines davon laeuft, bleibt seine Ausgabe vorn (Build 486)
+BLEIBT_VORN = frozenset("Frontend_%s.sh" % n for n in (
+    "Install", "Install_Remote", "Update", "Rueckfall", "OSD_Beta"))
+
+
+def skript_vorn(draht):
+    """Liegt das Menue des Dragend-OSD ueber einem laufenden Skript von
+    Dragend, kommt das Skript wieder nach vorn. -> was gemacht wurde, sonst
+    "".
+
+    NUTZER, nach "Jetzt" im Update-Hinweis: "auf einmal war ich im unseren
+    osd und nix mehr passierte". Eine Menue-Taste (F12) legt das Menue ueber
+    die Konsole, und der Installer wartet dahinter auf eine Taste.
+
+    draht: tafel.Draht, die Leitung zum Hauptprogramm. Unter dem originalen
+    antwortet niemand, dann passiert nichts."""
+    stand = draht.frage("stand", 0.3)
+    wort = {"ueber": "zu", "menue": "bild"}.get(stand)
+    if wort is None:
+        return ""           # zu sehen, ein anderes Skript, oder niemand da
+    return "%s -> %s" % (stand, draht.frage(wort, 0.5) or "keine Antwort")
+
+
 _laeuft = {}
 
 

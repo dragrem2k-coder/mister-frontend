@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **An update no longer gets stuck behind the Dragend OSD menu.** The menu button put
+  the menu on top of the installer, which was waiting for a key behind it. Dragend now
+  brings it back to the front, and before the restart it waits 20 seconds at most.
+  Both take effect from the update after this one (build 486).
+- **The *Hybrid & Ports* badge now arrives with an update too.** The old "Custom Cores"
+  badge used to stay in place, only fresh installations had the right one. Dragend
+  replaces it on the first start. Your own picture stays (build 485).
 - **Download covers finds everything again.** Libretro lists many covers but then does
   not deliver them, including well-known games such as Super Mario World and
   EarthBound. In a sample it was one in four. These covers now come from Dragend's own

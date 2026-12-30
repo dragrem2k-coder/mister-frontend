@@ -69,9 +69,16 @@ pause_before_exit() {
     # zurueckkehren) - noetig geworden, weil der Erfolgsfall am Ende
     # dieses Skripts inzwischen NICHT mehr ins Menue zurueckkehrt,
     # sondern in einen kompletten MiSTer-Neustart uebergeht (siehe dort).
+    #
+    # Build 486: der zweite Wert sagt, nach wie vielen Sekunden es auch ohne
+    # Taste weitergeht. Ohne ihn wird gewartet, bis eine kommt.
     local prompt_text="${1:-Taste druecken, um zurueck ins Menue zu gehen...}"
     echo ""
-    read -n 1 -s -r -p "$prompt_text"
+    if [ -n "$2" ]; then
+        read -n 1 -s -r -t "$2" -p "$prompt_text"
+    else
+        read -n 1 -s -r -p "$prompt_text"
+    fi
     echo ""
 }
 
@@ -639,7 +646,12 @@ if [ -x "$UPDATE_SCRIPT" ] || [ -f "$UPDATE_SCRIPT" ]; then
     echo "sicher greifen..."
     echo "The frontend is being installed, then the MiSTer restarts by"
     echo "itself so that everything takes effect ..."
-    pause_before_exit "Taste druecken, um fortzufahren (MiSTer startet danach neu)..."
+    # Build 486 (Nutzer: "auf einmal war ich im unseren osd und nix mehr
+    # passierte"): Hier wartete der Installer ohne Ende auf eine Taste. Lag
+    # etwas darueber, sah man das nicht. Alles ist kopiert, zu entscheiden
+    # gibt es nichts mehr, also geht es nach 20 Sekunden von selbst weiter.
+    echo "Weiter mit einer Taste, sonst in 20 Sekunden von selbst."
+    pause_before_exit "Press any key, or wait 20 seconds ..." 20
     exec bash "$UPDATE_SCRIPT"
 fi
 

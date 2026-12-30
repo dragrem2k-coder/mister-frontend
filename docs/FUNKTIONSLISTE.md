@@ -221,7 +221,7 @@ gerade geht.
 
 - `Hilfe / Übersicht`
 - `Vorführung`
-- `Dragend v5.5 - Build 484`
+- `Dragend v5.5 - Build 486`
 - `Geheimnisse`
 - `Mitwirkende`
 
@@ -386,6 +386,7 @@ rm      /media/fat/frontend/<name>     # loeschen = ausschalten
 - `romwacht_aus`
 - `romwacht_auto_aus`
 - `setup_wizard_done`
+- `skript_vorn_aus`
 - `stream_enabled`
 - `systemmenue_spaeter_aus`
 - `tastenlegende_aus`

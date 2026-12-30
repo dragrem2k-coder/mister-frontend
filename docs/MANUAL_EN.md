@@ -1388,6 +1388,9 @@ and you need the game data yourself. If a game is there both on its own and from
 Pinedra, you see both, the second one with "- Pinedra" added. There are no covers of
 their own here yet.
 
+Did the badge still say "Custom Cores" after the update? Since build 485 Dragend replaces
+it on the first start. Your own picture under `sysart/CUSTOM_CORES.art` stays.
+
 ## 8h-4. Remembered filters with a name of your own (Build 250)
 
 Since Build 143 a filter condition can be remembered as a category of
@@ -4817,6 +4820,13 @@ MiSTer's script does.
 bottom: "Script finished - press any key"; after an error it has a red border
 and shows the code. The script's output stays visible above it until you press
 a key or a pad button. This applies to every script you start from Dragend.
+
+**Menu button while a script is running:** Under the Dragend OSD the menu then opens on
+top, and the script keeps running behind it. The same button closes it again. For
+installation, update and rollback, Dragend has brought the script back to the front by
+itself since build 486, so that no question stays hidden. To switch this off, create the
+empty file `/media/fat/frontend/skript_vorn_aus`. At the end of an installation it
+continues by itself after 20 seconds, even without a key press.
 
 ## 13j. Browser management (since build 387)
 

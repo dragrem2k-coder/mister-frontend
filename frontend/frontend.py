@@ -1604,6 +1604,7 @@ if flaechen_c_enabled():
 # steht im Kopf von fe/prewarm.py.
 import fe.filter as FILTER
 import fe.hauptseite as HS
+import fe.hybride as HYBRIDE   # Build 483, 485
 import fe.versteckt as VERSTECKT
 import fe.romwacht as ROMWACHT
 import fe.startweg as STARTWEG
@@ -2003,6 +2004,9 @@ class Frontend:
         # gesetzt - die Zaehlung der Nachfasser laeuft dann einfach
         # weiter.
         self._boot_time = time.monotonic()
+        # Build 485: das Schild "Hybrid & Ports", vor dem ersten Bild
+        if HYBRIDE.abzeichen_erneuern(SYSART_BASE):
+            LOG("Abzeichen Hybrid & Ports erneuert")
         self._im_start = False
         # Build 264: beim naechsten Nachfassen NICHT erst nachsehen,
         # sondern in jedem Fall wischen. Siehe _konsole_aufraeumen().
@@ -25245,14 +25249,41 @@ class Frontend:
         # Scripts, an EINER Stelle entschieden
         # (_konsole_oeffnen()).
         self._auf_konsole(wrapped, raw, path, eigene_konsole=True,
-                          wache=self._skript_wache_puls())
+                          wache=self._skript_wache_puls(
+                              self._skript_vorn_halten(path)))
 
     # Hier meldet run_script(), dass das Skript fertig ist und nur noch auf
     # eine Taste gewartet wird; darin steht der Code (Build 459).
     SKRIPT_FERTIG = "/tmp/dragend_skript_fertig"
     SKRIPT_TAFEL_TAKT = 0.5
+    SKRIPT_VORN_AUS = "/media/fat/frontend/skript_vorn_aus"
 
-    def _skript_wache_puls(self):
+    def _skript_vorn_halten(self, path):
+        """Build 486: Waehrend der Installer laeuft, darf das Menue des
+        Dragend-OSD nicht darueber liegen bleiben (fe/osd_paket.py,
+        skript_vorn()). -> eine Funktion fuer den Puls oder None.
+
+        Nur fuer unsere Installer: Bei update_all und fremden Skripten
+        darf man weiter ins Menue schauen."""
+        tafel = sys.modules.get("tafel")        # nur unter dem Dragend-OSD
+        if tafel is None or os.path.exists(self.SKRIPT_VORN_AUS):
+            return None
+        import fe.osd_paket as OSDP
+        if os.path.basename(path) not in OSDP.BLEIBT_VORN:
+            return None
+        try:
+            draht = tafel.Draht()
+        except Exception as e:                           # noqa: BLE001
+            LOG("run_script: keine Leitung zum Dragend-OSD (%s)" % e)
+            return None
+
+        def halten():
+            was = OSDP.skript_vorn(draht)
+            if was:
+                LOG("run_script: das Menue lag ueber dem Skript, %s" % was)
+        return halten
+
+    def _skript_wache_puls(self, vorn=None):
         """Build 459. NUTZER, nach dem WLAN-Skript: "aus dragend raus
         bleibe ich wieder im schwarzen bildschirm haengen dann hab ich oben
         in der linken ecke ganz schwach gesehen bitte taste druecken".
@@ -25262,15 +25293,24 @@ class Frontend:
         Schirm. Der Text des Skripts bleibt darueber stehen, und gewartet
         wird weiter dort, auf eine Taste oder einen Knopf.
 
+        vorn (Build 486): wird vor jedem Blick gerufen, siehe
+        _skript_vorn_halten(). Ein Fehler darin schaltet nur es selbst ab.
+
         Wiederholt gezeichnet, weil die Konsole sich neu aufbauen kann (das
         WLAN-Skript laesst MiSTer sein Menue neu laden)."""
-        stand = [0.0, None]              # naechster Blick, Code
+        stand = [0.0, None, vorn]        # naechster Blick, Code, nach vorn
 
         def puls(_proc):
             jetzt = time.monotonic()
             if jetzt < stand[0]:
                 return False
             stand[0] = jetzt + self.SKRIPT_TAFEL_TAKT
+            if stand[2] is not None:
+                try:
+                    stand[2]()
+                except Exception as e:                   # noqa: BLE001
+                    LOG("run_script: nach vorn holen ging nicht (%s)" % e)
+                    stand[2] = None
             if stand[1] is None:
                 try:
                     with open(self.SKRIPT_FERTIG) as f:

@@ -215,7 +215,7 @@ in question.
 
 - `Help / overview`
 - `Presentation`
-- `Dragend v5.5 - Build 484`
+- `Dragend v5.5 - Build 486`
 - `Secrets`
 - `Credits`
 
@@ -378,6 +378,7 @@ rm      /media/fat/frontend/<name>     # delete = switch off
 - `romwacht_aus`
 - `romwacht_auto_aus`
 - `setup_wizard_done`
+- `skript_vorn_aus`
 - `stream_enabled`
 - `systemmenue_spaeter_aus`
 - `tastenlegende_aus`

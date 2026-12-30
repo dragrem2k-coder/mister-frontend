@@ -305,7 +305,8 @@ per WinSCP kopieren:
 
 Der Rest läuft von selbst - herunterladen, einrichten, Autostart, und
 am Ende ein automatischer Neustart des Frontends mit dem gerade
-installierten Stand. Am Ende kurz eine Taste drücken, dann übernimmt
+installierten Stand. Am Ende kurz eine Taste drücken oder 20 Sekunden
+warten (seit Build 486), dann übernimmt
 das Skript den Rest von selbst - kein manuelles Neustarten mehr
 nötig, auch nicht bei einem späteren erneuten Ausführen für ein
 Update.
@@ -1619,6 +1620,9 @@ Dragend zeigt nur, was auf der Karte liegt. Installieren und aktualisieren macht
 update_all, die Spieldaten brauchst du selbst. Gibt es ein Spiel einzeln und von
 Pinedra, stehen beide da, das zweite mit dem Zusatz „- Pinedra“. Eigene Cover gibt es
 hier noch nicht.
+
+Stand auf dem Abzeichen nach dem Update noch „Custom Cores“? Das tauscht Dragend seit
+Build 485 beim ersten Start aus. Ein eigenes Bild unter `sysart/CUSTOM_CORES.art` bleibt.
 
 ## 8h-4. Gemerkte Filter mit eigenem Namen (Build 250)
 
@@ -5307,6 +5311,12 @@ schreibt sie nicht – das macht allein MiSTers Script.
 nennt den Code. Die Ausgabe des Scripts bleibt darüber stehen, bis du eine
 Taste oder einen Pad-Knopf drückst. Das gilt für jedes Script, das du aus
 Dragend startest.
+
+**Menü-Taste während eines Scripts:** Unter dem Dragend-OSD legt sich dann das Menü
+darüber, das Script läuft dahinter weiter. Dieselbe Taste schließt es wieder. Bei
+Installation, Update und Rückfall holt Dragend das Script seit Build 486 von selbst
+nach vorn, damit keine Frage verdeckt bleibt. Abschalten: leere Datei
+`/media/fat/frontend/skript_vorn_aus`.
 
 ## 13j. Verwaltung im Browser (seit Build 387)
 

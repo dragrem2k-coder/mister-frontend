@@ -18,6 +18,7 @@ aus drei Quellen:
 
 An den Ordnern auf der Karte aendert sich nichts, sie heissen weiter so.
 """
+import hashlib
 import os
 import re
 
@@ -96,6 +97,50 @@ def sammeln(ordner):
             namen.add(name.lower())
             raus.append((name, art, datei))
     return sorted(raus, key=lambda e: e[0].lower())
+
+
+# Das Abzeichen bis Build 482 traegt noch "Custom Cores" auf dem Schild.
+# Die Installer lassen vorhandene Abzeichen liegen, damit eigene Bilder
+# bleiben. Das neue kaeme deshalb bei keinem Update an (Build 485).
+# HYBRID_PORTS.art ist dasselbe Bild unter neuem Namen: Was fehlt, kopiert
+# jeder Installer, auch der alte, der beim Update noch laeuft.
+ABZEICHEN = "CUSTOM_CORES.art"
+ABZEICHEN_NEU = "HYBRID_PORTS.art"
+ABZEICHEN_ALT = (110367, "bf48a3cbe7f39afdac6ac2822b097b1dd8b25ec7")
+
+
+def abzeichen_erneuern(ordner):
+    """Das alte Abzeichen gegen das neue tauschen, nur wenn dort noch genau
+    das mitgelieferte alte liegt. Kostet sonst eine Groessenabfrage.
+    True, wenn getauscht wurde."""
+    ziel = os.path.join(ordner, ABZEICHEN)
+    tmp = ziel + ".tmp"
+    try:
+        if os.stat(ziel).st_size != ABZEICHEN_ALT[0]:
+            return False
+        with open(ziel, "rb") as f:
+            if hashlib.sha1(f.read()).hexdigest() != ABZEICHEN_ALT[1]:
+                return False
+        neu = os.path.join(ordner, ABZEICHEN_NEU)
+        with open(neu, "rb") as f:
+            daten = f.read()
+        if daten[:4] != b"ART1":
+            return False
+        with open(tmp, "wb") as f:
+            f.write(daten)
+            f.flush()
+            os.fsync(f.fileno())
+        # Die Uhr des MiSTer steht so frueh noch nicht
+        zeit = os.stat(neu).st_mtime
+        os.utime(tmp, (zeit, zeit))
+        os.replace(tmp, ziel)
+        return True
+    except OSError:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        return False
 
 
 def kategorie_name(name):

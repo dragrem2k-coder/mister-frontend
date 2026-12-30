@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-484",
-  "summary": "Cover nachladen findet wieder alles: Fehlt ein Cover bei Libretro, kommt es vom Webhost von Dragend und erst danach von GitHub. Das gilt auch für Dragend PC 2.5.",
-  "details": "BUILD 484. „Cover nachladen“ hat eine dritte Quelle: Libretro führt viele Cover in seiner Liste, liefert sie dann aber nicht aus, darunter bekannte Spiele wie Super Mario World und EarthBound. Diese Cover kommen jetzt vom Webhost von Dragend, erst danach von GitHub. Cover, die bei GitHub nur ein Verweis auf ein anderes sind, werden auch geladen. Dragend PC 2.5 macht es genauso. Wer schon geladen hat, startet „Cover nachladen“ einfach noch einmal: Geholt wird nur, was fehlt."
+  "build_id": "2026-11-28-486",
+  "summary": "Das Update bleibt unter dem Dragend-OSD jetzt immer zu sehen. Am Ende geht es nach 20 Sekunden auch ohne Tastendruck weiter, danach startet der MiSTer neu.",
+  "details": "BUILD 486. Mit der Menü-Taste legte sich während eines Updates das Menü des Dragend-OSD über den Installer. Der wartete dahinter unsichtbar auf eine Taste, und es ging nicht weiter. Dragend holt den Installer jetzt von selbst wieder nach vorn, und vor dem Neustart wartet er höchstens 20 Sekunden. Nach einem Fehler bleibt die Meldung stehen wie bisher. Beides wirkt ab dem nächsten Update, denn dieses hier läuft noch mit dem alten Installer."
 }

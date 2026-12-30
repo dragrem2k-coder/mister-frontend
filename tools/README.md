@@ -16921,3 +16921,27 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   nur `png/`, nicht `art/` und `art_hd/`.
 - Libretro steht vorn, damit der Webhost nur rund ein Viertel der Last hat.
 - PRUEFUNG: `test_cover_quellen_484.py`, ohne Netz.
+
+## Nachtrag Build 485
+
+- Ein geaendertes Abzeichen unter altem Namen kommt bei keinem Update an: Alle
+  Installer lassen vorhandene liegen. Der Weg dafuer: dasselbe Bild zusaetzlich unter
+  neuem Namen mitliefern (das kopiert auch der alte Installer) und beim Start gegen
+  das alte Original tauschen, erkannt an Groesse und Pruefsumme. Siehe
+  `abzeichen_erneuern()` in `fe/hybride.py`.
+- `CUSTOM_CORES.art` und `HYBRID_PORTS.art` muessen gleich bleiben.
+- PRUEFUNG: `test_abzeichen_485.py`.
+
+## Nachtrag Build 486
+
+- F12 waehrend eines Skripts von Dragend oeffnet unter dem Dragend-OSD das Menue
+  darueber (`dosd_taste()` im Hauptprogramm). Ein Skript, das dann auf eine Taste
+  wartet, sieht aus wie ein Haenger. Fuer die Namen in `BLEIBT_VORN`
+  (`fe/osd_paket.py`) fragt der Puls von `run_script()` alle halbe Sekunde "stand" und
+  schickt bei "ueber" ein "zu", bei "menue" ein "bild". Ein neues Skript, das am Ende
+  neu startet, dort eintragen.
+- Eine Aenderung am Installer wirkt immer erst beim Update danach: Es laeuft der,
+  der schon auf der Karte liegt.
+- `pause_before_exit "Text" 20` geht nach 20 s von selbst weiter. Nur dort, wo nichts
+  mehr zu entscheiden ist, nie nach einem Fehler.
+- PRUEFUNG: `test_update_vorn_486.py`. Teil 5 (echte Leitung) laeuft nur unter Linux.
