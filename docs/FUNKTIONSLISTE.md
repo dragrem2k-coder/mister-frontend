@@ -42,8 +42,8 @@ schalten weiter.
 
 ### Aussehen (10 Eintraege)
 
+- `Layout-Pakete: fertiges Aussehen wählen`
 - `Farbschema: Dunkel (Standard)`
-- `Eigenes Farbschema bearbeiten`
 - `Hintergrundbild: keines gewählt`
 - `Schrift: eigene`
 - `Feinheiten: AN`
@@ -53,9 +53,10 @@ schalten weiter.
 - `Weihnachts-Deko: automatisch (1.12. - 6.1.)`
 - `Ladebildschirm: AN`
 
-### Aussehen → Erweitert (4 Eintraege)
+### Aussehen → Erweitert (5 Eintraege)
 
 - `Farben als eigenes Schema speichern`
+- `Eigenes Farbschema bearbeiten`
 - `Boot-Logo: Dragend`
 - `MiSTer-Hintergrund: MiSTers eigener`
 - `Lochmaske: keine gewählt`
@@ -223,7 +224,7 @@ gerade geht.
 
 - `Hilfe / Übersicht`
 - `Vorführung`
-- `Dragend v5.5 - Build 490`
+- `Dragend v5.5 - Build 491`
 - `Geheimnisse`
 - `Mitwirkende`
 
@@ -525,6 +526,7 @@ Quelltext selbst beschrieben ist.
 - **osd_belegung** - Die Pad-Belegung aus MiSTers OSD ("Define joypad buttons") lesen - Build 395
 - **osd_paket** - Das Dragend-OSD (Beta) einrichten, aktualisieren und entfernen (Build 467)
 - **padtest** - Der Controller-Test unter System -> Eingabe & Sprache (Build 335)
+- **pakete** - Layout-Pakete: fertige Zusammenstellungen zum Aussuchen (Build 491)
 - **pc_dateien** - Dateien auf SD-Karte, USB-Platte und Netzlaufwerk, fuer Dragend PC (Build 478)
 - **pc_erfolge** - RetroAchievements fuer Dragend PC (Build 480)
 - **pc_lesen** - Spielanleitungen und Heft-Tests fuer Dragend PC (Build 480). liste() die Spiele eines Systems, je mit der Art ihrer Anleitung spiel() Groesse der Anleitung und die Adresse bei kultboy.com teil() ein Stueck der Anleitung Welche ...

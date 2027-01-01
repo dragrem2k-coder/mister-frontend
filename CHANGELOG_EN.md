@@ -13,6 +13,14 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **Layout packages: seven ready-made combinations of colors and views.**
+  *System → Appearance → Layout packages* shows them right on your main page: left and
+  right switch, A takes it, B puts everything back. Your previous look is remembered and
+  stays in the selection (build 491).
+- **Five new color schemes:** Midnight Blue, Cinema, Neon, Paper and Amber. You can also
+  pick them on their own (build 491).
+- **Bright color schemes look cleaner.** Visible boxes stood behind the text, also with
+  the "Light" scheme (build 491).
 - **Search games on your phone and start them on the TV.** *System → Network & stream →
   Phone page* shows a QR code. The page behind it searches all games, including arcade
   and zipped ROMs, and shows favorites, recently played and covers. If a game is already

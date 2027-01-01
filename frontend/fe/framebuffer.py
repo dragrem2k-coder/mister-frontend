@@ -1408,7 +1408,11 @@ class Framebuffer:
                 # (siehe fe/hintergrund.py), nicht hier.
                 bg = self.hintergrund
             elif VIGNETTE_ENABLED:
-                variants = self._vignette_row_variants(rgb, self.width, self.stride)
+                # Build 491: auf hellem Grund ohne - dort stand die Schrift
+                # sonst sichtbar in Kaestchen der reinen Farbe.
+                variants = self._vignette_row_variants(
+                    rgb, self.width, self.stride,
+                    strength=0.0 if sum(rgb) > 384 else 0.30)
                 bg = bytearray(self.stride * self.height)
                 self._apply_vignette_rows(bg, self.height, self.stride, variants)
             else:

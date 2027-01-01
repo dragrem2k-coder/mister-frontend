@@ -17001,3 +17001,17 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - `fe/qr.py` kann Bytes, Stufe L, bis 106 Zeichen.
 - PRUEFUNG: `test_handy_490.py`, mit eigenem QR-Leser. `HANDY_BILD=<Ordner>` legt die
   Bildschirmbilder ab.
+
+## Nachtrag Build 491
+
+- Ein Layout-Paket ist eine Zeile in `PAKETE` (`fe/pakete.py`), dazu `paket_<Name>` in
+  `fe/translations.py` und die Tabellen im Handbuch (8g-3). Es setzt nur, was es auch
+  einzeln im Menue gibt.
+- Beim Anprobieren wird nichts geschrieben (`_aussehen_zeigen()`), sonst kosteten
+  ausprobierte HD-Ansichten spaeter Miniaturen (`ansicht_benutzt_merken()`).
+- Neue Farbschemata stehen an drei Stellen: `THEMES` und die Namen in `frontend.py`, dazu
+  `_VALID_THEME_NAMES` und die Namen in `fe/menu.py`.
+- Auf hellem Grund zeichnet `Framebuffer.clear()` keine Randabdunkelung mehr.
+- Die hervorgehobene Meldung kann seit 491 unten stehen (`_prominent_unten`) und feste
+  Zeilen haben (`\n`).
+- PRUEFUNG: `test_pakete_491.py`. `PAKETE_BILD=<Ordner>` legt die Bildschirmbilder ab.

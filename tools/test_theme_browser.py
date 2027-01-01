@@ -137,8 +137,9 @@ try:
     _secrets = fm._load_secrets_unlocked
     fm._load_secrets_unlocked = lambda: set()
     ws = fe._theme_stand_web()
-    check("Vorlagen: dark, light, green - kein gesperrtes Geheim-Theme",
-          [n for n, _t in ws["vorlagen"]] == ["dark", "light", "green"]
+    check("Vorlagen: die freien Schemata - kein gesperrtes Geheim-Theme",
+          [n for n, _t in ws["vorlagen"]] == fm.THEME_ORDER
+          and fm.THEME_ORDER[:3] == ["dark", "light", "green"]
           and ws["eigen"] is None, [n for n, _t in ws["vorlagen"]])
     fm._load_secrets_unlocked = lambda: {"secret_theme_1"}
     check("freigeschaltetes Geheim-Theme ist dabei",

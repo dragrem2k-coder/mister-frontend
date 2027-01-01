@@ -176,7 +176,7 @@ GRUPPEN = (
     ("darstellung", ("Darstellung", "Appearance"),
      ("Farben, Ansichten, Schrift, Masken, Rand und Effekte.",
       "Colours, views, font, masks, margins and effects."),
-     ("theme", "theme_eigen_speichern", "theme_eigen_bearbeiten",
+     ("pakete", "theme", "theme_eigen_speichern", "theme_eigen_bearbeiten",
       "dragend_logo", "menu_bild", "schrift", "feinheiten", "hintergrund",
       "masken",
       "ansicht", "ansicht_haupt", "overscan_x", "overscan_y",

@@ -118,6 +118,7 @@ THEME_FILE = "/media/fat/frontend/theme"
 # (genau wie THEMES/SECRET_THEME_META in frontend.py selbst).
 _VALID_THEME_NAMES = {
     "dark", "light", "green", "secret_gold",
+    "nacht", "kino", "neon", "papier", "bernstein",       # Build 491
     "snes_16bit", "dmg_green", "gbc_neon", "n64_turbo", "ps1_classic",
     "sega_sonic", "sms_sonic", "gamegear_sonic", "saturn_sonic",
     # Build 171: das eigene Farbschema. Bewusst EIN fester Name statt
@@ -132,7 +133,9 @@ _VALID_THEME_NAMES = {
 # also gefahrlos direkt gezeigt werden statt fuer immer "??? Geheim
 # ???" zu bleiben.
 THEME_NAMES_DE = {"dark": "Dunkel (Standard)", "light": "Hell",
-                  "green": "Retro-Gruen", "secret_gold": "Gold (geheim)",
+                  "green": "Retro-Gruen", "nacht": "Nachtblau",
+                  "kino": "Kino", "neon": "Neon", "papier": "Papier",
+                  "bernstein": "Bernstein", "secret_gold": "Gold (geheim)",
                   "snes_16bit": "SNES (geheim)",
                   "dmg_green": "Game Boy (geheim)",
                   "gbc_neon": "Game Boy Color (geheim)",
@@ -144,7 +147,9 @@ THEME_NAMES_DE = {"dark": "Dunkel (Standard)", "light": "Hell",
                   "saturn_sonic": "Saturn (geheim)",
                   "eigen": "Eigenes"}
 THEME_NAMES_EN = {"dark": "Dark (default)", "light": "Light",
-                  "green": "Retro Green", "secret_gold": "Gold (secret)",
+                  "green": "Retro Green", "nacht": "Midnight Blue",
+                  "kino": "Cinema", "neon": "Neon", "papier": "Paper",
+                  "bernstein": "Amber", "secret_gold": "Gold (secret)",
                   "snes_16bit": "SNES (secret)",
                   "dmg_green": "Game Boy (secret)",
                   "gbc_neon": "Game Boy Color (secret)",
@@ -570,6 +575,7 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
     # HDMI gibt, und kann im CRT-Modus gar nicht erst falsch gesetzt werden.
     display_items = [
         (video, "crtmenu", None),
+        (t("sys_pakete"), "pakete", None),               # Build 491
         (theme_label, "theme", None),
         # Build 171: aus dem gerade aktiven Schema ein eigenes machen.
         # Steht direkt unter der Farbschema-Zeile - dort sucht man es.

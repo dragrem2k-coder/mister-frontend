@@ -13,6 +13,14 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Layout-Pakete: sieben fertige Zusammenstellungen aus Farben und Ansichten.**
+  *System → Aussehen → Layout-Pakete* zeigt sie direkt auf deiner Hauptseite: Links und
+  Rechts wechselt, A nimmt, B stellt alles zurück. Dein bisheriges Aussehen wird gemerkt
+  und steht danach mit in der Auswahl (Build 491).
+- **Fünf neue Farbschemata:** Nachtblau, Kino, Neon, Papier und Bernstein. Sie lassen
+  sich auch einzeln wählen (Build 491).
+- **Helle Farbschemata sehen sauberer aus.** Hinter der Schrift standen sichtbare
+  Kästchen, auch beim Schema „Hell“ (Build 491).
 - **Spiele am Handy suchen und am Fernseher starten.** *System → Netzwerk & Stream →
   Handy-Seite* zeigt einen QR-Code. Die Seite dahinter sucht in allen Spielen, auch in
   Arcade und in gezippten ROMs, und zeigt Favoriten, Zuletzt gespielt und Cover. Läuft

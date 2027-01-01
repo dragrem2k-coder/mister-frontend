@@ -39,18 +39,18 @@ GRUPPEN = [
      "Wie Dragend aussieht: Farben, Schrift, Hintergrund und "
      "Effekte.",
      [
+         dict(kinds=("pakete",), titel="Layout-Pakete",
+              text="Sieben fertige Zusammenstellungen aus Farben und "
+                   "Ansichten, direkt auf der Hauptseite anprobieren. Links "
+                   "und Rechts wechselt, A nimmt, B stellt alles zurück. Dein "
+                   "bisheriges Aussehen bleibt in der Auswahl.",
+              vorgabe=None, marken=("sofort",)),
          dict(kinds=("theme",), titel="Farbschema",
               text="Schaltet durch die Farbschemata: Dunkel, Hell, Retro-Grün, "
+                   "Nachtblau, Kino, Neon, Papier, Bernstein, "
                    "dein eigenes und die freigeschalteten geheimen. Die "
                    "Akzentfarben der Systeme bleiben.",
               vorgabe="Dunkel", marken=("sofort",)),
-         dict(kinds=("theme_eigen_bearbeiten",), titel="Eigenes Farbschema bearbeiten",
-              text="Der Farb-Editor: jede Farbe im laufenden Betrieb ändern und "
-                   "an einer Vorschauzeile sofort sehen. Gespeichert wird mit "
-                   "„Speichern und aktivieren“. Bequemer mit Farbwählern, "
-                   "Kontrast-Warnung, Export und Import: im Browser "
-                   "(Verwaltung, Reiter „Farben“).",
-              vorgabe=None, marken=("sofort",)),
          dict(kinds=("hintergrund",), titel="Hintergrundbild",
               text="Ein eigenes Bild hinter der Liste – aus "
                    "/media/fat/frontend/backgrounds (PNG oder JPEG), "
@@ -99,6 +99,13 @@ GRUPPEN = [
               titel="Farben als eigenes Schema speichern",
               text="Nimmt das gerade aktive Schema als Grundlage für dein "
                    "eigenes und schaltet es ein.",
+              vorgabe=None, marken=("sofort",)),
+         dict(kinds=("theme_eigen_bearbeiten",), titel="Eigenes Farbschema bearbeiten",
+              text="Der Farb-Editor: jede Farbe im laufenden Betrieb ändern und "
+                   "an einer Vorschauzeile sofort sehen. Gespeichert wird mit "
+                   "„Speichern und aktivieren“. Bequemer mit Farbwählern, "
+                   "Kontrast-Warnung, Export und Import: im Browser "
+                   "(Verwaltung, Reiter „Farben“).",
               vorgabe=None, marken=("sofort",)),
          dict(kinds=("dragend_logo",), titel="Boot-Logo",
               text="Welches Logo beim Start erscheint: eines der mitgelieferten, "

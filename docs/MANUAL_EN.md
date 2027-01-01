@@ -164,6 +164,7 @@ history to read up on (`CHANGELOG.md`).
    - 8h-9. The ROM watch
    - 8b-2. Portrait mode (TATE)
    - 8g-2. Your own colour scheme: save and edit
+   - 8g-3. Layout packages (since build 491)
    - 8v. MiSTer's own fonts
    - 8w. Shadow masks
    - 8x. Your own background images
@@ -455,7 +456,7 @@ Dragend**.
 
 | Group | Contains, among other things |
 |---|---|
-| Appearance | Colour scheme, background, font, fine details, glow, time machine, Christmas decoration, loading screen, boot logo |
+| Appearance | Layout packages, colour scheme, background, font, fine details, glow, time machine, Christmas decoration, loading screen, boot logo |
 | Lists & main page | Views, order and hide categories, folders and favourites first, one entry per title, scroll speed, button legend; the filters in *Advanced* |
 | Picture & CRT | Menu video (HDMI/CRT), margins, CRT test pattern |
 | Music & sound | Music, music source, volume, navigation sounds, scrolling title, equalizer |
@@ -1278,8 +1279,9 @@ themselves. `Rescan game list` forgets all of these notes.
 
 ## 8g. Themes/color schemes
 
-In the System menu: "Color scheme" cycles through three color schemes in
-turn - Dark (default), Light and Retro Green. The per-system accent
+In the System menu: "Color scheme" cycles through the color schemes - Dark
+(default), Light, Retro Green and since build 491 Midnight Blue, Cinema,
+Neon, Paper and Amber. The per-system accent
 colors are deliberately left unchanged; only background/text/panel
 change.
 
@@ -1728,8 +1730,8 @@ combinations bit for bit, `diag_lightpath.py` another 34.
 
 **In the browser (build 412):** management (see 13j), **Colours** tab:
 a colour picker and a `#rrggbb` field for each of the six colours, plus
-*Monochrome*. *Start from* takes a scheme as the base (Dark, Light, Retro
-Green, unlocked secret ones, your own). The **preview** follows every
+*Monochrome*. *Start from* takes a scheme as the base (the built-in
+ones, unlocked secret ones, your own). The **preview** follows every
 change, and with too little contrast (under 3:1, e.g. text on
 background) a warning shows below. *Save and switch on* shows it on the
 TV right away, *Save only* stores it as "Custom". **Export** downloads
@@ -1737,8 +1739,8 @@ the scheme as `dragend_farbschema.json`, **Import** loads such a file
 back into the form – to swap with friends. It is stored in the same file
 as on the TV, `/media/fat/frontend/theme_eigen.json`.
 
-Under *Appearance* there are two more entries for the colour scheme (the
-first one in *Advanced*):
+Under *Appearance → Advanced* there are two more entries for the colour
+scheme:
 
 | Entry | Action | What it does |
 |---|---|---|
@@ -1750,6 +1752,33 @@ the effect immediately on a preview row — no editing files, no restart.
 You can also choose whether the system colours are **blended towards the
 accent** (a calmer overall picture) or whether every system keeps its own
 colour. *Save and activate* stores it.
+
+---
+
+## 8g-3. Layout packages (since build 491)
+
+*System → Appearance → Layout packages* sets the color scheme, the view of
+the main page, the view of the game lists and the fine details in one go.
+You try them on your real main page: **Left/Right** switches, **A** takes
+the package, **B** puts everything back. Nothing is saved before that.
+
+| Package | Colors | Main page | Game lists |
+|---|---|---|---|
+| Dragend Classic | Dark | list | list |
+| Tile Wall | Midnight Blue | tile wall | grid |
+| Cinema | Cinema | carousel | coverflow |
+| Arcade Hall | Neon | tile wall | gallery |
+| Magazine | Paper | dashboard | gallery |
+| Handheld | Retro Green | grid | grid |
+| Terminal | Amber | list | list, without fine details |
+
+Tile wall, dashboard, carousel and coverflow exist on HDMI only. On a CRT
+you get grid or gallery instead.
+
+If you had set up your own look before, Dragend remembers it. It is then
+first in the selection as **My own look**. A package never changes the
+background picture, font, order or music. You can still change every part
+on its own afterwards.
 
 ---
 
@@ -5356,6 +5385,7 @@ does …") and it does not change with the language.
 
 | Entry | Action |
 |---|---|
+| Layout packages (since build 491, section 8g-3) | `pakete` |
 | Colour scheme | `theme` |
 | Edit your own colour scheme | `theme_eigen_bearbeiten` |
 | Background image | `hintergrund` |

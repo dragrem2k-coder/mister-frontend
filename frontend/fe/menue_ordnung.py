@@ -25,10 +25,11 @@ Oeffnen geht die Suche auf, und es bleiben nur die Treffer stehen.
 # Dragend-OSD (dragend_osd/menue_dazu.py, einordnen()).
 GRUPPEN = (
     ("sys_group_look",
-     ("theme", "theme_eigen_bearbeiten", "hintergrund", "schrift",
+     ("pakete", "theme", "hintergrund", "schrift",
       "feinheiten", "pulse_effect", "dosd_weich", "zeitmaschine_an",
       "zeitreise_effekt_an", "weihnachten", "ladebild"),
-     ("theme_eigen_speichern", "dragend_logo", "menu_bild", "masken")),
+     ("theme_eigen_speichern", "theme_eigen_bearbeiten",
+      "dragend_logo", "menu_bild", "masken")),
     ("sys_group_lists",
      ("ansicht", "ansicht_haupt", "hauptseite", "versteckt",
       "ordner_zuerst", "favoriten_zuerst", "versionen", "multidisc",
@@ -105,6 +106,7 @@ STICHWORTE = {
     "overscan_y": "overscan bildrand crt roehre border",
     "crt_test": "crt roehre geometrie testbild test pattern",
     "fb_size": "aufloesung resolution 1080p 720p",
+    "pakete": "aussehen design skin vorlage fertig preset layout look",
     "theme": "farbe farben dunkel hell theme colour color dark light",
     "schrift": "font zeichen",
     "masken": "scanlines shadow mask crt",

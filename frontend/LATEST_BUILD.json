@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-490",
-  "summary": "Spiele am Handy suchen und am Fernseher starten, auch Arcade und gezippte ROMs. Den QR-Code dazu zeigt System → Netzwerk & Stream → Handy-Seite.",
-  "details": "BUILD 490. Die Handy-Seite: unter Netzwerk & Stream den QR-Code scannen, suchen, antippen, und das Spiel startet am Fernseher. Sie findet alles, was in den Listen steht, auch Arcade, Hybrid & Ports und gezippte ROMs. Favoriten, Zuletzt gespielt, Zufall und Cover sind dabei. Core, Disc und Weiterspielen wählt man am Handy. Läuft schon ein Spiel, wird es auf Wunsch beendet. Die Seite gehört zur Verwaltung im Browser, mit demselben Schalter und derselben PIN, und ist nur im Heimnetz erreichbar."
+  "build_id": "2026-11-28-491",
+  "summary": "Layout-Pakete: sieben fertige Zusammenstellungen aus Farben und Ansichten, direkt auf der Hauptseite anprobieren. Dazu fünf neue Farbschemata. Zu finden unter System → Aussehen.",
+  "details": "BUILD 491. Unter Aussehen gibt es Layout-Pakete: Dragend klassisch, Kachelwand, Kino, Spielhalle, Spieleheft, Handheld und Terminal. Links und Rechts wechselt auf der echten Hauptseite, A nimmt, B stellt alles zurück. Ein selbst eingestelltes Aussehen wird gemerkt und steht danach mit in der Auswahl. Neu sind die Farbschemata Nachtblau, Kino, Neon, Papier und Bernstein. Bei hellen Farben stehen keine Kästchen mehr hinter der Schrift."
 }

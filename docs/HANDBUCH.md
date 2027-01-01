@@ -170,6 +170,7 @@ Nachlesen (`CHANGELOG.md`).
    - 8h-9. Der ROM-Wächter
    - 8b-2. Hochkant (TATE)
    - 8g-2. Eigenes Farbschema: speichern und bearbeiten
+   - 8g-3. Layout-Pakete (seit Build 491)
    - 8v. MiSTers eigene Schriften
    - 8w. Lochmasken (Shadow Masks)
    - 8x. Eigene Hintergrundbilder
@@ -498,7 +499,7 @@ weiter unten erklärt werden, aber nirgends beisammenstehen:
 
 | Gruppe | Enthält unter anderem |
 |---|---|
-| Aussehen | Farbschema, Hintergrundbild, Schrift, Feinheiten, Schimmer, Zeitmaschine, Weihnachts-Deko, Ladebildschirm, Boot-Logo |
+| Aussehen | Layout-Pakete, Farbschema, Hintergrundbild, Schrift, Feinheiten, Schimmer, Zeitmaschine, Weihnachts-Deko, Ladebildschirm, Boot-Logo |
 | Listen & Hauptseite | Ansichten, Kategorien sortieren und ausblenden, Ordner und Favoriten zuerst, ein Eintrag je Titel, Scrolltempo, Tastenlegende; in *Erweitert* die Filter |
 | Bild & Röhre | Menü-Video (HDMI/CRT), **Bildrand** (Build 113), Röhren-Testbild |
 | Musik & Ton | Musik, **Musik-Quelle** (eigene MP3s oder Internetradio), Lautstärke, Navigationstöne, Laufschrift, Equalizer |
@@ -1475,8 +1476,9 @@ noch einmal nach; neue Bilder erscheinen dann von selbst.
 
 ## 8g. Themes/Farbschemata
 
-Im System-Menü: "Farbschema" schaltet der Reihe nach zwischen drei
-Farbschemata um - Dunkel (Standard), Hell und Retro-Grün. Die
+Im System-Menü: "Farbschema" schaltet der Reihe nach durch die
+Farbschemata - Dunkel (Standard), Hell, Retro-Grün, seit Build 491 auch
+Nachtblau, Kino, Neon, Papier und Bernstein. Die
 Pro-System-Akzentfarben bleiben dabei bewusst unverändert, nur
 Hintergrund/Text/Panel wechseln.
 
@@ -1998,8 +2000,7 @@ vergleicht 18 Kombinationen bitgenau, `diag_lightpath.py` 34 weitere.
 
 ## 8g-2. Eigenes Farbschema: speichern und bearbeiten
 
-Unter *Aussehen* stehen zwei weitere Punkte zum Farbschema (der erste
-in *Erweitert*):
+Unter *Aussehen → Erweitert* stehen zwei weitere Punkte zum Farbschema:
 
 | Menüpunkt | Aktion | Was er tut |
 |---|---|---|
@@ -2016,7 +2017,7 @@ und aktivieren*.
 **Im Browser (Build 412):** Verwaltung (siehe 13j), Reiter **Farben**.
 Dort gibt es für jede der sechs Farben einen Farbwähler und das Feld für
 `#rrggbb`, dazu *Einfarbig*. Mit *Ausgehen von* übernimmst du ein Schema
-als Grundlage (Dunkel, Hell, Retro-Grün, freigeschaltete geheime, das
+als Grundlage (die mitgelieferten, freigeschaltete geheime, das
 eigene). Die **Vorschau** folgt jeder Änderung, und bei zu wenig Kontrast
 (unter 3:1, etwa Text auf Hintergrund) steht eine Warnung darunter.
 *Speichern und einschalten* zeigt es gleich am Fernseher, *Nur speichern*
@@ -2024,6 +2025,34 @@ legt es als „Eigenes“ ab. **Exportieren** lädt das Schema als
 `dragend_farbschema.json` herunter, **Importieren** lädt so eine Datei
 wieder ins Formular – zum Tauschen mit Freunden. Gespeichert wird in
 dieselbe Datei wie am Fernseher, `/media/fat/frontend/theme_eigen.json`.
+
+---
+
+## 8g-3. Layout-Pakete (seit Build 491)
+
+*System → Aussehen → Layout-Pakete* setzt Farbschema, Ansicht der
+Hauptseite, Ansicht der Spielelisten und Feinheiten auf einmal. Du
+probierst sie auf deiner echten Hauptseite an: **Links/Rechts** wechselt,
+**A** nimmt das Paket, **B** stellt alles zurück. Vorher wird nichts
+gespeichert.
+
+| Paket | Farben | Hauptseite | Spielelisten |
+|---|---|---|---|
+| Dragend klassisch | Dunkel | Liste | Liste |
+| Kachelwand | Nachtblau | Kachelwand | Raster |
+| Kino | Kino | Karussell | Coverflow |
+| Spielhalle | Neon | Kachelwand | Galerie |
+| Spieleheft | Papier | Dashboard | Galerie |
+| Handheld | Retro-Grün | Raster | Raster |
+| Terminal | Bernstein | Liste | Liste, ohne Feinheiten |
+
+Kachelwand, Dashboard, Karussell und Coverflow gibt es nur auf HDMI. Auf
+der Röhre bekommst du dafür Raster oder Galerie.
+
+Hast du dir vorher selbst etwas eingestellt, merkt Dragend es sich. Es
+steht danach als **Mein Aussehen** an erster Stelle der Auswahl.
+Hintergrundbild, Schrift, Reihenfolge und Musik ändert ein Paket nie.
+Alle Teile lassen sich danach wie gewohnt einzeln umstellen.
 
 ---
 
@@ -5872,6 +5901,7 @@ passiert …"), und er ändert sich nicht mit der Sprache.
 
 | Menüpunkt | Aktion |
 |---|---|
+| Layout-Pakete (seit Build 491, Abschnitt 8g-3) | `pakete` |
 | Farbschema | `theme` |
 | Eigenes Farbschema bearbeiten | `theme_eigen_bearbeiten` |
 | Hintergrundbild | `hintergrund` |

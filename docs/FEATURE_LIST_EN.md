@@ -38,8 +38,8 @@ names show the current state and move on to the next.
 
 ### Appearance (10 entries)
 
+- `Layout packages: pick a ready-made look`
 - `Color theme: Dark (default)`
-- `Edit your own colour scheme`
 - `Background: none chosen`
 - `Font: Dragend's own`
 - `Fine details: ON`
@@ -49,9 +49,10 @@ names show the current state and move on to the next.
 - `Christmas decoration: automatic (Dec 1 - Jan 6)`
 - `Loading screen: ON`
 
-### Appearance → Advanced (4 entries)
+### Appearance → Advanced (5 entries)
 
 - `Save colours as your own scheme`
+- `Edit your own colour scheme`
 - `Boot logo: Dragend`
 - `MiSTer background: MiSTer's own`
 - `Shadow mask: none chosen`
@@ -217,7 +218,7 @@ in question.
 
 - `Help / overview`
 - `Presentation`
-- `Dragend v5.5 - Build 490`
+- `Dragend v5.5 - Build 491`
 - `Secrets`
 - `Credits`
 
@@ -516,6 +517,7 @@ listed here, by the name of the module in the source code.
 - **osd_belegung** - Read the pad layout from MiSTer's OSD ("Define joypad buttons") (build 395)
 - **osd_paket** - Set up, update and remove the Dragend OSD (beta, build 467)
 - **padtest** - The controller test under System -> Input & language (build 335)
+- **pakete** - Layout packages: ready-made looks (build 491)
 - **pc_dateien** - Files on the SD card, USB drive and network drive, for Dragend PC (build 478)
 - **pc_erfolge** - RetroAchievements for Dragend PC (build 480)
 - **pc_lesen** - Game manuals and magazine reviews for Dragend PC (build 480)

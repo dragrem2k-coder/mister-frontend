@@ -950,6 +950,34 @@ THEMES = {
         # angelegt, dort bleibt die Systemfarbe unveraendert bunt.
         "monochrome": True,
     },
+    # Build 491: die Farben der Layout-Pakete (fe/pakete.py), auch einzeln
+    # waehlbar. Neue Namen auch in fe/menu.py eintragen.
+    "nacht": {
+        "C_BG": (8, 14, 30), "C_PANEL": (18, 28, 54),
+        "C_TEXT": (222, 232, 250), "C_DIM": (128, 146, 184),
+        "C_TITLE": (255, 255, 255), "C_ACCENT": (64, 156, 255),
+    },
+    "kino": {
+        "C_BG": (10, 8, 8), "C_PANEL": (32, 23, 22),
+        "C_TEXT": (238, 228, 216), "C_DIM": (152, 136, 126),
+        "C_TITLE": (255, 236, 200), "C_ACCENT": (214, 62, 48),
+    },
+    "neon": {
+        "C_BG": (18, 8, 28), "C_PANEL": (38, 18, 58),
+        "C_TEXT": (240, 228, 250), "C_DIM": (164, 134, 186),
+        "C_TITLE": (90, 240, 255), "C_ACCENT": (255, 60, 160),
+    },
+    "papier": {
+        "C_BG": (244, 238, 224), "C_PANEL": (228, 219, 200),
+        "C_TEXT": (44, 36, 28), "C_DIM": (108, 94, 76),
+        "C_TITLE": (24, 18, 12), "C_ACCENT": (176, 72, 24),
+    },
+    "bernstein": {
+        "C_BG": (18, 11, 3), "C_PANEL": (34, 22, 7),
+        "C_TEXT": (255, 184, 76), "C_DIM": (172, 116, 44),
+        "C_TITLE": (255, 214, 130), "C_ACCENT": (255, 166, 30),
+        "monochrome": True,
+    },
     "secret_gold": {   # Geheimes Theme (Nutzerwunsch: "Easter Egg
         # System") - Gold/Violett, angelehnt an klassische
         # Arcade-Automaten-Kunst statt an ein reales Spiel (Urheberrecht).
@@ -1017,7 +1045,8 @@ THEMES = {
         "C_TITLE": (255, 255, 255), "C_ACCENT": (140, 90, 230),
     },
 }
-THEME_ORDER = ["dark", "light", "green"]
+THEME_ORDER = ["dark", "light", "green", "nacht", "kino", "neon", "papier",
+               "bernstein"]
 
 # ======================================================================
 # DAS EIGENE FARBSCHEMA (Build 171)
@@ -1180,13 +1209,17 @@ SECRET_THEME_META = {
 # hier also gefahrlos direkt gezeigt werden, sobald es aktiv ist,
 # statt fuer immer geheimnisvoll zu bleiben.
 THEME_NAMES_DE = {"dark": "Dunkel (Standard)", "light": "Hell",
-                  "green": "Retro-Gruen", "secret_gold": "Gold (geheim)",
+                  "green": "Retro-Gruen", "nacht": "Nachtblau",
+                  "kino": "Kino", "neon": "Neon", "papier": "Papier",
+                  "bernstein": "Bernstein", "secret_gold": "Gold (geheim)",
                   # Build 171 - EIN fester Name, siehe THEME_EIGEN_NAME.
                   # Dieselbe Zeile steht in fe/menu.py; dass beide
                   # uebereinstimmen, prueft tools/test_theme_eigen.py.
                   "eigen": "Eigenes"}
 THEME_NAMES_EN = {"dark": "Dark (default)", "light": "Light",
-                  "green": "Retro Green", "secret_gold": "Gold (secret)",
+                  "green": "Retro Green", "nacht": "Midnight Blue",
+                  "kino": "Cinema", "neon": "Neon", "papier": "Paper",
+                  "bernstein": "Amber", "secret_gold": "Gold (secret)",
                   "eigen": "Custom"}
 # Anzeigename je Geheim-Theme (siehe SECRET_THEME_META oben) - eine
 # Stelle, die sowohl hier als auch in fe/menu.py's eigener, bewusst
@@ -2836,6 +2869,7 @@ class Frontend:
         # mit dem bestehenden Fusszeilen-Mechanismus.
         self._prominent_message = None
         self._prominent_message_until = 0.0
+        self._prominent_unten = False   # Build 491: Kasten am unteren Rand
         # Einmal-Schalter: erzwingt beim naechsten Zeichnen den vollen,
         # sicheren Aufbau statt eines leichten Teil-Redraws. Wird gesetzt,
         # wenn eine BILDSCHIRMFUELLENDE Ueberlagerung verschwindet, deren
@@ -9829,13 +9863,17 @@ class Frontend:
         text = self._prominent_message
         pad_x, pad_y = 16 * s, 10 * s
         maxc = max(10, (W - 4 * pad_x) // (8 * s))
-        lines = self._wrap(text, maxc, max_lines=3)
+        # Build 491: "\n" trennt feste Zeilen (Layout-Pakete)
+        lines = [z for teil in text.split("\n")
+                 for z in self._wrap(teil, maxc, max_lines=3)
+                 ][:4 if self._prominent_unten else 3]
         line_h = 12 * s
         text_w = max(len(ln) for ln in lines) * 8 * s
         box_w = min(W - 16 * s, text_w + 2 * pad_x)
         box_h = len(lines) * line_h + 2 * pad_y
         box_x = (W - box_w) // 2
-        box_y = oy + 55 * s
+        box_y = fb.height - oy // 2 - box_h if self._prominent_unten \
+            else oy + 55 * s
         fb.rect_rounded(box_x, box_y, box_w, box_h, C_PANEL)
         # Rahmen: vier duenne Linien in Akzentfarbe statt einer vollen
         # zweiten rect_rounded() (die wuerde das Panel darunter komplett
@@ -31378,6 +31416,91 @@ class Frontend:
             tabelle = fb_schrift_laden(pfad)
         self.fb.schrift_setzen(tabelle)
 
+    # ------------------------------------------------------------------
+    # BUILD 491: LAYOUT-PAKETE (fe/pakete.py)
+    # ------------------------------------------------------------------
+    PAKETE_RUHE = 0.4      # so oft nachzeichnen, bis die Bilder da sind
+    PAKETE_BILDER = 8
+
+    def _aussehen(self):
+        return (current_theme_name(), ansicht_haupt_lesen(), ansicht_lesen(),
+                bool(feinheiten_an()))
+
+    def _aussehen_zeigen(self, stand, merken=False):
+        """Ein Aussehen auf den Schirm bringen. Beim Anprobieren wird
+        nichts geschrieben, erst mit merken=True: dann auf denselben Wegen
+        wie die einzelnen Menuepunkte."""
+        global FEIN
+        thema, haupt, liste, fein = stand
+        apply_theme(thema)
+        FEIN = fein
+        if merken:
+            _theme_datei_schreiben(thema)
+            if bool(feinheiten_an()) != fein:
+                toggle_feinheiten()
+            self.ansicht_setzen(liste, merken=True)
+        self.ansicht_haupt_setzen(haupt, merken=merken)
+        self.fb._rowcache.clear()
+        self.fb._rectcache.clear()
+        self.fb.mark_full_redraw()
+        self._force_full_redraw = True
+
+    def pakete_bildschirm(self):
+        """System -> Aussehen -> Layout-Pakete: auf der echten Hauptseite
+        anprobieren. Links/Rechts wechselt, A nimmt, B stellt alles zurueck.
+        Liefert den Namen des genommenen Pakets oder None."""
+        import fe.pakete as PAKETE
+        vorher = self._aussehen()
+        sitzung = getattr(self, "_ansicht_haupt", None)
+        hd = self.fb.height >= 720
+        wahl = [(n, PAKETE.fuer_schirm(s, hd))
+                for n, s in PAKETE.auswahl(vorher, THEMES)]
+        hier = PAKETE.fuer_schirm(vorher, hd)
+        i = next((k for k, (_n, s) in enumerate(wahl) if s == hier), 0)
+        platz = self.page, self.nav_path
+        genommen = None
+        self.page, self.nav_path = 0, []
+        self._prominent_unten = True
+        try:
+            neu, bilder = True, 0
+            while genommen is None:
+                name, stand = wahl[i]
+                if neu:
+                    self._aussehen_zeigen(stand)
+                    neu, bilder = False, self.PAKETE_BILDER
+                self.draw(message=t("pakete_zeile", i + 1, len(wahl),
+                                    t("paket_" + name),
+                                    t("ansicht_" + stand[2]).split(" (")[0]),
+                          prominent=True, prominent_duration=3600.0)
+                act = self.inp.read_action(
+                    timeout=self.PAKETE_RUHE if bilder else None)
+                if act is None:
+                    bilder = max(0, bilder - 1)
+                elif act in ("left", "right", "up", "down"):
+                    i = (i + (1 if act in ("right", "down") else -1)
+                         ) % len(wahl)
+                    neu = True
+                elif act in ("select", "ok"):
+                    genommen = name
+                elif act in ("back", "exit"):
+                    break
+        finally:
+            self._prominent_message, self._prominent_unten = None, False
+            self.page, self.nav_path = platz
+            if genommen is None:
+                self._aussehen_zeigen(vorher)
+                self._ansicht_haupt = sitzung
+        if genommen is not None:
+            if genommen != PAKETE.EIGENES:
+                PAKETE.eigenes_merken(vorher)
+            # Das eigene Aussehen kommt zurueck, wie es war - auch mit
+            # Ansichten, die dieser Schirm nicht zeigt.
+            stand = dict(PAKETE.auswahl(vorher, THEMES))[genommen] \
+                if genommen == PAKETE.EIGENES else wahl[i][1]
+            self._aussehen_zeigen(stand, merken=True)
+            LOG("Layout-Paket: %s" % genommen)
+        return genommen
+
     def hintergrund_bildschirm(self):
         """Das eigene Hintergrundbild waehlen (Build 235).
 
@@ -41392,6 +41515,18 @@ class Frontend:
                             # wird selten geoeffnet.
                             cycle_ziehung_spannung()
                             self._refresh_system_category()
+                        elif kind == "pakete":
+                            # Build 491: Layout-Pakete anprobieren
+                            try:
+                                self.pakete_bildschirm()
+                            except Exception:            # noqa: BLE001
+                                LOG("pakete_bildschirm CRASH:\n"
+                                    + traceback.format_exc())
+                                self._prominent_message = None
+                            self._refresh_system_category()
+                            self._force_full_redraw = True
+                            self.draw()
+                            continue
                         elif kind == "theme":
                             cycle_theme()
                             self._refresh_system_category()

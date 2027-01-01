@@ -336,9 +336,16 @@ TEXTE = {
         "[Menu] block in MiSTer.ini (with a backup). If no button is pressed "
         "for 20 seconds after the change, Dragend switches back by itself.",
         "HDMI", None),
+    "pakete": (
+        "Layout packages",
+        "Seven ready-made combinations of colors and views, tried on right "
+        "on the main page. Left and right switch, A takes it, B puts "
+        "everything back. Your previous look stays in the selection.",
+        None, None),
     "theme": (
         "Color theme",
-        "Goes through the colour themes: dark, light, retro green, your own "
+        "Goes through the colour themes: dark, light, retro green, midnight "
+        "blue, cinema, neon, paper, amber, your own "
         "and the secret ones you have unlocked. The accent colours of the "
         "systems stay.",
         "dark", None),
