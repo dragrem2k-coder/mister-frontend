@@ -117,6 +117,16 @@ def programmdateien(ordner=None, scripts=None, script_namen=None):
         kandidaten = glob.glob(os.path.join(scripts, "Frontend_*.sh"))
     else:
         kandidaten = [os.path.join(scripts, n) for n in script_namen]
+    # Build 493: Die selten gebrauchten liegen in frontend/skripte/
+    # (fe/skripte.py). Gesichert werden sie wie bisher als Scripts/...,
+    # dann findet sie auch eine aeltere Fassung wieder.
+    ablage = os.path.join(ordner, "skripte")
+    da = set(os.path.basename(p) for p in kandidaten if os.path.isfile(p))
+    kandidaten = [p for p in kandidaten if os.path.basename(p) in da]
+    for p in glob.glob(os.path.join(ablage, "*.sh")):
+        n = os.path.basename(p)
+        if n not in da and (script_namen is None or n in script_namen):
+            kandidaten.append(p)
     for p in kandidaten:
         raus.append(("Scripts/" + os.path.basename(p), p))
     return sorted(set((a, p) for a, p in raus

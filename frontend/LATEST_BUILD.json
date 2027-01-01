@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-492",
-  "summary": "Einfache Ansicht fürs Systemmenü: nur die wichtigsten Punkte in sechs Ordnern. Ein- und ausschalten ganz unten unter System. Auf neuen Karten ist sie an.",
-  "details": "BUILD 492. Unter System gibt es die einfache Ansicht: 36 wichtige Punkte in sechs Ordnern statt rund 150 in fünfzehn. „Alle Einstellungen zeigen“ bringt den Rest zurück, ausgeblendete Einstellungen wirken weiter, und „Einstellung suchen“ findet immer alles. Auf neuen Karten ist sie an, wer Dragend schon benutzt, sieht weiter alles."
+  "build_id": "2026-11-28-493",
+  "summary": "Neue Kurzanleitung auf zwei Seiten. Im MiSTer-Menü stehen unter Scripts nur noch sieben Skripte von Dragend statt fünfzehn. Die übrigen laufen weiter, liegen aber in einem eigenen Ordner.",
+  "details": "BUILD 493. Die Kurzanleitung zeigt auf zwei Seiten das Nötigste: einrichten, Spiele dazulegen, Tasten, Einstellungen und was hilft, wenn etwas nicht klappt (deutsch und englisch, als PDF). Selten gebrauchte Skripte räumt Dragend beim Start nach frontend/skripte, Skripte anderer Projekte bleiben liegen. Die Hinweise in der Einrichtung nennen jetzt den richtigen Weg. Dragend PC 2.6 kennt den neuen Ordner beim Prüfen der Karte."
 }

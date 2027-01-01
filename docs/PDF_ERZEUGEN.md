@@ -1,26 +1,30 @@
 # Die PDFs neu erzeugen
 
-Achtzehn PDFs, neun Anleitungen in zwei Sprachen. Jede hat eine HTML-Quelle im
+Zwanzig PDFs, zehn Anleitungen in zwei Sprachen. Jede hat eine HTML-Quelle im
 selben Ordner. **Änderungen gehören in die Quelle, nicht in die PDF.**
 
 ## Die Anleitung für den Anfang und OBS (seit Build 480)
 
 | PDF | Quelle, erzeugt | Inhalt |
 |---|---|---|
+| `Dragend_Kurzanleitung.pdf` | `kurzanleitung_source.html` | das Nötigste auf genau zwei Seiten (seit Build 493) |
+| `Dragend_Quick_Guide_EN.pdf` | `quick_guide_source_en.html` | dasselbe auf Englisch |
 | `Dragend_mit_dem_PC.pdf` | `dragend_mit_dem_pc_source.html` | von der leeren SD-Karte bis zum fertigen MiSTer |
 | `Dragend_with_the_PC_EN.pdf` | `dragend_with_the_pc_source_en.html` | dasselbe auf Englisch |
 | `Dragend_OBS_Einrichtung_DE.pdf` | `obs_source.html` | Stream-Overlay und Szenenwechsel |
 | `Dragend_OBS_Setup_EN.pdf` | `obs_source_en.html` | dasselbe auf Englisch |
 
-Alle vier kommen aus `tools/pc_anleitung_erzeugen.py`. Dort steht jeder Satz
+Alle sechs kommen aus `tools/pc_anleitung_erzeugen.py`. Dort steht jeder Satz
 deutsch und englisch nebeneinander, die Versionen holt es sich selbst.
 `tools/test_doku_englisch.py` merkt, wenn die HTML-Dateien nicht dazu passen.
 
 ```bash
-python3 tools/pc_anleitung_erzeugen.py       # -> vier HTML-Dateien
+python3 tools/pc_anleitung_erzeugen.py       # -> sechs HTML-Dateien
 
 CHROME=chromium   # oder der Pfad zu deinem Chromium/Chrome
-for p in dragend_mit_dem_pc_source:Dragend_mit_dem_PC \
+for p in kurzanleitung_source:Dragend_Kurzanleitung \
+         quick_guide_source_en:Dragend_Quick_Guide_EN \
+         dragend_mit_dem_pc_source:Dragend_mit_dem_PC \
          dragend_with_the_pc_source_en:Dragend_with_the_PC_EN \
          obs_source:Dragend_OBS_Einrichtung_DE \
          obs_source_en:Dragend_OBS_Setup_EN \

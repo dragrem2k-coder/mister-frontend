@@ -113,7 +113,7 @@ try:
     check("die betroffene Datei auch",
           "fe/settings.py" in text)
     check("und der Weg, der wirklich hilft",
-          "Frontend_Update.sh" in text)
+          "Frontend_Install.sh" in text)
     check("Rueckgabewert 1, damit das Start-Script es merkt",
           erg.returncode == 1, erg.returncode)
 finally:

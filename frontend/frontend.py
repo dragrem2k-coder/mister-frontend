@@ -129,11 +129,10 @@ def _fe_import_haken(typ, wert, spur):
               "passende %s)." % datei,
               "",
               "Behoben mit einer VOLLSTAENDIGEN Installation:",
-              "  /media/fat/Scripts/Frontend_Update.sh",
+              "  /media/fat/Scripts/Frontend_Install.sh",
               "",
-              "Hilft das nicht, liegt auf der Karte ein gemischter",
-              "Stand - dann Frontend_Install.sh noch einmal laufen",
-              "lassen, das holt alle Dateien neu.",
+              "Im MiSTer-Menue: Scripts -> Frontend_Install.",
+              "Das holt alle Dateien neu.",
               ""):
         print(z)
     # Zusaetzlich ins Log, damit es auch der findet, der den Bildschirm
@@ -415,6 +414,7 @@ from fe.systems import GAME_SYSTEMS, OPTIONAL_GAME_SYSTEMS, system_display_name
 import fe.cores as CORES
 # Build 329: das Gimmick unter System -> Info (Invade-a-Load).
 import fe.gimmick as GIMMICK
+import fe.skripte as SKRIPT_ORT   # Build 493: der Ordner Scripts
 import fe.computer as COMPUTER
 import fe.arcade as ARCADE
 import fe.attract_spiel as ATTRACT_SPIEL
@@ -2042,6 +2042,11 @@ class Frontend:
         # Build 485: das Schild "Hybrid & Ports", vor dem ersten Bild
         if HYBRIDE.abzeichen_erneuern(SYSART_BASE):
             LOG("Abzeichen Hybrid & Ports erneuert")
+        # Build 493: selten gebrauchte Skripte nach frontend/skripte/,
+        # bevor das Systemmenue den Ordner Scripts auflistet
+        _n = SKRIPT_ORT.aufraeumen()
+        if _n:
+            LOG("Scripts aufgeraeumt: %d Skripte verschoben" % _n)
         self._im_start = False
         # Build 264: beim naechsten Nachfassen NICHT erst nachsehen,
         # sondern in jedem Fall wischen. Siehe _konsole_aufraeumen().
@@ -25603,6 +25608,7 @@ class Frontend:
         ist das dadurch nicht sauber. run_core()/back_to_frontend()
         machen diesen Wechsel bereits an vergleichbarer Stelle -
         run_script() hatte ihn bisher NICHT."""
+        path = SKRIPT_ORT.finden(path)         # Build 493
         self._rueckkehr_wache_stoppen()     # Build 363
         # Build 459: am Ende erst die Textfarbe zuruecksetzen (dialog laesst
         # sie manchmal dunkel stehen), ein paar Zeilen Luft fuer die Tafel
@@ -43225,7 +43231,7 @@ def _fe_paket_pruefen():
         "Betrieb abstuerzen - typischerweise erst bei einem Tastendruck.",
         "",
         "Behoben mit einer vollstaendigen Installation:",
-        "  /media/fat/Scripts/Frontend_Update.sh",
+        "  /media/fat/Scripts/Frontend_Install.sh",
         "",
     ]
     for z in zeilen:

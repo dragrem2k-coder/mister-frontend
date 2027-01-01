@@ -993,9 +993,9 @@ TRANSLATIONS = {
         "de": "Alle %d Spiele waren schon dran. Die Liste merkt sich "
               "jeden Start."},
     "zufallszock_pool_keine_spiele": {
-        "en": "No games found. Scan the game list first (System - Rescan game list).",
+        "en": "No games found. Scan the game list first (System > Games & cores > Rescan game list).",
         "de": "Keine Spiele gefunden. Bitte zuerst die Spieleliste einlesen "
-              "(System - Spieleliste neu einlesen)."},
+              "(System > Spiele & Cores > Spieleliste neu einlesen)."},
     "zufallszock_reset_option": {
         "en": "Reset list", "de": "Liste zurücksetzen"},
     "zufallszock_reset_done": {
@@ -1063,8 +1063,8 @@ TRANSLATIONS = {
     "wizard_timezone_current": {"en": "Current: %s -> change", "de": "Aktuell: %s -> ändern"},
     "wizard_continue_option": {"en": "Continue", "de": "Weiter"},
     "wizard_download_now": {"en": "Download now", "de": "Jetzt herunterladen"},
-    "wizard_download_skip": {"en": "Skip (can be done later from Scripts)",
-                             "de": "Überspringen (später jederzeit über Scripts möglich)"},
+    "wizard_download_skip": {"en": "Skip (can be done later under System)",
+                             "de": "Überspringen (später jederzeit unter System möglich)"},
     "wizard_scan_patience": {
         "en": "If you have a lot of ROMs, this can take a while - that's normal, not frozen.",
         "de": "Bei vielen ROMs kann das etwas dauern - das ist normal, kein Einfrieren."},
@@ -2958,8 +2958,8 @@ TRANSLATIONS = {
     "wizard_step_wertungen": {"en": "Ratings", "de": "Wertungen"},
     "wizard_wertungen_1": {"en": "Rate your games like a magazine: fun in percent, plus graphics and sound if you like.",
                            "de": "Bewerte deine Spiele wie früher im Heft: Spielspaß in Prozent, auf Wunsch dazu Grafik und Sound."},
-    "wizard_wertungen_2": {"en": "You can switch it on or off any time under System - Statistics & achievements.",
-                           "de": "Ein- und ausschalten kannst du es jederzeit unter System - Statistiken & Erfolge."},
+    "wizard_wertungen_2": {"en": "You can switch it on or off any time under System > Statistics & achievements.",
+                           "de": "Ein- und ausschalten kannst du es jederzeit unter System > Statistiken & Erfolge."},
     "wizard_wertungen_ja": {"en": "Yes, rate my games", "de": "Ja, Spiele bewerten"},
     "wizard_wertungen_nein": {"en": "No thanks", "de": "Nein, danke"},
     # --- Build 347: Wertungen, zweite Stufe ---

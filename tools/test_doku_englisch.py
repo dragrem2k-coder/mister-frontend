@@ -64,6 +64,7 @@ def pdftext(name):
 
 
 PAARE = {
+    "Dragend_Kurzanleitung": "Dragend_Quick_Guide_EN",
     "Dragend_mit_dem_PC": "Dragend_with_the_PC_EN",
     "Dragend_OBS_Einrichtung_DE": "Dragend_OBS_Setup_EN",
     "Dragend_System_erklaert": "Dragend_System_explained_EN",

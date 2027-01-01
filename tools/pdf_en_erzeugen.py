@@ -20,6 +20,7 @@ DOCS = os.path.join(_REPO, "docs")
 
 # PDF -> (Quelle, Text der Fusszeile oder None: Fuss steht in der Seite)
 PDFS = {
+    "Dragend_Quick_Guide_EN": ("quick_guide_source_en", None),
     "Dragend_with_the_PC_EN": ("dragend_with_the_pc_source_en", None),
     "Dragend_OBS_Setup_EN": ("obs_source_en", None),
     "Dragend_Town_Setup_EN": ("town_setup_source_en", "Dragend Town – Setup"),

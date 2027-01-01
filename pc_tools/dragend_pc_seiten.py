@@ -69,9 +69,9 @@ TEXTE = {
         "Aktualisieren vergleichen.",
         "pr_dateien_gut": "Alle Dateien von Dragend sind heil.",
         "pr_dateien_fehlen": "%s Dateien fehlen: %s. Am MiSTer lädt Scripts → "
-        "Frontend_Install_Remote alles neu.",
+        "Frontend_Install alles neu.",
         "pr_dateien_anders": "%s Dateien sind verändert oder beschädigt: %s. "
-        "Am MiSTer lädt Scripts → Frontend_Install_Remote alles neu.",
+        "Am MiSTer lädt Scripts → Frontend_Install alles neu.",
         "pr_cover_da": "Alle %s Spiele haben ein Cover.",
         "pr_cover_fehlen": "%s von %s Spielen haben kein Cover. „Miniaturen "
         "auf die Karte rechnen“ lädt sie gleich mit.",
@@ -187,9 +187,9 @@ TEXTE = {
         "update.",
         "pr_dateien_gut": "All files of Dragend are intact.",
         "pr_dateien_fehlen": "%s files are missing: %s. On the MiSTer, "
-        "Scripts → Frontend_Install_Remote loads everything again.",
+        "Scripts → Frontend_Install loads everything again.",
         "pr_dateien_anders": "%s files are changed or damaged: %s. On the "
-        "MiSTer, Scripts → Frontend_Install_Remote loads everything again.",
+        "MiSTer, Scripts → Frontend_Install loads everything again.",
         "pr_cover_da": "All %s games have a cover.",
         "pr_cover_fehlen": "%s of %s games have no cover. “Compute "
         "thumbnails onto the card” downloads them as well.",

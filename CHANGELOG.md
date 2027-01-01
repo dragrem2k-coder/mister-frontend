@@ -13,6 +13,18 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Kurzanleitung auf zwei Seiten.** Einrichten, Spiele dazulegen, Tasten, Einstellungen
+  und was hilft, wenn etwas nicht klappt:
+  [Kurzanleitung (PDF)](docs/Dragend_Kurzanleitung.pdf), auch auf
+  [Englisch](docs/Dragend_Quick_Guide_EN.pdf) (Build 493).
+- **Der Ordner Scripts ist aufgeräumt.** Im MiSTer-Menü stehen von Dragend nur noch
+  sieben Skripte statt fünfzehn. Die übrigen liegen jetzt in `frontend/skripte` und laufen
+  weiter wie bisher. Skripte anderer Projekte bleiben, wo sie sind. Mit der Datei
+  `frontend/skripte_alle` kommen alle zurück (Build 493).
+- **Die Einrichtung nennt die richtigen Wege.** Bei den Covern, den Spieldaten und den
+  Wertungen stand ein Ort, den es in der einfachen Ansicht nicht gibt (Build 493).
+- **Dragend PC 2.6:** *Karte prüfen* kennt den neuen Ordner. Version 2.5 meldet die
+  aufgeräumten Skripte ab Build 493 als fehlend, das ist dann ein Fehlalarm.
 - **Das Systemmenü hat eine einfache Ansicht.** Sie zeigt nur die 36 wichtigsten Punkte
   in sechs Ordnern. *Alle Einstellungen zeigen* bringt den Rest zurück, *Einfache
   Ansicht* ganz unten unter *System* blendet ihn wieder aus. Ausgeblendete Einstellungen

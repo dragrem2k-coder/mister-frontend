@@ -134,7 +134,8 @@ WEGE = {
     "pl_rando": "sys_einf_games", "pl_cover": "sys_einf_games",
     "skripte_kaputt": "sys_einf_system", "pl_ausstieg_art": None,
     "pl_ausstieg_gewaehlt": None, "zz_keine_spiele": None,
-    "rl_korb_erklaerung": None,
+    "rl_korb_erklaerung": None, "wizard_wertungen_2": None,
+    "zufallszock_pool_keine_spiele": "sys_einf_games",
 }
 _WEG = re.compile(r"System(\s*(?:->|→|>)\s*)")
 # So heisst der Unterordner einer Gruppe, sonst "sys_mehr" (Erweitert)

@@ -645,7 +645,7 @@ if [ "$WANT_STREAM" -eq 1 ]; then
     say "  Aktiviert (wirkt ab dem naechsten Frontend-Start)."
 else
     say "  Nicht aktiviert."
-    say "  Spaeter einschalten: OSD -> Scripts -> Frontend_Stream_Toggle"
+    say "  Spaeter einschalten: in Dragend unter System -> Netzwerk & Stream"
 fi
 
 # ------------------------------------------------------------

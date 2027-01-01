@@ -59,6 +59,10 @@ def _crc(pfad):
     return c
 
 
+# Nur fuer sehr alte Installer im Paket, Frontend_Update.sh loescht es selbst
+VERALTET = "Scripts/update_frontend.sh"
+
+
 def dateien_vergleichen(wurzel, z, stopp=lambda: False):
     """Jede Datei des Pakets gegen die Karte: -> (fehlen, anders).
     "vorhandene behalten" heisst: Der Nutzer darf sie getauscht haben."""
@@ -68,6 +72,13 @@ def dateien_vergleichen(wurzel, z, stopp=lambda: False):
         if stopp():
             break
         p = os.path.join(wurzel, *rel.split("/"))
+        if rel.startswith("Scripts/") and not os.path.isfile(p):
+            # Seit Build 493 raeumt Dragend selten gebrauchte Skripte nach
+            # frontend/skripte (fe/skripte.py)
+            if rel == VERALTET:
+                continue
+            p = os.path.join(wurzel, "frontend", "skripte",
+                             rel.split("/")[1])
         if not os.path.isfile(p):
             fehlen.append(rel)
         elif not behalten and not (

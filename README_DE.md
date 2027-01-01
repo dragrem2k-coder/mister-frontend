@@ -3,6 +3,7 @@
 **Von Dragrem2K**, mit Beiträgen von **TheRealSuTefan** und **Dfense**.
 
 🇬🇧 **[English version](README.md)** · 📖 [Handbuch](docs/HANDBUCH.md) ·
+⚡ **[Kurzanleitung, zwei Seiten (PDF)](docs/Dragend_Kurzanleitung.pdf)** ·
 🔰 **[Dragend mit dem PC einrichten (PDF)](docs/Dragend_mit_dem_PC.pdf)** ·
 🧭 [Das Systemmenü erklärt (PDF)](docs/Dragend_System_erklaert.pdf) ·
 📝 [Changelog](CHANGELOG.md)
@@ -11,7 +12,7 @@ Ein Spiele-Browser für den MiSTer FPGA: Boxart, Spielinfos, Gamepad- und
 Tastatursteuerung, Hintergrundmusik, CRT und HDMI gleichwertig. Reines
 Standard-Python, keine einzige zusätzliche Abhängigkeit auf dem MiSTer.
 
-**⬇ Am einfachsten mit dem PC:** [Dragend PC](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.5)
+**⬇ Am einfachsten mit dem PC:** [Dragend PC](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.6)
 laden, SD-Karte einstecken, *Dragend auf die Karte bringen* drücken. Die
 [Anleitung](docs/Dragend_mit_dem_PC.pdf) zeigt jeden Schritt, auch mit einer leeren Karte.
 
@@ -253,8 +254,8 @@ Mehr dazu im [Handbuch, Abschnitt 3b](docs/HANDBUCH.md#3b-dragend-osd-beta-build
 
 ### Zusatzprogramm für Windows: Dragend PC
 
-**[Dragend-PC.exe herunterladen](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.5)** – Dragend PC hat ein **eigenes
-Release** (*Dragend PC pc-v2.5*), getrennt von Dragend selbst: unter
+**[Dragend-PC.exe herunterladen](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.6)** – Dragend PC hat ein **eigenes
+Release** (*Dragend PC pc-v2.6*), getrennt von Dragend selbst: unter
 *Releases* das mit „pc-v“ im Namen. Eine einzelne Datei, ohne Installation.
 
 <p align="center">
@@ -377,7 +378,7 @@ Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
 | **Für Streamer** | **Tasten-Anzeige** mit einem Pad im Stil des Systems, **Timer** und **Todeszähler** je Spiel, bedient am Handy oder am Pad, und der **Twitch-Chat** entscheidet im Zufalls-Zock, was gespielt wird |
 | **Uhrzeit** | MiSTer hat keine Batterieuhr; das Frontend holt die Zeit per SNTP, die Zeitzone stellst du einmal in halben Stunden ein |
 | **Miniaturen vorbereiten** | Cover einmalig vorberechnen, damit nichts mehr nachlädt |
-| **Dragend PC** | Zusatzprogramm für Windows: Dragend auf die SD-Karte bringen, eine neue Karte vorbereiten, Karte prüfen, Miniaturen am PC rechnen, Spielstände sichern (auch übers Netz), Cover tauschen, Cover- und ROM-Ordner hochladen, Dateien auf dem MiSTer verwalten, update_all starten, ROMs patchen, RetroAchievements ansehen, Spielanleitungen lesen, das Stream-Overlay bedienen, Dragend Town, Statistik — [Download: eigenes Release pc-v2.5](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.5) (`pc_tools/`) |
+| **Dragend PC** | Zusatzprogramm für Windows: Dragend auf die SD-Karte bringen, eine neue Karte vorbereiten, Karte prüfen, Miniaturen am PC rechnen, Spielstände sichern (auch übers Netz), Cover tauschen, Cover- und ROM-Ordner hochladen, Dateien auf dem MiSTer verwalten, update_all starten, ROMs patchen, RetroAchievements ansehen, Spielanleitungen lesen, das Stream-Overlay bedienen, Dragend Town, Statistik — [Download: eigenes Release pc-v2.6](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.6) (`pc_tools/`) |
 | **Dragend Town** | Chat und Post am Fernseher, seit Build 477 auch ohne Discord. Auf Wunsch in Discord melden, was du spielst, RA-Erfolge und Netplay-Suche; mit dem Town-Bot dazu eine Live-Tafel, Bestenlisten, die Tafel am Fernseher, Town-Fenster, Post und gemeinsame Wertungen (Town-Wertung, Meinungskasten, Geschmacksvergleich) (`town_bot/`). Am PC zeigt ein kleines Fenster, wer online ist, und man kann mitschreiben ([`pc_tools/`](pc_tools/README.md)) |
 | **Netplay** | Mit misternetplay übers Internet zusammen spielen (NES, SNES, Game Boy): Einrichten mit dem Pad über die Town oder per Script, offene Räume sehen und beitreten. Spiele verteilt Dragend nicht |
 | **C-Modul** | `libdragend.so` rechnet die Bildskalierung 100-fach schneller. Optional; fehlt sie, rechnet Python weiter |
@@ -429,7 +430,8 @@ Die vollständige Belegung steht in der
 
 | Anleitung | | |
 |---|---|---|
-| **Dragend mit dem PC einrichten** – hier anfangen | [Deutsch](docs/Dragend_mit_dem_PC.pdf) | [English](docs/Dragend_with_the_PC_EN.pdf) |
+| **Kurzanleitung** – das Nötigste auf zwei Seiten | [Deutsch](docs/Dragend_Kurzanleitung.pdf) | [English](docs/Dragend_Quick_Guide_EN.pdf) |
+| **Dragend mit dem PC einrichten** – jeder Schritt mit Bildern | [Deutsch](docs/Dragend_mit_dem_PC.pdf) | [English](docs/Dragend_with_the_PC_EN.pdf) |
 | Das Systemmenü erklärt | [Deutsch](docs/Dragend_System_erklaert.pdf) | [English](docs/Dragend_System_explained_EN.pdf) |
 | Alle Funktionen | [Deutsch](docs/Dragend_Funktionsliste.pdf) | [English](docs/Dragend_Feature_List_EN.pdf) |
 | Dragend Town: für Mitspieler | [Deutsch](docs/Dragend_Town_Mitspieler.pdf) | [English](docs/Dragend_Town_Players_EN.pdf) |

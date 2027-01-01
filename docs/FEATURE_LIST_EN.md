@@ -218,7 +218,7 @@ in question.
 
 - `Help / overview`
 - `Presentation`
-- `Dragend v5.5 - Build 492`
+- `Dragend v5.5 - Build 493`
 - `Secrets`
 - `Credits`
 
@@ -545,6 +545,7 @@ listed here, by the name of the module in the source code.
 - **sicherung** - Backup & move to a new card (build 356)
 - **skript_schutz** - Leave other programs in /media/fat/Scripts alone (build 456)
 - **skript_wache** - Is a script started by MiSTer running right now? (build 398)
+- **skripte** - Tidies the Scripts folder: rarely used scripts move to frontend/skripte (build 493)
 - **snac** - Beta: the buttons of a SNAC pad for the input display
 - **speicherplatz** - Storage overview (build 369)
 - **spielstaende** - Back up game saves (build 369)

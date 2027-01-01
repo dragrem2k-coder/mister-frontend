@@ -13,6 +13,17 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **Quick guide on two pages.** Setting up, adding games, buttons, settings and what helps
+  if something does not work: [Quick guide (PDF)](docs/Dragend_Quick_Guide_EN.pdf), also in
+  [German](docs/Dragend_Kurzanleitung.pdf) (build 493).
+- **The Scripts folder is tidied up.** The MiSTer menu now lists seven of Dragend's scripts
+  instead of fifteen. The others are in `frontend/skripte` and keep working as before.
+  Scripts of other projects stay where they are. The file `frontend/skripte_alle` brings all
+  of them back (build 493).
+- **The setup names the right places.** For covers, game info and ratings it named a place
+  that does not exist in the simple view (build 493).
+- **Dragend PC 2.6:** *Check the card* knows the new folder. From build 493 on, version 2.5
+  reports the tidied scripts as missing, which is a false alarm.
 - **The system menu has a simple view.** It shows only the 36 most important entries in
   six folders. *Show all settings* brings back the rest, *Simple view* at the bottom of
   *System* hides it again. Hidden settings keep working, and *Find a setting* always

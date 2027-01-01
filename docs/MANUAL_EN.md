@@ -232,23 +232,32 @@ history to read up on (`CHANGELOG.md`).
 | frontend/stream_server.py       | /media/fat/frontend/             | Web server for the stream overlay (optional) |
 | frontend/stream_overlay.html    | /media/fat/frontend/             | OBS browser source (optional) |
 | frontend/stream_admin.html      | /media/fat/frontend/             | Stream overlay configuration (optional) |
-| Scripts/Frontend_Install_Remote.sh | /media/fat/Scripts/           | Installation with internet access (downloads from GitHub) |
-| Scripts/Frontend_Install_Offline.sh | /media/fat/Scripts/          | Installation without internet access (from this package) |
+| Scripts/Frontend_Install_Remote.sh | /media/fat/frontend/skripte/ | Installation with internet access (downloads from GitHub) |
+| Scripts/Frontend_Install_Offline.sh | /media/fat/frontend/skripte/ | Installation without internet access (from this package) |
 | Scripts/Frontend_Uninstall.sh   | /media/fat/Scripts/              | Remove everything cleanly, optionally keep your own data |
 | Scripts/Frontend_Install.sh     | /media/fat/Scripts/              | Install/update directly from the MiSTer menu (Option A) |
 | Scripts/Frontend_OSD_Beta.sh    | /media/fat/Scripts/              | Set up or remove the Dragend OSD (beta), see section 3b |
 | dragend_osd/                    | /media/fat/dragend_osd/          | The Dragend OSD (beta), only if you choose it |
 | Scripts/Frontend_Start.sh       | /media/fat/Scripts/              | Start the frontend manually from the MiSTer OSD |
-| Scripts/Frontend_Update.sh      | /media/fat/Scripts/              | Restart cleanly after a file update (1 command instead of several) |
-| Scripts/Frontend_Boxart_Download.sh | /media/fat/Scripts/          | Start the boxart download from the OSD/frontend |
-| Scripts/Frontend_Gameinfo_Download.sh | /media/fat/Scripts/        | Start the game-info download from the OSD/frontend |
-| Scripts/Frontend_Stream_Toggle.sh | /media/fat/Scripts/            | Toggle the stream overlay on/off (optional) |
+| Scripts/Frontend_Update.sh      | /media/fat/frontend/skripte/ | Restart cleanly after a file update (1 command instead of several) |
+| Scripts/Frontend_Boxart_Download.sh | /media/fat/frontend/skripte/ | Start the boxart download from the OSD/frontend |
+| Scripts/Frontend_Gameinfo_Download.sh | /media/fat/frontend/skripte/ | Start the game-info download from the OSD/frontend |
+| Scripts/Frontend_Stream_Toggle.sh | /media/fat/frontend/skripte/ | Toggle the stream overlay on/off (optional) |
 | PC-Tools/art_convert.py         | stays on the PC (Python+Pillow)  | Images -> .art format, including background images |
 | PC-Tools/boxart_fetch.py        | stays on the PC (optional)       | Alternative: download boxart on the PC instead of the MiSTer |
 | PC-Tools/video_to_bootanim.py   | stays on the PC (Python+Pillow)  | Video/image sequence -> boot animation |
 | PC-Tools/obs_setup.py           | stays on the PC (optional)       | Create a local OBS overlay file with a hard-coded MiSTer IP |
 | PC-Tools/OBS_Setup_starten.bat  | stays on the PC (optional)       | Windows double-click launcher for obs_setup.py |
 | music/                          | (for reference only, contents irrelevant) | Target folder for your own MP3s |
+
+**Fewer scripts in the MiSTer menu (since build 493):** under *Scripts* only
+seven are left from Dragend: `Frontend_Install`, `Frontend_Start`,
+`Frontend_Rueckfall`, `Frontend_Uninstall`, `Frontend_OSD_Beta`,
+`Frontend_Netplay_Einrichten` and `MiSTer_RA`. Dragend moves the others to
+`/media/fat/frontend/skripte/` on every start. What they do has an entry of its
+own in the system menu, or is only needed over SSH. Dragend does not touch
+scripts of other projects. If you want all of them back under *Scripts*, create
+the empty file `/media/fat/frontend/skripte_alle` and restart Dragend.
 
 All scripts that show up in the MiSTer OSD (`Scripts/`) deliberately
 share a `Frontend_` prefix, so they sort together in the OSD menu and are
@@ -4218,7 +4227,7 @@ unaffected and keep their own switches.
      only set up at startup) - the menu label says so explicitly.
    - Via SSH:
      ```bash
-     /media/fat/Scripts/Frontend_Stream_Toggle.sh on
+     /media/fat/frontend/skripte/Frontend_Stream_Toggle.sh on
      ```
    Both ways create the same enable file - without it the web server
    doesn't even start, so existing users notice nothing of it.
@@ -4237,7 +4246,7 @@ unaffected and keep their own switches.
    `http://<MiSTer-IP>:8080/admin` in the browser - takes effect
    immediately, without a restart.
 5. Turn off again: either the same menu item (now "ON -> turn off") or
-   `Frontend_Stream_Toggle.sh off` - then restart the frontend.
+   the same script with `off` - then restart the frontend.
 
 Runs entirely on standard Python (`http.server` + server-sent events), no
 external packages, as its own background thread next to the normal
@@ -4445,8 +4454,8 @@ bug* and send the report. Delete the file again afterwards.
   **For the same reason the frontend does not use F9 itself** - the view
   switch is on **F10** (section 8r).
 - **After a file update** (new version installed): simply run
-  `/media/fat/Scripts/Frontend_Update.sh` (via SSH or from the MiSTer OSD
-  under Scripts) - it ends the old instance cleanly and restarts
+  `/media/fat/frontend/skripte/Frontend_Update.sh` via SSH, or restart the
+  MiSTer. The script ends the old instance cleanly and restarts
   automatically.
 - Frontend doesn't start / doesn't respond: check whether an instance is
   already running: `cat /tmp/frontend.lock`. End it with
@@ -4526,7 +4535,7 @@ takes two minutes, changes nothing and says in plain words what the
 cause is:
 
 ```bash
-/media/fat/Scripts/Frontend_FB_Probe.sh
+/media/fat/frontend/skripte/Frontend_FB_Probe.sh
 ```
 
 ## 13c. Backup & move (since build 356)
@@ -5056,7 +5065,7 @@ What the browser management can do, as a program of its own – plus a
 few things a program does better. Step by step with pictures:
 [Setting up Dragend with the PC (PDF)](Dragend_with_the_PC_EN.pdf).
 
-**Download:** [Dragend-PC.exe in its own release pc-v2.5](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.5) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
+**Download:** [Dragend-PC.exe in its own release pc-v2.6](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.6) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
 installation. Windows may warn on the first start ("unknown publisher"):
 *More info → Run anyway*. Without the EXE (also Linux and Mac): in the
 `pc_tools` folder run `python3 dragend_pc.py` (plus `pip install pillow

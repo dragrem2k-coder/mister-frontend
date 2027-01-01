@@ -144,6 +144,8 @@ for s in Frontend_Start.sh Frontend_Update.sh Frontend_Boxart_Download.sh \
          gameinfo_download.sh stream_toggle.sh; do
     rm -f "$SCRIPTS_DIR/$s"
 done
+# Build 493: die selten gebrauchten liegen hier (fe/skripte.py)
+rm -rf "$FRONTEND_DIR/skripte"
 echo "Scripts aus $SCRIPTS_DIR entfernt."
 
 # --- Eigene Daten behalten oder komplett loeschen? ---

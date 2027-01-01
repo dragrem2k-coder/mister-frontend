@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Zwei Anleitungen, deutsch und englisch, aus einer Quelle:
-"Dragend mit dem PC einrichten" und "OBS einrichten".
+"""Drei Anleitungen, deutsch und englisch, aus einer Quelle: "Dragend mit
+dem PC einrichten", "OBS einrichten" und die Kurzanleitung auf zwei Seiten
+(Build 493).
 
 Die erste ist seit Build 480 die eine Anleitung fuer den Anfang. Sie
 ersetzt die Kurzanleitung, die Einsteiger-Anleitung und "Installation &
 Update". Beide Sprachen stehen hier nebeneinander: (deutsch, englisch). Die
 HTML-Dateien in docs/ sind erzeugt, wer dort aendert, verliert es wieder.
 
-    python3 tools/pc_anleitung_erzeugen.py          schreibt die vier HTML
+    python3 tools/pc_anleitung_erzeugen.py          schreibt die sechs HTML
     python3 tools/pc_anleitung_erzeugen.py --pruefen   nur vergleichen
 
 Die Bilder des PC-Programms macht tools/bilder_pc.py. Die PDFs: siehe
@@ -27,7 +28,11 @@ DATEIEN = {
     ("pc", "en"): ("dragend_with_the_pc_source_en.html",
                    "Dragend_with_the_PC_EN.pdf"),
     ("obs", "de"): ("obs_source.html", "Dragend_OBS_Einrichtung_DE.pdf"),
-    ("obs", "en"): ("obs_source_en.html", "Dragend_OBS_Setup_EN.pdf")}
+    ("obs", "en"): ("obs_source_en.html", "Dragend_OBS_Setup_EN.pdf"),
+    ("kurz", "de"): ("kurzanleitung_source.html",
+                     "Dragend_Kurzanleitung.pdf"),
+    ("kurz", "en"): ("quick_guide_source_en.html",
+                     "Dragend_Quick_Guide_EN.pdf")}
 GH = "github.com/dragrem2k-coder/mister-frontend"
 
 
@@ -113,6 +118,10 @@ td:first-child { color: #fff; font-weight: bold; }
 .verz div { display: flex; justify-content: space-between; font-size: 14px;
   color: #d5d9e2; border-bottom: 1px dotted #3a4258; padding-bottom: 1mm; }
 .verz span { color: #8c92a0; }
+.neben { display: flex; gap: 6mm; align-items: flex-start; }
+.neben > div { flex: 1; }
+.neben .bild { margin: 1mm 0 0; }
+.taste { white-space: nowrap; }
 """
 
 
@@ -878,6 +887,123 @@ OBS = [
  ], "szene"),
 ]
 
+# Zwei Seiten, mehr nicht: Was man in den ersten fuenf Minuten braucht.
+# Alles andere steht in den grossen Anleitungen. Die Namen der Ordner sind
+# die der einfachen Ansicht, denn mit ihr faengt jede neue Karte an.
+KURZ = [
+ (("In fünf Minuten startklar", "Ready in five minutes"), [
+  ("p", ("Dragend ist ein eigenes Menü für den MiSTer: deine Spiele nach "
+         "Systemen sortiert, mit Cover, und ein Tastendruck startet sie. "
+         "Spiele und Cores bringt es nicht mit.",
+         "Dragend is a menu of its own for the MiSTer: your games sorted by "
+         "system, with covers, and one button starts them. It does not come "
+         "with games or cores.")),
+  ("h", ("1. Dragend auf die Karte", "1. Dragend onto the card")),
+  ("schritte", [
+   ("<div><b>Dragend PC</b> laden und starten: <a href=\"@PC@\">"
+    "@GH@/releases/tag/pc-v@PCV@</a></div>",
+    "<div>Download and start <b>Dragend PC</b>: <a href=\"@PC@\">"
+    "@GH@/releases/tag/pc-v@PCV@</a></div>"),
+   ("<div>MiSTer aus, SD-Karte in den PC. Auf der Seite <i>Einrichten</i> "
+    "auf <b>Dragend auf die Karte bringen</b> klicken.</div>",
+    "<div>MiSTer off, SD card into the PC. On the page <i>Set up</i> click "
+    "<b>Put Dragend on the card</b>.</div>"),
+   ("<div>Karte auswerfen, zurück in den MiSTer, einschalten.</div>",
+    "<div>Eject the card, put it back into the MiSTer, switch on.</div>")]),
+  ("merke", ("<b>Ohne Windows-PC:</b> <a href=\"@SKRIPT@\">"
+             "Frontend_Install.sh</a> nach <code>/media/fat/Scripts</code> "
+             "kopieren und am MiSTer unter <i>Scripts</i> starten. Dafür "
+             "braucht er Internet.",
+             "<b>Without a Windows PC:</b> copy <a href=\"@SKRIPT@\">"
+             "Frontend_Install.sh</a> to <code>/media/fat/Scripts</code> and "
+             "start it on the MiSTer under <i>Scripts</i>. It needs internet "
+             "for that.")),
+  ("h", ("2. Spiele dazu", "2. Add your games")),
+  ("p", ("Jedes System hat seinen Ordner unter <code>games</code>, auf der "
+         "SD-Karte oder einer USB-Platte: <code>games/SNES</code>, "
+         "<code>games/NES</code>, <code>games/PSX</code> und so weiter. Cores "
+         "und Arcade-Spiele holt <b>update_all</b>.",
+         "Each system has its folder in <code>games</code>, on the SD card or "
+         "a USB drive: <code>games/SNES</code>, <code>games/NES</code>, "
+         "<code>games/PSX</code> and so on. <b>update_all</b> fetches cores "
+         "and arcade games.")),
+  ("h", ("3. Der erste Start", "3. The first start")),
+  ("p", ("Dragend fragt nach Sprache, Zeitzone und Covern. Nimm bei den "
+         "Covern <i>@T:cl_hintergrund@</i>, dann musst du "
+         "nicht auf sie warten. Danach liest es einmal alle Spiele ein. Das "
+         "dauert nur beim ersten Mal.",
+         "Dragend asks for language, time zone and covers. For the covers, "
+         "choose <i>@T:cl_hintergrund@</i>, then you do not have to "
+         "wait for them. After that it reads all your games once. This only takes time "
+         "on the first start.")),
+  ("menue", "haupt", 158),
+ ], "start"),
+ (("Bedienen und einstellen", "Using it and settings"), [
+  ("tabelle", [("Am Pad", "On the pad"), ("Was passiert", "What happens")], [
+   [("A", "A"), ("öffnen, Spiel starten", "open, start the game")],
+   [("B", "B"), ("zurück", "back")],
+   [("X", "X"), ("Menü zum Spiel: Favorit, Infos, Anleitung, Filter und mehr",
+                 "menu for the game: favourite, info, manual, filter and "
+                 "more")],
+   [("Links / Rechts", "Left / right"),
+    ("in der Liste eine Seite weiter", "one page on in the list")],
+   [("Select + A", "Select + A"), ("Spiel suchen", "search for a game")],
+   [("Select + Y", "Select + Y"),
+    ("andere Ansicht: Liste, Raster, Galerie, Coverflow",
+     "another view: list, grid, gallery, coverflow")],
+   [("<span class=\"taste\">Start + Select + L + R</span>",
+     "<span class=\"taste\">Start + Select + L + R</span>"),
+    ("<b>Spiel verlassen</b>, kurz zusammen halten. Auf der Tastatur F1",
+     "<b>leave the game</b>, hold together briefly. On a keyboard F1")]]),
+  ("h", ("Einstellungen", "Settings")),
+  ("neben", [
+   ("p", ("Ganz hinten auf der Hauptseite liegt <i>System</i>. Auf neuen "
+          "Karten zeigt es nur das Wichtigste. <i>@T:sys_einf_aus@</i> "
+          "bringt den Rest.<br><br>Du weißt nicht, wo etwas steht? "
+          "<i>@T:sys_suche@</i> öffnen und ein paar Buchstaben "
+          "tippen.<br><br>Ein anderes Aussehen: <i>@T:sys_einf_look@ → "
+          "Layout-Pakete</i>.",
+          "<i>System</i> is at the very end of the main page. On new cards it "
+          "only shows what matters most. <i>@T:sys_einf_aus@</i> brings the "
+          "rest.<br><br>Not sure where something is? Open "
+          "<i>@T:sys_suche@</i> and type a few letters.<br><br>A different "
+          "look: <i>@T:sys_einf_look@ → Layout packages</i>.")),
+   ("menue", "einfach", 92)]),
+  ("h", ("Wenn etwas nicht klappt", "If something does not work")),
+  ("tabelle", [("Was ist los?", "What is wrong?"),
+               ("Was hilft", "What helps")], [
+   [("Neue Spiele fehlen", "New games are missing"),
+    ("<i>System → @T:sys_einf_games@ → @T:sys_rescan@</i>",
+     "<i>System → @T:sys_einf_games@ → @T:sys_rescan@</i>")],
+   [("Cover fehlen", "Covers are missing"),
+    ("<i>System → @T:sys_einf_games@ → @T:sys_boxart_download@</i>",
+     "<i>System → @T:sys_einf_games@ → @T:sys_boxart_download@</i>")],
+   [("Dragend startet nach einem Update nicht",
+     "Dragend does not start after an update"),
+    ("im MiSTer-Menü <i>Scripts → Frontend_Rueckfall</i>, das holt die "
+     "vorige Version zurück",
+     "in the MiSTer menu <i>Scripts → Frontend_Rueckfall</i>, which brings "
+     "back the previous version")],
+   [("Du willst ins MiSTer-Menü", "You want the MiSTer menu"),
+    ("<i>System → @T:sys_quit@</i>. Zurück: <i>Scripts → "
+     "Frontend_Start</i>",
+     "<i>System → @T:sys_quit@</i>. Back again: <i>Scripts → "
+     "Frontend_Start</i>")],
+   [("Etwas anderes", "Something else"),
+    ("<i>System → @T:sys_einf_system@ → @T:sys_erste_hilfe@</i> sucht die "
+     "Ursache",
+     "<i>System → @T:sys_einf_system@ → @T:sys_erste_hilfe@</i> looks for "
+     "the cause")]]),
+  ("merke", ("<b>Mehr lesen:</b> <i>Dragend mit dem PC einrichten</i> zeigt "
+             "jeden Schritt mit Bildern, <i>Das Systemmenü erklärt</i> jeden "
+             "Punkt. Beide liegen als PDF unter <a href=\"https://@GH@\">"
+             "@GH@</a>.",
+             "<b>Read more:</b> <i>Setting up Dragend with the PC</i> shows "
+             "every step with pictures, <i>The system menu explained</i> every "
+             "entry. Both are PDFs at <a href=\"https://@GH@\">@GH@</a>.")),
+ ], "bedienen"),
+]
+
 TITEL = {
  "de": ("Dragend mit dem PC einrichten",
         "Von der leeren SD-Karte bis zum fertigen MiSTer",
@@ -896,15 +1022,24 @@ TITEL = {
         "Page")}
 
 
+def _menuetext(name, sprache):
+    """Ein Menuepunkt genau so, wie Dragend ihn nennt"""
+    if os.path.join(REPO, "frontend") not in sys.path:
+        sys.path.insert(0, os.path.join(REPO, "frontend"))
+    from fe.translations import TRANSLATIONS
+    return TRANSLATIONS[name][sprache]
+
+
 def bauen(sprache, art="pc"):
     n = 0 if sprache == "de" else 1
     titel = art == "pc"
-    seiten = SEITEN if titel else OBS
+    seiten = {"pc": SEITEN, "obs": OBS, "kurz": KURZ}[art]
     wo = {s[2]: i for i, s in enumerate(seiten, 1 + titel)}
 
     def t(x):
         s = x if isinstance(x, str) else x[n]
         s = re.sub(r"@S:(\w+)@", lambda m: str(wo[m.group(1)]), s)
+        s = re.sub(r"@T:(\w+)@", lambda m: _menuetext(m.group(1), sprache), s)
         for a, b in (("@PC@", PC_LINK), ("@PCV@", PC), ("@GH@", GH),
                      ("@SKRIPT@", SKRIPT)):
             s = s.replace(a, b)
@@ -931,6 +1066,9 @@ def bauen(sprache, art="pc"):
                                  sprache)
             return ('<img class="bild" src="_anleitung_assets/%s.png" alt="" '
                     'style="width:%dmm">' % (name, b[2]))
+        if art == "neben":
+            return '<div class="neben"><div>%s</div>%s</div>' % tuple(
+                map(teil, b[1]))
         if art == "paar":
             return '<div class="paar">%s</div>' % "".join(map(teil, b[1]))
         kopf = "".join("<th>%s</th>" % t(x) for x in b[1])
@@ -940,7 +1078,8 @@ def bauen(sprache, art="pc"):
 
     name, unter, karten, seite = TITEL[sprache]
     if not titel:
-        name = ("OBS einrichten", "Setting up OBS")[n]
+        name = (("OBS einrichten", "Setting up OBS") if art == "obs" else
+                ("Dragend: Kurzanleitung", "Dragend: quick guide"))[n]
     fuss = ('<div class="fuss"><span>%s</span><span>Dragend %s &middot; '
             'Dragend PC %s</span><span>%s %%d / %d</span></div>'
             % (GH, VERSION, PC, seite, len(seiten) + titel))

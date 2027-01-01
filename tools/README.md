@@ -17027,3 +17027,21 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   `WEGE`. Umgestellt werden die Texte einmal beim Umschalten, `t()` bleibt gleich schnell.
 - Die Vorfuehrung zeigt immer die volle Ansicht (`_menue_voll`).
 - PRUEFUNG: `test_einfach_492.py`. `EINFACH_BILD=<Ordner>` legt die Bildschirmbilder ab.
+
+## Nachtrag Build 493
+
+- `fe/skripte.py` raeumt acht selten gebrauchte Skripte beim Start von `Scripts/` nach
+  `frontend/skripte/`. Im Repo bleiben sie unter `Scripts/`: Alte Installer, der Befehl mit
+  `curl` und Dragend PC brauchen sie dort. Jedes Update kopiert sie wieder hin, der naechste
+  Start raeumt sie wieder weg.
+- Ein neues Skript, das niemand im MiSTer-Menue braucht, gehoert in `WEG`, mit einem Stueck
+  Text, an dem Dragend es als eigenes erkennt. Aufrufe immer ueber `run_script()`.
+- Die Sicherung vor dem Update (`fe/rueckfall.py`) nimmt sie als `Scripts/...` mit, damit
+  auch eine aeltere Fassung sie nach dem Zurueckholen findet.
+- Abschalten: die Datei `frontend/skripte_alle`.
+- Dragend PC 2.6: "Karte pruefen" sucht die Skripte an beiden Orten. 2.5 meldet sie als
+  fehlend.
+- Die Kurzanleitung steht in `KURZ` (`tools/pc_anleitung_erzeugen.py`). Sie hat
+  genau zwei Seiten. Was zu lang wird, ist unten abgeschnitten: nach jeder Aenderung ansehen.
+  `@T:name@` setzt einen Menuepunkt ein, wie Dragend ihn nennt.
+- PRUEFUNG: `test_skripte_493.py`.

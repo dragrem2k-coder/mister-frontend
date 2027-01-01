@@ -119,7 +119,7 @@ def menue(sprache):
     TR.CURRENT_LANG = sprache
     namen = {"Favoriten": "Favorites", "Weiterspielen": "Continue Playing",
              "Zuletzt gespielt": "Recently Played",
-             "Sammlungen": "Collections"}
+             "Sammlungen": "Collections", "Zufalls-Zock": "Random Pick"}
 
     def englisch(f):
         """Was in den Beispieldaten deutsch steht."""
@@ -151,6 +151,22 @@ def menue(sprache):
         if name == "haupt":
             S.ansicht_haupt_schreiben("liste")
             H._zwischenspeicher_leeren()
+
+
+def einfach(sprache):
+    """Die einfache Ansicht des Systemmenues fuer die Kurzanleitung
+    (Build 493)."""
+    TR.CURRENT_LANG = sprache
+    H.set_screen(1920, 1080)
+    f = SB.ohne_vorauslader(H.make_frontend(page=1))
+    f.cats = [("System", fm.system_items(einfach=True), None)]
+    f.cat_i, f.nav_path, f.item_i, f.scroll = 0, [], 1, 0
+    f.ansicht_setzen("liste")
+    f.draw()
+    # Unten und rechts ist nichts: weg damit, dann ist die Schrift groesser
+    ablegen(bild(f.fb).crop((0, 0, 1220, 740)).resize(
+        (1000, 607), Image.LANCZOS).quantize(
+        200, dither=Image.Dither.NONE), "menue_einfach_%s.png" % sprache)
 
 
 def tracker(sprache):
@@ -220,8 +236,10 @@ def main():
     SB.daten_unterschieben()
     menue("de")
     tracker("de")
+    einfach("de")
     menue("en")
     tracker("en")
+    einfach("en")
     fernseher()
     verwaltung()
 

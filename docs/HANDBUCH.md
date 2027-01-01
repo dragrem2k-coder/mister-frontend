@@ -238,17 +238,17 @@ Nachlesen (`CHANGELOG.md`).
 | frontend/stream_server.py       | /media/fat/frontend/             | Web-Server fürs Stream-Overlay (optional) |
 | frontend/stream_overlay.html    | /media/fat/frontend/             | OBS-Browser-Quelle (optional) |
 | frontend/stream_admin.html      | /media/fat/frontend/             | Stream-Overlay-Konfiguration (optional) |
-| Scripts/Frontend_Install_Remote.sh | /media/fat/Scripts/           | Installation mit Internetzugang (lädt von GitHub) |
-| Scripts/Frontend_Install_Offline.sh | /media/fat/Scripts/          | Installation ohne Internetzugang (aus diesem Paket) |
+| Scripts/Frontend_Install_Remote.sh | /media/fat/frontend/skripte/ | Installation mit Internetzugang (lädt von GitHub) |
+| Scripts/Frontend_Install_Offline.sh | /media/fat/frontend/skripte/ | Installation ohne Internetzugang (aus diesem Paket) |
 | Scripts/Frontend_Uninstall.sh   | /media/fat/Scripts/              | Alles wieder sauber entfernen, eigene Daten optional behalten |
 | Scripts/Frontend_Install.sh     | /media/fat/Scripts/              | Installation/Update direkt aus dem MiSTer-Menü (Option A) |
 | Scripts/Frontend_OSD_Beta.sh    | /media/fat/Scripts/              | Das Dragend-OSD (Beta) einrichten oder entfernen, siehe Abschnitt 3b |
 | dragend_osd/                    | /media/fat/dragend_osd/          | Das Dragend-OSD (Beta), nur wenn man es wählt |
 | Scripts/Frontend_Start.sh       | /media/fat/Scripts/              | Frontend manuell aus dem MiSTer-OSD starten |
-| Scripts/Frontend_Update.sh      | /media/fat/Scripts/              | Nach einem Datei-Update sauber neu starten (1 statt mehrerer Befehle) |
-| Scripts/Frontend_Boxart_Download.sh | /media/fat/Scripts/          | Boxart-Download aus OSD/Frontend starten |
-| Scripts/Frontend_Gameinfo_Download.sh | /media/fat/Scripts/        | Spielinfo-Download aus OSD/Frontend starten |
-| Scripts/Frontend_Stream_Toggle.sh | /media/fat/Scripts/            | Stream-Overlay an/aus schalten (optional) |
+| Scripts/Frontend_Update.sh      | /media/fat/frontend/skripte/ | Nach einem Datei-Update sauber neu starten (1 statt mehrerer Befehle) |
+| Scripts/Frontend_Boxart_Download.sh | /media/fat/frontend/skripte/ | Boxart-Download aus OSD/Frontend starten |
+| Scripts/Frontend_Gameinfo_Download.sh | /media/fat/frontend/skripte/ | Spielinfo-Download aus OSD/Frontend starten |
+| Scripts/Frontend_Stream_Toggle.sh | /media/fat/frontend/skripte/ | Stream-Overlay an/aus schalten (optional) |
 | frontend/fe/                    | /media/fat/frontend/fe/          | Das Modulpaket des Frontends (Eingabe, Bilder, Menü, Spielstände ...) - gehört vollständig mit dazu |
 | frontend/sysart/                | /media/fat/frontend/sysart/      | Die Kategorie-Abzeichen der Hauptseite (alle 48 Systeme) |
 | frontend/sfx/                   | /media/fat/frontend/sfx/         | Navigations-Klänge |
@@ -257,7 +257,7 @@ Nachlesen (`CHANGELOG.md`).
 | frontend/mister_zufallszock.py          | /media/fat/frontend/             | Zufalls-Zock |
 | frontend/mister_ini_cleanup.py  | /media/fat/frontend/             | Aufräumhilfe für die MiSTer.ini |
 | frontend/VERSION, LATEST_BUILD.json | /media/fat/frontend/         | Für die Update-Prüfung im Frontend |
-| Scripts/Frontend_FB_Probe.sh    | /media/fat/Scripts/              | Bildspeicher-Diagnose (nur bei Anzeigeproblemen nötig) |
+| Scripts/Frontend_FB_Probe.sh    | /media/fat/frontend/skripte/ | Bildspeicher-Diagnose (nur bei Anzeigeproblemen nötig) |
 | Scripts/MiSTer_RA.sh            | /media/fat/Scripts/              | RetroAchievements-Start |
 | PC-Tools/arbeitskopien.py       | bleibt auf dem PC (Python+Pillow) | **Neu (Build 129):** legt JPEG-Arbeitskopien neben vorhandene PNG-Cover - macht "Miniaturen vorbereiten" spürbar schneller |
 | PC-Tools/sysart_abzeichen.py    | bleibt auf dem PC (Python+Pillow) | Erzeugt die Kategorie-Abzeichen |
@@ -268,6 +268,16 @@ Nachlesen (`CHANGELOG.md`).
 | PC-Tools/obs_setup.py           | bleibt auf dem PC (optional)      | Lokale OBS-Overlay-Datei mit fest eingetragener MiSTer-IP anlegen |
 | PC-Tools/OBS_Setup_starten.bat  | bleibt auf dem PC (optional)      | Windows-Doppelklick-Starter für obs_setup.py |
 | music/                          | (nur als Hinweis, Inhalt egal)    | Zielordner für deine eigenen MP3s |
+
+**Weniger Skripte im MiSTer-Menü (seit Build 493):** Unter *Scripts* stehen
+von Dragend nur noch sieben: `Frontend_Install`, `Frontend_Start`,
+`Frontend_Rueckfall`, `Frontend_Uninstall`, `Frontend_OSD_Beta`,
+`Frontend_Netplay_Einrichten` und `MiSTer_RA`. Die übrigen räumt Dragend bei
+jedem Start nach `/media/fat/frontend/skripte/`. Was sie tun, gibt es im
+Systemmenü als eigenen Punkt, oder man braucht es nur per SSH. Skripte anderer
+Projekte fasst Dragend nicht an. Wer alle wieder unter *Scripts* haben möchte,
+legt die leere Datei `/media/fat/frontend/skripte_alle` an und startet Dragend
+neu.
 
 Alle Skripte im MiSTer-OSD (`Scripts/`) tragen bewusst ein einheitliches
 `Frontend_`-Präfix, damit sie im OSD-Menü zusammen einsortiert und auf
@@ -4669,7 +4679,7 @@ eigenen Schalter.
      weist ausdrücklich darauf hin.
    - Per SSH:
      ```bash
-     /media/fat/Scripts/Frontend_Stream_Toggle.sh on
+     /media/fat/frontend/skripte/Frontend_Stream_Toggle.sh on
      ```
    Beide Wege legen dieselbe Freigabe-Datei an - ohne sie startet der
    Web-Server gar nicht erst, bestehende Nutzer merken also nichts
@@ -4691,7 +4701,7 @@ eigenen Schalter.
    `http://<MiSTer-IP>:8080/admin` im Browser - wirkt sofort, ohne
    Neustart.
 5. Wieder ausschalten: entweder derselbe Menüpunkt (jetzt "AN ->
-   ausschalten") oder `Frontend_Stream_Toggle.sh off` - danach Frontend neu
+   ausschalten") oder dasselbe Skript mit `off` - danach Frontend neu
    starten.
 
 Läuft komplett über Standard-Python (`http.server` + Server-Sent-
@@ -4909,9 +4919,9 @@ melden* und den Bericht schicken. Danach die Datei wieder löschen.
   gelegentlich neue Unterordner/Dateien mit (z.B. neues Artwork), die
   bei einer Kopie "nur der geänderten Dateien" sonst leicht übersehen
   werden und dann fälschlich alt bleiben. Danach einfach
-  `/media/fat/Scripts/Frontend_Update.sh` ausführen (per SSH oder aus
-  dem MiSTer-OSD unter Scripts) - beendet die alte Instanz sauber und
-  startet automatisch neu.
+  `/media/fat/frontend/skripte/Frontend_Update.sh` per SSH ausführen
+  oder den MiSTer neu starten. Das Skript beendet die alte Instanz sauber
+  und startet automatisch neu.
 - **Altes Bild/Artwork erscheint trotz Update weiterhin** (z.B. das
   Zufalls-Zock-Logo): der interne Bild-Cache ist über Dateigröße +
   Änderungszeitpunkt der Quelldatei abgesichert und verwendet nach
@@ -5001,7 +5011,7 @@ Diagnose - sie braucht zwei Minuten, aendert nichts und sagt am Ende in
 Klartext, woran es liegt:
 
 ```bash
-/media/fat/Scripts/Frontend_FB_Probe.sh
+/media/fat/frontend/skripte/Frontend_FB_Probe.sh
 ```
 
 ## 13c. Sicherung & Umzug (seit Build 356)
@@ -5554,9 +5564,10 @@ der Liste. Den Netplay-Core wählst du weiter am Fernseher.
 
 Was die Verwaltung im Browser kann, als eigenes Programm – und dazu ein
 paar Dinge, die ein Programm besser kann. Schritt für Schritt mit Bildern:
-[Dragend mit dem PC einrichten (PDF)](Dragend_mit_dem_PC.pdf).
+[Dragend mit dem PC einrichten (PDF)](Dragend_mit_dem_PC.pdf). Das Nötigste
+auf zwei Seiten: [Kurzanleitung (PDF)](Dragend_Kurzanleitung.pdf).
 
-**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v2.5](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.5) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
+**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v2.6](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.6) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
 einzelne Datei, keine Installation. Windows warnt beim ersten Start
 womöglich („unbekannter Herausgeber“): *Weitere Informationen →
 Trotzdem ausführen*. Ohne EXE (auch Linux und Mac): im Ordner

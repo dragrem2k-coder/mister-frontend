@@ -99,7 +99,7 @@ check("fehlendes warten_vergessen faellt auf",
 check("und der Build wird genannt, mit dem es dazukam",
       "Build 180" in ausgabe)
 check("die Meldung sagt, WAS zu tun ist",
-      "Frontend_Update.sh" in ausgabe,
+      "Frontend_Install.sh" in ausgabe,
       "eine Fehlermeldung ohne Ausweg ist nur halb so viel wert")
 check("und warum es passiert ist",
       "nur ein Teil der Dateien" in ausgabe)

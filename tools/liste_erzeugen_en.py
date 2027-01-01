@@ -158,6 +158,8 @@ MODULE = {
     "schriften": "MiSTer's own OSD fonts, browsed by folder (build 228)",
     "seasonal": "Seasonal decoration (Easter egg) on 24 and 31 December",
     "sicherung": "Backup & move to a new card (build 356)",
+    "skripte": "Tidies the Scripts folder: rarely used scripts move to "
+               "frontend/skripte (build 493)",
     "skript_schutz": "Leave other programs in /media/fat/Scripts alone (build "
         "456)",
     "skript_wache": "Is a script started by MiSTer running right now? (build "
