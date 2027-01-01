@@ -81,6 +81,7 @@ SOLL = {
     ("JAGUAR", ".jag"): ("f", 1),         # "FS1,JAGJ64ROMBIN;"
     ("VECTREX", ".vec"): ("f", 1),        # "FS1,VECBINROM;"
     ("WONDERSWAN", ".ws"): ("f", 1),      # "FS1,WSCWS PC2,Load ROM;"
+    ("NDS", ".nds"): ("f", 1),            # "FS1,NDS,Load Game,22E00000;"
     ("VIRTUALBOY", ".vb"): ("f", 1),      # "FS1,VB ,Load ROM;"
     ("ODYSSEY2", ".bin"): ("f", 1),       # "F1,BIN,Load catridge;"
     ("GAMATE", ".bin"): ("f", 1),         # "F1,bin,Load Cartridge;"

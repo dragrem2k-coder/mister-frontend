@@ -535,7 +535,7 @@ _SYSTEME = {
     "sechzehn": "SNES SMW_HACKS SNES_ALTTP_TRACKER N64 JAGUAR TGFX16"
                 " VIRTUALBOY",
     "zeilen": "Genesis S32X",
-    "hand": "GAMEBOY SUPERGAMEBOY GBC GBA GAMEGEAR ATARILYNX WONDERSWAN"
+    "hand": "GAMEBOY SUPERGAMEBOY GBC GBA NDS GAMEGEAR ATARILYNX WONDERSWAN"
             " WONDERSWANCOLOR GAMATE MEGADUCK POCKETCHALLENGEV2 POKEMONMINI",
     "cd": "PSX Saturn MegaCD TGFX16CD NEOGEOCD CDI 3DO",
     "c64": "C64", "zx": "AMSTRAD", "amiga": "AMIGA", "arcade": "NEOGEO",
@@ -546,7 +546,7 @@ _SYSTEME = {
 }
 SYSTEM = {s: szene for szene, alle in _SYSTEME.items() for s in alle.split()}
 # Handheld mit Farbbildschirm
-BUNT = frozenset("GBC GBA GAMEGEAR ATARILYNX WONDERSWANCOLOR".split())
+BUNT = frozenset("GBC GBA NDS GAMEGEAR ATARILYNX WONDERSWANCOLOR".split())
 # Diese Datei bringt die Ladebilder von vor Build 472 zurueck
 ALT_DATEI = "/media/fat/frontend/ladebild_alt"
 ZU_WENIG = 8.0              # Bilder je Sekunde, darunter ruckelt es

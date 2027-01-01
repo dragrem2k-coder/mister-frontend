@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Nintendo DS ist dabei.** Liegen der Core (`_Console/NDS_….rbf`) und Spiele
+  (`games/NDS`, Endung `.nds`) auf deinem MiSTer, erscheint die Kategorie von selbst: mit
+  Covern, Spieldaten, eigenem Abzeichen und Ladebildschirm. Der Core braucht ein
+  SDRAM-Modul mit 32 MB, für DSi-Spiele 64 MB. Erfolge gibt es dort noch nicht (Build 496).
+- **F10 auf der Hauptseite wird gemerkt.** Wählst du dort mit F10 (am Pad Select+Y) etwa das
+  Dashboard, ist es auch nach dem Beenden und Neustarten noch da. In den Spielelisten gilt
+  F10 weiter nur für das offene System (Build 496, Hinweis eines Nutzers).
 - **Ein Update unter dem Dragend-OSD bleibt auf dem Schirm.** Bisher erschien nach wenigen
   Sekunden der Anmelde-Bildschirm des MiSTer (`login:`), und das Update lief dahinter
   unsichtbar weiter. Beim Update von einem älteren Stand auf diesen kann er anfangs noch

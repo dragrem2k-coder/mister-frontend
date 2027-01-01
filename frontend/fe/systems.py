@@ -117,6 +117,19 @@ OPTIONAL_GAME_SYSTEMS = [
         "_Console/VirtualBoy",
         {".vb": (1, "f", 1)},
         "/media/fat/_Console/VirtualBoy*.rbf"),
+    # NINTENDO DS (Build 496). Der Core ist seit dem 30.12.2026 offiziell
+    # (MiSTer-devel/NDS_MiSTer), davor gab es ihn als NDS4MiSTer. Beide
+    # heissen NDS_<Datum>.rbf und laden gleich: "FS1,NDS,Load Game,22E00000;"
+    # also Index 1. Auf Dragrems MiSTer passt das zur Liste der zuletzt
+    # geladenen Spiele (config/NDS_recent_1.cfg).
+    # Das Spiel liegt dabei ab 0x22E00000 im Speicher, also auch dort, wo
+    # Dragend und das Dragend-OSD ihre Bilder ablegen. Waehrend ein Spiel
+    # laeuft, darf deshalb nichts in den Bildspeicher geschrieben werden.
+    # "NDS[_.]*rbf": nur dieser Core, nichts, was bloss so anfaengt.
+    ("Nintendo DS",       "NDS",               ["NDS"],
+        "_Console/NDS",
+        {".nds": (2, "f", 1)},
+        "/media/fat/_Console/NDS[_.]*rbf"),
     # ==================================================================
     # ERWEITERUNG (Build 79, Nutzerwunsch: "eigentlich sollten alle
     # runtergeladen werden, wenn die Cores und die passenden ROMs im
@@ -355,6 +368,7 @@ LIBRETRO_DB = {
     "Saturn":       "Sega - Saturn",
     "NEOGEO":       "SNK - Neo Geo",
     "VIRTUALBOY":   "Nintendo - Virtual Boy",
+    "NDS":          "Nintendo - Nintendo DS",
     "3DO":              "The 3DO Company - 3DO",
     "ADVENTUREVISION":  "Entex - Adventure Vision",
     "ARCADIA":          "Emerson - Arcadia 2001",

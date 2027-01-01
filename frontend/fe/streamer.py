@@ -80,6 +80,9 @@ SYSTEME = {
     "MEGADUCK": _GB, "NEOGEO": _NEO, "NEOGEOCD": _NEO,
     "GBA": ("gba", "a b l r select start", "A B L R Select Start",
             "A B L R Select Start"),
+    # Build 496: Tasten wie am SNES-Pad. Der Zeiger liegt am rechten Stick,
+    # die Taste zum Tippen (Touch) ist dort nicht zu sehen.
+    "NDS": _SN,
     "PSX": ("psx", "dreieck kreis kreuz quadrat select start l1 r1 l2 r2 "
                    "l3 r3", "X A B Y Select Start L R L2 R2 L3 R3",
             "X A B Y Select Start L R L2 R2 L3 R3"),

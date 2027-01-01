@@ -162,6 +162,7 @@ Nachlesen (`CHANGELOG.md`).
    - 8h-2. Zufalls-Zock: die Ziehung mit Ton
    - 8h-3. Die Hauptseite selbst einrichten
    - 8h-3b. Die Kategorie „Hybrid & Ports“
+   - 8h-3c. Nintendo DS
    - 8h-4. Gemerkte Filter mit eigenem Namen
    - 8h-5. Core-Updates: was ist neu
    - 8h-6. NFC-Tags über Zaparoo
@@ -596,7 +597,7 @@ geprüft, ohne echten Netzwerkverkehr zu erzeugen.
 | F8 / L2-Taste                       | Favorit umschalten (bei Spielen, seit Build 488 auch in Arcade) |
 | R2-Taste (Pad)                      | Bild wechseln: Cover -> Bildschirmfoto -> Titelbild, nur was vorhanden ist (Abschnitt 8e-2, seit Build 294) |
 | F7                                  | Durchgespielt-Status umschalten (nur bei Spiele-Einträgen) |
-| **F10** (Tastatur) / **Select halten + Y** (Pad) | Ansicht umschalten: Liste -> Raster -> Galerie (Abschnitt 8r). Gilt nur für das gerade Sichtbare und speichert nichts |
+| **F10** (Tastatur) / **Select halten + Y** (Pad) | Ansicht umschalten: Liste -> Raster -> Galerie (Abschnitt 8r). Auf der Hauptseite merkt sich Dragend die Wahl (seit Build 496), in der Spieleliste gilt sie nur für die offene Kategorie |
 | **F3 / F4** (Tastatur) / **Select halten + L / R** (Pad) | An den Listenanfang bzw. ans Listenende springen (seit Build 114) |
 | **F6** (Tastatur) | Erfolge zum markierten Spiel, auch im Kontextmenü auf X (Abschnitt 8k) |
 | Im laufenden Spiel: **F1** auf der Tastatur | Sofort zurück ins Frontend, ohne Haltezeit und ohne Umweg über MiSTers OSD |
@@ -1671,6 +1672,29 @@ hier noch nicht.
 
 Stand auf dem Abzeichen nach dem Update noch „Custom Cores“? Das tauscht Dragend seit
 Build 485 beim ersten Start aus. Ein eigenes Bild unter `sysart/CUSTOM_CORES.art` bleibt.
+
+## 8h-3c. Nintendo DS (Build 496)
+
+Die Kategorie erscheint, sobald Core und Spiele da sind:
+
+| Was | Wohin |
+|---|---|
+| der Core `NDS_<Datum>.rbf` ([MiSTer-devel/NDS_MiSTer](https://github.com/MiSTer-devel/NDS_MiSTer)) | `_Console` |
+| die Spiele, Endung `.nds` | `games/NDS`, auf der Karte oder auf USB |
+| `boot2.rom` (Schrift für manche DSi-Spiele) und `boot1.vhd` (Einstellungen des DS), beide freiwillig | `games/NDS` |
+
+Ein BIOS brauchst du nicht, der Core bringt ein freies mit. Nötig ist ein
+SDRAM-Modul mit 32 MB, für DSi-Spiele mit 64 MB. Spiele bis 466 MB laden direkt, volle
+Dateien mit 512 MB brauchen laut Anleitung des Cores rund fünf Minuten.
+
+- **Zwei Bildschirme:** Wie sie stehen, stellst du im OSD des Cores unter *Display
+  Options* ein. Für die Röhre ist *Single* gedacht, *HDMI+Analog* zeigt auf jedem Ausgang
+  einen (nur ohne Direct Video).
+- **Tippen:** Der rechte Stick oder eine Maus bewegt den Zeiger, die Taste *Touch* oder
+  ein Mausknopf tippt.
+- **Cover und Spieldaten** kommen mit *Cover nachladen* und *Spieldaten nachladen*.
+- **Erfolge** gibt es noch nicht, dafür fehlt ein Core mit RetroAchievements.
+- *Sofort weiterspielen* kennt den DS noch nicht. Spielstände legt der Core selbst an.
 
 ## 8h-4. Gemerkte Filter mit eigenem Namen (Build 250)
 
@@ -3570,7 +3594,8 @@ und erst dann das Abzeichen aus `sysart`. Mitgeliefert werden 20
 Fotos (NES, SNES, Super Game Boy, Game Boy, GBC, GBA, N64, Virtual
 Boy, Mega Drive, Mega CD, 32X, Master System, PlayStation, Saturn,
 TurboGrafx-16, Neo Geo, Atari 2600, Arcade, Computer, externes
-Laufwerk, seit Build 353 auch das Famicom Disk System). Seit Build 355
+Laufwerk, seit Build 353 auch das Famicom Disk System, seit Build 496
+der Nintendo DS). Seit Build 355
 haben auch die Sonderkategorien ein Bild im selben Look – Weiterspielen
 (Modul mit Play-Knopf), Zuletzt gespielt (Spielhüllen mit Uhr), Custom
 Cores (FPGA-Chip), Sammlungen (Regal mit Spielboxen), Testarchiv
@@ -3582,16 +3607,16 @@ ganz bei den Abzeichen. Eigene Fotos legt
 `PC-Tools/sysart_foto_convert.py` im richtigen Format ab; siehe
 `docs/LOGOS_NACHLIEFERN.md`.
 
-**Umgeschaltet wird auf zwei Wegen, die absichtlich nicht dasselbe
-tun:**
+**Umgeschaltet wird auf zwei Wegen:**
 
 - **Menü** unter *System -> Listen & Hauptseite* -> "Ansicht Spieleliste"
   bzw. "Ansicht Hauptseite". Das setzt die **Vorgabe** - sie gilt
   überall und beim nächsten Start.
-- **F10** (am Pad **Select+Y**) schaltet **nur das gerade Sichtbare**
-  um und speichert nichts. In der Spieleliste gilt es nur für die
-  offene Kategorie: wer im Raster stöbern und bei SNES trotzdem die
-  Liste haben will, kann das.
+- **F10** (am Pad **Select+Y**) schaltet das gerade Sichtbare um. Auf
+  der **Hauptseite** bleibt die Wahl seit Build 496 auch nach einem
+  Neustart. In der **Spieleliste** gilt sie nur für die offene
+  Kategorie und nur bis zum Beenden: wer im Raster stöbern und bei SNES
+  trotzdem die Liste haben will, kann das.
 
 **Die Richtungstasten folgen der Anordnung, nicht der Gewohnheit:**
 

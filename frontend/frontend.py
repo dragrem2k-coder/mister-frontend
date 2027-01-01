@@ -719,6 +719,7 @@ SYSTEM_ACCENT = {
     "GAMEBOY": (150, 180, 100),
     "GBC":     (230, 185, 60),
     "GBA":     (175, 120, 225),
+    "NDS":     (150, 190, 205),            # Silberblau der ersten Fassung
     "SMS":     (230, 90, 90),
     "TGFX16":  (240, 150, 50),
     "MegaCD":  (90, 175, 205),
@@ -3418,6 +3419,8 @@ class Frontend:
 
     # Build 492: die Vorfuehrung zeigt immer die volle Ansicht
     _menue_voll = False
+    # Build 496: im Systemmenue steht noch die vorige Ansicht der Hauptseite
+    _system_alt = False
 
     def _system_neu_zeigen(self):
         """Das Systemmenue neu bauen, weil andere Ordner darin stehen
@@ -4499,6 +4502,11 @@ class Frontend:
     def _enter_category(self):
         """Von Seite 0 (Kategorien-Menue) in Seite 1 (Liste der
         aktuellen Kategorie, oberste Ordnerebene) wechseln."""
+        if self._system_alt and self.cats[self.cat_i][0] == "System":
+            # Build 496: F10 hat die Ansicht geaendert. Erst hier neu bauen,
+            # nicht bei jedem Druck - das dauert am Geraet zu lange.
+            self._system_alt = False
+            self._system_neu_zeigen()
         name, node, sk = self.cats[self.cat_i]
         if not node["folders"] and not node["items"]:
             return
@@ -8805,10 +8813,19 @@ class Frontend:
         fuer die Seite, auf der man gerade steht.
 
         Liefert die neue Ansicht, oder None, wenn hier gar nichts
-        umzuschalten ist. Gespeichert wird NICHTS: die Taste ist zum
-        Ausprobieren da, die Vorgabe stellt man im Menue."""
+        umzuschalten ist.
+
+        Die Hauptseite merkt sich die Wahl (Build 496, Wunsch eines
+        Nutzers: nach Beenden und Neustart war seine Ansicht weg). In der
+        Spieleliste bleibt die Taste zum Ausprobieren da, sie gilt nur
+        fuer die offene Kategorie."""
         if getattr(self, "page", 0) == 0:
-            return self.ansicht_haupt_setzen(self._ansicht_haupt_weiter())
+            # Der Merker der Sitzung bleibt stehen: Ihn bekommt auch das
+            # zweite Bild auf der Roehre (Dragend-OSD) geschickt.
+            neu = self.ansicht_haupt_setzen(self._ansicht_haupt_weiter())
+            ansicht_haupt_schreiben(neu)
+            self._system_alt = True     # dort steht noch der alte Name
+            return neu
         if getattr(self, "page", 0) != 1:
             return None
         items = self._display_items()
@@ -40571,12 +40588,11 @@ class Frontend:
                     continue
                 elif act == "ansicht":
                     # NEU (Build 122): F9 bzw. Select+Y schaltet die
-                    # Ansicht der Spieleliste live um. Gilt nur fuer
-                    # DIESE Kategorie und wird NICHT gespeichert - wer
+                    # Ansicht der Spieleliste live um. Gilt dort nur fuer
+                    # DIESE Kategorie und wird nicht gespeichert - wer
                     # sie dauerhaft moechte, stellt sie im Menue unter
-                    # "Listen & Hauptseite" ein. Genau diese Trennung war
-                    # der Wunsch: ein Schalter im Menue, dazu eine Taste
-                    # zum Ausprobieren.
+                    # "Listen & Hauptseite" ein. Auf der Hauptseite
+                    # bleibt die Wahl seit Build 496 gespeichert.
                     move_streak = page_streak = 0
                     neu = self.ansicht_umschalten()
                     if neu is None:

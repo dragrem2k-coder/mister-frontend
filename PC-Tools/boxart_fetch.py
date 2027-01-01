@@ -102,6 +102,7 @@ SYSTEMS = {
     "JAGUAR": (['Jaguar'], {".bin": "Atari - Jaguar", ".j64": "Atari - Jaguar", ".jag": "Atari - Jaguar", ".rom": "Atari - Jaguar"}),
     "MegaCD": (['MegaCD'], {".chd": "Sega - Mega-CD - Sega CD", ".cue": "Sega - Mega-CD - Sega CD"}),
     "N64": (['N64'], {".n64": "Nintendo - Nintendo 64", ".z64": "Nintendo - Nintendo 64"}),
+    "NDS": (['NDS'], {".nds": "Nintendo - Nintendo DS"}),
     "NEOGEO": (['NEOGEO'], {".neo": "SNK - Neo Geo"}),
     "NEOGEOCD": (['NeoGeo-CD'], {".chd": "SNK - Neo Geo CD", ".cue": "SNK - Neo Geo CD"}),
     "NES": (['NES'], {".nes": "Nintendo - Nintendo Entertainment System"}),

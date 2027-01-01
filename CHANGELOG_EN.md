@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **Nintendo DS has joined.** If the core (`_Console/NDS_….rbf`) and games (`games/NDS`,
+  file type `.nds`) are on your MiSTer, the category appears by itself: with covers, game
+  info, its own badge and loading screen. The core needs a 32 MB SDRAM module, 64 MB for DSi
+  games. There are no achievements for it yet (build 496).
+- **F10 on the main page is remembered.** If you pick the dashboard there with F10 (Select+Y
+  on the pad), it is still there after you quit and start again. In the game lists F10 still
+  only applies to the open system (build 496, reported by a user).
 - **An update under the Dragend OSD stays on the screen.** Until now the MiSTer's login
   screen (`login:`) appeared after a few seconds while the update carried on unseen behind
   it. When you update from an older build to this one, it may still show briefly at the

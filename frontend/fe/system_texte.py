@@ -136,7 +136,8 @@ GRUPPEN = [
               vorgabe="Liste", marken=("sofort",)),
          dict(kinds=("ansicht_haupt",), titel="Ansicht Hauptseite",
               text="Liste, Raster, Galerie, Kachelwand, Dashboard oder "
-                   "Karussell. Auch mit F10 auf der Hauptseite.",
+                   "Karussell. Auch mit F10 auf der Hauptseite, Dragend "
+                   "merkt sich beides.",
               vorgabe="Liste", marken=("sofort",)),
          dict(kinds=("hauptseite",), titel="Kategorien sortieren und ausblenden",
               text="Kategorien sortieren und ausblenden: links/rechts blendet "

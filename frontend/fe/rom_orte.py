@@ -77,6 +77,7 @@ ALIASE = {
             "psone"),
     "GAMEBOY": ("gameboy", "gb", "nintendogameboy", "gameboycolor", "gbc"),
     "GBA": ("gba", "gameboyadvance", "nintendogameboyadvance"),
+    "NDS": ("nds", "nintendods"),
     "SMS": ("sms", "mastersystem", "segamastersystem"),
     "GameGear": ("gamegear", "gg", "segagamegear"),
     "TGFX16": ("tgfx16", "pcengine", "turbografx", "turbografx16", "pce",

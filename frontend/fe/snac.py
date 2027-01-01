@@ -79,7 +79,7 @@ KERNE = {
 SCHNELL = {s: _BIS(0x2000) for s in ("SNES", "SMW_HACKS",
                                      "SNES_ALTTP_TRACKER")}
 # Hier gibt es keinen SNAC-Anschluss
-OHNE_SNAC = ("NEOGEO", "NEOGEOCD", "GAMEBOY", "GBC", "GBA", "GAMEGEAR",
+OHNE_SNAC = ("NEOGEO", "NEOGEOCD", "GAMEBOY", "GBC", "GBA", "NDS", "GAMEGEAR",
              "MEGADUCK", "VIRTUALBOY", "VirtualBoy")
 # Uebernimmt eine neue Liste nur mit neuer Nummer, geht also nicht neben RA
 NUR_LEER = ("NES", "FDS")

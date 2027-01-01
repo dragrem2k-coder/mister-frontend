@@ -64,6 +64,7 @@ ALIAS = {
     "gameboy": "GAMEBOY", "gb": "GAMEBOY", "gbc": "GAMEBOY",
     "gameboycolor": "GAMEBOY",
     "gameboyadvance": "GBA", "gba": "GBA",
+    "nintendods": "NDS", "nds": "NDS",
     "n64": "N64", "nintendo64": "N64",
     "psx": "PSX", "ps1": "PSX", "playstation": "PSX", "playstation1": "PSX",
     "mastersystem": "SMS", "segamastersystem": "SMS", "sms": "SMS",

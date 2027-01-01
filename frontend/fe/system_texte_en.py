@@ -449,7 +449,7 @@ TEXTE = {
     "ansicht_haupt": (
         "Main page view",
         "List, grid, gallery, tile wall, dashboard or carousel. Also with "
-        "F10 on the main page.",
+        "F10 on the main page, Dragend remembers both.",
         "list", None),
     "scroll_tempo": (
         "Scroll speed",

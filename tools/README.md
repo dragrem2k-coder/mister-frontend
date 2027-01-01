@@ -17077,3 +17077,25 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   `test_doku_englisch.py` vergleicht sie.
 - PRUEFUNG: `test_update_login_495.py`. Er baut das Hauptprogramm nach und zeigt zuerst den
   alten Fehler.
+
+## Nachtrag Build 496
+
+- Nintendo DS steht in `OPTIONAL_GAME_SYSTEMS`, also nur mit Core. Die alte Fassung
+  (NDS4MiSTer) und die offizielle (MiSTer-devel/NDS_MiSTer) laden gleich: `FS1,NDS`, Typ f,
+  Index 1.
+- Das Spiel liegt ab 0x22E00000 im Speicher, also ueber dem Roehrenbild des Dragend-OSD
+  (0x23800000). Waehrend eines Spiels darf deshalb nichts in den Bildspeicher.
+- Ein neues System braucht Eintraege in: `fe/systems.py` (zweimal), `fe/ladebild.py`,
+  `fe/ladeszene.py`, `fe/rom_orte.py`, `fe/problemloeser.py`, `fe/streamer.py`, `fe/snac.py`,
+  `SYSTEM_ACCENT` in `frontend.py`, `PC-Tools/boxart_fetch.py`, dazu zwei Bilder. Dragend PC
+  liest die Systeme vom MiSTer.
+- `PC-Tools/sysart_geraet.py` (neu) macht aus einem freigestellten PNG beide Bilder: das Foto
+  und das runde Abzeichen in Pixeln. Das Foto des DS kam vom Nutzer.
+- Auf dem Webhost gibt es noch keinen Ordner fuer DS-Cover. Kommt einer dazu, gehoert er in
+  `COVER_HOST_ORDNER` (zwei Dateien).
+- Nicht dabei: Erfolge (kein RA-Core), Sofort weiterspielen (am Geraet noch nicht geprueft),
+  Anspielen im Attract-Modus.
+- F10 auf der Hauptseite schreibt die Ansicht in `ansicht_haupt`, `_ansicht_haupt` bleibt
+  daneben stehen (so erfaehrt es der Roehrenprozess). Das Systemmenue wird erst beim
+  Hineingehen neu gebaut (`_system_alt`). Schreiben kostet am Geraet rund 19 ms.
+- PRUEFUNG: `test_nds_496.py`, `test_ansicht_merken_496.py`.

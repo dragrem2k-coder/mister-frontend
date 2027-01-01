@@ -156,6 +156,7 @@ history to read up on (`CHANGELOG.md`).
    - 8h-2. Random Pick: the draw with sound
    - 8h-3. Arranging the main page yourself
    - 8h-3b. The category "Hybrid & Ports"
+   - 8h-3c. Nintendo DS
    - 8h-4. Remembered filters with a name of your own
    - 8h-5. Core updates: what's new
    - 8h-6. NFC tags via Zaparoo
@@ -555,7 +556,7 @@ real network traffic.
 | F8 / L2 button                      | Toggle favorite (on games, since build 488 in Arcade too) |
 | R2 button (pad)                     | Switch picture: cover -> screenshot -> title screen, only what exists (section 8e-2, since build 294) |
 | F7                                  | Toggle completed status (game entries only) |
-| **F10** (keyboard) / **hold Select + Y** (pad) | Switch the view (section 8r). Only applies to what you see right now and saves nothing |
+| **F10** (keyboard) / **hold Select + Y** (pad) | Switch the view (section 8r). On the main page Dragend remembers your choice (since build 496), in the game list it only applies to the open category |
 | **F3 / F4** (keyboard) / **hold Select + L / R** (pad) | Jump to the start or end of the list |
 | **F6** (keyboard) / **hold Select + X** (pad) | Achievements of the highlighted game, since build 494 also in the context menu on X |
 | **Hold Select + A** (pad) | Full-text search with a letter grid on screen |
@@ -1434,6 +1435,29 @@ their own here yet.
 
 Did the badge still say "Custom Cores" after the update? Since build 485 Dragend replaces
 it on the first start. Your own picture under `sysart/CUSTOM_CORES.art` stays.
+
+## 8h-3c. Nintendo DS (Build 496)
+
+The category appears as soon as the core and games are there:
+
+| What | Where it goes |
+|---|---|
+| the core `NDS_<date>.rbf` ([MiSTer-devel/NDS_MiSTer](https://github.com/MiSTer-devel/NDS_MiSTer)) | `_Console` |
+| the games, file type `.nds` | `games/NDS`, on the card or on USB |
+| `boot2.rom` (a font for some DSi games) and `boot1.vhd` (the DS's own settings), both optional | `games/NDS` |
+
+You do not need a BIOS, the core brings a free one. It needs a 32 MB SDRAM module, 64 MB
+for DSi games. Games up to 466 MB load directly, full 512 MB files take about five minutes
+according to the core's own guide.
+
+- **Two screens:** you choose their layout in the core's OSD under *Display Options*.
+  *Single* is meant for a CRT, *HDMI+Analog* shows one on each output
+  (with Direct Video off).
+- **Touching:** the right stick or a mouse moves the pointer, the *Touch* button or a mouse
+  button touches.
+- **Covers and game info** come with *Download covers* and *Download game info*.
+- **Achievements** are not available yet, as there is no core with RetroAchievements.
+- *Continue where you left off* does not know the DS yet. The core keeps its own saves.
 
 ## 8h-4. Remembered filters with a name of your own (Build 250)
 
@@ -3190,8 +3214,8 @@ from `/media/fat/frontend/sysart_foto` first and only then from
 `sysart`. 20 photos ship with it (NES, SNES, Super Game Boy, Game
 Boy, GBC, GBA, N64, Virtual Boy, Mega Drive, Mega CD, 32X, Master
 System, PlayStation, Saturn, TurboGrafx-16, Neo Geo, Atari 2600,
-arcade, computer, external drive, and since Build 353 the Famicom Disk
-System). Since Build 355 the special categories have a picture in the
+arcade, computer, external drive, since Build 353 the Famicom Disk
+System and since build 496 the Nintendo DS). Since Build 355 the special categories have a picture in the
 same look too – continue (cartridge with play button), recently played
 (game cases with a clock), custom cores (FPGA chip), collections (shelf
 with game boxes), test archive (magazine stack with rating), time
@@ -3208,10 +3232,11 @@ things:**
 - The **menu** under *System -> Lists & main page* -> "Game list view" and
   "Main page view" sets the **default** - it applies everywhere and
   after the next start.
-- **F10** (or **Select+Y** on the pad) switches **only what you are
-  looking at** and saves nothing. In the game list it applies to the
-  open category only, so you can browse in grid view and still keep the
-  list for SNES.
+- **F10** (or **Select+Y** on the pad) switches what you are looking
+  at. On the **main page** your choice stays after a restart (since build
+  496). In the **game list** it applies to the open category only and
+  until you quit, so you can browse in grid view and still keep the list
+  for SNES.
 
 **The direction keys follow the layout, not habit:**
 
