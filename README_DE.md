@@ -342,7 +342,7 @@ Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
 | **Zeitmaschine** | Jahr am Drehrad wählen, und Dragend zeigt die Spiele aus genau diesem Jahr – alle zusammen, je System und deine Wertungen von damals. Die Jahre werden nur einmal gelesen und gemerkt. „Zurück in die Gegenwart“ mit einem Druck. Beim Reisen Blitz, Wirbel und Zeitreise-Sound (abschaltbar, jede Taste überspringt). Kostet nichts, solange man nicht reist |
 | **Heft-Tests von kultboy.com** | Zu jedem Spiel die Tests aus den alten Magazinen: Liste mit Heft, Ausgabe und Wertung, dazu die **gescannte Heftseite** mit Zoom – online auf Knopfdruck, nichts wird gespeichert. Schalter, Vorgabe AUS |
 | **Eigene Wertungen** | Wie früher im Heft: Spielspaß in Prozent, auf Wunsch Grafik, Sound/Musik, Steuerung je nach Gerät, Stempel „Dragend-Hit“ ab 85 %. Kurze Frage nach dem Spielen (A speichert, B später), Kurzfazit, Zweitmeinung, „damals – heute“, Testarchiv je System, ein **Monatsheft** und Export als CSV. **Abschaltbar — und nach einem Update erst einmal aus** |
-| **RetroAchievements** | Fortschritt, Erfolgs-Vitrine (F6), Popup bei neuen Erfolgen |
+| **RetroAchievements** | Fortschritt, Erfolge zu jedem Spiel (Menü auf X), Popup bei neuen Erfolgen |
 | **Durchgespielt & eigene Erfolge** | Auch für Spiele ohne RA-Unterstützung |
 | **Easter Eggs & Frontend-Level** | Versteckte Erfolge, Jubiläums-Hinweise, saisonale Dekorationen |
 | **Zufalls-Zock** | Zieht zufällig Spiele, die du noch nicht gespielt hast – auf Wunsch nur aus den Systemen, die du auswählst |
@@ -408,7 +408,7 @@ Alles ausführlich: **[Handbuch](docs/HANDBUCH.md)**.
 | Esc | B / Select | Zurück |
 | F2 oder `/` | Select + A | Suche |
 | Tab | Select + L2/R2 | Filter |
-| F6 | Select + X | Erfolgs-Vitrine |
+| F6 | Select + X | Erfolge zum Spiel (auch im Menü auf X) |
 | F7 | — | Durchgespielt |
 | F8 | L2 | Favorit, auch in Arcade |
 | — | R2 | Bild wechseln |

@@ -7,7 +7,7 @@ RA-Web-API, Erfolgs-Cache, Name/System-Zuordnung zwischen unseren
 Spielenamen und RAs Datenbank. Ausgelagert aus frontend.py
 (Modularisierung, Git-Branch 'modular-refactor').
 """
-import os, json, time, re, threading
+import os, json, time, re, threading, traceback
 import fe.atomar as ATOMAR  # Build 423: ganz oder gar nicht
 # Build 408: erst beim ersten Gebrauch geladen (fe/faul.py) - der Abruf
 # laeuft ohnehin in einem Faden nach dem ersten Bild.
@@ -710,8 +710,79 @@ RA_CONSOLE_MAP = {
     "GAMEBOY": "game boy", "GBC": "game boy color", "GBA": "game boy advance",
     "PSX": "playstation", "N64": "nintendo 64", "ARCADE": "arcade",
     "SMS": "master system", "TGFX16": "pc engine",
-    "NEOGEO": "neo geo", "MegaCD": "sega cd", "Saturn": "saturn",
+    # Build 494: RA fuehrt die Neo-Geo-Module unter "Arcade". "neo geo" traf
+    # dort nur "Neo Geo Pocket", also ein anderes Geraet.
+    "NEOGEO": "arcade", "MegaCD": "sega cd", "Saturn": "saturn",
 }
+
+# ----------------------------------------------------------------------------
+# DERSELBE TITEL, ANDERS GESCHRIEBEN (Build 494)
+#
+# Dateien heissen "Simpsons, The - Bart vs. the World", RA sagt "The
+# Simpsons: Bart vs. the World". Und manche Dateien tragen zwei Titel:
+# "Bare Knuckle - Ikari no Tetsuken ~ Streets of Rage".
+#
+# Zuerst zaehlt immer der genaue Vergleich wie bisher. Erst wenn der
+# nichts findet, werden Artikel, "and" und Wortgrenzen uebergangen.
+# Geraten wird weiterhin nicht: Die Buchstaben muessen alle stimmen.
+_RA_FUELL = frozenset(("the", "a", "an", "and"))
+_RA_DICHT = {}
+
+
+def _ra_schluessel(name):
+    """Alle Schluessel eines Dateinamens: der ganze Name, dann jeder Titel
+    zwischen " ~ "."""
+    teile = [name]
+    if " ~ " in name:
+        teile += name.split(" ~ ")
+    return [k for k in map(_ra_normalize_name, teile) if k]
+
+
+def _ra_dicht(schluessel):
+    return "".join(w for w in schluessel.split() if w not in _RA_FUELL)
+
+
+def _ra_dichte_tabelle(tabelle):
+    """({dichter Name: [Schluessel in tabelle]}, {ihre ersten zwei Zeichen}),
+    je Tabelle einmal gerechnet.
+    Die Tabelle selbst wird mitgemerkt, sonst koennte ihre id() spaeter
+    einer anderen gehoeren."""
+    alt = _RA_DICHT.get(id(tabelle))
+    if alt is not None and alt[0] is tabelle and alt[1] == len(tabelle):
+        return alt[2], alt[3]
+    dicht = {}
+    for k in list(tabelle):
+        d = _ra_dicht(k)
+        if d:
+            dicht.setdefault(d, []).append(k)
+    if len(_RA_DICHT) > 24:
+        _RA_DICHT.clear()
+    vorn = frozenset(d[:2] for d in dicht)
+    _RA_DICHT[id(tabelle)] = (tabelle, len(tabelle), dicht, vorn)
+    return dicht, vorn
+
+
+def _ra_suchen(tabelle, name):
+    """Die Werte aus tabelle, die zu diesem Dateinamen passen koennen, die
+    sichersten zuerst."""
+    schluessel = _ra_schluessel(name)
+    for k in schluessel:
+        wert = tabelle.get(k)
+        if wert is not None:
+            yield wert
+    dicht, vorn = _ra_dichte_tabelle(tabelle)
+    for k in schluessel:
+        # Der Erfolgsjaeger fragt fuer jedes Spiel der Sammlung: Was schon
+        # am Anfang nicht passt, wird gar nicht erst umgerechnet.
+        anfang = k[:2]
+        if anfang not in vorn and anfang not in ("th", "an") \
+                and " " not in anfang:
+            continue
+        for treffer in dicht.get(_ra_dicht(k), ()):
+            wert = tabelle.get(treffer) if treffer != k else None
+            if wert is not None:
+                yield wert
+
 
 def _ra_console_matches(expected, ra_console_normalized):
     """Prueft, ob die erwartete (bereits normalisierte, ggf. mehrteilige)
@@ -833,6 +904,72 @@ def _ra_json(url, params, timeout):
         return None
 
 
+def _katalog_von(syskey):
+    """Unter welchem Namen der Katalog gemerkt wird. Neo Geo steht bei RA im
+    Arcade-Katalog; der alte Eintrag "NEOGEO" in der Datei stammt noch vom
+    Neo Geo Pocket und wird nicht mehr gelesen (Build 494)."""
+    return "ARCADE" if syskey == "NEOGEO" else syskey
+
+
+_KATALOG_MERK = {}
+
+
+def _katalog_lesen(syskey, pfad=None):
+    """(Katalog, zu alt) aus der Datei, oder (None, True). Die Datei wird nur
+    neu gelesen, wenn sie sich geaendert hat: Das Kontextmenue fragt bei
+    jedem Oeffnen, und das Lesen kostet am MiSTer spuerbar Zeit."""
+    p = pfad or RA_SPIELNUMMERN_FILE
+    try:
+        st = os.stat(p)
+        stempel = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        return None, True
+    merk = _KATALOG_MERK.get(p)
+    if merk is None or merk[0] != stempel:
+        merk = (stempel, _spielnummern_laden(p))
+        _KATALOG_MERK[p] = merk
+    daten = merk[1]
+    spiele, zeiten = daten.get("spiele"), daten.get("geholt")
+    name = _katalog_von(syskey)
+    katalog = spiele.get(name) if isinstance(spiele, dict) else None
+    if not isinstance(katalog, dict) or not katalog:
+        return None, True
+    try:
+        geholt = float(zeiten.get(name) or 0)
+    except (AttributeError, TypeError, ValueError):
+        geholt = 0.0
+    return katalog, time.time() - geholt > RA_SPIELNUMMERN_TTL
+
+
+def _katalog_nummer(katalog, name, syskey):
+    """Die GameID aus einem Katalog, oder None."""
+    if syskey == "NEOGEO":
+        # "Double Dragon" gibt es im Arcade-Katalog zweimal, das von Neo Geo
+        # traegt den Zusatz "(Neo-Geo)".
+        for k in _ra_schluessel(name):
+            if _NEOGEO_ZUSATZ + k in katalog:
+                return int(katalog[_NEOGEO_ZUSATZ + k])
+    for wert in _ra_suchen(katalog, name):
+        return int(wert)
+    return None
+
+
+_NEOGEO_ZUSATZ = "neogeo: "
+
+
+def ra_im_katalog(name, syskey, pfad=None):
+    """Hat dieses Spiel bei RA Erfolge? True oder False, und None, wenn das
+    erst ein neuer Katalog sagen kann: Er fehlt noch, oder er ist zu alt und
+    kennt das Spiel nicht. Fragt selbst nie im Netz nach."""
+    if not name or syskey not in RA_CONSOLE_MAP:
+        return False
+    katalog, alt = _katalog_lesen(syskey, pfad)
+    if katalog is not None and _katalog_nummer(katalog, name,
+                                               syskey) is not None:
+        return True
+    return None if alt else False
+
+
 def ra_konsolennummer(syskey, timeout=8.0, pfad=None):
     """RAs Konsolennummer fuer eines UNSERER Systeme, oder None.
 
@@ -884,22 +1021,15 @@ def ra_spiel_nummer(our_name, syskey, timeout=12.0, pfad=None):
     startet, dessen Nummer sonst niemand kennt."""
     if not our_name or not syskey:
         return None
-    schluessel = _ra_normalize_name(our_name)
-    if not schluessel:
+    if not _ra_schluessel(our_name):
         return None
-    daten = _spielnummern_laden(pfad)
-    spiele = daten.get("spiele")
-    if not isinstance(spiele, dict):
-        spiele = {}
-    zeiten = daten.get("geholt")
-    if not isinstance(zeiten, dict):
-        zeiten = {}
-    katalog = spiele.get(syskey)
-    alt = (time.time() - float(zeiten.get(syskey) or 0)
-           > RA_SPIELNUMMERN_TTL)
-    if isinstance(katalog, dict) and katalog and not alt:
-        wert = katalog.get(schluessel)
-        return int(wert) if wert is not None else None
+    katalog, alt = _katalog_lesen(syskey, pfad)
+    if katalog is not None:
+        # Build 494: Ein Treffer gilt auch in einem alten Katalog, Nummern
+        # aendert RA nicht. Neu geholt wird nur, wenn er fehlt.
+        wert = _katalog_nummer(katalog, our_name, syskey)
+        if wert is not None or not alt:
+            return wert
 
     nr = ra_konsolennummer(syskey, timeout=timeout, pfad=pfad)
     if nr is None:
@@ -928,6 +1058,9 @@ def ra_spiel_nummer(our_name, syskey, timeout=12.0, pfad=None):
         # Prototype) unter aehnlichem Titel - eine davon ist besser
         # als keine, und raten welche waere schlimmer.
         katalog.setdefault(_ra_normalize_name(titel), gid)
+        if "(neo-geo)" in str(titel).lower():
+            katalog.setdefault(
+                _NEOGEO_ZUSATZ + _ra_normalize_name(titel), gid)
     if not katalog:
         return None
     # Neu geholte Katalogdaten frisch von der Platte zusammenfuehren -
@@ -940,15 +1073,14 @@ def ra_spiel_nummer(our_name, syskey, timeout=12.0, pfad=None):
     zeiten = daten.get("geholt")
     if not isinstance(zeiten, dict):
         zeiten = {}
-    spiele[syskey] = katalog
-    zeiten[syskey] = time.time()
+    spiele[_katalog_von(syskey)] = katalog
+    zeiten[_katalog_von(syskey)] = time.time()
     daten["spiele"] = spiele
     daten["geholt"] = zeiten
     _spielnummern_speichern(daten, pfad)
     LOG("RA: Katalog fuer %s geholt (%d Spiele mit Erfolgen)"
-        % (syskey, len(katalog)))
-    wert = katalog.get(schluessel)
-    return int(wert) if wert is not None else None
+        % (_katalog_von(syskey), len(katalog)))
+    return _katalog_nummer(katalog, our_name, syskey)
 
 
 def ra_spiel_nummer_finden(lookup, our_name, our_syskey, timeout=12.0,
@@ -963,9 +1095,41 @@ def ra_spiel_nummer_finden(lookup, our_name, our_syskey, timeout=12.0,
     gid = lookup_ra_game_id(lookup, our_name, our_syskey)
     if gid:
         return gid
+    if our_syskey not in RA_CONSOLE_MAP or not our_name:
+        return None
+    # Build 494: erst der Katalog auf der Karte, der braucht kein Netz.
+    katalog, alt = _katalog_lesen(our_syskey, pfad)
+    if katalog is not None:
+        gid = _katalog_nummer(katalog, our_name, our_syskey)
+        if gid or not alt:
+            return gid
     if not _has_network():
         return None
     return ra_spiel_nummer(our_name, our_syskey, timeout=timeout, pfad=pfad)
+
+
+def ra_nummer_holen(lookup, our_name, our_syskey, grenze=15.0, pfad=None):
+    """Fuer "Erfolge" im Kontextmenue und Select + X (Build 494):
+    (GameID, "") oder (None, Grund). Grund ist "keine" (RA hat zu diesem
+    Spiel nichts) oder "netz" (der Katalog fehlt und war nicht zu holen).
+    Nach grenze Sekunden ist Schluss, hier wartet jemand davor."""
+    erg = []
+
+    def suchen():
+        try:
+            erg.append(ra_spiel_nummer_finden(lookup, our_name, our_syskey,
+                                              pfad=pfad))
+        except Exception:                                # noqa: BLE001
+            LOG("RA-Spielnummer nicht ermittelbar:\n"
+                + traceback.format_exc())
+    faden = threading.Thread(target=suchen, daemon=True, name="ra-nummer")
+    faden.start()
+    faden.join(grenze)
+    if erg and erg[0]:
+        return erg[0], ""
+    if ra_im_katalog(our_name, our_syskey, pfad) is None:
+        return None, "netz"
+    return None, "keine"
 
 
 RA_PROGRESS_SUMMARY_FILE = "/media/fat/frontend/ra_progress_summary.json"
@@ -1030,15 +1194,17 @@ def _lookup_ra_candidate(lookup, our_name, our_syskey):
     expected = RA_CONSOLE_MAP.get(our_syskey)
     if not expected:
         return None
-    candidates = lookup.get(_ra_normalize_name(our_name))
-    if not candidates:
+    if not lookup:
         return None
-    best = None
-    for ra_system, earned, total, game_id in candidates:
-        if _ra_console_matches(expected, ra_system):
-            if best is None or earned > best[0]:
-                best = (earned, total, game_id)
-    return best
+    for candidates in _ra_suchen(lookup, our_name):
+        best = None
+        for ra_system, earned, total, game_id in candidates:
+            if _ra_console_matches(expected, ra_system):
+                if best is None or earned > best[0]:
+                    best = (earned, total, game_id)
+        if best is not None:
+            return best
+    return None
 
 
 

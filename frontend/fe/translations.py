@@ -300,8 +300,8 @@ TRANSLATIONS = {
     "help_section_list": {"en": "In the game list", "de": "In der Spieleliste"},
     "help_list_showcase_key": {"en": "F6 (keyboard), Select+X (pad)",
                                "de": "F6 (Tastatur), Select+X (Pad)"},
-    "help_list_showcase_desc": {"en": "RA achievement showcase for the selected game",
-                                "de": "RA-Erfolgs-Vitrine für das markierte Spiel"},
+    "help_list_showcase_desc": {"en": "RA achievements of the selected game, also in the menu on X",
+                                "de": "RA-Erfolge zum markierten Spiel, auch im Menü auf X"},
     "help_list_completed_key": {"en": "F7 (keyboard only)",
                                 "de": "F7 (nur Tastatur)"},
     "help_list_completed_desc": {"en": "Toggle completed status",
@@ -449,6 +449,9 @@ TRANSLATIONS = {
                           "de": "Keine Erfolge für dieses Spiel gefunden"},
     "ra_showcase_none": {"en": "No RetroAchievements data for this game",
                          "de": "Keine RetroAchievements-Daten für dieses Spiel"},
+    "ra_showcase_netz": {
+        "en": "List of achievements not available - is the network up?",
+        "de": "Erfolgsliste nicht erreichbar - ist das Netz da?"},
     "ra_showcase_not_setup": {"en": "RetroAchievements not set up (see README)",
                               "de": "RetroAchievements nicht eingerichtet (siehe README)"},
     "sys_milestones_action": {"en": "My achievements", "de": "Meine Erfolge"},
@@ -3026,6 +3029,9 @@ TRANSLATIONS = {
     "sys_kultboy_aus": {
         "en": "Magazine reviews (Kultboy): OFF",
         "de": "Heft-Tests (Kultboy): AUS"},
+    # Build 494
+    "ctx_erfolge": {"en": "Achievements (RetroAchievements)",
+                    "de": "Erfolge (RetroAchievements)"},
     "ctx_kultboy": {"en": "Magazine reviews (Kultboy)",
                     "de": "Heft-Tests (Kultboy)"},
     "kb_titel": {"en": "MAGAZINE REVIEWS", "de": "HEFT-TESTS"},

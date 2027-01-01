@@ -188,6 +188,10 @@ class Attrappe(object):
         # Build 469: eigene Einstellungen - siehe test_eigen_469.py
         return False
 
+    def _erfolge_moeglich(self, _eintrag):
+        # Build 494: RA-Erfolge - die Regel prueft test_erfolge_494.py
+        return getattr(self, "erfolge", False)
+
     def _stelle_von(self, _eintrag):
         # Build 470: gemerkte Stelle - siehe test_stelle_470.py
         return None
@@ -228,6 +232,12 @@ check("bei einem Spiel steht 'Als Favorit merken' drin",
 check("Wertungen AUS (Vorgabe): kein 'Bewerten...'",
       TR.t("ctx_bewerten") not in a.gezeigt, str(a.gezeigt))
 _WT_AN[0] = True
+a_e = Attrappe(1, [SPIEL], anleitung="x.pdf")
+a_e.erfolge = True
+a_e.kontextmenue()
+check("Build 494: 'Erfolge' nur, wenn RA das Spiel kennt, nach der Anleitung",
+      TR.t("ctx_erfolge") not in a.gezeigt
+      and a_e.gezeigt.index(TR.t("ctx_erfolge")) == 2, str(a_e.gezeigt[:4]))
 a_w = Attrappe(1, [SPIEL])
 a_w.kontextmenue()
 a_o = Attrappe(1, [ORDNER])

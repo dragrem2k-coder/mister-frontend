@@ -557,7 +557,7 @@ real network traffic.
 | F7                                  | Toggle completed status (game entries only) |
 | **F10** (keyboard) / **hold Select + Y** (pad) | Switch the view (section 8r). Only applies to what you see right now and saves nothing |
 | **F3 / F4** (keyboard) / **hold Select + L / R** (pad) | Jump to the start or end of the list |
-| **F6** (keyboard) / **hold Select + X** (pad) | RetroAchievements showcase for the highlighted game |
+| **F6** (keyboard) / **hold Select + X** (pad) | Achievements of the highlighted game, since build 494 also in the context menu on X |
 | **Hold Select + A** (pad) | Full-text search with a letter grid on screen |
 | Select alone (pad) | Briefly shows these combinations |
 | In a running game: **F1** on the keyboard | Straight back to the frontend, no hold time and no detour through the MiSTer OSD |
@@ -2300,13 +2300,20 @@ runs via the game title (RA provides no file paths) - deliberately
 cautious: if the name or system doesn't match unambiguously, it prefers
 to show nothing rather than a possibly wrong match.
 
-**RA achievement showcase (F6 key):** For a game with RA progress, F6
-shows the complete achievement list - icon, name, description, points,
-unlocked or not - instead of just the number next to the cover. Fetches
-the data live on each call; icons are downloaded once and cached
-permanently locally (a custom PNG decoder built directly into the
-frontend). Completely standalone - if something doesn't fit here, the
-normal progress display is unaffected.
+**Achievements of a game:** context menu (**X** on the pad, F1) →
+**Achievements (RetroAchievements)**, or directly with Select + X or F6. The
+list shows the icon, name, description, points and whether you have it.
+
+- **Since build 494 also without an achievement of your own.** Dragend looks
+  the game up in the list of RetroAchievements. It fetches that list once per
+  system and keeps it on the card, so this lookup needs no network afterwards.
+- The entry only appears if RetroAchievements is set up and knows the game.
+  Arcade games are not included.
+- Missing icons appear one after the other, the list is there at once.
+- **A game is missing?** The file name has to match the title at
+  RetroAchievements. Articles at the end ("Simpsons, The"), "&", apostrophes
+  and files with two titles ("… ~ Streets of Rage") are fine, a completely
+  different title is not.
 
 **Awards (since build 327):** RetroAchievements gives every game a
 highest award, and the frontend shows it in three places:
@@ -3273,6 +3280,8 @@ right here:
 
 - **Game info** — the info page (see below)
 - Manual for this game (when there is one)
+- **Achievements (RetroAchievements)** (since build 494, if the game has
+  any – see section 8k)
 - **Core build for this game…** (when there is more than one)
 - **Delete remembered spot…** (since build 470, only if there is one – see
   below)

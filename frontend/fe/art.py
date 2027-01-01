@@ -433,6 +433,63 @@ class BadgeCache:
             self.cache.pop(old, None)
         return result
 
+    def fehlend(self, namen):
+        """Welche dieser Icons liegen noch nicht auf der Karte? Jedes nur
+        einmal, in der Reihenfolge der Liste (Build 494)."""
+        out = []
+        for n in dict.fromkeys(namen):
+            if n and re.match(r"^[A-Za-z0-9_-]+$", n) and not os.path.exists(
+                    os.path.join(BADGE_DIR, n + ".png")):
+                out.append(n)
+        return out
+
+    def holen(self, namen, stop=None):
+        """Laedt Icons ueber EINE stehende Verbindung auf die Karte (Build
+        494). Am MiSTer gemessen: 33 ms je Icon statt 250 ms mit einer neuen
+        Verbindung fuer jedes. Wirft nie."""
+        import http.client
+        import urllib.parse
+        leitung, fehler = None, 0
+        try:
+            os.makedirs(BADGE_DIR, exist_ok=True)
+        except OSError:
+            return
+        try:
+            for n in namen:
+                if stop is not None and stop.is_set():
+                    break
+                ziel = urllib.parse.urlsplit(RA_BADGE_URL % n)
+                try:
+                    if leitung is None:
+                        leitung = http.client.HTTPSConnection(ziel.netloc,
+                                                              timeout=5.0)
+                    leitung.request("GET", ziel.path, headers={
+                        "User-Agent": "MiSTerFrontend/1.0"})
+                    antwort = leitung.getresponse()
+                    daten = antwort.read()
+                except (OSError, http.client.HTTPException):
+                    # Die Gegenstelle darf eine Verbindung beenden. Dreimal
+                    # hintereinander heisst: kein Netz.
+                    if leitung is not None:
+                        leitung.close()
+                        leitung = None
+                    fehler += 1
+                    if fehler >= 3:
+                        break
+                    continue
+                fehler = 0
+                if antwort.status != 200 or daten[:4] != b"\x89PNG":
+                    continue
+                try:
+                    with ATOMAR.datei(os.path.join(BADGE_DIR, n + ".png"),
+                                      "wb", sync=False) as f:
+                        f.write(daten)
+                except OSError:
+                    break
+        finally:
+            if leitung is not None:
+                leitung.close()
+
     def _load_bytes(self, badge_name):
         """Rohe PNG-Bytes eines Badges - aus dem lokalen Dauer-Cache,
         falls vorhanden, sonst live von RA heruntergeladen und

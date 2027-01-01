@@ -17045,3 +17045,18 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   genau zwei Seiten. Was zu lang wird, ist unten abgeschnitten: nach jeder Aenderung ansehen.
   `@T:name@` setzt einen Menuepunkt ein, wie Dragend ihn nennt.
 - PRUEFUNG: `test_skripte_493.py`.
+
+## Nachtrag Build 494
+
+- "Erfolge" im Kontextmenue gibt nur die vorhandene Aktion `ra_showcase` zurueck. Menue, F6
+  und Select + X landen alle in `erfolge_zeigen()`.
+- Die GameID kommt aus der Fortschrittsliste, dann aus dem Katalog der Konsole auf der Karte,
+  und erst dann aus dem Netz. `ra_im_katalog()` fragt nie im Netz: True, False oder None
+  (das kann erst ein neuer Katalog sagen).
+- Titel vergleicht `_ra_suchen()`: erst genau wie bisher, dann ohne Artikel, "and" und
+  Wortgrenzen. Untertitel werden weiter nicht geraten.
+- Neo Geo steht bei RA unter Arcade (`_katalog_von()`). Der alte Eintrag `NEOGEO` in
+  `ra_spielnummern.json` stammt vom Neo Geo Pocket und wird nicht mehr gelesen.
+- Icons laedt `BADGES.holen()` ueber eine stehende Verbindung in drei Faeden. Am MiSTer
+  gemessen: 33 statt 250 ms je Icon.
+- PRUEFUNG: `test_erfolge_494.py`.

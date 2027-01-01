@@ -381,7 +381,8 @@ try:
             "zu": ART._decode_png_python(png(200, 100, 50))}
     gemalt = []
     _b = (fm.BADGES, fm.fetch_ra_game_achievements_cached)
-    fm.BADGES = type("B", (), {"get": staticmethod(ICON.get)})
+    fm.BADGES = type("B", (), {"get": staticmethod(ICON.get),
+                                "fehlend": staticmethod(lambda n: [])})
     fm.fetch_ra_game_achievements_cached = lambda *_a, **_k: [
         ("Erster", "x", 5, "frei", True, "", False),
         ("Zweiter", "x", 5, "zu", False, "", False)]

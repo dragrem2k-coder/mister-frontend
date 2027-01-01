@@ -218,7 +218,7 @@ in question.
 
 - `Help / overview`
 - `Presentation`
-- `Dragend v5.5 - Build 493`
+- `Dragend v5.5 - Build 494`
 - `Secrets`
 - `Credits`
 
@@ -248,6 +248,7 @@ depends on where you are - a game, a folder or a category.
 - What does this do?
 - Game info
 - Show manual
+- Achievements (RetroAchievements)
 - Choose version...
 - Core build for this game...
 - Delete remembered spot...
@@ -453,7 +454,7 @@ Overview*. This is what it says:
 - **F12 / Mode (pad)** - Open the MiSTer OSD (joystick setup, settings)
 - **F3 / F4 (keyboard), Select+L / Select+R (pad)** - Jump to the start / the end of the list
 - **F5 (keyboard)** - Reset the running core, without reloading it (experimental, RA progress is kept)
-- **F6 (keyboard), Select+X (pad)** - RA achievement showcase for the selected game
+- **F6 (keyboard), Select+X (pad)** - RA achievements of the selected game, also in the menu on X
 - **F7 (keyboard only)** - Toggle completed status
 - **F8 / L2** - Toggle favorite
 - **Find a setting** - First folder in the system menu: type a few letters, for example to download covers or rescan the game list

@@ -598,7 +598,7 @@ geprüft, ohne echten Netzwerkverkehr zu erzeugen.
 | F7                                  | Durchgespielt-Status umschalten (nur bei Spiele-Einträgen) |
 | **F10** (Tastatur) / **Select halten + Y** (Pad) | Ansicht umschalten: Liste -> Raster -> Galerie (Abschnitt 8r). Gilt nur für das gerade Sichtbare und speichert nichts |
 | **F3 / F4** (Tastatur) / **Select halten + L / R** (Pad) | An den Listenanfang bzw. ans Listenende springen (seit Build 114) |
-| **F6** (Tastatur) | RA-Erfolgs-Vitrine für das markierte Spiel (Abschnitt 8k) |
+| **F6** (Tastatur) | Erfolge zum markierten Spiel, auch im Kontextmenü auf X (Abschnitt 8k) |
 | Im laufenden Spiel: **F1** auf der Tastatur | Sofort zurück ins Frontend, ohne Haltezeit und ohne Umweg über MiSTers OSD |
 | **X** (Pad) / **F1** (Tastatur) in der Liste | Kontextmenü (Spiel-Infos, Anleitung, Favorit, Suche, Filter, Buchstabe, Ansicht, Zufall) - seit Build 327 scrollt es mit, wenn nicht alle Einträge aufs Bild passen (^ und v am Rand) |
 | Im laufenden Spiel: Esc auf der Tastatur, ~0,6s halten | Dasselbe wie F1, nur mit Haltezeit - die ist nötig, weil viele Spiele Esc selbst für ihr Pausemenü benutzen |
@@ -606,7 +606,7 @@ geprüft, ohne echten Netzwerkverkehr zu erzeugen.
 | Im laufenden Spiel: **F5** auf der Tastatur | Reset im laufenden Core, ohne Haltezeit (alle Cores, auch RA - lädt den Core NICHT neu, RA-Fortschritt bleibt erhalten) |
 | / oder F2 (Tastatur) | Volltextsuche starten - Treffer auch mitten im Namen, nicht nur am Anfang (beide Tasten lösen exakt dieselbe Funktion aus) |
 | **Select gedrückt halten + A** (Pad, seit Build 88) | Dieselbe Volltextsuche, aber mit einem Buchstabenraster auf dem Bildschirm - mit dem D-Pad bedienbar, A wählt, B geht zurück, das Feld OK beendet |
-| **Select gedrückt halten + X** (Pad, seit Build 88) | RA-Erfolgs-Vitrine für das markierte Spiel (dasselbe wie F6) |
+| **Select gedrückt halten + X** (Pad, seit Build 88) | Erfolge zum markierten Spiel (dasselbe wie F6, seit Build 494 auch im Kontextmenü auf X) |
 | Select allein (Pad) | Zeigt kurz die Kombinationen an (seit Build 90 **kein** Zurück mehr - das macht B; sonst löste jedes abgebrochene Halten ein ungewolltes "zurück" aus) |
 | Im laufenden Spiel: F12 -> "Exit to Menu Core" | Alternative über MiSTers eigenes Menü |
 
@@ -2456,14 +2456,20 @@ keine Dateipfade) - bewusst vorsichtig: passt der Name oder das
 System nicht eindeutig, wird lieber nichts angezeigt als ein
 möglicherweise falscher Treffer.
 
-**RA-Erfolgs-Vitrine (Taste F6):** Bei einem Spiel mit RA-Fortschritt
-zeigt F6 die komplette Erfolgsliste - Icon, Name, Beschreibung,
-Punkte, freigeschaltet oder nicht - statt nur der Zahl neben dem
-Cover. Holt die Daten live bei jedem Aufruf, Icons werden dabei
-einmalig heruntergeladen und dauerhaft lokal zwischengespeichert
-(eigener PNG-Decoder, direkt im Frontend gebaut). Komplett
-eigenständig - falls hier mal etwas nicht passt, ist die normale
-Fortschrittsanzeige davon unberührt.
+**Erfolge eines Spiels:** Kontextmenü (**X** am Pad, F1) →
+**Erfolge (RetroAchievements)**, oder direkt mit Select + X bzw. F6. Die
+Liste zeigt Icon, Name, Beschreibung, Punkte und ob du den Erfolg schon hast.
+
+- **Seit Build 494 auch ohne eigenen Erfolg.** Dragend sieht dafür im
+  Verzeichnis von RetroAchievements nach. Das holt es je System einmal und
+  merkt es sich auf der Karte, danach braucht diese Suche kein Netz mehr.
+- Der Punkt steht nur da, wenn RetroAchievements eingerichtet ist und das
+  Spiel dort vorkommt. Arcade-Spiele gehören nicht dazu.
+- Fehlende Icons erscheinen nach und nach, die Liste ist sofort da.
+- **Ein Spiel fehlt?** Der Dateiname muss zum Titel bei RetroAchievements
+  passen. Nachgestellte Artikel („Simpsons, The“), „&“, Apostrophe und
+  Dateien mit zwei Titeln („… ~ Streets of Rage“) sind kein Problem, ein
+  ganz anderer Titel schon.
 
 **Auszeichnungen (seit Build 327):** RetroAchievements vergibt je Spiel
 eine höchste Auszeichnung, und das Frontend zeigt sie an drei Stellen:
@@ -3646,6 +3652,8 @@ dieser Stelle gerade geht:
 
 - **Spiel-Infos** — der Steckbrief (siehe unten)
 - Anleitung zum Spiel (wenn es eine gibt)
+- **Erfolge (RetroAchievements)** (seit Build 494, wenn es zu dem Spiel
+  welche gibt – siehe Abschnitt 8k)
 - **Version wählen… (n)** (wenn das Spiel in mehreren Fassungen
   vorliegt, seit Build 360 – siehe unten)
 - **Core-Fassung für dieses Spiel…** (wenn es mehr als eine gibt)

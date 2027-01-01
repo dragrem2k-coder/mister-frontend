@@ -13,6 +13,15 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Die Erfolge eines Spiels stehen jetzt im Menü auf X.** *Erfolge (RetroAchievements)*
+  zeigt die ganze Liste, auch wenn du in dem Spiel noch keinen Erfolg geholt hast. Vorher
+  gab es sie nur mit Select + X und nur für schon begonnene Spiele. Der Punkt erscheint,
+  wenn RetroAchievements das Spiel kennt (Build 494).
+- **Mehr Spiele werden erkannt.** „Simpsons, The“ und „The Simpsons“ gelten jetzt als
+  derselbe Titel, ebenso Dateien mit zwei Titeln im Namen. Für Neo Geo sucht Dragend im
+  richtigen Verzeichnis. Das gilt auch für den Fortschritt am Cover (Build 494).
+- **Die Erfolgsliste steht sofort da.** Fehlende Icons kommen nach. Bei einem Spiel mit
+  105 Erfolgen stand vorher beim ersten Mal rund 26 Sekunden nur „Erfolge werden geladen“ (Build 494).
 - **Kurzanleitung auf zwei Seiten.** Einrichten, Spiele dazulegen, Tasten, Einstellungen
   und was hilft, wenn etwas nicht klappt:
   [Kurzanleitung (PDF)](docs/Dragend_Kurzanleitung.pdf), auch auf

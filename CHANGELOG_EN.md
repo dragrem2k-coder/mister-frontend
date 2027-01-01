@@ -13,6 +13,16 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **The achievements of a game are now in the menu on X.** *Achievements
+  (RetroAchievements)* shows the whole list, even if you have not earned one in that game
+  yet. Before, it took Select + X and only worked for games you had already started. The
+  entry appears if RetroAchievements knows the game (build 494).
+- **More games are recognized.** "Simpsons, The" and "The Simpsons" now count as the same
+  title, and so do files with two titles in their name. For Neo Geo, Dragend looks in the
+  right list. This also applies to the progress next to the cover (build 494).
+- **The list of achievements appears at once.** Missing icons follow. For a game with 105
+  achievements, the first time used to show nothing but "Loading achievements" for about 26 seconds
+  (build 494).
 - **Quick guide on two pages.** Setting up, adding games, buttons, settings and what helps
   if something does not work: [Quick guide (PDF)](docs/Dragend_Quick_Guide_EN.pdf), also in
   [German](docs/Dragend_Kurzanleitung.pdf) (build 493).

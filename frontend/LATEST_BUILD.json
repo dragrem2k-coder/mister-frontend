@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-493",
-  "summary": "Neue Kurzanleitung auf zwei Seiten. Im MiSTer-Menü stehen unter Scripts nur noch sieben Skripte von Dragend statt fünfzehn. Die übrigen laufen weiter, liegen aber in einem eigenen Ordner.",
-  "details": "BUILD 493. Die Kurzanleitung zeigt auf zwei Seiten das Nötigste: einrichten, Spiele dazulegen, Tasten, Einstellungen und was hilft, wenn etwas nicht klappt (deutsch und englisch, als PDF). Selten gebrauchte Skripte räumt Dragend beim Start nach frontend/skripte, Skripte anderer Projekte bleiben liegen. Die Hinweise in der Einrichtung nennen jetzt den richtigen Weg. Dragend PC 2.6 kennt den neuen Ordner beim Prüfen der Karte."
+  "build_id": "2026-11-28-494",
+  "summary": "Die Erfolge eines Spiels stehen jetzt im Menü auf X, auch wenn du dort noch keinen geholt hast. Dragend erkennt dabei deutlich mehr Spiele als vorher, und die Liste ist sofort da.",
+  "details": "BUILD 494. Im Kontextmenü (X) zeigt „Erfolge (RetroAchievements)“ alle Erfolge des Spiels. Select + X und F6 gehen weiter. Gefunden werden jetzt auch Spiele ohne eigenen Erfolg, Titel mit nachgestelltem Artikel, Dateien mit zwei Titeln und Spiele für Neo Geo. Fehlende Icons kommen nach, statt die Anzeige aufzuhalten. Ohne Netz sagt Dragend das auch so."
 }

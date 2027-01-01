@@ -245,6 +245,7 @@ from fe.retroachievements import (
     fetch_ra_game_achievements_bounded, fetch_ra_game_achievements_cached, fetch_ra_progress,
     fetch_ra_progress_bounded, load_ra_config, lookup_ra_game_id,
     lookup_ra_progress, ra_enabled, ra_spiel_nummer_finden,
+    ra_im_katalog, ra_nummer_holen,   # Build 494
     toggle_ra_enabled,
     # Build 327: Auszeichnungen, Sitzungsbilanz, Profil.
     lookup_ra_auszeichnung, RA_AUSZEICHNUNGEN_STAND, ra_auszeichnung_aendern,
@@ -4956,6 +4957,10 @@ class Frontend:
                 # vorhanden" sagt, ist schlimmer als keiner. Geprueft
                 # wird beides - Datei da UND Betrachter installiert.
                 eintraege.append((t("ctx_anleitung"), "anleitung"))
+            if self._erfolge_moeglich(markiert):
+                # Build 494 (Nutzerwunsch): bisher nur mit Select + X
+                # oder F6. Die Aktion ist dieselbe.
+                eintraege.append((t("ctx_erfolge"), "ra_showcase"))
             _fassungen = self._versionen_zum_eintrag(markiert)
             if _fassungen:
                 # Build 360: mehrere Fassungen desselben Titels - nur
@@ -5050,6 +5055,46 @@ class Frontend:
         if wahl is None:
             return None
         return eintraege[wahl][1]
+
+    def _erfolge_moeglich(self, markiert):
+        """Steht "Erfolge" im Kontextmenue (Build 494)? Nur mit
+        eingerichtetem RA und nur, wenn RA das Spiel kennt. Fehlt der Katalog
+        dieser Konsole noch, steht der Punkt da und holt ihn. Kein Netz."""
+        try:
+            if not markiert or markiert[1] != "game" or not ra_enabled():
+                return False
+            sk = self._item_syskey(
+                markiert, self.cats[self.cat_i][2] if self.cats else None)
+            if lookup_ra_game_id(getattr(self, "_ra_lookup", None) or {},
+                                 markiert[0], sk):
+                return True
+            return ra_im_katalog(markiert[0], sk) is not False
+        except Exception:                                # noqa: BLE001
+            LOG("_erfolge_moeglich:\n" + traceback.format_exc())
+            return False
+
+    def erfolge_zeigen(self, markiert):
+        """Die Erfolge eines Spiels, auch wenn noch keiner geholt ist (Build
+        494). Liefert None oder die Meldung, warum es nichts zu sehen
+        gibt."""
+        if not ra_enabled():
+            # Bewusst etwas anderes als "ra_showcase_none": sonst wirkt die
+            # Taste ohne RA-Einrichtung wie tot.
+            return t("ra_showcase_not_setup")
+        label = markiert[0]
+        syskey = self._item_syskey(markiert, self.cats[self.cat_i][2])
+        lookup = getattr(self, "_ra_lookup", None) or {}
+        game_id = lookup_ra_game_id(lookup, label, syskey)
+        if not game_id:
+            if ra_im_katalog(label, syskey) is None:
+                # Das Holen dauert einen Moment - sagen, dass etwas geschieht
+                self.draw(message=t("ra_showcase_loading"))
+            game_id, grund = ra_nummer_holen(lookup, label, syskey)
+            if not game_id:
+                return t("ra_showcase_netz" if grund == "netz"
+                         else "ra_showcase_none")
+        self.draw_ra_showcase_screen(label, game_id)
+        return None
 
     def spiel_info_bildschirm(self):
         """Der Steckbrief eines Spiels (Build 311).
@@ -32319,16 +32364,21 @@ class Frontend:
             wait_any_key()
             return
 
-        # Icons VOR der eigentlichen Anzeige-Schleife laden/dekodieren
-        # (waehrend noch "Laedt..." zu sehen ist) - haelt das spaetere
-        # Scrollen selbst frei von Netzwerkzugriffen, kein Ruckeln beim
-        # ersten Sichtbarwerden eines neuen Eintrags. BadgeCache cacht
-        # ohnehin pro Name, ein doppelter Abruf fuer dasselbe Badge
-        # (z.B. mehrere Erfolge mit identischem Icon) kostet dadurch
-        # praktisch nichts.
-        for name, desc, points, badge, earned, date, hardcore in achievements:
-            if badge:
-                BADGES.get(badge)
+        # Fehlende Icons kommen nach, waehrend die Liste schon steht (Build
+        # 494). Vorher wurden sie hier alle der Reihe nach geholt: bei 105
+        # Erfolgen stand am MiSTer 26 Sekunden lang nur "Laedt".
+        fehlt = set(BADGES.fehlend([a[3] for a in achievements]))
+        lade_stop = threading.Event()
+        lader = []
+        if fehlt:
+            _liste = [a[3] for a in achievements if a[3] in fehlt]
+            _liste = list(dict.fromkeys(_liste))
+            for _n in range(3):
+                if _liste[_n::3]:
+                    lader.append(threading.Thread(
+                        target=BADGES.holen, daemon=True, name="ra-icons",
+                        args=(_liste[_n::3], lade_stop)))
+                    lader[-1].start()
 
         list_y1 = H - oy - 8 * hint_scale - 6 * s
         rowh = 22 * s
@@ -32354,6 +32404,8 @@ class Frontend:
             key = (badge, earned)
             if key in processed_cache:
                 return processed_cache[key]
+            if badge in fehlt:
+                return None        # noch unterwegs, nicht merken
             icon = BADGES.get(badge) if badge else None
             if not icon:
                 processed_cache[key] = None
@@ -32435,12 +32487,28 @@ class Frontend:
                 hint = t("attract_hint")
                 self._hinweis_unten(hint, hint_scale)
             fb.flip()
-            act = self.inp.read_action()
+            act = None
+            while act is None and fehlt:
+                # Neu gezeichnet wird nur, wenn ein SICHTBARES Icon kam
+                act = self.inp.read_action(timeout=0.25)
+                laeuft = any(th.is_alive() for th in lader)
+                da = fehlt - set(BADGES.fehlend(fehlt))
+                fehlt -= da
+                if not laeuft:
+                    fehlt.clear()      # Rest war nicht zu holen
+                if act is None and any(
+                        a[3] in da for a in
+                        achievements[scroll:scroll + visible]):
+                    break
+            else:
+                if act is None:
+                    act = self.inp.read_action()
             if act in ("up", "down") and max_scroll > 0:
                 scroll = max(0, min(max_scroll, scroll + (1 if act == "down" else -1)))
                 continue
             if act is not None:
                 break
+        lade_stop.set()
 
     def draw_secrets_screen(self):
         """Uebersicht aller bekannten Geheimnisse (Nutzerwunsch: "Easter
@@ -40836,24 +40904,16 @@ class Frontend:
                     if self.page == 1 and items:
                         label, kind, arg = items[self.item_i]
                         if kind == "game":
-                            if not ra_enabled():
-                                # Unterscheidet sich bewusst von
-                                # "ra_showcase_none" (RA ist eingerichtet,
-                                # aber GENAU DIESES Spiel hat keine
-                                # RA-Daten) - sonst wirkt F6 ohne
-                                # RA-Einrichtung wie eine tote Taste.
-                                self.draw(message=t("ra_showcase_not_setup"))
-                                continue
-                            if self._ra_lookup:
-                                item_syskey = self._item_syskey(
-                                    items[self.item_i], self.cats[self.cat_i][2])
-                                game_id = lookup_ra_game_id(
-                                    self._ra_lookup, label, item_syskey)
-                                if game_id:
-                                    self.draw_ra_showcase_screen(label, game_id)
-                                    self.draw()
-                                    continue
-                            self.draw(message=t("ra_showcase_none"))
+                            # Build 494: auch Spiele ohne eigenen Erfolg
+                            try:
+                                meldung = self.erfolge_zeigen(
+                                    items[self.item_i])
+                            except Exception:            # noqa: BLE001
+                                LOG("erfolge_zeigen CRASH:\n"
+                                    + traceback.format_exc())
+                                meldung = t("ra_showcase_error")
+                            self._force_full_redraw = True
+                            self.draw(message=meldung)
                             continue
                 elif act == "ok":
                     if self.page == 0:

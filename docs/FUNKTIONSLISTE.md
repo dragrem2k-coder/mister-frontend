@@ -224,7 +224,7 @@ gerade geht.
 
 - `Hilfe / Übersicht`
 - `Vorführung`
-- `Dragend v5.5 - Build 493`
+- `Dragend v5.5 - Build 494`
 - `Geheimnisse`
 - `Mitwirkende`
 
@@ -255,6 +255,7 @@ ein Ordner oder eine Kategorie.
 - Was macht das?
 - Spiel-Infos
 - Anleitung anzeigen
+- Erfolge (RetroAchievements)
 - Version wählen…
 - Core-Fassung fuer dieses Spiel...
 - Gemerkte Stelle löschen...
@@ -458,7 +459,7 @@ Das Frontend bringt seine eigene Hilfe mit, unter
 - **F12 / Mode-Taste (Pad)** - MiSTer-OSD öffnen (Joystick-Definition, Einstellungen)
 - **F3 / F4 (Tastatur), Select+L / Select+R (Pad)** - An den Anfang / ans Ende der Liste springen
 - **F5 (Tastatur)** - Laufenden Core zurücksetzen, ohne ihn neu zu laden (experimentell, RA-Fortschritt bleibt erhalten)
-- **F6 (Tastatur), Select+X (Pad)** - RA-Erfolgs-Vitrine für das markierte Spiel
+- **F6 (Tastatur), Select+X (Pad)** - RA-Erfolge zum markierten Spiel, auch im Menü auf X
 - **F7 (nur Tastatur)** - Durchgespielt-Status umschalten
 - **F8 / L2** - Favorit umschalten
 - **Geheimnisse** - Verstecktes, das du selbst entdecken kannst
