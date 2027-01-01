@@ -559,7 +559,7 @@ geprüft, ohne echten Netzwerkverkehr zu erzeugen.
 | X-Button (Pad)                     | Aus dem OSD zurück ins Frontend |
 | Y-Button (Pad) / F5 oder Medientaste "nächster Titel" (Tastatur) | Nächster Song (manueller Musik-Wechsel) |
 | F11                                 | Zufälliges Spiel/Kategorie ("weiß nicht was ich spielen soll") |
-| F8 / L2-Taste                       | Favorit umschalten (nur bei Spiele-Einträgen) |
+| F8 / L2-Taste                       | Favorit umschalten (bei Spielen, seit Build 488 auch in Arcade) |
 | R2-Taste (Pad)                      | Bild wechseln: Cover -> Bildschirmfoto -> Titelbild, nur was vorhanden ist (Abschnitt 8e-2, seit Build 294) |
 | F7                                  | Durchgespielt-Status umschalten (nur bei Spiele-Einträgen) |
 | **F10** (Tastatur) / **Select halten + Y** (Pad) | Ansicht umschalten: Liste -> Raster -> Galerie (Abschnitt 8r). Gilt nur für das gerade Sichtbare und speichert nichts |
@@ -1331,6 +1331,13 @@ selbst). F8 (Tastatur) bzw. **L2** (Gamepad) schaltet den
 Favoritenstatus des gerade markierten Spiels um - funktioniert nur bei
 echten Spiele-Einträgen, nicht bei Ordnern, Scripts oder Cores.
 Favorisierte Spiele zeigen ein kleines "*" vor dem Namen.
+
+**Seit Build 488 auch in Arcade**, mit L2, mit F8 und im Kontextmenü auf X.
+Erkannt wird ein Arcade-Spiel an seiner Datei: Der Stern gilt deshalb auch
+für die Kopien in anderen Ordnern, aber nicht für ein gleichnamiges
+Konsolenspiel. Hat ein Spiel mehrere Fassungen, steht danach die markierte
+in der Liste. Ältere Builds zeigen diese Favoriten nicht an, verlieren sie
+aber auch nicht.
 
 **Seit Build 294 ist R2 nicht mehr derselbe Schalter.** Vorher taten L2
 und R2 genau dasselbe; R2 wechselt jetzt die Bildart (Abschnitt 8e-2).
@@ -3916,12 +3923,18 @@ Unten rechts, neben Netzwerksymbol und Uhr, steht jetzt
 A:Öffnen  B:Zurück  X:Menü  Y:Musik
 ```
 
-**Nur auf der Hauptseite**, denn nur dort gibt es diese Zeile. In der
-Spieleliste trägt dieselbe Zeile schon die Songtitel-Laufschrift und
-die Statusmeldungen — ein dritter Text darauf wäre ein Fehler, den
-dieses Projekt dort schon einmal gemacht hat (die Laufschrift
-überschrieb bis zu zwölfmal je Sekunde eine gerade gezeigte
-Erfolgsmeldung).
+**Seit Build 488 auch in den Listen**, in jeder Ansicht und im
+Systemmenü, links neben der Zahl:
+
+```
+L2:Favorit  A:Starten  B:Zurück  X:Menü  Y:Musik      12/300
+```
+
+Bei A steht, was gleich passiert: *Starten* bei einem Spiel, *Öffnen* bei
+einem Ordner, *Wählen* bei einer Einstellung. L2 steht nur dort, wo es
+einen Favoriten setzen kann. Links in derselben Zeile läuft der Songtitel.
+Er behält Platz für 24 Zeichen; wird es dadurch eng, fällt erst
+„Y:Musik“ weg, dann „L2:Favorit“.
 
 **Nur auf HDMI.** Auf einer Röhre ist die Zeile 320 Punkte breit,
 davon gehen Uhr und Symbol ab — was bliebe, reicht für „A:Öf". Geprüft

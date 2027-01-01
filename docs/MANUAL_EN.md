@@ -520,7 +520,7 @@ real network traffic.
 | X button (pad)                     | From the OSD back to the frontend |
 | Y button (pad) / F5 or media "next track" key (keyboard) | Next song (manual music change) |
 | F11                                 | Random game/category ("don't know what to play") |
-| F8 / L2 button                      | Toggle favorite (game entries only) |
+| F8 / L2 button                      | Toggle favorite (on games, since build 488 in Arcade too) |
 | R2 button (pad)                     | Switch picture: cover -> screenshot -> title screen, only what exists (section 8e-2, since build 294) |
 | F7                                  | Toggle completed status (game entries only) |
 | **F10** (keyboard) / **hold Select + Y** (pad) | Switch the view (section 8r). Only applies to what you see right now and saves nothing |
@@ -1140,6 +1140,12 @@ played" (which fills up automatically; favorites only through you). F8
 currently highlighted game - works only on actual game entries, not on
 folders, scripts or cores. Favorited games show a small "*" before the
 name.
+
+**Since build 488 in Arcade too**, with L2, F8 and in the context menu on
+X. An arcade game is recognised by its file: the star also applies to its
+copies in other folders, but not to a console game of the same name. If a
+game has several versions, the marked one is then shown in the list. Older
+builds do not show these favorites, but they do not lose them either.
 
 **Since build 294, R2 is no longer the same switch.** Before, L2 and R2
 did exactly the same thing; R2 now switches the picture kind (section
@@ -3522,11 +3528,17 @@ Bottom right, next to the network symbol and the clock, you now get
 A:Open  B:Back  X:Menu  Y:Music
 ```
 
-**Main page only**, because that is the only screen with this line. In
-the game list the same line already carries the song-title marquee and
-the status messages — a third text on it would repeat a mistake this
-project already made there (the marquee overwrote a freshly shown
-achievement message up to twelve times a second).
+**Since build 488 in the lists too**, in every view and in the system
+menu, to the left of the number:
+
+```
+L2:Favorite  A:Start  B:Back  X:Menu  Y:Music      12/300
+```
+
+A tells you what happens next: *Start* on a game, *Open* on a folder,
+*Select* on a setting. L2 is only shown where it can set a favorite. The
+song title runs at the left of the same line. It keeps room for 24
+characters; if that gets tight, "Y:Music" goes first, then "L2:Favorite".
 
 **HDMI only.** On a CRT the line is 320 pixels wide, and the clock and
 symbol take their share — what is left fits "A:Op". What is checked is

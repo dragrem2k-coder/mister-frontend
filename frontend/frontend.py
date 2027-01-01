@@ -230,9 +230,10 @@ PLAYTIME_FILE = "/media/fat/frontend/playtime.json"
 from fe.game_state import (
     COMPLETED_FILE, FAVORITES_FILE, LAST_CORE_CHOICE_FILE, RECENT_FILE,
     _folder_items,
-    _load_completed_raw, _load_favorites_raw, find_continue_game, find_marked_recent_dir,
+    _load_completed_raw, find_continue_game, find_marked_recent_dir,
     load_favorites, load_last_core_choice, load_recent,
-    record_core_choice, record_recent, toggle_completed, toggle_favorite,
+    record_core_choice, record_recent, toggle_completed,
+    favorit_umschalten, favoriten_kennungen, kennung as fav_kennung,
 )
 
 # ----------------------------------------------------------------------------
@@ -2742,8 +2743,9 @@ class Frontend:
         # 100 Bildern/Sekunde auf CRT ein spuerbares Performance-
         # Problem - genau das haben wir an anderer Stelle in diesem
         # Projekt schon mehrfach gefunden und behoben).
-        self._favorites_set = set(
-            e.get("label") for e in _load_favorites_raw() if "label" in e)
+        # Build 488: bei einem Arcade-Spiel steht der Dateiname darin, siehe
+        # kennung() in fe/game_state.py.
+        self._favorites_set = favoriten_kennungen()
 
         # Durchgespielt-Status ebenfalls im Speicher gehalten - gleicher
         # Grund wie beim Favoriten-Cache.
@@ -3119,6 +3121,14 @@ class Frontend:
             pass
         return fallback
 
+    def _ist_favorit(self, item):
+        """Traegt dieser Eintrag den Stern? Spiele am Namen, Arcade-Spiele
+        am Dateinamen (Build 488, fe/game_state.py)."""
+        favs = getattr(self, "_favorites_set", None)
+        return bool(favs and item
+                    and WT.bewertbar(item[1], item[2])
+                    and fav_kennung(item) in favs)
+
     def _draw_laufwerk_warten(self):
         """Ein Lebenszeichen, waehrend auf eine noch anlaufende
         USB-Platte gewartet wird (Build 119).
@@ -3392,7 +3402,7 @@ class Frontend:
         NICHT-Speicherns steht ausfuehrlich an der Aufrufstelle."""
         if not mister:
             return eigene
-        schon = set(lab for lab, _k, _a in eigene)
+        schon = set(lab for lab, k, _a in eigene if k == "game")
         dazu = [it for it in mister if it[0] not in schon]
         # Die kleine Markierung in der Liste fragt gegen
         # _favorites_set, und das kommt aus UNSERER Datei. Ohne die
@@ -4896,7 +4906,7 @@ class Frontend:
                 eintraege.append((t("ctx_eigen_an" if EIGEN.an(markiert[2][0])
                                     else "ctx_eigen_aus"), "eigen"))
             if kind == "game":
-                fav = markiert[0] in getattr(self, "_favorites_set", ())
+                fav = self._ist_favorit(markiert)
                 eintraege.append(
                     (t("ctx_fav_aus") if fav else t("ctx_fav_an"),
                      "favorite"))
@@ -4904,6 +4914,12 @@ class Frontend:
                 eintraege.append(
                     (t("ctx_done_aus") if done else t("ctx_done_an"),
                      "completed"))
+            elif markiert is not None and WT.ist_automat(
+                    kind, markiert[2] if len(markiert) > 2 else None):
+                # Build 488: auch ein Arcade-Spiel kann Favorit sein
+                eintraege.append(
+                    (t("ctx_fav_aus") if self._ist_favorit(markiert)
+                     else t("ctx_fav_an"), "favorite"))
             if markiert is not None and WT.an() and WT.bewertbar(
                     kind, markiert[2] if len(markiert) > 2 else None):
                 # Build 346: nur bei EIN, und nur bei einem Spiel.
@@ -5831,10 +5847,12 @@ class Frontend:
             # bisherige Reihenfolge erhalten. Ein echtes sorted() mit
             # Namensschluessel wuerde die Ordner mit umsortieren und
             # damit die Einstellung darueber wieder aufheben.
-            vorn = [it for it in raus if it[1] == "game" and it[0] in favs]
-            if vorn:
-                raus = vorn + [it for it in raus
-                               if not (it[1] == "game" and it[0] in favs)]
+            # Build 488: Arcade-Spiele ebenso (fav_kennung())
+            ja = [it[1] in ("game", "core") and fav_kennung(it) in favs
+                  for it in raus]
+            if any(ja):
+                raus = ([it for it, j in zip(raus, ja) if j]
+                        + [it for it, j in zip(raus, ja) if not j])
         if raus is basis:
             raus = basis
         self._anzeige_cache = (schluessel, raus)
@@ -12519,10 +12537,12 @@ class Frontend:
         # Songtitel links davon bleibt. Andersherum ueberschrieben sich
         # die beiden bei langen Titeln.
         pos_w = self._position_zeichnen(ox, footer_y, s)
+        # Build 488: die Tastenlegende links neben der Zahl
+        pos_w += self._listenlegende_zeichnen(ox, footer_y, s, pos_w)
         # Songtitel als Laufschrift in der Fusszeile - bleibt so an
         # derselben Stelle sichtbar, egal ob/wie viel Platz das
         # Boxart-Panel gerade braucht.
-        abstand = 2 * 8 * s if pos_w else 0
+        abstand = self.LISTE_ABSTAND * s if pos_w else 0
         foot_maxc = max(0, (W - 2 * ox - pos_w - abstand) // (8 * s))
         if foot_maxc >= 6:
             track_display = self.track_marquee_text(foot_maxc)
@@ -12836,26 +12856,99 @@ class Frontend:
         """Die Paare (Taste, Bedeutung) - genau die vier, nach denen
         gefragt wurde.
 
-        SIE STEHT NUR AUF DER HAUPTSEITE, weil nur dort die Zeile mit
-        Uhr und Netzwerksymbol existiert. In der SPIELELISTE bekommt
-        sie bewusst keinen Platz: dieselbe Zeile (footer_y) traegt dort
-        schon die Songtitel-Laufschrift UND die Statusmeldungen, und
-        die beiden sind sich bereits einmal in die Quere gekommen
-        (siehe _popup_message_until weiter oben - die Laufschrift
-        ueberschrieb bis zu 12,5-mal je Sekunde eine gerade gezeigte
-        Erfolgsmeldung). Ein drittes Schreiberlein auf derselben Zeile
-        waere derselbe Fehler noch einmal, nur mit mehr Beteiligten.
-
-        "A: Oeffnen" stimmt deshalb immer: auf der Hauptseite oeffnet A
-        eine Kategorie. Waere die Legende eines Tages auch in der
-        Liste zu sehen, muesste hier zwischen "Starten" (Spiel) und
-        "Oeffnen" (Ordner) unterschieden werden - eine Legende, die
-        "Oeffnen" sagt, wo gestartet wird, waere schlimmer als keine.
+        DIESE VIER GELTEN AUF DER HAUPTSEITE: dort oeffnet A immer eine
+        Kategorie. In den Listen steht seit Build 488 eine eigene, siehe
+        _listenlegende() - dort heisst A je nach Eintrag anders.
         """
         return ((t("legende_a"), t("legende_oeffnen")),
                 (t("legende_b"), t("legende_zurueck")),
                 (t("legende_x"), t("legende_menue")),
                 (t("legende_y"), t("legende_musik")))
+
+    LISTE_ABSTAND = 16            # Punkte zwischen den Teilen der Fusszeile
+    LISTE_TITEL = 24              # so viele Zeichen behaelt ein Songtitel
+    # Gemerkte Texte. An der Klasse und nicht an der Instanz: deren Werte
+    # vergleicht der Roehrenprozess des Dragend-OSD nach jedem Schritt.
+    _legende_merk = {}
+
+    def _listenlegende(self, frei, ls, s):
+        """Der Text der Tastenlegende in einer Liste oder "" (Build 488,
+        Wunsch eines Nutzers: wer Dragend neu hat, findet Favorit und
+        Menue sonst nicht).
+
+        A heisst nach dem, was markiert ist: Starten (Spiel), Oeffnen
+        (Ordner), Waehlen (Einstellungen). L2 steht nur bei Eintraegen,
+        die ein Favorit werden koennen, und steht ganz vorn - so bleiben
+        B, X und Y beim Blaettern an ihrem Platz.
+
+        frei: Punkte, die links der Zahl da sind. Laeuft Musik, behaelt
+        ihr Titel bis zu LISTE_TITEL Zeichen - genau das Fenster, mit dem
+        die Laufschrift rechnet (_track_marquee_needs_scroll(24)). Wird es
+        eng, faellt zuerst "Y:Musik" weg, dann "L2:Favorit". Gerechnet
+        wird dabei mit dem laengsten Text: Ob etwas wegfaellt, darf nicht
+        vom markierten Eintrag abhaengen."""
+        v = getattr(self, "view", None)
+        items = v.get("items") if v else None
+        if self.page != 1 or not items or not 0 <= self.item_i < len(items):
+            return ""
+        it = items[self.item_i]
+        titel = self._track_mq_name
+        if titel:
+            frei -= (min(self.LISTE_TITEL, len(titel)) * 8 * s
+                     + self.LISTE_ABSTAND * s)
+        oeffnen = t("legende_oeffnen")       # wechselt mit der Sprache
+        fav = WT.bewertbar(it[1], it[2])
+        # Die Zeile entsteht bei jedem Schritt neu, und auf dem Geraet
+        # kostet jedes Zusammensetzen Zeit - also einmal je Lage.
+        lage = (it[1], fav, frei, ls, oeffnen)
+        merk = self._legende_merk
+        if lage in merk:
+            return merk[lage]
+        if len(merk) > 200:
+            merk.clear()
+        starten, waehlen = t("legende_starten"), t("legende_waehlen")
+        a = (oeffnen if it[1] == "folder" else
+             starten if it[1] in ("game", "core") else waehlen)
+        l2 = (t("legende_l2"), t("legende_favorit"))
+        bx = [(t("legende_b"), t("legende_zurueck")),
+              (t("legende_x"), t("legende_menue"))]
+        y = [(t("legende_y"), t("legende_musik"))]
+
+        def text(paare):
+            return "  ".join("%s:%s" % p for p in paare)
+
+        laengstes = max((oeffnen, starten, waehlen), key=len)
+        for vorn, hinten in (([l2], bx + y), ([l2], bx), ([], bx)):
+            if (len(text(vorn + [(t("legende_a"), laengstes)] + hinten))
+                    * 8 * ls <= frei):
+                merk[lage] = text((vorn if fav else [])
+                                  + [(t("legende_a"), a)] + hinten)
+                return merk[lage]
+        merk[lage] = ""
+        return ""
+
+    def _listenlegende_zeichnen(self, ox, footer_y, s, rechts):
+        """Die Legende in die Fusszeile der Liste (Build 488). Liefert, wie
+        viel Platz sie samt Abstand nach rechts belegt (0: keine).
+
+        GERUFEN NUR AUS _fusszeile_zeichnen(): Zahl, Legende, Songtitel
+        und Meldungen teilen sich diese Zeile, und sie hat genau einen
+        Schreiber. Der raeumt die Zeile vorher ganz frei, deshalb bleibt
+        nie ein Rest, und eine Meldung verdraengt die Legende von selbst.
+        Auf der Roehre (unter LEGENDE_MIN_BREITE) gibt es sie nicht."""
+        W = self.fb.width
+        if W < self.LEGENDE_MIN_BREITE or not tastenlegende_an():
+            return 0
+        ls = max(1, s - 1)           # dieselbe Stufe wie auf der Hauptseite
+        luft = self.LISTE_ABSTAND * s if rechts else 0
+        text = self._listenlegende(W - 2 * ox - rechts - luft, ls, s)
+        if not text:
+            return 0
+        breite = len(text) * 8 * ls
+        # auf derselben Grundlinie wie die groessere Zahl daneben
+        self.fb.text(W - ox - rechts - luft - breite,
+                     footer_y + 7 * (s - ls), text, ls, C_DIM)
+        return luft + breite
 
     def _draw_status_bar(self, L, message=None):
         """Netzwerksymbol (nur wenn verbunden) + Uhrzeit unten rechts
@@ -16448,7 +16541,8 @@ class Frontend:
             zeilen.append(t("categories", unterordner))
         if syskey and hasattr(self, "_favorites_set"):
             favs = sum(1 for it in node.get("items", ())
-                       if it[0] in self._favorites_set)
+                       if (it[0] if it[1] == "game" else fav_kennung(it))
+                       in self._favorites_set)
             if favs:
                 zeilen.append(t("favorites_cat") + ": %d" % favs)
         return zeilen
@@ -16683,7 +16777,8 @@ class Frontend:
                 def _zaehlen(node):
                     n = 0
                     for it in node.get("items", ()):
-                        if it[0] in favs:
+                        if (it[0] if it[1] == "game"
+                                else fav_kennung(it)) in favs:
                             n += 1
                     for sub in node.get("folders", {}).values():
                         n += _zaehlen(sub)
@@ -17776,7 +17871,8 @@ class Frontend:
         # Performance-Problem).
         # Build 327: das Vorzeichen kommt aus EINER Stelle - dieselbe,
         # die marquee_needed() fragt (dort stand bisher eine Kopie).
-        prefix = self._zeilen_praefix(full, item_kind, item_syskey)
+        prefix = self._zeilen_praefix(full, item_kind, item_syskey,
+                                      v["items"][idx][2])
         maxc = (list_right - list_x - 8 * s) // (8 * s) - len(prefix)
         mq_off = None      # != None: markierte Zeile laeuft als Laufschrift
         if sel:
@@ -17895,15 +17991,18 @@ class Frontend:
     RA_VORZEICHEN = {"mastered": "M ", "completed": "M ",
                      "beaten-hardcore": "B ", "beaten-softcore": "B "}
 
-    def _zeilen_praefix(self, name, kind, syskey):
+    def _zeilen_praefix(self, name, kind, syskey, arg=None):
         """Was vor dem Namen einer Listenzeile steht: "* " Favorit,
         "V " durchgespielt (eigene Markierung) und seit Build 327 die
         RA-Auszeichnung - "M " gemeistert (alle Erfolge), "B " beendet
         (RA: durchgespielt). EINE Stelle fuer Zeile und Laufschrift."""
         if kind != "game":
-            # Build 346: Arcade-Spiele (.mra) tragen nur ihre Wertung.
-            return self._wertung_praefix(name, kind, syskey) \
-                if kind == "core" else ""
+            # Build 346: Arcade-Spiele (.mra) tragen nur ihre Wertung,
+            # seit Build 488 auch den Stern.
+            if kind != "core":
+                return ""
+            return self._wertung_praefix(name, kind, syskey) + (
+                "* " if self._ist_favorit((name, kind, arg)) else "")
         prefix = self._wertung_praefix(name, kind, syskey)
         if name in self._favorites_set:
             prefix += "* "
@@ -17949,7 +18048,7 @@ class Frontend:
         label, kind, _arg = v["items"][self.item_i]
         prefix_len = len(self._zeilen_praefix(
             label, kind,
-            self._item_syskey(v["items"][self.item_i], v.get("syskey"))))
+            self._item_syskey(v["items"][self.item_i], v.get("syskey")), _arg))
         maxc = (v["list_right"] - v["list_x"] - 8 * s) // (8 * s) - prefix_len
         return len(label) > maxc
 
@@ -19977,7 +20076,9 @@ class Frontend:
         # Liste mischt mehrere Systeme) - die Spalte erscheint trotzdem,
         # weil jeder Eintrag seinen eigenen Systemkey mitbringt (siehe
         # _item_syskey()).
-        return bool(syskey) or items[0][1] == "game"
+        # Build 488: in den Favoriten kann ein Arcade-Spiel oben stehen.
+        return (bool(syskey) or items[0][1] == "game"
+                or WT.ist_automat(items[0][1], items[0][2]))
 
     # ENTFERNT (Build 104): hier stand _prefetch_neighbor_covers().
     #
@@ -21935,9 +22036,7 @@ class Frontend:
             import fe.naming as _NAM
             _NAM.eigene_namen_neu()
         if "favoriten" in arten:
-            self._favorites_set = set(
-                e.get("label") for e in _load_favorites_raw()
-                if "label" in e)
+            self._favorites_set = favoriten_kennungen()
             self._sync_favorites_category()
         if "cover" in arten:
             docs_caches_leeren()
@@ -29854,10 +29953,9 @@ class Frontend:
             % (plan.titel, len(plan.teile), SPLATZ.menge(plan.groesse),
                ", ".join(dateien)))
         t1 = time.monotonic()
-        if not arcade:
-            favs = spiele_vergessen(spiele)
-            if favs:
-                RL.extra_setzen(eintrag["id"], {"favoriten": favs})
+        favs = spiele_vergessen(spiele)          # Build 488: auch Arcade
+        if favs:
+            RL.extra_setzen(eintrag["id"], {"favoriten": favs})
         t2 = time.monotonic()
         # Build 454: wir wissen, was weg ist - nur wenn das nicht reicht,
         # wird gelesen wie bis Build 453.
@@ -29951,8 +30049,8 @@ class Frontend:
         self._filter_cache = None
         if per:
             self._romwacht.merken(self._beobachtete_ordner(), per)
-            namen = set(e.get("label") for e in _load_favorites_raw())
-            self._favorites_set -= set(it[0] for it in geloescht) - namen
+            self._favorites_set -= (set(fav_kennung(it) for it in geloescht)
+                                    - favoriten_kennungen())
         if zuletzt_neu:
             self._sync_recent_category()
         if favoriten_leer:
@@ -29990,8 +30088,7 @@ class Frontend:
                     systeme.add(sk)
         elif not baum_stimmt:
             SCAN.arcade_baum_vergessen()
-        self._favorites_set = set(
-            e.get("label") for e in _load_favorites_raw() if "label" in e)
+        self._favorites_set = favoriten_kennungen()
         # Ordner oder Kategorie gibt es danach nicht mehr? Darum kuemmert
         # sich der Neuaufbau selbst.
         self._rom_nachlesen(systeme)
@@ -38093,8 +38190,7 @@ class Frontend:
                 ra = lookup_ra_progress(self._ra_lookup, sel, item_syskey)
                 if ra:
                     ra_str = "%d/%d" % ra
-            is_favorite = item_kind == "game" and hasattr(self, "_favorites_set") \
-                and sel in self._favorites_set
+            is_favorite = self._ist_favorit(sel_item)
 
         return {
             "category": name,
@@ -40180,11 +40276,19 @@ class Frontend:
                         self._zufall_nur_favoriten = False
                         favs = getattr(self, "_favorites_set", set())
                         pool = [p for p in pool if p[0] in favs]
+                        # Build 488: der Pool kennt nur Spiele mit System
+                        pool += [(n, WT.ARCADE, a)
+                                 for n, k, a in load_favorites()
+                                 if WT.ist_automat(k, a)]
                         if not pool:
                             self.draw(message=t("ctx_zufall_fav_leer"))
                             continue
                     if pool:
                         name, syskey, rand_arg = random.choice(pool)
+                        if isinstance(rand_arg, str):
+                            LOG("Zufallsstart: %s (Arcade)" % name)
+                            self.run_core(rand_arg, label=name)
+                            continue
                         rom, ext, _sk, rbf, (dl, ft, ix) = rand_arg
                         ra_core = find_ra_core(syskey)
                         # Build 315: die Netplay-Fassung als dritte
@@ -40252,12 +40356,14 @@ class Frontend:
                     # (nicht bei Ordnern/Cores/Scripts/System).
                     if self.page == 1 and items:
                         label, kind, arg = items[self.item_i]
-                        if kind == "game":
-                            now_fav = toggle_favorite(label, arg)
+                        # Build 488: auch ein Arcade-Spiel (.mra)
+                        if WT.bewertbar(kind, arg):
+                            _fk = fav_kennung(items[self.item_i])
+                            now_fav = favorit_umschalten(items[self.item_i])
                             if now_fav:
-                                self._favorites_set.add(label)
+                                self._favorites_set.add(_fk)
                             else:
-                                self._favorites_set.discard(label)
+                                self._favorites_set.discard(_fk)
                             # Build 256: "Favoriten zuerst" haengt an
                             # dieser Menge - ohne den Zaehler bliebe
                             # die Zeile stehen, wo sie war.

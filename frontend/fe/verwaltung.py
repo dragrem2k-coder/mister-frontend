@@ -1051,7 +1051,9 @@ def _favoriten():
     """Die Namen der Favoriten (fe/game_state.py)."""
     try:
         from fe.game_state import load_favorites
-        return {label for label, _k, _a in load_favorites()}
+        # Build 488: nur Spiele - die Seite zeigt kein Arcade, und ein
+        # gleichnamiges Konsolenspiel soll keinen Stern erben.
+        return {label for label, k, _a in load_favorites() if k == "game"}
     except Exception:                                    # noqa: BLE001
         return set()
 

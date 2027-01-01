@@ -13,6 +13,14 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Favoriten gibt es auch in Arcade.** L2 und das Menü auf X taten dort nichts. Jetzt
+  stehen Arcade-Spiele mit in der Kategorie *Favoriten*, mit Stern und Cover, und
+  *Zufälliger Favorit* zieht sie mit. Ein gleichnamiges Konsolenspiel bleibt davon
+  unberührt (Build 488).
+- **Die Tastenlegende steht auch in den Listen.** Unten rechts neben der Zahl, auf HDMI:
+  „L2:Favorit  A:Starten  B:Zurück  X:Menü  Y:Musik“. Auf einem Ordner heißt A *Öffnen*,
+  im Systemmenü *Wählen*. Läuft Musik, behält der Titel seinen Platz. Der Schalter
+  *Tastenlegende* gilt für beides (Build 488).
 - **Der ROM-Wächter sieht `ZELDA_MSU` und `SMW_HACKS` ganz.** Neue MSU-Spiele,
   Randomizer-Seeds und Hacks in Unterordnern blieben unbemerkt, bis man die
   Spieleliste komplett neu einlas. Jetzt erscheinen sie von selbst, auch wenn sie

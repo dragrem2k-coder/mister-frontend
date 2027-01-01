@@ -102,10 +102,10 @@ _q = _q[:_q.index("\n    def ", 10)]
 check("alle vier Tasten kommen vor",
       all(('t("legende_%s")' % k) in _q for k in "abxy"))
 check("A heisst 'Oeffnen'", 'legende_oeffnen' in _q)
-check("und es steht im Quelltext, warum sie in der Liste fehlt",
-      "footer_y" in _q and "Laufschrift" in _q,
-      "dort traegt dieselbe Zeile schon Laufschrift und Meldungen - "
-      "das gehoert festgehalten, nicht nur entschieden")
+check("in den Listen steht seit Build 488 eine eigene",
+      "_listenlegende()" in _q,
+      "dort heisst A je nach Eintrag anders - geprueft in "
+      "test_favorit_arcade_488.py")
 
 # ---------------------------------------------------------------------------
 print()

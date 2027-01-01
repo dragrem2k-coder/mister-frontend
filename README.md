@@ -309,7 +309,7 @@ win.
 | **Arrange the home page** | Decide the order and visibility of the categories yourself. “System” always stays, last |
 | **Search** | Type to narrow the list instantly |
 | **Context menu** | **F1**, or **X** on the pad, shows what is possible right here — favourite, completed, hide, search, filter, jump to letter, view, random. All of it existed already, just spread over seven different keys |
-| **Button legend** | Bottom right, next to the clock and network symbol: “A:Open  B:Back  X:Menu  Y:Music”. Main page, HDMI, and it yields to any message |
+| **Button legend** | Bottom right, next to the clock and network symbol: “A:Open  B:Back  X:Menu  Y:Music”, in the lists next to the number and with “L2:Favorite”. On HDMI, and it yields to any message |
 | **Hide entries** | Take single games, whole folders or a category out of the display. Nothing on the card is touched, and an overview brings it all back |
 | **List cleanup** | Boot files, beta/proto/hack tags and duplicate regions drop out during the scan — the best region wins. Plus an optional “only games with a database match” |
 | **`gamelist.xml`** | If you curated your ROM folder with Skraper, the file is read: year, genre, players, publisher, description, cover. No setting needed, and your own data always wins |
@@ -405,7 +405,9 @@ All of it in detail: **[Manual](docs/MANUAL_EN.md)**.
 | F2 or `/` | Select + A | Search |
 | Tab | Select + L2/R2 | Filter |
 | F6 | Select + X | Achievement showcase |
-| F7 / F8 | L2 / R2 | Mark completed / favourite |
+| F7 | — | Mark completed |
+| F8 | L2 | Favourite, in Arcade too |
+| — | R2 | Switch picture |
 | F10 | Select + Y | Switch view |
 | F11 | — | Launch a random game |
 | F12 | Guide / Mode | Open the MiSTer OSD |

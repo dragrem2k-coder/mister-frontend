@@ -311,7 +311,7 @@ Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
 | **Hauptseite einrichten** | Reihenfolge und Sichtbarkeit der Kategorien selbst bestimmen. „System“ bleibt immer, zuletzt |
 | **Suche** | Tippen filtert die Liste sofort |
 | **Kontextmenü** | **F1** oder **X** am Pad zeigt, was hier gerade geht — Favorit, durchgespielt, ausblenden, suchen, filtern, zu Buchstabe springen, Ansicht, Zufall. Alles davon gab es schon, nur über sieben verschiedene Tasten verteilt |
-| **Tastenlegende** | Unten rechts neben Uhr und Netzwerksymbol: „A:Öffnen  B:Zurück  X:Menü  Y:Musik“. Auf der Hauptseite, auf HDMI, und sie weicht jeder Meldung |
+| **Tastenlegende** | Unten rechts neben Uhr und Netzwerksymbol: „A:Öffnen  B:Zurück  X:Menü  Y:Musik“, in den Listen neben der Zahl und mit „L2:Favorit“. Auf HDMI, und sie weicht jeder Meldung |
 | **Einträge ausblenden** | Einzelne Spiele, ganze Ordner oder eine Kategorie aus der Anzeige nehmen. Auf der Karte wird nichts angefasst, und eine Übersicht holt alles zurück |
 | **Listen-Bereinigung** | Boot-Dateien, Beta/Proto/Hack-Tags und doppelte Regionen fallen beim Einlesen weg — beste Region gewinnt. Dazu auf Wunsch „nur Spiele mit Datenbank-Treffer“ |
 | **`gamelist.xml`** | Hast du dein ROM-Verzeichnis mit Skraper gepflegt, wird die Datei gelesen: Jahr, Genre, Spielerzahl, Hersteller, Beschreibung, Cover. Ohne Einstellung, und deine eigenen Daten haben immer Vorrang |
@@ -407,7 +407,9 @@ Alles ausführlich: **[Handbuch](docs/HANDBUCH.md)**.
 | F2 oder `/` | Select + A | Suche |
 | Tab | Select + L2/R2 | Filter |
 | F6 | Select + X | Erfolgs-Vitrine |
-| F7 / F8 | L2 / R2 | Durchgespielt / Favorit |
+| F7 | — | Durchgespielt |
+| F8 | L2 | Favorit, auch in Arcade |
+| — | R2 | Bild wechseln |
 | F10 | Select + Y | Ansicht umschalten |
 | F11 | — | Zufälliges Spiel starten |
 | F12 | Guide / Mode | MiSTer-OSD öffnen |

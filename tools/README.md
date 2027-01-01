@@ -16961,3 +16961,16 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   Der Block muss wortgleich zu Dragend PC bleiben.
 - PRUEFUNG: `test_romwacht_487.py` (echtes inotify nur unter Linux),
   `test_cover_quellen_484.py`.
+
+## Nachtrag Build 488
+
+- Ein Arcade-Favorit steht in `favorites.json` als `{"label", "mra"}`, ohne `arg`. Builds
+  vor 488 ueberspringen ihn und lassen ihn stehen. Wer Favoriten liest, geht ueber
+  `load_favorites()` und fragt nach der Art: `"core"` mit .mra ist Arcade.
+- `_favorites_set` enthaelt Kennungen, nicht nur Namen: bei Arcade den Dateinamen samt
+  Endung (`kennung()` in `fe/game_state.py`). Neue Abfragen ueber `_ist_favorit(item)`.
+- Die Fusszeile der Liste hat einen einzigen Schreiber, `_fusszeile_zeichnen()`. Von dort
+  kommt auch die Legende (`_listenlegende_zeichnen()`). Nichts daneben schreiben.
+- Was in der Legende wegfaellt, darf nicht vom markierten Eintrag abhaengen, sonst
+  springen B, X und Y beim Blaettern.
+- PRUEFUNG: `test_favorit_arcade_488.py`, angepasst `test_tastenlegende.py`.

@@ -444,8 +444,8 @@ TEXTE = {
         "ON", None),
     "tastenlegende": (
         "Button legend",
-        "“A:Open B:Back X:Menu Y:Music” at the bottom right of the main page "
-        "– only on HDMI and only if there is room.",
+        "“A:Open B:Back X:Menu Y:Music” at the bottom right, in the lists "
+        "also “L2:Favorite” – only on HDMI and only if there is room.",
         "ON", None),
     "versteckt": (
         "Hidden entries",

@@ -43,6 +43,7 @@ import os
 import re
 from operator import is_ as _IST
 
+from fe.game_state import kennung
 from fe.naming import _region_rank, display_name, namen_stand
 
 WAHL_FILE = "/media/fat/frontend/versionen.json"
@@ -204,7 +205,7 @@ def vertreter(fassungen, gewaehlt=None, favoriten=()):
         for it in fassungen:
             if pfad(it) == gewaehlt:
                 return it
-    favs = [it for it in fassungen if it[0] in favoriten] if favoriten \
+    favs = [it for it in fassungen if kennung(it) in favoriten] if favoriten \
         else []
     return min(favs or fassungen, key=_rang)
 

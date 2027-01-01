@@ -167,8 +167,9 @@ GRUPPEN = [
                    "springen dafür mehrere Zeilen je Schritt.",
               vorgabe="1x", marken=("sofort",)),
          dict(kinds=("tastenlegende",), titel="Tastenlegende",
-              text="„A:Öffnen B:Zurück X:Menü Y:Musik“ unten rechts auf der "
-                   "Hauptseite – nur auf HDMI und nur, wenn Platz ist.",
+              text="„A:Öffnen B:Zurück X:Menü Y:Musik“ unten rechts, in den "
+                   "Listen auch „L2:Favorit“ – nur auf HDMI und nur, wenn "
+                   "Platz ist.",
               vorgabe="AN", marken=("sofort",)),
          dict(kinds=("ordner_zahlen",), titel="Spielzahl am Ordner",
               text="Zeigt am Ordner, wie viele Spiele darin stecken – durch "

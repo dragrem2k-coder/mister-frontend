@@ -222,8 +222,10 @@ def _schneiden(name):
 
 
 _quelle = _schneiden("_liste_anpassen")
+from fe.game_state import kennung as _kennung              # noqa: E402
 _umgebung = {"VERSTECKT": V, "ordner_zuerst": S.ordner_zuerst,
-             "favoriten_zuerst": S.favoriten_zuerst}
+             "favoriten_zuerst": S.favoriten_zuerst,
+             "fav_kennung": _kennung}             # Build 488
 exec(compile(_quelle, "<_liste_anpassen>", "exec"), _umgebung)
 
 

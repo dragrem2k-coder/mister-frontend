@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **Favorites work in Arcade too.** L2 and the menu on X did nothing there. Arcade games
+  now join the *Favorites* category, with star and cover, and the random favorite can
+  pick them. A console game of the same name is not affected (build 488).
+- **The button legend is in the lists too.** Bottom right next to the number, on HDMI:
+  "L2:Favorite  A:Start  B:Back  X:Menu  Y:Music". On a folder A reads *Open*, in the
+  system menu *Select*. While music plays, the title keeps its room. The *Button legend*
+  switch covers both (build 488).
 - **The ROM watcher sees all of `ZELDA_MSU` and `SMW_HACKS`.** New MSU games,
   randomizer seeds and hacks in subfolders went unnoticed until you re-read the whole
   game list. They now appear by themselves, even if they were copied while Dragend was

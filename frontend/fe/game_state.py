@@ -223,19 +223,96 @@ def _load_favorites_raw():
     except (OSError, ValueError):
         return []
 
+# BUILD 488: FAVORITEN AUCH IN ARCADE. Ein Arcade-Spiel ist in Dragend kein
+# "game" mit Pfad, System und Core, sondern eine .mra-Datei ("core"). In der
+# Favoritendatei steht es deshalb mit eigenem Feld: {"label", "mra"}. Ohne
+# "arg" ueberspringt es jeder Build vor 488 - ein Rueckfall startet also nie
+# etwas Falsches, und der Eintrag bleibt dabei erhalten.
+ARCADE_ORDNER = BASE + "/_Arcade"
+
+
+def ist_mra(kind, arg):
+    return (kind == "core" and isinstance(arg, str)
+            and arg.lower().endswith(".mra"))
+
+
+def kennung(item):
+    """Woran ein Favorit erkannt wird: ein Spiel am Namen, ein Arcade-Spiel
+    am Dateinamen samt Endung. So bekommt "Strider" vom Mega Drive keinen
+    Stern, nur weil der Automat einen hat - und weil nur der Dateiname
+    zaehlt, gilt er auch fuer die Kopien, die update_all in weitere Ordner
+    legt."""
+    if item[1] == "core" and ist_mra(item[1], item[2]):
+        return item[2].rsplit("/", 1)[-1]
+    return item[0]
+
+
+def _kennung_roh(e):
+    if "mra" in e:
+        return str(e["mra"]).rsplit("/", 1)[-1]
+    return e.get("label")
+
+
+def favoriten_kennungen():
+    """Die Kennungen aller Favoriten, fuer die Markierung in der Liste."""
+    return set(_kennung_roh(e) for e in _load_favorites_raw()
+               if isinstance(e, dict) and "label" in e)
+
+
+def _mra_ort(pfad):
+    """Der Ort, der bleibt: liegt dieselbe Datei direkt in _Arcade, der -
+    die sortierten Ordner daneben baut update_all immer wieder neu."""
+    haupt = ARCADE_ORDNER + "/" + pfad.rsplit("/", 1)[-1]
+    return haupt if os.path.exists(haupt) else pfad
+
+
+def _als_eintrag(e):
+    if "mra" in e:
+        pfad = str(e["mra"])
+        return (e["label"], "core",
+                pfad if os.path.exists(pfad) else _mra_ort(pfad))
+    return (e["label"], "game", e["arg"])
+
+
+def favorit_umschalten(item):
+    """Favorit an oder aus, fuer ein Spiel oder ein Arcade-Spiel. Liefert
+    True, wenn es jetzt ein Favorit ist."""
+    label, kind, arg = item[0], item[1], item[2]
+    if not ist_mra(kind, arg):
+        return toggle_favorite(label, arg)
+    k = kennung(item)
+    data = _load_favorites_raw()
+    rest = [e for e in data if not ("mra" in e and _kennung_roh(e) == k)]
+    dazu = len(rest) == len(data)
+    if dazu:
+        rest.insert(0, {"label": label, "mra": _mra_ort(arg)})
+    _favoriten_schreiben(rest)
+    return dazu
+
+
+def _favoriten_schreiben(data):
+    try:
+        os.makedirs(os.path.dirname(FAVORITES_FILE), exist_ok=True)
+        with ATOMAR.datei(FAVORITES_FILE) as f:
+            json.dump(data, f)
+    except OSError:
+        pass
+
+
 def load_favorites():
     """Favoriten laden - selbes (label, kind, arg)-Format wie
     load_recent(), direkt als eigene Kategorie nutzbar. Reihenfolge:
     zuletzt hinzugefuegt zuerst (wie bei 'Zuletzt gespielt'), aber OHNE
     Obergrenze - Favoriten sind eine bewusste, dauerhafte Auswahl,
     keine automatische Verlaufsliste."""
-    return [(e["label"], "game", e["arg"]) for e in _load_favorites_raw()
-            if "label" in e and "arg" in e]
+    return [_als_eintrag(e) for e in _load_favorites_raw()
+            if "label" in e and ("arg" in e or "mra" in e)]
 
 def is_favorite(label):
     """Ob ein Spiel (per Name) aktuell als Favorit markiert ist - fuer
     die kleine Markierung in der Liste."""
-    return any(e.get("label") == label for e in _load_favorites_raw())
+    return any(e.get("label") == label and "mra" not in e
+               for e in _load_favorites_raw())
 
 def toggle_favorite(label, arg):
     """Favoritenstatus eines Spiels umschalten (per Name erkannt,
@@ -243,21 +320,18 @@ def toggle_favorite(label, arg):
     Speichern sind es Listen, kein direkter Tupel-Vergleich moeglich).
     Rueckgabe: True, wenn jetzt Favorit ist, sonst False."""
     data = _load_favorites_raw()
-    if any(e.get("label") == label for e in data):
-        data = [e for e in data if e.get("label") != label]
+    if any(e.get("label") == label and "mra" not in e for e in data):
+        data = [e for e in data if e.get("label") != label or "mra" in e]
         now_fav = False
     else:
         data.insert(0, {"label": label, "arg": list(arg)})
         now_fav = True
-    try:
-        os.makedirs(os.path.dirname(FAVORITES_FILE), exist_ok=True)
-        with ATOMAR.datei(FAVORITES_FILE) as f:
-            json.dump(data, f)
-    except OSError:
-        pass
+    _favoriten_schreiben(data)
     return now_fav
 
 def _pfad_von(e):
+    if isinstance(e, dict) and isinstance(e.get("mra"), str):
+        return e["mra"]
     arg = e.get("arg") if isinstance(e, dict) else None
     return arg[0] if isinstance(arg, (list, tuple)) and arg else None
 
@@ -287,6 +361,10 @@ def favoriten_zurueck(eintraege):
     """Build 451: Favoriten eines zurueckgeholten Spiels wieder setzen."""
     for e in reversed(eintraege or ()):
         if (isinstance(e, dict) and isinstance(e.get("label"), str)
+                and isinstance(e.get("mra"), str)):
+            if _kennung_roh(e) not in favoriten_kennungen():
+                favorit_umschalten((e["label"], "core", e["mra"]))
+        elif (isinstance(e, dict) and isinstance(e.get("label"), str)
                 and _pfad_von(e) and not is_favorite(e["label"])):
             toggle_favorite(e["label"], e["arg"])
 

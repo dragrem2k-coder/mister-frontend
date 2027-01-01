@@ -1468,6 +1468,11 @@ TRANSLATIONS = {
     "legende_zurueck": {"en": "Back", "de": "Zur\u00fcck"},
     "legende_menue": {"en": "Menu", "de": "Men\u00fc"},
     "legende_musik": {"en": "Music", "de": "Musik"},
+    # Build 488: in den Listen
+    "legende_l2": {"en": "L2", "de": "L2"},
+    "legende_starten": {"en": "Start", "de": "Starten"},
+    "legende_waehlen": {"en": "Select", "de": "Wählen"},
+    "legende_favorit": {"en": "Favorite", "de": "Favorit"},
     "sys_tastenlegende_an": {"en": "Button legend: ON",
                              "de": "Tastenlegende: AN"},
     "sys_tastenlegende_aus": {"en": "Button legend: OFF",

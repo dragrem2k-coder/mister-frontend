@@ -162,6 +162,10 @@ class Attrappe(object):
     def _display_items(self):
         return self._items
 
+    def _ist_favorit(self, item):
+        # Build 488: die Regel selbst prueft test_favorit_arcade_488.py
+        return item[0] in self._favorites_set
+
     def _anleitung_zum_eintrag(self, _item):
         return self.anleitung
 
