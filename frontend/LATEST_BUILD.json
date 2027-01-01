@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-486",
-  "summary": "Das Update bleibt unter dem Dragend-OSD jetzt immer zu sehen. Am Ende geht es nach 20 Sekunden auch ohne Tastendruck weiter, danach startet der MiSTer neu.",
-  "details": "BUILD 486. Mit der Menü-Taste legte sich während eines Updates das Menü des Dragend-OSD über den Installer. Der wartete dahinter unsichtbar auf eine Taste, und es ging nicht weiter. Dragend holt den Installer jetzt von selbst wieder nach vorn, und vor dem Neustart wartet er höchstens 20 Sekunden. Nach einem Fehler bleibt die Meldung stehen wie bisher. Beides wirkt ab dem nächsten Update, denn dieses hier läuft noch mit dem alten Installer."
+  "build_id": "2026-11-28-487",
+  "summary": "Der ROM-Wächter sieht neue Zelda-MSU-Spiele, Randomizer-Seeds und SMW-Hacks auch in Unterordnern. Die Icons der RA-Erfolge haben wieder die richtigen Farben.",
+  "details": "BUILD 487. In ZELDA_MSU und SMW_HACKS hat jedes Spiel oft seinen eigenen Ordner. Der ROM-Wächter sah nur die oberste Ebene, die Liste musste man von Hand neu einlesen. Beide Ordner beobachtet er jetzt ganz, auch beim Start. Bei allen Systemen nimmt er einen neuen Ordner sofort in den Blick und liest nach, was danach hineinkommt. In der Erfolgsliste (Select + X) waren Rot und Blau vertauscht. Und „Cover nachladen“ nennt hinter jedem Cover die Quelle."
 }

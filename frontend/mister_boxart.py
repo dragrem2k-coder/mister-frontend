@@ -873,7 +873,26 @@ class CoverQuellen(object):
 
 
 COVER_HOST_AUS = "/media/fat/frontend/cover_host_aus"
-QUELLEN = CoverQuellen(lambda url, timeout=45: http_get(url, timeout),
+_GEFRAGT = threading.local()      # Build 487: die letzte Adresse je Faden
+
+
+def _quelle_holen(url, timeout=45):
+    _GEFRAGT.url = url
+    return http_get(url, timeout)
+
+
+def quelle_zuletzt():
+    """Woher das Cover kam, das dieser Faden zuletzt geholt hat - die
+    letzte gefragte Adresse ist die, die geliefert hat."""
+    url = getattr(_GEFRAGT, "url", "")
+    for anfang, name in ((LIBRETRO_BASE, "Libretro"), (COVER_HOST, "Webhost"),
+                         (GITHUB_RAW, "GitHub")):
+        if url.startswith(anfang):
+            return name
+    return "?"
+
+
+QUELLEN = CoverQuellen(_quelle_holen,
                        host_an=not os.path.exists(COVER_HOST_AUS))
 
 
@@ -967,6 +986,7 @@ def process_one_rom_fallback(rom, sysname, idx_exact, idx_strip, tri, out_dir, b
     png = download_cover(sysname, cover)
     if not png:
         return (rom, "dl_failed", cover)
+    quelle = quelle_zuletzt()
     if ORIGINAL_BEHALTEN:
         # Kein Dekodieren, kein Verkleinern, kein Umwandeln - die Datei
         # wird genommen, wie sie kommt. Die Endung richtet sich nach dem
@@ -979,7 +999,7 @@ def process_one_rom_fallback(rom, sysname, idx_exact, idx_strip, tri, out_dir, b
                 return (rom, "png_error", "kein Bild")
         except OSError as e:
             return (rom, "png_error", str(e))
-        return (rom, "ok", (how, cover))
+        return (rom, "ok", (how, cover, quelle))
     with _convert_semaphore:
         try:
             w, h, rgb = decode_png(png)
@@ -987,7 +1007,7 @@ def process_one_rom_fallback(rom, sysname, idx_exact, idx_strip, tri, out_dir, b
             art = rgb_to_art(tw, th, small)
             with open(os.path.join(out_dir, rom + ".art"), "wb") as f:
                 f.write(art)
-            return (rom, "ok", (how, cover))
+            return (rom, "ok", (how, cover, quelle))
         except PngError as e:
             return (rom, "png_error", str(e))
 
@@ -1000,7 +1020,8 @@ def process_system_fallback(syskey, roms, sysname, out_dir, box, gesamt):
     covers, quelle = list_covers(sysname)
     if not covers:
         return list(roms)
-    print("    %d Cover verfuegbar (%s)" % (len(covers), quelle))
+    print("    Namensliste mit %d Covern von %s, geladen wird aus drei "
+          "Quellen" % (len(covers), quelle))
     idx_exact, idx_strip = build_index(covers)
     tri = build_trigram_index(idx_strip)
 
@@ -1022,9 +1043,12 @@ def process_system_fallback(syskey, roms, sysname, out_dir, box, gesamt):
                     status, info = "error", str(e)
                 if status == "ok":
                     gesamt["neu"] += 1
-                    how, cover = info
-                    note = "" if how == "exakt" else "  [%s: %s]" % (how, cover)
-                    print("    [%3d/%3d] %s%s" % (done, len(roms), rom, note))
+                    how, cover, woher = info
+                    # Ueber den Webhost gefunden sagt schon die Quelle
+                    note = "" if how in ("exakt", "Webhost") \
+                        else "  [%s: %s]" % (how, cover)
+                    print("    [%3d/%3d] %s (%s)%s" % (done, len(roms), rom,
+                                                       woher, note))
                 else:
                     missing.append(rom)
         except KeyboardInterrupt:

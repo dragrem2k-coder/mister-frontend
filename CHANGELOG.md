@@ -13,6 +13,17 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Der ROM-Wächter sieht `ZELDA_MSU` und `SMW_HACKS` ganz.** Neue MSU-Spiele,
+  Randomizer-Seeds und Hacks in Unterordnern blieben unbemerkt, bis man die
+  Spieleliste komplett neu einlas. Jetzt erscheinen sie von selbst, auch wenn sie
+  kopiert wurden, während Dragend nicht lief (Build 487).
+- **Ein neuer Ordner wird bei allen Systemen sofort mit beobachtet.** Kopierprogramme
+  legen erst den leeren Ordner an, und Dragend las manchmal nach, bevor das Spiel
+  darin lag (Build 487).
+- **Die Icons der RA-Erfolge haben die richtigen Farben.** In der Liste hinter
+  Select + X waren Rot und Blau vertauscht (Build 487).
+- **Cover nachladen nennt hinter jedem Cover die Quelle:** Libretro, Webhost oder
+  GitHub. Bisher sah es so aus, als käme alles von Libretro (Build 487).
 - **Ein Update bleibt unter dem Dragend-OSD nicht mehr verdeckt stehen.** Mit der
   Menü-Taste legte sich das Menü über den Installer, und der wartete dahinter auf eine
   Taste. Dragend holt ihn jetzt wieder nach vorn, und vor dem Neustart wartet er

@@ -148,7 +148,7 @@ print("Test 3: die Aktion nimmt den inkrementellen Weg")
 # abschalten, um den es hier geht.
 _blk = _CODE.split('elif kind == "nachscan":')[1].split("elif kind ==")[0]
 check("sie ruft build_categories OHNE force",
-      "self.build_categories()" in _blk
+      "self.build_categories(nachlesen=_sks or None)" in _blk
       and "force_rescan" not in _blk,
       "force=True schaltet den Vergleich je System ab - dann wird "
       "alles neu gelesen, und der ganze Punkt ist weg")

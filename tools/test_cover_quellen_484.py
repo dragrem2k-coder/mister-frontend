@@ -12,6 +12,8 @@ einen Verweis nur dessen Namen als Text. Ohne Netz, alles nachgebaut.
   5  Coverlisten, wenn Libretro ganz weg ist
   6  der Lauf am MiSTer und der in Dragend PC
 """
+import contextlib
+import io
 import os
 import re
 import shutil
@@ -240,11 +242,20 @@ def netz6():
 SOLL = {"Gut (USA)": PNG + b"1", "Weg (USA)": PNG + b"2",
         "Verweis (USA)": PNG + b"3", "Nur Host (USA)": PNG + b"4"}
 MB.http_get = netz6()
-MB.QUELLEN = MB.CoverQuellen(lambda u, timeout=45: MB.http_get(u, timeout))
+MB.QUELLEN = MB.CoverQuellen(MB._quelle_holen)
 MB._docs_cover = None
 gesamt = {"roms": 0, "neu": 0, "vorhanden": 0, "fehlend": 0, "update_all": 0}
-MB.process_system("SNES", [(s, ".sfc") for s in SPIELE], {".sfc": DB}, TMP,
-                  None, (300, 350), gesamt)
+ausgabe = io.StringIO()
+with contextlib.redirect_stdout(ausgabe):
+    MB.process_system("SNES", [(s, ".sfc") for s in SPIELE], {".sfc": DB},
+                      TMP, None, (300, 350), gesamt)
+ausgabe = ausgabe.getvalue()
+# Build 487: hinter jedem Cover steht, woher es kam
+check("MiSTer: die Quelle steht hinter jedem Cover",
+      dict(re.findall(r"\] (.+? \(USA\)) \((\w+)\)", ausgabe))
+      == {"Gut (USA)": "Libretro", "Weg (USA)": "Webhost",
+          "Verweis (USA)": "GitHub", "Nur Host (USA)": "Webhost"}
+      and "Namensliste mit 3 Covern" in ausgabe, ausgabe)
 ist = {}
 for f_ in os.listdir(os.path.join(TMP, "SNES")):
     if f_.endswith(".png"):
@@ -258,7 +269,7 @@ with open(os.path.join(REPO, "frontend", "mister_boxart.py"),
           encoding="utf-8") as f:
     check("am MiSTer abschaltbar mit cover_host_aus",
           re.search(r'COVER_HOST_AUS = "/media/fat/frontend/cover_host_aus"'
-                    r'\nQUELLEN = [^#]*host_an=not os\.path\.exists\('
+                    r'\n[\s\S]*\nQUELLEN = [^#]*host_an=not os\.path\.exists\('
                     r'COVER_HOST_AUS\)', f.read()) is not None)
 
 

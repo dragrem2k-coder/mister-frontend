@@ -44,6 +44,8 @@ DREI ENTSCHEIDUNGEN, DIE DEN UNTERSCHIED MACHEN
    Bild kam (die Begruendung steht woertlich im Docstring von
    _games_signature()). Ein ROM, das direkt in games/SNES/ landet,
    wird also erkannt; eines in games/SNES/Hacks/ nicht.
+   Ausnahme seit Build 487: ZELDA_MSU und SMW_HACKS, siehe tief_lesen()
+   in fe/scan.py.
 
    Der Ausgleich kostet genau einen zusaetzlichen Zugriff: der Ordner,
    den der Nutzer GERADE ANSIEHT, wird mitgeprueft. Dort ist die
@@ -342,7 +344,8 @@ class RomWaechter(object):
 # ohne eigenen Faden.
 #
 # BEOBACHTET WIRD, WAS DER BLICK AUCH SIEHT: die Systemordner auf jeder
-# Spiele-Wurzel, dazu jeder Ordner, den der Nutzer oeffnet (bis
+# Spiele-Wurzel, alle Unterordner von ZELDA_MSU und SMW_HACKS (Build 487),
+# dazu jeder Ordner, den der Nutzer oeffnet, und jeder, der neu entsteht (bis
 # MAX_ORDNER_DAZU). Rekursiv ueber die ganze Sammlung waere eine
 # Beobachtung je Ordner - bei 30.000 Ordnern gegen ein Limit, das auf
 # kleinen Systemen bei 8192 liegt (/proc/sys/fs/inotify/
@@ -374,6 +377,7 @@ MASKE = (IN_CLOSE_WRITE | IN_MOVED_FROM | IN_MOVED_TO | IN_CREATE
          | IN_DELETE | IN_DELETE_SELF | IN_MOVE_SELF)
 
 MAX_ORDNER_DAZU = 256
+NEUE_ORDNER = 64              # Build 487: je neuem Ordner hoechstens so viele
 OFFEN_HOECHSTENS = 120.0
 ZWISCHENDATEI = (".filepart", ".part", ".tmp", ".crdownload", "~")
 _KOPF = struct.Struct("iIII")
@@ -434,8 +438,15 @@ class Melder(object):
             self.fd = fd
             self.aktiv = True
         for o in ordner:
-            self._beobachten(o)
+            self.fest_beobachten(o)
         return True
+
+    def fest_beobachten(self, ordner):
+        """Dauerhaft beobachten - faellt nicht heraus, wenn viele Ordner
+        geoeffnet werden (Build 487)."""
+        if ordner in self._dazu:
+            self._dazu.remove(ordner)
+        return self._beobachten(ordner)
 
     def _beobachten(self, ordner):
         if self.fd is None or not ordner:
@@ -448,6 +459,12 @@ class Melder(object):
             self.fd, os.fsencode(ordner), MASKE)
         if wd < 0:
             return False
+        # Umbenannt: dieselbe Beobachtung, der alte Name gilt nicht mehr
+        alt = self._wd.get(wd)
+        if alt is not None:
+            self._ordner.pop(alt, None)
+            if alt in self._dazu:
+                self._dazu.remove(alt)
         self._wd[wd] = ordner
         self._ordner[ordner] = wd
         return True
@@ -466,6 +483,45 @@ class Melder(object):
                 if wd is not None:
                     self._wd.pop(wd, None)
                     self._libc.inotify_rm_watch(self.fd, wd)
+
+    def _neuer_ordner(self, ordner, rest=None):
+        """Build 487: Ein Ordner ist gerade entstanden. Kopierprogramme
+        legen erst den leeren Ordner an und fuellen ihn danach - ohne eigene
+        Beobachtung saehe hier niemand, was hineinkommt. Was schon drin ist,
+        bevor die Beobachtung steht, wird mitgenommen (`rest` begrenzt es,
+        falls jemand einen riesigen Baum hineinschiebt)."""
+        if rest is None:
+            rest = [NEUE_ORDNER]
+            # Der Ordner darueber bekommt gerade Zuwachs, er soll bleiben
+            oben = os.path.dirname(ordner)
+            if oben in self._dazu:
+                self._dazu.remove(oben)
+                self._dazu.append(oben)
+        if rest[0] <= 0:
+            return
+        rest[0] -= 1
+        # Gab es hier schon einen Ordner dieses Namens, gehoert die alte
+        # Beobachtung nicht zu diesem
+        wd = self._ordner.pop(ordner, None)
+        fest = wd is not None and ordner not in self._dazu
+        if wd is not None:
+            self._wd.pop(wd, None)
+            self._libc.inotify_rm_watch(self.fd, wd)
+            if not fest:
+                self._dazu.remove(ordner)
+        if fest:
+            self._beobachten(ordner)
+        else:
+            self.ordner_dazu(ordner)
+        try:
+            with os.scandir(ordner) as es:
+                unter = [e.path for e in es
+                         if e.is_dir(follow_symlinks=False)
+                         and not e.name.startswith(".")]
+        except OSError:
+            return
+        for u in unter:
+            self._neuer_ordner(u, rest)
 
     @property
     def anzahl(self):
@@ -528,6 +584,8 @@ class Melder(object):
             if name.lower().endswith(ZWISCHENDATEI):
                 continue
             pfad = os.path.join(ordner, name)
+            if maske & IN_ISDIR and maske & (IN_CREATE | IN_MOVED_TO):
+                self._neuer_ordner(pfad)
             if maske & IN_CREATE and not maske & IN_ISDIR:
                 self.offen[pfad] = jetzt
             if maske & (IN_CLOSE_WRITE | IN_MOVED_TO | IN_DELETE

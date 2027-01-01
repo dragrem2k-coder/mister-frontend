@@ -635,8 +635,10 @@ The web host is needed because Libretro lists many covers but does not
 deliver them (on 30 December 2026 one in four of a sample). It has 32
 systems, arcade and DOS are not among them. If it does not answer, the
 download carries on without it. If you do not want to use it, create an
-empty file `/media/fat/frontend/cover_host_aus`. At the end you see how
-many covers came from which source.
+empty file `/media/fat/frontend/cover_host_aus`. The
+source is shown behind every cover (since build 487), and the totals at the
+end. The list of names at the start almost always comes from Libretro, which
+says nothing about the covers themselves.
 
 **Where the game info comes from:** the libretro database (GitHub) –
 genre, year, player count and since build 414 also **developer,
@@ -1649,9 +1651,16 @@ The second part stands — hence the switch.
 - **the top level of every system folder** — a ROM landing directly in
   `games/SNES/` is noticed;
 - **the folder you are currently looking at** — even deep inside a
-  collection.
+  collection;
+- **everything below `games/SNES/ZELDA_MSU` and `games/SNES/SMW_HACKS`**
+  (since build 487), however deep: new MSU games, randomizer seeds and
+  hacks. At most 600 folders per system;
+- **every folder that is newly created** (since build 487), on all systems.
+  If you copy a game together with its folder, that folder is watched until
+  everything is in it. On a network drive Linux does not report this, there
+  it only applies to `ZELDA_MSU` and `SMW_HACKS`.
 
-It does **not** look at every subfolder. That is not an oversight: a
+It does **not** look at every other subfolder. That is not an oversight: a
 recursive check was built in v1.32 and removed again, because with a
 large collection over USB every *start* took minutes before a picture
 appeared at all. So a ROM landing in `games/SNES/Hacks/` while you are
@@ -1659,7 +1668,8 @@ elsewhere is noticed when you open that folder — or at the next full
 read.
 
 And what can never work: card out, edited on a PC, card back in. The
-frontend is not running then.
+frontend is not running then. Exception since build 487: `ZELDA_MSU` and
+`SMW_HACKS` are checked at the next start.
 
 **What it costs:** inotify nothing. The periodic check one `getmtime()`
 per system, so 34 calls with 34 systems — every 4 seconds, and only

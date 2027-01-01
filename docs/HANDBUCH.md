@@ -691,8 +691,10 @@ Den Webhost braucht es, weil Libretro viele Cover zwar in seiner Liste
 führt, aber nicht ausliefert (am 30.12.2026 jedes vierte einer
 Stichprobe). Er hat 32 Systeme, Arcade und DOS sind nicht dabei.
 Antwortet er nicht, geht es ohne ihn weiter. Wer ihn nicht nutzen will,
-legt eine leere Datei `/media/fat/frontend/cover_host_aus` an. Am Ende
-steht, wie viele Cover aus welcher Quelle kamen.
+legt eine leere Datei `/media/fat/frontend/cover_host_aus` an. Die
+Quelle steht hinter jedem Cover (seit Build 487), am Ende die Summe je
+Quelle. Die Namensliste am Anfang kommt fast immer von Libretro, das sagt
+über die Cover selbst nichts.
 
 **Woher die Spielinfos kommen:** aus der libretro-Datenbank (GitHub) –
 Gattung, Jahr, Spielerzahl und seit Build 414 auch **Entwickler,
@@ -1917,9 +1919,16 @@ Der zweite Teil bleibt richtig — deshalb der Schalter.
 - **den Ordner, den du gerade ansiehst** — auch tief in einer
   Sammlung. Seit Build 361 wird so ein Ordner, wenn er in einem
   Unterordner liegt, gezielt nachgelesen (vorher sah der Wächter die
-  Änderung, das Nachlesen holte sie aber aus dem Zwischenspeicher).
+  Änderung, das Nachlesen holte sie aber aus dem Zwischenspeicher);
+- **alles unter `games/SNES/ZELDA_MSU` und `games/SNES/SMW_HACKS`** (seit
+  Build 487), egal wie tief: neue MSU-Spiele, Randomizer-Seeds und Hacks.
+  Höchstens 600 Ordner je System;
+- **jeden Ordner, der neu entsteht** (seit Build 487), bei allen Systemen.
+  Kopierst du ein Spiel mitsamt seinem Ordner, wird er beobachtet, bis
+  alles darin ist. Auf einem Netzlaufwerk meldet Linux das nicht, dort gilt
+  es nur für `ZELDA_MSU` und `SMW_HACKS`.
 
-Er sieht **nicht** jeden Unterordner. Das ist kein Versehen: ein
+Er sieht **nicht** jeden anderen Unterordner. Das ist kein Versehen: ein
 rekursiver Blick wurde in v1.32 schon einmal gebaut und wieder
 entfernt, weil bei einer großen Sammlung über USB jeder *Start*
 minutenlang dauerte, bevor überhaupt ein Bild kam. Ein ROM, das in
@@ -1928,7 +1937,8 @@ also erst, wenn du diesen Ordner öffnest — oder beim nächsten
 Einlesen.
 
 Und was prinzipiell nie geht: Karte raus, am PC bearbeiten, wieder
-rein. Dann läuft das Frontend nicht.
+rein. Dann läuft das Frontend nicht. Ausnahme seit Build 487:
+`ZELDA_MSU` und `SMW_HACKS` prüft es beim nächsten Start.
 
 **Was es kostet:** inotify nichts. Das Nachsehen ein `getmtime()` je
 System, bei 34 Systemen also 34 Zugriffe — alle 4 Sekunden, und nur,

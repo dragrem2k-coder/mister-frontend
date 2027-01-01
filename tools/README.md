@@ -16945,3 +16945,19 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - `pause_before_exit "Text" 20` geht nach 20 s von selbst weiter. Nur dort, wo nichts
   mehr zu entscheiden ist, nie nach einem Fehler.
 - PRUEFUNG: `test_update_vorn_486.py`. Teil 5 (echte Leitung) laeuft nur unter Linux.
+
+## Nachtrag Build 487
+
+- ROM-Waechter: Systeme, deren Ordner in einem anderen Systemordner liegt (ein `/` im
+  Ordnernamen in `fe/systems.py`, heute `SNES/ZELDA_MSU` und `SNES/SMW_HACKS`), gehen
+  mit allen Unterordnern in den Fingerabdruck ein (`tief_lesen()` in `fe/scan.py`).
+  Verglichen werden Namen, keine Zeiten. Wer so ein System mit einer grossen Sammlung
+  dazunimmt, misst vorher den Start.
+- Der Eintrag heisst `tief:...`, nie `__...`: Mit `__` beginnen die Schalter, und die
+  prueft `_gemerktes_brauchbar()` beim Start.
+- `Melder._neuer_ordner()` beobachtet jeden neu entstandenen Ordner sofort.
+- `decode_png()` liefert BGRA, fertig fuer den Bildspeicher. Nie noch einmal tauschen.
+- `quelle_zuletzt()` in `mister_boxart.py` steht bewusst ausserhalb von `CoverQuellen`:
+  Der Block muss wortgleich zu Dragend PC bleiben.
+- PRUEFUNG: `test_romwacht_487.py` (echtes inotify nur unter Linux),
+  `test_cover_quellen_484.py`.

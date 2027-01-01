@@ -16,7 +16,7 @@ Einfrier-Falle) - modul-qualifizierter Zugriff, nicht per direktem
 Import. _wait_for_network_ready() haelt fe.paths.GAMES_BASES bei
 jeder Neuermittlung synchron.
 """
-import os, glob, re, struct, time, pickle, socket, threading, traceback
+import os, glob, re, struct, time, pickle, socket, threading, traceback, zlib
 import fe.atomar as ATOMAR  # Build 423: ganz oder gar nicht
 import threading as _threading
 from fe.log import LOG
@@ -590,6 +590,78 @@ def _abdruck_schalter():
     return raus
 
 
+# ---------------------------------------------------------------------------
+# BUILD 487: ZELDA_MSU UND SMW_HACKS BIS IN DEN LETZTEN UNTERORDNER
+#
+# NUTZER: neue MSU-Spiele und Randomizer-Seeds sieht der ROM-Waechter nicht.
+# Dort hat jedes Spiel seinen eigenen Ordner, und der Fingerabdruck sah nur
+# die oberste Ebene. Gemeint sind die Systeme, deren Ordner IN einem anderen
+# Systemordner liegt ("SNES/ZELDA_MSU"): klein und ueberschaubar. Fuer alle
+# anderen bleibt es bei der obersten Ebene, siehe _games_signature().
+#
+# In den Fingerabdruck gehen die NAMEN der Ordner und ROMs ein, keine Zeiten:
+# Windows aendert auf einer exFAT-Karte die Zeit eines Ordners nicht, wenn
+# etwas hineinkopiert wird. Die Musikdateien zaehlen nicht mit.
+# ---------------------------------------------------------------------------
+TIEF_KENNUNG = "tief:"
+TIEF_HOECHSTENS = 600       # Ordner je System, danach ist Schluss
+TIEF_RUHE = 3.0             # so lange muss ein Ordner gleich geblieben sein
+_TIEF_STAND = {}            # Ordner -> (Zeit, seit wann, fertig, Namen, Unter)
+_TIEF_ORDNER = [()]
+
+
+def tief_ordner():
+    """Alle Unterordner aus dem letzten _games_signature(), ohne die Karte
+    zu fragen - der ROM-Waechter meldet sie bei Linux an."""
+    return _TIEF_ORDNER[0]
+
+
+def _tief_ein_ordner(ordner, endungen):
+    """(Namen der ROMs, Unterordner). Gelesen wird ein Ordner nur, wenn sich
+    seine Zeit geaendert hat - und noch einmal TIEF_RUHE danach, denn die
+    Zeit ist auf exFAT grob."""
+    zeit = os.stat(ordner).st_mtime_ns
+    jetzt = time.monotonic()
+    alt = _TIEF_STAND.get(ordner)
+    seit = alt[1] if alt and alt[0] == zeit else jetzt
+    if alt and alt[0] == zeit and alt[2]:
+        return alt[3], alt[4]
+    namen, unter = [], []
+    for name, ist_ordner, ist_link in _ordner_eintraege(ordner):
+        if ist_ordner:
+            # Ein Link auf einen Ordner darueber waere eine Schleife
+            if ist_link and (os.path.realpath(ordner) + os.sep).startswith(
+                    os.path.realpath(os.path.join(ordner, name)) + os.sep):
+                continue
+            unter.append(name)
+        elif os.path.splitext(name)[1].lower() in endungen:
+            namen.append(name)
+    _TIEF_STAND[ordner] = (zeit, seit, jetzt - seit >= TIEF_RUHE,
+                           namen, unter)
+    return namen, unter
+
+
+def tief_lesen(wurzel, extmap):
+    """(Liste der Unterordner, Pruefsumme ueber alle Namen)."""
+    endungen = set(extmap) | {".zip"}
+    ordner, summe = [], 0
+    offen = [("", 0)]
+    while offen and len(ordner) <= TIEF_HOECHSTENS:
+        rel, tiefe = offen.pop()
+        voll = os.path.join(wurzel, rel) if rel else wurzel
+        try:
+            namen, unter = _tief_ein_ordner(voll, endungen)
+        except OSError:
+            continue
+        ordner.append(voll)
+        summe = zlib.crc32("\0".join([rel + "/"] + namen + [""]).encode(
+            "utf-8", "surrogateescape"), summe)
+        if tiefe + 1 < SCAN_MAX_TIEFE:
+            offen.extend((rel + "/" + u if rel else u, tiefe + 1)
+                         for u in reversed(unter))
+    return ordner[1:], summe
+
+
 def _games_signature():
     """Schneller Fingerabdruck der ROM-Ordner (ohne Tiefensuche):
     existierende Wurzeln + deren mtime. Aendert sich der Inhalt einer
@@ -630,6 +702,7 @@ def _games_signature():
     einem einzigen etwas veraendert hat."""
     sig = []
     per_syskey = {}
+    tief = []
     netz = _netz_mountpunkte()
     for base in fe.paths.GAMES_BASES:
         if not os.path.isdir(base):
@@ -659,7 +732,8 @@ def _games_signature():
         # Ordnername, siehe Erklaerung oben), aendert sich also nicht,
         # wenn die Freigabe einmal woanders eingehaengt wird.
         tag = _ortskennung(base, netz)
-        for _d, sk, folders, _r, _e in GAME_SYSTEMS:
+        for eintrag in list(GAME_SYSTEMS) + list(OPTIONAL_GAME_SYSTEMS):
+            sk, folders, extmap = eintrag[1], eintrag[2], eintrag[4]
             for folder in folders:
                 root = os.path.join(base, folder)
                 try:
@@ -669,16 +743,13 @@ def _games_signature():
                 entry = (tag + folder, mtime)
                 sig.append(entry)
                 per_syskey.setdefault(sk, []).append(entry)
-        for _d, sk, folders, _r, _e, _core in OPTIONAL_GAME_SYSTEMS:
-            for folder in folders:
-                root = os.path.join(base, folder)
-                try:
-                    mtime = int(os.path.getmtime(root))
-                except OSError:
-                    continue
-                entry = (tag + folder, mtime)
-                sig.append(entry)
-                per_syskey.setdefault(sk, []).append(entry)
+                if "/" in folder:                        # Build 487
+                    unter, summe = tief_lesen(root, extmap)
+                    tief.extend(unter)
+                    entry = (TIEF_KENNUNG + tag + folder, summe)
+                    sig.append(entry)
+                    per_syskey[sk].append(entry)
+    _TIEF_ORDNER[0] = tuple(tief)
     # Core-Datei der optionalen Systeme selbst mit in die Signatur
     # aufnehmen (nicht nur den ROM-Ordner oben) - sonst wuerde ein
     # nachtraeglich installierter/entfernter SNES_Tracker-Core NICHT
@@ -972,7 +1043,7 @@ def _ordner_kennungen(sig):
     """Nur die Ort-Kennungen aus einem Fingerabdruck, ohne Zeitstempel
     und ohne die __-Sondereintraege."""
     return set(e[0] for e in sig
-               if ":" in e[0] and not e[0].startswith("__"))
+               if ":" in e[0] and not e[0].startswith(("__", TIEF_KENNUNG)))
 
 
 def ordner_jetzt():

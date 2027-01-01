@@ -13,6 +13,17 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **The ROM watcher sees all of `ZELDA_MSU` and `SMW_HACKS`.** New MSU games,
+  randomizer seeds and hacks in subfolders went unnoticed until you re-read the whole
+  game list. They now appear by themselves, even if they were copied while Dragend was
+  not running (build 487).
+- **A new folder is watched right away, on every system.** Copy programs create the
+  empty folder first, and Dragend sometimes re-read the list before the game was in it
+  (build 487).
+- **RA achievement icons have the right colours.** In the list behind Select + X, red
+  and blue were swapped (build 487).
+- **The cover download names the source behind every cover:** Libretro, web host or
+  GitHub. Until now it looked as if everything came from Libretro (build 487).
 - **An update no longer gets stuck behind the Dragend OSD menu.** The menu button put
   the menu on top of the installer, which was waiting for a key behind it. Dragend now
   brings it back to the front, and before the restart it waits 20 seconds at most.

@@ -2051,6 +2051,7 @@ class Frontend:
         # etwas bewegt hat. Siehe _rom_nachscan_pruefen().
         self._rom_melder = ROMWACHT.Melder()
         self._rom_wurzeln = None
+        self._rom_tief = None                # Build 487
         self._romwacht.wurzeln_fn = self._rom_wurzeln_holen
         self._rom_sk_offen = set()
         self._rom_letzte = None
@@ -11108,6 +11109,7 @@ class Frontend:
         dazu, schon beobachtete bleiben. Ein Fehler hier laesst den
         Blick allein arbeiten - mehr nicht."""
         self._rom_wurzeln = None
+        self._rom_tief = None
         if not romwacht_an():
             return
         try:
@@ -11143,6 +11145,13 @@ class Frontend:
         meldung = None
         melder = self._rom_melder
         try:
+            # Build 487: die Unterordner von ZELDA_MSU und SMW_HACKS. Die
+            # Liste stammt vom letzten Blick, hier wird nichts gelesen.
+            tief = SCAN.tief_ordner()
+            if melder.aktiv and tief != self._rom_tief:
+                self._rom_tief = tief
+                for o in tief:
+                    melder.fest_beobachten(o)
             for o in beob:
                 melder.ordner_dazu(o)
             geaendert = melder.abholen(jetzt)
@@ -31840,7 +31849,7 @@ class Frontend:
         scroll = 0
         max_scroll = max(0, len(achievements) - visible)
         # BUGFIX (beim Erstellen von Beispiel-Screenshots aufgefallen):
-        # die Icon-Aufbereitung (Kanaltausch RGBA->BGRA, Abdunklung fuer
+        # die Icon-Aufbereitung (Abdunklung fuer
         # nicht freigeschaltete Erfolge, Skalierung) lief bisher bei
         # JEDEM einzelnen Neuzeichnen neu - auch beim blossen Scrollen,
         # obwohl sich am Icon selbst nichts aendert. Gemessen: ca. 11ms
@@ -31860,8 +31869,9 @@ class Frontend:
                 processed_cache[key] = None
                 return None
             iw, ih, rgba = icon
+            # Build 487: decode_png() liefert seit Build 126 schon BGRA. Hier
+            # wurde trotzdem noch getauscht, Rot und Blau waren vertauscht.
             bgra = bytearray(rgba)
-            bgra[0::4], bgra[2::4] = bgra[2::4], bgra[0::4]
             if not earned:
                 for k in range(0, len(bgra), 4):
                     bgra[k] = bgra[k] * 2 // 5
@@ -41131,7 +41141,11 @@ class Frontend:
                             self.draw(t("nachscan_laeuft"))
                             self._nachscan_grund = None
                             self._nachscan_rom = False
-                            self.build_categories()
+                            # Build 487: was in einem Unterordner gesehen
+                            # wurde, aendert den Fingerabdruck nicht.
+                            _sks, self._rom_sk_offen = self._rom_sk_offen, \
+                                set()
+                            self.build_categories(nachlesen=_sks or None)
                             self.cat_i = self.item_i = 0
                             self.scroll = self.cat_scroll = 0
                             self.page = 0
