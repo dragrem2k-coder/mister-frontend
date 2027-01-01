@@ -13,6 +13,14 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Ein Update unter dem Dragend-OSD bleibt auf dem Schirm.** Bisher erschien nach wenigen
+  Sekunden der Anmelde-Bildschirm des MiSTer (`login:`), und das Update lief dahinter
+  unsichtbar weiter. Beim Update von einem älteren Stand auf diesen kann er anfangs noch
+  kurz zu sehen sein (Build 495).
+- **Anleitung „Netplay für Mitspieler“.** Vier Seiten: einrichten mit und ohne Town, einen
+  Raum öffnen, beitreten und was die Meldungen bedeuten, auf
+  [Deutsch](docs/Dragend_Netplay_Mitspieler.pdf) und
+  [Englisch](docs/Dragend_Netplay_Players_EN.pdf) (Build 495).
 - **Die Erfolge eines Spiels stehen jetzt im Menü auf X.** *Erfolge (RetroAchievements)*
   zeigt die ganze Liste, auch wenn du in dem Spiel noch keinen Erfolg geholt hast. Vorher
   gab es sie nur mit Select + X und nur für schon begonnene Spiele. Der Punkt erscheint,

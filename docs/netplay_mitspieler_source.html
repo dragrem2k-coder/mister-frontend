@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dragend – Netplay für Mitspieler</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+:root{
+  --gold:#a8790f; --gold2:#f6ecd2; --ink:#1d2230; --mu:#5d6578; --linie:#d9dde6;
+  --gruen:#1f7a45; --gruen2:#e5f4ea; --rot:#a8322a; --rot2:#fbe9e7; --blau:#245f9e; --blau2:#e8f0fa;
+}
+*{box-sizing:border-box}
+body{font-family:"Inter","DejaVu Sans",sans-serif;color:var(--ink);font-size:10.4pt;line-height:1.5;margin:0}
+h1{font-size:25pt;margin:0 0 4px;letter-spacing:-.3px}
+h2{font-size:15pt;margin:0 0 10px;padding-bottom:5px;border-bottom:2px solid var(--gold);color:var(--ink);break-after:avoid}
+h3{font-size:11.5pt;margin:16px 0 6px;color:var(--gold);break-after:avoid}
+p{margin:0 0 8px}
+.kapitel{break-before:page}
+.titelseite{height:255mm;display:flex;flex-direction:column;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.logo img{width:64px;height:64px}
+.logo .marke{font-size:13pt;font-weight:700;color:var(--gold);letter-spacing:.5px}
+.untertitel{font-size:13pt;color:var(--mu);margin-bottom:26px}
+.inhalt{border:1px solid var(--linie);border-radius:10px;padding:14px 18px;background:#fafbfc}
+.inhalt ol{margin:6px 0 0;padding-left:20px}
+.inhalt li{margin:3px 0}
+.fuss{color:var(--mu);font-size:9pt}
+.stufen{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.stufe{border:1px solid var(--linie);border-radius:10px;padding:12px 14px;break-inside:avoid}
+.stufe .kopf{font-weight:700;font-size:11pt;margin-bottom:4px}
+.stufe ul{margin:4px 0 0;padding-left:18px}
+.marke-s{display:inline-block;font-size:8pt;font-weight:700;border-radius:20px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+.m1{background:var(--blau2);color:var(--blau)}
+.m2{background:var(--gold2);color:var(--gold)}
+.wer{display:inline-block;font-size:8.5pt;font-weight:700;color:#fff;background:var(--ink);border-radius:4px;padding:1px 7px;margin-bottom:6px}
+.wer.alle{background:var(--gruen)}
+ol.schritte{list-style:none;counter-reset:s;padding:0;margin:8px 0 12px}
+ol.schritte>li{counter-increment:s;position:relative;padding:2px 0 8px 38px;break-inside:avoid}
+ol.schritte>li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#fff;font-weight:700;font-size:10.5pt;display:flex;align-items:center;justify-content:center}
+ol.schritte>li b.t{display:block}
+.pfad{font-weight:600;background:#f1f3f7;border:1px solid var(--linie);border-radius:4px;padding:0 5px;white-space:nowrap}
+code,.code{font-family:"DejaVu Sans Mono",monospace;font-size:9pt;background:#f1f3f7;border:1px solid var(--linie);border-radius:4px;padding:0 4px}
+pre{font-family:"DejaVu Sans Mono",monospace;font-size:9pt;background:#1d2230;color:#e8ecf3;border-radius:8px;padding:10px 12px;margin:6px 0 10px;white-space:pre-wrap;break-inside:avoid}
+.kasten{border-radius:8px;padding:10px 13px;margin:10px 0;break-inside:avoid;border-left:5px solid}
+.kasten b.k{display:block;margin-bottom:2px}
+.tipp{background:var(--gruen2);border-color:var(--gruen)}
+.warn{background:var(--rot2);border-color:var(--rot)}
+.info{background:var(--blau2);border-color:var(--blau)}
+table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:9.6pt;break-inside:auto}
+th{background:#f1f3f7;text-align:left;font-weight:700}
+th,td{border:1px solid var(--linie);padding:5px 8px;vertical-align:top}
+tr{break-inside:avoid}
+.ja{color:var(--gruen);font-weight:700}
+.nein{color:var(--rot);font-weight:700}
+.klein{font-size:8.8pt;color:var(--mu)}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bild{border:1px solid var(--linie);border-radius:10px;padding:12px;margin:10px 0;break-inside:avoid;background:#fafbfc}
+.fluss{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:9pt;text-align:center}
+.fluss .b{border:1.5px solid var(--gold);border-radius:8px;padding:8px 6px;background:#fff;flex:1}
+.fluss .b b{display:block;font-size:10pt}
+.fluss .p{color:var(--gold);font-weight:700;font-size:14pt}
+a{color:var(--blau);text-decoration:none}
+/* Build 407: eigene Klassen der Mitspieler-Anleitung */
+.foto{display:block;width:100%;border-radius:8px;border:1px solid var(--linie);margin:6px 0 4px}
+.foto.tv{background:#0f1117}
+.unterschrift{font-size:8.8pt;color:var(--mu);margin:0 0 12px}
+.check{list-style:none;padding:0;margin:6px 0 12px}
+.check li{padding:3px 0 3px 28px;position:relative;break-inside:avoid}
+.check li::before{content:"✓";position:absolute;left:4px;top:2px;color:var(--gruen);font-weight:700}
+.taste{display:inline-block;min-width:18px;text-align:center;font-weight:700;font-size:8.8pt;border:1px solid #b8bfcc;border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff}
+.titel{margin-bottom:14px}
+.titel .untertitel{margin-bottom:12px}
+.kapitel p{max-width:100%}
+</style>
+</head>
+<body>
+
+<section class="titel">
+  <div class="logo"><img src="_anleitung_assets/logo.png" alt=""><span class="marke">DRAGEND</span></div>
+  <h1>Netplay für Mitspieler</h1>
+  <div class="untertitel">Zu zweit übers Internet spielen, jeder an seinem MiSTer</div>
+  <p>Netplay verbindet zwei MiSTer zu einem gemeinsamen Spiel. Möglich macht das das freie Projekt <a href="https://github.com/vivitheblackmage/misternetplay">misternetplay</a>. Dragend spielt es auf, trägt deinen Zugang ein und zeigt dir, wer gerade auf einen Mitspieler wartet.</p>
+</section>
+
+<section>
+  <h2>1. Was du brauchst</h2>
+  <ul class="check">
+    <li><b>Dragend Build 426 oder neuer</b> und einen MiSTer mit Internet, am besten per Kabel.</li>
+    <li><b>Einen Zugang zum Netplay-Server</b>: Adresse und Schlüssel. Bist du in der Town angemeldet, holt Dragend beides selbst. Sonst bekommst du sie von dem, der den Server betreibt.</li>
+    <li><b>Das Spiel auf deiner eigenen Karte</b>, und zwar dieselbe Datei wie dein Mitspieler. Dragend verteilt keine Spiele.</li>
+    <li><b>Gut 30 MB Platz</b> auf der SD-Karte.</li>
+  </ul>
+  <div class="kasten info"><b class="k">Nichts am Router einstellen</b>
+  Läuft es über einen Server, brauchen die Mitspieler keine Portfreigabe.</div>
+  <table>
+    <tr><th style="width:27%">System</th><th>Gut zu wissen</th></tr>
+    <tr><td>NES, SNES</td><td>Beide brauchen dieselbe Spieldatei und dieselben Einstellungen im OSD des Cores. Beim NES muss einmal „RAM Clear“ auf $00 stehen (Kapitel 4). Nicht möglich: MSU-1.</td></tr>
+    <tr><td>Game Boy zu zweit</td><td>Der Core GAMEBOY2P zeigt beide Bildschirme. Die Spiele liegen in <code>games/GAMEBOY2P</code>.</td></tr>
+    <tr><td>GBA, Neo Geo, Bubble Bobble, PC</td><td>Geht auch, gestartet und beigetreten wird dann ganz im Netplay-Core. Einzelheiten stehen in <code>README-netplay.txt</code> auf der Karte.</td></tr>
+  </table>
+</section>
+
+<section class="kapitel">
+  <h2>2. Einrichten mit der Town</h2>
+  <p>Der einfache Weg, ganz mit dem Pad. Du musst dafür bei Dragend Town angemeldet sein.</p>
+  <ol class="schritte">
+    <li><b class="t">Den Punkt öffnen</b>
+      <span class="pfad">System → Dragend Town → Netplay einrichten</span>. In der einfachen Ansicht fehlt er: Schalte sie vorher unten im Systemmenü aus.</li>
+    <li><b class="t">Kurz warten</b>
+      Dragend holt Adresse und Schlüssel beim Town-Bot und schlägt deinen Town-Namen für die Raumliste vor.</li>
+    <li><b class="t">Mit <span class="taste">A</span> einrichten</b>
+      Das Netplay-Paket wird geladen, jede Datei geprüft und alles eingetragen. Der Schlüssel ist nirgends zu sehen.</li>
+    <li><b class="t">Mit <span class="taste">A</span> einschalten</b>
+      Der MiSTer startet neu. <b>Fertig.</b></li>
+  </ol>
+  <div class="kasten warn"><b class="k">„Der Betreiber muss dich erst freigeben“</b>
+  Wer sich ohne Discord angemeldet hat, bekommt Netplay erst nach einer Freigabe. Schreib dem Betreiber der Town kurz, danach gehst du den Weg noch einmal.</div>
+  <h3>Einrichten ohne Town</h3>
+  <p>Dafür brauchst du eine Tastatur am MiSTer und vom Betreiber die Adresse und den Schlüssel.</p>
+  <ol class="schritte">
+    <li><b class="t">Das Skript starten</b>
+      <span class="pfad">System → Scripts → Frontend_Netplay_Einrichten</span></li>
+    <li><b class="t">Adresse, Schlüssel und Namen eintippen</b>
+      Beim Schlüssel zählen Groß- und Kleinbuchstaben. Der Name darf höchstens 12 Zeichen haben, ohne Umlaute.</li>
+    <li><b class="t">Netplay einschalten</b>
+      Am Ende fragt das Skript danach. Mit J startet der MiSTer neu.</li>
+  </ol>
+  <p class="klein">Später einschalten geht mit <code>netplay_on</code> unter Scripts, ausschalten mit <code>netplay_off</code>.</p>
+</section>
+
+<section class="kapitel">
+  <h2>3. Zusammen spielen</h2>
+  <div class="bild">
+    <div class="fluss">
+      <div class="b"><b>Einer öffnet</b>Netplay → Host</div><div class="p">→</div>
+      <div class="b"><b>Der Raum wartet</b>zu sehen in der Liste</div><div class="p">→</div>
+      <div class="b"><b>Der andere kommt dazu</b>Netplay → Join</div>
+    </div>
+  </div>
+  <h3>Einen Raum öffnen</h3>
+  <ol class="schritte">
+    <li><b class="t">Das System betreten</b>
+      Liegt für ein System ein Netplay-Core auf der Karte, fragt Dragend, welcher Core starten soll. Nimm <b>Netplay-Core</b>.</li>
+    <li><b class="t">Das Spiel starten</b>
+      Wie immer, aus der Liste.</li>
+    <li><b class="t">Den Raum öffnen</b>
+      Im OSD des Cores (F12 oder die Menütaste am Pad) <span class="pfad">Netplay → Host</span>.</li>
+    <li><b class="t">Warten</b>
+      Sobald jemand beitritt, startet das Spiel auf beiden Geräten gemeinsam.</li>
+  </ol>
+  <h3>Einem Raum beitreten</h3>
+  <ol class="schritte">
+    <li><b class="t">Die Räume ansehen</b>
+      <span class="pfad">System → Dragend Town → Netplay-Räume</span>. Du siehst, wer wartet und mit welchem Spiel.</li>
+    <li><b class="t">Mit <span class="taste">A</span> beitreten</b>
+      Dragend startet den Core. Das Spiel muss auf deiner Karte liegen.</li>
+  </ol>
+  <div class="kasten info"><b class="k">Mit dem Dragend-OSD (Beta)</b>
+  Dort bleibt die Raumliste in Dragend leer. Starte stattdessen dasselbe Spiel mit dem Netplay-Core und wähle im OSD <span class="pfad">Netplay → Join</span>.</div>
+  <h3>Sich verabreden</h3>
+  <p>Im Town-Fenster gibt es die Schnellnachricht „Jemand Lust auf Netplay?“. Mit <span class="pfad">System → Dragend Town → Erweitert → Netplay-Suche im Kontextmenü</span> steht außerdem im Menü auf <span class="taste">X</span> der Punkt „Mitspieler suchen (Discord)“.</p>
+</section>
+
+<section class="kapitel">
+  <h2>4. Einmal einstellen und wenn etwas nicht klappt</h2>
+  <h3>Nur für das NES</h3>
+  <ol class="schritte">
+    <li><b class="t">RAM Clear umstellen</b>
+      Im OSD des Netplay-Cores <span class="pfad">Advanced → RAM Clear → $00</span>.</li>
+    <li><b class="t">Speichern</b>
+      Ganz unten „Save settings“, sonst ist es nach dem Neustart wieder weg.</li>
+  </ol>
+  <table>
+    <tr><th style="width:34%">Was du siehst</th><th>Was hilft</th></tr>
+    <tr><td>Netplay ist aus</td><td><span class="pfad">Scripts → netplay_on</span> starten. Auch <code>update_all</code> kann es ausschalten: Kommt ein neues Hauptprogramm für den MiSTer, danach noch einmal <code>netplay_on</code>.</td></tr>
+    <tr><td>„Different ROM file“</td><td>Ihr habt nicht dieselbe Spieldatei. Vergleicht Region und Version.</td></tr>
+    <tr><td>„(missing game)“ im Raumnamen</td><td>Das Spiel fehlt auf deiner Karte.</td></tr>
+    <tr><td>„Different core build“</td><td>Einer hat einen anderen Netplay-Core. Beide richten Netplay noch einmal ein.</td></tr>
+    <tr><td>„Different core settings“</td><td>Stellt im OSD des Cores dasselbe ein.</td></tr>
+    <tr><td>„cannot reach server“</td><td>Der Server läuft gerade nicht, oder die Adresse stimmt nicht.</td></tr>
+    <tr><td>„server: wrong key“</td><td>Der Schlüssel wurde geändert. Noch einmal <b>Netplay einrichten</b>, dann ist der neue da.</td></tr>
+    <tr><td>„through the server“</td><td>Alles in Ordnung. Das Spiel läuft über den Server statt direkt und fühlt sich etwas träger an.</td></tr>
+    <tr><td>Von einem Netplay-Core in den nächsten</td><td>Erst den MiSTer neu starten, dann den anderen Core. Sonst lädt Netplay das Spiel beim Start der Partie womöglich nicht neu.</td></tr>
+    <tr><td>Die Raumliste ist leer</td><td>Es wartet gerade niemand, oder der MiSTer ist eben erst gestartet. Nach ein paar Sekunden noch einmal nachsehen.</td></tr>
+  </table>
+  <div class="kasten tipp"><b class="k">Hilft alles nichts?</b>
+  <span class="pfad">System → Sicherung &amp; Hilfe → Fehler melden</span> erstellt einen Bericht für den Betreiber. Schlüssel und Adressen sind darin geschwärzt.</div>
+</section>
+
+<p class="fuss">Stand: Januar 2027, Dragend Build 495, misternetplay v0.8 · Wie man einen eigenen Netplay-Server aufstellt, steht in „Dein Dragend-Server“ und im Handbuch, Abschnitt 8l-6.</p>
+
+</body>
+</html>

@@ -48,6 +48,7 @@ Eigene Anleitungen mit eigener Fußzeile (Seitenzahl)
 |---|---|---|
 | `Dragend_Town_Einrichtung.pdf` | `town_einrichtung_source.html` | für den Betreiber: Webhook, Bot anlegen und starten, Tailscale Funnel, Sicherheit, Fehler |
 | `Dragend_Town_Mitspieler.pdf` | `town_mitspieler_source.html` | für Mitspieler: beitreten, `/anmelden`, Verwaltung, Fernseher, Discord, Datenschutz |
+| `Dragend_Netplay_Mitspieler.pdf` | `netplay_mitspieler_source.html` | für Mitspieler (seit Build 495): Netplay einrichten, Raum öffnen, beitreten, Meldungen |
 | `Dragend_Server_Linux.pdf` | `server_linux_source.html` | für den Betreiber: Town-Bot und Netplay-Server auf einem Linux-Rechner, von Windows 11 per PowerShell |
 
 Die Bilder `_anleitung_assets/town_*.png` sind echte Dragend-Bilder (Town-Fenster,
@@ -70,6 +71,7 @@ const { chromium } = require('playwright');
 JS
 node /tmp/town_pdf.js "$PWD/docs/town_einrichtung_source.html" docs/Dragend_Town_Einrichtung.pdf "Dragend Town – Einrichtung"
 node /tmp/town_pdf.js "$PWD/docs/town_mitspieler_source.html" docs/Dragend_Town_Mitspieler.pdf "Dragend Town – für Mitspieler"
+node /tmp/town_pdf.js "$PWD/docs/netplay_mitspieler_source.html" docs/Dragend_Netplay_Mitspieler.pdf "Dragend – Netplay für Mitspieler"
 node /tmp/town_pdf.js "$PWD/docs/server_linux_source.html" docs/Dragend_Server_Linux.pdf "Dein Dragend-Server"
 ```
 
@@ -79,6 +81,7 @@ node /tmp/town_pdf.js "$PWD/docs/server_linux_source.html" docs/Dragend_Server_L
 |---|---|---|
 | `Dragend_Town_Setup_EN.pdf` | `town_setup_source_en.html` | `Dragend_Town_Einrichtung.pdf` |
 | `Dragend_Town_Players_EN.pdf` | `town_players_source_en.html` | `Dragend_Town_Mitspieler.pdf` |
+| `Dragend_Netplay_Players_EN.pdf` | `netplay_players_source_en.html` | `Dragend_Netplay_Mitspieler.pdf` |
 | `Dragend_Server_Linux_EN.pdf` | `server_linux_source_en.html` | `Dragend_Server_Linux.pdf` |
 | `SNES_Tracker_SMW_Hacks_Setup_EN.pdf` | `snes_tracker_source_en.html` | `Einrichtung_SNES_Tracker_SMW_Hacks.pdf` |
 | `Secret_Codes_Hints_EN.pdf` | `secret_codes_source_en.html` | `Geheimcodes_Hinweise.pdf` |

@@ -3185,6 +3185,10 @@ v0.8, prüft jede Datei und trägt alles ein. Danach mit A *netplay_on*
 (Neustart). Der Schlüssel erscheint weder auf dem Bildschirm noch im
 Protokoll.
 
+Zum Weitergeben an Mitspieler gibt es seit Build 495 eine eigene Anleitung:
+[Netplay für Mitspieler (PDF)](Dragend_Netplay_Mitspieler.pdf), auch auf
+[Englisch](Dragend_Netplay_Players_EN.pdf).
+
 **Ohne Town – per Script (seit Build 425).** Mit
 einer Tastatur am MiSTer: *Scripts → Frontend Netplay Einrichten* (im
 MiSTer-Menü oder in Dragend unter *System → Scripts*). Ist Town mit dem
@@ -5420,6 +5424,10 @@ darüber, das Script läuft dahinter weiter. Dieselbe Taste schließt es wieder.
 Installation, Update und Rückfall holt Dragend das Script seit Build 486 von selbst
 nach vorn, damit keine Frage verdeckt bleibt. Abschalten: leere Datei
 `/media/fat/frontend/skript_vorn_aus`.
+
+**Anmelde-Bildschirm statt Update:** Bis Build 494 konnte beim Update unter dem
+Dragend-OSD nach wenigen Sekunden `login:` erscheinen. Das Update lief dahinter
+weiter und startete am Ende neu. Seit Build 495 bleibt es auf dem Schirm.
 
 ## 13j. Verwaltung im Browser (seit Build 387)
 

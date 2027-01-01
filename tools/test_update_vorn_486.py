@@ -88,6 +88,7 @@ print("Test 2: nur fuer unsere Installer, nur unter dem Dragend-OSD")
 TMP = tempfile.mkdtemp(prefix="vorn486_")
 fm.Frontend.SKRIPT_FERTIG = os.path.join(TMP, "fertig")
 fm.Frontend.SKRIPT_TAFEL_TAKT = 0.0
+OSDP.lebenszeichen.__defaults__ = (os.path.join(TMP, "sperre"),)  # Build 495
 fm.Frontend.SKRIPT_VORN_AUS = os.path.join(TMP, "aus")
 H.set_screen(1920, 1080)
 FE = H.make_frontend(page=0)
@@ -158,7 +159,7 @@ gemalt, zaehler = [], []
 FE._skript_tafel = gemalt.append
 
 
-def boese():
+def boese(_proc):
     zaehler.append(1)
     raise RuntimeError("Probe")
 

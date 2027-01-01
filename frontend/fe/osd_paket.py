@@ -648,7 +648,88 @@ BLEIBT_VORN = frozenset("Frontend_%s.sh" % n for n in (
     "Install", "Install_Remote", "Update", "Rueckfall", "OSD_Beta"))
 
 
-def skript_vorn(draht):
+# Dragends Lebenszeichen und die Konsole des Skripts (Build 495)
+#
+# NUTZER: "beim updaten wenn ich im osd modus bin ... kommt der login prompt".
+# Am Geraet mitgeschnitten: Der Installer loeschte als Erstes die Sperrdatei.
+# In der ersten Minute sieht das Hauptprogramm jede Sekunde nach, ob Dragend
+# noch da ist (dragend_lebt() in dragend_osd.patch). Ohne Sperrdatei zeigte es
+# sein Menue, und skript_vorn() holte danach tty1 mit dem Login nach vorn
+# statt tty3 mit dem Installer: Auch das Umschalten fragt nach Dragend.
+SPERRE = "/tmp/frontend.lock"
+TOR = "/tmp/dragend_osd.sock"
+KONSOLE_VORN = "/sys/class/tty/tty0/active"
+
+
+def lebenszeichen(pid, sperre=SPERRE):
+    """Fehlt die Sperrdatei, legt sie Dragend wieder hin -> fehlte sie?"""
+    if os.path.exists(sperre):
+        return False
+    try:
+        with open(sperre + ".neu", "w") as f:
+            f.write(str(pid))
+        os.replace(sperre + ".neu", sperre)     # nie halb zu sehen
+    except OSError:
+        return False
+    return True
+
+
+def _stat(pid, proc="/proc"):
+    """Felder aus /proc/<pid>/stat ab dem Zustand (der Name davor darf
+    Leerzeichen und Klammern enthalten)"""
+    with open("%s/%s/stat" % (proc, pid), "rb") as f:
+        return f.read().rpartition(b")")[2].split()
+
+
+def konsole_von(pid, proc="/proc"):
+    """Auf welcher Konsole laeuft ein Programm? tty3 -> 3, sonst 0"""
+    try:
+        nr = int(_stat(pid, proc)[4])
+    except (OSError, ValueError, IndexError):
+        return 0
+    platz = nr & 0xFF
+    return platz if (nr >> 8) == 4 and platz < 64 else 0
+
+
+def konsole_holen(vt, aktiv=KONSOLE_VORN, tty0="/dev/tty0"):
+    """Diese Konsole nach vorn -> musste umgeschaltet werden?"""
+    with open(aktiv) as f:
+        if f.read().strip() == "tty%d" % vt:
+            return False
+    import fcntl
+    fd = os.open(tty0, os.O_RDWR | getattr(os, "O_NOCTTY", 0))
+    try:
+        fcntl.ioctl(fd, 0x4B3A, 0)      # KDSETMODE: aus dem Grafikmodus
+        fcntl.ioctl(fd, 0x5606, vt)     # laesst der Kernel nicht wechseln
+    finally:
+        os.close(fd)
+    return True
+
+
+def aufrufer_retten(proc="/proc", sperre=SPERRE, tor=TOR, holen=konsole_holen):
+    """Beim Update auf diesen Build laeuft noch der alte Installer, der die
+    Sperrdatei loescht. Dieses Modul kommt aber schon aus dem neuen Paket:
+    Dragends Lebenszeichen zurueck und die Konsole nach vorn.
+    -> was gemacht wurde"""
+    if not os.path.exists(tor) or os.path.exists(sperre):
+        return ""
+    pid = os.getpid() if proc == "/proc" else "self"
+    vt = konsole_von(pid, proc)
+    if vt < 3:
+        return ""                       # nicht aus Dragend gestartet
+    for _ in range(6):
+        pid = int(_stat(pid, proc)[1])
+        if pid <= 1:
+            return ""
+        with open("%s/%d/cmdline" % (proc, pid), "rb") as f:
+            if b"frontend.py" in f.read():
+                lebenszeichen(pid, sperre)
+                holen(vt)
+                return "Dragend %d, Konsole %d" % (pid, vt)
+    return ""
+
+
+def skript_vorn(draht, vt=0):
     """Liegt das Menue des Dragend-OSD ueber einem laufenden Skript von
     Dragend, kommt das Skript wieder nach vorn. -> was gemacht wurde, sonst
     "".
@@ -658,12 +739,20 @@ def skript_vorn(draht):
     die Konsole, und der Installer wartet dahinter auf eine Taste.
 
     draht: tafel.Draht, die Leitung zum Hauptprogramm. Unter dem originalen
-    antwortet niemand, dann passiert nichts."""
+    antwortet niemand, dann passiert nichts.
+    vt (Build 495): die Konsole des Skripts. Danach steht wirklich sie vorn
+    und nicht die mit dem Login."""
     stand = draht.frage("stand", 0.3)
+    if stand not in ("bild", "ueber", "menue"):
+        return ""           # ein anderes Skript, ein Kern, oder niemand da
+    was = []
     wort = {"ueber": "zu", "menue": "bild"}.get(stand)
-    if wort is None:
-        return ""           # zu sehen, ein anderes Skript, oder niemand da
-    return "%s -> %s" % (stand, draht.frage(wort, 0.5) or "keine Antwort")
+    if wort:
+        was.append("%s -> %s" % (stand, draht.frage(wort, 0.5)
+                                 or "keine Antwort"))
+    if vt >= 3 and konsole_holen(vt):
+        was.append("Konsole %d geholt" % vt)
+    return ", ".join(was)
 
 
 _laeuft = {}
@@ -768,6 +857,11 @@ def main(argv):
         if rest[i] in a:
             a[rest[i]] = rest[i + 1]
     ort = Ort(a["--wurzel"])
+    if was in ("frage", "anwenden"):
+        try:
+            aufrufer_retten()
+        except Exception:                                # noqa: BLE001
+            pass                # nur Anzeige, das Update geht vor
     if was == "frage":
         frage(ort, a["--quelle"])
         return OK

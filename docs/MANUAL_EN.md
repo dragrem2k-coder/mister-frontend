@@ -2991,6 +2991,10 @@ name already in netplay.ini stays), downloads misternetplay v0.8,
 checks every file and writes it all. Then A runs *netplay_on*
 (restart). The key shows neither on screen nor in the log.
 
+Since build 495 there is a separate guide to pass on to players:
+[Netplay for players (PDF)](Dragend_Netplay_Players_EN.pdf), also in
+[German](Dragend_Netplay_Mitspieler.pdf).
+
 **Without the town – with the script (since build 425).** With a
 keyboard on the MiSTer: *Scripts → Frontend Netplay Einrichten* (in the
 MiSTer menu or in Dragend under *System → Scripts*). When the town is
@@ -4927,6 +4931,10 @@ installation, update and rollback, Dragend has brought the script back to the fr
 itself since build 486, so that no question stays hidden. To switch this off, create the
 empty file `/media/fat/frontend/skript_vorn_aus`. At the end of an installation it
 continues by itself after 20 seconds, even without a key press.
+
+**Login screen instead of the update:** Up to build 494, `login:` could appear after a few
+seconds when updating under the Dragend OSD. The update carried on behind it and restarted
+at the end. Since build 495 it stays on the screen.
 
 ## 13j. Browser management (since build 387)
 

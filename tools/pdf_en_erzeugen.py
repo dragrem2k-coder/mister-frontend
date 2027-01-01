@@ -26,6 +26,8 @@ PDFS = {
     "Dragend_Town_Setup_EN": ("town_setup_source_en", "Dragend Town – Setup"),
     "Dragend_Town_Players_EN": ("town_players_source_en",
                                 "Dragend Town – for players"),
+    "Dragend_Netplay_Players_EN": ("netplay_players_source_en",
+                                   "Dragend – Netplay for players"),
     "Dragend_Server_Linux_EN": ("server_linux_source_en",
                                 "Your Dragend server"),
     "SNES_Tracker_SMW_Hacks_Setup_EN": ("snes_tracker_source_en", None),

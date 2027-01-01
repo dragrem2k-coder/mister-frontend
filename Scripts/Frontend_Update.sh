@@ -144,7 +144,13 @@ if [ -d "$FRONTEND_DIR/fe" ]; then
     python3 -m compileall -q "$FRONTEND_DIR/fe" >/dev/null 2>&1 || true
 fi
 
-# BEWUSST OHNE den Selbstmord-Schutz aus Frontend_Install.sh/
+# Build 495: laeuft das Skript AUS Dragend (auch ueber den Installer), bleibt
+# Dragend bis zum Neustart stehen, samt seiner Sperrdatei. So war es beim
+# Installer schon immer, nur loeschte der die Sperrdatei vorher. Ohne sie zeigt
+# das Dragend-OSD sein Menue oder den Login statt dieses Skripts. Zwei
+# Instanzen gibt es nicht: am Ende startet der ganze MiSTer neu.
+#
+# Davor galt: BEWUSST OHNE den Selbstmord-Schutz aus Frontend_Install.sh/
 # Frontend_Install_Remote.sh/Frontend_Install_Offline.sh: hier ist der
 # Kill tatsaechlich beabsichtigt UND
 # funktioniert korrekt selbst dann, wenn er das aufrufende Frontend
@@ -158,7 +164,11 @@ fi
 # Frontend-Prozesse gleichzeitig - ein anderes, neues Problem.
 if [ -f "$LOCKFILE" ]; then
     OLD_PID=$(cat "$LOCKFILE" 2>/dev/null)
-    if [ -n "$OLD_PID" ] && kill -0 "$OLD_PID" 2>/dev/null; then
+    AUS_DRAGEND=0
+    GRANDPARENT_PID=$(cut -d' ' -f4 /proc/$PPID/stat 2>/dev/null)
+    if [ -n "$OLD_PID" ] && { [ "$OLD_PID" = "$PPID" ] || [ "$OLD_PID" = "$GRANDPARENT_PID" ]; }; then
+        AUS_DRAGEND=1
+    elif [ -n "$OLD_PID" ] && kill -0 "$OLD_PID" 2>/dev/null; then
         echo "Beende laufende Instanz (PID $OLD_PID)..."
         kill "$OLD_PID" 2>/dev/null
         # Bis zu 5 Sekunden auf sauberes Beenden warten (ganze
@@ -176,7 +186,7 @@ if [ -f "$LOCKFILE" ]; then
             sleep 1
         fi
     fi
-    rm -f "$LOCKFILE"
+    [ "$AUS_DRAGEND" = "1" ] || rm -f "$LOCKFILE"
 fi
 # GEAENDERT (Nutzer-Rueckmeldung: "dann kam die Update-Benachrichtigung
 # und ich wollte das mit Jetzt bestaetigen, danach stuerzt das Frontend

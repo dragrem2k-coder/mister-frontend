@@ -25735,10 +25735,15 @@ class Frontend:
             LOG("run_script: keine Leitung zum Dragend-OSD (%s)" % e)
             return None
 
-        def halten():
-            was = OSDP.skript_vorn(draht)
+        def halten(proc=None):
+            # Build 495: ohne Sperrdatei haelt das Hauptprogramm Dragend
+            # fuer beendet und zeigt sein Menue oder den Login
+            if OSDP.lebenszeichen(os.getpid()):
+                LOG("run_script: die Sperrdatei fehlte, wieder angelegt")
+            vt = OSDP.konsole_von(proc.pid) if proc is not None else 0
+            was = OSDP.skript_vorn(draht, vt)
             if was:
-                LOG("run_script: das Menue lag ueber dem Skript, %s" % was)
+                LOG("run_script: das Skript war verdeckt, %s" % was)
         return halten
 
     def _skript_wache_puls(self, vorn=None):
@@ -25758,14 +25763,14 @@ class Frontend:
         WLAN-Skript laesst MiSTer sein Menue neu laden)."""
         stand = [0.0, None, vorn]        # naechster Blick, Code, nach vorn
 
-        def puls(_proc):
+        def puls(proc):
             jetzt = time.monotonic()
             if jetzt < stand[0]:
                 return False
             stand[0] = jetzt + self.SKRIPT_TAFEL_TAKT
             if stand[2] is not None:
                 try:
-                    stand[2]()
+                    stand[2](proc)
                 except Exception as e:                   # noqa: BLE001
                     LOG("run_script: nach vorn holen ging nicht (%s)" % e)
                     stand[2] = None

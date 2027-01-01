@@ -17060,3 +17060,20 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Icons laedt `BADGES.holen()` ueber eine stehende Verbindung in drei Faeden. Am MiSTer
   gemessen: 33 statt 250 ms je Icon.
 - PRUEFUNG: `test_erfolge_494.py`.
+
+## Nachtrag Build 495
+
+- `/tmp/frontend.lock` ist Dragends Lebenszeichen. Das Hauptprogramm des Dragend-OSD liest
+  daran ab, ob Dragend laeuft. Fehlt die Datei, holt es in der ersten Minute nach dem Start
+  sein Menue nach vorn und schaltet auf tty1, dort steht die Anmeldung. Also nie loeschen,
+  solange Dragend laeuft.
+- Die vier Skripte `Frontend_Install*.sh` und `Frontend_Update.sh` merken sich dafuer in
+  `AUS_DRAGEND`, ob Dragend sie gestartet hat.
+- `skript_vorn()` (`fe/osd_paket.py`) holt nach dem Bild auch die Konsole des Skripts nach
+  vorn, `lebenszeichen()` legt eine fehlende Sperrdatei wieder an.
+- Beim ersten Update laeuft noch der alte Installer. Deshalb ruft das neue `osd_paket.py`
+  zuerst `aufrufer_retten()`.
+- Neue Anleitung "Netplay fuer Mitspieler", zwei Quellen mit gleichem Aufbau.
+  `test_doku_englisch.py` vergleicht sie.
+- PRUEFUNG: `test_update_login_495.py`. Er baut das Hauptprogramm nach und zeigt zuerst den
+  alten Fehler.

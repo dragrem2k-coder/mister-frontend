@@ -71,6 +71,7 @@ PAARE = {
     "Dragend_Funktionsliste": "Dragend_Feature_List_EN",
     "Dragend_Town_Mitspieler": "Dragend_Town_Players_EN",
     "Dragend_Town_Einrichtung": "Dragend_Town_Setup_EN",
+    "Dragend_Netplay_Mitspieler": "Dragend_Netplay_Players_EN",
     "Dragend_Server_Linux": "Dragend_Server_Linux_EN",
     "Einrichtung_SNES_Tracker_SMW_Hacks": "SNES_Tracker_SMW_Hacks_Setup_EN",
     "Geheimcodes_Hinweise": "Secret_Codes_Hints_EN",
@@ -165,6 +166,7 @@ def befehle(h):
 
 for de, en in (("town_mitspieler_source", "town_players_source_en"),
                ("town_einrichtung_source", "town_setup_source_en"),
+               ("netplay_mitspieler_source", "netplay_players_source_en"),
                ("server_linux_source", "server_linux_source_en")):
     a, b = lies("docs", de + ".html"), lies("docs", en + ".html")
     check("%s: Aufbau wie die deutsche" % en, teile(a) == teile(b),

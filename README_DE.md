@@ -380,7 +380,7 @@ Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
 | **Miniaturen vorbereiten** | Cover einmalig vorberechnen, damit nichts mehr nachlädt |
 | **Dragend PC** | Zusatzprogramm für Windows: Dragend auf die SD-Karte bringen, eine neue Karte vorbereiten, Karte prüfen, Miniaturen am PC rechnen, Spielstände sichern (auch übers Netz), Cover tauschen, Cover- und ROM-Ordner hochladen, Dateien auf dem MiSTer verwalten, update_all starten, ROMs patchen, RetroAchievements ansehen, Spielanleitungen lesen, das Stream-Overlay bedienen, Dragend Town, Statistik — [Download: eigenes Release pc-v2.6](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.6) (`pc_tools/`) |
 | **Dragend Town** | Chat und Post am Fernseher, seit Build 477 auch ohne Discord. Auf Wunsch in Discord melden, was du spielst, RA-Erfolge und Netplay-Suche; mit dem Town-Bot dazu eine Live-Tafel, Bestenlisten, die Tafel am Fernseher, Town-Fenster, Post und gemeinsame Wertungen (Town-Wertung, Meinungskasten, Geschmacksvergleich) (`town_bot/`). Am PC zeigt ein kleines Fenster, wer online ist, und man kann mitschreiben ([`pc_tools/`](pc_tools/README.md)) |
-| **Netplay** | Mit misternetplay übers Internet zusammen spielen (NES, SNES, Game Boy): Einrichten mit dem Pad über die Town oder per Script, offene Räume sehen und beitreten. Spiele verteilt Dragend nicht |
+| **Netplay** | Mit misternetplay übers Internet zusammen spielen (NES, SNES, Game Boy): Einrichten mit dem Pad über die Town oder per Script, offene Räume sehen und beitreten. Spiele verteilt Dragend nicht. [Anleitung für Mitspieler](docs/Dragend_Netplay_Mitspieler.pdf). |
 | **C-Modul** | `libdragend.so` rechnet die Bildskalierung 100-fach schneller. Optional; fehlt sie, rechnet Python weiter |
 | **Bildwächter** | Holt das Bild zurück, wenn MiSTer den Bildspeicher neu einrichtet und die Linux-Konsole durchscheint (Kernel 6.18) |
 | **Miniaturen als JPEG** | Große Miniaturen werden platzsparend abgelegt — Ordner öffnen sich merkbar schneller |
@@ -435,6 +435,7 @@ Die vollständige Belegung steht in der
 | Das Systemmenü erklärt | [Deutsch](docs/Dragend_System_erklaert.pdf) | [English](docs/Dragend_System_explained_EN.pdf) |
 | Alle Funktionen | [Deutsch](docs/Dragend_Funktionsliste.pdf) | [English](docs/Dragend_Feature_List_EN.pdf) |
 | Dragend Town: für Mitspieler | [Deutsch](docs/Dragend_Town_Mitspieler.pdf) | [English](docs/Dragend_Town_Players_EN.pdf) |
+| **Netplay: für Mitspieler** – einrichten, Raum öffnen, beitreten | [Deutsch](docs/Dragend_Netplay_Mitspieler.pdf) | [English](docs/Dragend_Netplay_Players_EN.pdf) |
 | Dragend Town: Einrichtung für Betreiber | [Deutsch](docs/Dragend_Town_Einrichtung.pdf) | [English](docs/Dragend_Town_Setup_EN.pdf) |
 | Town-Bot und Netplay-Server unter Linux | [Deutsch](docs/Dragend_Server_Linux.pdf) | [English](docs/Dragend_Server_Linux_EN.pdf) |
 | OBS einrichten | [Deutsch](docs/Dragend_OBS_Einrichtung_DE.pdf) | [English](docs/Dragend_OBS_Setup_EN.pdf) |

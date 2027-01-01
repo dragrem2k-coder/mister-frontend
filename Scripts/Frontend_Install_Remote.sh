@@ -159,10 +159,16 @@ fi
 # einfacher Vergleich gegen $PPID allein reicht nicht. Der GROSSVATER-
 # Prozess (Elternteil der Wrapper-Bash) ist das eigentliche Frontend -
 # ueber /proc/$PPID/stat ermittelt (Feld 4 = PPID jenes Prozesses).
+# Build 495: laeuft das Skript AUS Dragend, bleibt die Sperrdatei liegen. Sie
+# ist Dragends Lebenszeichen: Fehlte sie, hielt das Hauptprogramm des
+# Dragend-OSD Dragend in der ersten Minute fuer beendet, blendete sein Menue
+# ein, und statt des Updates stand der Login des MiSTer da.
 if [ -f "$LOCKFILE" ]; then
+    AUS_DRAGEND=0
     OLD_PID=$(cat "$LOCKFILE" 2>/dev/null)
     GRANDPARENT_PID=$(cut -d' ' -f4 /proc/$PPID/stat 2>/dev/null)
     if [ -n "$OLD_PID" ] && { [ "$OLD_PID" = "$PPID" ] || [ "$OLD_PID" = "$GRANDPARENT_PID" ]; }; then
+        AUS_DRAGEND=1
         echo "Aus dem Frontend-Menue selbst gestartet - ueberspringe"
         echo "das Beenden der 'laufenden Instanz' (waere sie selbst)."
         echo "Das Frontend kehrt nach diesem Skript automatisch zurueck."
@@ -177,7 +183,7 @@ if [ -f "$LOCKFILE" ]; then
         done
         kill -9 "$OLD_PID" 2>/dev/null || true
     fi
-    rm -f "$LOCKFILE"
+    [ "$AUS_DRAGEND" = "1" ] || rm -f "$LOCKFILE"
 fi
 
 # --- Herunterladen ---

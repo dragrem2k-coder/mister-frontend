@@ -13,6 +13,14 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **An update under the Dragend OSD stays on the screen.** Until now the MiSTer's login
+  screen (`login:`) appeared after a few seconds while the update carried on unseen behind
+  it. When you update from an older build to this one, it may still show briefly at the
+  beginning (build 495).
+- **"Netplay for players" guide.** Four pages: setting up with and without the town, opening
+  a room, joining, and what the messages mean, in
+  [English](docs/Dragend_Netplay_Players_EN.pdf) and
+  [German](docs/Dragend_Netplay_Mitspieler.pdf) (build 495).
 - **The achievements of a game are now in the menu on X.** *Achievements
   (RetroAchievements)* shows the whole list, even if you have not earned one in that game
   yet. Before, it took Select + X and only worked for games you had already started. The

@@ -379,7 +379,7 @@ win.
 | **Prepare thumbnails** | Pre-compute covers once so nothing loads in later |
 | **Dragend PC** | Add-on program for Windows: put Dragend on the SD card, prepare a new card, check the card, compute thumbnails on the PC, back up saves (also over the network), swap covers, upload cover and ROM folders, manage the files on the MiSTer, start update_all, patch ROMs, view your RetroAchievements, read game manuals, use the stream overlay, Dragend Town, statistics — [download: own release pc-v2.6](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.6) (`pc_tools/`) |
 | **Dragend Town** | Chat and post on the TV, since build 477 also without Discord. On request post to Discord what you play, RA achievements and netplay searches; with the Town bot also a live board, leaderboards, the board on the TV, Town window, mail and shared ratings (town rating, opinion box, taste comparison) (`town_bot/`). On the PC a small window shows who is online and lets you write ([`pc_tools/`](pc_tools/README.md)) |
-| **Netplay** | Play together over the internet with misternetplay (NES, SNES, Game Boy): set up with the pad through the town or with a script, see open rooms and join. Dragend does not distribute games |
+| **Netplay** | Play together over the internet with misternetplay (NES, SNES, Game Boy): set up with the pad through the town or with a script, see open rooms and join. Dragend does not distribute games. [Guide for players](docs/Dragend_Netplay_Players_EN.pdf). |
 | **C module** | `libdragend.so` scales images about 100× faster. Optional; without it Python does the work |
 | **Picture guard** | Brings the picture back when MiSTer re-initialises the framebuffer and the Linux console shows through (kernel 6.18) |
 | **JPEG thumbnails** | Large thumbnails are stored compactly — folders open noticeably faster |
@@ -434,6 +434,7 @@ The full mapping is in the
 | The system menu explained | [English](docs/Dragend_System_explained_EN.pdf) | [Deutsch](docs/Dragend_System_erklaert.pdf) |
 | Feature list | [English](docs/Dragend_Feature_List_EN.pdf) | [Deutsch](docs/Dragend_Funktionsliste.pdf) |
 | Dragend Town: for players | [English](docs/Dragend_Town_Players_EN.pdf) | [Deutsch](docs/Dragend_Town_Mitspieler.pdf) |
+| **Netplay: for players** – set up, open a room, join | [English](docs/Dragend_Netplay_Players_EN.pdf) | [Deutsch](docs/Dragend_Netplay_Mitspieler.pdf) |
 | Dragend Town: setup for the host | [English](docs/Dragend_Town_Setup_EN.pdf) | [Deutsch](docs/Dragend_Town_Einrichtung.pdf) |
 | Town bot and netplay server on Linux | [English](docs/Dragend_Server_Linux_EN.pdf) | [Deutsch](docs/Dragend_Server_Linux.pdf) |
 | Setting up OBS | [English](docs/Dragend_OBS_Setup_EN.pdf) | [Deutsch](docs/Dragend_OBS_Einrichtung_DE.pdf) |

@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-494",
-  "summary": "Die Erfolge eines Spiels stehen jetzt im Menü auf X, auch wenn du dort noch keinen geholt hast. Dragend erkennt dabei deutlich mehr Spiele als vorher, und die Liste ist sofort da.",
-  "details": "BUILD 494. Im Kontextmenü (X) zeigt „Erfolge (RetroAchievements)“ alle Erfolge des Spiels. Select + X und F6 gehen weiter. Gefunden werden jetzt auch Spiele ohne eigenen Erfolg, Titel mit nachgestelltem Artikel, Dateien mit zwei Titeln und Spiele für Neo Geo. Fehlende Icons kommen nach, statt die Anzeige aufzuhalten. Ohne Netz sagt Dragend das auch so."
+  "build_id": "2026-11-28-495",
+  "summary": "Beim Update unter dem Dragend-OSD bleibt das Update jetzt auf dem Schirm, statt dass der Anmelde-Bildschirm des MiSTer erscheint. Dazu gibt es eine Anleitung für Netplay auf Deutsch und Englisch.",
+  "details": "BUILD 495. Installation und Update löschen Dragends Lebenszeichen nicht mehr, solange Dragend läuft. Deshalb hielt das Dragend-OSD Dragend für beendet und schaltete auf die Konsole mit der Anmeldung um. Das Update lief dahinter unsichtbar weiter. Neu: „Netplay für Mitspieler“ als PDF in beiden Sprachen, verlinkt auf der GitHub-Seite."
 }
