@@ -217,7 +217,7 @@ MODULE = {
     "log": "Logging",
     "menu": "Builds the 'System' category with its subfolders",
     "menue_ordnung": "Which entry of the system menu belongs to which group, "
-        "and \"Find a setting\" (build 468)",
+        "\"Find a setting\" (build 468) and the simple view (build 492)",
     "mister_system": "Close to MiSTer: update_all and the storage watcher "
         "(build 213)",
     "nachladen": "Fetch finished thumbnails from the card into memory",

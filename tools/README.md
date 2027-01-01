@@ -17015,3 +17015,15 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Die hervorgehobene Meldung kann seit 491 unten stehen (`_prominent_unten`) und feste
   Zeilen haben (`\n`).
 - PRUEFUNG: `test_pakete_491.py`. `PAKETE_BILD=<Ordner>` legt die Bildschirmbilder ab.
+
+## Nachtrag Build 492
+
+- Die einfache Ansicht steht in `EINFACH` (`fe/menue_ordnung.py`), ihre Ordner mit
+  Erklaerung in `EINFACH` (`fe/system_texte.py`) und in `GRUPPEN` (`fe/system_texte_en.py`).
+  Die Punkte hat Dragrem abgenickt. Ein neuer Menuepunkt kommt nur in `GRUPPEN`.
+- Der volle Baum steckt unter `"voll"` im Knoten. `einordnen()` fuellt erst ihn und daraus
+  die einfache Ansicht, deshalb geht es auch mit den Zeilen des Dragend-OSD.
+- Nennt ein neuer Text in `fe/translations.py` einen Weg (`System -> ...`), gehoert er in
+  `WEGE`. Umgestellt werden die Texte einmal beim Umschalten, `t()` bleibt gleich schnell.
+- Die Vorfuehrung zeigt immer die volle Ansicht (`_menue_voll`).
+- PRUEFUNG: `test_einfach_492.py`. `EINFACH_BILD=<Ordner>` legt die Bildschirmbilder ab.

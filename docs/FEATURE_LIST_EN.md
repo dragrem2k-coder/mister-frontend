@@ -218,12 +218,13 @@ in question.
 
 - `Help / overview`
 - `Presentation`
-- `Dragend v5.5 - Build 491`
+- `Dragend v5.5 - Build 492`
 - `Secrets`
 - `Credits`
 
-### Directly under System (3 entries)
+### Directly under System (4 entries)
 
+- `Simple view`
 - `Open MiSTer OSD`
 - `Restart MiSTer`
 - `Quit Dragend`
@@ -369,6 +370,7 @@ rm      /media/fat/frontend/<name>     # delete = switch off
 - `konsole_mechanik_an`
 - `konsole_mechanik_aus`
 - `maske_aus`
+- `menue_einfach`
 - `multidisc_aus`
 - `ordner_hinten`
 - `ordner_zahlen_aus`
@@ -503,7 +505,7 @@ listed here, by the name of the module in the source code.
 - **ladeszene** - Loading screens in the style of the system (build 472)
 - **masken** - MiSTer's own shadow masks - read, not supplied (build 226)
 - **menu_bild** - MiSTer's background picture in the Dragend look (build 362)
-- **menue_ordnung** - Which entry of the system menu belongs to which group, and "Find a setting" (build 468)
+- **menue_ordnung** - Which entry of the system menu belongs to which group, "Find a setting" (build 468) and the simple view (build 492)
 - **messwerte** - Measurements from real use (build 343)
 - **miniaturen_hg** - Prepare thumbnails in the background (build 436)
 - **miniaturen_jpg** - Convert old thumbnails to JPG once (build 439)

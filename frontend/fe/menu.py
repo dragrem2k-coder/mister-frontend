@@ -32,7 +32,7 @@ from fe.settings import (
     load_ziehung_spannung,
     load_scroll_tempo, ordner_zuerst, favoriten_zuerst, load_weihnachten,
     ordner_zahlen_an,
-    tastenlegende_an, y_favorit,
+    tastenlegende_an, y_favorit, menue_einfach,
     romwacht_an,
     romwacht_auto_an,
     cover_basis_an,
@@ -174,7 +174,7 @@ def current_theme_name():
 
 def system_items(music_enabled=None, music_source="mp3", music_station="",
                  cores_subcats=None, standalone_items=None, scripts_items=None,
-                 nachscan_grund=None, nachscan_rom=False):
+                 nachscan_grund=None, nachscan_rom=False, einfach=None):
     """Liefert die Inhalte der 'System'-Kategorie als Baumknoten mit
     thematischen Unterordnern (Nutzerwunsch: die Liste war auf 23
     flache Eintraege angewachsen, kaum noch ueberschaubar) - nutzt
@@ -182,6 +182,9 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
     Code-Pfad noetig. Die Aktions-"kind"-Werte in jedem Eintrag bleiben
     UNVERAENDERT (siehe Aktions-Dispatch in run()) - nur die
     Gruppierung/Anzeige aendert sich, kein bestehendes Verhalten.
+
+    einfach (Build 492): True nur die wichtigen Punkte, False alle, None
+    nach der Einstellung.
 
     music_source/music_station (neu, Nutzerwunsch: Rainwave-
     Internetradio als zweite Musikquelle, siehe docs/notizen/CHANGES_RAINWAVE.md):
@@ -711,6 +714,8 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
 
     # Build 468: eine flache Liste. In welcher Gruppe ein Punkt steht und an
     # welcher Stelle, sagt fe/menue_ordnung.py.
+    if einfach is None:
+        einfach = menue_einfach()
     eintraege = ra_items + town_items + display_items + [
         (t("top10_time_action"), "top10_time", None),
         (t("top10_launches_action"), "top10_launches", None),
@@ -910,11 +915,15 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         # Build 357: Update mit Rueckfall (fe/rueckfall.py).
         (t("sys_rueckfall"), "rueckfall", None),
         (t("sys_fehlerbericht"), "fehlerbericht", None),
+        (t("sys_einf_aus" if einfach else "sys_einf_an"), "menue_einfach",
+         None),
         (t("sys_reboot"), "reboot", None),
         (t("sys_quit"), "quit", None),
     ]
 
-    wurzel = ORDNUNG.baum(eintraege, t)
+    wurzel = ORDNUNG.baum(eintraege, t, einfach)
+    if einfach:
+        return wurzel
     # Diese Gruppen haengen am Geraet und stehen hinter den eigenen
     groups = wurzel["folders"]
     if cores_subcats:

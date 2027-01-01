@@ -962,6 +962,14 @@ GRUPPEN = [
     ("sys_direkt", "Direkt unter System",
      "Ohne Ordner, ganz unten im Systemmenü.",
      [
+         dict(kinds=("menue_einfach",), titel="Einfache Ansicht",
+              text="Zeigt im Systemmenü nur die wichtigsten Punkte, in "
+                   "sechs Ordnern. „Alle Einstellungen zeigen“ bringt den "
+                   "Rest zurück. Was nicht zu sehen ist, wirkt weiter wie "
+                   "eingestellt, und „Einstellung suchen“ findet immer "
+                   "alles.",
+              vorgabe="an auf neuen Karten, sonst aus",
+              marken=("sofort",)),
          dict(kinds=("osd",), titel="MiSTer-OSD öffnen",
               text="Öffnet MiSTers eigenes Menü – Einstellungen und "
                    "Tastenbelegung. X am Pad führt zurück.",
@@ -1030,10 +1038,36 @@ def in_sprache(lang):
     return sys.modules[__name__]
 
 
+# Die Ordner der einfachen Ansicht (Build 492): (Schluessel, Name, Text)
+EINFACH = (
+    ("sys_einf_look", "Aussehen",
+     "Farben, Hintergrund und wie Hauptseite und Listen aussehen."),
+    ("sys_einf_picture", "Bild, Ton & Tasten",
+     "Fernseher oder Röhre, Musik, Lautstärke, Controller und Sprache."),
+    ("sys_einf_games", "Spiele & Cover",
+     "Cover und Texte laden, neue Spiele finden, Cores wählen."),
+    ("sys_einf_net", "Netzwerk & Handy",
+     "WLAN und Bluetooth, dazu Dragend vom Handy oder PC aus bedienen."),
+    ("sys_einf_town", "Town & Erfolge",
+     "Mit anderen spielen und schreiben, RetroAchievements und was du am "
+     "meisten spielst."),
+    ("sys_einf_system", "System & Hilfe",
+     "Start, Updates, Sicherung und Hilfe, wenn etwas nicht geht."),
+)
+
+
+def ordner(einfach):
+    """Die Schluessel der Ordner, die das Systemmenue gerade zeigt."""
+    return [g[0] for g in (EINFACH if einfach else GRUPPEN)]
+
+
 def gruppe_zu(schluessel):
     """(Name, Einleitung) zur Gruppe mit diesem Uebersetzungsschluessel,
     oder None."""
     for s_, name, intro, _e in GRUPPEN:
+        if s_ == schluessel:
+            return name, intro
+    for s_, name, intro in EINFACH:
         if s_ == schluessel:
             return name, intro
     return None

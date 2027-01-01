@@ -494,8 +494,30 @@ wird auch, was nur in der Erklärung steht ("Lautstärke" findet "Musik",
 "wlan" findet "Netzwerk & Bluetooth"). Umlaute dürfen als ae, oe, ue
 getippt werden. Die Treffer lassen sich dort direkt schalten.
 
+**Einfache Ansicht (seit Build 492):** zeigt im Systemmenü nur die
+Punkte, die man wirklich braucht, in sechs Ordnern. Der Schalter steht
+ganz unten, direkt unter *System*: **Einfache Ansicht** blendet den Rest
+aus, **Alle Einstellungen zeigen** bringt ihn zurück. Auf einer neuen
+Karte ist sie an. Wer Dragend schon benutzt, sieht weiter alles.
+
+| Ordner | Enthält |
+|---|---|
+| Aussehen | Layout-Pakete, Farbschema, Hintergrundbild, beide Ansichten, Kategorien sortieren und ausblenden |
+| Bild, Ton & Tasten | Menü-Video, Musik, Lautstärke, Tastenbelegung, Controller-Test, Sprache, Bildrand |
+| Spiele & Cover | Cover und Spieldaten nachladen, Spieleliste neu einlesen, Core je System wählen, Attract-Modus |
+| Netzwerk & Handy | Netzwerk & Bluetooth, Handy-Seite, Verwaltung im Browser |
+| Town & Erfolge | Anmelden, Verlauf & Nachrichten, Wer ist am MiSTer, Netplay-Räume, RetroAchievements-Konto, Meistgespielt, Meine Erfolge |
+| System & Hilfe | Autostart, update_all, Einrichtung, Erste Hilfe, Sicherung & Umzug, Speicherplatz, Hilfe, Version |
+
+Was ausgeblendet ist, wirkt weiter wie eingestellt. *Einstellung suchen*
+findet auch hier jeden Punkt; steht „Alle:“ vor der Gruppe, gibt es ihn
+nur in der vollen Ansicht. Auch die Ordner **Cores** und **Scripts**
+stehen nur dort. Wege in diesem Handbuch gehen von der vollen Ansicht
+aus. Hinweise, die Dragend selbst zeigt, nennen den passenden.
+
 **Was in welcher Gruppe steckt** - die Übersicht, weil einzelne Punkte
-weiter unten erklärt werden, aber nirgends beisammenstehen:
+weiter unten erklärt werden, aber nirgends beisammenstehen (volle
+Ansicht):
 
 | Gruppe | Enthält unter anderem |
 |---|---|
@@ -6141,6 +6163,7 @@ Die drei Schalter erscheinen erst, wenn Town im Browser eingerichtet ist
 
 | Menüpunkt | Aktion |
 |---|---|
+| Einfache Ansicht / Alle Einstellungen zeigen (seit Build 492) | `menue_einfach` |
 | MiSTer-OSD öffnen | `osd` |
 | MiSTer neu starten | `reboot` |
 | Dragend beenden | `quit` |

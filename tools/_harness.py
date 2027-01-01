@@ -100,6 +100,12 @@ import fe.settings as _SE                                # noqa: E402
 _SE.ANSICHTEN_BENUTZT_FILE = os.path.join(
     _tempfile.mkdtemp(prefix="harness_ansichten_"), "ansichten_benutzt")
 
+# BUILD 492: Wer das Frontend hier ganz startet, spielt womoeglich eine neue
+# Karte durch, und die schaltet die einfache Ansicht ein. Kein spaeterer Test
+# soll deshalb ein kuerzeres Systemmenue sehen.
+_SE.MENUE_EINFACH_FLAG = os.path.join(
+    os.path.dirname(_SE.ANSICHTEN_BENUTZT_FILE), "menue_einfach")
+
 # BUILD 346: die eigenen Wertungen in einen eigenen Ordner - die
 # Pruefstaende sollen weder eine echte Wertungsdatei lesen noch einen
 # Schalter, der auf diesem Rechner zufaellig gesetzt ist. Vorgabe wie

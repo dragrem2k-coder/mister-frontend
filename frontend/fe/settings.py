@@ -2503,6 +2503,23 @@ def toggle_y_favorit():
     return y_favorit()
 
 
+# Build 492: im Systemmenue nur die wichtigen Punkte zeigen
+# (fe/menue_ordnung.py). Vorgabe AUS - auf einer neuen Karte schaltet
+# Dragend es einmal ein (Frontend.__init__).
+MENUE_EINFACH_FLAG = "/media/fat/frontend/menue_einfach"
+
+
+def menue_einfach():
+    return _hole(("menue_einfach", MENUE_EINFACH_FLAG),
+                 lambda: os.path.exists(MENUE_EINFACH_FLAG))
+
+
+@_nach_aenderung
+def menue_einfach_setzen(an):
+    _flag_setzen(MENUE_EINFACH_FLAG, an)
+    return menue_einfach()
+
+
 TASTENLEGENDE_AUS_FLAG = "/media/fat/frontend/tastenlegende_aus"
 
 

@@ -365,6 +365,7 @@ from fe.settings import (
     ordner_zahlen_an, toggle_ordner_zahlen,
     # Build 257: die Tastenlegende.
     tastenlegende_an, toggle_tastenlegende, y_favorit, toggle_y_favorit,
+    menue_einfach, menue_einfach_setzen,
     # Build 258: der ROM-Waechter. Build 296: und sein Nachlesen.
     romwacht_an, toggle_romwacht,
     romwacht_auto_an, toggle_romwacht_auto,
@@ -2424,6 +2425,7 @@ class Frontend:
         if HS.neu_einrichten((SETUP_WIZARD_DONE_FILE, RECENT_FILE,
                               FAVORITES_FILE, PLAYTIME_FILE)):
             LOG("Neue Karte: Arcade und Sammlungen stehen vorn")
+            menue_einfach_setzen(True)                       # Build 492
         try:
             self.build_categories()
         finally:
@@ -3405,7 +3407,35 @@ class Frontend:
             scripts_items=scan_scripts(),
             nachscan_grund=getattr(self, "_nachscan_grund", None),
             nachscan_rom=getattr(self, "_nachscan_rom", False),
+            einfach=False if self._menue_voll else None,
         )
+
+    # Build 492: die Vorfuehrung zeigt immer die volle Ansicht
+    _menue_voll = False
+
+    def _system_neu_zeigen(self):
+        """Das Systemmenue neu bauen, weil andere Ordner darin stehen
+        (Build 492). Eine neue Liste, kein Umschreiben an Ort und Stelle:
+        Daran merkt es auch das zweite Bild auf der Roehre (Dragend-OSD)."""
+        self.cats = list(self.cats)
+        self._refresh_system_category()
+        self._anzeige_cache = self._filter_cache = None
+        self._kat_zahlen_cache = None
+
+    def _menue_einfach_umschalten(self):
+        """Einfache Ansicht an oder aus. Man bleibt auf dem Schalter, auch
+        wenn er in der Suche gefunden wurde."""
+        menue_einfach_setzen(not menue_einfach())
+        self._system_neu_zeigen()
+        self.nav_path = []
+        self._nav_position_stack = []
+        self._einst_text = ""
+        self._such_treffer = []
+        self.scroll = 0
+        self.item_i = next((i for i, e in enumerate(self._display_items())
+                            if e[1] == "menue_einfach"), 0)
+        self.marquee_reset()
+        self._force_full_redraw = True
 
     def _system_nachziehen(self):
         """Das beim Start zurueckgestellte Systemmenue bauen (Build 465) -
@@ -30644,7 +30674,8 @@ class Frontend:
             if getattr(self, "nav_path", None):
                 return None
             arg = markiert[2] if len(markiert) > 2 else None
-            for s_, _name, _intro, _e in SYSTEXTE.GRUPPEN:
+            for s_ in SYSTEXTE.ordner(
+                    menue_einfach() and not self._menue_voll):
                 if t(s_) == arg:
                     g = texte.gruppe_zu(s_) or SYSTEXTE.gruppe_zu(s_)
                     return (g[0], [g[1]]) if g else None
@@ -37376,6 +37407,9 @@ class Frontend:
             import fe.bench as _BENCH
             import fe.vorfuehrung as _VORF
             fm = sys.modules[type(self).__module__]
+            if menue_einfach():                              # Build 492
+                self._menue_voll = True
+                self._system_neu_zeigen()
             return _VORF.lauf(self, fm, sys.modules["fe.settings"], _BENCH,
                               sys.modules["fe.menu"],
                               sys.modules["fe.masken"],
@@ -37386,6 +37420,9 @@ class Frontend:
             LOG("Vorfuehrung:\n" + traceback.format_exc())
             return False
         finally:
+            if self._menue_voll:
+                self._menue_voll = False
+                self._system_neu_zeigen()
             try:
                 self.inp.flush()
             except Exception:                            # noqa: BLE001
@@ -41241,6 +41278,8 @@ class Frontend:
                             self.inp.pad_ausstieg_neu()
                             self.draw(t("remap_done"))
                             time.sleep(1.0)
+                        elif kind == "menue_einfach":
+                            self._menue_einfach_umschalten()
                         elif kind == "y_favorit":
                             toggle_y_favorit()               # Build 489
                             self._refresh_system_category()

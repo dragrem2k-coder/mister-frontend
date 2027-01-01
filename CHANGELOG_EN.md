@@ -13,6 +13,11 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **The system menu has a simple view.** It shows only the 36 most important entries in
+  six folders. *Show all settings* brings back the rest, *Simple view* at the bottom of
+  *System* hides it again. Hidden settings keep working, and *Find a setting* always
+  finds everything. It is on with new cards. If you already use Dragend, you still see
+  everything (build 492).
 - **Layout packages: seven ready-made combinations of colors and views.**
   *System → Appearance → Layout packages* shows them right on your main page: left and
   right switch, A takes it, B puts everything back. Your previous look is remembered and

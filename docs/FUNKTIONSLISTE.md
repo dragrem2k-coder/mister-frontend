@@ -224,12 +224,13 @@ gerade geht.
 
 - `Hilfe / Übersicht`
 - `Vorführung`
-- `Dragend v5.5 - Build 491`
+- `Dragend v5.5 - Build 492`
 - `Geheimnisse`
 - `Mitwirkende`
 
-### Direkt unter System (3 Eintraege)
+### Direkt unter System (4 Eintraege)
 
+- `Einfache Ansicht`
 - `MiSTer-OSD öffnen`
 - `MiSTer neu starten`
 - `Dragend beenden`
@@ -377,6 +378,7 @@ rm      /media/fat/frontend/<name>     # loeschen = ausschalten
 - `konsole_mechanik_an`
 - `konsole_mechanik_aus`
 - `maske_aus`
+- `menue_einfach`
 - `multidisc_aus`
 - `ordner_hinten`
 - `ordner_zahlen_aus`

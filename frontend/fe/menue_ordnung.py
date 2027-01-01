@@ -20,7 +20,15 @@ _liste_anpassen() in frontend.py):
 
 "EINSTELLUNG SUCHEN" ist ein Ordner mit allen Punkten ("suche"). Beim
 Oeffnen geht die Suche auf, und es bleiben nur die Treffer stehen.
+
+DIE EINFACHE ANSICHT (Build 492) zeigt nur die Punkte aus EINFACH, in
+sechs eigenen Ordnern. Der volle Baum steckt dabei unter "voll" im Knoten:
+Daraus fuellt sie sich, und die Suche findet weiter jeden Punkt.
 """
+import re
+
+import fe.translations as TR
+
 # (Gruppe, Punkte, Punkte im Unterordner). Punkte mit dosd_ kommen vom
 # Dragend-OSD (dragend_osd/menue_dazu.py, einordnen()).
 GRUPPEN = (
@@ -90,7 +98,45 @@ GRUPPEN = (
       "invade_a_load"), ()),
 )
 # Ohne Ordner, unter allen Gruppen
-DIREKT = ("osd", "reboot", "quit")
+DIREKT = ("menue_einfach", "osd", "reboot", "quit")
+# Die einfache Ansicht (Build 492). Ein Tupel darin ist ein Unterordner:
+# (Name, Punkte). Von Dragrem abgenickt, 36 Punkte (der Bildrand als einer).
+EINFACH = (
+    ("sys_einf_look",
+     ("pakete", "theme", "hintergrund", "ansicht_haupt", "ansicht",
+      "hauptseite")),
+    ("sys_einf_picture",
+     ("crtmenu", "music", "volume", "remap", "padtest", "language",
+      ("sys_einf_rand", ("overscan_x", "overscan_y")))),
+    ("sys_einf_games",
+     ("boxart_download", "gameinfo_download", "rescan", "cores",
+      "attract")),
+    ("sys_einf_net", ("netzwerk", "handy", "verwaltung")),
+    ("sys_einf_town",
+     ("town_anmelden", "town_fenster", "town_tafel", "netplay_raeume",
+      "ra_status", "top10_time", "milestones")),
+    ("sys_einf_system",
+     ("autostart", "update_all", "setup_wizard", "erste_hilfe",
+      "sicherung", "speicherplatz", "help", "version")),
+)
+# Texte, die einen Weg durchs Systemmenue nennen: In der einfachen Ansicht
+# gibt es ihn so nicht. Ein Name: So heisst der Ordner dort. None: nur in
+# der vollen Ansicht, der Schalter steht dann davor. "": Der Ort steht
+# auch auf der Hauptseite. Ein Paar: Ordner und ein anderer Punkt.
+WEGE = {
+    "help_playing_exit_pad_desc": None, "town_bot_fehlt": "sys_einf_town",
+    "town_post_aus": None, "town_bot_schluessel": "sys_einf_town",
+    "ne_ohne_town": None, "town_post_box": "", "town_post_box_ohne": "",
+    "rom_geaendert": ("sys_einf_games", "sys_rescan"),
+    "stelle_nicht_neustart_2": None, "pl_ra_umgehung": None,
+    "pl_fremd": "sys_einf_games", "pl_name": "sys_einf_games",
+    "pl_unter": "sys_einf_games", "pl_unter_name": "sys_einf_games",
+    "pl_rando": "sys_einf_games", "pl_cover": "sys_einf_games",
+    "skripte_kaputt": "sys_einf_system", "pl_ausstieg_art": None,
+    "pl_ausstieg_gewaehlt": None, "zz_keine_spiele": None,
+    "rl_korb_erklaerung": None,
+}
+_WEG = re.compile(r"System(\s*(?:->|→|>)\s*)")
 # So heisst der Unterordner einer Gruppe, sonst "sys_mehr" (Erweitert)
 MEHR = {"sys_group_stats": "sys_mehr_wertungen"}
 # Zeilen des Dragend-OSD, die Dragend seit Build 478 selbst hat (osd_beta)
@@ -106,6 +152,7 @@ STICHWORTE = {
     "overscan_y": "overscan bildrand crt roehre border",
     "crt_test": "crt roehre geometrie testbild test pattern",
     "fb_size": "aufloesung resolution 1080p 720p",
+    "menue_einfach": "einfach erweitert experte simple advanced expert all",
     "pakete": "aussehen design skin vorlage fertig preset layout look",
     "theme": "farbe farben dunkel hell theme colour color dark light",
     "schrift": "font zeichen",
@@ -159,8 +206,9 @@ def _rang(e):
     return _PLATZ.get(e[1], _HINTEN)[2]
 
 
-def baum(eintraege, t):
+def baum(eintraege, t, einfach=False):
     """Der Knoten der Kategorie "System" aus einer flachen Liste."""
+    wege_anpassen(einfach)
     wurzel = _leer()
     wurzel["fest"] = True
     wurzel["folge"] = [t(SUCHE)] + [t(g) for g, _v, _m in GRUPPEN]
@@ -170,12 +218,90 @@ def baum(eintraege, t):
         k = ordner[t(g)] = _leer()
         k["fest"] = k["ordner_unten"] = True
     einordnen(wurzel, eintraege, t)
-    return wurzel
+    if not einfach:
+        return wurzel
+    kurz = _leer()
+    kurz.update(fest=True, voll=wurzel,
+                folge=[t(SUCHE)] + [t(g) for g, _p in EINFACH])
+    _einfach_fuellen(kurz, t)
+    return kurz
+
+
+def _einfach_fuellen(kurz, t):
+    """Die einfache Ansicht aus dem vollen Baum (kurz["voll"])."""
+    voll = kurz["voll"]
+    da, ort = {}, {}
+    for e, g in _alle(voll, t):
+        da[e[1]] = e
+        ort[e[1]] = g and t("sys_einf_ort", t(g))
+    ordner = kurz["folders"]
+    ordner.clear()
+    suche = ordner[t(SUCHE)] = _leer()
+    for g, punkte in EINFACH:
+        k = _leer()
+        k["fest"] = k["ordner_unten"] = True
+        for p in punkte:
+            ziel, kinds = k, (p,)
+            if isinstance(p, tuple):
+                ziel, kinds = _leer(), p[1]
+            ziel["items"] += [da[x] for x in kinds if x in da]
+            ort.update((x, t(g)) for x in kinds)
+            if ziel is not k and ziel["items"]:
+                k["folders"][t(p[0])] = ziel
+        if k["items"] or k["folders"]:
+            ordner[t(g)] = k
+    kurz["items"] = list(voll["items"])
+    kurz.pop("_display_items_cache", None)
+    suche.update(suche=True, fest=True,
+                 items=[_mit_ort(e, ort[k]) for k, e in da.items()])
+
+
+_WEGE_ALT = {}
+
+
+def wege_anpassen(einfach):
+    """Die Texte aus WEGE auf die Ansicht umstellen, in beiden Sprachen.
+    Kostet nur beim Umschalten etwas: t() bleibt, wie es ist."""
+    if bool(einfach) == bool(_WEGE_ALT):
+        return
+    texte = TR.TRANSLATIONS
+    if not einfach:
+        texte.update(_WEGE_ALT)
+        _WEGE_ALT.clear()
+        return
+    for key, ziel in WEGE.items():
+        _WEGE_ALT[key] = texte[key]
+        texte[key] = dict((l_, _weg_einfach(s, ziel, l_))
+                          for l_, s in texte[key].items())
+
+
+def _weg_einfach(text, ziel, lang):
+    def n(key):
+        return TR.TRANSLATIONS[key][lang]
+    m = _WEG.search(text)
+    if not m:
+        return text
+    vor, pfeil, rest = text[:m.start()], m.group(1), text[m.end():]
+    if ziel == "":
+        return vor + rest
+    if ziel is None:
+        return vor + m.group(0) + n("sys_einf_aus") + pfeil + rest
+    if isinstance(ziel, tuple):
+        return vor + m.group(0) + pfeil.join(n(z) for z in ziel)
+    for g, _v, _m in GRUPPEN:
+        if rest.startswith(n(g)):
+            rest = n(ziel) + rest[len(n(g)):]
+            break
+    return vor + m.group(0) + rest
 
 
 def einordnen(wurzel, eintraege, t):
     """Punkte an ihren Platz stellen, auch nachtraeglich: Das Dragend-OSD
     ergaenzt so seine eigenen. Ein Punkt, den es schon gibt, wird ersetzt."""
+    if "voll" in wurzel:
+        einordnen(wurzel["voll"], eintraege, t)
+        _einfach_fuellen(wurzel, t)
+        return
     neu = {}
     for e in eintraege:
         if e[1] in UEBERHOLT:
@@ -194,19 +320,25 @@ def einordnen(wurzel, eintraege, t):
         ziel.pop("_display_items_cache", None)
     suche = wurzel["folders"][t(SUCHE)]
     suche.clear()
-    suche.update(_leer(), suche=True, fest=True, items=list(_alle(wurzel, t)))
+    suche.update(_leer(), suche=True, fest=True, items=[
+        _mit_ort(e, g and t(g)) for e, g in _alle(wurzel, t)])
+
+
+def _mit_ort(e, ort):
+    """Der Punkt mit dem Ort dahinter - der steht dabei, damit man ihn
+    beim naechsten Mal ohne Suche findet."""
+    return ("%s  (%s)" % (e[0], ort),) + tuple(e[1:]) if ort else e
 
 
 def _alle(wurzel, t):
-    """Jeder Punkt einmal, mit dem Ort dahinter - der steht dabei, damit
-    man ihn beim naechsten Mal ohne Suche findet."""
+    """Jeder Punkt einmal: (Punkt, Gruppe oder None)."""
     for g, _v, _m in GRUPPEN:
         knoten = wurzel["folders"][t(g)]
         for k in [knoten] + list(knoten["folders"].values()):
             for e in k["items"]:
-                yield ("%s  (%s)" % (e[0], t(g)),) + tuple(e[1:])
+                yield e, g
     for e in wurzel["items"]:
-        yield e
+        yield e, None
 
 
 _UMLAUT = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss",

@@ -20,6 +20,26 @@ import fe.system_texte as SE
 TITEL = "The system menu explained"
 
 GRUPPEN = {
+    # Build 492: die Ordner der einfachen Ansicht
+    "sys_einf_look": (
+        "Appearance",
+        "Colours, background, and how the main page and lists look."),
+    "sys_einf_picture": (
+        "Picture, sound & buttons",
+        "TV or CRT, music, volume, controller and language."),
+    "sys_einf_games": (
+        "Games & covers",
+        "Download covers and texts, find new games, choose cores."),
+    "sys_einf_net": (
+        "Network & phone",
+        "Wi-Fi and Bluetooth, and using Dragend from a phone or PC."),
+    "sys_einf_town": (
+        "Town & achievements",
+        "Play and chat with others, RetroAchievements and what you play "
+        "most."),
+    "sys_einf_system": (
+        "System & help",
+        "Start, updates, backup, and help when something does not work."),
     "sys_group_look": (
         "Appearance",
         "What Dragend looks like: colours, font, background and "
@@ -789,6 +809,13 @@ TEXTE = {
         "every update.",
         "ON", None),
     # -- Wartung ----------------------------------------------------------------------
+    "menue_einfach": (
+        "Simple view",
+        "Shows only the most important entries of the system menu, in six "
+        "folders. \"Show all settings\" brings back the rest. Hidden "
+        "settings keep working as set, and \"Find a setting\" always finds "
+        "everything.",
+        "on with new cards, otherwise off", None),
     "osd": (
         "Open MiSTer OSD",
         "Opens MiSTer's own menu – settings and button definitions. X on the "

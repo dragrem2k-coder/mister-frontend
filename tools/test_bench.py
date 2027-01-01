@@ -87,6 +87,13 @@ B.SCHRITTE = 3
 
 H.SCREEN[:] = [1920, 1080]
 
+# Abschnitt M schreibt Tastendruecke in eine Roehre (os.pipe). Unter Windows
+# liest select() die nicht, sie laeuft voll und der Test steht. Das faellt erst
+# auf, seit das Systemmenue 20 Zeilen hat (Build 492): Es ist hier die groesste
+# Kategorie, und darunter laesst der Bench den Abschnitt aus.
+if os.name == "nt":
+    B._PadAttrappe._roh = lambda self, *a: None
+
 
 def lauf(fe=None):
     gefroren = fm.time.monotonic

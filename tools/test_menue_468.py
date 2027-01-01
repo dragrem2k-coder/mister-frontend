@@ -129,7 +129,7 @@ for lang in ("de", "en"):
     check("%s: die Suche oben, dann die Gruppen" % lang,
           b["folge"] == namen and all(n in b["folders"] for n in namen)
           and len(set(namen)) == len(namen))
-    check("%s: drei Zeilen ohne Ordner" % lang,
+    check("%s: die Zeilen ohne Ordner" % lang,
           [e[1] for e in b["items"]] == list(O.DIREKT))
     schief = []
     for g, vorn, mehr in O.GRUPPEN:
@@ -177,7 +177,7 @@ try:
         oben = [e[1] for e in f._display_items()]
         f.nav_path = [t("sys_group_look")]
         ergebnis.append((oben[:16] == ["folder"] * 16,
-                         oben[-3:] == list(O.DIREKT),
+                         oben[-len(O.DIREKT):] == list(O.DIREKT),
                          [e[1] for e in f._display_items()][-1] == "folder"))
     check("Ordner oben, in der Gruppe unten - egal wie die Spiele stehen",
           ergebnis == [(True, True, True)] * 2, ergebnis)

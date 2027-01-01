@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-491",
-  "summary": "Layout-Pakete: sieben fertige Zusammenstellungen aus Farben und Ansichten, direkt auf der Hauptseite anprobieren. Dazu fünf neue Farbschemata. Zu finden unter System → Aussehen.",
-  "details": "BUILD 491. Unter Aussehen gibt es Layout-Pakete: Dragend klassisch, Kachelwand, Kino, Spielhalle, Spieleheft, Handheld und Terminal. Links und Rechts wechselt auf der echten Hauptseite, A nimmt, B stellt alles zurück. Ein selbst eingestelltes Aussehen wird gemerkt und steht danach mit in der Auswahl. Neu sind die Farbschemata Nachtblau, Kino, Neon, Papier und Bernstein. Bei hellen Farben stehen keine Kästchen mehr hinter der Schrift."
+  "build_id": "2026-11-28-492",
+  "summary": "Einfache Ansicht fürs Systemmenü: nur die wichtigsten Punkte in sechs Ordnern. Ein- und ausschalten ganz unten unter System. Auf neuen Karten ist sie an.",
+  "details": "BUILD 492. Unter System gibt es die einfache Ansicht: 36 wichtige Punkte in sechs Ordnern statt rund 150 in fünfzehn. „Alle Einstellungen zeigen“ bringt den Rest zurück, ausgeblendete Einstellungen wirken weiter, und „Einstellung suchen“ findet immer alles. Auf neuen Karten ist sie an, wer Dragend schon benutzt, sieht weiter alles."
 }

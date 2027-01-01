@@ -13,6 +13,11 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Das Systemmenü hat eine einfache Ansicht.** Sie zeigt nur die 36 wichtigsten Punkte
+  in sechs Ordnern. *Alle Einstellungen zeigen* bringt den Rest zurück, *Einfache
+  Ansicht* ganz unten unter *System* blendet ihn wieder aus. Ausgeblendete Einstellungen
+  wirken weiter, und *Einstellung suchen* findet immer alles. Auf neuen Karten ist sie
+  an. Wer Dragend schon benutzt, sieht weiter alles (Build 492).
 - **Layout-Pakete: sieben fertige Zusammenstellungen aus Farben und Ansichten.**
   *System → Aussehen → Layout-Pakete* zeigt sie direkt auf deiner Hauptseite: Links und
   Rechts wechselt, A nimmt, B stellt alles zurück. Dein bisheriges Aussehen wird gemerkt

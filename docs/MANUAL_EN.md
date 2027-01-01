@@ -478,6 +478,27 @@ the keyboard just type - and shows every setting that matches, with its
 group in brackets. It also finds what is only mentioned in the
 explanation. The hits can be changed right there.
 
+**Simple view (since build 492):** shows only the entries of the system
+menu you really need, in six folders. The switch is at the very bottom,
+directly under *System*: **Simple view** hides the rest, **Show all
+settings** brings it back. It is on with a new card. If you already use
+Dragend, you still see everything.
+
+| Folder | Contains |
+|---|---|
+| Appearance | Layout packages, colour scheme, background, both views, order and hide categories |
+| Picture, sound & buttons | Menu video, music, volume, button assistant, controller test, language, picture margins |
+| Games & covers | Download covers and game info, rescan the game list, choose the core per system, attract mode |
+| Network & phone | Network & Bluetooth, phone page, browser management |
+| Town & achievements | Sign up, history & messages, who is on the MiSTer, netplay rooms, RetroAchievements account, most played, my achievements |
+| System & help | Autostart, update_all, setup wizard, first aid, backup & move, storage overview, help, version |
+
+Hidden settings keep working as set. *Find a setting* finds every entry
+here too; if "All:" is in front of the group, it is only in the full
+view. The folders **Cores** and **Scripts** are only there as well. Paths
+in this manual refer to the full view. Hints shown by Dragend itself name
+the right one.
+
 **"Continue Playing" at the very top of the main menu** (if present):
 specifically suggests the game you last started but haven't yet marked as
 completed (F7, see section 8m). Disappears by itself once nothing is left
@@ -5623,6 +5644,7 @@ The three switches only appear once Town is set up in the browser (see
 
 | Entry | Action |
 |---|---|
+| Simple view / Show all settings (since build 492) | `menue_einfach` |
 | Open MiSTer OSD | `osd` |
 | Reboot the MiSTer | `reboot` |
 | Quit Dragend | `quit` |
