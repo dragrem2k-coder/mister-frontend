@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **Search games on your phone and start them on the TV.** *System → Network & stream →
+  Phone page* shows a QR code. The page behind it searches all games, including arcade
+  and zipped ROMs, and shows favorites, recently played and covers. If a game is already
+  running, it can close it for you. You pick core, disc and *Continue* on the phone. It
+  belongs to the browser management: same switch, same PIN, home network only
+  (build 490).
 - **Y can set the favorite in the lists.** The new switch *Y button in lists* is under
   *Input & language*. L2 then changes the music track there. The button legend and the
   help show it. By default Y stays on music (build 489).

@@ -243,7 +243,7 @@ GRUPPEN = (
       "vorfuehrung", "sicherung", "spielstaende",
       "speicherplatz", "aufraeumen", "rom_loeschen_an",
       "rom_papierkorb", "rueckfall", "erste_hilfe", "netzwerk",
-      "verwaltung", "verwaltung_pin",
+      "verwaltung", "verwaltung_pin", "handy",
       "fehlerbericht",
       # Build 477: anmelden ohne Discord
       "town_anmelden",

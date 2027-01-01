@@ -2429,6 +2429,28 @@ TRANSLATIONS = {
     "sys_verwaltung_pin_aus": {
         "en": "Browser PIN: OFF",
         "de": "Browser-PIN: AUS"},
+    "sys_handy": {"en": "Phone page: search and start games",
+                  "de": "Handy-Seite: Spiele suchen und starten"},
+    "handy_titel": {"en": "Phone page", "de": "Handy-Seite"},
+    "handy_scannen": {
+        "en": "Scan this with your phone's camera, or type the address.",
+        "de": "Mit der Kamera des Handys scannen oder die Adresse eintippen."},
+    "handy_netz": {"en": "The phone must be in the same home network.",
+                   "de": "Das Handy muss im selben Heimnetz sein."},
+    "handy_pin": {"en": "PIN: %s", "de": "PIN: %s"},
+    "handy_ohne_pin": {
+        "en": "No PIN is set. Anyone in your home network can use the page.",
+        "de": "Keine PIN gesetzt. Jeder im Heimnetz kann die Seite benutzen."},
+    "handy_kein_netz": {
+        "en": "The MiSTer is not connected to a network.",
+        "de": "Der MiSTer ist mit keinem Netz verbunden."},
+    "handy_aus": {
+        "en": "The phone page is part of the browser management, and that is "
+              "switched off. It is only reachable from your home network.",
+        "de": "Die Handy-Seite gehört zur Verwaltung im Browser, und die ist "
+              "ausgeschaltet. Erreichbar ist sie nur aus dem Heimnetz."},
+    "handy_an": {"en": "Switch on", "de": "Einschalten"},
+    "handy_nicht": {"en": "Not now", "de": "Jetzt nicht"},
     "vw_adresse": {"en": "Browser management: %s",
                    "de": "Verwaltung im Browser: %s"},
     "vw_port_belegt": {"en": "Port %d is in use - browser management not started.",

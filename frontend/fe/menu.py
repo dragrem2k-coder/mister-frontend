@@ -832,6 +832,7 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         # Beschriftung nennt die Adresse; die PIN steht darunter.
         (_verwaltung_label(), "verwaltung", None),
         (_verwaltung_pin_label(), "verwaltung_pin", None),
+        (t("sys_handy"), "handy", None),                 # Build 490
         # Build 251: der gezielte Nachscan steht DIREKT ueber dem
         # vollen Neueinlesen. Wer das eine sucht, findet das andere
         # gleich mit - und sieht, dass es die schnellere Wahl gibt.

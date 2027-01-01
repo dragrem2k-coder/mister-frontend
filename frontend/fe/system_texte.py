@@ -542,6 +542,12 @@ GRUPPEN = [
                    "der Browser fragt einmal danach. Fünf falsche Versuche "
                    "sperren eine Minute.",
               vorgabe="AUS", marken=("sofort",)),
+         dict(kinds=("handy",), titel="Handy-Seite",
+              text="Zeigt einen QR-Code für das Handy. Die Seite dahinter "
+                   "sucht in allen Spielen, auch Arcade und gezippten ROMs, "
+                   "und startet sie am Fernseher. Gehört zur Verwaltung im "
+                   "Browser: gleicher Schalter, gleiche PIN.",
+              vorgabe=None, marken=("netz",)),
          dict(kinds=("stream_overlay",), titel="Stream-Overlay",
               text="Eine Seite für OBS, die im Stream zeigt, was gerade "
                    "ausgewählt ist – Cover, Titel, System, Spielzeit, "

@@ -814,6 +814,12 @@ TEXTE = {
         "draws a new PIN, which is shown here; the browser asks for it once. "
         "Five wrong attempts lock it for a minute.",
         "OFF", None),
+    "handy": (
+        "Phone page",
+        "Shows a QR code for your phone. The page behind it searches all "
+        "games, arcade and zipped ROMs included, and starts them on the TV. "
+        "It belongs to the browser management: same switch, same PIN.",
+        None, None),
     "romwacht": (
         "Watch for ROM changes",
         "Notices at once when something is added to or missing from the ROM "

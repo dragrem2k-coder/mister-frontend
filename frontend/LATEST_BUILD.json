@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-489",
-  "summary": "Y am Pad setzt in den Listen auf Wunsch den Favoriten. Auf einer neuen Karte stehen Arcade und Sammlungen vor den Konsolen. Der Zufalls-Zock heißt auf Englisch „Random Pick“.",
-  "details": "BUILD 489. Drei Wünsche eines Nutzers. Unter Eingabe & Sprache legt „Y-Taste in Listen“ den Favoriten auf Y, L2 wechselt dort dann den Musiktitel. Die Tastenlegende und die Hilfe zeigen es an. Ab Werk bleibt alles wie bisher. Wer Dragend neu einrichtet, findet Arcade und Sammlungen gleich vorn auf der Hauptseite. Eine vorhandene Reihenfolge ändert sich nicht. Auf Englisch heißt der Zufalls-Zock jetzt „Random Pick“."
+  "build_id": "2026-11-28-490",
+  "summary": "Spiele am Handy suchen und am Fernseher starten, auch Arcade und gezippte ROMs. Den QR-Code dazu zeigt System → Netzwerk & Stream → Handy-Seite.",
+  "details": "BUILD 490. Die Handy-Seite: unter Netzwerk & Stream den QR-Code scannen, suchen, antippen, und das Spiel startet am Fernseher. Sie findet alles, was in den Listen steht, auch Arcade, Hybrid & Ports und gezippte ROMs. Favoriten, Zuletzt gespielt, Zufall und Cover sind dabei. Core, Disc und Weiterspielen wählt man am Handy. Läuft schon ein Spiel, wird es auf Wunsch beendet. Die Seite gehört zur Verwaltung im Browser, mit demselben Schalter und derselben PIN, und ist nur im Heimnetz erreichbar."
 }

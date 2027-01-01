@@ -180,6 +180,8 @@ MODULE = {
     "versionen": "Regions and versions under one title (build 360)",
     "versteckt": "Hidden entries (build 256)",
     "verwaltung": "The browser management (build 387)",
+    "handy": "The phone page: search games and start them (build 490)",
+    "qr": "A QR code for short texts (build 490)",
     "virtuelle_tastatur": "A virtual keyboard of its own for F9 (build 395)",
     "vorfuehrung": "The presentation: Dragend in nine chapters (build 345)",
     "weihnacht_bilder": "Pictures of the Christmas decoration (build 342) - "

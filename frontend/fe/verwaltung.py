@@ -1618,6 +1618,7 @@ class Verwaltung(object):
         self.town_oeffnen = None            # Build 477: ebenso
         self.bericht_fn = None              # Build 477: fuer Dragend PC
         self.update = None                  # Build 478: fe/fern_update.py
+        self.handy = None                   # Build 490: fe/handy.py
         self.start_fn = start_fn
         self.geaendert_fn = geaendert_fn or (lambda art: None)
         self.profil_fn = profil_fn or (lambda: "hd")
@@ -1747,6 +1748,14 @@ class Verwaltung(object):
                     return 200, "text/html; charset=utf-8", f.read()
             except OSError:
                 return 500, "text/plain", b"verwaltung.html fehlt"
+        if methode == "GET" and u.path.rstrip("/") == "/handy" \
+                and self.handy is not None:              # Build 490
+            from fe.handy import HTML as _handy_html
+            try:
+                with open(_handy_html, "rb") as f:
+                    return 200, "text/html; charset=utf-8", f.read()
+            except OSError:
+                return 500, "text/plain", b"handy.html fehlt"
         if not u.path.startswith("/api/"):
             return 404, "text/plain", b"nicht gefunden"
         if methode == "POST" and kopf.get("X-Dragend") != "1":
@@ -1964,6 +1973,9 @@ class Verwaltung(object):
 
     def _api(self, methode, pfad, q, kopf, koerper, lesen):
         b = self.bestand
+        if pfad.startswith("/api/handy/") and self.handy is not None:
+            r = self.handy.api(methode, pfad, q, koerper)     # Build 490
+            return r if len(r) == 3 else (r[0], "application/json", _j(r[1]))
         if methode == "GET":
             if pfad == "/api/theme":
                 return 200, "application/json", _j(self._theme_stand())

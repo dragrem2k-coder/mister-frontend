@@ -3333,6 +3333,13 @@ class InputManager:
     # Build 419: wie oft der Attract-Modus nach "jeder Taste" fragt.
     JEDE_TASTE_TAKT = 0.05
 
+    # Build 490: Die Handy-Seite bittet, das laufende Spiel zu beenden. Gemeldet
+    # wird "combo": derselbe Weg wie mit dem Pad, samt gemerkter Stelle. Es
+    # steht der Zeitpunkt darin, damit eine Bitte, die niemand abgeholt hat,
+    # nicht das naechste Spiel beendet.
+    fern_ende = 0.0
+    FERN_ENDE_GILT = 40.0         # so lange laedt ein Core hoechstens
+
     @_mit_lesesperre
     def wait_game_exit(self, bis=None, jede_taste=False):
         """Waehrend ein Core laeuft: warten, bis MiSTer zurueck im
@@ -3517,6 +3524,12 @@ class InputManager:
                 # Zeitpunkt "bis" (monotonic) geht es von selbst zurueck,
                 # wie mit der Pad-Kombination. Ausserhalb der
                 # Vorfuehrung ist bis None und das hier tut nichts.
+                if self.fern_ende:           # Build 490: vom Handy aus
+                    _seit, self.fern_ende = now - self.fern_ende, 0.0
+                    if _seit < self.FERN_ENDE_GILT:
+                        LOG("wait_game_exit: am Handy beendet - zurueck ins "
+                            "Frontend")
+                        return "combo"
                 if bis is not None and now >= bis:
                     return "vorfuehrung"
                 if now - last_core_check > self.KERN_PRUEF_TAKT:

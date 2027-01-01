@@ -116,7 +116,9 @@ everything else is in the [changelog](CHANGELOG_EN.md):
   [host](docs/Dragend_Town_Setup_EN.pdf) and for
   [fellow players](docs/Dragend_Town_Players_EN.pdf).
 - **Management in the browser:** rename, move, delete and upload games,
-  assign covers, statistics, thumbnails — from phone or PC. Plus
+  assign covers, statistics, thumbnails — from phone or PC.
+  The **phone page** searches all games and starts them on the TV (QR code
+  in the system menu). Plus
   **Dragend PC** for Windows (separate release, see below).
 - **Pads and OSD:** pads follow the OSD mapping, L+R+Start+Select returns
   with every pad (optionally L+R+L2+R2), no more getting stuck in the OSD

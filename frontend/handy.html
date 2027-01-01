@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#181b24" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<title>Dragend</title>
+<style>
+:root{color-scheme:dark light;--bg:#0f1117;--fl:#181b24;--fl2:#20242f;--rand:#2c3140;--tx:#e8eaf0;--mu:#9aa1b2;--ak:#e0b64a;--akt:#14161d;--rot:#e0605a}
+@media (prefers-color-scheme:light){:root{--bg:#f3f4f7;--fl:#fff;--fl2:#eef0f4;--rand:#d6d9e0;--tx:#1b1e26;--mu:#5d6475;--ak:#8a660b;--akt:#fff;--rot:#c0392b}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--ak);outline-offset:2px}
+.weg{display:none!important}
+header{position:sticky;top:0;z-index:5;background:var(--fl);border-bottom:1px solid var(--rand);padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+header>div,main{max-width:720px;margin:0 auto}
+#suche{width:100%;height:48px;font-size:17px;padding:0 14px;border-radius:12px;border:1px solid var(--rand);background:var(--bg)}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.reihe>*{height:44px;border-radius:12px;border:1px solid var(--rand);background:var(--fl2);padding:0 10px;min-width:0}
+#system{flex:1 1 100%;text-overflow:ellipsis}
+@media (min-width:560px){#system{flex-basis:30%}}
+.reihe button{flex:1 1 auto;white-space:nowrap}
+.reihe button[aria-pressed=true]{background:var(--ak);border-color:var(--ak);color:var(--akt);font-weight:600}
+main{padding:8px 12px 90px}
+#stand{color:var(--mu);font-size:14px;margin:6px 2px;min-height:20px}
+.spiel{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rand);padding:8px 2px;min-height:72px}
+.bild{flex:0 0 56px;height:56px;border-radius:8px;background:var(--fl2);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--mu);font-size:22px;font-weight:600}
+.bild img{width:100%;height:100%;object-fit:contain;display:block}
+.text{flex:1;min-width:0;overflow-wrap:anywhere}
+.text b{display:block;font-weight:600}
+.text small{color:var(--mu);font-size:13px}
+.stern{color:var(--ak);font-size:18px}
+#mehr{width:100%;height:48px;margin-top:12px;border-radius:12px;border:1px solid var(--rand);background:var(--fl2)}
+#laeuft{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--fl);border-top:1px solid var(--rand);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:center}
+#laeuft span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#laeuft button{height:44px;border-radius:12px;border:1px solid var(--rot);color:var(--rot);background:none;padding:0 14px;white-space:nowrap}
+.decke{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.blatt{background:var(--fl);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+@media (min-width:620px){.decke{align-items:center}.blatt{border-radius:18px}}
+.blatt h2{font-size:20px;margin:0;overflow-wrap:anywhere}
+.blatt p{margin:4px 0 0;color:var(--mu);overflow-wrap:anywhere}
+.blatt .oben{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.blatt .bild{flex:0 0 104px;height:104px}
+.blatt label{display:block;font-size:14px;color:var(--mu);margin:10px 0 4px}
+.blatt select,.blatt input{width:100%;height:48px;border-radius:12px;border:1px solid var(--rand);background:var(--fl2);padding:0 12px}
+.knopf{display:block;width:100%;min-height:50px;border-radius:12px;border:1px solid var(--rand);background:var(--fl2);margin-top:10px;padding:8px 12px}
+.knopf.stark{background:var(--ak);border-color:var(--ak);color:var(--akt);font-weight:700}
+.knopf:disabled{opacity:.55;cursor:default}
+#pin{font-size:26px;letter-spacing:10px;text-align:center}
+#meldung{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--tx);color:var(--bg);border-radius:12px;padding:12px 16px;z-index:30;width:max-content;max-width:92vw}
+#meldung.fehler{background:var(--rot);color:#fff}
+</style>
+</head>
+<body>
+<header><div>
+  <input id="suche" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+  <div class="reihe">
+    <select id="system"></select>
+    <button id="k-favoriten" aria-pressed="false"></button>
+    <button id="k-zuletzt" aria-pressed="false"></button>
+    <button id="k-zufall"></button>
+  </div>
+</div></header>
+<main>
+  <div id="stand" aria-live="polite"></div>
+  <div id="liste"></div>
+  <button id="mehr" class="weg"></button>
+</main>
+<div id="laeuft" class="weg"><span id="l-name"></span><button id="l-ende"></button></div>
+<div id="d-spiel" class="decke weg" role="dialog" aria-modal="true" aria-labelledby="s-name"><div class="blatt">
+  <div class="oben"><div class="bild" id="s-bild"></div><div class="text"><h2 id="s-name"></h2><p id="s-zusatz"></p><p id="s-system"></p></div></div>
+  <div id="s-kernfeld"><label for="s-kern" id="t-kern"></label><select id="s-kern"></select></div>
+  <div id="s-discfeld"><label for="s-disc" id="t-disc"></label><select id="s-disc"></select></div>
+  <p id="s-hinweis"></p>
+  <button class="knopf stark" id="s-weiter"></button>
+  <button class="knopf stark" id="s-start"></button>
+  <button class="knopf" id="s-favorit"></button>
+  <button class="knopf" id="s-zu"></button>
+</div></div>
+<div id="d-pin" class="decke weg" role="dialog" aria-modal="true" aria-labelledby="t-pin"><div class="blatt">
+  <h2 id="t-pin"></h2><p id="t-pinwo"></p>
+  <label for="pin">PIN</label><input id="pin" inputmode="numeric" maxlength="4" autocomplete="off">
+  <button class="knopf stark" id="pin-ok">OK</button>
+</div></div>
+<div id="meldung" class="weg" role="status"></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const TEXTE = {
+de:{suchen:"Spiel suchen …",alle:"Alle Systeme",system:"System",favoriten:"Favoriten",zuletzt:"Zuletzt",zufall:"Zufall",mehr:"Mehr anzeigen",
+ start:"Tippe einen Namen oder wähle ein System.",spiele:"{0} Spiele",spiel:"1 Spiel",nichts:"Nichts gefunden.",keinefav:"Noch keine Favoriten.",keinezul:"Noch nichts gespielt.",laedt:"Einen Moment …",
+ erste:"Die Spieleliste wird vorbereitet …",starten:"Am Fernseher starten",neu:"Von vorn starten",weiter:"Weiterspielen",weiter_am:"Weiterspielen vom {0}",ohne:"Weiterspielen ohne Erfolge",
+ wechseln:"Gerade läuft {0}. Es wird dafür beendet.",irgendwas:"ein Spiel",fav_an:"Zu den Favoriten",fav_aus:"Aus den Favoriten nehmen",zu:"Schließen",kern:"Core",normal:"Normaler Core",ra:"RA-Core (mit Erfolgen)",disc:"Disc",
+ gestartet:"Startet am Fernseher.",laeuft:"Läuft: {0}",beenden:"Beenden",beendet:"Zurück ins Menü.",wirklich:"Wirklich beenden?",unbekannt:"Die Liste ist älter als Dragend. Bitte noch einmal suchen.",
+ weg:"Dragend antwortet nicht. Ist der MiSTer an?",pin:"PIN eingeben",pinwo:"Sie steht in Dragend unter System → Netzwerk & Stream.",falsch:"Die PIN stimmt nicht.",gesperrt:"Zu viele Versuche. Bitte eine Minute warten.",haengt:"Dragend hat den Start noch nicht übernommen. Ist am Fernseher noch ein Fenster offen?"},
+en:{suchen:"Search for a game …",alle:"All systems",system:"System",favoriten:"Favorites",zuletzt:"Recent",zufall:"Random",mehr:"Show more",
+ start:"Type a name or pick a system.",spiele:"{0} games",spiel:"1 game",nichts:"Nothing found.",keinefav:"No favorites yet.",keinezul:"Nothing played yet.",laedt:"One moment …",
+ erste:"Preparing the game list …",starten:"Start on the TV",neu:"Start from the beginning",weiter:"Continue",weiter_am:"Continue from {0}",ohne:"Continue without achievements",
+ wechseln:"{0} is running. It will be closed first.",irgendwas:"A game",fav_an:"Add to favorites",fav_aus:"Remove from favorites",zu:"Close",kern:"Core",normal:"Standard core",ra:"RA core (with achievements)",disc:"Disc",
+ gestartet:"Starting on the TV.",laeuft:"Running: {0}",beenden:"Quit",beendet:"Back to the menu.",wirklich:"Really quit?",unbekannt:"This list is older than Dragend. Please search again.",
+ weg:"Dragend does not answer. Is the MiSTer on?",pin:"Enter the PIN",pinwo:"You find it in Dragend under System → Network & stream.",falsch:"The PIN is not correct.",gesperrt:"Too many attempts. Please wait a minute.",haengt:"Dragend has not picked up the start yet. Is a window still open on the TV?"}};
+let L = TEXTE.de, sprache = "de", art = "", von = 0, lauf = 0, laeuft = null, jetzt = null, pin = merken("pin") || "";
+function merken(k, v){ try{ if(v === undefined) return localStorage.getItem("dragend_" + k); localStorage.setItem("dragend_" + k, v); }catch(e){ return null; } }
+const satz = (k, ...w) => L[k].replace(/\{(\d)\}/g, (_, i) => w[i]);
+const zeigen = (id, an) => $(id).classList.toggle("weg", !an);
+function melden(text, fehler){ const m = $("meldung"); m.textContent = text; m.className = fehler ? "fehler" : ""; clearTimeout(melden.t); melden.t = setTimeout(() => m.className = "weg", fehler ? 6000 : 3000); }
+class Fehler extends Error{ constructor(art, daten){ super(art); this.daten = daten || {}; } }
+async function holen(pfad, daten){
+  const kopf = {"X-Dragend": "1"};
+  if(pin) kopf["X-Dragend-PIN"] = pin;
+  let r;
+  try{ r = await fetch(pfad, daten === undefined ? {headers: kopf} : {method: "POST", headers: {...kopf, "Content-Type": "application/json"}, body: JSON.stringify(daten)}); }
+  catch(e){ throw new Fehler("weg"); }
+  if(r.status === 401){ pinFragen(); throw new Fehler("pin"); }
+  if(r.status === 429) throw new Fehler("gesperrt");
+  return r;
+}
+async function api(pfad, daten){
+  const r = await holen("/api/handy/" + pfad, daten);
+  let j = {}; try{ j = await r.json(); }catch(e){}
+  if(!r.ok) throw new Fehler(j.fehler || "HTTP " + r.status, j);
+  return j;
+}
+function fehler(e){ if(e.message !== "pin") melden(L[e.message] && e.message !== "laeuft" ? L[e.message] : e.message, true); }
+
+/* ---------- PIN */
+function pinFragen(){ $("t-pinwo").textContent = pin ? L.falsch + " " + L.pinwo : L.pinwo; pin = ""; merken("pin", ""); $("pin").value = ""; zeigen("d-pin", true); $("pin").focus(); }
+function pinFertig(){ pin = $("pin").value.trim(); if(!pin) return; merken("pin", pin); zeigen("d-pin", false); beginnen(); }
+$("pin-ok").onclick = pinFertig;
+$("pin").onkeydown = e => { if(e.key === "Enter") pinFertig(); };
+
+/* ---------- Cover: erst, wenn die Zeile zu sehen ist, und hoechstens drei zugleich */
+const wartend = []; let offen = 0;
+const cover = new Map();
+function coverHolen(id){
+  if(!cover.has(id)){
+    cover.set(id, new Promise(fertig => wartend.push([id, fertig])));
+    coverLos();
+    if(cover.size > 300){ const [alt, p] = cover.entries().next().value; cover.delete(alt); p.then(u => u && !document.querySelector(`img[src="${u}"]`) && URL.revokeObjectURL(u)); }
+  }
+  return cover.get(id);
+}
+function coverLos(){
+  while(offen < 3 && wartend.length){
+    const [id, fertig] = wartend.pop(); offen++;
+    holen("/api/handy/cover?id=" + id).then(r => r.ok ? r.blob() : null).catch(() => null)
+      .then(b => { offen--; fertig(b ? URL.createObjectURL(b) : null); coverLos(); });
+  }
+}
+async function bildSetzen(kasten, x){
+  kasten.textContent = (x.name[0] || "?").toUpperCase(); kasten.dataset.id = x.id;
+  const url = await coverHolen(x.id);
+  if(!url || kasten.dataset.id !== x.id) return;
+  const b = new Image(); b.alt = ""; b.src = url; kasten.replaceChildren(b);
+}
+const seher = "IntersectionObserver" in window ? new IntersectionObserver(l => { for(const e of l) if(e.isIntersecting){ seher.unobserve(e.target); bildSetzen(e.target, e.target.spiel); } }, {rootMargin: "150px"}) : null;
+
+/* ---------- Liste */
+function zeile(x){
+  const k = document.createElement("button"); k.className = "spiel"; k.type = "button";
+  const b = document.createElement("div"); b.className = "bild"; b.spiel = x; b.textContent = (x.name[0] || "?").toUpperCase();
+  const t = document.createElement("div"); t.className = "text";
+  const n = document.createElement("b"), s = document.createElement("small");
+  n.textContent = x.name; s.textContent = x.zusatz ? x.system + " · " + x.zusatz : x.system; t.append(n, s);
+  const f = document.createElement("span"); f.className = "stern"; f.textContent = x.favorit ? "★" : ""; x.stern = f;
+  k.append(b, t, f); k.onclick = () => oeffnen(x);
+  if(seher) seher.observe(b); else bildSetzen(b, x);
+  return k;
+}
+async function suchen(weiter){
+  const nr = ++lauf, q = $("suche").value.trim(), sk = $("system").value;
+  if(!weiter) von = 0;
+  merken("system", sk);
+  for(const a of ["favoriten", "zuletzt"]) $("k-" + a).setAttribute("aria-pressed", String(art === a));
+  if(!art && !q && !sk){ $("liste").replaceChildren(); zeigen("mehr", false); $("stand").textContent = L.start; return; }
+  const warte = setTimeout(() => { if(nr === lauf) $("stand").textContent = L.laedt; }, 400);
+  let j;
+  try{ j = await api(art ? "liste?art=" + art : "suche?q=" + encodeURIComponent(q) + "&sys=" + encodeURIComponent(sk) + "&von=" + von); }
+  catch(e){ if(nr === lauf){ $("stand").textContent = ""; fehler(e); } return; }
+  finally{ clearTimeout(warte); }
+  if(nr !== lauf) return;
+  const neu = j.treffer.map(zeile);
+  if(weiter) $("liste").append(...neu); else { $("liste").replaceChildren(...neu); window.scrollTo(0, 0); }
+  von += j.treffer.length;
+  zeigen("mehr", von < j.gesamt);
+  $("stand").textContent = j.gesamt ? (j.gesamt === 1 ? L.spiel : satz("spiele", j.gesamt.toLocaleString(sprache) + (j.mehr ? "+" : ""))) : L[art === "favoriten" ? "keinefav" : art ? "keinezul" : "nichts"];
+}
+let takt;
+$("suche").oninput = () => { art = ""; clearTimeout(takt); takt = setTimeout(suchen, 250); };
+$("suche").onkeydown = e => { if(e.key === "Enter"){ clearTimeout(takt); art = ""; suchen(); e.target.blur(); } };
+$("system").onchange = () => { art = ""; suchen(); };
+$("mehr").onclick = () => suchen(true);
+for(const a of ["favoriten", "zuletzt"]) $("k-" + a).onclick = () => { art = art === a ? "" : a; suchen(); };
+$("k-zufall").onclick = async () => { try{ oeffnen(await api("zufall?sys=" + encodeURIComponent($("system").value))); }catch(e){ fehler(e); } };
+
+/* ---------- ein Spiel */
+function wahl(feld, liste, wert){ $(feld).replaceChildren(...liste.map(([v, n]) => { const o = document.createElement("option"); o.value = v; o.textContent = n; return o; })); if(wert !== undefined) $(feld).value = wert; }
+function blattZeichnen(){
+  const x = jetzt, st = x.stelle;
+  $("s-favorit").textContent = x.favorit ? L.fav_aus : L.fav_an; zeigen("s-favorit", x.fav_geht);
+  zeigen("s-weiter", !!st);
+  if(st) $("s-weiter").textContent = st.ohne_erfolge ? L.ohne : st.zeit ? satz("weiter_am", new Date(st.zeit * 1000).toLocaleString(sprache, {day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit"})) : L.weiter;
+  $("s-start").textContent = st ? L.neu : L.starten; $("s-start").classList.toggle("stark", !st);
+  $("s-hinweis").textContent = laeuft ? satz("wechseln", laeuft === "?" ? L.irgendwas : laeuft) : "";
+}
+async function oeffnen(x){
+  jetzt = x; x.stelle = null;
+  $("s-name").textContent = x.name; $("s-zusatz").textContent = x.zusatz; $("s-system").textContent = x.system;
+  zeigen("s-kernfeld", false); zeigen("s-discfeld", false); blattZeichnen(); bildSetzen($("s-bild"), x);
+  $("s-start").disabled = $("s-weiter").disabled = true;
+  if($("d-spiel").classList.contains("weg")){ zeigen("d-spiel", true); history.pushState({blatt: 1}, ""); }
+  $("s-zu").focus({preventScroll: true});
+  try{
+    const i = await api("spiel?id=" + x.id);
+    if(jetzt !== x) return;
+    Object.assign(x, i);
+    if(i.kern){ wahl("s-kern", [["normal", L.normal], ["ra", L.ra]], i.kern); zeigen("s-kernfeld", true); }
+    if(i.discs.length){ wahl("s-disc", i.discs.map((n, k) => [String(k), n])); zeigen("s-discfeld", true); }
+    blattZeichnen(); $("s-start").disabled = $("s-weiter").disabled = false;
+    standHolen();
+  }catch(e){ if(jetzt === x){ schliessen(); fehler(e); } }
+}
+function schliessen(){ if(!$("d-spiel").classList.contains("weg")) history.back(); }
+window.onpopstate = () => { zeigen("d-spiel", false); jetzt = null; };
+$("s-zu").onclick = schliessen;
+$("d-spiel").onclick = e => { if(e.target === $("d-spiel")) schliessen(); };
+document.addEventListener("keydown", e => { if(e.key === "Escape") schliessen(); });
+async function starten(weiter){
+  const x = jetzt, a = {id: x.id, weiter, beenden: !!laeuft};
+  if(x.kern) a.kern = $("s-kern").value;
+  if(x.discs && x.discs.length) a.disc = Number($("s-disc").value);
+  $("s-start").disabled = $("s-weiter").disabled = true;
+  try{ await api("start", a); schliessen(); melden(L.gestartet); gestartet = Date.now(); setTimeout(standHolen, 1500); }
+  catch(e){
+    if(jetzt === x) $("s-start").disabled = $("s-weiter").disabled = false;
+    if(e.message === "laeuft"){ laeuft = e.daten.name; if(jetzt) blattZeichnen(); } else fehler(e);
+  }
+}
+$("s-start").onclick = () => starten(false);
+$("s-weiter").onclick = () => starten(true);
+$("s-favorit").onclick = async () => {
+  const x = jetzt;
+  try{ x.favorit = (await api("favorit", {id: x.id})).favorit; if(x.stern) x.stern.textContent = x.favorit ? "★" : ""; if(jetzt === x) blattZeichnen(); }catch(e){ fehler(e); }
+};
+
+/* ---------- was laeuft */
+let gestartet = 0;
+async function standHolen(){
+  let s; try{ s = await api("stand"); }catch(e){ return; }
+  laeuft = s.laeuft;
+  zeigen("laeuft", !!laeuft);
+  if(laeuft) $("l-name").textContent = satz("laeuft", laeuft === "?" ? L.irgendwas : laeuft);
+  if(jetzt) blattZeichnen();
+  if(gestartet && !s.offen) gestartet = 0;
+  if(gestartet && !laeuft && Date.now() - gestartet > 8000){ gestartet = 0; melden(L.haengt, true); }
+}
+$("l-ende").onclick = async () => {
+  const k = $("l-ende");
+  if(k.textContent !== L.wirklich){ k.textContent = L.wirklich; setTimeout(() => k.textContent = L.beenden, 4000); return; }
+  k.textContent = L.beenden;
+  try{ await api("ende", {}); melden(L.beendet); setTimeout(standHolen, 2500); }catch(e){ fehler(e); }
+};
+setInterval(() => { if(!document.hidden && $("d-pin").classList.contains("weg")) standHolen(); }, 5000);
+document.addEventListener("visibilitychange", () => { if(!document.hidden) standHolen(); });
+
+/* ---------- los */
+function texte(){
+  document.documentElement.lang = sprache;
+  $("suche").placeholder = L.suchen; $("suche").setAttribute("aria-label", L.suchen); $("system").setAttribute("aria-label", L.system);
+  for(const a of ["favoriten", "zuletzt", "zufall"]) $("k-" + a).textContent = L[a];
+  $("mehr").textContent = L.mehr; $("s-zu").textContent = L.zu; $("l-ende").textContent = L.beenden;
+  $("t-kern").textContent = L.kern; $("t-disc").textContent = L.disc; $("t-pin").textContent = L.pin; $("t-pinwo").textContent = L.pinwo;
+}
+async function beginnen(){
+  try{
+    const i = await (await holen("/api/info")).json();
+    sprache = i.sprache === "de" ? "de" : "en"; L = TEXTE[sprache]; texte();
+    if(i.pin && !pin) return pinFragen();
+    $("stand").textContent = L.erste;
+    const s = await api("systeme");
+    wahl("system", [["", L.alle]].concat(s.map(x => [x.key, x.name + " (" + x.anzahl.toLocaleString(sprache) + ")"])));
+    const alt = merken("system"); if(s.some(x => x.key === alt)) $("system").value = alt;
+    standHolen(); suchen();
+  }catch(e){ texte(); $("stand").textContent = ""; fehler(e); }
+}
+texte(); beginnen();
+</script>
+</body>
+</html>

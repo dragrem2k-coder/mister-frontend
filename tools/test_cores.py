@@ -247,7 +247,8 @@ for _n in _ast.walk(_ast.parse(quelle)):
     if _rufe:
         _ra_ok += 1
 # Build 387: der dritte ist der Start aus dem Browser (_fern_starten()).
-check("es gibt die drei RA-Zweige noch", _ra_zweige == 3,
+# Build 490: der vierte ist der Start vom Handy (_handy_starten()).
+check("es gibt die vier RA-Zweige noch", _ra_zweige == 4,
       "%d" % _ra_zweige)
 check("der RA-Core behaelt Vorrang", _ra_ok == _ra_zweige,
       "%d von %d else-Zweigen loesen auf - der RA-Core wird VORHER "

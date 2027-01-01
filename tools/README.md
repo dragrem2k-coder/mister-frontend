@@ -16986,3 +16986,18 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Auf Englisch heisst der Zufalls-Zock "Random Pick". Wiedererkannt werden alle Namen
   ueber `alle_fassungen()`.
 - PRUEFUNG: `test_wunschliste_489.py`.
+
+## Nachtrag Build 490
+
+- Die Handy-Seite (`fe/handy.py`, `handy.html`) ist ein Teil der Verwaltung: PIN, Heimnetz
+  und Kopf prueft `Verwaltung.anfrage()` vorher. Der Browser schickt nie einen Pfad, nur
+  die Kennung eines Treffers (`_merken()`).
+- Gesucht wird in `self.cats`, nicht auf der Karte. Der Suchtext je System entsteht beim
+  ersten Zugriff und neu, wenn das Frontend einen anderen Knoten hat.
+- Gestartet wird in der Hauptschleife (`_handy_starten()`), dort steht dieselbe Reihenfolge
+  wie beim Druck auf A. Kommt am Fernseher eine neue Frage vor dem Start dazu, gehoert sie
+  auch in `_handy_info()` und `handy.html`.
+- Beendet wird ueber `InputManager.fern_ende` (ein Zeitpunkt, gilt 40 s).
+- `fe/qr.py` kann Bytes, Stufe L, bis 106 Zeichen.
+- PRUEFUNG: `test_handy_490.py`, mit eigenem QR-Leser. `HANDY_BILD=<Ordner>` legt die
+  Bildschirmbilder ab.

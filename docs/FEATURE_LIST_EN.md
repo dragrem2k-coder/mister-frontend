@@ -150,11 +150,12 @@ names show the current state and move on to the next.
 - `Y button in lists: music`
 - `Exit on the pad: automatic`
 
-### Network & stream (4 entries)
+### Network & stream (5 entries)
 
 - `Network & Bluetooth`
 - `Browser management: OFF`
 - `Browser PIN: OFF`
+- `Phone page: search and start games`
 - `Stream overlay: OFF`
 
 ### Start & updates (8 entries)
@@ -216,7 +217,7 @@ in question.
 
 - `Help / overview`
 - `Presentation`
-- `Dragend v5.5 - Build 489`
+- `Dragend v5.5 - Build 490`
 - `Secrets`
 - `Credits`
 
@@ -490,6 +491,7 @@ listed here, by the name of the module in the source code.
 - **filter** - List filter by genre, year, number of players and developer (build 142)
 - **game_state** - Stored state of your games: completed, recently played, favourites, the core last used for each game
 - **gimmick** - The gimmick under System -> Info: Invade-a-Load on the C64 core (build 329)
+- **handy** - The phone page: search games and start them (build 490)
 - **hauptseite** - Arrange the main page yourself - order and visibility of the categories (build 250)
 - **hintergrund** - Your own background picture instead of a plain colour (build 235)
 - **hybride** - The category Hybrid & Ports (build 483)
@@ -521,6 +523,7 @@ listed here, by the name of the module in the source code.
 - **playtime** - Play time tracking, diary, year in review, milestones
 - **prewarm** - Compute cover thumbnails in advance while idle
 - **problemloeser** - First aid: the troubleshooter (build 377)
+- **qr** - A QR code for short texts (build 490)
 - **quiz** - The retro quiz of the day (build 413)
 - **ra_settings** - Read and write the RetroAchievements settings of the MiSTer main program (build 95)
 - **ra_umgehung** - NES and SNES via the RA core - a workaround (build 378)

@@ -5397,6 +5397,13 @@ class Frontend:
             pass
         return None
 
+    @staticmethod
+    def _stelle_gesperrt(e):
+        """Der RA-Core laesst im Hardcore-Modus keinen Savestate laden."""
+        return str(e.get("setname") or "").startswith("RA_") and (
+            RASET.schalter_lesen("hardcore", False)
+            or RASET.schalter_lesen("force_hardcore", False))
+
     def _stelle_fragen(self, label, arg):
         """Beim Start eines Spiels mit gemerkter Stelle. Liefert "neu"
         (auch ohne Stelle), None fuer Zurueck - oder das Paar (Eintrag,
@@ -5405,10 +5412,7 @@ class Frontend:
         if not e:
             return "neu"
         mit_ra = str(e.get("setname") or "").startswith("RA_")
-        # Der RA-Core laesst im Hardcore-Modus keinen Savestate laden
-        gesperrt = mit_ra and (
-            RASET.schalter_lesen("hardcore", False)
-            or RASET.schalter_lesen("force_hardcore", False))
+        gesperrt = self._stelle_gesperrt(e)
         zeilen, zuerst = [], 0
         try:
             if e["zeit"] > 1700000000:  # sonst ging die Uhr noch nicht
@@ -21979,6 +21983,13 @@ class Frontend:
             theme_fn=self._theme_stand_web, theme_datei=THEME_EIGEN_FILE)
         self.verwaltung.bericht_fn = self._fehlerbericht_info
         self.verwaltung.update = self.fern_update       # Build 478
+        import fe.handy as HANDY                         # Build 490
+        self.verwaltung.handy = HANDY.Handy(
+            lambda: self.cats, self._handy_start, self._handy_stand,
+            ende_fn=self._handy_ende,
+            gemerkte_fn=lambda: getattr(self, "_gemerkte_namen", ()),
+            info_fn=self._handy_info, geaendert_fn=self._verwaltung_geaendert,
+            cover_fn=self._handy_cover, log=LOG)
         if not self.verwaltung.start():
             self.verwaltung = None
             return False
@@ -22109,7 +22120,121 @@ class Frontend:
         der Hauptschleife (next_action() liefert "fern_start")."""
         self._fern_auftrag = (sk, pfad, time.monotonic())
 
+    # ------------------------------------------------------------------
+    # BUILD 490: DIE HANDY-SEITE (fe/handy.py). Die ersten fuenf laufen im
+    # Faden des Webservers: nur lesen und merken.
+    # ------------------------------------------------------------------
+    # (Name, Vorfuehrung?) solange run_core() ein Spiel startet oder spielt
+    _laeuft_gerade = None
+
+    def _handy_laeuft(self):
+        """Der Name des laufenden Spiels, "?" ohne Namen, sonst None. Eine
+        Vorfuehrung zaehlt nicht, sie macht von selbst Platz. Auch Spiele,
+        die MiSTers eigenes Menue gestartet hat."""
+        l = self._laeuft_gerade
+        if l is not None:
+            return None if l[1] else display_name(l[0] or "") or "?"
+        return None if current_core() in ("", "MENU") else "?"
+
+    def _handy_stand(self):
+        a = self._fern_auftrag
+        return {"laeuft": self._handy_laeuft(),
+                "offen": a is not None and time.monotonic() - a[2]
+                < self.HANDY_HOECHSTENS_SEK}
+
+    def _handy_cover(self, sk, name):
+        v = self.verwaltung
+        if v is None or not v.bestand.bekannt(sk):
+            return None
+        return v.bestand.cover_nach_name(sk, name)
+
+    def _handy_info(self, sk, eintrag):
+        """Was der Fernseher beim Start fragen wuerde: Core, Disc, Stelle."""
+        label, _kind, arg = eintrag
+        raus = {"kern": self._handy_kern(sk, label),
+                "discs": [m for m, _p in disc_geschwister(arg[0]) or ()]}
+        e = self._stelle_von(eintrag)
+        if e:
+            raus["stelle"] = {
+                # davor ging die Uhr noch nicht
+                "zeit": e["zeit"] if e["zeit"] > 1700000000 else None,
+                "ohne_erfolge": self._stelle_gesperrt(e)}
+        return raus
+
+    def _handy_kern(self, sk, label):
+        """None: es gibt nur einen Core. Sonst "ra" oder "normal", so wie
+        in dieser Sitzung gewaehlt oder beim letzten Start."""
+        ra = find_ra_core(sk)
+        if not ra:
+            return None
+        sitzung = getattr(self, "_ra_core_choice", {})
+        wahl = sitzung[sk] if sk in sitzung else load_last_core_choice(label)
+        return "ra" if wahl and tuple(wahl) == tuple(ra) else "normal"
+
+    def _handy_start(self, sk, eintrag, wahl, beenden):
+        """Den Auftrag merken. Laeuft ein Spiel, nur mit beenden."""
+        from fe.handy import Besetzt
+        laeuft = self._handy_laeuft()
+        if laeuft and not beenden:
+            raise Besetzt(laeuft)
+        self._fern_auftrag = (sk, eintrag, time.monotonic(), wahl)
+        self._handy_ende()
+
+    def _handy_ende(self):
+        if self._laeuft_gerade is None and current_core() in ("", "MENU"):
+            return False
+        self.inp.fern_ende = time.monotonic()
+        return True
+
+    def _handy_starten(self, sk, eintrag, t0, wahl):
+        """In der Hauptschleife: einen Eintrag der Liste starten, auf
+        demselben Weg wie mit A - die Fragen sind am Handy schon
+        beantwortet. Liefert True, wenn gestartet wurde."""
+        label, kind, arg = eintrag
+        if time.monotonic() - t0 > self.HANDY_HOECHSTENS_SEK:
+            LOG("Handy-Start verfallen (%.0f s alt): %s"
+                % (time.monotonic() - t0, label))
+            return False
+        self.attract_mode = False
+        self._last_input_time = time.monotonic()
+        if kind == "core":
+            if not os.path.isfile(arg):
+                LOG("Handy-Start: nicht da: %s" % arg)
+                return False
+            LOG("Handy-Start: %s (%s)" % (label, sk))
+            self.run_core(arg, label=label)
+            return True
+        rom, ext, syskey, rbf, (dl, ft, ix) = arg
+        if wahl.get("weiter"):
+            e = self._stelle_von(eintrag)
+            if e:
+                self._stelle_starten(label, arg, e, self._stelle_gesperrt(e))
+                return True
+        if wahl.get("disc") is not None:
+            discs = disc_geschwister(rom) or ()
+            if wahl["disc"] < len(discs):
+                rom = discs[wahl["disc"]][1]
+        ra_core = find_ra_core(syskey)
+        kern = wahl.get("kern") or self._handy_kern(syskey, label)
+        ra_choice = ra_core if kern == "ra" else None
+        setname = None
+        if ra_choice:
+            rbf, setname = ra_choice
+        else:
+            rbf = CORES.aufloesen_spiel(rom, syskey, rbf)
+        if not self._computer_hinweis(syskey, ext, rom):
+            return False
+        LOG("Handy-Start: %s (%s)%s" % (
+            label, syskey, self._core_wahl_log(ra_choice, ra_core, None)))
+        record_recent(label, arg)
+        if ra_core:
+            record_core_choice(label, ra_choice)
+        mgl = write_mgl(rbf, rom, dl, ft, ix, setname=setname)
+        self.run_core(mgl, label=label, syskey=syskey, ra=bool(ra_choice))
+        return True
+
     FERN_HOECHSTENS_SEK = 30
+    HANDY_HOECHSTENS_SEK = 60     # vorher endet vielleicht noch ein Spiel
 
     def _fern_starten(self):
         """Den gemerkten Startauftrag ausfuehren - auf dem normalen Weg:
@@ -22121,6 +22246,8 @@ class Frontend:
         auftrag, self._fern_auftrag = self._fern_auftrag, None
         if not auftrag:
             return False
+        if len(auftrag) == 4:                            # Build 490
+            return self._handy_starten(*auftrag)
         sk, rom, t0 = auftrag
         if time.monotonic() - t0 > self.FERN_HOECHSTENS_SEK:
             LOG("Fernstart verfallen (%.0f s alt): %s"
@@ -22273,6 +22400,86 @@ class Frontend:
                       prominent=True)
 
     BTPAIR_HUELLE = "/tmp/dragend_btpair.sh"
+
+    def handy_bildschirm(self):
+        """System -> Netzwerk & Stream -> Handy-Seite (Build 490): die
+        Adresse als QR-Code. Ist die Verwaltung aus, erst fragen."""
+        if self.verwaltung is None:
+            if self._wizard_choice(
+                    t("handy_titel"), [t("handy_an"), t("handy_nicht")],
+                    hint_key="choice_hint_plain",
+                    lines=[t("handy_aus")]) != 0:
+                return
+            if not VW.an():
+                VW.umschalten()
+            if not self._verwaltung_starten():
+                VW.umschalten()
+                self._wizard_info(t("handy_titel"),
+                                  [t("vw_port_belegt", VW.PORT)],
+                                  skippable=False)
+                return
+        adresse = self.verwaltung_adresse()
+        if not adresse:
+            self._wizard_info(t("handy_titel"), [t("handy_kein_netz")],
+                              skippable=False)
+            return
+        self._handy_zeichnen(adresse + "/handy", VW.pin())
+        while self.inp.read_action() is None:
+            pass
+
+    def _handy_zeichnen(self, adresse, pin):
+        """QR-Code links, Text daneben - auf der Roehre darunter."""
+        import fe.qr as QR
+        fb = self.fb
+        W, H = fb.width, fb.height
+        s = _skala(W, H)
+        ox, oy = W * OVERSCAN_X // 100, H * OVERSCAN_Y // 100
+        fb.clear(C_BG)
+        titel = t("handy_titel")
+        ts = self._fit_scale(titel, W - 2 * ox, s + 1)
+        fb.text(ox, oy, titel, ts, C_TITLE, C_BG)
+        oben = oy + 8 * ts + 8 * s
+        unten = H - oy - 16 * s
+        zeilen = [(adresse, C_TITLE), (t("handy_scannen"), C_TEXT),
+                  (t("handy_netz"), C_DIM),
+                  (t("handy_pin", pin) if pin else t("handy_ohne_pin"),
+                   C_TEXT if pin else C_DIM)]
+        m = QR.matrix(adresse)
+        n = len(m) + 8                     # samt weissem Rand
+        daneben = W >= 640
+        platz = unten - oben
+        breit = (W - 2 * ox) * 9 // 20 if daneben else W - 2 * ox
+        if not daneben:
+            del zeilen[2]                  # der Platz gehoert dem Code
+            maxc = max(8, (W - 2 * ox) // (8 * s))
+            zahl = sum(len(self._wrap_text(z, maxc)) for z, _f in zeilen)
+            platz -= zahl * 9 * s + 4 * s
+        p = max(2, min(platz, breit) // n)
+        x0 = ox if daneben else (W - n * p) // 2
+        fb.rect(x0, oben, n * p, n * p, (255, 255, 255))
+        for z, zeile in enumerate(m):
+            i = 0
+            while i < len(zeile):          # ganze Laeufe statt Punkte
+                if not zeile[i]:
+                    i += 1
+                    continue
+                k = i
+                while k < len(zeile) and zeile[k]:
+                    k += 1
+                fb.rect(x0 + (i + 4) * p, oben + (z + 4) * p, (k - i) * p, p,
+                        (0, 0, 0))
+                i = k
+        x = ox + n * p + 16 * s if daneben else ox
+        y = oben + 4 * p if daneben else oben + n * p + 4 * s
+        maxc = max(8, (W - ox - x) // (8 * s))
+        for text, farbe in zeilen:
+            for teil in self._wrap_text(text, maxc):
+                fb.text(x, y, teil, s, farbe, C_BG)
+                y += (14 if daneben else 9) * s
+            if daneben:
+                y += 10 * s
+        self._hinweis_unten(t("wizard_continue_hint"), s - 1 if s > 1 else 1)
+        fb.flip()
 
     def netzwerk_bildschirm(self):
         """System -> Netzwerk & Stream -> Netzwerk & Bluetooth (Build 386). Zeigt
@@ -24985,6 +25192,8 @@ class Frontend:
         weiter (Build 470): an der gemerkten Stelle weitermachen."""
         self._attract_ausstieg = None
         self._rueckkehr_wache_stoppen()     # Build 363
+        self.inp.fern_ende = 0.0            # Build 490: nichts von vorher
+        self._laeuft_gerade = (label, bool(vorfuehrung))
         _sitzung = self._stelle_beginnen(path, label, weiter)
         _gemerkt = False
         SPST.abbrechen()                    # Build 369: Spiel schreibt gleich
@@ -25056,6 +25265,7 @@ class Frontend:
             # sonst kehrt das Frontend bei langsamen Ladevorgaengen
             # oder Fehlstarts sofort ins Menue zurueck.
             LOG("run_core: Core nicht gestartet: %s" % path)
+            self._laeuft_gerade = None                   # Build 490
             self._attract_ausstieg = "nicht_gestartet"
             self.music.resume_after_core()
             self.back_to_frontend()
@@ -25186,6 +25396,7 @@ class Frontend:
         # der beiden Ausstiegspfade einzeln, da beide hier zusammen-
         # laufen. Komplett wirkungslos, falls nicht konfiguriert.
         _rk_menue = time.monotonic()
+        self._laeuft_gerade = None                       # Build 490
         self._attract_ausstieg = _rk_weg
         if attract and _rk_weg != "vorfuehrung":
             # Build 419: wer eine Taste drueckt, ist wach - das erste Bild
@@ -25279,6 +25490,8 @@ class Frontend:
             return
         self._rueckkehr_merken(_rk_menue, _rk_pause, _rk_btf, _rk_bild,
                                _rk_weg, _rk_ausstieg, _rk_speicher)
+        if len(self._fern_auftrag or ()) == 4:
+            return          # Build 490: am Handy wartet schon das naechste
         self._stelle_erklaeren(_sitzung)        # Build 470
         # Build 377 zeigte hier nach einer Rueckkehr ueber das OSD einen
         # Hinweis zu Pads im Xbox-Modus. Seit Build 380 liest das Frontend
@@ -41353,6 +41566,17 @@ class Frontend:
                             # Build 387: PIN an (neu ausgelost) / aus.
                             VW.pin_umschalten()
                             self._refresh_system_category()
+                        elif kind == "handy":
+                            # Build 490: QR-Code fuer das Handy
+                            try:
+                                self.handy_bildschirm()
+                            except Exception:            # noqa: BLE001
+                                LOG("handy_bildschirm CRASH:\n"
+                                    + traceback.format_exc())
+                            self._refresh_system_category()
+                            self._force_full_redraw = True
+                            self.draw()
+                            continue
                         elif kind == "netzwerk":
                             # Build 386: Netzwerk & Bluetooth.
                             try:

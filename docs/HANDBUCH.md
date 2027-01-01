@@ -218,6 +218,7 @@ Nachlesen (`CHANGELOG.md`).
    - 13h. Nach dem MiSTer-Update vom 3.12.2026
    - 13i. Netzwerk & Bluetooth
    - 13j. Verwaltung im Browser
+   - 13j-2. Handy-Seite: suchen und starten (seit Build 490)
    - 13k. Dragend PC – das Zusatzprogramm für Windows
 14. Bekannte Grenzen
 15. Startoptionen (`--show`, `--bench`, `--demo`, `--help`)
@@ -505,7 +506,7 @@ weiter unten erklärt werden, aber nirgends beisammenstehen:
 | Spiele & Cores | Spieleliste neu einlesen, ROM-Ordner suchen, ROM-Wächter, Core je System wählen, Core-Übersicht, **Arcade-Prüfung** (Abschnitt 8k), **Computer-Check**, Spiele löschen; in *Erweitert* Zaparoo |
 | Attract & Zufall | **Attract-Modus** mit Wartezeit, Inhalt und Systemen, Zufalls-Zock-Systeme, Ziehung Spannung |
 | Eingabe & Sprache | Sprache, Tastenbelegungs-Assistent, A/B tauschen, **Controller-Test**, Ausstieg am Pad |
-| Netzwerk & Stream | Netzwerk & Bluetooth, **Verwaltung im Browser**, Browser-PIN, Stream-Overlay |
+| Netzwerk & Stream | Netzwerk & Bluetooth, **Verwaltung im Browser**, Browser-PIN, Handy-Seite, Stream-Overlay |
 | Start & Updates | Autostart, auf NAS warten, Zeitzone, Updates, **Vorige Version zurückholen** (13d), Einrichtung erneut starten, Dragend-OSD (Beta) ein und aus |
 | Sicherung & Hilfe | Erste Hilfe, **Sicherung & Umzug** (13c), **Spielstände sichern** (13e), **Speicherplatz** (13f), Aufräumen, **Fehler melden** (13), Anzeige neu aufbauen |
 | RetroAchievements | RA an/aus, Anmeldedaten, *Popups & Anzeige* (die MiSTer-eigenen RA-Einstellungen, Build 95) |
@@ -5474,6 +5475,30 @@ Farbwählern, Vorschau, Kontrast-Warnung, Export und Import (siehe 8g-2).
   Zugangsdaten (RetroAchievements, ScreenScraper, WLAN) liegen dort nicht
   und werden nie berührt.
 
+## 13j-2. Handy-Seite: suchen und starten (seit Build 490)
+
+**System → Netzwerk & Stream → Handy-Seite** zeigt einen QR-Code und die Adresse. Mit
+der Kamera des Handys scannen, fertig. Installiert wird nichts. Die Seite gehört zur
+Verwaltung im Browser: Ist die aus, fragt Dragend, ob es sie einschalten soll. Es gelten
+dieselbe PIN und derselbe Schutz (nur im Heimnetz). Das Handy merkt sich die PIN.
+
+- **Suchen:** ein Wort oder mehrere, die Reihenfolge ist egal. Gefunden wird, was auch am
+  Fernseher in den Listen steht, samt **Arcade**, *Hybrid & Ports* und **gezippten ROMs**.
+  Ausgeblendetes fehlt auch hier. Mit der Auswahl darunter blätterst du durch ein System.
+- **Favoriten**, **Zuletzt** und **Zufall** als Knöpfe.
+- **Spiel antippen:** Das Fenster fragt, was sonst der Fernseher fragt: normaler Core oder
+  RA-Core, welche Disc, *Weiterspielen* an der gemerkten Stelle oder von vorn. Dazu der
+  Stern für die Favoriten.
+- **Läuft schon ein Spiel,** steht es unten. Startest du ein anderes, wird es beendet, wie
+  mit Start + Select + L + R (die Stelle fürs Weiterspielen wird dabei gemerkt, wo das
+  geht). *Beenden* führt zurück ins Menü. Was du nicht im Spiel gespeichert hast, ist
+  sonst weg.
+
+Nach dem Start von Dragend dauert die erste Suche bei großen Sammlungen einen Moment.
+Steht am Fernseher noch ein Fenster offen, startet das Spiel erst, wenn es zu ist, nach
+60 Sekunden gar nicht mehr. Die Seite sagt es dann. Arcade-Fassungen stehen einzeln in
+der Liste. Den Netplay-Core wählst du weiter am Fernseher.
+
 ## 13k. Dragend PC – das Zusatzprogramm für Windows (seit Build 391)
 
 Was die Verwaltung im Browser kann, als eigenes Programm – und dazu ein
@@ -5968,6 +5993,7 @@ passiert …"), und er ändert sich nicht mit der Sprache.
 | Netzwerk & Bluetooth (seit Build 386, Abschnitt 13i) | `netzwerk` |
 | Verwaltung im Browser: AN – Adresse / AUS (seit Build 387, Abschnitt 13j) | `verwaltung` |
 | Browser-PIN: vier Ziffern / AUS (seit Build 387) | `verwaltung_pin` |
+| Handy-Seite: Spiele suchen und starten (seit Build 490, Abschnitt 13j-2) | `handy` |
 | Stream-Overlay: AN/AUS (Neustart) | `stream_overlay` |
 
 ### Start & Updates

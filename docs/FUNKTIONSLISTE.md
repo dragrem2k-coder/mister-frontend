@@ -154,11 +154,12 @@ schalten weiter.
 - `Y-Taste in Listen: Musik`
 - `Ausstieg am Pad: automatisch`
 
-### Netzwerk & Stream (4 Eintraege)
+### Netzwerk & Stream (5 Eintraege)
 
 - `Netzwerk & Bluetooth`
 - `Verwaltung im Browser: AUS`
 - `Browser-PIN: AUS`
+- `Handy-Seite: Spiele suchen und starten`
 - `Stream-Overlay: AUS`
 
 ### Start & Updates (8 Eintraege)
@@ -222,7 +223,7 @@ gerade geht.
 
 - `Hilfe / Übersicht`
 - `Vorführung`
-- `Dragend v5.5 - Build 489`
+- `Dragend v5.5 - Build 490`
 - `Geheimnisse`
 - `Mitwirkende`
 
@@ -499,6 +500,7 @@ Quelltext selbst beschrieben ist.
 - **filter** - Listenfilter nach Genre, Jahr, Spielerzahl und Entwickler (Build 142)
 - **game_state** - Persistenter Spielstatus pro Nutzer: Durchgespielt-Markierung, "Zuletzt gespielt", Favoriten, zuletzt tatsaechlich verwendete Core- Wahl pro Spiel
 - **gimmick** - Das Gimmick unter System -> Info: Invade-a-Load auf dem C64-Core (Build 329)
+- **handy** - Die Handy-Seite: suchen und am Fernseher starten (Build 490). http://<MiSTer>:8090/handy, ein Teil der Verwaltung im Browser (fe/verwaltung.py)
 - **hauptseite** - Die Hauptseite selbst bestimmen - Reihenfolge und Sichtbarkeit der Kategorien (Build 250)
 - **hintergrund** - Ein eigenes Hintergrundbild statt der einfarbigen Flaeche (Build 235)
 - **hybride** - Die Kategorie "Hybrid & Ports" (Build 483)
@@ -530,6 +532,7 @@ Quelltext selbst beschrieben ist.
 - **playtime** - Spielzeit-Tracking, Tagebuch, Jahresrueckblick, Meilensteine
 - **prewarm** - Cover-Miniaturen im Leerlauf vorberechnen
 - **problemloeser** - Erste Hilfe: der Problemloeser (Build 377)
+- **qr** - Ein QR-Code fuer kurze Texte (Build 490), nur Standardbibliothek
 - **quiz** - Das Retro-Quiz des Tages (Build 413)
 - **ra_settings** - RetroAchievements-Einstellungen der MiSTer-Hauptanwendung lesen und schreiben (Build 95)
 - **ra_umgehung** - NES und

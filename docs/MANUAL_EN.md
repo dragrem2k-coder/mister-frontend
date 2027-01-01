@@ -212,6 +212,7 @@ history to read up on (`CHANGELOG.md`).
    - 13h. After the MiSTer update of 3 Dec 2026
    - 13i. Network & Bluetooth
    - 13j. Browser management
+   - 13j-2. Phone page: search and start (since build 490)
    - 13k. Dragend PC – the add-on program for Windows
 14. Known limitations
 15. Start options (`--show`, `--bench`, `--demo`, `--help`)
@@ -462,7 +463,7 @@ Dragend**.
 | Games & cores | Rescan the game list, find ROM folders, ROM watch, choose the core per system, core overview, arcade check, computer check, delete games; Zaparoo in *Advanced* |
 | Attract & random | Attract mode with delay, content and systems, Random Pick systems, draw suspense |
 | Input & language | Language, button assistant, swap confirm/cancel, controller test, exit on the pad |
-| Network & stream | Network & Bluetooth, browser management, browser PIN, stream overlay |
+| Network & stream | Network & Bluetooth, browser management, browser PIN, phone page, stream overlay |
 | Start & updates | Autostart, wait for NAS, timezone, updates, bring back the previous version, setup wizard, Dragend OSD (beta) on and off |
 | Backup & help | First aid, backup & move, game saves, storage overview, clean up, report a bug, redraw display |
 | RetroAchievements | RA on/off, account, popups & display |
@@ -4976,6 +4977,29 @@ pickers, preview, contrast warning, export and import (see 8g-2).
   credentials (RetroAchievements, ScreenScraper, WiFi) are not there and
   are never touched.
 
+## 13j-2. Phone page: search and start (since build 490)
+
+**System → Network & stream → Phone page** shows a QR code and the address. Scan it with
+your phone's camera, that is all. Nothing to install. The page belongs to the browser
+management: if that is off, Dragend asks whether to switch it on. The same PIN and the
+same protection apply (home network only). The phone remembers the PIN.
+
+- **Search:** one word or several, in any order. It finds what is in the lists on the TV,
+  including **arcade**, *Hybrid & Ports* and **zipped ROMs**. Hidden entries are hidden
+  here too. The selector below lets you browse one system.
+- **Favorites**, **Recent** and **Random** as buttons.
+- **Tap a game:** the window asks what the TV would ask: standard core or RA core, which
+  disc, *Continue* at the saved spot or start over. Plus the star for favorites.
+- **If a game is already running,** it is shown at the bottom. When you start another one,
+  it is closed, as with Start + Select + L + R (the spot for *Continue* is saved where
+  that works). *Quit* goes back to the menu. Anything you have not saved in the game is
+  lost otherwise.
+
+After Dragend starts, the first search takes a moment with large collections. If a window
+is still open on the TV, the game starts once it is closed, and after 60 seconds not at
+all. The page tells you. Arcade versions are listed one by one. You still pick the
+Netplay core on the TV.
+
 ## 13k. Dragend PC – the add-on program for Windows (since build 391)
 
 What the browser management can do, as a program of its own – plus a
@@ -5453,6 +5477,7 @@ does …") and it does not change with the language.
 | Network & Bluetooth (since build 386, section 13i) | `netzwerk` |
 | Browser management: ON – address / OFF (since build 387, section 13j) | `verwaltung` |
 | Browser PIN: four digits / OFF (since build 387) | `verwaltung_pin` |
+| Phone page: search and start games (since build 490, section 13j-2) | `handy` |
 | Stream overlay: ON/OFF (restart) | `stream_overlay` |
 
 ### Start & updates

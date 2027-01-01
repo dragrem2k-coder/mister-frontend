@@ -118,7 +118,8 @@ alles Weitere im [Changelog](CHANGELOG.md):
   und [Mitspieler](docs/Dragend_Town_Mitspieler.pdf).
 - **Verwaltung im Browser:** Spiele umbenennen, verschieben, löschen und
   hochladen, Cover zuordnen, Statistik, Miniaturen — vom Handy oder PC
-  aus. Dazu **Dragend PC** für Windows (eigenes Release, siehe unten).
+  aus. Die **Handy-Seite** sucht in allen Spielen und startet sie am
+  Fernseher (QR-Code im Systemmenü). Dazu **Dragend PC** für Windows (eigenes Release, siehe unten).
 - **Pads und OSD:** Pads folgen der OSD-Belegung, L+R+Start+Select führt
   mit jedem Pad zurück (wahlweise L+R+L2+R2), kein Hängen im OSD ohne
   Tastatur, **Update All aus dem OSD** (Dragend wartet), Netzwerk &

@@ -13,6 +13,12 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Spiele am Handy suchen und am Fernseher starten.** *System → Netzwerk & Stream →
+  Handy-Seite* zeigt einen QR-Code. Die Seite dahinter sucht in allen Spielen, auch in
+  Arcade und in gezippten ROMs, und zeigt Favoriten, Zuletzt gespielt und Cover. Läuft
+  schon ein Spiel, beendet sie es auf Wunsch. Core, Disc und *Weiterspielen* wählst du
+  am Handy. Sie gehört zur Verwaltung im Browser: gleicher Schalter, gleiche PIN, nur im
+  Heimnetz (Build 490).
 - **Y kann in den Listen den Favoriten setzen.** Der neue Schalter *Y-Taste in Listen*
   steht unter *Eingabe & Sprache*. L2 wechselt dort dann den Musiktitel. Tastenlegende
   und Hilfe zeigen es an. Ab Werk bleibt es bei der Musik (Build 489).
