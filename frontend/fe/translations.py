@@ -311,6 +311,8 @@ TRANSLATIONS = {
     # Text stand hier als "F8 / L2 oder R2" - eine Hilfe, die eine
     # Taste nennt, die etwas anderes tut, ist schlimmer als keine.
     "help_list_favorite_key": {"en": "F8 / L2", "de": "F8 / L2"},
+    # Build 489: Schalter "Y-Taste in Listen"
+    "help_list_favorite_key_y": {"en": "F8 / Y", "de": "F8 / Y"},
     "help_list_favorite_desc": {"en": "Toggle favorite", "de": "Favorit umschalten"},
     # NEU (Build 294): die drei Bildarten. Steht direkt neben dem
     # Favoriten, weil es dieselbe Schultertaste nebenan ist - wer das
@@ -418,6 +420,8 @@ TRANSLATIONS = {
     "help_section_general": {"en": "Anywhere", "de": "Überall"},
     "help_general_music_key": {"en": "Y (pad) / F5 (keyboard)",
                                "de": "Y (Pad) / F5 (Tastatur)"},
+    "help_general_music_key_y": {"en": "L2 / F5 (main page: Y)",
+                                 "de": "L2 / F5 (Hauptseite: Y)"},
     "help_general_music_desc": {"en": "Next music track (menu only)",
                                 "de": "Nächster Musiktitel (nur im Menü)"},
     "help_general_osd_key": {"en": "F12 / Mode (pad)", "de": "F12 / Mode-Taste (Pad)"},
@@ -972,10 +976,10 @@ TRANSLATIONS = {
                        "de": "RetroAchievements-Core"},
     "core_choice_hint": {"en": "Up/Down to choose, OK to confirm",
                          "de": "Hoch/Runter wählen, OK bestätigen"},
-    "zufallszock_title": {"en": "ZUFALLS-ZOCK", "de": "ZUFALLS-ZOCK"},
+    "zufallszock_title": {"en": "Random Pick", "de": "ZUFALLS-ZOCK"},
     # Build 342: in der Weihnachtszeit heisst die Kategorie anders -
     # siehe UMLEITUNG unten und fe/weihnachten.py.
-    "zufallszock_title_xmas": {"en": "WICHTEL-ZOCK", "de": "WICHTEL-ZOCK"},
+    "zufallszock_title_xmas": {"en": "Santa's Pick", "de": "WICHTEL-ZOCK"},
     "zufallszock_hint": {"en": "Up/Down: select   OK: confirm   ESC: back",
                  "de": "Hoch/Runter: wählen   OK: bestätigen   ESC: zurück"},
     # GEAENDERT (Build 144): bis Build 143 bekamen zwei voellig verschiedene
@@ -1029,8 +1033,8 @@ TRANSLATIONS = {
     "wahl_overlay": {"en": "You decide! Type 1, 2 or 3",
                      "de": "Ihr entscheidet! Tippt 1, 2 oder 3"},
     "zaehler_tode": {"en": "Deaths", "de": "Tode"},
-    "sys_zufallszock_action": {"en": "Zufalls-Zock - draw a game", "de": "Zufalls-Zock - Spiel ziehen"},
-    "sys_zufallszock_action_xmas": {"en": "Wichtel-Zock - draw a game", "de": "Wichtel-Zock - Spiel ziehen"},
+    "sys_zufallszock_action": {"en": "Random Pick - draw a game", "de": "Zufalls-Zock - Spiel ziehen"},
+    "sys_zufallszock_action_xmas": {"en": "Santa's Pick - draw a game", "de": "Wichtel-Zock - Spiel ziehen"},
     "ra_setup_title": {"en": "RETROACHIEVEMENTS SETUP",
                        "de": "RETROACHIEVEMENTS EINRICHTEN"},
     "ra_setup_line1": {"en": "Create this file via SSH/text editor:",
@@ -1579,6 +1583,11 @@ TRANSLATIONS = {
         "de": "Auf NAS warten: AN"},
     "sys_network_wait_auto_hint": {"en": "(auto-detected)",
                                    "de": "(automatisch erkannt)"},
+    # Build 489
+    "sys_y_favorit_an": {"en": "Y button in lists: favorite",
+                         "de": "Y-Taste in Listen: Favorit"},
+    "sys_y_favorit_aus": {"en": "Y button in lists: music",
+                          "de": "Y-Taste in Listen: Musik"},
     "sys_swap_ok_back_off": {
         "en": "Swap confirm/cancel: OFF",
         "de": "Bestätigen/Abbrechen tauschen: AUS"},
@@ -3033,21 +3042,21 @@ TRANSLATIONS = {
     "sys_zm_aus": {"en": "Time machine: OFF", "de": "Zeitmaschine: AUS"},
     # --- Build 354: Zufalls-Zock nur aus gewaehlten Systemen ---
     "sys_zz_systeme": {
-        "en": "Zufalls-Zock systems: %s",
+        "en": "Random Pick systems: %s",
         "de": "Zufalls-Zock-Systeme: %s"},
     "zz_alle_kurz": {"en": "all", "de": "alle"},
-    "zz_titel": {"en": "ZUFALLS-ZOCK: SYSTEMS", "de": "ZUFALLS-ZOCK: SYSTEME"},
+    "zz_titel": {"en": "RANDOM PICK: SYSTEMS", "de": "ZUFALLS-ZOCK: SYSTEME"},
     "zz_alle_an": {"en": "All systems on", "de": "Alle Systeme an"},
     "zz_alle_aus": {"en": "All systems off", "de": "Alle Systeme aus"},
     "zz_anzahl": {"en": "%d of %d systems on, %d games in the pot",
                   "de": "%d von %d Systemen an, %d Spiele im Topf"},
     "zz_hinweis": {"en": "A/Left/Right on/off  B save",
                    "de": "A/Links/Rechts an/aus  B speichern"},
-    "zz_gespeichert": {"en": "Zufalls-Zock systems saved.",
+    "zz_gespeichert": {"en": "Random Pick systems saved.",
                        "de": "Zufalls-Zock-Systeme gespeichert."},
-    "zz_keins_alle": {"en": "No system chosen - Zufalls-Zock draws from all systems again.",
+    "zz_keins_alle": {"en": "No system chosen - Random Pick draws from all systems again.",
                       "de": "Kein System gewählt - der Zufalls-Zock zieht wieder aus allen."},
-    "zz_keine_spiele": {"en": "No games in the chosen systems - change them under System > Attract & random > Zufalls-Zock systems.",
+    "zz_keine_spiele": {"en": "No games in the chosen systems - change them under System > Attract & random > Random Pick systems.",
                         "de": "In den gewählten Systemen gibt es keine Spiele - Auswahl unter System > Attract & Zufall > Zufalls-Zock-Systeme."},
     # --- Build 352: der Reise-Effekt (fe/reiseeffekt.py) ---
     "sys_zm_effekt_an": {

@@ -13,6 +13,13 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **Y can set the favorite in the lists.** The new switch *Y button in lists* is under
+  *Input & language*. L2 then changes the music track there. The button legend and the
+  help show it. By default Y stays on music (build 489).
+- **On a new card, Arcade and Collections come before the consoles.** If you already use
+  Dragend, your order stays as it is (build 489).
+- **"Zufalls-Zock" is now called "Random Pick" in English**, in the menus and the manual
+  (build 489).
 - **Favorites work in Arcade too.** L2 and the menu on X did nothing there. Arcade games
   now join the *Favorites* category, with star and cover, and the random favorite can
   pick them. A console game of the same name is not affected (build 488).

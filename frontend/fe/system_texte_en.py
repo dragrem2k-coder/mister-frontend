@@ -487,8 +487,8 @@ TEXTE = {
         "ON", None),
     "weihnachten": (
         "Christmas decoration",
-        "Snow, fairy lights, Santa hat and “Wichtel-Zock”, the festive "
-        "Zufalls-Zock. "
+        "Snow, fairy lights, Santa hat and “Santa's Pick”, the festive "
+        "Random Pick. "
         "“automatic” decorates from 1 December to 6 January, plus “always "
         "on” and “off”. No snow falls while you scroll; after about a second "
         "of rest it starts again.",
@@ -670,13 +670,13 @@ TEXTE = {
         "all", None),
     "ziehung_spannung": (
         "Draw suspense",
-        "How long the titles spin with sound like on a wheel in Zufalls-Zock "
+        "How long the titles spin with sound like on a wheel in Random Pick "
         "(the random game draw): off, 1, 2, 3 or 5 seconds. Any button skips "
         "it.",
         "2 seconds", None),
     "zufall_systeme": (
-        "Zufalls-Zock systems",
-        "Which systems Zufalls-Zock (the random game draw) picks from. If "
+        "Random Pick systems",
+        "Which systems Random Pick (the random game draw) picks from. If "
         "none is chosen, it picks from all of them – including ones added "
         "later.",
         "all", None),
@@ -720,6 +720,12 @@ TEXTE = {
         "already swapped buttons in the frontend or use your own pad "
         "layout.",
         "automatic", None),
+    "y_favorit": (
+        "Y button in lists",
+        "What Y on the pad does in the lists: the next music track or the "
+        "favorite. With “favorite”, L2 changes the track there. The main "
+        "page, Select + Y and the keyboard stay as they are.",
+        "music", None),
     "swap_ok_back": (
         "Swap confirm/cancel",
         "For pads where A and B are the other way round than expected – one "

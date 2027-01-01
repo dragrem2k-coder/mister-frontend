@@ -63,6 +63,25 @@ BESONDERE = ("continue_cat", "recent_cat", "favorites_cat",
              # Build 477
              "town_cat")
 
+# Build 489 (Wunsch eines Nutzers): Auf einer NEUEN Karte stehen Arcade und
+# die Sammlungen vor den Konsolen. Wer Dragend schon benutzt, behaelt seine
+# Reihenfolge. Was hier fehlt, folgt dahinter in der alten Ordnung.
+NEUE_REIHENFOLGE = ("continue_cat", "recent_cat", "town_cat",
+                    "favorites_cat", "sys:ARCADE", "collections_cat")
+
+
+def neu_einrichten(spuren, pfad=None):
+    """Die Reihenfolge fuer eine neue Karte hinlegen -> wurde geschrieben?
+
+    `spuren` sind Dateien, die es nur gibt, wenn Dragend hier schon benutzt
+    wurde. Liegt eine davon da oder gibt es schon eine Einstellung,
+    passiert nichts."""
+    p = pfad or DATEI
+    if any(os.path.exists(x) for x in (p,) + tuple(spuren)):
+        return False
+    return speichern((), NEUE_REIHENFOLGE, p)
+
+
 # Build 340: das Kuerzel, unter dem der Zufalls-Zock bis Build 339
 # gespeichert wurde. Bewusst zusammengesetzt - der alte Name soll im
 # Quelltext nicht mehr stehen (Nutzerwunsch), gebraucht wird er nur, um

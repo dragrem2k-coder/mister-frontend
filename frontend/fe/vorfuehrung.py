@@ -225,6 +225,7 @@ GRUPPEN = (
      ("Tasten, Sprache, Ton, Musik und der Bildschirmschoner.",
       "Buttons, language, sound, music and the screensaver."),
      ("language", "remap", "remap_reset", "pad_wie_osd", "swap_ok_back",
+      "y_favorit",
       "pad_ausstieg",
       "padtest",
       "sfx", "music", "music_source", "volume", "attract",

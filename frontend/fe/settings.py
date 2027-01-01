@@ -2487,6 +2487,22 @@ def _flag_setzen(pfad, anlegen):
 # CRT erscheint sie ohnehin nicht (dort fehlt der Platz, siehe
 # _draw_tastenlegende() in frontend.py); der Schalter ist fuer alle da,
 # die sie auf HDMI nicht sehen wollen.
+# Build 489 (Wunsch eines Nutzers): in den Listen tauschen Y und L2 am Pad
+# die Plaetze - Y macht den Favoriten, L2 den naechsten Titel. Vorgabe AUS.
+Y_FAVORIT_FLAG = "/media/fat/frontend/y_favorit"
+
+
+def y_favorit():
+    return _hole(("y_favorit", Y_FAVORIT_FLAG),
+                 lambda: os.path.exists(Y_FAVORIT_FLAG))
+
+
+@_nach_aenderung
+def toggle_y_favorit():
+    _flag_setzen(Y_FAVORIT_FLAG, not y_favorit())
+    return y_favorit()
+
+
 TASTENLEGENDE_AUS_FLAG = "/media/fat/frontend/tastenlegende_aus"
 
 

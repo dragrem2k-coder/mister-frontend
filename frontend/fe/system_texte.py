@@ -505,6 +505,12 @@ GRUPPEN = [
               text="Für Pads, auf denen A und B andersherum liegen als "
                    "erwartet – ein Schalter statt der ganzen Belegung.",
               vorgabe="AUS", marken=("sofort",)),
+         dict(kinds=("y_favorit",), titel="Y-Taste in Listen",
+              text="Was Y am Pad in den Listen macht: den nächsten Titel "
+                   "der Musik oder den Favoriten. Bei „Favorit“ wechselt "
+                   "L2 dort den Titel. Die Hauptseite, Select + Y und die "
+                   "Tastatur bleiben, wie sie sind.",
+              vorgabe="Musik", marken=("sofort",)),
          dict(kinds=("pad_ausstieg",),
               titel="Ausstieg am Pad",
               text="Welche Tasten im Spiel zurück ins Frontend führen: "

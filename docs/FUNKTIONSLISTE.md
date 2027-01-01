@@ -143,7 +143,7 @@ schalten weiter.
 - `Zufalls-Zock-Systeme: alle`
 - `Ziehung Spannung: 2.0s`
 
-### Eingabe & Sprache (7 Eintraege)
+### Eingabe & Sprache (8 Eintraege)
 
 - `Sprache: Deutsch`
 - `Tastenbelegung anpassen`
@@ -151,6 +151,7 @@ schalten weiter.
 - `Controller-Test`
 - `Pad-Tasten wie im OSD: automatisch (an)`
 - `Bestätigen/Abbrechen tauschen: AUS`
+- `Y-Taste in Listen: Musik`
 - `Ausstieg am Pad: automatisch`
 
 ### Netzwerk & Stream (4 Eintraege)
@@ -221,7 +222,7 @@ gerade geht.
 
 - `Hilfe / Übersicht`
 - `Vorführung`
-- `Dragend v5.5 - Build 488`
+- `Dragend v5.5 - Build 489`
 - `Geheimnisse`
 - `Mitwirkende`
 
@@ -394,6 +395,7 @@ rm      /media/fat/frontend/<name>     # loeschen = ausschalten
 - `track_marquee_disabled`
 - `verkleinern_scharf`
 - `versionen_aus`
+- `y_favorit`
 
 Namen auf `_aus` schalten etwas AB, wenn die Datei existiert.
 

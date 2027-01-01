@@ -57,7 +57,7 @@ GRUPPEN = (
       "attract_systeme", "zufall_systeme", "ziehung_spannung"), ()),
     ("sys_group_input",
      ("language", "remap", "remap_reset", "padtest", "pad_wie_osd",
-      "swap_ok_back", "pad_ausstieg"), ()),
+      "swap_ok_back", "y_favorit", "pad_ausstieg"), ()),
     ("sys_group_net",
      ("netzwerk", "verwaltung", "verwaltung_pin", "stream_overlay"), ()),
     ("sys_group_start",

@@ -16974,3 +16974,15 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Was in der Legende wegfaellt, darf nicht vom markierten Eintrag abhaengen, sonst
   springen B, X und Y beim Blaettern.
 - PRUEFUNG: `test_favorit_arcade_488.py`, angepasst `test_tastenlegende.py`.
+
+## Nachtrag Build 489
+
+- `HS.neu_einrichten()` legt auf einer neuen Karte eine `hauptseite.json` hin. Neu heisst:
+  weder Einrichtung noch gespielt, Favoriten oder Spielzeit. Neue Kategorien, die vorn
+  stehen sollen, gehoeren in `NEUE_REIHENFOLGE`.
+- Y und L2 tauscht `_y_tausch()` in `next_action()`, nicht die Tastentabelle: Andere
+  Bildschirme brauchen Y fuer sich (Town: Post), und Select + Y haengt an der Grundaktion.
+  Ob die Taste vom Pad kam, sagt `InputManager.taste_am_pad`.
+- Auf Englisch heisst der Zufalls-Zock "Random Pick". Wiedererkannt werden alle Namen
+  ueber `alle_fassungen()`.
+- PRUEFUNG: `test_wunschliste_489.py`.

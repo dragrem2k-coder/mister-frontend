@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Y kann in den Listen den Favoriten setzen.** Der neue Schalter *Y-Taste in Listen*
+  steht unter *Eingabe & Sprache*. L2 wechselt dort dann den Musiktitel. Tastenlegende
+  und Hilfe zeigen es an. Ab Werk bleibt es bei der Musik (Build 489).
+- **Auf einer neuen Karte stehen Arcade und Sammlungen vor den Konsolen.** Wer Dragend
+  schon benutzt, behält seine Reihenfolge (Build 489).
+- **Der Zufalls-Zock heißt auf Englisch „Random Pick“.** Auf Deutsch bleibt der Name
+  (Build 489).
 - **Favoriten gibt es auch in Arcade.** L2 und das Menü auf X taten dort nichts. Jetzt
   stehen Arcade-Spiele mit in der Kategorie *Favoriten*, mit Stern und Cover, und
   *Zufälliger Favorit* zieht sie mit. Ein gleichnamiges Konsolenspiel bleibt davon

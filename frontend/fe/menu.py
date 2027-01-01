@@ -32,7 +32,7 @@ from fe.settings import (
     load_ziehung_spannung,
     load_scroll_tempo, ordner_zuerst, favoriten_zuerst, load_weihnachten,
     ordner_zahlen_an,
-    tastenlegende_an,
+    tastenlegende_an, y_favorit,
     romwacht_an,
     romwacht_auto_an,
     cover_basis_an,
@@ -278,6 +278,8 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
     # Hinweis (network_wait_is_auto() wird dann False).
     if network_wait_is_auto():
         netwait_label = "%s %s" % (netwait_label, t("sys_network_wait_auto_hint"))
+    y_favorit_label = t("sys_y_favorit_an" if y_favorit()
+                        else "sys_y_favorit_aus")
     swap_ok_back_label = t("sys_swap_ok_back_on" if swap_ok_back_enabled()
                            else "sys_swap_ok_back_off")
     # Build 396: welche Pad-Kombination zurueck ins Frontend fuehrt.
@@ -802,6 +804,8 @@ def system_items(music_enabled=None, music_source="mp3", music_station="",
         # Build 434: die Pad-Tasten so, wie sie im OSD liegen.
         (pad_wie_osd_label, "pad_wie_osd", None),
         (swap_ok_back_label, "swap_ok_back", None),
+        # Build 489
+        (y_favorit_label, "y_favorit", None),
         (pad_ausstieg_label, "pad_ausstieg", None),
         # Build 335: zeigt jede gedrueckte Taste (fe/padtest.py).
         (t("sys_padtest"), "padtest", None),

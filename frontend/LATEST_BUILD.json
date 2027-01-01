@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-488",
-  "summary": "Auch Arcade-Spiele lassen sich als Favorit merken, mit L2 oder im Menü auf X. Die Tastenlegende steht jetzt auch in den Spielelisten und im Systemmenü, auf HDMI.",
-  "details": "BUILD 488. In Arcade taten L2 und das Menü auf X bei den Favoriten bisher nichts. Jetzt stehen Arcade-Spiele mit in der Kategorie Favoriten, mit Stern, Cover und beim zufälligen Favoriten. Die Tastenlegende gab es nur auf der Hauptseite. In den Listen nennt sie jetzt auch L2 für den Favoriten, und bei A steht, was passiert: Starten, Öffnen oder Wählen. Läuft Musik, behält der Titel seinen Platz. Abschalten wie bisher unter Listen & Hauptseite."
+  "build_id": "2026-11-28-489",
+  "summary": "Y am Pad setzt in den Listen auf Wunsch den Favoriten. Auf einer neuen Karte stehen Arcade und Sammlungen vor den Konsolen. Der Zufalls-Zock heißt auf Englisch „Random Pick“.",
+  "details": "BUILD 489. Drei Wünsche eines Nutzers. Unter Eingabe & Sprache legt „Y-Taste in Listen“ den Favoriten auf Y, L2 wechselt dort dann den Musiktitel. Die Tastenlegende und die Hilfe zeigen es an. Ab Werk bleibt alles wie bisher. Wer Dragend neu einrichtet, findet Arcade und Sammlungen gleich vorn auf der Hauptseite. Eine vorhandene Reihenfolge ändert sich nicht. Auf Englisch heißt der Zufalls-Zock jetzt „Random Pick“."
 }

@@ -337,7 +337,7 @@ from fe.settings import (
     # Build 326: das Bootlogo zum Aussuchen.
     boot_logo_wahl, boot_logo_datei,
     load_attract_delay, mark_setup_wizard_done,
-    setup_wizard_done, toggle_attract_mode, toggle_crt_menu,
+    SETUP_WIZARD_DONE_FILE, setup_wizard_done, toggle_attract_mode, toggle_crt_menu,
     toggle_curated_only, toggle_dragend_logo, toggle_stream_overlay,
     fast_scroll_enabled, toggle_fast_scroll,
     rechteck_flip_enabled, raster_vorbau_enabled,
@@ -364,7 +364,7 @@ from fe.settings import (
     favoriten_zuerst, toggle_favoriten_zuerst,
     ordner_zahlen_an, toggle_ordner_zahlen,
     # Build 257: die Tastenlegende.
-    tastenlegende_an, toggle_tastenlegende,
+    tastenlegende_an, toggle_tastenlegende, y_favorit, toggle_y_favorit,
     # Build 258: der ROM-Waechter. Build 296: und sein Nachlesen.
     romwacht_an, toggle_romwacht,
     romwacht_auto_an, toggle_romwacht_auto,
@@ -2387,6 +2387,10 @@ class Frontend:
         self._weihnacht_naechste = time.monotonic() + self.WEIHNACHT_TAKT
         self._schnee = None
         self._schnee_zeit = 0.0
+        # Build 489: auf einer neuen Karte Arcade und Sammlungen nach vorn
+        if HS.neu_einrichten((SETUP_WIZARD_DONE_FILE, RECENT_FILE,
+                              FAVORITES_FILE, PLAYTIME_FILE)):
+            LOG("Neue Karte: Arcade und Sammlungen stehen vorn")
         try:
             self.build_categories()
         finally:
@@ -12900,7 +12904,8 @@ class Frontend:
         fav = WT.bewertbar(it[1], it[2])
         # Die Zeile entsteht bei jedem Schritt neu, und auf dem Geraet
         # kostet jedes Zusammensetzen Zeit - also einmal je Lage.
-        lage = (it[1], fav, frei, ls, oeffnen)
+        getauscht = y_favorit()
+        lage = (it[1], fav, frei, ls, oeffnen, getauscht)
         merk = self._legende_merk
         if lage in merk:
             return merk[lage]
@@ -12909,10 +12914,13 @@ class Frontend:
         starten, waehlen = t("legende_starten"), t("legende_waehlen")
         a = (oeffnen if it[1] == "folder" else
              starten if it[1] in ("game", "core") else waehlen)
-        l2 = (t("legende_l2"), t("legende_favorit"))
+        taste_fav, taste_musik = t("legende_l2"), t("legende_y")
+        if getauscht:                        # Build 489
+            taste_fav, taste_musik = taste_musik, taste_fav
+        l2 = (taste_fav, t("legende_favorit"))
         bx = [(t("legende_b"), t("legende_zurueck")),
               (t("legende_x"), t("legende_menue"))]
-        y = [(t("legende_y"), t("legende_musik"))]
+        y = [(taste_musik, t("legende_musik"))]
 
         def text(paare):
             return "  ".join("%s:%s" % p for p in paare)
@@ -18754,6 +18762,16 @@ class Frontend:
         self._attract_change_next = time.monotonic() + ATTRACT_CHANGE_SECONDS
         self.draw()
 
+    def _y_tausch(self, act):
+        """Build 489, Schalter "Y-Taste in Listen": Y und L2 am Pad tauschen
+        in den Listen die Plaetze. Die Tastatur (F5, F8) bleibt, ebenso die
+        Hauptseite, Select + Y und Select + L2."""
+        if (act in ("music_next", "favorite") and self.page == 1
+                and getattr(self.inp, "taste_am_pad", False)
+                and y_favorit()):
+            return "favorite" if act == "music_next" else "music_next"
+        return act
+
     def next_action(self):
         """Wie read_action, treibt aber nebenbei die Laufschrift(en) UND
         die Musikwiedergabe (naechster Song bei Bedarf) an. Blockiert
@@ -18835,7 +18853,7 @@ class Frontend:
             if _vorbau:
                 timeout = self.RASTER_VORBAU_TAKT if timeout is None \
                     else min(timeout, self.RASTER_VORBAU_TAKT)
-            act = self.inp.read_action(timeout=timeout)
+            act = self._y_tausch(self.inp.read_action(timeout=timeout))
             if act is None and _vorbau:
                 self._raster_vorbauen()
                 if getattr(self.inp, "held", None) is not None:
@@ -28501,11 +28519,13 @@ class Frontend:
         _da = set(k for k, _n in zeilen)
         for _k in _folge:
             if _k not in _da and _k != HS.SYSTEM:
-                zeilen.append((_k, _k.split(":", 1)[-1]))
+                zeilen.append((_k, t(_k) if _k in HS.BESONDERE
+                               else _k.split(":", 1)[-1]))
                 _da.add(_k)
         for _k in sorted(aus):
             if _k not in _da:
-                zeilen.append((_k, _k.split(":", 1)[-1]))
+                zeilen.append((_k, t(_k) if _k in HS.BESONDERE
+                               else _k.split(":", 1)[-1]))
                 _da.add(_k)
         if not zeilen:
             self._force_full_redraw = True
@@ -32793,6 +32813,9 @@ class Frontend:
                 rows.append(("header", t(key), None))
                 continue
             key_text = t(key + "_key")
+            if y_favorit() and key in ("help_list_favorite",
+                                       "help_general_music"):
+                key_text = t(key + "_key_y")                 # Build 489
             desc_text = t(key + "_desc")
             desc_indent_chars = len(key_text) + gap_chars
             desc_width = maxc_key - desc_indent_chars
@@ -40882,6 +40905,9 @@ class Frontend:
                             self.inp.pad_ausstieg_neu()
                             self.draw(t("remap_done"))
                             time.sleep(1.0)
+                        elif kind == "y_favorit":
+                            toggle_y_favorit()               # Build 489
+                            self._refresh_system_category()
                         elif kind == "swap_ok_back":
                             save_swap_ok_back(not swap_ok_back_enabled())
                             # Build 434: "automatisch" haengt daran

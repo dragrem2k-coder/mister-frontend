@@ -136,10 +136,10 @@ names show the current state and move on to the next.
 - `Attract starts after: 1.5min`
 - `Attract shows: covers only`
 - `Attract systems: all`
-- `Zufalls-Zock systems: all`
+- `Random Pick systems: all`
 - `Draw suspense: 2.0s`
 
-### Input & language (7 entries)
+### Input & language (8 entries)
 
 - `Language: English`
 - `Configure buttons`
@@ -147,6 +147,7 @@ names show the current state and move on to the next.
 - `Controller test`
 - `Pad buttons as in the OSD: automatic (on)`
 - `Swap confirm/cancel: OFF`
+- `Y button in lists: music`
 - `Exit on the pad: automatic`
 
 ### Network & stream (4 entries)
@@ -215,7 +216,7 @@ in question.
 
 - `Help / overview`
 - `Presentation`
-- `Dragend v5.5 - Build 488`
+- `Dragend v5.5 - Build 489`
 - `Secrets`
 - `Credits`
 
@@ -386,6 +387,7 @@ rm      /media/fat/frontend/<name>     # delete = switch off
 - `track_marquee_disabled`
 - `verkleinern_scharf`
 - `versionen_aus`
+- `y_favorit`
 
 Names ending in `_aus` (off) switch something OFF when the file exists.
 
@@ -559,7 +561,7 @@ listed here, by the name of the module in the source code.
 - **wertungen** - Your own ratings in magazine style (build 346)
 - **zaparoo** - Zaparoo (NFC tags) - detect it, start it and show the ZapScript command (build 251)
 - **zeitmaschine** - The time machine (build 351)
-- **zufallsauswahl** - Which systems does Zufalls-Zock (the random game draw) pick from? (build 354)
+- **zufallsauswahl** - Which systems does Random Pick (the random game draw) pick from? (build 354)
 - **stream_server** - Web overlay and settings page for OBS
 
 ### The overlay for OBS and the browser

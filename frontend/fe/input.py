@@ -2546,6 +2546,8 @@ class InputManager:
                     self._release(key_id)
                 return None
             act = KEYMAP.get(code)
+            if value == 1:
+                self.taste_am_pad = code >= PAD_CODE_AB      # Build 489
             key_id = (dev.path, "key", code)
             # Select-als-Modifikator (siehe SELECT_COMBOS oben). Bewusst
             # VOR der Wiederholungs-Behandlung: "select" ist keine
@@ -2618,6 +2620,7 @@ class InputManager:
             if not pressed:
                 self._release(key_id)
                 return None
+            self.taste_am_pad = True                         # Build 489
             if act in REPEAT_ACTIONS:
                 self._hold(key_id, act)
                 return act

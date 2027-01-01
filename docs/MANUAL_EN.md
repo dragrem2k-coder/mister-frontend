@@ -460,7 +460,7 @@ Dragend**.
 | Music & sound | Music, music source, volume, navigation sounds, scrolling title, equalizer |
 | Covers & game data | Download covers and game info, prepare and check thumbnails, foreign artwork, magazine reviews; clear thumbnails and the PC job in *Advanced* |
 | Games & cores | Rescan the game list, find ROM folders, ROM watch, choose the core per system, core overview, arcade check, computer check, delete games; Zaparoo in *Advanced* |
-| Attract & random | Attract mode with delay, content and systems, Zufalls-Zock systems, draw suspense |
+| Attract & random | Attract mode with delay, content and systems, Random Pick systems, draw suspense |
 | Input & language | Language, button assistant, swap confirm/cancel, controller test, exit on the pad |
 | Network & stream | Network & Bluetooth, browser management, browser PIN, stream overlay |
 | Start & updates | Autostart, wait for NAS, timezone, updates, bring back the previous version, setup wizard, Dragend OSD (beta) on and off |
@@ -487,7 +487,7 @@ first time in the current calendar year) and "Bite-sized games" (games
 with a short average session length, at least 2 launches required).
 Appears only if something actually fits.
 
-**"Zufalls-Zock"** (in the main menu under
+**"Random Pick"** (until build 488 "Zufalls-Zock", in the main menu under
 System or as its own menu item depending on configuration): pulls
 three random, not-yet-rated games at once for you to choose from -
 without repeats, until all of them have had a turn. Handy when "don't
@@ -1119,7 +1119,7 @@ gameplay is chosen). Good to know:
 
 **Since build 421: which systems.** Under *System → Attract & random → "Attract systems"* you turn each system on or off – for example only SNES
 and NES. This applies to covers and gameplay alike; arcade is in the list
-too (arcade games only run as gameplay). Controls as with Zufalls-Zock:
+too (arcade games only run as gameplay). Controls as with Random Pick:
 up/down selects, A or left/right toggles, at the top "All systems
 on/off", B saves. If none is chosen, the attract mode shows all again –
 including systems added later. If none of the chosen systems has a cover
@@ -1327,7 +1327,7 @@ python3 /media/fat/frontend/sound_probe.py
 ### Which systems it draws from (Build 354)
 
 In the System menu under *Attract & random*, right above the draw suspense:
-**"Zufalls-Zock systems: all"**. It lists every system that has games,
+**"Random Pick systems: all"**. It lists every system that has games,
 with their number – **A** or **Left/Right** switches one on or off, at
 the top there are "All systems on" and "All systems off", **B** saves.
 At the bottom you see how many games are then in the pot.
@@ -1336,10 +1336,10 @@ If you only want SNES, Mega Drive, NES and Game Boy, switch everything
 off first and then those four on. What is **on** is remembered – a
 system added later is not automatically included. "All systems on", on
 the other hand, really means all, including future ones. If none is on
-when saving, Zufalls-Zock draws from all systems again; an empty pot
+when saving, Random Pick draws from all systems again; an empty pot
 would be a dead end. Saved in `/media/fat/frontend/zufallszock_systeme.json`.
 
-Only Zufalls-Zock follows this – attract mode, random start (F11) and
+Only Random Pick follows this – attract mode, random start (F11) and
 collections still draw from everything.
 
 **Since build 457** nothing is covered at the bottom on a CRT: the two-line
@@ -1368,6 +1368,9 @@ visible and always last. Anyone who could hide it or move it up would
 lose access to the settings — and deleting the file by hand needs SSH.
 A hand-edited `/media/fat/frontend/hauptseite.json` cannot hide it
 either.
+
+**On a new card**, Arcade and Collections come before the consoles since
+build 489. If you have used Dragend before, your order does not change.
 
 **A newly added category stays visible.** Add a system or remember a
 filter and it appears at the end (before "System"), ready to be moved —
@@ -3121,7 +3124,7 @@ System). Since Build 355 the special categories have a picture in the
 same look too – continue (cartridge with play button), recently played
 (game cases with a clock), custom cores (FPGA chip), collections (shelf
 with game boxes), test archive (magazine stack with rating), time
-machine (pocket watch in front of the vortex), Zufalls-Zock (dice) and
+machine (pocket watch in front of the vortex), Random Pick (dice) and
 System (gears); drawn with `PC-Tools/sysart_foto_eigene.py`. Categories
 without a photo - favourites, Game Gear ... - keep their badge, and list,
 grid and gallery stay on the badges entirely.
@@ -3540,6 +3543,12 @@ A tells you what happens next: *Start* on a game, *Open* on a folder,
 song title runs at the left of the same line. It keeps room for 24
 characters; if that gets tight, "Y:Music" goes first, then "L2:Favorite".
 
+**Y instead of L2 for the favorite** (since build 489): the switch *Y button
+in lists* under *Input & language* swaps the two in the lists. Y then sets
+the favorite, L2 changes the music track, and the legend shows it. On the
+main page Y stays on music. Select + Y (view), Select + L2 (filter) and the
+keyboard do not change.
+
 **HDMI only.** On a CRT the line is 320 pixels wide, and the clock and
 symbol take their share — what is left fits "A:Op". What is checked is
 not the display mode but the space actually free: it disappears by
@@ -3575,7 +3584,7 @@ From **December 1 to January 6** the frontend decorates itself:
   the title.
 - A **Santa hat** hanging from the top left of the "M" in "MiSTer" — in
   all six main page views.
-- **Zufalls-Zock** becomes **Wichtel-Zock**. If you hid or moved the
+- **Random Pick** becomes **Santa's Pick**. If you hid or moved the
   category, it stays where you put it.
 
 <p align="center">
@@ -5287,7 +5296,7 @@ The frontend is normally started without options (autostart, or
 |---|---|
 | `--show` | Says **what is installed, how it is configured and how fast it runs** — as a file in `/tmp/dragend_show.txt` and on the console; since build 345 the **presentation** (see `--demo`) then runs on screen, with the numbers just measured. The fastest way to report a state without hunting over SSH |
 | `--bench` | A **fixed, repeatable measurement** across all drawing paths; report on screen and in `/tmp/dragend_bench.txt`. Since build 308 the bench **presses keys itself** (section M): 5 to 8 taps up/down, alternating, through the very same input path a real pad uses — so what happens during fast tapping is on record. Since build 319 it measures **every view** (six on the main page, four in the game list) and reports, next to the mean, the **median, the slowest step and the number of full-screen flips** per view — so a single hitch no longer vanishes in the average. Since build 320 section L lists every input device **by name** (including skipped motion sensors), section N measures **garbage collection** and section O the **list view with covers while the key is held** — before versus now. Since build 321 section P measures the **preparation work after startup** (how long a press falling into it waits at most), and section L counts how often the kernel **dropped** input. Since build 323 section Q measures **scrolling through the main page** when the window moves along. Since build 343: section R measures **opening the largest category**, section S **returning from a game** and section T **memory** (after startup, peak, while a game runs). The frontend measures every real return itself and keeps the last 20 in `/media/fat/frontend/rueckkehr_zeiten.json`; the log has one `RUECKKEHR:` line per return. Since build 344 the work after a game runs inside the pause, the first picture is drawn during the F9 delay, the frontend frees most of the cover memory when a game starts (log line `SPIEL:`), and section P breaks down its longest chunk (filesystem versus Python, the slowest calls). Since build 356 section P lists under 2c **every access outside the SD card** (USB, network) across all systems, with the five slowest. Since build 358 section U measures the **game list while the window moves along** (key held past the edge of the list) – with full-screen copies and MB per step. Since build 359 section V measures **grid, gallery and cover flow with and without reading ahead** (memory empty, key held), section B measures without it, and section S shows returns since build 359 separately – music and overlay now come after the first picture. Since build 360 section V prepares the thumbnails for the comparison itself and states how many are on the card. Since build 371 section W measures the **Christmas snow**: one snow frame and a button press with snow lying. Since build 408 section A separates remembering the drives and ROM folders, the game list and registering with the ROM watcher, and lists the Arcade tree and the other _ folders separately under **CORE-ORDNER**. Since build 445 section X compares the drawing step of every view done **piece by piece** (as before) and **in one go** (as now); sections J and K still measure piece by piece, to split it up. Since build 446 part 4 of section P measures the preparation work once more with the **second processor core** – built anew and from what was remembered. Since build 448 section U really holds the key down (the earlier measurement is in the column "einzeln"). Since build 450 section A also shows the **breakdown of the last start from power-on** (since build 452 including the parts up to the first menu picture) – the other start times come from the bench run itself, with a warm cache. The bench itself deliberately touches **nothing** on the SD card |
-| `--demo` | **The presentation** (since build 345, before that four minutes of stations without explanation): Dragend in **nine chapters** (until build 426: seven) — welcome, your game collection, **a game from the list and back** (since build 367: through the SNES list down to Super Mario World – since build 368 also when it sits in a subfolder; the presentation then opens the folder just like with the pad –, the game for 25 seconds (until build 373: 12) – then back on its own, play time and achievements are not counted –, the manual with page turning, the magazine review if its Kultboy page is already known, and a trip with the time machine if it is prepared; if any of it is missing, that part is skipped and no other game is ever started), design and settings, how fast is Dragend?, your Dragend, the result. Every chapter has designed pages in the colours of your scheme (progress bar "5 / 9") plus the **real frontend** live: main page and game list in their views, search, context menu, Zufalls-Zock, the colour schemes one after another, the system menu, help, trophy room, milestones, top 10, year in review and diary. Chapter 5 **measures** every view visibly and shows as bars how many lines per second arrive while a button is held — measured, not rated. The settings are shown in six groups (appearance, navigation, game library, performance, controls, system) with their current values, the colour schemes as small sample screens. Controls: **right/A** next, **left/B** back, **up/down** scroll, **Select** restart, **hold B for a second** or **Esc** ends; without a key everything runs by itself, the first key switches to manual. Also without SSH: **System → Info → Presentation**. Afterwards everything is as before; colour scheme and views are only shown, never saved. **Since build 420:** the game list stations and the measurement run through **SNES or Mega Drive** (random, otherwise the longest list as before); chapter 3 starts a **random SNES game** instead of Super Mario World – preferring one with a manual, a known Kultboy review and your own rating –, then manual, magazine review and new **your own review** (the rating box of the game or of your best rating; the presentation only scrolls and closes with B, nothing is saved); chapter 6 ends with **Dragend Town**: the Town menu and – with the Town bot – board and Town window (view only, nothing is sent). **Since build 427: nine chapters.** New **chapter 7 – Playing together: Town and netplay**: a page with what Town and netplay can do and how things stand for you (Town set up? netplay installed, on, how many rooms open? how do you set it up?), then Town menu, board, Town window and the **netplay rooms** live (if something is missing, the screen says what). New **chapter 8 – Everything Dragend can do**: an overview with your real values (RetroAchievements, attract mode, library, magazines and ratings, streaming, backup and care, secrets, management in the browser and Dragend PC), then **every group of the system menu** live (all groups except Appearance and Dragend Town, which appear in chapters 4 and 7), **first aid, disk space, network & Bluetooth, secrets** and the **CRT test pattern**. View only there too: the presentation scrolls up and down and closes with B, it never presses A – nothing is joined, set up or saved; “Set up netplay” is only on the page. The result (chapter 9) also names Town and netplay. **Since build 466** it also runs through without a keyboard connected; before that it stayed in the manual in chapter 3. If a category appears halfway through, it still finds the groups of the system menu. |
+| `--demo` | **The presentation** (since build 345, before that four minutes of stations without explanation): Dragend in **nine chapters** (until build 426: seven) — welcome, your game collection, **a game from the list and back** (since build 367: through the SNES list down to Super Mario World – since build 368 also when it sits in a subfolder; the presentation then opens the folder just like with the pad –, the game for 25 seconds (until build 373: 12) – then back on its own, play time and achievements are not counted –, the manual with page turning, the magazine review if its Kultboy page is already known, and a trip with the time machine if it is prepared; if any of it is missing, that part is skipped and no other game is ever started), design and settings, how fast is Dragend?, your Dragend, the result. Every chapter has designed pages in the colours of your scheme (progress bar "5 / 9") plus the **real frontend** live: main page and game list in their views, search, context menu, Random Pick, the colour schemes one after another, the system menu, help, trophy room, milestones, top 10, year in review and diary. Chapter 5 **measures** every view visibly and shows as bars how many lines per second arrive while a button is held — measured, not rated. The settings are shown in six groups (appearance, navigation, game library, performance, controls, system) with their current values, the colour schemes as small sample screens. Controls: **right/A** next, **left/B** back, **up/down** scroll, **Select** restart, **hold B for a second** or **Esc** ends; without a key everything runs by itself, the first key switches to manual. Also without SSH: **System → Info → Presentation**. Afterwards everything is as before; colour scheme and views are only shown, never saved. **Since build 420:** the game list stations and the measurement run through **SNES or Mega Drive** (random, otherwise the longest list as before); chapter 3 starts a **random SNES game** instead of Super Mario World – preferring one with a manual, a known Kultboy review and your own rating –, then manual, magazine review and new **your own review** (the rating box of the game or of your best rating; the presentation only scrolls and closes with B, nothing is saved); chapter 6 ends with **Dragend Town**: the Town menu and – with the Town bot – board and Town window (view only, nothing is sent). **Since build 427: nine chapters.** New **chapter 7 – Playing together: Town and netplay**: a page with what Town and netplay can do and how things stand for you (Town set up? netplay installed, on, how many rooms open? how do you set it up?), then Town menu, board, Town window and the **netplay rooms** live (if something is missing, the screen says what). New **chapter 8 – Everything Dragend can do**: an overview with your real values (RetroAchievements, attract mode, library, magazines and ratings, streaming, backup and care, secrets, management in the browser and Dragend PC), then **every group of the system menu** live (all groups except Appearance and Dragend Town, which appear in chapters 4 and 7), **first aid, disk space, network & Bluetooth, secrets** and the **CRT test pattern**. View only there too: the presentation scrolls up and down and closes with B, it never presses A – nothing is joined, set up or saved; “Set up netplay” is only on the page. The result (chapter 9) also names Town and netplay. **Since build 466** it also runs through without a keyboard connected; before that it stayed in the manual in chapter 3. If a category appears halfway through, it still finds the groups of the system menu. |
 | `--help` | This list. The check runs **before** everything else: a typo gets you three lines and nothing more — no half start, no lock left behind |
 
 There is also a switch without an option: if the file
@@ -5421,7 +5430,7 @@ does …") and it does not change with the language.
 | Attract mode: ON/OFF, attract starts after | `attract`, `attract_delay` |
 | Attract shows: covers only / covers + gameplay / gameplay only; gameplay per game — only with gameplay | `attract_art`, `attract_spielzeit` |
 | Attract systems (each on/off) | `attract_systeme` |
-| Zufalls-Zock systems (each on/off) | `zufall_systeme` |
+| Random Pick systems (each on/off) | `zufall_systeme` |
 | Draw suspense (Random Pick with sound) | `ziehung_spannung` |
 
 ### Input & language
@@ -5434,6 +5443,7 @@ does …") and it does not change with the language.
 | Controller test: shows every pressed button (since build 335) | `padtest` |
 | Pad buttons as in the OSD: automatic / ON / OFF (since build 434) | `pad_wie_osd` |
 | Swap confirm/cancel: ON/OFF | `swap_ok_back` |
+| Y button in lists: music / favorite | `y_favorit` |
 | Exit on the pad: automatic / L+R+Select+Start / L+R+L2+R2 (since build 396) | `pad_ausstieg` |
 
 ### Network & stream

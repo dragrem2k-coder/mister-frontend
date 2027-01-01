@@ -1603,6 +1603,10 @@ könnte, käme an die Einstellungen nicht mehr heran — und um die Datei
 von Hand zu löschen, bräuchte man SSH. Auch eine von Hand verstellte
 `/media/fat/frontend/hauptseite.json` kann es nicht ausblenden.
 
+**Auf einer neuen Karte** stehen seit Build 489 Arcade und die Sammlungen
+vor den Konsolen. Hast du Dragend schon benutzt, ändert sich an deiner
+Reihenfolge nichts.
+
 **Eine neu hinzugekommene Kategorie bleibt sichtbar.** Stellst du ein
 System dazu oder merkst einen Filter, erscheint es am Ende (vor
 „System") und kann von dort verschoben werden — es verschwindet nicht,
@@ -3936,6 +3940,12 @@ einen Favoriten setzen kann. Links in derselben Zeile läuft der Songtitel.
 Er behält Platz für 24 Zeichen; wird es dadurch eng, fällt erst
 „Y:Musik“ weg, dann „L2:Favorit“.
 
+**Y statt L2 für den Favoriten** (seit Build 489): Der Schalter *Y-Taste in
+Listen* unter *Eingabe & Sprache* tauscht die beiden in den Listen. Y setzt
+dann den Favoriten, L2 wechselt den Musiktitel, und die Legende zeigt es.
+Auf der Hauptseite bleibt Y bei der Musik. Select + Y (Ansicht),
+Select + L2 (Filter) und die Tastatur ändern sich nicht.
+
 **Nur auf HDMI.** Auf einer Röhre ist die Zeile 320 Punkte breit,
 davon gehen Uhr und Symbol ab — was bliebe, reicht für „A:Öf". Geprüft
 wird dabei nicht die Betriebsart, sondern der tatsächlich freie Platz:
@@ -5948,6 +5958,7 @@ passiert …"), und er ändert sich nicht mit der Sprache.
 | Controller-Test: zeigt jede gedrückte Taste (seit Build 335) | `padtest` |
 | Pad-Tasten wie im OSD: automatisch / AN / AUS (seit Build 434) | `pad_wie_osd` |
 | Bestätigen/Abbrechen tauschen: AN/AUS | `swap_ok_back` |
+| Y-Taste in Listen: Musik / Favorit | `y_favorit` |
 | Ausstieg am Pad: automatisch / L+R+Select+Start / L+R+L2+R2 (seit Build 396) | `pad_ausstieg` |
 
 ### Netzwerk & Stream

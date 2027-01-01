@@ -189,7 +189,7 @@ MODULE = {
     "zaparoo": "Zaparoo (NFC tags) - detect it, start it and show the "
         "ZapScript command (build 251)",
     "zeitmaschine": "The time machine (build 351)",
-    "zufallsauswahl": "Which systems does Zufalls-Zock (the random game draw) "
+    "zufallsauswahl": "Which systems does Random Pick (the random game draw) "
         "pick from? (build 354)",
     "stream_server": "Web overlay and settings page for OBS",
     "snac": "Beta: the buttons of a SNAC pad for the input display",
