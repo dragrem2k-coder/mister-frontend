@@ -344,6 +344,17 @@ if [ -d "$SRC_DIR/frontend/sysart" ]; then
         fi
     done
 fi
+# Build 499: die Geraetefotos fehlten hier bisher, dazu die eckigen Kacheln der
+# Hauptseite. Die Kacheln MIT Ueberschreiben, eigene Abzeichen liegen in
+# sysart/ und gehen vor (fe/kacheln.py).
+if [ -d "$SRC_DIR/frontend/sysart_foto" ]; then
+    mkdir -p "$FRONTEND_DIR/sysart_foto"
+    cp -rn "$SRC_DIR/frontend/sysart_foto/." "$FRONTEND_DIR/sysart_foto/" 2>/dev/null || true
+fi
+if [ -d "$SRC_DIR/frontend/sysart/eckig" ]; then
+    mkdir -p "$FRONTEND_DIR/sysart/eckig"
+    cp -f "$SRC_DIR"/frontend/sysart/eckig/* "$FRONTEND_DIR/sysart/eckig/" 2>/dev/null || true
+fi
 if [ -d "$SRC_DIR/frontend/sfx_source" ]; then
     # Quelldatei(en) fuer echte (statt prozedural erzeugte) SFX-Klaenge
     # (z.B. achievement.wav) - gleiches "nicht ueberschreiben"-Prinzip

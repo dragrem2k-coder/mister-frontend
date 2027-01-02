@@ -205,6 +205,11 @@ class Klient(object):
     def miniaturen_ende(self, neu):
         return self.json("POST", "/api/miniaturen_ende", {"neu": int(neu)})
 
+    def mini_neu(self, sk, namen):
+        """Build 499: einen Auftrag nur fuer diese Spiele."""
+        return self.json("POST", "/api/mini_neu", {"sys": sk, "namen":
+                                                   list(namen)})["nr"]
+
     # Cover
     def cover_stand(self, sk):
         return self.json("GET", "/api/cover_stand?sys=" + quote(sk),

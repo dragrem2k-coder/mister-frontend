@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Die Bilder fuer die Anleitung zum PC-Programm (Dragend PC 2.7).
+"""Die Bilder fuer die Anleitung zum PC-Programm (Dragend PC 2.8).
 
 Zeigt jede Seite des echten Programms mit erfundenen Beispieldaten und legt
 die Bilder nach docs/_anleitung_assets/pc_<seite>_<sprache>.png. Kein MiSTer,
@@ -9,7 +9,7 @@ customtkinter, und das Fenster muss kurz vorne liegen.
 
     python3 tools/bilder_pc.py de|en [Seite ...]
 
-Seiten: karte neu sd mister roms lesen laden erfolge town stream. "stream" laedt
+Seiten: karte neu sd mister roms lesen uebersicht laden erfolge town stream. "stream" laedt
 das Stream-Overlay des MiSTer und braucht unter Windows ein Ersatzmodul fuer
 fcntl im PYTHONPATH.
 """
@@ -103,10 +103,12 @@ class Klient(object):
         return [[n, n, "" if i in (3, 7, 9) else "pdf"]
                 for i, n in enumerate(sorted(TITEL))]
 
-    def docs_stand(self, _sk):
+    def docs_stand(self, sk):
+        # je System etwas anderes, das Super Nintendo bleibt wie in "laden"
+        v = list(NAMEN).index(sk) if sk in NAMEN else 0
         return {"frei": 41 * GB, "block": 131072, "gezeigt": True, "an": True,
-                "spiele": [[n, n, "" if i == 4 else "cbta"[:i % 5], ""]
-                           for i, n in enumerate(sorted(TITEL))]}
+                "spiele": [[n, n, "" if i == 4 else "cbta"[:(i + v) % 5], ""]
+                           for i, n in enumerate(sorted(TITEL)[:12 - v])]}
 
     def erfolge(self, neu=False):
         z = [(6, "SNES/Super Famicom", 5, 3, 7, ""),
@@ -253,7 +255,7 @@ for n, seite in (("sd", "sd"), ("mister", "lw"), ("roms", "rom"), ("lesen", "les
     if n == "town":
         app.tn_name.set("RetroFan")
     bild(n)
-if soll("laden"):
+if soll("laden") or soll("uebersicht"):
     # eine erfundene Sammlung, ohne Netz
     import io
     import dragend_pc_laden as LA
@@ -269,13 +271,13 @@ if soll("laden"):
         def __init__(self, sk):
             self.fehler = {}
             self.listen = {a: [LA.Eintrag(
-                a, n, LA.ENDUNGEN[a][0], "SNES/x", g + i * 7000, "", n)
+                a, n, LA.ENDUNGEN[a][0], sk + "/" + a, g + i * 7000, "", n)
                 for i, n in enumerate(TITEL) if (i + len(a)) % 6]
                 for a, g in zip(LA.ARTEN, (90000, 30000, 20000, 9000000))}
             self.zuordner = {a: LA.Zuordner(self.listen[a])
                              for a in LA.ARTEN}
     LA.Angebot, LA.holen = Angebot, lambda *_a, **_k: p.getvalue()
-    app.mister_build = 498
+    app.mister_build = 499
     app.ld_fenster(spiel=sorted(TITEL)[4])
     warten(lambda: app.ld["plan"])
     app.ld["sys"].set("Super Nintendo")
@@ -284,7 +286,17 @@ if soll("laden"):
     app.ld["arten"]["anleitung"].select()
     app._ld_knoepfe()
     ruhe(1.5)
-    bild("laden", app.ld["w"])
+    if soll("laden"):
+        bild("laden", app.ld["w"])
+    if soll("uebersicht"):
+        app.ld_ansicht(app.t["ue_alle"])
+        u = app.ld["ue"]
+        a = app._ue_art()
+        warten(lambda: app.ld["lauf"] is None and not u["liest"] and all(
+            a in z["erg"] or z["fehler"] for z in u["zeilen"]), 20)
+        app.ue_kreuz([z["sk"] for z in u["zeilen"]][:3], ("cover", "bild"))
+        ruhe(1.5)
+        bild("uebersicht", app.ld["w"])
     app.ld["w"].destroy()
     ruhe()
 if soll("stream"):

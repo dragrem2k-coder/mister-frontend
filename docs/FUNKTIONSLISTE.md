@@ -224,7 +224,7 @@ gerade geht.
 
 - `Hilfe / Übersicht`
 - `Vorführung`
-- `Dragend v5.5 - Build 498`
+- `Dragend v5.5 - Build 499`
 - `Geheimnisse`
 - `Mitwirkende`
 
@@ -380,6 +380,7 @@ rm      /media/fat/frontend/<name>     # loeschen = ausschalten
 - `konsole_mechanik_aus`
 - `maske_aus`
 - `menue_einfach`
+- `menue_liste`
 - `multidisc_aus`
 - `ordner_hinten`
 - `ordner_zahlen_aus`
@@ -504,12 +505,14 @@ Quelltext selbst beschrieben ist.
 - **filter** - Listenfilter nach Genre, Jahr, Spielerzahl und Entwickler (Build 142)
 - **game_state** - Persistenter Spielstatus pro Nutzer: Durchgespielt-Markierung, "Zuletzt gespielt", Favoriten, zuletzt tatsaechlich verwendete Core- Wahl pro Spiel
 - **gimmick** - Das Gimmick unter System -> Info: Invade-a-Load auf dem C64-Core (Build 329)
+- **glas** - Durchsichtige Flaechen und Schrift auf dem eigenen Hintergrundbild (Build 499)
 - **handy** - Die Handy-Seite: suchen und am Fernseher starten (Build 490). http://<MiSTer>:8090/handy, ein Teil der Verwaltung im Browser (fe/verwaltung.py)
 - **hauptseite** - Die Hauptseite selbst bestimmen - Reihenfolge und Sichtbarkeit der Kategorien (Build 250)
 - **hintergrund** - Ein eigenes Hintergrundbild statt der einfarbigen Flaeche (Build 235)
 - **hybride** - Die Kategorie "Hybrid & Ports" (Build 483)
 - **index_helfer** - Namensverzeichnisse auf dem zweiten Kern - die Seite des Frontends (Build 446)
 - **index_worker** - Der zweite Kern fuer die Namensverzeichnisse (Build 446)
+- **kacheln** - Gleich grosse Kacheln und freigestellte Geraetefotos fuer die Hauptseite (Build 499)
 - **kultboy** - Heft-Tests von kultboy.com (Build 350)
 - **ladebild** - Ladebildschirme je System (Build 383)
 - **ladeszene** - Ladebildschirme im Stil des Systems (Build 472)
@@ -517,6 +520,7 @@ Quelltext selbst beschrieben ist.
 - **menu_bild** - MiSTers Hintergrundbild in Dragend-Optik (Build 362)
 - **menue_ordnung** - Welcher Punkt des Systemmenues in welcher Gruppe steht (Build 468)
 - **messwerte** - Messwerte aus dem echten Betrieb (Build 343)
+- **mini_neu** - Miniaturen nur fuer ein paar Spiele, fuer Dragend PC (Build 499)
 - **miniaturen_hg** - Miniaturen im Hintergrund vorbereiten (Build 436)
 - **miniaturen_jpg** - Alte Miniaturen einmal auf JPG umstellen (Build 439)
 - **mister_favs** - MiSTers
@@ -564,6 +568,7 @@ Quelltext selbst beschrieben ist.
 - **startweg** - Der Startweg beim Einschalten: wie lange war MiSTers OSD zu sehen? (Build 362) NUTZERWUNSCH: "gibt es irgendeine Moeglichkeit, dass wenn ich den MiSTer starte, man nicht erst das normale OSD-Menue sieht, sondern unser Frontend ...
 - **stelle** - Sofort weiterspielen (Build 470): die Stelle merken, an der man aufhoert
 - **streamer** - Für Streamer: Tasten-Anzeige, Timer, Todeszähler und Chat-Abstimmung
+- **symbole** - Die kleinen Pixelbilder auf den Kacheln des Menues auf X (Build 499)
 - **system_texte** - Die Texte fuer "Das Systemmenue erklaert" (Build 357)
 - **system_texte_en** - Die englischen Texte fuer "Was macht das?" im Systemmenue (Build 462)
 - **town** - Dragend Town - Dragend schreibt in einen Discord-Kanal (Build 399)

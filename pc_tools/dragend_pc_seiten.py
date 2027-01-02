@@ -801,6 +801,11 @@ class Seiten(object):
                 self._cf_setzen("neu", None)
                 self._cf_holen()
 
+            def sagen(x):
+                if self.cf is cf and not cf["neu"]:
+                    cf["info"].configure(text=self.t[text] + " " + x)
+            self.minis_nach(k, cf["sys"], [cf["spiel"]["name"]], sagen)
+
         def fehler(e):
             if self.cf is cf:
                 cf["laeuft"] = False

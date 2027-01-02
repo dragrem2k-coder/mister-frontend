@@ -18,6 +18,7 @@ Oberflaeche abfragt (stand() liefert eine Kopie), und jeder anhaltbar:
 
 Ohne tkinter - laeuft so auch auf der Kommandozeile und in den Tests.
 """
+import json
 import os
 import queue
 import threading
@@ -232,6 +233,124 @@ class MiniaturLauf(_Lauf):
             self._plus("mini")
 
 
+class _NeuKlient(object):
+    """Der MiSTer, wie ihn MiniaturLauf braucht, aber mit dem kleinen
+    Auftrag nur fuer ein paar Spiele (fe/mini_neu.py, ab Build 499)."""
+
+    def __init__(self, klient):
+        self.k = klient
+
+    def miniaturen(self):
+        return self.k.json("GET", "/api/miniaturen?neu=1")
+
+    def teil(self, von, anzahl, pfade=False):
+        return self.k.json("POST", "/api/miniaturen_teil", {
+            "von": von, "anzahl": anzahl, "auftrag": "neu"})
+
+    def quelle(self, i):
+        return self.k.anfrage("GET", "/api/miniatur_quelle?neu=1&i=%d"
+                              % i)[1]
+
+    def miniatur_ablegen(self, i, k, daten):
+        r = self.k.anfrage("POST", "/api/miniatur?neu=1&i=%d&k=%s" % (i, k),
+                           bytes(daten))[1]
+        return json.loads(r.decode("utf-8"))["ergebnis"]
+
+    def miniaturen_ende(self, neu):
+        return self.k.json("POST", "/api/miniaturen_ende", {
+            "neu": int(neu), "auftrag": "neu"})
+
+
+def name_von(pfad):
+    """Wie Dragend das Spiel zu dieser Datei nennt."""
+    return os.path.splitext(str(pfad).replace("\\", "/").rsplit(
+        "/", 1)[-1])[0]
+
+
+class NeuMiniLauf(_Lauf):
+    """2.8: die Miniaturen zu Covern, die eben neu oder anders sind.
+
+    NUTZER: "wenn ich was nachlade oder aendere, sollten gleich die
+    Miniaturen mit erstellt werden."
+
+    was: [(System, [Namen])]. Ohne AB_BUILD am MiSTer, oder wenn dort gerade
+    gespielt wird, bleibt es beim Alten: Der MiSTer rechnet sie beim Ansehen
+    selbst ("spaeter" im Stand)."""
+
+    AB_BUILD = 499
+    WARTEN = 25.0                    # Sekunden ohne jede Regung
+    HAPPEN = 500
+    WENIG = 6                        # bis dahin lohnt kein zweiter Prozess
+
+    def __init__(self, klient, build, was, prozesse=None, stopp=None,
+                 schlaf=time.sleep, uhr=time.monotonic):
+        _Lauf.__init__(self)
+        self.klient, self.build, self.was = klient, build, list(was)
+        self.prozesse, self.schlaf, self.uhr = prozesse, schlaf, uhr
+        if stopp is not None:
+            self._stopp = stopp
+        self.mini = None
+        self._setzen(cover=0, cover_gesamt=0, neu=0, fehler=0, spaeter=False,
+                     sk="")
+
+    def stand(self):
+        d = _Lauf.stand(self)
+        if self.mini is not None:
+            m = self.mini.stand()
+            for n in ("neu", "fehler", "cover"):
+                d[n] += m[n]
+            d["cover_gesamt"] = m["cover_gesamt"]
+            d["meldungen"] = (d["meldungen"] + m["meldungen"])[
+                :MELDUNGEN_MAX]
+        return d
+
+    def _lauf(self):
+        if self.build < self.AB_BUILD:
+            self._setzen(spaeter=True)
+            return
+        for sk, namen in self.was:
+            namen = list(dict.fromkeys(namen))
+            for i in range(0, len(namen), self.HAPPEN):
+                if self._stopp.is_set():
+                    return
+                self._setzen(sk=sk)
+                if not self._ein(sk, namen[i:i + self.HAPPEN]):
+                    self._setzen(spaeter=True)
+                    return
+
+    def _ein(self, sk, namen):
+        """-> False: Der MiSTer kommt gerade nicht dazu."""
+        k = _NeuKlient(self.klient)
+        nr = self.klient.mini_neu(sk, namen)
+        ende = self.uhr() + self.WARTEN
+        while True:
+            st = k.miniaturen()
+            if st.get("nr") != nr:
+                return False         # ein anderer PC war schneller
+            if not st.get("angefordert"):
+                break
+            if self._stopp.is_set():
+                return True
+            if self.uhr() > ende:
+                return False
+            self.schlaf(0.25)
+        if not st.get("cover"):
+            return True              # alles schon da, oder kein Cover
+        m = MiniaturLauf(k, prozesse=0 if st["cover"] <= self.WENIG
+                         else self.prozesse)
+        m._stopp = self._stopp
+        self.mini = m
+        try:
+            m._lauf()
+        finally:
+            s, self.mini = m.stand(), None
+            for n in ("neu", "fehler"):
+                self._plus(n, s[n])
+            for x in s["meldungen"]:
+                self._melden(x)
+        return True
+
+
 # ---------------------------------------------------------------- Cover
 def dateien_sammeln(pfade, endungen=None):
     """[(datei, unterordner)] aus Dateien und Ordnern (Ordner rekursiv).
@@ -300,12 +419,29 @@ def ist_bild(daten):
 class CoverLauf(_Lauf):
     """[(datei, rom_pfad)] als Cover hochladen."""
 
-    def __init__(self, klient, sk, liste):
+    def __init__(self, klient, sk, liste, build=0):
         _Lauf.__init__(self)
         self.klient, self.sk, self.liste = klient, sk, list(liste)
+        self.build, self.mini = build, None
         self._setzen(gesamt=len(self.liste), fertig=0, neu=0, fehler=0)
 
+    def stand(self):
+        d, m = _Lauf.stand(self), self.mini
+        if m is not None:
+            d["mini"] = m.stand()
+        return d
+
     def _lauf(self):
+        da = []
+        try:
+            self._hoch(da)
+        finally:
+            if da:                   # 2.8: gleich die Miniaturen dazu
+                self.mini = NeuMiniLauf(self.klient, self.build,
+                                        [(self.sk, da)], stopp=self._stopp)
+                self.mini._lauf()
+
+    def _hoch(self, da):
         for datei, rom in self.liste:
             if self._stopp.is_set():
                 return
@@ -318,6 +454,7 @@ class CoverLauf(_Lauf):
                     raise Fehler("kein JPG/PNG")
                 self.klient.cover_hochladen(self.sk, rom, daten)
                 self._plus("neu")
+                da.append(name_von(rom))
             except PinNoetig:
                 raise
             except (Fehler, OSError) as x:

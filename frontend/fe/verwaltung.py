@@ -1632,6 +1632,7 @@ class Verwaltung(object):
         self.auftrag_fn = auftrag_fn
         self.mini = MiniaturAuftrag(auftrag_datei)
         self._auftrag_offen = False
+        self.mini_neu = None                # Build 499: fe/mini_neu.py
         # Build 389: PORT erst hier lesen, nicht als Vorgabewert - der
         # wird beim Laden des Moduls festgehalten, und die Adresse im
         # Menue (verwaltung_adresse()) liest PORT zur Laufzeit.
@@ -1926,6 +1927,14 @@ class Verwaltung(object):
             raise ValueError("Angaben ungueltig")
         return 200, "application/json", _j(PCE.spiel(nr, neu))
 
+    def _mini(self, neu):
+        """Der grosse Miniaturen-Auftrag oder der fuer ein paar Spiele."""
+        if not neu:
+            return self.mini
+        if self.mini_neu is None:
+            raise ValueError("nicht moeglich")
+        return self.mini_neu
+
     def _docs_lesen(self, pfad, q):
         """Build 498: fe/pc_docs.py."""
         from fe import pc_docs as PCDO
@@ -2026,6 +2035,8 @@ class Verwaltung(object):
                 return 200, "application/json", _j(b.bewertungen())
             if pfad == "/api/boxart_stand":
                 return 200, "application/json", _j(self.boxart.stand())
+            if pfad == "/api/miniaturen" and (q.get("neu") or [""])[0]:
+                return 200, "application/json", _j(self._mini(True).stand())
             if pfad == "/api/miniaturen":
                 st = self.mini.stand()
                 st["angefordert"] = self._auftrag_offen
@@ -2035,7 +2046,8 @@ class Verwaltung(object):
                     i = int((q.get("i") or [""])[0])
                 except ValueError:
                     raise ValueError("Eintrag unbekannt")
-                return 200, "application/octet-stream", self.mini.quelle(i)
+                return 200, "application/octet-stream", self._mini(
+                    (q.get("neu") or [""])[0]).quelle(i)
             if pfad == "/api/cover_bild":
                 c = b.cover_nach_name((q.get("sys") or [""])[0],
                                       (q.get("name") or [""])[0])
@@ -2101,7 +2113,8 @@ class Verwaltung(object):
             if groesse < 8 or groesse > MINI_MAX:
                 raise ValueError("Miniatur zu gross oder leer")
             daten = lesen(groesse)
-            erg = self.mini.ablegen(i, (q.get("k") or [""])[0], daten)
+            erg = self._mini((q.get("neu") or [""])[0]).ablegen(
+                i, (q.get("k") or [""])[0], daten)
             return 200, "application/json", _j({"ergebnis": erg})
         if pfad in PC_ABLAGEN:
             # Build 477: Sicherung von Dragend PC zurueck
@@ -2154,8 +2167,15 @@ class Verwaltung(object):
             return self._dateien_tun(pfad, k)
         if pfad == "/api/miniaturen_teil":
             return 200, "application/json", _j(
-                self.mini.teil(k.get("von"), k.get("anzahl"),
-                               pfade=k.get("pfade") is True))
+                self._mini(k.get("auftrag") == "neu").teil(
+                    k.get("von"), k.get("anzahl"),
+                    pfade=k.get("pfade") is True))
+        if pfad == "/api/mini_neu":
+            # Build 499: nur fuer die genannten Spiele
+            if not self.bestand.bekannt(k.get("sys")):
+                raise ValueError("unbekanntes System")
+            return 200, "application/json", _j({"nr": self._mini(
+                True).wuenschen(k["sys"], k.get("namen"))})
         if pfad == "/api/miniaturen_auftrag":
             if not self.auftrag_fn:
                 raise ValueError("Auftrag nicht moeglich")
@@ -2172,6 +2192,8 @@ class Verwaltung(object):
             return 200, "application/json", _j({"ok": True})
         if pfad == "/api/miniaturen_ende":
             n = k.get("neu")
+            if k.get("auftrag") == "neu":
+                self._mini(True).vergessen()
             self.log("Verwaltung: Miniaturen aus dem Browser: %s neu"
                      % (n if isinstance(n, int) else "?"))
             self.geaendert_fn("miniaturen")

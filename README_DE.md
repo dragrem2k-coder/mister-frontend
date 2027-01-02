@@ -12,7 +12,7 @@ Ein Spiele-Browser für den MiSTer FPGA: Boxart, Spielinfos, Gamepad- und
 Tastatursteuerung, Hintergrundmusik, CRT und HDMI gleichwertig. Reines
 Standard-Python, keine einzige zusätzliche Abhängigkeit auf dem MiSTer.
 
-**⬇ Am einfachsten mit dem PC:** [Dragend PC](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.7)
+**⬇ Am einfachsten mit dem PC:** [Dragend PC](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.8)
 laden, SD-Karte einstecken, *Dragend auf die Karte bringen* drücken. Die
 [Anleitung](docs/Dragend_mit_dem_PC.pdf) zeigt jeden Schritt, auch mit einer leeren Karte.
 
@@ -41,12 +41,19 @@ selbst ([Einzelheiten](#installieren-eine-datei-ein-klick)).
   <img src="screenshots/preview_18_weihnachten.png" width="280" alt="Weihnachts-Deko mit Schnee">
 </p>
 <p align="center">
+  <img src="screenshots/preview_22_menue_kacheln.png" width="280" alt="Das Menü auf X als Kacheln">
+  &nbsp;
+  <img src="screenshots/preview_23_erfolge.png" width="280" alt="Erfolge eines Spiels als Abzeichen">
+  &nbsp;
+  <img src="screenshots/preview_24_hintergrund.png" width="280" alt="Hauptseite mit eigenem Hintergrundbild">
+</p>
+<p align="center">
   <img src="screenshots/preview_20_systemmenue.png" width="420" alt="Das neu geordnete Systemmenü">
 </p>
 <p align="center">
   <img src="screenshots/preview_21_ladebilder.png" width="860" alt="Zehn Ladebildschirme im Stil der Systeme">
 </p>
-<p align="center"><sub>Hauptseite als Kachelwand, Spieleliste, Raster, Coverflow, Steckbrief, Dragend Town (Tafel und Town-Fenster), die Weihnachts-Deko, das Systemmenü und die zehn Ladebildschirme (dort steht das Cover des Spiels, hier ein erfundenes). Alle Bilder direkt aus dem Programmcode gerendert (<code>tools/screenshots_bauen.py</code>); Cover, Namen, Nachrichten und Spielstände sind Platzhalter.</sub></p>
+<p align="center"><sub>Hauptseite als Kachelwand, Spieleliste, Raster, Coverflow, Steckbrief, Dragend Town (Tafel und Town-Fenster), die Weihnachts-Deko, das Menü auf X, Erfolge, ein eigenes Hintergrundbild, das Systemmenü und die zehn Ladebildschirme (dort steht das Cover des Spiels, hier ein erfundenes). Alle Bilder direkt aus dem Programmcode gerendert (<code>tools/screenshots_bauen.py</code>); Cover, Namen, Nachrichten und Spielstände sind Platzhalter.</sub></p>
 
 ---
 
@@ -254,8 +261,8 @@ Mehr dazu im [Handbuch, Abschnitt 3b](docs/HANDBUCH.md#3b-dragend-osd-beta-build
 
 ### Zusatzprogramm für Windows: Dragend PC
 
-**[Dragend-PC.exe herunterladen](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.7)** – Dragend PC hat ein **eigenes
-Release** (*Dragend PC pc-v2.7*), getrennt von Dragend selbst: unter
+**[Dragend-PC.exe herunterladen](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.8)** – Dragend PC hat ein **eigenes
+Release** (*Dragend PC pc-v2.8*), getrennt von Dragend selbst: unter
 *Releases* das mit „pc-v“ im Namen. Eine einzelne Datei, ohne Installation.
 
 <p align="center">
@@ -378,7 +385,7 @@ Ein Muss ist Update All nicht: eigene Cover haben immer Vorrang.
 | **Für Streamer** | **Tasten-Anzeige** mit einem Pad im Stil des Systems, **Timer** und **Todeszähler** je Spiel, bedient am Handy oder am Pad, und der **Twitch-Chat** entscheidet im Zufalls-Zock, was gespielt wird |
 | **Uhrzeit** | MiSTer hat keine Batterieuhr; das Frontend holt die Zeit per SNTP, die Zeitzone stellst du einmal in halben Stunden ein |
 | **Miniaturen vorbereiten** | Cover einmalig vorberechnen, damit nichts mehr nachlädt |
-| **Dragend PC** | Zusatzprogramm für Windows: Dragend auf die SD-Karte bringen, eine neue Karte vorbereiten, Karte prüfen, Miniaturen am PC rechnen, Spielstände sichern (auch übers Netz), Cover tauschen, Cover- und ROM-Ordner hochladen, Dateien auf dem MiSTer verwalten, update_all starten, ROMs patchen, RetroAchievements ansehen, Cover, Screenshots, Titelbilder und Spielanleitungen für ein System oder ein einzelnes Spiel laden, Spielanleitungen lesen, das Stream-Overlay bedienen, Dragend Town, Statistik — [Download: eigenes Release pc-v2.7](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.7) (`pc_tools/`) |
+| **Dragend PC** | Zusatzprogramm für Windows: Dragend auf die SD-Karte bringen, eine neue Karte vorbereiten, Karte prüfen, Miniaturen am PC rechnen, Spielstände sichern (auch übers Netz), Cover tauschen, Cover- und ROM-Ordner hochladen, Dateien auf dem MiSTer verwalten, update_all starten, ROMs patchen, RetroAchievements ansehen, Cover, Screenshots, Titelbilder und Spielanleitungen für ein System oder ein einzelnes Spiel laden, Spielanleitungen lesen, das Stream-Overlay bedienen, Dragend Town, Statistik — [Download: eigenes Release pc-v2.8](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.8) (`pc_tools/`) |
 | **Dragend Town** | Chat und Post am Fernseher, seit Build 477 auch ohne Discord. Auf Wunsch in Discord melden, was du spielst, RA-Erfolge und Netplay-Suche; mit dem Town-Bot dazu eine Live-Tafel, Bestenlisten, die Tafel am Fernseher, Town-Fenster, Post und gemeinsame Wertungen (Town-Wertung, Meinungskasten, Geschmacksvergleich) (`town_bot/`). Am PC zeigt ein kleines Fenster, wer online ist, und man kann mitschreiben ([`pc_tools/`](pc_tools/README.md)) |
 | **Netplay** | Mit misternetplay übers Internet zusammen spielen (NES, SNES, Game Boy): Einrichten mit dem Pad über die Town oder per Script, offene Räume sehen und beitreten. Spiele verteilt Dragend nicht. [Anleitung für Mitspieler](docs/Dragend_Netplay_Mitspieler.pdf). |
 | **C-Modul** | `libdragend.so` rechnet die Bildskalierung 100-fach schneller. Optional; fehlt sie, rechnet Python weiter |

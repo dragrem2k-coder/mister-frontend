@@ -256,6 +256,7 @@ def cover_vorbereiten():
     os.makedirs(A.THUMB_CACHE_DIR, exist_ok=True)
     fm.SYSART_BASE = os.path.join(_REPO, "frontend", "sysart")
     A.SYSART_BASE = fm.SYSART_BASE
+    fm.KACHELN.BASIS = os.path.join(fm.SYSART_BASE, "eckig")
     # Build 314: der Fotosatz der neuen Hauptseiten. Ohne diese zwei
     # Zeilen zeigt das Bild die Abzeichen und behauptet damit etwas
     # anderes, als auf dem Geraet zu sehen ist.
@@ -612,6 +613,98 @@ def systemmenue_bild():
     speichern(f.fb, "preview_20_systemmenue.png")
 
 
+def _landschaft(fb):
+    """Ein gemaltes Hintergrundbild, fuer die Bilder von Build 499."""
+    from PIL import Image, ImageDraw
+    b, h = fb.width, fb.height
+    oben, unten = (44, 30, 92), (236, 132, 92)
+    im = Image.new("RGB", (1, h))
+    for y in range(h):
+        im.putpixel((0, y), tuple(o + (u - o) * y // h
+                                  for o, u in zip(oben, unten)))
+    im = im.resize((b, h))
+    z = ImageDraw.Draw(im)
+    z.ellipse((b * 62 // 100, h * 40 // 100, b * 78 // 100,
+               h * 40 // 100 + b * 16 // 100), fill=(255, 214, 140))
+    for farbe, tief, spitzen in (
+            ((110, 62, 112), 0.62, (0, 9, 3, 12, 1, 10, 4, 11, 0)),
+            ((66, 40, 88), 0.74, (6, 0, 10, 3, 12, 2, 7, 1, 9)),
+            ((28, 20, 48), 0.88, (0, 5, 2, 7, 1, 4, 0, 6, 3))):
+        punkte = [(b * i // (len(spitzen) - 1),
+                   int(h * (tief - s * 0.012)))
+                  for i, s in enumerate(spitzen)]
+        z.polygon([(0, h)] + punkte + [(b, h)], fill=farbe)
+    r, g, bl = im.split()
+    return Image.merge("RGBA", (bl, g, r, Image.new("L", im.size))).tobytes()
+
+
+def oberflaeche_bilder():
+    """Build 499: Menue als Kacheln, Erfolge als Abzeichen, eigenes
+    Hintergrundbild. Spielname, Erfolge und Icons sind erfunden."""
+    import random
+
+    def taste(*folge):
+        rest = list(folge)
+        return lambda timeout=None: rest.pop(0) if rest else "back"
+    alt = (fm.ra_enabled, fm.lookup_ra_progress, fm.BADGES,
+           fm.fetch_ra_game_achievements_cached)
+    fm.ra_enabled, fm.lookup_ra_progress = lambda: True, lambda *a: (41, 64)
+    try:
+        f = spieleliste(1920, 1080)
+        akt = ("spiel_info", "anleitung", "ra_showcase", "core_spiel",
+               "eigen", "favorite", "completed", "aehnlich", "verstecken",
+               "search", "filter", "buchstabe", "ansicht", "random")
+        satz = {"ra_showcase": "ctx_erfolge", "favorite": "ctx_fav_aus",
+                "completed": "ctx_done_an", "search": "ctx_suche",
+                "random": "ctx_zufall", "eigen": "ctx_eigen_aus"}
+        f.inp.read_action = taste()
+        f._wizard_choice("", [fm.t(satz.get(a, "ctx_" + a)) for a in akt],
+                         kacheln=list(akt), initial=2)
+        speichern(f.fb, "preview_22_menue_kacheln.png")
+
+        rnd = random.Random(5)
+        namen = ("First Steps", "Treasure Hunter", "Not a Scratch",
+                 "Against the Clock", "Secret Passage", "Grand Finale")
+
+        class Icons(object):
+            def fehlend(self, _n):
+                return []
+
+            def get(self, n):
+                r = random.Random(n)
+                a, c = ([r.randrange(40, 250) for _ in range(3)] + [255]
+                        for _ in range(2))
+                art = r.randrange(3)
+                raus = bytearray()
+                for y in range(64):
+                    for x in range(64):
+                        dx, dy = abs(x - 32), abs(y - 32)
+                        drin = (dx * dx + dy * dy < 480, dx + dy < 26,
+                                max(dx, dy) < 19)[art]
+                        raus += bytes(a if drin else c)
+                return 64, 64, bytes(raus)
+        fm.BADGES = Icons()
+        erf = [(namen[i % 6] + ("" if i < 6 else " %d" % (i // 6 + 1)),
+                "Finish the level without losing a single life.",
+                rnd.choice((5, 10, 25)), "b%d" % i, i < 41,
+                "2026-11-%02d 20:15:00" % (1 + i % 28) if i < 41 else None,
+                i < 30) for i in range(64)]
+        fm.fetch_ra_game_achievements_cached = lambda *a, **k: erf
+        f.inp.read_action = taste(*["right"] * 4)
+        f.draw_ra_showcase_screen("Chrono Trigger", 1)
+        speichern(f.fb, "preview_23_erfolge.png")
+    finally:
+        (fm.ra_enabled, fm.lookup_ra_progress, fm.BADGES,
+         fm.fetch_ra_game_achievements_cached) = alt
+    f = hauptseite(1920, 1080)
+    fm.glas_farbe_setzen()
+    f.fb.hintergrund_setzen(_landschaft(f.fb), "probe")
+    f.ansicht_haupt_setzen("raster")
+    f.cat_i = 2
+    f.draw()
+    speichern(f.fb, "preview_24_hintergrund.png")
+
+
 def main():
     os.makedirs(ZIEL, exist_ok=True)
     alte_bilder_weg()
@@ -773,6 +866,8 @@ def main():
     systemmenue_bild()
     print("  Weihnachts-Deko:")
     weihnachts_bild()
+    print("  Menue, Erfolge, Hintergrundbild (Build 499):")
+    oberflaeche_bilder()
 
     shutil.rmtree(_TMP, ignore_errors=True)
     print()

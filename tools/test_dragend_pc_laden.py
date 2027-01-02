@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(REPO, "pc_tools"))
 sys.path.insert(1, os.path.join(REPO, "frontend"))
 import dragend_pc_laden as L                             # noqa: E402
 import dragend_pc_netz as NETZ                           # noqa: E402
+import dragend_pc_uebersicht as UE                       # noqa: E402
 import fe.anleitung as ANL                               # noqa: E402
 import fe.art as ART                                     # noqa: E402
 import fe.namensindex as NIDX                            # noqa: E402
@@ -104,6 +105,11 @@ check("der Name auf der Karte", [L.zielname(*x) for x in (
                                            e("kof98")),
     ("(x)", e("(y)")))] == ["Spiel (USA).jpg", "King of Fighters '98.jpg",
                             "(x).jpg"])
+a, b = [(e("a"), "a.jpg"), (e("b"), "b.jpg")], [
+    (e("a"), "A.jpg"), (e("a", ordner="SNES/Artwork"), "a.jpg")]
+check("zwei Systeme, ein Ordner: jede Datei nur einmal",
+      UE.ohne_doppelte([("X", a), ("Y", b), ("Z", a[:1])])
+      == [("X", a), ("Y", b[1:])])
 check("Platz auf der Karte zaehlt ganze Bloecke", L.umfang(
     [(e("a"), "a"), (e("b"), "b")], 100) == (2, 20, 200)
     and L.umfang([(e("a"), "a")]) == (1, 10, 10))
@@ -184,7 +190,7 @@ def lauf(k, lader, n=40, art="anleitung"):
     p = [(L.Eintrag(art, "s%d" % i, ".pdf", "SNES/Manuals", 2,
                     hashlib.md5(b"ab").hexdigest(), "u%d" % i), "s%d.pdf" % i)
          for i in range(n)]
-    x = L.LadeLauf(k, "SNES", p, lader)
+    x = L.LadeLauf(k, [("SNES", p)], lader)
     x.starten()
     x.warten(20)
     return x.stand()
@@ -249,7 +255,7 @@ for sprache in [a for a in sys.argv[1:] if a in ("de", "en")] or ["de"]:
     for n, wert in erg.items():
         check("%s: %s" % (sprache, n), wert is True, wert)
     check("%s: alle Schritte gelaufen, ohne Meldung im Hintergrund"
-          % sprache, len(erg) >= 40 and "Traceback" not in r.stderr,
+          % sprache, len(erg) >= 70 and "Traceback" not in r.stderr,
           (len(erg), r.stderr[-1200:]))
 shutil.rmtree(W, ignore_errors=True)
 print("\n" + ("ALLES GRUEN" if not fehler else "FEHLER: %d" % len(fehler)))

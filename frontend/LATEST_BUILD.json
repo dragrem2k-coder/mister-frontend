@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-498",
-  "summary": "Mit Dragend PC 2.7 lädst du Cover, Screenshots, Titelbilder und Anleitungen gezielt: für ein System oder nur für ein Spiel. Es kommt nur dazu, was fehlt.",
-  "details": "BUILD 498. Im PC-Programm auf den Seiten Cover, ROMs und Anleitungen & Tests der Knopf „Bilder & PDFs …“. Die Dateien kommen aus denselben Sammlungen wie bei update_all. Vorhandenes bleibt, wie es ist. Dazu findet Dragend jetzt die Anleitungen für TurboGrafx-CD und Neo Geo CD."
+  "build_id": "2026-11-28-499",
+  "summary": "Neues Aussehen: Menü auf X als Kacheln, Erfolge als Abzeichen, eckige Kacheln auf der Hauptseite. Dein Hintergrundbild scheint durch Schrift und Karten. Dazu Dragend PC 2.8 mit Übersicht für alle Systeme.",
+  "details": "BUILD 499. Abschalten mit leeren Dateien in /media/fat/frontend: menue_liste (Listen statt Kacheln und Abzeichen), abzeichen_rund (runde Abzeichen), glas_aus (deckende Flächen). Dragend PC 2.8 rechnet zu neuen Covern gleich die Miniaturen."
 }

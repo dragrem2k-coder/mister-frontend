@@ -436,6 +436,12 @@ if [ -d "$SRC_DIR/frontend/sysart_foto" ]; then
     mkdir -p "$FRONTEND_DIR/sysart_foto"
     cp -rn "$SRC_DIR/frontend/sysart_foto/." "$FRONTEND_DIR/sysart_foto/" 2>/dev/null || true
 fi
+# Build 499: die eckigen Kacheln der Hauptseite. MIT Ueberschreiben, eigene
+# Abzeichen liegen in sysart/ und gehen vor (fe/kacheln.py).
+if [ -d "$SRC_DIR/frontend/sysart/eckig" ]; then
+    mkdir -p "$FRONTEND_DIR/sysart/eckig"
+    cp -f "$SRC_DIR"/frontend/sysart/eckig/* "$FRONTEND_DIR/sysart/eckig/" 2>/dev/null || true
+fi
 if [ -d "$SRC_DIR/frontend/sfx_source" ]; then
     mkdir -p "$FRONTEND_DIR/sfx_source"
     cp -rn "$SRC_DIR/frontend/sfx_source/." "$FRONTEND_DIR/sfx_source/" 2>/dev/null || true

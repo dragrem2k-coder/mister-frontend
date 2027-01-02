@@ -57,7 +57,10 @@ def _lesen(k, sk):
 # Art -> Frage an den MiSTer
 ARTEN = {"spiele": lambda k, sk: k.spiele(sk),
          "cover": lambda k, sk: k.cover_stand(sk),
-         "lesen": _lesen}
+         "lesen": _lesen,
+         # 2.8: was es an Bildern und Anleitungen gibt (dragend_pc_laden)
+         "docs": lambda k, sk: k.docs_stand(sk)}
+MIT_ANGABEN = ("cover", "docs")      # diese Listen sind ein dict
 
 TEXTE = {
     "de": {
@@ -157,7 +160,7 @@ class Merker(object):
                 with open(self._datei(key), encoding="utf-8") as f:
                     e = json.load(f)
                 if e["format"] != FORMAT or not isinstance(
-                        e["daten"], dict if key[1] == "cover" else list):
+                        e["daten"], dict if key[1] in MIT_ANGABEN else list):
                     return None
                 e["zeit"] = float(e["zeit"])
             except (OSError, ValueError, KeyError, TypeError):
@@ -188,9 +191,12 @@ class Merker(object):
         except OSError:
             pass                     # dann eben nur im Speicher
 
-    def vergessen(self, host=None, art=None, sk=None):
+    def vergessen(self, host=None, art=None, sk=None, docs=True):
         """Alles, was passt - None heisst: jeder MiSTer, jede Art, jedes
-        System."""
+        System. Cover und Anleitungen stehen auch in der Liste "docs", die
+        geht mit, ausser mit docs=False."""
+        if docs and art in ("cover", "lesen"):
+            self.vergessen(host, "docs", sk)
         with self.sperre:
             for key in set(self.d) | set(self.nr):
                 if host in (None, key[0]) and art in (None, key[1]) \
@@ -250,9 +256,14 @@ class Merker(object):
         def lesen(d):
             if not noch[0]:
                 d[:] = [x for x in d if x[0] != name]
+
+        def docs(d):
+            if not noch[0]:
+                d["spiele"] = [x for x in d["spiele"] if x[0] != name]
         self._aendern(host, "spiele", sk, spiele)
         self._aendern(host, "cover", sk, cover)
         self._aendern(host, "lesen", sk, lesen)
+        self._aendern(host, "docs", sk, docs)
 
     def cover_da(self, host, sk, name):
         """name hat jetzt ein Cover. Es gilt fuer alle Spiele, die so
@@ -262,6 +273,17 @@ class Merker(object):
             d["fehlend"] = [x for x in d["fehlend"] if x["name"] != name]
             d["mit"] += alt - len(d["fehlend"])
         self._aendern(host, "cover", sk, cover)
+
+        def docs(d):
+            for x in d["spiele"]:
+                if x[0] == name and "c" not in x[2]:
+                    x[2] += "c"
+        self._aendern(host, "docs", sk, docs)
+
+    def docs_da(self, host, sk, fn):
+        """Geladene Bilder und Anleitungen: fn traegt sie in die Spiele
+        ein."""
+        self._aendern(host, "docs", sk, lambda d: fn(d["spiele"]))
 
 
 # --------------------------------------------------------- Oberflaeche
@@ -386,9 +408,9 @@ class Merken(object):
         self._me_stand(seite, e["zeit"])
         zeigen(e["daten"])
 
-    def me_vergessen(self, art=None, sk=None, klient=None):
+    def me_vergessen(self, art=None, sk=None, klient=None, docs=True):
         if klient is not None or self.klient is not None:
-            self.merker.vergessen(self.me_host(klient), art, sk)
+            self.merker.vergessen(self.me_host(klient), art, sk, docs)
 
     def me_datei(self, klient, pfade):
         """Im Fenster "Dateien" hat sich an pfade etwas geaendert."""

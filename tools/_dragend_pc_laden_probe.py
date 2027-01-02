@@ -328,8 +328,8 @@ erg["zwei Fassungen, ein Bild"] = sorted(
             n for _e, n in d["plan"]["cover"]]
 # nur dieses Spiel
 vergessen, echt_v = [], app.me_vergessen
-app.me_vergessen = lambda art, sk, k_: (vergessen.append((art, sk)),
-                                        echt_v(art, sk, k_))
+app.me_vergessen = lambda art=None, sk=None, k_=None, docs=True: (
+    vergessen.append((art, sk)), echt_v(art, sk, k_, docs))
 d["k_spiel"].invoke()
 erg["waehrenddessen gesperrt"] = not an(d["k_start"]) and an(d["k_stopp"]) \
     and not an(d["sys"])
@@ -341,7 +341,7 @@ erg["alles fuer ein Spiel"] = fertig() and lies(
 erg["und sonst nichts"] = sum(len(f) for _o, _u, f in os.walk(
     DOCS)) == 5
 erg["sagt, wie viel"] = text(d["text"]).startswith(
-    T["ld_fertig"] % 4 + ". " + T["ld_mini"])
+    T["ld_fertig"] % 4 + ". " + T["ld_mini"]) or text(d["text"])
 erg["die gemerkten Listen werden neu gelesen"] = vergessen == [
     ("cover", "SNES"), ("lesen", "SNES")] or vergessen
 erg["Dragend erfaehrt es einmal"] = ausgaben == ["cover"] or ausgaben
@@ -461,6 +461,208 @@ erg["nie eine Zwischendatei uebrig"] = not [
     if n.endswith((".dragend_neu", ".tmp"))]
 erg["nur bekannte Adressen gefragt"] = all(u.startswith(L.ERLAUBT)
                                            for u in GEFRAGT)
+
+# ------------------------------------------- 2.8: alle Systeme auf einmal
+L.urllib.request.urlopen = urlopen
+NETZ_DA[url] = weg
+app.ld_angebote.clear()
+MINI = []
+
+
+class MiniNeu(object):
+    """Steht fuer fe/mini_neu.py, das hat seinen eigenen Test."""
+    def wuenschen(self, sk, namen):
+        MINI.append((sk, sorted(namen)))
+        return len(MINI)
+
+    def stand(self):
+        return {"da": True, "cover": 0, "nr": len(MINI),
+                "angefordert": False}
+
+
+v.mini_neu = MiniNeu()
+app.mister_build = 499
+for n in ("SNES/Artwork/Blitzigel (USA).jpg",
+          "SNES/Artwork/Hoshi no Pilot (Japan).jpg",
+          "SNES/Screenshots/Kletterheld (USA).png"):
+    os.remove(os.path.join(DOCS, *n.split("/")))
+GELESEN, echt_stand = [], k.docs_stand
+k.docs_stand = lambda sk: (GELESEN.append(sk), echt_stand(sk))[1]
+app.merker.vergessen()
+app.ld_fenster(app.rom_sys)
+d = app.ld
+u = d["ue"]
+erg["ohne Spiel kommt die Uebersicht"] = d["ansicht"] == "alle"
+
+
+def werte(sk):
+    return [str(x) for x in u["baum"].item(sk, "values")]
+
+
+def geprueft():
+    a = app._ue_art()
+    return warten(lambda: app.ld["lauf"] is None and not u["liest"] and all(
+        a in z["erg"] or z["fehler"] for z in u["zeilen"]))
+
+
+erg["geprueft, was eine Sammlung hat"] = geprueft() and sorted(
+    z["sk"] for z in u["zeilen"]) == ["ARCADE", "SNES"]
+erg["Zeile: was da ist und was dazukommt"] = werte("SNES") == [
+    "Super Nintendo", "7", "☐ 3 (+4)", "☐ 2 (+1)", "✓ 1", "✓ 3", ""] \
+    or werte("SNES")
+erg["eine Liste kam nicht: kein falscher Strich"] = werte("ARCADE")[
+    3:6] == ["?", "?", "–"] or werte("ARCADE")
+erg["nichts vorausgewaehlt"] = not u["kreuz"] and not an(u["k_start"]) \
+    and text(u["summe"]) == T["ue_leer"]
+bild("uebersicht_leer")
+
+
+class Klick(object):
+    """Ein Mausklick in die Mitte eines Felds."""
+    def __init__(self, sk, spalte):
+        u["baum"].see(sk)
+        root.update()
+        x, y, b, h = u["baum"].bbox(sk, spalte)
+        self.x, self.y = x + b // 2, y + h // 2
+
+
+app._ue_klick(Klick("SNES", "cover"))
+erg["ein Feld ankreuzen"] = u["kreuz"] == {("SNES", "cover")} \
+    and werte("SNES")[2] == "☑ 3 → 7" and an(u["k_start"]) or werte("SNES")
+vor, nach = [int(text(u["felder"]["cover", w])) for w in ("vor", "nach")]
+erg["unten vorher und nachher"] = (vor, nach) == (3 + 1, 7 + 1) or (vor, nach)
+erg["und der Platz"] = text(u["felder"]["frei", "vor"]) == PC.groesse(
+    frei[0]) and text(u["felder"]["frei", "nach"]) == PC.groesse(
+        frei[0] - 3 * 131072)
+app._ue_klick(Klick("SNES", "cover"))
+erg["noch ein Klick nimmt es weg"] = not u["kreuz"]
+app._ue_klick(Klick("SNES", "sys"))
+erg["Klick auf den Namen: die Zeile"] = u["kreuz"] == {
+    ("SNES", "cover"), ("SNES", "bild")} or u["kreuz"]
+app._ue_keins()
+app._ue_spalte("bild")
+erg["Ueberschrift: diese Art ueberall"] = u["kreuz"] == {("SNES", "bild")}
+app._ue_klick(Klick("SNES", "sys"))
+bild("uebersicht")
+d["bytes"].clear()
+gelesen = len(GELESEN)
+u["k_start"].invoke()
+erg["beim Laden gesperrt"] = not an(u["k_start"]) and an(u["k_stopp"]) \
+    and not an(u["k_neu"])
+erg["alles geladen"] = geprueft() and lies(
+    "SNES/Artwork/Blitzigel (USA).jpg") == BLAU and lies(
+    "SNES/Screenshots/Kletterheld (USA).png") == SCHIRM and lies(
+    "SNES/Artwork/Hoshi no Pilot (Japan).jpg") == GELB
+erg["nur die neuen Cover bekommen Miniaturen"] = MINI == [
+    ("SNES", ["Blitzigel (USA)", "Hoshi no Pilot (Japan)",
+              "Hoshi no Pilot (Japan) (Rev 1)"])] or MINI
+erg["danach stimmen die Zahlen"] = werte("SNES")[2:4] == [
+    "☑ 6 → 7", "✓ 3"] or werte("SNES")
+erg["wie am MiSTer"] = {x[0]: set(x[2]) for z in u["zeilen"]
+                        if z["sk"] == "SNES" for x in z["spiele"]} == {
+    x[0]: set(x[2]) for x in echt_stand("SNES")["spiele"]}
+weniger = frei[0] - u["frei"]
+erg["der Platz auf der Karte ist mitgerechnet"] = weniger == 3 * 131072 \
+    or weniger / 131072
+erg["dafuer liest er nicht neu"] = len(GELESEN) == gelesen or GELESEN
+app._ue_ansehen()
+erg["die Zeile einzeln ansehen"] = fertig() and d["ansicht"] == "ein" \
+    and d["sys"].get() == "Super Nintendo" and zeichen(
+        "Kaputt (USA)")[0] == "↓" and len(GELESEN) == gelesen
+# die ganze Sammlung
+app.ld_ansicht(T["ue_alle"])
+u["was"].set(T["ld_paket"])
+app._ue_umfang()
+erg["die ganze Sammlung"] = geprueft() and werte("ARCADE")[2].startswith(
+    "☐ 1 (+") and "→" in werte("SNES")[2] or (werte("ARCADE"), werte("SNES"))
+u["frei"] = L.RESERVE
+app._ue_knoepfe()
+erg["zu wenig Platz: gesperrt"] = not an(u["k_start"]) and "MB" in text(
+    u["summe"])
+# ein System geht schief, der Rest kommt trotzdem
+k.docs_stand = lambda sk: (_ for _ in ()).throw(NETZ.Fehler("kaputt", 500)) \
+    if sk == "SNES" else echt_stand(sk)
+u["was"].set(T["ld_meine"])
+app._ue_neu()
+erg["neu pruefen, eines geht schief"] = geprueft() and werte("SNES")[2] == T[
+    "ue_schief"] and werte("ARCADE")[2] != "" or (werte("SNES"),
+                                                  werte("ARCADE"))
+k.docs_stand = echt_stand
+d["w"].destroy()
+warten(lambda: False, 0.2)
+
+# ------------------------------------------- 2.8: das Menue mit Mausrad
+app.zeige("rom")
+m = app.rom_sys
+NAMEN = ["System %02d" % i for i in range(60)]
+GEWAEHLT = []
+m.configure(values=NAMEN, command=GEWAEHLT.append)
+m.set("System 30")
+root.update()
+
+
+class Rad(object):
+    y, char = 5, ""
+
+    def __init__(self, delta=0, char=""):
+        self.delta, self.char = delta, char
+
+
+m._open_dropdown_menu()
+root.update()
+b = m._liste
+erg["Menue: offen, Gewaehltes zu sehen"] = b.winfo_ismapped() == 1 \
+    and b.yview()[0] < 30.5 / 60 < b.yview()[1] and b.curselection() == (30,)
+erg["Menue: bleibt im Fenster"] = m._kasten.winfo_rooty() + m._kasten.\
+    winfo_height() <= root.winfo_rooty() + root.winfo_height() \
+    and m._kasten.winfo_rooty() >= root.winfo_rooty()
+if A.get("bilder"):
+    from PIL import ImageGrab
+    root.lift()
+    warten(lambda: False, 0.5)
+    x, y = root.winfo_rootx(), root.winfo_rooty()
+    ImageGrab.grab((x, y, x + root.winfo_width(), y + root.winfo_height()),
+                   all_screens=True).save(os.path.join(
+                       A["bilder"], "menue_%s.png" % A["sprache"]))
+vorher = b.yview()[0]
+m._rad(Rad(-120))
+root.update()
+runter = b.yview()[0]
+erg["Menue: nach dem Rad ist gewaehlt, was unter der Maus steht"] = \
+    b.curselection() == (b.nearest(5),) != (30,) or b.curselection()
+m._rad(Rad(120))
+root.update()
+erg["Menue: Mausrad"] = runter > vorher and abs(
+    b.yview()[0] - vorher) < 0.001
+m._weiter(1)
+for z in "system 5":
+    m._tippen(Rad(char=z))
+erg["Menue: tippen springt hin"] = b.curselection() == (50,)
+m._nimm()
+root.update()
+erg["Menue: gewaehlt und zu"] = GEWAEHLT == ["System 50"] \
+    and m.get() == "System 50" and m._kasten is None \
+    and not b.winfo_exists()
+m._open_dropdown_menu()
+app.cv_sys._open_dropdown_menu()
+erg["Menue: nur eines offen"] = m._kasten is None \
+    and app.cv_sys._kasten is not None
+app.cv_sys._open_dropdown_menu()
+m._open_dropdown_menu()
+m.configure(state="disabled")
+erg["Menue: gesperrt geht zu"] = m._kasten is None
+m.configure(state="normal")
+m._open_dropdown_menu()
+root.update()
+root.event_generate("<Button-1>", x=3, y=3)
+root.update()
+erg["Menue: Klick daneben"] = m._kasten is None and len(GEWAEHLT) == 1
+m.configure(values=["eins"])
+m._open_dropdown_menu()
+root.update()
+erg["Menue: ein einziger Eintrag"] = m._liste.size() == 1
+m.zu()
+m.configure(command=lambda _w: app.rom_system_neu())
 warten(lambda: False, 0.4)
 for s in ("cover", "lesen", "rom"):
     app.zeige(s)

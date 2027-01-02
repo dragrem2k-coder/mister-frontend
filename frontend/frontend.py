@@ -1304,6 +1304,14 @@ def apply_theme(name):
     import fe.framebuffer
     fe.framebuffer.C_BG = C_BG
     fe.framebuffer.C_TEXT = C_TEXT
+    glas_farbe_setzen()
+
+def glas_farbe_setzen():
+    """Build 499: Karten und Schrift auf dem eigenen Hintergrundbild sind
+    durchsichtig, siehe fe/glas.py."""
+    import fe.glas
+    fe.framebuffer.Framebuffer.glas_panel = (
+        C_PANEL if C_PANEL != C_BG and fe.glas.erlaubt() else None)
 
 def cycle_theme():
     """Zum naechsten Farbschema wechseln (der Reihe nach), speichert
@@ -1524,6 +1532,7 @@ def hintergrund_anwenden(fb, pfad_oder_rel=None, dim=None):
         pfad_oder_rel = hintergrund_lesen() if hintergrund_an() else ""
     if dim is None:
         dim = hintergrund_dim_lesen()
+    glas_farbe_setzen()
     if not pfad_oder_rel:
         return fb.hintergrund_setzen(None, None)
     pfad = pfad_oder_rel
@@ -1642,6 +1651,7 @@ if flaechen_c_enabled():
 import fe.filter as FILTER
 import fe.hauptseite as HS
 import fe.hybride as HYBRIDE   # Build 483, 485
+import fe.kacheln as KACHELN   # Build 499
 import fe.versteckt as VERSTECKT
 import fe.romwacht as ROMWACHT
 import fe.startweg as STARTWEG
@@ -2450,16 +2460,15 @@ class Frontend:
             _prewarm_art_dirs()) genutzt werden kann, ohne die
             Box-Groessen-Berechnung zu duplizieren."""
             try:
-                art_key = _category_art_key(name, syskey)
-                if not art_key:
+                pfad = self._kat_logo_pfad(name, syskey)
+                if not pfad:
                     return
                 L = self.layout_cats()
                 s, art_w, y0, oy = L["s"], L["art_w"], L["y0"], L["oy"]
                 y_max = self.fb.height - oy - 20 * s
                 box_h = max(20, y_max - y0)
                 pad = 6 * s
-                ART.get_scaled(os.path.join(SYSART_BASE, "%s.art" % art_key),
-                               art_w - 2 * pad, box_h)
+                ART.get_scaled(pfad, art_w - 2 * pad, box_h)
             except Exception:
                 pass   # Vorwaermen darf den Start nie zum Absturz bringen
 
@@ -5058,11 +5067,236 @@ class Frontend:
             return None
         wahl = self._wizard_choice(t("ctx_titel"),
                                    [e[0] for e in eintraege],
-                                   hint_key="choice_hint_plain")
+                                   hint_key="choice_hint_plain",
+                                   kacheln=[e[1] for e in eintraege])
         self._force_full_redraw = True
         if wahl is None:
             return None
         return eintraege[wahl][1]
+
+    # ------------------------------------------------ Build 499: Kacheln
+    # NUTZER: "menu b ist top und erfolge b". Das Menue auf X zeigt oben das
+    # Spiel und darunter je Aktion eine Kachel. Wer die Liste wiederhaben
+    # will, legt diese Datei an.
+    MENUE_LISTE = "/media/fat/frontend/menue_liste"
+    # Fertige Pixelbilder und Erfolgs-Icons. An der Klasse und nicht an self:
+    # Die Werte dort vergleicht der Roehrenprozess des Dragend-OSD.
+    _SYMBOL_BILDER = {}
+    _ERFOLG_ICONS = {}
+
+    def _kacheln_mass(self, n, hint):
+        """(Spalten, sichtbare Reihen, x0, y0, b, h, Abstand) fuer n
+        Kacheln. Auf HDMI passt alles auf eine Seite, auf der Roehre rollt
+        es reihenweise."""
+        W, H = self.fb.width, self.fb.height
+        s = _skala(W, H)
+        ox, oy = W * OVERSCAN_X // 100, H * OVERSCAN_Y // 100
+        breit = W - 2 * ox
+        luecke = 6 * s if W >= 640 else 4
+        if breit < 72 * 8 * s and W < 1280:
+            spalten = 3 if W > 300 else 2
+        else:
+            spalten = 4 if n <= 12 else 5 if n <= 20 else 6
+        y0 = oy + self._kopfband_hoehe() + (6 * s if W >= 640 else 5)
+        sc = s - 1 if s > 1 else 1
+        unten = H - oy - self._hinweis_hoehe(hint, sc) - 14 * s
+        reihen = -(-n // spalten)
+        klein = 24 + 16 if s == 1 else 12 * 2 * s + 16 * s
+        sicht = max(1, min(reihen, (unten - y0 + luecke) // (klein + luecke)))
+        b = (breit - (spalten - 1) * luecke) // spalten
+        h = min(64 * s, (unten - y0 - (sicht - 1) * luecke) // sicht)
+        return spalten, sicht, ox, y0, b, max(20, h), luecke
+
+    def _kopfband_hoehe(self):
+        W, H = self.fb.width, self.fb.height
+        return H * 18 // 100 if W >= 640 else 42
+
+    def _kopfband(self, titel, zeilen, cover=True, rechts=""):
+        """Oben das Spiel: Cover, Name und zwei Zeilen dazu, [(Text,
+        Farbe, kuerzerer Text)]. Ohne Spiel steht dort nur der Name."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        s = _skala(W, H)
+        ox, oy = W * OVERSCAN_X // 100, H * OVERSCAN_Y // 100
+        hoch = self._kopfband_hoehe()
+        kat = self.cats[self.cat_i][2] if getattr(self, "cats", None) else None
+        fb.rect(0, 0, W, oy + hoch, C_PANEL)
+        fb.rect(0, oy + hoch, W, max(1, s), accent_for(kat))
+        x, rand = ox, 2 * s
+        if cover:
+            try:
+                item = self._display_items()[self.item_i]
+                ch = hoch - 2 * rand
+                art, _spaeter = self._ansicht_cover(item, kat, ch, ch)
+                if art:
+                    aw, ah, pix = art
+                    self.blit(ox, oy + rand + (ch - ah) // 2 - s, aw, ah, pix)
+                    x = ox + aw + 8 * s
+            except Exception:                            # noqa: BLE001
+                LOG("Kopfband:\n" + traceback.format_exc())
+        breit = W - ox - x
+        y = oy + rand + s
+        platz = breit
+        if rechts:
+            gross = s + 1 if s > 1 else 1
+            platz -= (len(rechts) + 1) * 8 * gross
+            fb.text(W - ox - len(rechts) * 8 * gross, y, rechts, gross,
+                    C_TITLE, C_PANEL)
+        gross = s + 1 if s > 1 and len(titel) * 8 * (s + 1) <= platz else s
+        text = titel
+        if len(text) * 8 * gross > platz:
+            text = text[:max(1, platz // (8 * gross) - 1)] + "~"
+        fb.text(x, y, text, gross, C_TITLE, C_PANEL)
+        y += 8 * gross + 5 * s
+        for z, farbe, kurz in zeilen:
+            maxc = max(4, breit // (8 * s))
+            if kurz and len(z) > maxc:
+                z = kurz
+            fb.text(x, y, z if len(z) <= maxc else z[:maxc - 1] + "~", s,
+                    farbe, C_PANEL)
+            y += 12 * s
+        return x, y, breit
+
+    def _symbol(self, name, mal, farbe, grund):
+        """Ein Pixelbild als fertige Punkte, gemerkt."""
+        key = (name, mal, farbe, grund)
+        merk = Frontend._SYMBOL_BILDER
+        pix = merk.get(key)
+        if pix is None:
+            import fe.symbole as SYMBOLE
+            if len(merk) > 200:
+                merk.clear()
+            pix = merk[key] = SYMBOLE.pixel(
+                name, mal, bytes(self.fb.px(farbe)), bytes(self.fb.px(grund)))
+        return pix
+
+    def _menue_kopf(self):
+        """(Name, [(Text, gedimmt?, kurz)], mit Cover?) fuer das Menue auf X."""
+        kat = self.cats[self.cat_i] if getattr(self, "cats", None) else None
+        if kat is None:
+            return t("ctx_titel"), (), False
+        sys_name = system_display_name(kat[2]) if kat[2] else kat[0]
+        items = self._display_items() if self.page == 1 else None
+        item = items[self.item_i] if items else None
+        if item is None:
+            return sys_name, ((t("ctx_titel"), 1, ""),), False
+        name = str(item[0])
+        if item[1] != "game":
+            return name.rstrip("/"), ((sys_name, 0, ""),
+                                      (t("ctx_titel"), 1, "")), False
+        sk = self._item_syskey(item, kat[2])
+        meta = get_meta(sk, item[0]) or {}
+        teile = [system_display_name(sk) if sk else sys_name,
+                 str(meta.get("year") or "").strip(),
+                 FILTER.genre_kurz(str(meta.get("genre") or "").strip())
+                 if meta.get("genre") else ""]
+        unten, kurz = [], ""
+        sek = int(((load_playtime() or {}).get(item[0]) or {}).get(
+            "seconds") or 0)
+        if sek > 0:
+            unten.append(t("kopf_gespielt", _format_seconds_short(sek)))
+        ra = lookup_ra_progress(getattr(self, "_ra_lookup", None) or {},
+                                item[0], sk) if ra_enabled() else None
+        if ra and ra[1]:
+            unten.append(t("kopf_erfolge", ra[0], ra[1]))
+            if sek > 0:
+                kurz = t("kopf_kurz", _format_seconds_short(sek), *ra[:2])
+        return name, ((" - ".join(x for x in teile if x), 0,
+                       " - ".join(x for x in teile[:2] if x)),
+                      ("   ".join(unten) or t("ctx_titel"), 1, kurz)), True
+
+    def _menue_kacheln(self, texte, aktionen, an, initial=0):
+        """Ein Kontextmenue als Kacheln. texte: der ganze Satz je Aktion,
+        an: Aktionen, die gerade eingeschaltet sind (Favorit). Liefert wie
+        _wizard_choice() den Index oder None."""
+        try:
+            kopf = self._menue_kopf()
+        except Exception:                                # noqa: BLE001
+            LOG("Kopf des Menues:\n" + traceback.format_exc())
+            kopf = (t("ctx_titel"), (), False)
+        punkte = tuple((a, x, a in an) for a, x in zip(aktionen, texte))
+        n, wahl, oben = len(punkte), initial, 0
+        while True:
+            sp, sicht = self._kacheln_mass(n, t("kachel_hint"))[:2]
+            reihe = wahl // sp
+            oben = max(0, min(oben, reihe))
+            if reihe >= oben + sicht:
+                oben = reihe - sicht + 1
+            self._menue_kacheln_zeichnen(kopf, punkte, wahl)
+            act = self.inp.read_action()
+            if act == "left":
+                wahl = (wahl - 1) % n
+            elif act == "right":
+                wahl = (wahl + 1) % n
+            elif act in ("up", "down"):
+                # Die letzte Reihe ist oft kuerzer: dann auf ihr letztes
+                # Feld, und am Rand herum wie in der Liste bisher
+                reihen = -(-n // sp)
+                reihe = (reihe + (1 if act == "down" else -1)) % reihen
+                wahl = min(n - 1, reihe * sp + wahl % sp)
+            elif act == "ok":
+                return wahl
+            elif act in ("back", "exit"):
+                return None
+
+    def _menue_kacheln_zeichnen(self, kopf, punkte, wahl):
+        """Die ganze Seite. Nur nach den Angaben, denn unter dem Dragend-OSD
+        malt sie der Roehrenprozess damit noch einmal."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        s = _skala(W, H)
+        sc = s - 1 if s > 1 else 1
+        hint = t("kachel_hint")
+        kat = self.cats[self.cat_i][2] if getattr(self, "cats", None) else None
+        akzent = accent_for(kat)
+        fb.clear(C_BG)
+        titel, zeilen, cover = kopf
+        self._kopfband(titel, [(z, C_DIM if leise else akzent, kurz)
+                               for z, leise, kurz in zeilen], cover)
+        sp, sicht, x0, y0, b, h, luecke = self._kacheln_mass(
+            len(punkte), hint)
+        oben = max(0, wahl // sp - sicht + 1)
+        hell = tuple(min(255, c + 12) for c in C_PANEL)
+        mal = max(1, min((h - (15 if s == 1 else 21) * s) // 12, b // 20))
+        rand = max(1, s)
+        for i in range(oben * sp, min(len(punkte), (oben + sicht) * sp)):
+            aktion, _text, an = punkte[i]
+            x = x0 + i % sp * (b + luecke)
+            y = y0 + (i // sp - oben) * (h + luecke)
+            sel = i == wahl
+            grund = hell if sel else C_PANEL
+            if sel:
+                fb.rect_rounded(x - rand, y - rand, b + 2 * rand,
+                                h + 2 * rand, akzent, 4 * s)
+            fb.rect_rounded(x, y, b, h, grund, 3 * s)
+            g = 12 * mal
+            frei = h - g - 8 * s
+            self.blit(x + (b - g) // 2, y + frei * 2 // 5, g, g,
+                      self._symbol(aktion, mal, C_TITLE if sel else akzent,
+                                   grund))
+            name = t("kachel_" + aktion)
+            maxc = b // (8 * s)
+            if len(name) > maxc:
+                name = name[:max(1, maxc - 1)] + "~"
+            fb.text(x + (b - len(name) * 8 * s) // 2,
+                    y + h - 8 * s - max(2, frei // 5), name, s,
+                    C_TITLE if sel else C_TEXT, grund)
+            if an:
+                # eingeschaltet, also schon Favorit oder durchgespielt
+                fb.rect(x + b - 8 * s, y + 4 * s, 4 * s, 4 * s, C_RA_HARDCORE)
+        reihen = -(-len(punkte) // sp)
+        y = H - H * OVERSCAN_Y // 100 - self._hinweis_hoehe(
+            hint, sc) - 9 * s
+        satz = punkte[wahl][1]
+        seite = t("kachel_mehr", wahl + 1, len(punkte)) \
+            if reihen > sicht else ""
+        maxc = max(8, (W - 2 * x0) // (8 * s) - len(seite) - 1)
+        fb.text(x0, y, satz if len(satz) <= maxc else satz[:maxc - 1] + "~",
+                s, C_TEXT, C_BG)
+        if seite:
+            fb.text(W - x0 - len(seite) * 8 * s, y, seite, s, C_DIM, C_BG)
+        self._hinweis_unten(hint, sc)
+        fb.flip()
 
     def _erfolge_moeglich(self, markiert):
         """Steht "Erfolge" im Kontextmenue (Build 494)? Nur mit
@@ -13543,9 +13777,8 @@ class Frontend:
         # Systemfarbe ist entfallen (siehe unten). Die Akzentfarbe
         # steuert weiterhin die Zeilenmarkierung links - nur hier nicht
         # mehr.
-        art_key = _category_art_key(name, syskey)
-        art = ART.get_scaled(os.path.join(SYSART_BASE, "%s.art" % art_key),
-                             art_w - 2 * pad, box_h) if art_key else None
+        pfad = self._kat_logo_pfad(name, syskey)
+        art = ART.get_scaled(pfad, art_w - 2 * pad, box_h) if pfad else None
         if art:
             aw, ah, pix = art
             ax = x0 + pad + max(0, (art_w - 2 * pad - aw) // 2)
@@ -13611,12 +13844,17 @@ class Frontend:
             if not (karte_erhalten and self._artbox_karte == karte):
                 if karte_erhalten:
                     self._artbox_raeumen(flaeche)
-                fb.karte_mit_schatten(ax - kpad, ay - kpad,
-                                      aw + 2 * kpad, ah + 2 * kpad,
-                                      3 * s, C_PANEL, fb._darken(C_BG, 0.55),
-                                      4 * s, hintergrund_rgb=C_BG)
+                if not self._kat_eckig(self.cat_i):
+                    fb.karte_mit_schatten(ax - kpad, ay - kpad,
+                                          aw + 2 * kpad, ah + 2 * kpad,
+                                          3 * s, C_PANEL,
+                                          fb._darken(C_BG, 0.55),
+                                          4 * s, hintergrund_rgb=C_BG)
             self._artbox_karte = karte
-            self.blit(ax, ay, aw, ah, pix)
+            if self._kat_eckig(self.cat_i):
+                KACHELN.kachel(fb, ax, ay, aw, ah, art, s)
+            else:
+                self.blit(ax, ay, aw, ah, pix)
         else:
             # Kein Abzeichen: der Platzhalter kommt an dieselbe Stelle.
             # Lag dort eben noch eine Karte, steht ihr Rand seitlich
@@ -14566,8 +14804,9 @@ class Frontend:
         sp = platz % geo["spalten"]
         ze = platz // geo["spalten"]
         kx = geo["ox"] + sp * (geo["kachel_b"] + geo["abstand"])
-        ky = geo["oben"] + ze * (geo["kachel_h"] + geo["abstand"])
-        rand = 3 * geo["s"]
+        ky = geo["oben"] + ze * (geo["kachel_h"]
+                                 + geo.get("abstand_y", geo["abstand"]))
+        rand = 3 * geo["s"] + geo.get("wachs", 0)
         return (kx - rand, ky - rand,
                 geo["kachel_b"] + 2 * rand, geo["kachel_h"] + 2 * rand)
 
@@ -16200,6 +16439,87 @@ class Frontend:
             self._sysart_foto_cache = namen
         return namen
 
+    def _quadrat_namen(self):
+        """Welche Kategorien haben eine eckige Kachel? (Build 499, siehe
+        fe/kacheln.py). Einmal gelesen, aus demselben Grund wie die Fotos."""
+        namen = getattr(self, "_quadrat_cache", None)
+        if namen is None or namen[0] != (KACHELN.BASIS, SYSART_BASE):
+            namen = self._quadrat_cache = (
+                (KACHELN.BASIS, SYSART_BASE), KACHELN.namen(SYSART_BASE))
+        return namen[1]
+
+    def _glas_an(self):
+        """Liegt ein eigenes Bild hinter durchsichtigen Karten?"""
+        return (self.fb.hintergrund is not None
+                and self.fb.glas_panel is not None)
+
+    def _bild_frei(self, i, x, y, art, foto=True):
+        """Ein Kategoriebild auf einer Karte: das Foto ohne seinen Kasten,
+        die Kachel mit runden Ecken. Ohne Umriss wie bisher das ganze."""
+        aw, ah, pix = art
+        pfad = self._kat_logo_pfad(self.cats[i][0], self.cats[i][2], foto)
+        ordner = os.path.dirname(pfad or "")
+        teile = None
+        if ordner == KACHELN.BASIS:
+            teile = KACHELN.runde_teile(self.fb, aw, ah, 0, max(2, aw // 14))
+        elif ordner == SYSART_FOTO_BASE and self._glas_an():
+            teile = KACHELN.foto_teile(pfad, aw, ah)
+        if teile is None or not KACHELN.malen(self.fb, x, y, aw, ah, pix,
+                                              teile):
+            self.blit(x, y, aw, ah, pix)
+
+    def _kat_raster_geo(self, KL):
+        """Build 499: das Raster der Hauptseite. Mit den eckigen Kacheln sind
+        sie quadratisch und haben Luft dazwischen, damit das Hintergrundbild
+        zu sehen ist. Ohne sie gilt raster_geometrie() wie bisher."""
+        geo = self.raster_geometrie(KL)
+        if not self._quadrat_namen():
+            return geo
+        fb, s = self.fb, geo["s"]
+        ox = geo["rand_ox"]
+        hd = fb.width >= 1280
+        breite = fb.width - 2 * ox
+        hoehe = geo["unten"] - geo["oben"]
+        zeilen = geo["zeilen"]
+        spalten = geo["spalten"] + (1 if hd else 0)
+        lichte = 6 * s + (6 * s if hd else 0)
+        kante = max(8, min(geo["cov_b"], breite * 84 // 100 // spalten,
+                           (breite - (spalten - 1) * lichte) // spalten,
+                           (hoehe - (zeilen - 1) * lichte) // zeilen))
+        dx = lichte if spalten < 2 else max(lichte, min(
+            kante // 3, (breite - spalten * kante) // (spalten - 1)))
+        dy = lichte if zeilen < 2 else max(lichte, min(
+            kante * 2 // 5, (hoehe - zeilen * kante) // (zeilen - 1)))
+        geo = dict(geo)
+        geo.update({
+            "spalten": spalten, "kachel_b": kante, "kachel_h": kante,
+            "cov_b": kante, "cov_h": kante, "abstand": dx, "abstand_y": dy,
+            "wachs": 3 * s if hd else 0,
+            "ox": ox + max(0, (breite - spalten * kante
+                               - (spalten - 1) * dx) // 2),
+            "oben": geo["oben"] + max(0, (hoehe - zeilen * kante
+                                          - (zeilen - 1) * dy) // 2)})
+        return geo
+
+    def _kat_galerie_geo(self, KL):
+        """Dasselbe fuer die Galerie: das grosse Bild und die Leiste
+        quadratisch statt hochkant (Build 499)."""
+        geo = self.galerie_geometrie(KL)
+        if not self._quadrat_namen():
+            return geo
+        geo = dict(geo)
+        frei = (geo["gross_h"] - geo["gross_b"]) // 2
+        if frei > 0:
+            geo["gross_h"] = geo["gross_b"]
+            geo["oben"] += frei
+            if geo["text_y"] < geo["oben"]:
+                geo["text_y"] += frei
+        frei = (geo["klein_h"] - geo["klein_b"]) // 2
+        if frei > 0:
+            geo["klein_h"] = geo["klein_b"]
+            geo["leiste_y"] += frei
+        return geo
+
     def _kat_logo(self, i, bw, bh, foto=False):
         """(Bild, nur_verzoegert) fuer das Abzeichen einer Kategorie.
 
@@ -16241,6 +16561,8 @@ class Frontend:
         basis = SYSART_BASE
         if foto and art_key in self._sysart_foto_namen():
             basis = SYSART_FOTO_BASE
+        elif art_key in self._quadrat_namen():
+            basis = KACHELN.BASIS
         return os.path.join(basis, "%s.art" % art_key)
 
     def _gimmick_starten(self):
@@ -16308,18 +16630,43 @@ class Frontend:
         fx, fy, fw, fh = self._kachel_feld(geo, platz)
         if freiraeumen:
             self._restore_row_bg(fx, fy, fw, fh)
-        kx, ky = fx + 3 * s, fy + 3 * s
+        wachs = geo.get("wachs", 0)
+        kx, ky = fx + 3 * s + wachs, fy + 3 * s + wachs
         cov_b, cov_h = geo["cov_b"], geo["cov_h"]
         name, _node, syskey = self.cats[i]
+        art, verzoegert = self._kat_logo(i, cov_b, cov_h)
+        if self._kat_eckig(i) and (art or verzoegert):
+            self._kat_kachel(kx, ky, cov_b, cov_h, art, markiert,
+                             accent_for(syskey), s, wachs)
+            return
         if markiert:
             self._kachel_rahmen(kx, ky, cov_b, cov_h, accent_for(syskey), s)
-        art, verzoegert = self._kat_logo(i, cov_b, cov_h)
         if art:
             aw, ah, pix = art
             self.blit(kx + max(0, (cov_b - aw) // 2),
                       ky + max(0, (cov_h - ah) // 2), aw, ah, pix)
         elif not verzoegert:
             self._kachel_platzhalter(kx, ky, cov_b, cov_h, name, s, markiert)
+
+    def _kat_eckig(self, i):
+        """Kommt das Abzeichen dieser Kategorie aus dem eckigen Satz?"""
+        return _category_art_key(self.cats[i][0], self.cats[i][2]) \
+            in self._quadrat_namen()
+
+    def _kat_kachel(self, x, y, b, h, art, markiert, akzent, s, wachs=0):
+        """Eine eckige Kachel samt Markierung (Build 499)."""
+        if markiert:
+            # Hinter den runden Ecken der Kachel steht die Farbe des Rahmens
+            r = max(2, b // 14)
+            gx, gy, gb, gh = (x - wachs, y - wachs, b + 2 * wachs,
+                              h + 2 * wachs)
+            self.fb.rect_viele(((gx, gy, r, r), (gx + gb - r, gy, r, r),
+                                (gx, gy + gh - r, r, r),
+                                (gx + gb - r, gy + gh - r, r, r)), akzent)
+        KACHELN.kachel(self.fb, x, y, b, h, art, s, wachs if markiert else 0)
+        if markiert:
+            self._kachel_rahmen(x - wachs, y - wachs, b + 2 * wachs,
+                                h + 2 * wachs, akzent, s)
 
     def _kat_name_zeichnen(self, geo):
         fb = self.fb
@@ -16385,7 +16732,7 @@ class Frontend:
         Ansicht; die Liste zeigt dort je nach Aufloesung 9 bis 16."""
         fb = self.fb
         KL = self.kat_layout()
-        geo = self.raster_geometrie(KL)
+        geo = self._kat_raster_geo(KL)
         proseite = max(1, geo["spalten"] * geo["zeilen"])
         self.cats_visible = proseite
         self._kat_raster_spalten = geo["spalten"]
@@ -16479,7 +16826,7 @@ class Frontend:
         nirgends auf der Hauptseite."""
         fb = self.fb
         KL = self.kat_layout()
-        geo = self.galerie_geometrie(KL)
+        geo = self._kat_galerie_geo(KL)
         s, ox = geo["s"], geo["ox"]
         gesamt = len(self.cats)
         proleiste = max(1, (fb.width - 2 * ox)
@@ -16545,19 +16892,23 @@ class Frontend:
                     and _ax0 + _aw0 <= fb.width
                     and _ay0 + _ah0 <= fb.height):
                 _g_luecke = (_ax0, _ay0, _aw0, _ah0)
-        fb.karte_mit_schatten(gx - pad, oben - pad, gb + 2 * pad,
-                              gh + 2 * pad, 3 * s, C_PANEL,
-                              fb._darken(C_BG, 0.55), 4 * s,
-                              aussparen=_g_luecke,
-                              hintergrund_rgb=C_BG)
-        if art:
+        eckig = self._kat_eckig(self.cat_i) and (art or verzoegert)
+        if eckig:
+            KACHELN.kachel(fb, gx, oben, gb, gh, art, s)
+        else:
+            fb.karte_mit_schatten(gx - pad, oben - pad, gb + 2 * pad,
+                                  gh + 2 * pad, 3 * s, C_PANEL,
+                                  fb._darken(C_BG, 0.55), 4 * s,
+                                  aussparen=_g_luecke,
+                                  hintergrund_rgb=C_BG)
+        if art and not eckig:
             aw, ah, pix = art
             ax = gx + max(0, (gb - aw) // 2)
             ay = oben + max(0, (gh - ah) // 2)
             self.blit(ax, ay, aw, ah, pix)
             fb.rect(ax - 2 * s, ay - 2 * s, aw + 4 * s, 2 * s, akzent)
             fb.rect(ax - 2 * s, ay + ah, aw + 4 * s, 2 * s, akzent)
-        elif not verzoegert:
+        elif not verzoegert and not eckig:
             self._zeichne_kein_artwork(gx, oben, gb, gh, s)
 
         # Quer rechts daneben, hochkant darunter - dieselbe Rechnung
@@ -16636,9 +16987,13 @@ class Frontend:
             if freiraeumen:
                 d = 3 * s
                 self._restore_row_bg(x - d, ly - d, kb + 2 * d, kh + 2 * d)
+            klein, klein_verzoegert = self._kat_logo(idx, kb, kh)
+            if self._kat_eckig(idx) and (klein or klein_verzoegert):
+                self._kat_kachel(x, ly, kb, kh, klein, idx == self.cat_i,
+                                 akzent, s)
+                return
             if idx == self.cat_i:
                 self._kachel_rahmen(x, ly, kb, kh, akzent, s)
-            klein, klein_verzoegert = self._kat_logo(idx, kb, kh)
             if klein:
                 aw, ah, pix = klein
                 self.blit(x + max(0, (kb - aw) // 2),
@@ -17059,16 +17414,17 @@ class Frontend:
         bx, by = kx + pad, ky + pad
         name, _node, syskey = self.cats[i]
         art, verzoegert = self._kat_logo(i, bb, bh, foto=True)
-        luecke = self._kat_bild_luecke(art, bx, by, bb, bh)
+        luecke = None if self._glas_an() else self._kat_bild_luecke(
+            art, bx, by, bb, bh)
         fb.karte_mit_schatten(kx, ky, kb, kh, 2 * s, C_PANEL,
                               fb._darken(C_BG, 0.55), 3 * s,
                               aussparen=luecke, hintergrund_rgb=C_BG)
         if markiert:
             self._kachel_rahmen(kx, ky, kb, kh, accent_for(syskey), s)
         if art:
-            aw, ah, pix = art
-            self.blit(bx + max(0, (bb - aw) // 2),
-                      by + max(0, (bh - ah) // 2), aw, ah, pix)
+            aw, ah, _pix = art
+            self._bild_frei(i, bx + max(0, (bb - aw) // 2),
+                            by + max(0, (bh - ah) // 2), art)
         elif not verzoegert:
             self._kachel_platzhalter(bx, by, bb, bh, name, s, markiert)
         # --- Beschriftung. bg=C_PANEL ist Pflicht und nicht Geschmack:
@@ -17217,15 +17573,24 @@ class Frontend:
         bild_h = max(10 * s, ph - 2 * pad - text_soll)
         text_y = oben + pad + bild_h + 4 * s
         text_h = max(8 * s, oben + ph - pad - text_y)
+        bild_x, bild_y = px + pad, oben + pad
+        if self._glas_an():
+            # Build 499: das Bild auf einer eigenen kleinen Karte, daneben
+            # bleibt der Hintergrund frei. Die Fotos sind 4:3
+            bild_y = oben + 4 * s
+            bild_h = max(10 * s, text_y - 14 * s - bild_y)
+            schmal = min(bild_b, bild_h * 4 // 3)
+            bild_x += (bild_b - schmal) // 2
+            bild_b = schmal
         return {"s": s, "tn": tn, "ox": ox, "oben": oben, "unten": unten,
                 "lw": lw, "zh": zh, "zeilen": zeilen,
                 "px": px, "py": oben, "pw": pw, "ph": ph, "pad": pad,
-                "bild_x": px + pad, "bild_y": oben + pad,
+                "bild_x": bild_x, "bild_y": bild_y,
                 "bild_b": bild_b, "bild_h": bild_h,
                 "kasten_h": kasten_h,
                 "text_x": px + pad, "text_y": text_y,
                 "text_b": pw - 2 * pad, "text_h": text_h,
-                "felder": ((px + pad, oben + pad, bild_b, bild_h),
+                "felder": ((bild_x, bild_y, bild_b, bild_h),
                            (px + pad, text_y, pw - 2 * pad, text_h))}
 
     def _dash_zeile_zeichnen(self, geo, platz, i, markiert, freiraeumen):
@@ -17235,10 +17600,16 @@ class Frontend:
         x = geo["ox"]
         y = geo["oben"] + platz * geo["zh"]
         lw, zh = geo["lw"], geo["zh"]
-        if freiraeumen:
+        glas = self._glas_an()
+        if freiraeumen and glas:
+            self._dash_glas(x, y, lw, zh)
+        elif freiraeumen:
             self._restore_row_bg(x, y, lw, zh)
         name, _node, syskey = self.cats[i]
-        if markiert:
+        if glas:
+            grund, farbe, zfarbe = self._dash_glas_zeile(
+                x, y, lw, zh, s, markiert, syskey)
+        elif markiert:
             fb.rect_rounded(x, y, lw, zh - 2 * s, C_PANEL, 3 * s)
             fb.rect(x, y, 2 * s, zh - 2 * s, accent_for(syskey))
             grund, farbe = C_PANEL, C_TITLE
@@ -17251,8 +17622,27 @@ class Frontend:
         label = name if len(name) <= maxc else name[:max(1, maxc - 1)] + "~"
         fb.text(x + 6 * s, y + (zh - 2 * s - 8 * s) // 2, label, s,
                 farbe, grund)
+        if not glas:
+            zfarbe = C_DIM if not markiert else C_TEXT
         fb.text(x + lw - 4 * s - zb, y + (zh - 2 * s - 8 * tn) // 2,
-                zahl, tn, C_DIM if not markiert else C_TEXT, grund)
+                zahl, tn, zfarbe, grund)
+
+    def _dash_glas(self, x, y, w, h):
+        """Build 499: ein Stueck der Listenkarte freiraeumen."""
+        self.fb.rect(x, y, w, h, C_PANEL)
+        if self._flip_spuren is not None:
+            self._flip_spuren.append((x, y, w, h))
+
+    def _dash_glas_zeile(self, x, y, lw, zh, s, markiert, syskey):
+        """Auf dem Glas braucht die Markierung eine volle Farbe. Zurueck
+        kommen Grund, Schriftfarbe und die Farbe der Zahl."""
+        if not markiert:
+            return C_PANEL, C_TEXT, C_DIM
+        akzent = accent_for(syskey)
+        self.fb.rect_rounded(x + s, y, lw - 2 * s, zh - 2 * s, akzent, 2 * s)
+        hell = sum(a * b for a, b in zip(akzent, (3, 6, 1))) > 1150
+        schrift = (16, 18, 26) if hell else (250, 250, 250)
+        return akzent, schrift, schrift
 
     def _dash_zeilen_zeichnen(self, geo, anzahl, markiert):
         """BUILD 461: alle Zeilen der linken Spalte in einem Zug - wenn das
@@ -17267,14 +17657,21 @@ class Frontend:
         s, tn = geo["s"], geo["tn"]
         x, lw, zh = geo["ox"], geo["lw"], geo["zh"]
         oben = geo["oben"]
-        self._restore_row_bg(x, oben, lw, zh * anzahl)
+        glas = self._glas_an()
+        if glas:
+            self._dash_glas(x, oben, lw, zh * anzahl)
+        else:
+            self._restore_row_bg(x, oben, lw, zh * anzahl)
         zahlen = self._kat_zaehlwerk()["zahlen"]
         texte = []
         for platz in range(anzahl):
             i = self.cat_scroll + platz
             y = oben + platz * zh
             name, _node, syskey = self.cats[i]
-            if platz == markiert:
+            if glas:
+                grund, farbe, zfarbe = self._dash_glas_zeile(
+                    x, y, lw, zh, s, platz == markiert, syskey)
+            elif platz == markiert:
                 fb.rect_rounded(x, y, lw, zh - 2 * s, C_PANEL, 3 * s)
                 fb.rect(x, y, 2 * s, zh - 2 * s, accent_for(syskey))
                 grund, farbe, zfarbe = C_PANEL, C_TITLE, C_TEXT
@@ -17354,7 +17751,15 @@ class Frontend:
         bb, bh = geo["bild_b"], geo["bild_h"]
         bx, by = geo["bild_x"], geo["bild_y"]
         art, verzoegert = self._kat_logo(i, bb, bh, foto=True)
-        if not schnell:
+        glas = self._glas_an()
+        if glas and not schnell:
+            d = 4 * s
+            fb.rect_rounded(bx - d, by - d, bb + 2 * d, bh + 2 * d,
+                            C_PANEL, d)
+            y0 = geo["text_y"] - 5 * s
+            fb.rect_rounded(geo["px"], y0, geo["pw"],
+                            geo["py"] + geo["ph"] - y0, C_PANEL, 4 * s)
+        elif not schnell:
             luecke = self._kat_bild_luecke(art, bx, by, bb, bh)
             fb.karte_mit_schatten(geo["px"], geo["py"], geo["pw"],
                                   geo["ph"], 3 * s, C_PANEL,
@@ -17364,7 +17769,7 @@ class Frontend:
             aw, ah, pix = art
             _neu = (bx + max(0, (bb - aw) // 2),
                     by + max(0, (bh - ah) // 2), aw, ah)
-            self.blit(_neu[0], _neu[1], aw, ah, pix)
+            self._bild_frei(i, _neu[0], _neu[1], art)
         elif not verzoegert:
             # Der Platzhalter fuellt den ganzen Kasten.
             self._kachel_platzhalter(bx, by, bb, bh, name, s, True)
@@ -17405,11 +17810,12 @@ class Frontend:
         # kann nur dunkler, und ein zweiter Farbwert allein fuer drei
         # Kaesten waere eine Farbe mehr im Haus, die beim naechsten
         # Thema vergessen wird.
-        kasten_rgb = fb._darken(C_PANEL, 0.72)
+        kasten_rgb = C_PANEL if glas else fb._darken(C_PANEL, 0.72)
         if ty + kh <= geo["oben"] + geo["ph"] - geo["pad"]:
             for k, (wert, was) in enumerate(kaesten):
                 kx = tx + k * (kb + abst)
-                fb.rect_rounded(kx, ty, kb, kh, kasten_rgb, 3 * s)
+                if not glas:
+                    fb.rect_rounded(kx, ty, kb, kh, kasten_rgb, 3 * s)
                 fb.rect(kx, ty, kb, 2 * s,
                         akzent if k == 0 else fb._darken(akzent, 0.5))
                 fb.text(kx + 5 * s, ty + 5 * s,
@@ -17520,6 +17926,11 @@ class Frontend:
         else:
             fb.clear(C_BG)
             self._kat_kopf(KL)
+            if self._glas_an():
+                d = 3 * geo["s"]
+                fb.rect_rounded(geo["ox"] - d, geo["oben"] - d,
+                                geo["lw"] + 2 * d, d + geo["zh"]
+                                * min(zeilen, gesamt) + geo["s"], C_PANEL, d)
             for platz in range(min(zeilen, gesamt - self.cat_scroll)):
                 self._dash_zeile_zeichnen(geo, platz,
                                           self.cat_scroll + platz,
@@ -17690,7 +18101,8 @@ class Frontend:
             nname, _nnode, nsyskey = self.cats[idx]
             # Erst das Bild holen, dann die Karte - Build 305.
             art, verzoegert = self._kat_logo(idx, bb, hh, foto=True)
-            luecke = self._kat_bild_luecke(art, x, y, bb, hh)
+            luecke = None if self._glas_an() else self._kat_bild_luecke(
+                art, x, y, bb, hh)
             if mitte:
                 fb.karte_mit_schatten(x - pad, y - pad, bb + 2 * pad,
                                       hh + 2 * pad, 3 * s, C_PANEL,
@@ -17711,8 +18123,8 @@ class Frontend:
                                 hh + 4 * s, C_PANEL, 3 * s)
             if art:
                 aw, ah, pix = art
-                self.blit(x + max(0, (bb - aw) // 2),
-                          y + max(0, (hh - ah) // 2), aw, ah, pix)
+                self._bild_frei(idx, x + max(0, (bb - aw) // 2),
+                                y + max(0, (hh - ah) // 2), art)
             elif not verzoegert:
                 self._kachel_platzhalter(x, y, bb, hh, nname, s, mitte)
             if not mitte:
@@ -19035,6 +19447,8 @@ class Frontend:
                 if getattr(self, "verwaltung", None) is not None:
                     candidates.append(0.5)
                 timeout = min(candidates)
+            if self._mini_neu_faellig():
+                timeout = 0.01 if timeout is None else min(timeout, 0.01)
             # Build 464: die naechste Rasterseite in der Pause malen
             _vorbau = self._raster_vorbau_offen()
             if _vorbau:
@@ -19059,6 +19473,8 @@ class Frontend:
                 return "verwaltung_neu"
             if act is None and getattr(self, "_mini_auftrag", False):
                 return "mini_auftrag"
+            if act is None and self._mini_neu_faellig():
+                self._mini_neu_schritt()
             _fu = getattr(self, "fern_update", None)
             if act is None and _fu is not None and _fu.faellig():
                 return "fern_update"
@@ -21162,6 +21578,7 @@ class Frontend:
         except Exception:                                # noqa: BLE001
             _jetzt = "liste"
         schluessel = (self.fb.width, self.fb.height, _jetzt,
+                      self._glas_an(),
                       tuple((n, sk) for n, _nd, sk in self.cats),
                       tuple(sorted(self._sysart_foto_namen() or ())))
         v = getattr(self, "_logo_vorrat_merk", None)
@@ -21282,7 +21699,7 @@ class Frontend:
         Die Masse kommen aus denselben Geometrie-Funktionen, die auch
         der Zeichenweg ruft - hier steht keine einzige Zahl."""
         if ansicht == "galerie":
-            g = self.galerie_geometrie(self.kat_layout())
+            g = self._kat_galerie_geo(self.kat_layout())
             return [(g["gross_b"], g["gross_h"], False),
                     (g["klein_b"], g["klein_h"], False)]
         if ansicht == "kachelwand":
@@ -21311,10 +21728,10 @@ class Frontend:
             L = self.layout_cats()
         s, oy = L["s"], L["oy"]
         if ansicht == "raster":
-            g = self.raster_geometrie(self.kat_layout())
+            g = self._kat_raster_geo(self.kat_layout())
             return g["cov_b"], g["cov_h"]
         if ansicht == "galerie":
-            g = self.galerie_geometrie(self.kat_layout())
+            g = self._kat_galerie_geo(self.kat_layout())
             return g["gross_b"], g["gross_h"]
         art_w = L["art_w"]
         box_h = max(20, (self.fb.height - oy - 20 * s) - L["y0"])
@@ -22168,6 +22585,8 @@ class Frontend:
             theme_fn=self._theme_stand_web, theme_datei=THEME_EIGEN_FILE)
         self.verwaltung.bericht_fn = self._fehlerbericht_info
         self.verwaltung.update = self.fern_update       # Build 478
+        import fe.mini_neu as MINI_NEU                   # Build 499
+        self.verwaltung.mini_neu = MINI_NEU.NeueMiniaturen()
         import fe.handy as HANDY                         # Build 490
         self.verwaltung.handy = HANDY.Handy(
             lambda: self.cats, self._handy_start, self._handy_stand,
@@ -22299,6 +22718,21 @@ class Frontend:
         Hauptschleife (next_action() liefert "mini_auftrag"), mit
         demselben Code wie der Menuepunkt."""
         self._mini_auftrag = True
+
+    def _mini_neu_faellig(self):
+        """Wartet Dragend PC auf Miniaturen fuer ein paar Spiele (Build
+        499)?"""
+        m = getattr(getattr(self, "verwaltung", None), "mini_neu", None)
+        return m is not None and m.faellig() \
+            and getattr(self.inp, "held", None) is None
+
+    def _mini_neu_schritt(self):
+        """Ein kurzes Stueck davon, in einer Pause der Hauptschleife. Am
+        Bild aendert sich nichts."""
+        try:
+            self.verwaltung.mini_neu.schritt(self)
+        except Exception:                                # noqa: BLE001
+            LOG("Miniaturen fuer den PC:\n" + traceback.format_exc())
 
     def _fern_auftrag_setzen(self, sk, pfad):
         """Aus dem Faden des Webservers: nur merken. Gestartet wird in
@@ -27773,7 +28207,7 @@ class Frontend:
     # ------------------------------------------------------------------
 
     def _wizard_choice(self, title, options, initial=0, hint_key=None,
-                       lines=None):
+                       lines=None, kacheln=None):
         """Generische Ein-aus-N-Auswahl (gleiches Muster wie
         draw_core_choice_screen()). Hoch/Runter wechselt, OK liefert
         den gewaehlten Index. ESC/back bricht den KOMPLETTEN
@@ -27787,7 +28221,14 @@ class Frontend:
         braucht, auf zwei Bildschirme verteilt werden - erst Info, dann
         Auswahl -, was sich auf dem Pad wie ein Fehler anfuehlt. Die
         Zeilen werden hart begrenzt, damit die Optionen und die
-        Hinweiszeile auch auf 320x240 nie verdraengt werden."""
+        Hinweiszeile auch auf 320x240 nie verdraengt werden.
+
+        kacheln (Build 499): zu jeder Option der Name ihrer Aktion. Dann
+        kommt statt der Liste das Menue mit Kacheln."""
+        if kacheln and not os.path.exists(self.MENUE_LISTE):
+            an = {a for a, x in zip(kacheln, options) if x in (
+                t("ctx_fav_aus"), t("ctx_done_aus"), t("ctx_eigen_an"))}
+            return self._menue_kacheln(options, kacheln, an, initial)
         fb = self.fb
         W, H = fb.width, fb.height
         s = _skala(W, H)
@@ -32380,6 +32821,242 @@ class Frontend:
         finally:
             self._filter = merker
 
+    def _erfolge_mass(self, hint):
+        """(Spalten, Reihen, Icon, Feldbreite, Feldhoehe, y Raster, y Karte,
+        Hoehe Karte) fuer das Abzeichen-Raster der Erfolge."""
+        W, H = self.fb.width, self.fb.height
+        s = _skala(W, H)
+        ox, oy = W * OVERSCAN_X // 100, H * OVERSCAN_Y // 100
+        gross = W >= 640
+        icon = 32 * s if gross else 26
+        feld = icon + (10 * s if gross else 6)
+        y0 = oy + self._kopfband_hoehe() + (22 * s if gross else 17)
+        sc = s - 1 if s > 1 else 1
+        karte_h = 56 * s if gross else 45
+        karte_y = H - oy - self._hinweis_hoehe(hint, sc) - karte_h
+        spalten = max(1, (W - 2 * ox) // feld)
+        reihen = max(1, (karte_y - y0) // feld)
+        return (spalten, reihen, icon, (W - 2 * ox) // spalten, feld, y0,
+                karte_y, karte_h)
+
+    def _erfolg_icon(self, badge, da, kante):
+        """Ein Icon von RetroAchievements in der Groesse des Rasters, offene
+        Erfolge abgedunkelt. Ohne Schleife ueber die Bildpunkte: Am MiSTer
+        kostete die alte je Icon fast eine halbe Sekunde."""
+        merk = Frontend._ERFOLG_ICONS
+        key = (badge, da, kante)
+        if key in merk:
+            return merk[key]
+        roh = BADGES.get(badge) if badge else None
+        bild = None
+        if roh:
+            iw, ih, pix = roh
+            if not da:
+                pix = bytes(pix).translate(self._DUNKLER)
+            if kante < iw and kante < ih:
+                from fe.art import _verkleinern
+                bild = _verkleinern(pix, iw, ih, kante, kante)
+            if bild is None:
+                import array
+                import operator
+                spalte = operator.itemgetter(
+                    *[x * iw // kante for x in range(kante)])
+                punkte = memoryview(bytes(pix)).cast("I")
+                zeilen = [array.array("I", spalte(
+                    punkte[y * iw:(y + 1) * iw])).tobytes()
+                    for y in range(ih)]
+                bild = b"".join(zeilen[y * ih // kante]
+                                for y in range(kante))
+        if len(merk) > 400:
+            merk.clear()
+        merk[key] = bild
+        return bild
+
+    _DUNKLER = bytes(i * 2 // 5 for i in range(256))
+
+    def _erfolge_raster(self, name, liste, fehlt, lader):
+        """Alle Erfolge eines Spiels als Abzeichen (Build 499). Steuerkreuz
+        waehlt, OK schaltet zwischen alle, geschafft und offen um, jede andere
+        Taste geht zurueck."""
+        gruppen = [(k, tuple(tuple(a) for a in liste if k == "alle"
+                             or bool(a[4]) == (k == "da")))
+                   for k in ("alle", "da", "offen")]
+        gruppen = [(k, g) for k, g in gruppen if g]
+        zahlen = (sum(1 for a in liste if a[6]),
+                  sum(1 for a in liste if a[4] and not a[6]),
+                  sum(1 for a in liste if not a[4]),
+                  sum(a[2] for a in liste if a[4]),
+                  sum(a[2] for a in liste))
+        welche, wahl = 0, 0
+        hint = t("ra_raster_hint")
+        while True:
+            zeigt, jetzt = gruppen[welche]
+            sp, rn = self._erfolge_mass(hint)[:2]
+            n = len(jetzt)
+            ab = wahl // (sp * rn) * sp * rn
+            self._erfolge_raster_zeichnen(name, zahlen, zeigt, jetzt, wahl,
+                                          tuple(sorted(fehlt)))
+            act = None
+            while act is None and fehlt:
+                # Neu gezeichnet wird nur, wenn ein SICHTBARES Icon kam
+                act = self.inp.read_action(timeout=0.25)
+                laeuft = any(th.is_alive() for th in lader)
+                da = fehlt - set(BADGES.fehlend(fehlt))
+                fehlt -= da
+                if not laeuft:
+                    fehlt.clear()      # Rest war nicht zu holen
+                if act is None and any(a[3] in da
+                                       for a in jetzt[ab:ab + sp * rn]):
+                    break
+            else:
+                if act is None:
+                    act = self.inp.read_action()
+            if act is None:
+                continue
+            if act == "left":
+                wahl = (wahl - 1) % n
+            elif act == "right":
+                wahl = (wahl + 1) % n
+            elif act in ("up", "down"):
+                reihen = -(-n // sp)
+                reihe = (wahl // sp + (1 if act == "down" else -1)) % reihen
+                wahl = min(n - 1, reihe * sp + wahl % sp)
+            elif act == "ok":
+                welche, wahl = (welche + 1) % len(gruppen), 0
+            else:
+                return
+
+    def _erfolge_raster_zeichnen(self, name, zahlen, zeigt, liste, wahl,
+                                 fehlt):
+        """Die ganze Seite. Nur nach den Angaben, denn unter dem Dragend-OSD
+        malt sie der Roehrenprozess damit noch einmal."""
+        fb = self.fb
+        W, H = fb.width, fb.height
+        s = _skala(W, H)
+        ox, oy = W * OVERSCAN_X // 100, H * OVERSCAN_Y // 100
+        gross = W >= 640
+        hint = t("ra_raster_hint")
+        sc = s - 1 if s > 1 else 1
+        hc, soft, offen, punkte, moeglich = zahlen
+        alle = max(1, hc + soft + offen)
+        blau = self.ERFOLG_BLAU
+        fb.clear(C_BG)
+        # --- oben: das Spiel und wie weit man ist -------------------
+        x, y, breit = self._kopfband(
+            name, (), rechts="%d/%d" % (hc + soft, hc + soft + offen))
+        bh = 8 * s if gross else 6
+        fb.rect(x, y, breit, bh, C_BG)
+        b1, b2 = breit * hc // alle, breit * (hc + soft) // alle
+        if b1:
+            fb.rect(x, y, b1, bh, C_RA_HARDCORE)
+        if b2 > b1:
+            fb.rect(x + b1, y, b2 - b1, bh, blau)
+        y += bh + (6 * s if gross else 4)
+        p = t("ra_punkte", punkte, moeglich)
+        tx = x
+        for wert, text, farbe in ((hc, "ra_hc", C_RA_HARDCORE),
+                                  (soft, "ra_sc", blau),
+                                  (offen, "ra_offen", C_DIM)):
+            text = t(text, wert)
+            if tx + len(text) * 8 * s <= x + breit:
+                fb.text(tx, y, text, s, farbe, C_PANEL)
+                tx += (len(text) + (3 if gross else 1)) * 8 * s
+        if tx + len(p) * 8 * s <= x + breit:
+            fb.text(x + breit - len(p) * 8 * s, y, p, s, C_TEXT, C_PANEL)
+        # --- was gerade zu sehen ist --------------------------------
+        sp, rn, icon, fw, fh, y0, ky, kh = self._erfolge_mass(hint)
+        y = oy + self._kopfband_hoehe() + (7 * s if gross else 4)
+        tx = ox
+        akzent = accent_for(self.cats[self.cat_i][2]
+                            if getattr(self, "cats", None) else None)
+        for k in ("alle", "da", "offen"):
+            text = t("ra_zeigt_" + k)
+            fb.text(tx, y, text, s, C_TITLE if k == zeigt else C_DIM, C_BG)
+            if k == zeigt:
+                fb.rect(tx, y + 9 * s, len(text) * 8 * s, max(1, s), akzent)
+            tx += (len(text) + 2) * 8 * s
+        je = sp * rn
+        seiten = -(-len(liste) // je)
+        if seiten > 1:
+            text = t("ra_seite", wahl // je + 1, seiten)
+            if tx + len(text) * 8 * s > W - ox:
+                text = "%d/%d" % (wahl // je + 1, seiten)
+            fb.text(W - ox - len(text) * 8 * s, y, text, s, C_DIM, C_BG)
+        # --- die Abzeichen ------------------------------------------
+        ab = wahl // je * je
+        r = s + 1 if gross else 1
+        for i in range(ab, min(len(liste), ab + je)):
+            a = liste[i]
+            x = ox + (i - ab) % sp * fw + (fw - icon) // 2
+            y = y0 + (i - ab) // sp * fh + (fh - icon) // 2
+            farbe = C_RA_HARDCORE if a[6] else blau if a[4] else C_PANEL
+            if i == wahl:
+                q = r + (2 * s if gross else 2)
+                fb.rect(x - q, y - q, icon + 2 * q, icon + 2 * q, C_TITLE)
+            fb.rect(x - r, y - r, icon + 2 * r, icon + 2 * r, farbe)
+            self._erfolg_bild(a, x, y, icon, fehlt)
+        # --- die Karte zum markierten -------------------------------
+        a = liste[wahl]
+        titel, text, wert, _badge, da, wann, hart = a
+        fb.rect_rounded(ox, ky, W - 2 * ox, kh, C_PANEL,
+                        4 * s if gross else 2)
+        rand = 6 * s if gross else 4
+        x, y = ox + rand, ky + (rand if gross else 3)
+        if gross:
+            k = kh - 2 * rand
+            self._erfolg_bild(a, x, y, k, fehlt)
+            x += k + 8 * s
+        breit = W - ox - rand - x
+        p = t("ra_punkt", wert)
+        if not gross:
+            p = str(wert)
+        fb.text(x + breit - len(p) * 8 * s, y, p, s, C_TEXT, C_PANEL)
+        maxb = breit - (len(p) + 1) * 8 * s
+        g = s + 1 if s > 1 and len(titel) * 8 * (s + 1) <= maxb else s
+        maxc = max(4, maxb // (8 * g))
+        fb.text(x, y, titel if len(titel) <= maxc else titel[:maxc - 1] + "~",
+                g, C_TITLE, C_PANEL)
+        y += 8 * g + 4 * s
+        # Zwei Zeilen, und was laenger ist, auf HDMI kleiner in drei
+        g, maxn = s, 2
+        zeilen = self._wrap_text(text, breit // (8 * g))
+        if len(zeilen) > 2 and sc < s:
+            g, maxn = sc, 3
+            zeilen = self._wrap_text(text, breit // (8 * g))
+        if len(zeilen) > maxn:
+            zeilen = zeilen[:maxn]
+            zeilen[-1] = zeilen[-1][:breit // (8 * g) - 1] + "~"
+        for z in zeilen:
+            fb.text(x, y, z, g, C_TEXT, C_PANEL)
+            y += 10 * g
+        if da:
+            tag = str(wann or "")[:10]
+            if current_lang() == "de" and len(tag) == 10:
+                tag = "%s.%s.%s" % (tag[8:], tag[5:7], tag[:4])
+            text = t("ra_am_hc" if hart else "ra_am_sc", tag)
+            farbe = C_RA_HARDCORE if hart else blau
+        else:
+            text, farbe = t("ra_noch_offen"), C_DIM
+        fb.text(x, ky + kh - (rand if gross else 3) - 8 * s,
+                text[:max(4, breit // (8 * s))], s, farbe, C_PANEL)
+        self._hinweis_unten(hint, sc)
+        fb.flip()
+
+    ERFOLG_BLAU = (90, 160, 255)
+
+    def _erfolg_bild(self, a, x, y, kante, fehlt):
+        """Das Icon eines Erfolgs, oder ein Pokal, solange es fehlt."""
+        bild = None if a[3] in fehlt else self._erfolg_icon(
+            a[3], bool(a[4]), kante)
+        if bild:
+            self.blit(x, y, kante, kante, bild)
+            return
+        self.fb.rect(x, y, kante, kante, C_PANEL)
+        mal = max(1, kante * 2 // 3 // 12)
+        g = 12 * mal
+        self.blit(x + (kante - g) // 2, y + (kante - g) // 2, g, g,
+                  self._symbol("ra_showcase", mal, C_DIM, C_PANEL))
+
     def draw_ra_showcase_screen(self, game_name, game_id):
         """RA-Erfolgs-Vitrine (Nutzerwunsch, BEWUSST als separate,
         eigenstaendige Option von der bisherigen RA-Anzeige gebaut -
@@ -32400,10 +33077,18 @@ class Frontend:
         title_scale = self._fit_scale(title, W - 2 * ox, s + 1)
         list_y0 = oy + 56 * s // 2 + 30 * s
 
-        fb.clear(C_BG)
-        fb.text(ox, oy, title, title_scale, C_TITLE, C_BG)
-        fb.text(ox, list_y0, t("ra_showcase_loading"), s, C_DIM, C_BG)
-        fb.flip()
+        kacheln = not os.path.exists(self.MENUE_LISTE)
+
+        def sagen(text):
+            fb.clear(C_BG)
+            if kacheln:
+                # Build 499: dasselbe Band wie danach ueber den Abzeichen
+                self._kopfband(game_name, [(text, C_DIM, "")])
+            else:
+                fb.text(ox, oy, title, title_scale, C_TITLE, C_BG)
+                fb.text(ox, list_y0, text, s, C_DIM, C_BG)
+            fb.flip()
+        sagen(t("ra_showcase_loading"))
 
         # NEUES FEATURE (Nutzerwunsch: "dauert ganz schoen bis die
         # Erfolge angezeigt werden, kann man das speichern?"): hier
@@ -32422,17 +33107,11 @@ class Frontend:
                     return
 
         if achievements is None:
-            fb.clear(C_BG)
-            fb.text(ox, oy, title, title_scale, C_TITLE, C_BG)
-            fb.text(ox, list_y0, t("ra_showcase_error"), s, C_DIM, C_BG)
-            fb.flip()
+            sagen(t("ra_showcase_error"))
             wait_any_key()
             return
         if not achievements:
-            fb.clear(C_BG)
-            fb.text(ox, oy, title, title_scale, C_TITLE, C_BG)
-            fb.text(ox, list_y0, t("ra_showcase_empty"), s, C_DIM, C_BG)
-            fb.flip()
+            sagen(t("ra_showcase_empty"))
             wait_any_key()
             return
 
@@ -32451,6 +33130,13 @@ class Frontend:
                         target=BADGES.holen, daemon=True, name="ra-icons",
                         args=(_liste[_n::3], lade_stop)))
                     lader[-1].start()
+
+        if kacheln:
+            try:
+                self._erfolge_raster(game_name, achievements, fehlt, lader)
+            finally:
+                lade_stop.set()
+            return
 
         list_y1 = H - oy - 8 * hint_scale - 6 * s
         rowh = 22 * s

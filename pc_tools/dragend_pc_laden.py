@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Dragend PC 2.7: Cover, Screenshots, Titelbilder und Anleitungen aus dem
-Netz, je System oder nur fuer ein einzelnes Spiel.
+"""Dragend PC 2.8: Cover, Screenshots, Titelbilder und Anleitungen aus dem
+Netz, fuer viele Systeme auf einmal, fuer eines oder nur fuer ein Spiel.
 
 NUTZER: "ich haette das gerne bei uns im PC-Programm mit drin, sodass ich
 dort auswaehlen kann, fuer welches System ich was runterladen will" und
@@ -20,8 +20,9 @@ und Neo Geo heissen dort wie der ROM-Satz -, bekommt es den Namen des Spiels.
 
   Angebot     die Listen eines Systems
   Zuordner    welcher Eintrag gehoert zu welchem Spiel
-  LadeLauf    holen, pruefen, hinaufschicken
-  Laden       Teil von App: das Fenster
+  LadeLauf    holen, pruefen, hinaufschicken, Miniaturen dazu
+  Laden       Teil von App: das Fenster und darin "Ein System". Die
+              Uebersicht steht in dragend_pc_uebersicht.py
 """
 import collections
 import hashlib
@@ -40,7 +41,7 @@ from urllib.parse import quote
 import dragend_kern as KERN
 import dragend_pc_cover as COVER
 import dragend_pc_netz as NETZ
-from dragend_pc_arbeit import _Lauf
+from dragend_pc_arbeit import NeuMiniLauf, _Lauf
 
 AB = 498
 ARTEN = ("cover", "bild", "titel", "anleitung")
@@ -354,14 +355,20 @@ def nachtragen(spiele, da):
     """Geladenes in der Liste vermerken, nach derselben Regel, nach der
     Dragend es findet. Am MiSTer neu lesen dauerte bei Arcade 28 s. da sind
     (Art, Dateiname), die Buchstaben stehen dann in jedem Spiel."""
-    genau = {(a, os.path.splitext(n)[0]) for a, n in da}
-    aehnlich = {(a, vergleichsname(n)) for a, n in genau}
-    for x in spiele:
-        v = vergleichsname(x[0])
-        for a in ARTEN:
-            if BUCHSTABE[a] not in x[2] and (
-                    (a, x[0]) in genau or (v and (a, v) in aehnlich)):
+    for a in ARTEN:
+        namen = set(passende(spiele, da, a))
+        for x in spiele:
+            if BUCHSTABE[a] not in x[2] and x[0] in namen:
                 x[2] += BUCHSTABE[a]
+
+
+def passende(spiele, da, art):
+    """Die Spiele, zu denen Dragend etwas von da zeigt, nach seiner Regel:
+    derselbe Name, sonst derselbe Vergleichsname."""
+    genau = {os.path.splitext(n)[0] for a, n in da if a == art}
+    aehnlich = {vergleichsname(n) for n in genau} - {""}
+    return [x[0] for x in spiele if genau and (
+        x[0] in genau or vergleichsname(x[0]) in aehnlich)]
 
 
 def umfang(plan, block=0):
@@ -371,25 +378,59 @@ def umfang(plan, block=0):
             sum((e.groesse + b - 1) // b * b for e, _n in plan))
 
 
+def gebraucht(lauf, block):
+    """Bytes auf der Karte, die dieser Lauf belegt hat."""
+    summe = 0
+    for sk, plan in lauf.teile:
+        da = set(lauf.da.get(sk) or ())
+        summe += umfang([p for p in plan if (p[0].art, p[1]) in da],
+                        block)[2]
+    return summe
+
+
 # -------------------------------------------------------------- Lauf
 class LadeLauf(_Lauf):
-    """Den Plan abarbeiten. Die Bilder laufen zu dritt, die Anleitungen nur
-    zu zweit: archive.org ist langsam und soll es nicht ausbaden."""
+    """Ein System nach dem anderen: laden, dann gleich die Miniaturen zu den
+    neuen Covern. Die Bilder laufen zu dritt, die Anleitungen nur zu zweit:
+    archive.org ist langsam und soll es nicht ausbaden.
 
-    def __init__(self, klient, sk, plan, lader=holen, schon=None):
+    teile: [(System, Plan)]. build: der des MiSTer. spiele(sk): die Spiele
+    des Systems, um zu wissen, zu welchen die neuen Cover gehoeren."""
+
+    def __init__(self, klient, teile, lader=holen, schon=None, build=0,
+                 spiele=None, prozesse=None):
         _Lauf.__init__(self)
-        self.k, self.sk, self.plan = klient, sk, list(plan)
+        self.k, self.sk = klient, None
+        self.teile = [(sk, list(plan)) for sk, plan in teile]
         self.lader, self.schon = lader, dict(schon or {})
+        self.build, self.spiele, self.prozesse = build, spiele, prozesse
         self.am_stueck = 0
-        self.halt = None
-        self.da = []                 # (Art, Name), was jetzt dort liegt
-        n, g, _b = umfang(self.plan)
+        self.halt = self.mini = None
+        self.da = {}                 # System -> [(Art, Name)], liegt da
+        n, g, _b = umfang([x for _sk, plan in self.teile for x in plan])
         self._setzen(gesamt=n, bytes_gesamt=g, fertig=0, bytes_fertig=0,
-                     neu=0, vorhanden=0, fehler=0, datei="")
+                     neu=0, vorhanden=0, fehler=0, datei="", sk="", mini=0,
+                     spaeter=False, abschnitt="laden")
+
+    def stand(self):
+        d, m = _Lauf.stand(self), self.mini
+        if m is not None:
+            d["mini_lauf"] = m.stand()
+        return d
 
     def _lauf(self):
-        bilder = [x for x in self.plan if x[0].art != "anleitung"]
-        pdfs = [x for x in self.plan if x[0].art == "anleitung"]
+        for sk, plan in self.teile:
+            if self._stopp.is_set():
+                return
+            self.sk = sk
+            self._setzen(sk=sk, abschnitt="laden")
+            self._system(sk, plan)
+
+    def _system(self, sk, plan):
+        vorher = self.stand()["neu"]
+        da = self.da.setdefault(sk, [])
+        bilder = [x for x in plan if x[0].art != "anleitung"]
+        pdfs = [x for x in plan if x[0].art == "anleitung"]
         try:
             for liste, n in ((bilder, 3), (pdfs, 2)):
                 with ThreadPoolExecutor(n) as ex:
@@ -397,8 +438,35 @@ class LadeLauf(_Lauf):
                 if self.halt is not None:
                     raise self.halt
         finally:
-            if self.stand()["neu"]:
-                self.k.docs_ende(self.sk)
+            if self.stand()["neu"] > vorher:
+                self.k.docs_ende(sk)
+        if self.spiele is not None and not self._stopp.is_set() \
+                and any(a == "cover" for a, _n in da):
+            self._minis(sk, da)
+
+    def _minis(self, sk, da):
+        """Geht das schief, ist trotzdem alles geladen: Dann rechnet der
+        MiSTer die Miniaturen beim Ansehen selbst."""
+        self._setzen(abschnitt="mini")
+        m = None
+        try:
+            namen = passende(self.spiele(sk), da, "cover") \
+                if self.build >= NeuMiniLauf.AB_BUILD else []
+            m = self.mini = NeuMiniLauf(
+                self.k, self.build, [(sk, namen)], self.prozesse,
+                self._stopp)
+            m._lauf()
+        except NETZ.PinNoetig:
+            raise
+        except NETZ.Fehler:
+            self._setzen(spaeter=True)
+        finally:
+            self.mini = None
+            if m is not None:
+                s = m.stand()
+                self._plus("mini", s["neu"])
+                if s["spaeter"]:
+                    self._setzen(spaeter=True)
 
     def _eine(self, x):
         e, name = x
@@ -417,7 +485,7 @@ class LadeLauf(_Lauf):
                 raise NETZ.Fehler("Pruefsumme")
             neu = self.k.docs_hoch(self.sk, e.art, e.ordner, name, daten)
             self._plus("neu" if neu else "vorhanden")
-            self.da.append((e.art, name))
+            self.da[self.sk].append((e.art, name))
             self.am_stueck = 0
         except (NETZ.PinNoetig, NETZ.Gesperrt, NETZ.Veraltet) as f:
             self.halt = f
@@ -483,7 +551,9 @@ TEXTE = {
         "ld_platz": "Das passt nicht auf die Karte: gebraucht rund %s, frei "
         "%s.",
         "ld_rechnet": "Sehe nach, was fehlt …",
-        "ld_lauf": "%d von %d: %s",
+        "ld_lauf": "%s: %d von %d, %s",
+        "ld_lauf_mini": "%s: rechne die Miniaturen zu den neuen Covern, %d "
+        "von %d", "ld_mini_neu": "%d Miniaturen sind auch schon da.",
         "ld_fertig": "Fertig: %d neu", "ld_stopp": "Angehalten: %d neu",
         "ld_schon": ", %d waren schon da", "ld_schief": ", %d gingen nicht",
         "ld_mini": "Die Miniaturen dazu rechnet der MiSTer selbst, oder "
@@ -530,7 +600,9 @@ TEXTE = {
         "ld_platz": "This does not fit on the card: needs about %s, free "
         "%s.",
         "ld_rechnet": "Checking what is missing …",
-        "ld_lauf": "%d of %d: %s",
+        "ld_lauf": "%s: %d of %d, %s",
+        "ld_lauf_mini": "%s: making the thumbnails for the new covers, %d "
+        "of %d", "ld_mini_neu": "%d thumbnails are in place as well.",
         "ld_fertig": "Done: %d new", "ld_stopp": "Stopped: %d new",
         "ld_schon": ", %d were already there", "ld_schief": ", %d failed",
         "ld_mini": "The MiSTer makes the thumbnails itself, or use the page "
@@ -567,16 +639,78 @@ class Laden(object):
             self.ld["w"].lift()
             return
         t, F, ctk = self.t, self.F, self.ctk
-        w = self._fenster(t["ld_titel"], 1000, 690)
-        w.minsize(900, 640)
-        d = self.ld = {"w": w, "nr": 0, "lauf": None, "spiele": [],
+        w, gross = self._ld_gross(t["ld_titel"])
+        d = self.ld = {"w": w, "nr": 0, "ansicht": None, "lauf": None, "spiele": [],
                        "gezeigt": [], "angebot": None, "sk": None,
                        "stand": {}, "art": "cover", "wahl": {},
                        "bild_nr": 0, "bytes": {}, "funde": {}, "eintraege":
                        [], "plan": None, "spiel": spiel, "da": {}}
         # ---- oben
-        self._label(w, t["ld_sub"], 12, farbe=F["leise"]).pack(
-            anchor="w", padx=18, pady=(12, 4))
+        z = ctk.CTkFrame(w, fg_color="transparent")
+        z.pack(fill="x", padx=16, pady=(12, 8))
+        d["k_ansicht"] = self._ld_wahl(z, [t["ue_alle"], t["ue_ein"]],
+                                       self.ld_ansicht, 13)
+        d["k_ansicht"].pack(side="left")
+        self._label(z, t["ld_sub"], 12, farbe=F["leise"]).pack(
+            side="left", padx=14)
+        # ---- ganz unten, fuer beide Ansichten
+        d["text"] = self._label(w, "", 13, farbe=F["leise"], justify="left",
+                                wraplength=gross[0] - 50)
+        d["text"].pack(side="bottom", anchor="w", padx=18, pady=(0, 10))
+        d["balken"] = ctk.CTkProgressBar(w, progress_color=F["akzent"],
+                                         fg_color=F["rand"], height=8)
+        d["balken"].set(0)
+        d["balken"].pack(side="bottom", fill="x", padx=18, pady=(4, 4))
+        d["alle"] = ctk.CTkFrame(w, fg_color="transparent")
+        d["ein"] = ctk.CTkFrame(w, fg_color="transparent")
+        self._ue_bauen(d["alle"])
+        self._ld_bauen(d["ein"], gross)
+        namen = [s["name"] for s in self.systeme if s.get("ordner")]
+        d["sys"].configure(values=namen or [""])
+        vor = menue.get() if menue is not None else ""
+        d["sys"].set(vor if vor in namen else (namen or [""])[0])
+        self.ld_ansicht(t["ue_ein" if spiel else "ue_alle"])
+
+    def _ld_gross(self, titel):
+        """Das Fenster so gross, wie es der Schirm gut zulaesst. NUTZER:
+        "ausserdem ist das hier ziemlich klein im Fenster"."""
+        try:
+            m = self.ctk.ScalingTracker.get_window_scaling(self.root)
+        except Exception:                                # noqa: BLE001
+            m = 1.0
+        b, h = self.root.winfo_screenwidth() / m, \
+            self.root.winfo_screenheight() / m
+        b, h = int(max(960, min(1480, b - 80))), int(
+            max(640, min(960, h - 130)))
+        w = self._fenster(titel, b, h)
+        w.geometry("%dx%d+%d+%d" % (
+            b, h, max(0, (self.root.winfo_screenwidth() - b * m) // 2),
+            max(0, (self.root.winfo_screenheight() - h * m) // 2 - 30)))
+        w.minsize(960, 640)
+        return w, (b, h)
+
+    def ld_ansicht(self, wert):
+        """Zwischen "Alle Systeme" und "Ein System" wechseln."""
+        d, t = self.ld, self.t
+        neu = "ein" if wert == t["ue_ein"] else "alle"
+        d["k_ansicht"].set(wert)
+        if d["ansicht"] == neu:
+            return
+        d["ansicht"] = neu
+        d["alle" if neu == "ein" else "ein"].pack_forget()
+        d[neu].pack(fill="both", expand=True)
+        if neu == "ein":
+            self.ld_laden()
+        else:
+            self._ue_auf()
+
+    def _ld_bauen(self, w, gross):
+        """Die Ansicht "Ein System" im Rahmen w."""
+        d, t, F, ctk = self.ld, self.t, self.F, self.ctk
+        if gross[0] >= 1240 and gross[1] >= 800:
+            d["vorschau"] = (400, 290)
+        else:
+            d["vorschau"] = self.LD_VORSCHAU
         z = ctk.CTkFrame(w, fg_color="transparent")
         z.pack(fill="x", padx=16, pady=(0, 6))
         d["sys"] = self._menue(z, self.ld_laden, breite=210)
@@ -588,13 +722,6 @@ class Laden(object):
         d["nur"].select()
         d["nur"].pack(side="left")
         # ---- unten, zuerst gepackt: Im kleinen Fenster schrumpft die Liste
-        d["text"] = self._label(w, "", 12, farbe=F["leise"], wraplength=930,
-                                justify="left")
-        d["text"].pack(side="bottom", anchor="w", padx=18, pady=(0, 10))
-        d["balken"] = ctk.CTkProgressBar(w, progress_color=F["akzent"],
-                                         fg_color=F["rand"], height=8)
-        d["balken"].set(0)
-        d["balken"].pack(side="bottom", fill="x", padx=18, pady=(4, 4))
         unten = self._karte(w)
         unten.pack(side="bottom", fill="x", padx=16, pady=4)
         z = ctk.CTkFrame(unten, fg_color="transparent")
@@ -627,7 +754,8 @@ class Laden(object):
         mitte.pack(fill="both", expand=True, padx=16, pady=2)
         r = self._karte(mitte)
         r.pack(side="right", fill="y", padx=(10, 0))
-        d["name"] = self._label(r, t["ld_waehle"], 13, True, wraplength=270,
+        d["name"] = self._label(r, t["ld_waehle"], 14, True, wraplength=d[
+            "vorschau"][0] + 20,
                                 justify="left")
         d["name"].pack(anchor="w", padx=12, pady=(10, 4))
         d["k_art"] = self._ld_wahl(r, [t[ART_TEXT[a]] for a in ARTEN],
@@ -643,13 +771,13 @@ class Laden(object):
         d["k_spiel"] = self._knopf(z, t["ld_spiel_alles"], self.ld_spiel,
                                    width=150, state="disabled")
         d["k_spiel"].pack(side="left", padx=(8, 0))
-        b, h = self.LD_VORSCHAU
+        b, h = d["vorschau"]
         d["bild"] = ctk.CTkLabel(r, text="", width=b, height=h,
                                  fg_color=F["bg"], corner_radius=8,
                                  text_color=F["leise"],
                                  font=self._schrift(12))
         d["bild"].pack(padx=12, pady=8)
-        d["info"] = self._label(r, "", 11, farbe=F["leise"], wraplength=270,
+        d["info"] = self._label(r, "", 12, farbe=F["leise"], wraplength=b + 20,
                                 justify="left")
         d["info"].pack(anchor="w", padx=12)
         d["esuche"] = self._ld_feld(r, t["ld_andere"], self._ld_eintraege)
@@ -664,11 +792,6 @@ class Laden(object):
                 (a, t[ART_TEXT[a]], 82, False) for a in ARTEN), hoehe=6)
         rahmen.pack(side="left", fill="both", expand=True)
         d["baum"].bind("<<TreeviewSelect>>", lambda _e: self._ld_gewaehlt())
-        namen = [s["name"] for s in self.systeme if s.get("ordner")]
-        d["sys"].configure(values=namen or [""])
-        vor = menue.get() if menue is not None else ""
-        d["sys"].set(vor if vor in namen else (namen or [""])[0])
-        self.ld_laden()
 
     def _ld_von_liste(self, baum):
         """Das markierte Spiel der Seite "Cover" oder "ROMs"."""
@@ -710,12 +833,11 @@ class Laden(object):
             return
         sk = s["key"]
         d["text"].configure(text=t["ld_laedt"])
+        d["grund"] = ""
 
         def arbeit():
-            a = self.ld_angebote.get(sk)
-            if a is None or a.fehler:
-                a = Angebot(sk)
-            st = k.docs_stand(sk)
+            a = self._ld_angebot(sk)
+            st = self._ld_stand(k, s)
             funde = {}
             for x in st["spiele"]:
                 funde[x[0]] = {
@@ -727,9 +849,7 @@ class Laden(object):
             if not self._offen(d) or nr != d["nr"]:
                 return
             d["angebot"], d["stand"], d["funde"] = e
-            self.ld_angebote[sk] = e[0]
             d["spiele"] = e[1]["spiele"]
-            d["grund"] = ""
             self.ld_zeigen()
             self._ld_aufschlagen()
             self.ld_rechnen()
@@ -738,6 +858,37 @@ class Laden(object):
             if self._offen(d) and nr == d["nr"]:
                 self._ld_fehler(e)
         self.hintergrund(arbeit, fertig, fehler)
+
+    # Die zwei hier laufen nicht im Faden der Oberflaeche
+    def _ld_angebot(self, sk):
+        a = self.ld_angebote.get(sk)
+        if a is None or a.fehler:
+            a = self.ld_angebote[sk] = Angebot(sk)
+        return a
+
+    def _ld_stand(self, k, s):
+        """Was der MiSTer fuer dieses System hat: gemerkt, sonst gelesen.
+        Den freien Platz fragt es immer neu, sonst stimmt er nicht."""
+        host, sk, build = self.me_host(k), s["key"], self.mister_build
+        ordner = s.get("ordner")
+        e = self.merker.holen(host, "docs", sk, build, ordner)
+        if e is not None:
+            return dict(e["daten"], frei=self._ld_frei(
+                k, e["daten"]["frei"]), zeit=e["zeit"])
+        marke = self.merker.marke(host, "docs", sk)
+        st = k.docs_stand(sk)
+        self.merker.setzen(host, "docs", sk, build, ordner, st, marke)
+        return dict(st, zeit=time.time())
+
+    @staticmethod
+    def _ld_frei(k, sonst):
+        try:
+            for w in k.laufwerke():
+                if w.get("pfad") == "/media/fat" and w.get("frei"):
+                    return w["frei"]
+        except NETZ.Fehler:
+            pass
+        return sonst
 
     def _ld_fehler(self, e):
         if isinstance(e, (NETZ.PinNoetig, NETZ.Gesperrt, NETZ.Veraltet)):
@@ -784,7 +935,7 @@ class Laden(object):
                 b.selection_set(str(i))
                 b.see(str(i))
         a = d["angebot"]
-        if a is not None:
+        if a is not None and d["ansicht"] == "ein":
             if not any(a.listen.values()):
                 satz = [t["ld_nichts"]]
             else:
@@ -895,7 +1046,7 @@ class Laden(object):
                     d["bytes"].clear()
                 d["bytes"][e.url] = daten
             bild = KERN.bild_oeffnen(daten).convert("RGB")
-            b, h = self.LD_VORSCHAU
+            b, h = d["vorschau"]
             m = min((b - 10) / bild.width, (h - 10) / bild.height)
             return bild.resize((max(1, round(bild.width * m)),
                                 max(1, round(bild.height * m))))
@@ -995,6 +1146,7 @@ class Laden(object):
         d["k_spiel"].configure(state="normal" if eins and self._ld_plan_eins(
             x, ARTEN) else "disabled")
         d["sys"].configure(state="normal" if ruht else "disabled")
+        d["k_ansicht"].configure(state="normal" if ruht else "disabled")
 
     def _ld_plan_eins(self, x, arten):
         raus = []
@@ -1026,11 +1178,23 @@ class Laden(object):
             self.ld["lauf"].anhalten()
 
     def _ld_los(self, plan):
-        d, sk, k = self.ld, self.ld["sk"], self.klient
-        if not plan or d["lauf"] is not None or k is None:
+        if plan:
+            self._ld_starten([(self.ld["sk"], plan)],
+                             {self.ld["sk"]: self.ld["spiele"]})
+
+    def _ld_starten(self, teile, spiele):
+        """teile: [(System, Plan)], spiele: {System: seine Spiele}, soweit
+        schon bekannt."""
+        d, k = self.ld, self.klient
+        if not teile or d["lauf"] is not None or k is None:
             return
-        d["lauf"] = lauf = LadeLauf(k, sk, plan, schon=d["bytes"])
+        spiele = {sk: [list(x) for x in v] for sk, v in spiele.items() if v}
+        d["lauf"] = lauf = LadeLauf(
+            k, teile, schon=d["bytes"], build=self.mister_build,
+            spiele=lambda sk: spiele.get(sk) or k.docs_stand(sk)["spiele"])
+        namen = {s["key"]: s["name"] for s in self.systeme}
         self._ld_knoepfe()
+        self._ue_knoepfe()
         lauf.starten()
 
         def blick():
@@ -1042,15 +1206,25 @@ class Laden(object):
             elif laeuft:
                 d["balken"].set(min(1.0, st["bytes_fertig"] / float(
                     st["bytes_gesamt"] or 1)))
-                d["text"].configure(text=self.t["ld_lauf"] % (
-                    min(st["fertig"] + 1, st["gesamt"]), st["gesamt"],
-                    st["datei"]))
+                m = st.get("mini_lauf") or {}
+                wer = namen.get(st["sk"], st["sk"])
+                d["text"].configure(text=self.t["ld_lauf_mini"] % (
+                    wer, m.get("cover", 0), m.get("cover_gesamt", 0))
+                    if st["abschnitt"] == "mini" else self.t["ld_lauf"] % (
+                        wer, min(st["fertig"] + 1, st["gesamt"]),
+                        st["gesamt"], st["datei"]))
             if laeuft:
                 self.root.after(150, blick)
                 return
+            for sk, da in lauf.da.items():
+                if not da:
+                    continue
+                self.me_vergessen("cover", sk, k, docs=False)
+                self.me_vergessen("lesen", sk, k, docs=False)
+                # Am MiSTer neu lesen dauerte bei Arcade 28 s
+                self.merker.docs_da(self.me_host(k), sk,
+                                    lambda s, da=da: nachtragen(s, da))
             if st["neu"]:
-                self.me_vergessen("cover", sk, k)
-                self.me_vergessen("lesen", sk, k)
                 if self.seite == "cover":
                     self.cv_stand_laden()
                 elif self.seite == "lesen":
@@ -1058,25 +1232,27 @@ class Laden(object):
             if self._offen(d):
                 d["lauf"] = None
                 d["balken"].set(0)
-                if sk == d["sk"]:
-                    self._ld_nachtragen(lauf)
-                self._ld_ende(st, {e.art for e, _n in plan})
+                self._ld_nachtragen(lauf)
+                self._ue_nachtragen(lauf)
+                self._ld_ende(st, lauf)
         blick()
 
     def _ld_nachtragen(self, lauf):
         d = self.ld
-        nachtragen(d["spiele"], lauf.da)
+        hier = lauf.da.get(d["sk"])
+        if not hier:
+            return
+        nachtragen(d["spiele"], hier)
         for x in d["spiele"]:
             for a in ARTEN:
                 if BUCHSTABE[a] in x[2]:
                     d["funde"][x[0]][a] = None
         d["da"] = {}
-        da = set(lauf.da)
-        d["stand"]["frei"] = max(0, d["stand"].get("frei", 0) - umfang(
-            [p for p in lauf.plan if (p[0].art, p[1]) in da],
-            d["stand"].get("block", 0))[2])
+        d["stand"]["frei"] = max(0, d["stand"].get("frei", 0)
+                                 - gebraucht(lauf, d["stand"].get(
+                                     "block", 0)))
 
-    def _ld_ende(self, st, arten):
+    def _ld_ende(self, st, lauf):
         t = self.t
         satz = t["ld_fertig" if st["phase"] == "fertig"
                  else "ld_stopp"] % st["neu"]
@@ -1091,9 +1267,16 @@ class Laden(object):
             self.pin_fragen(lambda: None)
         elif st["meldungen"]:
             satz += " " + "; ".join(st["meldungen"][:2]) + "."
-        if st["neu"] and "cover" in arten:
+        if st["mini"]:
+            satz += " " + t["ld_mini_neu"] % st["mini"]
+        if st["spaeter"] and any(a == "cover" for v in lauf.da.values()
+                                 for a, _n in v):
             satz += " " + t["ld_mini"]
         self.letzte_meldung = satz
         self.ld["grund"] = satz
         self.ld_zeigen()
         self.ld_rechnen()
+        if self.ld["ansicht"] == "alle":
+            self.ld["text"].configure(text=satz)
+            self._ue_zeigen()
+            self._ue_weiter()

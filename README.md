@@ -12,7 +12,7 @@ A game browser for the MiSTer FPGA: cover art, game info, gamepad and
 keyboard control, background music, CRT and HDMI treated as equals.
 Plain standard Python — not a single extra dependency on the MiSTer.
 
-**⬇ The easiest way is with the PC:** get [Dragend PC](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.7),
+**⬇ The easiest way is with the PC:** get [Dragend PC](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.8),
 insert the SD card, press *Put Dragend on the card*. The
 [guide](docs/Dragend_with_the_PC_EN.pdf) shows every step, also for an empty card.
 
@@ -41,12 +41,19 @@ MiSTer – it downloads and installs everything else by itself
   <img src="screenshots/preview_18_weihnachten.png" width="280" alt="Christmas decoration with snow">
 </p>
 <p align="center">
+  <img src="screenshots/preview_22_menue_kacheln.png" width="280" alt="The menu on X as tiles">
+  &nbsp;
+  <img src="screenshots/preview_23_erfolge.png" width="280" alt="Achievements of a game as badges">
+  &nbsp;
+  <img src="screenshots/preview_24_hintergrund.png" width="280" alt="Main page with your own background image">
+</p>
+<p align="center">
   <img src="screenshots/preview_20_systemmenue.png" width="420" alt="The system menu in its new order">
 </p>
 <p align="center">
   <img src="screenshots/preview_21_ladebilder.png" width="860" alt="Ten loading screens in the style of the systems">
 </p>
-<p align="center"><sub>Main page as a tile wall, game list, grid, cover flow, info page, Dragend Town (board and Town window), the Christmas decoration, the system menu and the ten loading screens (they show the cover of the game, here a made-up one). Every image rendered straight from the program code (<code>tools/screenshots_bauen.py</code>); covers, names, messages and save data are placeholders.</sub></p>
+<p align="center"><sub>Main page as a tile wall, game list, grid, cover flow, info page, Dragend Town (board and Town window), the Christmas decoration, the menu on X, achievements, your own background image, the system menu and the ten loading screens (they show the cover of the game, here a made-up one). Every image rendered straight from the program code (<code>tools/screenshots_bauen.py</code>); covers, names, messages and save data are placeholders.</sub></p>
 
 ---
 
@@ -253,8 +260,8 @@ More in the [manual, section 3b](docs/MANUAL_EN.md#3b-dragend-osd-beta-build-467
 
 ### Add-on program for Windows: Dragend PC
 
-**[Download Dragend-PC.exe](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.7)** – Dragend PC has its **own release**
-(*Dragend PC pc-v2.7*), separate from Dragend itself: under *Releases*
+**[Download Dragend-PC.exe](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.8)** – Dragend PC has its **own release**
+(*Dragend PC pc-v2.8*), separate from Dragend itself: under *Releases*
 the one with “pc-v” in its name. A single file, no installation.
 
 <p align="center">
@@ -377,7 +384,7 @@ win.
 | **For streamers** | **Input display** with a pad in the style of the system, **timer** and per-game **death counter**, used from your phone or on the pad, and your **Twitch chat** decides in Random Pick which game to play |
 | **Clock** | MiSTer has no battery clock; the frontend fetches the time over SNTP, and you set the time zone once in half-hour steps |
 | **Prepare thumbnails** | Pre-compute covers once so nothing loads in later |
-| **Dragend PC** | Add-on program for Windows: put Dragend on the SD card, prepare a new card, check the card, compute thumbnails on the PC, back up saves (also over the network), swap covers, upload cover and ROM folders, manage the files on the MiSTer, start update_all, patch ROMs, view your RetroAchievements, get covers, screenshots, title screens and game manuals for a system or a single game, read game manuals, use the stream overlay, Dragend Town, statistics — [download: own release pc-v2.7](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.7) (`pc_tools/`) |
+| **Dragend PC** | Add-on program for Windows: put Dragend on the SD card, prepare a new card, check the card, compute thumbnails on the PC, back up saves (also over the network), swap covers, upload cover and ROM folders, manage the files on the MiSTer, start update_all, patch ROMs, view your RetroAchievements, get covers, screenshots, title screens and game manuals for a system or a single game, read game manuals, use the stream overlay, Dragend Town, statistics — [download: own release pc-v2.8](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.8) (`pc_tools/`) |
 | **Dragend Town** | Chat and post on the TV, since build 477 also without Discord. On request post to Discord what you play, RA achievements and netplay searches; with the Town bot also a live board, leaderboards, the board on the TV, Town window, mail and shared ratings (town rating, opinion box, taste comparison) (`town_bot/`). On the PC a small window shows who is online and lets you write ([`pc_tools/`](pc_tools/README.md)) |
 | **Netplay** | Play together over the internet with misternetplay (NES, SNES, Game Boy): set up with the pad through the town or with a script, see open rooms and join. Dragend does not distribute games. [Guide for players](docs/Dragend_Netplay_Players_EN.pdf). |
 | **C module** | `libdragend.so` scales images about 100× faster. Optional; without it Python does the work |

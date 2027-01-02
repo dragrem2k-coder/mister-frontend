@@ -17119,6 +17119,30 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   Der alte Name steht in `STICHWORTE`, die Suche findet ihn weiter.
 - PRUEFUNG: `test_ds_leiste_497.py`.
 
+## Nachtrag Build 499
+
+- Menue auf X: Die Kacheln bekommen ihr Bild aus `fe/symbole.py` (12 x 12 Punkte) und ihren
+  kurzen Namen aus `kachel_<aktion>` in `fe/translations.py`. Eine neue Aktion braucht beides,
+  der Test meldet sie sonst. `menue_liste` bringt die alten Listen zurueck.
+- `_menue_kacheln_zeichnen()` und `_erfolge_raster_zeichnen()` stehen in `BLATT`
+  (`dragend_osd/zweitbild.py`): Sie malen nur nach ihren Angaben und aendern sie nicht.
+- `fe/glas.py`: Mit eigenem Hintergrundbild sind Flaechen in `C_PANEL` durchsichtig und Schrift
+  auf `C_BG` oder `C_PANEL` hat keinen Kasten. Wer eine andere Farbe nimmt, zeichnet deckend.
+  Eine Karte mit `aussparen` laesst das Rechteck stehen, `draw_art_panel()` verlaesst sich darauf.
+- Text aus vielen kleinen Rechtecken geht an `auftraege_ausfuehren()` mit `breit + 1`: Dann
+  plant C nicht, sondern zeichnet der Reihe nach, 0,33 statt 1,1 ms je Zeile.
+- `sysart/eckig/` macht `PC-Tools/sysart_quadrat.py`. Nach jedem neuen oder geaenderten Abzeichen
+  oder Geraetefoto aufrufen: `groessen.json` erkennt daran die eigenen Bilder der Nutzer, und
+  `umrisse.bin` haelt fest, wo im Foto das Geraet ist. Der Ordner liegt in `sysart/`, weil der
+  alte Installer, der beim Update noch laeuft, nur vorhandene Ordner kopiert, aber samt Inhalt.
+- `fe/mini_neu.py`: Miniaturen fuer ein paar Spiele auf Wunsch von Dragend PC, in den Pausen der
+  Hauptschleife. Der grosse Auftrag bleibt davon unberuehrt.
+- PC: Der Text des Release steht in `pc_tools/RELEASE.md`. Auswahllisten immer mit
+  `dragend_pc_auswahl.py`, die von CustomTkinter kennen kein Mausrad.
+- PRUEFUNG: `test_oberflaeche_499.py`, `test_mini_neu_499.py`. Den ersten auch am MiSTer laufen
+  lassen (`breite=320` und so weiter): Nur dort ist die C-Bibliothek dabei. Der Fehler mit der
+  Aussparung war am PC nicht zu sehen.
+
 ## Nachtrag Build 498
 
 - `fe/pc_docs.py` legt Cover, Screenshots, Titelbilder und Anleitungen nach `/media/fat/docs`,

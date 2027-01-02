@@ -62,6 +62,8 @@ REGELN = (
     ("frontend/sysart/_weitere_systeme_noch_nicht_unterstuetzt", (".art",),
      "frontend/sysart/_weitere_systeme_noch_nicht_unterstuetzt", False),
     ("frontend/sysart_foto", (".art",), "frontend/sysart_foto", True),
+    ("frontend/sysart/eckig", (".art", ".bin", ".json"),
+     "frontend/sysart/eckig", False),
     ("frontend/ladeszenen", (".bin",), "frontend/ladeszenen", False),
     ("frontend/sfx_source", (".wav",), "frontend/sfx_source", True),
     ("frontend/sfx", (".mp3",), "frontend/sfx", True),

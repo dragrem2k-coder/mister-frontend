@@ -218,7 +218,7 @@ in question.
 
 - `Help / overview`
 - `Presentation`
-- `Dragend v5.5 - Build 498`
+- `Dragend v5.5 - Build 499`
 - `Secrets`
 - `Credits`
 
@@ -372,6 +372,7 @@ rm      /media/fat/frontend/<name>     # delete = switch off
 - `konsole_mechanik_aus`
 - `maske_aus`
 - `menue_einfach`
+- `menue_liste`
 - `multidisc_aus`
 - `ordner_hinten`
 - `ordner_zahlen_aus`
@@ -495,12 +496,14 @@ listed here, by the name of the module in the source code.
 - **filter** - List filter by genre, year, number of players and developer (build 142)
 - **game_state** - Stored state of your games: completed, recently played, favourites, the core last used for each game
 - **gimmick** - The gimmick under System -> Info: Invade-a-Load on the C64 core (build 329)
+- **glas** - Transparent areas and text on your own background image (build 499)
 - **handy** - The phone page: search games and start them (build 490)
 - **hauptseite** - Arrange the main page yourself - order and visibility of the categories (build 250)
 - **hintergrund** - Your own background picture instead of a plain colour (build 235)
 - **hybride** - The category Hybrid & Ports (build 483)
 - **index_helfer** - Name indexes on the second CPU core - the frontend side (build 446)
 - **index_worker** - The second CPU core for the name indexes (build 446)
+- **kacheln** - Tiles of the same size and cut-out console photos for the main page (build 499)
 - **kultboy** - Magazine reviews from kultboy.com (build 350)
 - **ladebild** - Loading screens for each system (build 383)
 - **ladeszene** - Loading screens in the style of the system (build 472)
@@ -508,6 +511,7 @@ listed here, by the name of the module in the source code.
 - **menu_bild** - MiSTer's background picture in the Dragend look (build 362)
 - **menue_ordnung** - Which entry of the system menu belongs to which group, "Find a setting" (build 468) and the simple view (build 492)
 - **messwerte** - Measurements from real use (build 343)
+- **mini_neu** - Thumbnails for just a few games, for Dragend PC (build 499)
 - **miniaturen_hg** - Prepare thumbnails in the background (build 436)
 - **miniaturen_jpg** - Convert old thumbnails to JPG once (build 439)
 - **mister_favs** - Read MiSTer's own favourites (build 213)
@@ -555,6 +559,7 @@ listed here, by the name of the module in the source code.
 - **startweg** - The way from power-on to Dragend: how long was MiSTer's OSD visible? (build 362)
 - **stelle** - Continue right where you stopped: savestate and last picture (build 470)
 - **streamer** - For streamers: input display, timer, death counter and Twitch chat vote
+- **symbole** - The small pixel pictures on the tiles of the menu on X (build 499)
 - **system_texte** - The texts for "The system menu explained" (build 357)
 - **system_texte_en** - The English texts for "What does this do?" in the system menu (build 462)
 - **town** - Dragend Town - Dragend writes to a Discord channel (build 399)

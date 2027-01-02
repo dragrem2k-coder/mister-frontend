@@ -1,6 +1,6 @@
 # Dragend PC – das Zusatzprogramm für Windows
 
-**Fertig zum Herunterladen: [Dragend-PC.exe im eigenen Release pc-v2.7](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.7)** – getrennt vom Release von Dragend selbst; unter *Releases* das mit „pc-v“ im Namen.
+**Fertig zum Herunterladen: [Dragend-PC.exe im eigenen Release pc-v2.8](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.8)** – getrennt vom Release von Dragend selbst; unter *Releases* das mit „pc-v“ im Namen.
 
 Dragend auf die SD-Karte eines fertigen MiSTer bringen, Cover und Miniaturen
 direkt auf der Karte rechnen, Spielstände auf den PC sichern (alles seit 1.7),
@@ -34,10 +34,13 @@ im Handbuch, Abschnitt 13k.
 | `dragend_pc_lesen.py` | Seite „Anleitungen & Tests“, ab Build 480 (seit 2.2) |
 | `dragend_pc_merken.py` | Gemerkte Listen und der Knopf „Neu einlesen“ (seit 2.3) |
 | `dragend_pc_laden.py` | Das Fenster „Bilder & Anleitungen laden“: aus den Sammlungen von update_all, je System oder Spiel, ab Build 498 (seit 2.7) |
+| `dragend_pc_uebersicht.py` | In diesem Fenster die Übersicht über alle Systeme, mit Kreuzen und Vorher/Nachher (seit 2.8) |
+| `dragend_pc_auswahl.py` | Die Auswahlliste mit Mausrad, überall im Programm (seit 2.8) |
 | `dragend_pc_stream.py` | Die Seite „Streamer“: Schalter, Timer und Todeszähler des Stream-Overlays, ab Build 473 (seit 2.1) |
 | `dragend_pc_update.py` | Hinweis auf neue Fassungen (seit 1.7) |
 | `dragend_kern.py` | Der Rechenkern – Kopien aus `fe/art.py`, Byte für Byte geprüft |
 | `dragend.ico`, `dragend.png` | Das Programmsymbol – das Drachen-Emblem aus dem Dragend-Logo (`tools/pc_icon_erzeugen.py`) |
+| `RELEASE.md` | Der Text des Release auf GitHub, Englisch zuerst |
 | `bauen_pc.bat` | Die EXE selbst bauen (sonst baut sie GitHub) |
 | `starten_pc.bat` | Ohne EXE mit Python starten |
 

@@ -114,7 +114,7 @@ def fuellen():
     for h in ("eins", "zwei"):
         for a in D.ARTEN:
             for s in ("NES", "SNES"):
-                m.setzen(h, a, s, 1, [], {} if a == "cover" else [],
+                m.setzen(h, a, s, 1, [], {} if a in D.MIT_ANGABEN else [],
                          m.marke(h, a, s))
     return m
 
@@ -124,9 +124,12 @@ def rest(m):
                for a in D.ARTEN for s in ("NES", "SNES"))
 
 
-for frage, bleibt in ((("eins", None, "SNES"), 9), (("eins", "cover"), 10),
-                      (("eins",), 6), ((None, "cover"), 8), ((), 0),
-                      (("eins", "lesen", "NES"), 11)):
+# Cover und Anleitungen stehen auch in "docs" (2.8), das geht mit
+for frage, bleibt in ((("eins", None, "SNES"), 12), (("eins", "cover"), 12),
+                      (("eins",), 8), ((None, "cover"), 8), ((), 0),
+                      (("eins", "lesen", "NES"), 14),
+                      (("eins", "cover", None, False), 14),
+                      (("eins", "spiele"), 14)):
     m = fuellen()
     m.vergessen(*frage)
     check("vergessen %s" % (frage,), rest(m) == rest(neu()) == bleibt,

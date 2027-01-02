@@ -370,13 +370,23 @@ SEITEN = [
   ("p", ("Auf den Seiten <i>Cover</i>, <i>ROMs</i> und <i>Anleitungen & "
          "Tests</i> öffnet <i>Bilder & PDFs …</i> dieses Fenster. Es nutzt "
          "die Sammlungen von Update All, du wählst aber selbst, was du "
-         "möchtest. Nötig ist Dragend ab Build 498.",
+         "möchtest. Nötig ist Dragend ab Build 499.",
          "On the pages <i>Covers</i>, <i>ROMs</i> and <i>Manuals & "
          "reviews</i>, <i>Images & PDFs …</i> opens this window. It uses the "
          "collections of Update All, but you choose what you want. This needs "
-         "Dragend build 498 or later.")),
-  ("bild", "laden", 130),
+         "Dragend build 499 or later.")),
+  ("h", ("Für alle Systeme", "For all systems")),
+  ("p", ("<i>Alle Systeme</i> zeigt je System, wie viele Spiele schon etwas "
+         "haben und in Klammern, was dazukommen kann. Ankreuzen, "
+         "<i>Vorher</i> und <i>Nachher</i> ansehen, <b>Angekreuztes "
+         "laden</b>.",
+         "<i>All systems</i> shows per system how many games already have "
+         "something and, in brackets, what can be added. Tick what you want, "
+         "look at <i>Before</i> and <i>After</i>, then <b>Get what is "
+         "ticked</b>.")),
+  ("bild", "uebersicht", 106),
   ("h", ("Für ein einzelnes Spiel", "For a single game")),
+  ("bild", "laden", 106),
   ("schritte", [
     ("Links das Spiel anklicken. ✓ heißt vorhanden, ↓ ladbar, – nicht im "
      "Angebot.",
@@ -388,15 +398,12 @@ SEITEN = [
      "another one under <i>Search another entry</i>.</div>"),
     ("<div><b>Nur das laden</b> oder <b>Alles für dieses Spiel</b>.</div>",
      "<div><b>Get only this</b> or <b>Everything for this game</b>.</div>")]),
-  ("h", ("Für ein ganzes System", "For a whole system")),
-  ("p", ("Unten ankreuzen, was du möchtest, dann <b>Fehlendes laden</b>. "
-         "<i>Meine Spiele</i> holt nur, was zu deinen Spielen passt, <i>Ganze "
-         "Sammlung</i> alles. Wie viel Platz das auf der Karte belegt, steht "
-         "vorher da.",
-         "Tick what you want at the bottom, then <b>Get what is missing</b>. "
+  ("p", ("<i>Meine Spiele</i> holt nur, was zu deinen Spielen passt, "
+         "<i>Ganze Sammlung</i> alles. Zu neuen Covern rechnet der PC gleich "
+         "die Miniaturen.",
          "<i>My games</i> only gets what fits your games, <i>Whole "
-         "collection</i> gets everything. You see beforehand how much space "
-         "it takes on the card.")),
+         "collection</i> gets everything. The PC computes the thumbnails for "
+         "new covers right away.")),
   ("merke", ("<b>Es kommt nur dazu, was fehlt.</b> Vorhandene Dateien bleiben, "
              "wie sie sind. Anleitungen brauchen oft 10 Sekunden und mehr je "
              "Stück, anhalten und später weitermachen geht jederzeit.",

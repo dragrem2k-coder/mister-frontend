@@ -2175,6 +2175,11 @@ gibt.
 - **Der Markierungsbalken** reicht mit Hintergrundbild nur so weit wie
   die Schrift (seit Build 374) – vorher ging er über die ganze Breite
   der Liste und verdeckte viel vom Bild. Ohne Bild bleibt er breit.
+- **Das Bild scheint durch (seit Build 499).** Hinter der Schrift liegt kein
+  schwarzer Kasten mehr, sie hat stattdessen einen dunklen Rand. Karten und
+  Tafeln sind durchsichtig und dunkeln das Bild nur ab. Ohne Hintergrundbild
+  sieht alles aus wie vorher. Wer die deckenden Flächen wiederhaben will, legt
+  die leere Datei `/media/fat/frontend/glas_aus` an und startet Dragend neu.
 
 ---
 
@@ -2485,9 +2490,14 @@ System nicht eindeutig, wird lieber nichts angezeigt als ein
 möglicherweise falscher Treffer.
 
 **Erfolge eines Spiels:** Kontextmenü (**X** am Pad, F1) →
-**Erfolge (RetroAchievements)**, oder direkt mit Select + X bzw. F6. Die
-Liste zeigt Icon, Name, Beschreibung, Punkte und ob du den Erfolg schon hast.
+**Erfolge (RetroAchievements)**, oder direkt mit Select + X bzw. F6.
 
+- **Seit Build 499 als Abzeichen.** Alle Erfolge stehen als Icons auf einer
+  Seite: mit goldenem Rahmen im Hardcore-Modus geschafft, mit blauem in
+  Softcore, die offenen sind abgedunkelt. Unten steht zum markierten, was zu tun
+  ist, wie viele Punkte es gibt und wann du ihn geschafft hast. **OK** wechselt
+  zwischen allen, geschafften und offenen.
+- Die Liste von früher gibt es weiter, siehe Abschnitt 8r-2 (`menue_liste`).
 - **Seit Build 494 auch ohne eigenen Erfolg.** Dragend sieht dafür im
   Verzeichnis von RetroAchievements nach. Das holt es je System einmal und
   merkt es sich auf der Karte, danach braucht diese Suche kein Netz mehr.
@@ -3572,7 +3582,7 @@ Listen & Hauptseite → „Ansicht Hauptseite"*, oder mit **F10** (am Pad
 | Ansicht | Aussehen |
 |---|---|
 | **Liste** | wie bisher: Textliste, rechts das Abzeichen der markierten Kategorie. Die Vorgabe |
-| **Raster** | alle Abzeichen als Kacheln, 8×3 auf HDMI — die komplette Kategorienliste ohne einen Blätterschritt |
+| **Raster** | alle Kategorien als gleich große, eckige Kacheln, mit Luft für dein Hintergrundbild dazwischen |
 | **Galerie** | großes Abzeichen links, Zahlen rechts, die Nachbarn als Leiste darunter |
 | **Kachelwand** *(HDMI)* | jede Kategorie als beschriftete Karte (6×3 auf 1080p): Gerätefoto, Name, Eintragszahl und ein Balken, der zeigt, wie groß die Kategorie im Verhältnis zur größten ist |
 | **Dashboard** *(HDMI)* | links die Kategorienliste mit Zahlen, rechts eine Tafel zur markierten Kategorie: das Gerät groß, der Name, drei Zahlenkästen (Einträge, Ordner, Favoriten) und derselbe Balken |
@@ -3591,6 +3601,14 @@ beide gemeldet wurden — „beide Ansichten überschneiden sich" und
 Eine Frage, eine Antwort, eine Stelle, an der sie beantwortet wird.
 Wer in Build 314/315 schon einen Stil eingestellt hatte, dessen
 Einstellung wird beim ersten Start einmalig übernommen.
+
+**Eckige Kacheln (seit Build 499):** In Liste, Raster und Galerie sind die
+Abzeichen jetzt gleich große, eckige Kacheln mit gleichem Grund. Mit eigenem
+Hintergrundbild zeigen Kachelwand, Dashboard und Karussell die Gerätefotos
+freigestellt, also ohne den Kasten dahinter. Hast du in `sysart` ein eigenes
+Abzeichen abgelegt, bleibt genau das zu sehen. Die runden Abzeichen kommen mit
+der leeren Datei `/media/fat/frontend/abzeichen_rund` und einem Neustart zurück. Eine neue
+Kachel aus einem Abzeichen macht `PC-Tools/sysart_quadrat.py` am PC.
 
 **Die Gerätefotos:** die drei neuen Ansichten zeigen als
 Kategoriebild zuerst ein Foto aus `/media/fat/frontend/sysart_foto`
@@ -3680,8 +3698,14 @@ daneben. Skripte und das Systemmenü bleiben immer Liste.
 
 ## 8r-2. Das Kontextmenü (Build 256)
 
-**X am Pad, F1 auf der Tastatur** öffnet eine Liste mit dem, was an
-dieser Stelle gerade geht:
+**X am Pad, F1 auf der Tastatur** zeigt, was an dieser Stelle gerade geht.
+**Seit Build 499 als Kacheln:** oben das Spiel mit Cover, Jahr, Spielzeit und
+Erfolgen, darunter je Punkt eine Kachel. Das Steuerkreuz wählt, OK startet, und
+unten steht der ganze Satz zur markierten Kachel. Ein goldener Punkt heißt: ist
+schon an, etwa bei Favorit. Wer die Liste von früher lieber mag, legt die leere
+Datei `/media/fat/frontend/menue_liste` an, sie gilt auch für die Erfolge.
+
+Das gibt es dort:
 
 - **Spiel-Infos** — der Steckbrief (siehe unten)
 - Anleitung zum Spiel (wenn es eine gibt)
@@ -5614,7 +5638,7 @@ paar Dinge, die ein Programm besser kann. Schritt für Schritt mit Bildern:
 [Dragend mit dem PC einrichten (PDF)](Dragend_mit_dem_PC.pdf). Das Nötigste
 auf zwei Seiten: [Kurzanleitung (PDF)](Dragend_Kurzanleitung.pdf).
 
-**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v2.7](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.7) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
+**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v2.8](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.8) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
 einzelne Datei, keine Installation. Windows warnt beim ersten Start
 womöglich („unbekannter Herausgeber“): *Weitere Informationen →
 Trotzdem ausführen*. Ohne EXE (auch Linux und Mac): im Ordner
@@ -5862,6 +5886,12 @@ Titelbilder und Spielanleitungen kommen aus denselben Sammlungen wie bei Update 
   Vorschau. Passt er nicht, suchst du unter *Anderen Eintrag suchen* selbst. *Nur das
   laden* holt die gewählte Art, *Alles für dieses Spiel* alle vier. War das Spiel auf der
   Seite schon markiert, ist es gleich gewählt.
+- **Für mehrere Systeme (seit 2.8, Dragend ab Build 499):** *Alle Systeme* zeigt jedes
+  System in einer Zeile, ähnlich wie *Extra Content* bei Update All. Du siehst, wie viele
+  Spiele schon ein Cover, einen Screenshot, ein Titelbild oder eine Anleitung haben, und in
+  Klammern, wie viele dazukommen können. Kreuze an, was du möchtest. Ein Klick auf den
+  Namen nimmt die ganze Zeile, einer auf die Überschrift alle Systeme. Darunter stehen
+  *Vorher* und *Nachher* samt freiem Platz auf der Karte, dann *Angekreuztes laden*.
 - **Für ein System:** unten ankreuzen, was du möchtest, dann *Fehlendes laden*. *Meine
   Spiele* holt nur, was zu deinen Spielen passt, *Ganze Sammlung* alles. Vorher steht da,
   wie viele Dateien es sind und wie viel Platz sie belegen. Auf der Karte ist das deutlich
@@ -5875,6 +5905,14 @@ brauchen oft 10 Sekunden und mehr je Stück. Nichts gibt es dort für Nintendo D
 Amiga, Amstrad CPC und DOS, Anleitungen auch nicht für Arcade. Ausschalten am MiSTer: die
 leere Datei `/media/fat/frontend/pc_dateien_aus`, sie sperrt auch *Dateien auf dem
 MiSTer*.
+
+**Miniaturen gleich mit (seit Dragend PC 2.8, Build 499):** Lädst du Cover nach, tauschst
+eines aus oder holst es hier, rechnet der PC die Miniaturen dazu sofort. Am Fernseher ist
+das neue Bild dann ohne Wartezeit da. Das gilt für die Größen, die Dragend am Fernseher
+gerade benutzt. Der große Lauf auf der Seite *Miniaturen* bleibt für die ganze Sammlung.
+
+**Auswahllisten mit dem Mausrad (seit Dragend PC 2.8):** Lange Listen, etwa die der
+Systeme, blätterst du mit dem Mausrad. Ein Buchstabe springt zum ersten passenden Eintrag.
 
 **Gemerkte Listen (seit Dragend PC 2.3):** *Cover*, *ROMs* und *Anleitungen &
 Tests* lesen jedes System nur einmal vom MiSTer. Danach steht die Liste sofort da,

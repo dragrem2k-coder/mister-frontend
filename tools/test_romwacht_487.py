@@ -395,11 +395,13 @@ try:
     check("Rot bleibt Rot (Bildspeicher: Blau, Gruen, Rot)",
           gemalt[:1] == [(50, 100, 200)], gemalt)
     check("nicht freigeschaltet: dieselbe Farbe, dunkler",
-          gemalt[1:] == [(20, 40, 80)], gemalt)
+          gemalt[1:2] == [(20, 40, 80)], gemalt)
 finally:
     (P.GAMES_BASES, SC.GAMES_CACHE, SC.GAMES_CACHE_OLD_JSON,
      SC.optional_core_file, fm.romwacht_an, fm.romwacht_auto_an) = _alt
     shutil.rmtree(TMP, True)
+    check("unten steht das markierte Icon noch einmal, Farbe wie oben",
+          gemalt[2:] == gemalt[:1], gemalt)
 
 print()
 print("FEHLGESCHLAGEN: %d" % len(fails) if fails else "Alles in Ordnung.")

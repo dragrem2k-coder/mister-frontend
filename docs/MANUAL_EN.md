@@ -1889,6 +1889,11 @@ backgrounds from section 7, which have been gone since Build 87.
   background image is set (since build 374) – before, it spanned the
   whole list and covered much of the picture. Without an image it stays
   wide.
+- **The picture shows through (since build 499).** There is no black box behind
+  the text any more, it has a dark outline instead. Cards and panels are
+  transparent and only dim the picture. Without a background image everything
+  looks as before. To get the solid areas back, create the empty file
+  `/media/fat/frontend/glas_aus` and restart Dragend.
 
 ---
 
@@ -2328,9 +2333,13 @@ cautious: if the name or system doesn't match unambiguously, it prefers
 to show nothing rather than a possibly wrong match.
 
 **Achievements of a game:** context menu (**X** on the pad, F1) →
-**Achievements (RetroAchievements)**, or directly with Select + X or F6. The
-list shows the icon, name, description, points and whether you have it.
+**Achievements (RetroAchievements)**, or directly with Select + X or F6.
 
+- **Since build 499 as badges.** All achievements are icons on one page: a golden
+  frame means earned in hardcore, a blue one in softcore, locked ones are dimmed.
+  At the bottom you read what to do for the selected one, how many points it gives
+  and when you earned it. **OK** switches between all, earned and locked.
+- The former list is still there, see section 8r-2 (`menue_liste`).
 - **Since build 494 also without an achievement of your own.** Dragend looks
   the game up in the list of RetroAchievements. It fetches that list once per
   system and keeps it on the card, so this lookup needs no network afterwards.
@@ -3193,7 +3202,7 @@ main page -> "Main page view"*, or **F10** (**Select+Y** on the pad):
 | View | Look |
 |---|---|
 | **List** | as before: a text list with the selected category's badge on the right. The default |
-| **Grid** | every badge as a tile, 8x3 on HDMI - the whole category list without a single page turn |
+| **Grid** | every category as a square tile of the same size, with room in between for your background image |
 | **Gallery** | large badge on the left, counts on the right, the neighbours as a strip below |
 | **Tile wall** *(HDMI)* | every category as a labelled card (6x3 at 1080p): console photo, name, entry count and a bar showing how large the category is relative to the largest one |
 | **Dashboard** *(HDMI)* | the category list with counts on the left, a panel for the selected category on the right: the console large, the name, three number boxes (entries, folders, favourites) and the same bar |
@@ -3211,6 +3220,13 @@ views overlap" and "it stays in list view but the controls behave
 like the grid". One question, one answer, one place where it is
 answered. Anyone who already set a style in build 314/315 has it
 carried over once at the next start.
+
+**Square tiles (since build 499):** in list, grid and gallery the badges are now
+square tiles of the same size with the same background. With your own background
+image, tile wall, dashboard and carousel show the console photos cut out, without
+the box behind them. If you put your own badge into `sysart`, that one stays. The
+empty file `/media/fat/frontend/abzeichen_rund` and a restart bring the round badges back.
+`PC-Tools/sysart_quadrat.py` makes a new tile from a badge on the PC.
 
 **The console photos:** the three new views take the category picture
 from `/media/fat/frontend/sysart_foto` first and only then from
@@ -3307,8 +3323,14 @@ the system menu always stay a list.
 
 ## 8r-2. The context menu (Build 256)
 
-**X on the pad, F1 on the keyboard** opens a list of what is possible
-right here:
+**X on the pad, F1 on the keyboard** shows what is possible right here. **Since
+build 499 as tiles:** the game at the top with cover, year, play time and
+achievements, below it one tile per entry. The d-pad selects, OK starts it, and the
+full sentence for the selected tile is at the bottom. A golden dot means it is
+already on, for example a favourite. If you prefer the former list, create the empty
+file `/media/fat/frontend/menue_liste`, it also applies to the achievements.
+
+These are the entries:
 
 - **Game info** — the info page (see below)
 - Manual for this game (when there is one)
@@ -5113,7 +5135,7 @@ What the browser management can do, as a program of its own – plus a
 few things a program does better. Step by step with pictures:
 [Setting up Dragend with the PC (PDF)](Dragend_with_the_PC_EN.pdf).
 
-**Download:** [Dragend-PC.exe in its own release pc-v2.7](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.7) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
+**Download:** [Dragend-PC.exe in its own release pc-v2.8](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.8) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
 installation. Windows may warn on the first start ("unknown publisher"):
 *More info → Run anyway*. Without the EXE (also Linux and Mac): in the
 `pc_tools` folder run `python3 dragend_pc.py` (plus `pip install pillow
@@ -5349,6 +5371,12 @@ and game manuals come from the same collections as with Update All
   with a preview. If it does not fit, look for another one under *Search another entry*.
   *Get only this* fetches the chosen kind, *Everything for this game* all four. If the
   game was already selected on the page, it is chosen right away.
+- **For several systems (since 2.8, Dragend build 499 or later):** *All systems* shows
+  each system in one row, much like *Extra Content* in Update All. You see how many games
+  already have a cover, screenshot, title screen or manual, and in brackets how many can
+  be added. Tick what you want. Click a name for the whole row, or a heading for all
+  systems. Below it are *Before* and *After* with the free space on the card, then *Get
+  what is ticked*.
 - **For a system:** tick what you want at the bottom, then *Get what is missing*. *My
   games* only gets what fits your games, *Whole collection* gets everything. Beforehand
   you see how many files there are and how much space they take. On the card that is a
@@ -5361,6 +5389,14 @@ run carries on. The manuals come from archive.org and often take 10 seconds or m
 There is nothing for Nintendo DS, C64, Amiga, Amstrad CPC and DOS, and no manuals for
 arcade either. To switch it off on the MiSTer, create the empty file
 `/media/fat/frontend/pc_dateien_aus`; it also blocks *Files on the MiSTer*.
+
+**Thumbnails right away (since Dragend PC 2.8, build 499):** when you fetch covers, swap
+one or get it here, the PC computes the thumbnails for it at once. On the TV the new
+picture is there without waiting. This covers the sizes Dragend currently uses on the TV.
+The big run on the *Thumbnails* page stays for the whole collection.
+
+**Lists with the mouse wheel (since Dragend PC 2.8):** scroll long lists such as the
+systems with the mouse wheel. A letter jumps to the first entry that fits.
 
 **Remembered lists (since Dragend PC 2.3):** *Covers*, *ROMs* and *Manuals &
 reviews* read each system from the MiSTer only once. After that the list is there

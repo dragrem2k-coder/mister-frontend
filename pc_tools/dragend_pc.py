@@ -89,9 +89,11 @@ import dragend_pc_merken as MERKEN                       # noqa: E402
 import dragend_pc_fusion as FUSION                       # noqa: E402
 import dragend_pc_fenster as FENSTER                     # noqa: E402
 import dragend_pc_dateien as DATEIEN                     # noqa: E402
+import dragend_pc_auswahl as AUSWAHL                     # noqa: E402
 import dragend_pc_laden as LADEN                         # noqa: E402
+import dragend_pc_uebersicht as UEBERSICHT               # noqa: E402
 
-VERSION = "2.7"
+VERSION = "2.8"
 # Ab diesem Frontend-Build kann der MiSTer alles, was das Programm fragt
 # (er meldet seinen Build seit 394 in /api/info). Aelter: Hinweis.
 MINDEST_BUILD = 394
@@ -290,6 +292,8 @@ TEXTE = {
         "auswahl_hoch": "Ausgewählte hochladen",
         "cv_vorschlag": "%s Bilder: %s genau, %s ähnlich, %s ohne Treffer "
         "(Haken per Klick).", "cv_lauf": "%s von %s hochgeladen, %s Fehler",
+        "mn_lauf": "Rechne die Miniaturen dazu, %d von %d …",
+        "mn_fertig": "%d Miniaturen gleich mit gerechnet.",
         "rom_sub": "Dateien oder ganze Ordner aufs MiSTer laden – "
         "Unterordner bleiben erhalten.", "system": "System",
         "ziel": "Ziel", "unterordner": "Unterordner", "ersetzen":
@@ -517,6 +521,8 @@ TEXTE = {
         "auswahl_hoch": "Upload selected",
         "cv_vorschlag": "%s images: %s exact, %s similar, %s without match "
         "(click to tick).", "cv_lauf": "%s of %s uploaded, %s errors",
+        "mn_lauf": "Making the thumbnails for it, %d of %d …",
+        "mn_fertig": "%d thumbnails made right away.",
         "rom_sub": "Upload files or whole folders to the MiSTer – "
         "sub-folders are kept.", "system": "System",
         "ziel": "Target", "unterordner": "Sub-folder", "ersetzen":
@@ -722,6 +728,11 @@ def fortschritt_text(art, st, t):
             txt += t["rest"] % dauer(rest)
         return txt, erledigt, st.get("cover_gesamt", 0)
     if art == "cover":
+        if isinstance(st.get("mini"), dict):        # 2.8
+            m = st["mini"]
+            return (t["mn_lauf"] % (m.get("cover", 0),
+                                    m.get("cover_gesamt", 0)),
+                    m.get("cover", 0), m.get("cover_gesamt", 0))
         return (t["cv_lauf"] % (st.get("fertig", 0), st.get("gesamt", 0),
                                 st.get("fehler", 0)),
                 st.get("fertig", 0), st.get("gesamt", 0))
@@ -819,7 +830,7 @@ class Taskleiste(object):
 
 
 for _m in (SEITEN, FENSTER, DATEIEN, STREAM, ERFOLGE, LESEN,
-           MERKEN, LADEN):
+           MERKEN, LADEN, UEBERSICHT):
     for _s, _t in _m.TEXTE.items():
         TEXTE[_s].update(_t)
 SEITEN.Seiten.F = FENSTER.Fenster.F = DATEIEN.Dateien.F = F
@@ -868,7 +879,8 @@ def wertungen_sortiert(liste, art):
 
 
 class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
-          ERFOLGE.Erfolge, LESEN.Lesen, MERKEN.Merken, LADEN.Laden):
+          ERFOLGE.Erfolge, LESEN.Lesen, MERKEN.Merken, LADEN.Laden,
+          UEBERSICHT.Uebersicht):
     TAKT_MS = 250
     titel = TITEL
     town_pfad = None                 # Einstellungen des Town-Fensters
@@ -897,6 +909,8 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
         self._post = queue.Queue()
         self._mini_poll = None
         self._boxart_poll = None
+        self._boxart_vor = None              # 2.8: (System, ohne Cover)
+        self._auswahl = None                 # 2.8: Menue mit Mausrad
         self.cover_zeilen = []
         self.cv_fehlend = []
         self.rom_liste = []
@@ -1093,7 +1107,9 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
         return k, wert, b
 
     def _menue(self, eltern, befehl, breite=240):
-        return self.ctk.CTkOptionMenu(
+        if self._auswahl is None:
+            self._auswahl = AUSWAHL.bauen(self.tk, self.ctk, F)
+        return self._auswahl(
             eltern, values=[""], command=lambda _v: befehl(), width=breite,
             fg_color=F["feld"], button_color=F["feld2"],
             button_hover_color=F["auswahl"], text_color=F["text"],
@@ -2461,6 +2477,9 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
             self.cv_text.configure(text=self.letzte_meldung)
             self.merker.cover_da(self.me_host(k), s["key"], spiel["name"])
             self.cv_stand_laden()
+            self.minis_nach(k, s["key"], [spiel["name"]],
+                            lambda x, ok=self.letzte_meldung:
+                            self.cv_text.configure(text=ok + " " + x))
         self.hintergrund(arbeit, fertig, lambda e: self.me_fehler(
             e, self.cv_neu_lesen))
 
@@ -2515,14 +2534,15 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
         liste = [(z["datei"], z["pfad"]) for z in self.cover_zeilen
                  if z.get("an") and z.get("pfad")]
         if liste:
-            self._lauf_starten("cover", ARB.CoverLauf(self.klient, s["key"],
-                                                      liste))
+            self._lauf_starten("cover", ARB.CoverLauf(
+                self.klient, s["key"], liste, self.mister_build))
 
     def cv_boxart(self):
         s = self._sys(self.cv_sys)
         if s is None or not self._bereit():
             return
         k = self.klient
+        self._boxart_vor = (s["key"], [x["name"] for x in self.cv_fehlend])
         self.me_vergessen("cover", s["key"])
         self.hintergrund(lambda: k.boxart_laden(s["key"]),
                          lambda _e: self._boxart_takt())
@@ -2542,7 +2562,53 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
                 self.cv_boxinfo.configure(text=self.t["boxart_fertig"])
                 self.me_vergessen("cover")
                 self.cv_stand_laden()
+                self._boxart_minis(k)
         self.hintergrund(k.boxart_stand, fertig)
+
+    def _boxart_minis(self, k):
+        """Was der MiSTer eben selbst an Covern geladen hat: gleich die
+        Miniaturen dazu (2.8)."""
+        vorher, self._boxart_vor = self._boxart_vor, None
+        if vorher is None:
+            return
+        sk, fehlten = vorher
+
+        def arbeit():
+            noch = {x["name"] for x in k.cover_stand(sk)["fehlend"]}
+            return [n for n in fehlten if n not in noch]
+
+        def fertig(namen):
+            self.minis_nach(k, sk, namen, lambda x: self.cv_boxinfo.configure(
+                text=self.t["boxart_fertig"] + " " + x))
+        if self.mister_build >= ARB.NeuMiniLauf.AB_BUILD:
+            self.hintergrund(arbeit, fertig, lambda _e: None)
+
+    def minis_nach(self, k, sk, namen, sagen):
+        """2.8: zu eben geaenderten Covern gleich die Miniaturen rechnen.
+        sagen(Text) schreibt den Stand dorthin, wo das Cover getauscht
+        wurde. Geht es nicht, rechnet sie der MiSTer beim Ansehen selbst,
+        das braucht keine Fehlermeldung."""
+        if not namen or self.mister_build < ARB.NeuMiniLauf.AB_BUILD:
+            return None
+        lauf = ARB.NeuMiniLauf(k, self.mister_build, [(sk, namen)])
+        lauf.starten()
+
+        def blick():
+            laeuft, st = lauf.laeuft(), lauf.stand()
+            if laeuft:
+                text = self.t["mn_lauf"] % (st["cover"], st["cover_gesamt"])
+            elif st["phase"] == "fertig" and st["neu"]:
+                text = self.t["mn_fertig"] % st["neu"]
+            else:
+                text = ""
+            try:
+                sagen(text)
+            except self.tk.TclError:
+                pass                 # das Fenster ist schon zu
+            if laeuft:
+                self.root.after(150, blick)
+        blick()
+        return lauf
 
     # ------------------------------------------------------------- ROMs
     def rom_system_neu(self):
@@ -3033,7 +3099,10 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
                     msg = (t["mi_angehalten"] if st.get("phase") ==
                            "angehalten" else t["mi_fertig"]) % st.get("neu")
             else:
+                m = st.pop("mini", None) or {}
                 msg = fortschritt_text(art, st, t)[0]
+                if m.get("neu"):
+                    msg += "\n" + t["mn_fertig"] % m["neu"]
             if self.taskleiste:
                 self.taskleiste.blinken()
             self.root.bell()

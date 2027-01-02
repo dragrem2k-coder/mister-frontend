@@ -24,6 +24,7 @@ also sofort auch hier.
 from bisect import bisect_left
 import os, sys, mmap, fcntl, time, struct, threading
 from array import array as _feld
+import fe.glas as GLAS   # Build 499
 from fe.log import LOG
 
 FBDEV = "/dev/fb0"
@@ -1359,6 +1360,10 @@ class Framebuffer:
     # Scrollen Zeilen aus derselben Vorlage holen - sie finden sie
     # ueber bg_key() und merken von alledem nichts.
     hintergrund = None
+    # Build 499: die Farbe der Karten (C_PANEL). Liegt ein eigenes Bild
+    # dahinter, sind Flaechen in genau dieser Farbe durchsichtig und die
+    # Schrift steht ohne Kasten, siehe fe/glas.py. None: wie vorher.
+    glas_panel = None
     # Geht in bg_key() ein, damit ein Wechsel die alte Vorlage nicht
     # weiterbenutzt. Ohne das zeigte das Bild nach dem Umschalten
     # weiterhin den alten Hintergrund, und zwar still.
@@ -1454,6 +1459,9 @@ class Framebuffer:
         x = max(0, x); y = max(0, y)
         w = min(w, self.width - x); h = min(h, self.height - y)
         if w <= 0 or h <= 0:
+            return
+        if self.hintergrund is not None and rgb == self.glas_panel:
+            GLAS.karte(self, ((x, y, w, h),), True)
             return
         # ERST DER WEG NACH C, DANN DER ZEILENPUFFER - in dieser
         # Reihenfolge, und das ist Absicht (Build 220). Vorher stand der
@@ -1656,6 +1664,9 @@ class Framebuffer:
             punkte += w * h
         if not fertig:
             return
+        if self.hintergrund is not None and rgb == self.glas_panel:
+            GLAS.karte(self, fertig, True)
+            return
         if self._nach_c_viele(zeilen, punkte, len(fertig)):
             farbe = self._farbwert(self.px(rgb))
             try:
@@ -1745,6 +1756,11 @@ class Framebuffer:
             punkte += tw2 * th2
         if not fertig:
             return
+        if self.hintergrund is not None and self.glas_panel is not None:
+            if rgb == self.glas_panel or rgb == C_BG:
+                GLAS.flaechen(self, GLAS.dunkel(self) if rgb != C_BG
+                              else self.hintergrund, fertig)
+                return
         if self.flaechen_fueller is not None:
             farbe = self._farbwert(self.px(rgb))
             try:
@@ -1902,6 +1918,9 @@ class Framebuffer:
         dieselbe Seite zweimal gezeichnet, einmal mit und einmal ohne
         Aussparung, Byte fuer Byte verglichen."""
         if w <= 0 or h <= 0:
+            return
+        if self.hintergrund is not None and karte_rgb == self.glas_panel:
+            self._glas_karte(x, y, w, h, karte_rgb, radius, aussparen)
             return
         if versatz <= 0:
             self.rect_rounded(x, y, w, h, karte_rgb, radius)
@@ -2632,6 +2651,29 @@ class Framebuffer:
                         buf[o:o + zw * 4] = band
                         o += stride
 
+    def _glas_karte(self, x, y, w, h, rgb, radius, aussparen):
+        """Build 499: eine durchsichtige Karte, ohne Schatten. Die Aussparung
+        ist hier Pflicht und nicht nur schneller: Wer sie mitgibt, laesst das
+        Bild darin stehen (draw_art_panel(), der kurze Weg)."""
+        x = max(0, x); y = max(0, y)
+        w = min(w, self.width - x); h = min(h, self.height - y)
+        if w <= 0 or h <= 0:
+            return
+        if radius is None:
+            radius = max(1, min(w, h) // 8)
+        r = max(0, min(radius, w // 2, h // 2))
+        if aussparen:
+            ax, ay, aw, ah = (int(v) for v in aussparen)
+            links, rechts = max(x, ax), min(x + w, ax + aw)
+            oben, unten = max(y + r, ay), min(y + h - r, ay + ah)
+            if rechts > links and unten > oben:
+                self.rect_rounded(x, y, w, h, rgb, r, ohne=(oben, unten))
+                GLAS.karte(self, ((x, oben, links - x, unten - oben),
+                                  (rechts, oben, x + w - rechts,
+                                   unten - oben)))
+                return
+        self.rect_rounded(x, y, w, h, rgb, r)
+
     def rect_rounded(self, x, y, w, h, rgb, radius=None, ohne=None):
         """Wie rect(), aber mit abgerundeten Ecken. radius in Pixeln
         (bereits skaliert) - ohne Angabe ein kleiner, dezenter Wert.
@@ -2751,7 +2793,10 @@ class Framebuffer:
                       None if ohne is None else (ohne[0] - y, ohne[1] - y)),
                      _ecken_bauen)]
         erledigt = False
-        if ecken and self._nach_c_viele(sum(e[3] for e in ecken),
+        if self.hintergrund is not None and rgb == self.glas_panel:
+            GLAS.karte(self, ecken, True)
+            erledigt = True
+        elif ecken and self._nach_c_viele(sum(e[3] for e in ecken),
                                         sum(e[2] * e[3] for e in ecken),
                                         len(ecken)):
             _f = self._farbwert(self.px(rgb))
@@ -2957,6 +3002,12 @@ class Framebuffer:
         noch einmal, waere sie zweimal da und liefe irgendwann
         auseinander - tools/test_text_in_c.py vergleicht Byte fuer
         Byte."""
+        if self.hintergrund is not None and self.glas_panel is not None \
+                and any(a[5] == C_BG or a[5] == self.glas_panel
+                        for a in auftraege):
+            for a in auftraege:
+                self.text(*a)
+            return True
         if self.text_zeichner is None or not auftraege:
             return False
         if (self.auftrag_ausfuehrer is not None
@@ -3021,6 +3072,8 @@ class Framebuffer:
             s = s[:maxch]
         if not s:
             return
+        if self._glas_text(x, y, s, scale, fg, bg):
+            return
         # DER ERSTE AUFTRITT GEHT NACH C (Build 227), und zwar OHNE
         # Streifen und ohne Cache-Eintrag. Beim Scrollen ist das der
         # Normalfall: jeder Schritt zeigt einen anderen Titel und andere
@@ -3069,6 +3122,16 @@ class Framebuffer:
         for i, row in enumerate(strip):
             off = (y + i) * self.stride + xo
             ziel[off:off + w4] = row
+
+    def _glas_text(self, x, y, s, scale, fg, bg):
+        """Build 499: Schrift ohne Kasten. False: hier wie immer."""
+        if self.hintergrund is None or self.glas_panel is None:
+            return False
+        karte = bg == self.glas_panel
+        if not karte and bg != C_BG:
+            return False
+        GLAS.schrift(self, x, y, s, scale, fg, karte, _glyphbytes)
+        return True
 
     def texte(self, zeilen):
         """BUILD 461: mehrere Texte, dieselben Bildpunkte wie text() fuer
@@ -3125,8 +3188,11 @@ class Framebuffer:
         # Nie mehr Zeichen zeichnen als auf den Schirm passen - dieselbe
         # Abschneide-Regel wie in text().
         maxc = min(maxc, maxch)
-        if len(full) > self.TEXT_WINDOW_MAX_CHARS:
+        if len(full) > self.TEXT_WINDOW_MAX_CHARS or (
+                self.hintergrund is not None and self.glas_panel is not None
+                and (bg == C_BG or bg == self.glas_panel)):
             # Rueckfall auf das bisherige Verhalten, siehe Obergrenze oben.
+            off = max(0, min(off, max(0, len(full) - maxc)))
             self.text(x, y, full[off:off + maxc], scale, fg, bg)
             return
         # DERSELBE ERSTE AUFTRITT WIE IN text() (Build 227): solange es

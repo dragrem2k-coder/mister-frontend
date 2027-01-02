@@ -13,6 +13,22 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **The menu on X now uses tiles.** The game at the top with cover, play time and
+  achievements, below it a picture with a short name for each entry. Prefer the list? Create
+  the empty file `/media/fat/frontend/menue_liste` (build 499).
+- **Achievements as badges.** All achievements of a game are icons on one page, and at the
+  bottom you read what to do for the selected one. OK shows all, only earned or only locked
+  ones (build 499).
+- **The main page has square tiles of the same size.** Your own badges stay. The empty file
+  `/media/fat/frontend/abzeichen_rund` brings the round ones back (build 499, a user's wish).
+- **You see more of your background image.** There is no black box behind the text any more,
+  and the cards are transparent. Solid as before: empty file `/media/fat/frontend/glas_aus`
+  (build 499, a user's wish).
+- **Dragend PC 2.8: images and manuals for all systems at once.** An overview shows what each
+  system has and what can be added. You tick what you want and see beforehand what it will
+  look like. The window is larger (build 499).
+- **Dragend PC 2.8: thumbnails right away.** For every cover you fetch or swap, the PC
+  computes the thumbnails at once. Scroll long lists with the mouse wheel (build 499).
 - **Get just the images and manuals you want, with Dragend PC 2.7.** Covers, screenshots,
   title screens and game manuals from the update_all collections: for a whole system or only
   for the one game you have just added, with a preview and your own choice. Only what is

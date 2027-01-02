@@ -398,6 +398,12 @@ if [ -d "$SRC/frontend/sysart_foto" ]; then
     say "  $NEW neu, $KEPT vorhandene behalten"
 fi
 
+# Build 499: die eckigen Kacheln der Hauptseite. MIT Ueberschreiben, eigene
+# Abzeichen liegen in sysart/ und gehen vor (fe/kacheln.py).
+if [ -d "$SRC/frontend/sysart/eckig" ]; then
+    mkdir -p "$FRONTEND_DIR/sysart/eckig"
+    cp -f "$SRC"/frontend/sysart/eckig/* "$FRONTEND_DIR/sysart/eckig/" 2>/dev/null || true
+fi
 # Build 472: die Ladebildschirme im Stil des Systems. MIT Ueberschreiben:
 # sie gehoeren zum Programm (fe/ladeszene.py liest genau diese Fassung).
 if [ -d "$SRC/frontend/ladeszenen" ]; then

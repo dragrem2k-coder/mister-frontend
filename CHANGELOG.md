@@ -13,6 +13,24 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Das Menü auf X sind jetzt Kacheln.** Oben das Spiel mit Cover, Spielzeit und Erfolgen,
+  darunter für jeden Punkt ein Bild mit kurzem Namen. Lieber die Liste? Leere Datei
+  `/media/fat/frontend/menue_liste` anlegen (Build 499).
+- **Erfolge als Abzeichen.** Alle Erfolge eines Spiels stehen als Icons auf einer Seite,
+  unten steht zum markierten, was zu tun ist. OK zeigt alle, nur geschaffte oder nur offene
+  (Build 499).
+- **Die Hauptseite hat gleich große, eckige Kacheln.** Eigene Abzeichen bleiben. Die runden
+  kommen mit der leeren Datei `/media/fat/frontend/abzeichen_rund` zurück (Build 499, Wunsch
+  eines Nutzers).
+- **Dein Hintergrundbild ist besser zu sehen.** Hinter der Schrift liegt kein schwarzer
+  Kasten mehr, und die Karten sind durchsichtig. Deckend wie früher: leere Datei
+  `/media/fat/frontend/glas_aus` (Build 499, Wunsch eines Nutzers).
+- **Dragend PC 2.8: Bilder und Anleitungen für alle Systeme auf einmal.** Eine Übersicht
+  zeigt je System, was da ist und was dazukommen kann. Du kreuzt an und siehst vorher, wie es
+  danach aussieht. Das Fenster ist größer (Build 499).
+- **Dragend PC 2.8: Miniaturen gleich mit.** Zu jedem nachgeladenen oder getauschten Cover
+  rechnet der PC sofort die Miniaturen. Lange Auswahllisten blätterst du mit dem Mausrad
+  (Build 499).
 - **Bilder und Anleitungen gezielt laden, mit Dragend PC 2.7.** Cover, Screenshots,
   Titelbilder und Spielanleitungen aus den Sammlungen von update_all: für ein ganzes System
   oder nur für das eine Spiel, das neu dazugekommen ist, mit Vorschau und eigener Auswahl.

@@ -247,6 +247,13 @@ MODULE = {
     "pc_erfolge": "RetroAchievements for Dragend PC (build 480)",
     "pc_lesen": "Game manuals and magazine reviews for Dragend PC "
         "(build 480)",
+    "glas": "Transparent areas and text on your own background image "
+        "(build 499)",
+    "kacheln": "Tiles of the same size and cut-out console photos for the "
+        "main page (build 499)",
+    "mini_neu": "Thumbnails for just a few games, for Dragend PC (build 499)",
+    "symbole": "The small pixel pictures on the tiles of the menu on X "
+        "(build 499)",
     "pc_docs": "Images and manuals from the net, put on the MiSTer by "
         "Dragend PC (build 498)",
     "pc_dateien": "Files on the SD card, USB drive and network drive, for "
