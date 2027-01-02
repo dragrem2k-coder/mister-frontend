@@ -13,6 +13,13 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Bilder und Anleitungen gezielt laden, mit Dragend PC 2.7.** Cover, Screenshots,
+  Titelbilder und Spielanleitungen aus den Sammlungen von update_all: für ein ganzes System
+  oder nur für das eine Spiel, das neu dazugekommen ist, mit Vorschau und eigener Auswahl.
+  Es kommt nur dazu, was fehlt, vorhandene Dateien bleiben (Build 498).
+- **Mehr Anleitungen werden gefunden.** Für TurboGrafx-CD und Neo Geo CD lagen die
+  Anleitungen von update_all im Ordner des Nachbarsystems, dort sieht Dragend jetzt auch
+  nach (Build 498).
 - **Sofort weiterspielen geht jetzt auch beim Nintendo DS.** Beim Verlassen merkt sich
   Dragend die Stelle samt Bild, beim nächsten Start machst du dort weiter. Nötig ist der
   offizielle Core ab `NDS_20270101.rbf`, den update_all mitbringt. Die ältere Fassung

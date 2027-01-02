@@ -366,6 +366,45 @@ SEITEN = [
              "Your own covers always come first.")),
  ], "cover"),
 
+ (("Bilder und Anleitungen laden", "Getting images and manuals"), [
+  ("p", ("Auf den Seiten <i>Cover</i>, <i>ROMs</i> und <i>Anleitungen & "
+         "Tests</i> öffnet <i>Bilder & PDFs …</i> dieses Fenster. Es nutzt "
+         "die Sammlungen von Update All, du wählst aber selbst, was du "
+         "möchtest. Nötig ist Dragend ab Build 498.",
+         "On the pages <i>Covers</i>, <i>ROMs</i> and <i>Manuals & "
+         "reviews</i>, <i>Images & PDFs …</i> opens this window. It uses the "
+         "collections of Update All, but you choose what you want. This needs "
+         "Dragend build 498 or later.")),
+  ("bild", "laden", 130),
+  ("h", ("Für ein einzelnes Spiel", "For a single game")),
+  ("schritte", [
+    ("Links das Spiel anklicken. ✓ heißt vorhanden, ↓ ladbar, – nicht im "
+     "Angebot.",
+     "Click the game on the left. ✓ means it is there, ↓ it can be added, – "
+     "it is not available."),
+    ("<div>Rechts siehst du den Vorschlag. Passt er nicht, suchst du unter "
+     "<i>Anderen Eintrag suchen</i> selbst.</div>",
+     "<div>On the right you see the suggestion. If it does not fit, look for "
+     "another one under <i>Search another entry</i>.</div>"),
+    ("<div><b>Nur das laden</b> oder <b>Alles für dieses Spiel</b>.</div>",
+     "<div><b>Get only this</b> or <b>Everything for this game</b>.</div>")]),
+  ("h", ("Für ein ganzes System", "For a whole system")),
+  ("p", ("Unten ankreuzen, was du möchtest, dann <b>Fehlendes laden</b>. "
+         "<i>Meine Spiele</i> holt nur, was zu deinen Spielen passt, <i>Ganze "
+         "Sammlung</i> alles. Wie viel Platz das auf der Karte belegt, steht "
+         "vorher da.",
+         "Tick what you want at the bottom, then <b>Get what is missing</b>. "
+         "<i>My games</i> only gets what fits your games, <i>Whole "
+         "collection</i> gets everything. You see beforehand how much space "
+         "it takes on the card.")),
+  ("merke", ("<b>Es kommt nur dazu, was fehlt.</b> Vorhandene Dateien bleiben, "
+             "wie sie sind. Anleitungen brauchen oft 10 Sekunden und mehr je "
+             "Stück, anhalten und später weitermachen geht jederzeit.",
+             "<b>Only what is missing is added.</b> Existing files stay as "
+             "they are. Manuals often take 10 seconds or more each. You can "
+             "stop and carry on later at any time.")),
+ ], "laden"),
+
  (("Tasten und Pad", "Keys and pad"), [
   ("p", ("Ein Pad oder eine Tastatur genügt, mit beidem kommst du überall "
          "hin.",
@@ -579,11 +618,12 @@ SEITEN = [
   ("bild", "lesen", 110),
   ("p", ("<b>Anleitungen & Tests:</b> <i>Anleitung öffnen</i> holt die "
          "Spielanleitung vom MiSTer und zeigt sie am PC. Die Anleitungen "
-         "liefert Update All (Seite @S:cover@). <i>Heft-Tests im Browser</i> "
+         "lädst du mit Dragend PC oder Update All (Seite @S:laden@). "
+         "<i>Heft-Tests im Browser</i> "
          "öffnet kultboy.com mit Tests aus alten deutschen Spieleheften.",
          "<b>Manuals & reviews:</b> <i>Open manual</i> gets the game manual "
-         "from the MiSTer and shows it on the PC. Update All delivers the "
-         "manuals (page @S:cover@). <i>Magazine reviews in the browser</i> "
+         "from the MiSTer and shows it on the PC. You get the manuals "
+         "with Dragend PC or Update All (page @S:laden@). <i>Magazine reviews in the browser</i> "
          "opens kultboy.com with reviews from old German game "
          "magazines.")),
   ("p", ("Cover, ROMs und Anleitungen merkt sich das Programm. Hast du Spiele "

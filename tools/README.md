@@ -17118,3 +17118,18 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Aus "Einfache Ansicht" wurde "Weniger Einstellungen zeigen" (englisch "Show fewer settings").
   Der alte Name steht in `STICHWORTE`, die Suche findet ihn weiter.
 - PRUEFUNG: `test_ds_leiste_497.py`.
+
+## Nachtrag Build 498
+
+- `fe/pc_docs.py` legt Cover, Screenshots, Titelbilder und Anleitungen nach `/media/fat/docs`,
+  die einzige Stelle, die dort schreibt. Der Nutzer hat genau das erlaubt: nur Fehlendes.
+  Nie ueberschreiben, loeschen oder umbenennen, und nur diese vier Arten.
+- Geladen wird am PC (`pc_tools/dragend_pc_laden.py`). Die Tabelle `QUELLEN` nennt je System die
+  Sammlungen. Die Listen liegen im Zweig `db`, die Bilder in `media-box2d`, `media-snap` und
+  `media-title`, die PDFs bei archive.org.
+- Zuordnung: Name des ROM-Satzes, genauer Name, Vergleichsname, zuletzt `index.tsv` der
+  Sammlung. `vergleichsname()` muss dasselbe liefern wie `fe/namensindex.py`. Findet Dragend
+  das Bild unter dem Namen der Sammlung nicht, heisst die Datei wie das Spiel.
+- Am Ende eines Laufs kommt einmal `/api/docs_ende`, erst dann liest Dragend neu.
+- `ZUSATZ` in `fe/anleitung.py`: Die Anleitungen der CD-Systeme liegen beim Nachbarn.
+- PRUEFUNG: `test_dragend_pc_laden.py` mit nachgebauten Sammlungen, ohne Netz.

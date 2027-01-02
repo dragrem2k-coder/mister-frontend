@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Die Bilder fuer die Anleitung zum PC-Programm (Dragend PC 2.2).
+"""Die Bilder fuer die Anleitung zum PC-Programm (Dragend PC 2.7).
 
 Zeigt jede Seite des echten Programms mit erfundenen Beispieldaten und legt
 die Bilder nach docs/_anleitung_assets/pc_<seite>_<sprache>.png. Kein MiSTer,
@@ -9,7 +9,7 @@ customtkinter, und das Fenster muss kurz vorne liegen.
 
     python3 tools/bilder_pc.py de|en [Seite ...]
 
-Seiten: karte neu sd mister roms lesen erfolge town stream. "stream" laedt
+Seiten: karte neu sd mister roms lesen laden erfolge town stream. "stream" laedt
 das Stream-Overlay des MiSTer und braucht unter Windows ein Ersatzmodul fuer
 fcntl im PYTHONPATH.
 """
@@ -102,6 +102,11 @@ class Klient(object):
     def lesen(self, _sk):
         return [[n, n, "" if i in (3, 7, 9) else "pdf"]
                 for i, n in enumerate(sorted(TITEL))]
+
+    def docs_stand(self, _sk):
+        return {"frei": 41 * GB, "block": 131072, "gezeigt": True, "an": True,
+                "spiele": [[n, n, "" if i == 4 else "cbta"[:i % 5], ""]
+                           for i, n in enumerate(sorted(TITEL))]}
 
     def erfolge(self, neu=False):
         z = [(6, "SNES/Super Famicom", 5, 3, 7, ""),
@@ -248,6 +253,40 @@ for n, seite in (("sd", "sd"), ("mister", "lw"), ("roms", "rom"), ("lesen", "les
     if n == "town":
         app.tn_name.set("RetroFan")
     bild(n)
+if soll("laden"):
+    # eine erfundene Sammlung, ohne Netz
+    import io
+    import dragend_pc_laden as LA
+    from PIL import Image, ImageDraw
+    b = Image.new("RGB", (300, 400), "#7d55b8")
+    z = ImageDraw.Draw(b)
+    z.polygon([(150, 90), (210, 250), (150, 215), (90, 250)], fill="#f2e6c8")
+    z.ellipse((60, 290, 240, 360), fill="#3aa3b0")
+    p = io.BytesIO()
+    b.save(p, "JPEG")
+
+    class Angebot(object):
+        def __init__(self, sk):
+            self.fehler = {}
+            self.listen = {a: [LA.Eintrag(
+                a, n, LA.ENDUNGEN[a][0], "SNES/x", g + i * 7000, "", n)
+                for i, n in enumerate(TITEL) if (i + len(a)) % 6]
+                for a, g in zip(LA.ARTEN, (90000, 30000, 20000, 9000000))}
+            self.zuordner = {a: LA.Zuordner(self.listen[a])
+                             for a in LA.ARTEN}
+    LA.Angebot, LA.holen = Angebot, lambda *_a, **_k: p.getvalue()
+    app.mister_build = 498
+    app.ld_fenster(spiel=sorted(TITEL)[4])
+    warten(lambda: app.ld["plan"])
+    app.ld["sys"].set("Super Nintendo")
+    app.ld["nur"].deselect()
+    app.ld_zeigen()
+    app.ld["arten"]["anleitung"].select()
+    app._ld_knoepfe()
+    ruhe(1.5)
+    bild("laden", app.ld["w"])
+    app.ld["w"].destroy()
+    ruhe()
 if soll("stream"):
     import stream_server as SRV
     from fe.streamer import Streamer

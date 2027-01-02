@@ -1,6 +1,6 @@
 # Dragend PC – das Zusatzprogramm für Windows
 
-**Fertig zum Herunterladen: [Dragend-PC.exe im eigenen Release pc-v2.6](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.6)** – getrennt vom Release von Dragend selbst; unter *Releases* das mit „pc-v“ im Namen.
+**Fertig zum Herunterladen: [Dragend-PC.exe im eigenen Release pc-v2.7](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.7)** – getrennt vom Release von Dragend selbst; unter *Releases* das mit „pc-v“ im Namen.
 
 Dragend auf die SD-Karte eines fertigen MiSTer bringen, Cover und Miniaturen
 direkt auf der Karte rechnen, Spielstände auf den PC sichern (alles seit 1.7),
@@ -33,6 +33,7 @@ im Handbuch, Abschnitt 13k.
 | `dragend_pc_erfolge.py` | Seite „Erfolge“: RetroAchievements, ab Build 480 (seit 2.2) |
 | `dragend_pc_lesen.py` | Seite „Anleitungen & Tests“, ab Build 480 (seit 2.2) |
 | `dragend_pc_merken.py` | Gemerkte Listen und der Knopf „Neu einlesen“ (seit 2.3) |
+| `dragend_pc_laden.py` | Das Fenster „Bilder & Anleitungen laden“: aus den Sammlungen von update_all, je System oder Spiel, ab Build 498 (seit 2.7) |
 | `dragend_pc_stream.py` | Die Seite „Streamer“: Schalter, Timer und Todeszähler des Stream-Overlays, ab Build 473 (seit 2.1) |
 | `dragend_pc_update.py` | Hinweis auf neue Fassungen (seit 1.7) |
 | `dragend_kern.py` | Der Rechenkern – Kopien aus `fe/art.py`, Byte für Byte geprüft |

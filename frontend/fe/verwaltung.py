@@ -1581,7 +1581,7 @@ PC_WEGE = ("/api/laufwerke", "/api/bestand", "/api/sicherung_liste",
            "/api/sicherung_datei", "/api/sicherung_crc",
            "/api/sicherung_dragend", "/api/fehlerbericht")
 PC_ABLAGEN = ("/api/spielstand", "/api/sicherung_ablegen",
-              "/api/datei_hoch")
+              "/api/datei_hoch", "/api/docs_hoch")
 # Build 478: Dateien und update_all fuer Dragend PC
 DATEI_WEGE = ("/api/dateien", "/api/datei", "/api/datei_korb",
               "/api/update_all")
@@ -1589,6 +1589,8 @@ DATEI_WEGE = ("/api/dateien", "/api/datei", "/api/datei_korb",
 ERFOLG_WEGE = ("/api/erfolge", "/api/erfolge_spiel", "/api/ra_symbol")
 # Build 480: Anleitungen und Heft-Tests fuer Dragend PC
 LESE_WEGE = ("/api/lesen", "/api/spiel_lesen", "/api/anleitung")
+# Build 498: Bilder und Anleitungen aus dem Netz (fe/pc_docs.py)
+DOCS_WEGE = ("/api/docs_stand", "/api/docs_da")
 DATEI_TUN = ("/api/datei_name", "/api/datei_ordner", "/api/datei_weg",
              "/api/datei_zurueck", "/api/update_all",
              "/api/update_all_taste")
@@ -1924,6 +1926,18 @@ class Verwaltung(object):
             raise ValueError("Angaben ungueltig")
         return 200, "application/json", _j(PCE.spiel(nr, neu))
 
+    def _docs_lesen(self, pfad, q):
+        """Build 498: fe/pc_docs.py."""
+        from fe import pc_docs as PCDO
+
+        def eins(name):
+            return (q.get(name) or [""])[0]
+        if pfad == "/api/docs_stand":
+            erg = PCDO.stand(self.bestand, eins("sys"), ARCADE)
+        else:
+            erg = PCDO.vorhanden(eins("sys"), eins("art"), eins("ordner"))
+        return 200, "application/json", _j(erg)
+
     def _anleitungen_lesen(self, pfad, q):
         """Build 480: fe/pc_lesen.py."""
         from fe import pc_lesen as PCL
@@ -2042,6 +2056,8 @@ class Verwaltung(object):
                 return self._erfolge_lesen(pfad, q)
             if pfad in LESE_WEGE:
                 return self._anleitungen_lesen(pfad, q)
+            if pfad in DOCS_WEGE:
+                return self._docs_lesen(pfad, q)
             return 404, "application/json", _j({"fehler": "unbekannt"})
         if methode != "POST":
             return 405, "text/plain", b"nur GET/POST"
@@ -2096,6 +2112,15 @@ class Verwaltung(object):
                 zeit = int((q.get("zeit") or ["0"])[0])
             except ValueError:
                 raise ValueError("Angaben ungueltig")
+            if pfad == "/api/docs_hoch":
+                from fe import pc_docs as PCDO
+                wo = [(q.get(x) or [""])[0] for x in ("sys", "art",
+                                                      "ordner")]
+                neu = PCDO.ablegen(*wo, name, lesen, groesse)
+                if neu:
+                    self.log("Verwaltung: dazugelegt docs/%s/%s"
+                             % (wo[2], name))
+                return 200, "application/json", _j({"neu": neu})
             if pfad == "/api/datei_hoch":
                 from fe import pc_dateien as PCD
                 wo = [(q.get(x) or [""])[0] for x in ("lw", "pfad")]
@@ -2137,6 +2162,13 @@ class Verwaltung(object):
             self._auftrag_offen = True
             self.auftrag_fn()
             self.log("Verwaltung: Miniaturen-Auftrag angefordert")
+            return 200, "application/json", _j({"ok": True})
+        if pfad == "/api/docs_ende":
+            # einmal am Ende, nicht je Datei: Danach liest Dragend die
+            # Bildordner neu
+            from fe import pc_docs as PCDO
+            PCDO.fertig()
+            self.geaendert_fn("cover")
             return 200, "application/json", _j({"ok": True})
         if pfad == "/api/miniaturen_ende":
             n = k.get("neu")

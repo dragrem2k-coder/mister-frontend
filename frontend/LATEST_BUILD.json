@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-497",
-  "summary": "Sofort weiterspielen geht jetzt auch beim Nintendo DS. Die Tastenleiste steht in der Mitte, und „Einfache Ansicht“ heißt jetzt „Weniger Einstellungen zeigen“.",
-  "details": "BUILD 497. Für den Nintendo DS brauchst du den offiziellen Core ab NDS_20270101.rbf, den update_all mitbringt. Die ältere Fassung NDS4MiSTer hat nur einen Speicherplatz, dort merkt sich Dragend nichts. Die Tastenleiste steht auf der Hauptseite und in den Listen in der Mitte, ein langer Songtitel läuft links davon durch."
+  "build_id": "2026-11-28-498",
+  "summary": "Mit Dragend PC 2.7 lädst du Cover, Screenshots, Titelbilder und Anleitungen gezielt: für ein System oder nur für ein Spiel. Es kommt nur dazu, was fehlt.",
+  "details": "BUILD 498. Im PC-Programm auf den Seiten Cover, ROMs und Anleitungen & Tests der Knopf „Bilder & PDFs …“. Die Dateien kommen aus denselben Sammlungen wie bei update_all. Vorhandenes bleibt, wie es ist. Dazu findet Dragend jetzt die Anleitungen für TurboGrafx-CD und Neo Geo CD."
 }

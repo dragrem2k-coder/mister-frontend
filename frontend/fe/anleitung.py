@@ -51,8 +51,9 @@ werden. Dafuer gilt:
   * BEGRENZT in Tiefe und Anzahl: wer sein halbes Archiv dorthin legt,
     soll das Frontend nicht zum Stehen bringen.
 
-GESCHRIEBEN WIRD IN /media/fat/docs NICHTS. Der Ordner gehoert uns
-nicht - dieselbe Linie wie bei den Covern seit Build 115.
+GESCHRIEBEN WIRD IN /media/fat/docs VON HIER NICHTS. Der Ordner gehoert
+uns nicht - dieselbe Linie wie bei den Covern seit Build 115. Einzige
+Ausnahme seit Build 498: fe/pc_docs.py legt dazu, was fehlt.
 """
 import os
 
@@ -79,6 +80,11 @@ MAX_TIEFE = 3
 MAX_DATEIEN = 4000
 
 _index_speicher = {}         # syskey -> {vergleichsname: Pfad}
+
+# Build 498: update_all legt die Anleitungen dieser beiden zum Nachbarn
+# ("docs/TGFX16/TurboGrafx-CD Manuals", "docs/NEOGEO/Neo Geo CD Manuals").
+# Ohne diese Zeilen fand Dragend sie nie.
+ZUSATZ = {"TGFX16CD": ("TGFX16",), "NEOGEOCD": ("NEOGEO",)}
 
 
 def _ist_anleitung(dateiname):
@@ -177,16 +183,7 @@ def _docs_ordner(syskey):
     ROM-Ablage und keine Doku-Wurzel."""
     if not syskey:
         return []
-    namen = [syskey]
-    try:
-        for eintrag in SYSTEMS.alle_systeme():
-            if eintrag[1] != syskey:
-                continue
-            for ordner in (eintrag[2] or ()):
-                if ordner and ordner not in namen:
-                    namen.append(ordner)
-    except Exception:                                    # noqa: BLE001
-        pass
+    namen = docs_namen(syskey)
     # Was liegt wirklich da? Einmal lesen, kleingeschrieben vergleichen.
     vorhanden = {}
     try:
@@ -202,6 +199,22 @@ def _docs_ordner(syskey):
             if pfad not in treffer and os.path.isdir(pfad):
                 treffer.append(pfad)
     return treffer
+
+
+def docs_namen(syskey):
+    """Die Ordnernamen aus _docs_ordner(), ob es sie gibt oder nicht. Auch
+    fe/pc_docs.py richtet sich danach."""
+    namen = [syskey]
+    try:
+        for eintrag in SYSTEMS.alle_systeme():
+            if eintrag[1] != syskey:
+                continue
+            for ordner in (eintrag[2] or ()):
+                if ordner and ordner not in namen:
+                    namen.append(ordner)
+    except Exception:                                    # noqa: BLE001
+        pass
+    return namen + [n for n in ZUSATZ.get(syskey, ()) if n not in namen]
 
 
 def _index(syskey):

@@ -437,7 +437,7 @@ check("Knopf und Start auf der Miniaturen-Seite",
       and 'ARB.KomplettLauf(self.klient)' in quelle
       and '"komplett": (self.mi_balken' in quelle)
 check("Version 1.8 (Cover mit beschaedigtem Farbprofil)",
-      PC.VERSION == "2.6")
+      PC.VERSION == "2.7")
 wf = open(os.path.join(_WURZEL, ".github", "workflows", "dragend_pc.yml"),
           encoding="utf-8").read()
 bat = open(os.path.join(_WURZEL, "pc_tools", "bauen_pc.bat"),

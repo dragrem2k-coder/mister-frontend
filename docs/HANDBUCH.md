@@ -1390,7 +1390,8 @@ andere Taste über den Assistenten (Abschnitt 10) umbelegen.
 MiSTers `update_all` bietet unter *Settings → Extra Content → Game
 Artwork DBs* nicht nur Cover an, sondern auch **Screenshots** und
 **Title Screens**. Wer sie heruntergeladen hat, findet sie unter
-`/media/fat/docs/<System>/Screenshots` bzw. `.../Titles`.
+`/media/fat/docs/<System>/Screenshots` bzw. `.../Titles`. Seit Build 498 holt sie
+auch Dragend PC, je System oder nur für ein Spiel (Abschnitt 13k).
 
 Beim markierten Spiel wechselt **R2** zwischen diesen Bildern durch -
 und zwar nur zwischen denen, die es für dieses Spiel wirklich gibt.
@@ -5613,7 +5614,7 @@ paar Dinge, die ein Programm besser kann. Schritt für Schritt mit Bildern:
 [Dragend mit dem PC einrichten (PDF)](Dragend_mit_dem_PC.pdf). Das Nötigste
 auf zwei Seiten: [Kurzanleitung (PDF)](Dragend_Kurzanleitung.pdf).
 
-**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v2.6](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.6) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
+**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v2.7](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.7) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
 einzelne Datei, keine Installation. Windows warnt beim ersten Start
 womöglich („unbekannter Herausgeber“): *Weitere Informationen →
 Trotzdem ausführen*. Ohne EXE (auch Linux und Mac): im Ordner
@@ -5851,6 +5852,29 @@ All auf die Karte. Die geholten Dateien liegen im Temp-Ordner und verschwinden n
 sieben Tagen.
 *Heft-Tests im Browser* öffnet das Spiel bei kultboy.com. Das geht im Browser und
 nicht im Programm, weil die Seite Programme abweist (Abschnitt 8j-3).
+
+**Bilder & Anleitungen laden (seit Dragend PC 2.7, Build 498):** der Knopf *Bilder &
+PDFs …* auf den Seiten *Cover*, *ROMs* und *Anleitungen & Tests*. Cover, Screenshots,
+Titelbilder und Spielanleitungen kommen aus denselben Sammlungen wie bei Update All
+([chipster6502](https://github.com/chipster6502) und
+[ajgowans](https://github.com/ajgowans)), nur wählst du hier selbst aus.
+- **Für ein einzelnes Spiel:** links das Spiel anklicken. Rechts steht der Vorschlag mit
+  Vorschau. Passt er nicht, suchst du unter *Anderen Eintrag suchen* selbst. *Nur das
+  laden* holt die gewählte Art, *Alles für dieses Spiel* alle vier. War das Spiel auf der
+  Seite schon markiert, ist es gleich gewählt.
+- **Für ein System:** unten ankreuzen, was du möchtest, dann *Fehlendes laden*. *Meine
+  Spiele* holt nur, was zu deinen Spielen passt, *Ganze Sammlung* alles. Vorher steht da,
+  wie viele Dateien es sind und wie viel Platz sie belegen. Auf der Karte ist das deutlich
+  mehr als die Dateien selbst, weil jedes kleine Bild einen ganzen Block belegt.
+
+In der Liste heißt ✓ vorhanden, ↓ ladbar und – nicht im Angebot. Geladen wird nach
+`/media/fat/docs`, an dieselbe Stelle wie bei Update All. Es kommt nur dazu, was fehlt:
+Vorhandene Dateien werden nie überschrieben, gelöscht oder umbenannt. *Anhalten* geht
+jederzeit, ein neuer Lauf macht weiter. Die Anleitungen kommen von archive.org und
+brauchen oft 10 Sekunden und mehr je Stück. Nichts gibt es dort für Nintendo DS, C64,
+Amiga, Amstrad CPC und DOS, Anleitungen auch nicht für Arcade. Ausschalten am MiSTer: die
+leere Datei `/media/fat/frontend/pc_dateien_aus`, sie sperrt auch *Dateien auf dem
+MiSTer*.
 
 **Gemerkte Listen (seit Dragend PC 2.3):** *Cover*, *ROMs* und *Anleitungen &
 Tests* lesen jedes System nur einmal vom MiSTer. Danach steht die Liste sofort da,

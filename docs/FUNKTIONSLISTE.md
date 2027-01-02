@@ -224,7 +224,7 @@ gerade geht.
 
 - `Hilfe / Übersicht`
 - `Vorführung`
-- `Dragend v5.5 - Build 497`
+- `Dragend v5.5 - Build 498`
 - `Geheimnisse`
 - `Mitwirkende`
 
@@ -531,6 +531,7 @@ Quelltext selbst beschrieben ist.
 - **padtest** - Der Controller-Test unter System -> Eingabe & Sprache (Build 335)
 - **pakete** - Layout-Pakete: fertige Zusammenstellungen zum Aussuchen (Build 491)
 - **pc_dateien** - Dateien auf SD-Karte, USB-Platte und Netzlaufwerk, fuer Dragend PC (Build 478)
+- **pc_docs** - Bilder und Anleitungen aus dem Netz, fuer Dragend PC (Build 498)
 - **pc_erfolge** - RetroAchievements fuer Dragend PC (Build 480)
 - **pc_lesen** - Spielanleitungen und Heft-Tests fuer Dragend PC (Build 480). liste() die Spiele eines Systems, je mit der Art ihrer Anleitung spiel() Groesse der Anleitung und die Adresse bei kultboy.com teil() ein Stueck der Anleitung Welche ...
 - **pc_zugriff** - Was Dragend PC ueber das Netz am MiSTer liest und schreibt (Build 477)

@@ -364,6 +364,26 @@ class Klient(object):
         return self.anfrage("GET", "/api/anleitung?sys=%s&name=%s&von=%d" % (
             quote(sk), quote(name), int(von)))[1]
 
+    # Build 498: Bilder und Anleitungen aus dem Netz
+    def docs_stand(self, sk):
+        GEFRAGT[self.host, self.port, sk] = time.monotonic()
+        return self.json("GET", "/api/docs_stand?sys=" + quote(sk),
+                         warten=WARTEN_LISTE)
+
+    def docs_da(self, sk, art, ordner):
+        return self.json("GET", "/api/docs_da?sys=%s&art=%s&ordner=%s" % (
+            quote(sk), quote(art), quote(ordner)), warten=WARTEN_LISTE)
+
+    def docs_hoch(self, sk, art, ordner, name, daten):
+        """True: abgelegt. False: Dort lag schon etwas, das bleibt."""
+        return json.loads(self.anfrage(
+            "POST", "/api/docs_hoch?sys=%s&art=%s&ordner=%s&name=%s" % (
+                quote(sk), quote(art), quote(ordner), quote(name)),
+            bytes(daten), warten=120)[1].decode("utf-8"))["neu"]
+
+    def docs_ende(self, sk):
+        return self.json("POST", "/api/docs_ende", {"sys": sk})
+
     def fehlerbericht(self):
         return self.anfrage("GET", "/api/fehlerbericht")[1]
 

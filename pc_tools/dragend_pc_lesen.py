@@ -167,6 +167,9 @@ class Lesen(object):
             fg_color=F["akzent"], border_color=F["rand"],
             hover_color=F["auswahl"], text_color=F["text"],
             font=self._schrift(13)).pack(side="right")
+        self._knopf(z, t["ld_knopf"], lambda: self.ld_fenster(
+            self.le_sys, (self._le_wahl() or [None])[0]), width=120).pack(
+                side="right", padx=(0, 10))
         # unten zuerst: In einem kleinen Fenster schrumpft die Liste
         z = ctk.CTkFrame(k, fg_color="transparent")
         z.pack(side="bottom", fill="x", padx=12, pady=(8, 12))

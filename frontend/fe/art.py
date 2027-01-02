@@ -71,7 +71,8 @@ META_BASE   = "/media/fat/frontend/meta"
 # Elternordner heisst "docs", dort wurden Handbuecher vermutet.
 #
 # WIR SCHREIBEN DORT NIE HIN. Reiner Lesepfad, und nur als Rueckfall -
-# eigenes Artwork hat immer Vorrang.
+# eigenes Artwork hat immer Vorrang. (Seit Build 498 legt fe/pc_docs.py
+# auf Wunsch aus Dragend PC dazu, was fehlt - sonst nichts.)
 DOCS_BASE   = "/media/fat/docs"
 DOCS_INFO   = "gameinfo.tsv"
 
@@ -5734,6 +5735,19 @@ def _docs_ordner_alle(syskey):
     ordner = _docs_ordner()
     if not ordner:
         return []
+    treffer = []
+    gesehen = set()
+    for k in docs_namen(syskey):
+        for pfad in ordner.get(_schlank(k), ()):
+            if pfad not in gesehen:
+                gesehen.add(pfad)
+                treffer.append(pfad)
+    return treffer
+
+
+def docs_namen(syskey):
+    """Unter welchen Ordnernamen die Bilder eines Systems liegen duerfen,
+    in Suchreihenfolge. Auch fe/pc_docs.py richtet sich danach."""
     kandidaten = [syskey]
     try:
         from fe.systems import GAME_SYSTEMS, OPTIONAL_GAME_SYSTEMS
@@ -5748,14 +5762,7 @@ def _docs_ordner_alle(syskey):
             # haben in der Datenbank keinen eigenen Eintrag, ihre
             # Spiele aber sehr wohl.
             kandidaten.append(rom_ordner.split("/")[0])
-    treffer = []
-    gesehen = set()
-    for k in kandidaten:
-        for pfad in ordner.get(_schlank(k), ()):
-            if pfad not in gesehen:
-                gesehen.add(pfad)
-                treffer.append(pfad)
-    return treffer
+    return kandidaten
 
 
 # ======================================================================

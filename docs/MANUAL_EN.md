@@ -1194,7 +1194,8 @@ remapped just like any other button via the assistant (section 10).
 MiSTer's `update_all` offers not only covers under *Settings → Extra
 Content → Game Artwork DBs*, but **Screenshots** and **Title Screens**
 too. If you have downloaded them, they live under
-`/media/fat/docs/<system>/Screenshots` and `.../Titles`.
+`/media/fat/docs/<system>/Screenshots` and `.../Titles`. Since build 498 Dragend PC can
+get them too, for a system or a single game (section 13k).
 
 For the highlighted game, **R2** cycles through those pictures - and
 only through the ones that actually exist for that game. If there is
@@ -5112,7 +5113,7 @@ What the browser management can do, as a program of its own – plus a
 few things a program does better. Step by step with pictures:
 [Setting up Dragend with the PC (PDF)](Dragend_with_the_PC_EN.pdf).
 
-**Download:** [Dragend-PC.exe in its own release pc-v2.6](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.6) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
+**Download:** [Dragend-PC.exe in its own release pc-v2.7](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.7) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
 installation. Windows may warn on the first start ("unknown publisher"):
 *More info → Run anyway*. Without the EXE (also Linux and Mac): in the
 `pc_tools` folder run `python3 dragend_pc.py` (plus `pip install pillow
@@ -5338,6 +5339,28 @@ ones as on the TV (section 8s-3); the easiest way to get them is Update All. The
 fetched files are in the temp folder and disappear after seven days.
 *Magazine reviews in the browser* opens the game at kultboy.com. This happens in the
 browser and not in the program because the site turns programs away (section 8j-3).
+
+**Get images & manuals (since Dragend PC 2.7, build 498):** the button *Images & PDFs …*
+on the pages *Covers*, *ROMs* and *Manuals & reviews*. Covers, screenshots, title screens
+and game manuals come from the same collections as with Update All
+([chipster6502](https://github.com/chipster6502) and
+[ajgowans](https://github.com/ajgowans)), but here you choose yourself.
+- **For a single game:** click the game on the left. On the right you see the suggestion
+  with a preview. If it does not fit, look for another one under *Search another entry*.
+  *Get only this* fetches the chosen kind, *Everything for this game* all four. If the
+  game was already selected on the page, it is chosen right away.
+- **For a system:** tick what you want at the bottom, then *Get what is missing*. *My
+  games* only gets what fits your games, *Whole collection* gets everything. Beforehand
+  you see how many files there are and how much space they take. On the card that is a
+  good deal more than the files themselves, because each small image takes a whole block.
+
+In the list ✓ means it is there, ↓ it can be added and – it is not available. The files go
+to `/media/fat/docs`, to the same place as with Update All. Only what is missing is added:
+existing files are never overwritten, deleted or renamed. You can *Stop* at any time, a new
+run carries on. The manuals come from archive.org and often take 10 seconds or more each.
+There is nothing for Nintendo DS, C64, Amiga, Amstrad CPC and DOS, and no manuals for
+arcade either. To switch it off on the MiSTer, create the empty file
+`/media/fat/frontend/pc_dateien_aus`; it also blocks *Files on the MiSTer*.
 
 **Remembered lists (since Dragend PC 2.3):** *Covers*, *ROMs* and *Manuals &
 reviews* read each system from the MiSTer only once. After that the list is there

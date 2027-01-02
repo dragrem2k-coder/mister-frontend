@@ -218,7 +218,7 @@ in question.
 
 - `Help / overview`
 - `Presentation`
-- `Dragend v5.5 - Build 497`
+- `Dragend v5.5 - Build 498`
 - `Secrets`
 - `Credits`
 
@@ -522,6 +522,7 @@ listed here, by the name of the module in the source code.
 - **padtest** - The controller test under System -> Input & language (build 335)
 - **pakete** - Layout packages: ready-made looks (build 491)
 - **pc_dateien** - Files on the SD card, USB drive and network drive, for Dragend PC (build 478)
+- **pc_docs** - Images and manuals from the net, put on the MiSTer by Dragend PC (build 498)
 - **pc_erfolge** - RetroAchievements for Dragend PC (build 480)
 - **pc_lesen** - Game manuals and magazine reviews for Dragend PC (build 480)
 - **pc_zugriff** - What Dragend PC reads and writes on the MiSTer over the network (build 477)

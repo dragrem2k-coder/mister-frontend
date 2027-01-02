@@ -89,8 +89,9 @@ import dragend_pc_merken as MERKEN                       # noqa: E402
 import dragend_pc_fusion as FUSION                       # noqa: E402
 import dragend_pc_fenster as FENSTER                     # noqa: E402
 import dragend_pc_dateien as DATEIEN                     # noqa: E402
+import dragend_pc_laden as LADEN                         # noqa: E402
 
-VERSION = "2.6"
+VERSION = "2.7"
 # Ab diesem Frontend-Build kann der MiSTer alles, was das Programm fragt
 # (er meldet seinen Build seit 394 in /api/info). Aelter: Hinweis.
 MINDEST_BUILD = 394
@@ -818,13 +819,14 @@ class Taskleiste(object):
 
 
 for _m in (SEITEN, FENSTER, DATEIEN, STREAM, ERFOLGE, LESEN,
-           MERKEN):
+           MERKEN, LADEN):
     for _s, _t in _m.TEXTE.items():
         TEXTE[_s].update(_t)
 SEITEN.Seiten.F = FENSTER.Fenster.F = DATEIEN.Dateien.F = F
 STREAM.Stream.F = ERFOLGE.Erfolge.F = LESEN.Lesen.F = F
-MERKEN.Merken.F = F
+MERKEN.Merken.F = LADEN.Laden.F = F
 FENSTER.Fenster.groesse = DATEIEN.Dateien.groesse = staticmethod(groesse)
+LADEN.Laden.groesse = staticmethod(groesse)
 
 
 # ------------------------------------------------------------ Oberflaeche
@@ -866,7 +868,7 @@ def wertungen_sortiert(liste, art):
 
 
 class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
-          ERFOLGE.Erfolge, LESEN.Lesen, MERKEN.Merken):
+          ERFOLGE.Erfolge, LESEN.Lesen, MERKEN.Merken, LADEN.Laden):
     TAKT_MS = 250
     titel = TITEL
     town_pfad = None                 # Einstellungen des Town-Fensters
@@ -922,6 +924,7 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
         self.erfolge_anfang()
         self.lesen_anfang()
         self.merken_anfang()
+        self.laden_anfang()
         ctk.set_appearance_mode("dark")
         try:
             root.configure(fg_color=F["bg"])
@@ -1545,6 +1548,9 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
         self.cv_sys.pack(side="left")
         self.cv_k_boxart = self._knopf(z, t["boxart"], self.cv_boxart)
         self.cv_k_boxart.pack(side="left", padx=10)
+        self._knopf(z, t["ld_knopf"], lambda: self.ld_fenster(
+            self.cv_sys, self._ld_von_liste(self.cv_fbaum))).pack(
+                side="left", padx=(0, 10))
         self.cv_boxinfo = self._label(z, "", 12, farbe=F["leise"])
         self.cv_boxinfo.pack(side="left")
         kz = ctk.CTkFrame(s, fg_color="transparent")
@@ -1728,8 +1734,12 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
             True, self.rom_pfade)).pack(side="left")
         self._knopf(z, t["dateien_waehlen"], lambda: self._waehlen(
             False, self.rom_pfade)).pack(side="left", padx=8)
-        self._knopf(k, t["pa_knopf"], self.pa_fenster).pack(
-            anchor="w", padx=14, pady=4)
+        z = ctk.CTkFrame(k, fg_color="transparent")
+        z.pack(anchor="w", padx=14, pady=4)
+        self._knopf(z, t["pa_knopf"], self.pa_fenster).pack(side="left")
+        self._knopf(z, t["ld_knopf"], lambda: self.ld_fenster(
+            self.rom_sys, self._ld_von_liste(self.rom_baum))).pack(
+                side="left", padx=8)
         self.rom_info = self._label(k, "", 12, wraplength=380,
                                     justify="left")
         self.rom_info.pack(anchor="w", padx=14, pady=4)

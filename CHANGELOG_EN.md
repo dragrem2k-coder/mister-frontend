@@ -13,6 +13,12 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **Get just the images and manuals you want, with Dragend PC 2.7.** Covers, screenshots,
+  title screens and game manuals from the update_all collections: for a whole system or only
+  for the one game you have just added, with a preview and your own choice. Only what is
+  missing is added, existing files stay (build 498).
+- **More manuals are found.** For TurboGrafx-CD and Neo Geo CD, update_all puts the manuals
+  into the folder of the neighbouring system. Dragend now looks there too (build 498).
 - **Continue where you left off now works with the Nintendo DS.** When you leave a game,
   Dragend remembers the spot and a picture, and you carry on there at the next start. It
   needs the official core from `NDS_20270101.rbf` on, which update_all brings. The older

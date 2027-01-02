@@ -247,6 +247,8 @@ MODULE = {
     "pc_erfolge": "RetroAchievements for Dragend PC (build 480)",
     "pc_lesen": "Game manuals and magazine reviews for Dragend PC "
         "(build 480)",
+    "pc_docs": "Images and manuals from the net, put on the MiSTer by "
+        "Dragend PC (build 498)",
     "pc_dateien": "Files on the SD card, USB drive and network drive, for "
         "Dragend PC (build 478)",
     "timekeeping": "NTP time sync at start (MiSTer's own clock is near zero "
