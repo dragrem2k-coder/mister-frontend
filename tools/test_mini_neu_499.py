@@ -301,6 +301,81 @@ check("der Name kommt wie am MiSTer", ARB.name_von(
     "/media/usb0/games/SNES/A.B (Europe).sfc") == "A.B (Europe)"
     and ARB.name_von("C:\\x\\Spiel.zip") == "Spiel")
 
+print("Test 5b: fehlende Cover am PC holen (Dragend PC 2.9)")
+import fe.systems as SY                                     # noqa: E402
+_alt = SY.download_systeme
+SY.download_systeme = lambda: {"SNES": ((), {
+    ".sfc": "Nintendo - Super Nintendo Entertainment System"})}
+for n in ("Holen 0", "Holen 1", "Gibt es nicht"):
+    open(os.path.join(ROMS, n + ".sfc"), "wb").close()
+v.bestand.boxart_moeglich = lambda sk: sk == "SNES"
+v.profil_fn = lambda: "hd"
+NETZ_LOG = []
+
+
+def netz(url, timeout=0):
+    NETZ_LOG.append(url)
+    if url.startswith(ARB.COVER.LIBRETRO_BASE) and url.endswith("/"):
+        return b'<a href="Holen 0.png"><a href="Holen 1.png">' \
+            b'<a href="Ohne 1.png">'
+    if url.startswith(ARB.COVER.COVER_HOST):
+        if url.endswith("/"):
+            return b'<a href="Holen 0.png">'
+        return png((9, 200, 9))
+    if url.startswith(ARB.COVER.LIBRETRO_BASE) and ".png" in url \
+            and "Ohne" not in url:
+        return png((200, 200, 9))
+    raise OSError("404")
+
+
+def holen(**kw):
+    x = ARB.CoverHolen(k, 499, prozesse=0, holen=netz, **kw)
+    x.starten()
+    x.warten(60)
+    return x
+
+
+fe.cats[0][1]["items"] += [spiel("Holen 0"), spiel("Holen 1")]
+A._art_index_cache.clear()
+fm.docs_caches_leeren()
+_gea = v.bestand.cover_setzen
+
+
+def setzen_und_merken(*a, **kw):
+    r = _gea(*a, **kw)
+    fm.docs_caches_leeren()          # macht sonst die Hauptschleife
+    return r
+
+
+v.bestand.cover_setzen = setzen_und_merken
+x = holen(sk="SNES")
+s = x.stand()
+check("geladen, nicht gefunden, kein Fehler", s["phase"] == "fertig" and (
+    s["geladen"], s["nicht_gefunden"], s["fehler"]) == (2, 2, 0), s)
+check("die Miniaturen sind gleich dabei", s["mini"]["neu"] == 2 * kaesten
+      and liegt("Holen 0") == liegt("Holen 1") == kaesten
+      and not s["spaeter"], s)
+check("erst der Webhost, was er nicht hat von Libretro",
+      not any("Holen%200" in u and u.startswith(ARB.COVER.LIBRETRO_BASE)
+              for u in NETZ_LOG) and any(
+          "Holen%201" in u and u.startswith(ARB.COVER.LIBRETRO_BASE)
+          for u in NETZ_LOG), NETZ_LOG)
+with open(GROSS) as f:
+    check("kein grosser Auftrag", f.read() == "{}")
+s = holen(sk="SNES").stand()
+check("noch einmal: nichts zu laden", s["geladen"] == 0
+      and s["gesamt"] == 2 and not x.stand().get("fehlertext"), s)
+s = holen().stand()
+check("alle Systeme", s["sys_gesamt"] == 1 and s["phase"] == "fertig", s)
+SY.download_systeme = _alt
+nur = []
+for sk in ("SNES", None):
+    x = ARB.CoverHolen(k, 499, sk)
+    x._cover_laden = nur.append
+    x._lauf()
+check("ein System oder alle", nur == [["SNES"], None], nur)
+v.bestand.cover_setzen = _gea
+
 print("Test 6: wenn es nicht geht")
 s = lauf([("SNES", ["Da 0"])], build=498)
 check("aelteres Dragend: still", s["spaeter"] and s["phase"] == "fertig", s)

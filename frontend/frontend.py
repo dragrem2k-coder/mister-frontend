@@ -11199,7 +11199,7 @@ class Frontend:
             accent = self._rainbow_color(time.monotonic() * 2)
         else:
             accent = accent_for(sk)
-        bg = self._pulsed(accent) if sel else C_BG
+        bg = self._markier_farben(accent)[0] if sel else C_BG
         # Dieselbe stille Kopplung wie in draw_list_row() (siehe dort
         # die ausfuehrliche Begruendung): der aufgeraeumte Streifen
         # beginnt bei y-4*s und muss bis y+8*s-1 reichen, also
@@ -11230,6 +11230,8 @@ class Frontend:
                 else name[:max(1, maxc - 1)] + "~"
             _bw = self._markier_breite(list_right - ox + 8 * s, len(_lb), s)
             fb.rect(ox - 4 * s, y - 4 * s, _bw, cat_band_h, bg)
+            if not pulse_effect_enabled():
+                fb.rect(ox - 4 * s, y - 4 * s, 2 * s, cat_band_h, accent)
         label = name if len(name) <= maxc else name[:max(1, maxc-1)] + "~"
         fb.text(ox, y, label, s, C_TITLE if sel else C_TEXT, bg)
         # Build 108: festhalten, wie weit diese Zeile gemalt hat - siehe
@@ -12144,7 +12146,7 @@ class Frontend:
             y = y0 + row * rowh
             name, _node, sk = self.cats[self.cat_i]
             accent = accent_for(sk)
-            bg = self._pulsed(accent)
+            bg = self._markier_farben(accent)[0]
             gx, gy = ox - 4 * s, y - 4 * s
             gw, gh = list_right - ox + 8 * s, max(rowh - 4 * s, 12 * s)
             # Build 374: mit Hintergrundbild nur so breit wie die Schrift.
@@ -12160,6 +12162,8 @@ class Frontend:
             # Bereich per rect() vollstaendig selbst, ein Ueberstand in
             # Nachbarzeilen entsteht nicht mehr.
             fb.rect(gx, gy, gw, gh, bg)
+            if not pulse_effect_enabled():
+                fb.rect(gx, gy, 2 * s, gh, accent)
             maxc = max(4, (list_right - ox) // (8 * s))
             label = name if len(name) <= maxc else name[:max(1, maxc - 1)] + "~"
             fb.text(ox, y, label, s, C_TITLE, bg)
@@ -18314,7 +18318,7 @@ class Frontend:
         sel = (idx == self.item_i)
         item_syskey = self._item_syskey(v["items"][idx], v.get("syskey"))
         accent = accent_for(item_syskey)
-        bg = self._pulsed(accent) if sel else C_BG
+        bg, schrift = self._markier_farben(accent) if sel else (C_BG, C_DIM)
         x0 = list_x - 4 * s
         rw = max(4, list_right - list_x - 2 * s)
         # BUGFIX (Nutzer-Rueckmeldung mit Foto vom CRT: "wenn ich jetzt
@@ -18503,6 +18507,9 @@ class Frontend:
             sel_w = rw if mq_off is not None else self._markier_breite(
                 rw, len(label), s)
             fb.rect_rounded(x0, y_top, sel_w, band_h, bg, sel_radius)
+            if not pulse_effect_enabled():
+                # Build 500: ohne Schimmer ruhige Flaeche mit Strich
+                fb.rect(x0, y_top, 3 * s, band_h, accent)
         if mq_off is not None:
             # PERFORMANCE-FIX (siehe ausfuehrliche Begruendung bei
             # Framebuffer.text_window()): die Laufschrift zeigt immer
@@ -18517,14 +18524,14 @@ class Frontend:
             # Unterschneidung), ergibt das exakt dasselbe Bild wie das
             # bisherige Zeichnen von praefix+ausschnitt am Stueck.
             if prefix:
-                fb.text(list_x, y, prefix, s, C_TEXT, bg)
+                fb.text(list_x, y, prefix, s, schrift, bg)
             fb.text_window(list_x + len(prefix) * 8 * s, y, full,
-                           mq_off, maxc, s, C_TEXT, bg)
+                           mq_off, maxc, s, schrift, bg)
         elif _buendel is not None and not sel:
             # Build 406: gesammelt, siehe _zeilen_buendel_zeichnen().
             _buendel["texte"].append((list_x, y, label, s, C_DIM, bg))
         else:
-            fb.text(list_x, y, label, s, C_TEXT if sel else C_DIM, bg)
+            fb.text(list_x, y, label, s, schrift, bg)
         # NEU (Build 103): festhalten, WIE WEIT diese Zeile tatsaechlich
         # gemalt hat. Siehe _zeilen_spuren_holen() fuer den Grund - kurz:
         # der naechste Scrollschritt muss nur genau das wieder
@@ -19090,6 +19097,21 @@ class Frontend:
         period = 0.8 if is_crt else 1.0
         elapsed = time.monotonic() - self._pulse_t0
         return 0.90 + 0.10 * (0.5 + 0.5 * math.sin(elapsed * 2 * math.pi / period))
+
+    def _markier_farben(self, akzent):
+        """Build 500: Flaeche und Schrift der markierten Zeile.
+
+        NUTZER, mit zwei Fotos: Im Hauptmenue sei der Schimmer bei AUS weg,
+        in der Spieleliste leuchte die Zeile weiter. AUS hielt nur das
+        Pulsieren an, der Balken blieb ganz in der Systemfarbe. Jetzt sieht
+        die Zeile ohne Schimmer aus wie in der Uebersicht: eine ruhige
+        Flaeche, links ein Strich in der Systemfarbe (den zeichnen die
+        Aufrufer). Etwas Systemfarbe ist beigemischt, damit man sie auch auf
+        der Roehre sieht."""
+        if pulse_effect_enabled():
+            return self._pulsed(akzent), C_TEXT
+        return tuple((3 * a + b) // 4
+                     for a, b in zip(C_PANEL, akzent)), C_TITLE
 
     def _pulsed(self, rgb):
         # NEUES FEATURE (Nutzerwunsch: "wenn wir den Schimmer-Effekt
@@ -26210,6 +26232,26 @@ class Frontend:
         self._auf_konsole(wrapped, raw, path, eigene_konsole=True,
                           wache=self._skript_wache_puls(
                               self._skript_vorn_halten(path)))
+        self._cover_nach_skript(path)
+
+    def _cover_nach_skript(self, path):
+        """Build 500. NUTZER: "ich hab die boxarts fuer nds spiele
+        nachgeladen aber diese werden mir nicht angezeigt". Ein Skript kann
+        Cover gebracht haben, gemerkt war aber noch "gibt es nicht" - bis
+        zum Neustart, auch fuer Dragend PC."""
+        try:
+            import fe.art as _FA
+            neu = _FA.artwork_geaendert()
+            if not neu and os.path.basename(path) != \
+                    "Frontend_Boxart_Download.sh":
+                return
+            leere_bildordner_vergessen()
+            self._vw_geaendert = (getattr(self, "_vw_geaendert", None)
+                                  or set()) | {"cover"}
+            self._verwaltung_uebernehmen()
+            LOG("run_script: Cover neu suchen")
+        except Exception:                                # noqa: BLE001
+            LOG("Cover nach dem Skript:\n" + traceback.format_exc())
 
     # Hier meldet run_script(), dass das Skript fertig ist und nur noch auf
     # eine Taste gewartet wird; darin steht der Code (Build 459).

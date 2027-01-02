@@ -1,4 +1,4 @@
-name: Dragend PC (Windows-Programm bauen und anbieten)
+name: Dragend PC (Programm fuer Windows und Linux bauen und anbieten)
 
 # Baut das Zusatzprogramm "Dragend PC" (pc_tools/dragend_pc.py) als eine
 # einzelne Dragend-PC.exe und bietet sie unter "Releases" zum Download an.
@@ -7,6 +7,10 @@ name: Dragend PC (Windows-Programm bauen und anbieten)
 #     "Dragend PC pc-v1.0" mit der EXE anlegen.
 #   * Von Hand ("Run workflow"):              bauen und pruefen; die EXE
 #     liegt dann als Artefakt am Lauf (ohne Release).
+#
+# Seit 2.9 baut ein zweiter Auftrag die Linux-Fassung (Beta) und legt sie ins
+# selbe Release. Er laeuft nach dem ersten: Geht er schief, steht die
+# Windows-Fassung trotzdem da.
 #
 # Neues Release:  git tag pc-v1.0
 #                 git push origin pc-v1.0
@@ -38,7 +42,7 @@ jobs:
         run: python tools/test_pc_kern.py
 
       - name: Programm laesst sich laden
-        run: python -c "import sys; sys.path.insert(0, 'pc_tools'); import customtkinter, tkinterdnd2, dragend_pc, dragend_pc_netz, dragend_pc_arbeit, dragend_pc_cover, dragend_pc_karte, dragend_pc_update, dragend_pc_kartenmini, dragend_pc_mister, dragend_pc_sicherung, dragend_pc_town, dragend_pc_pruefen, dragend_pc_seiten, dragend_pc_fenster, dragend_pc_fusion, dragend_pc_patch, dragend_pc_dateien, dragend_pc_stream, dragend_pc_erfolge, dragend_pc_lesen, dragend_pc_merken, dragend_pc_laden, dragend_pc_auswahl, dragend_pc_uebersicht; print('ok', dragend_pc.VERSION, customtkinter.__version__)"
+        run: python -c "import sys; sys.path.insert(0, 'pc_tools'); import customtkinter, tkinterdnd2, dragend_pc, dragend_pc_netz, dragend_pc_arbeit, dragend_pc_cover, dragend_pc_karte, dragend_pc_update, dragend_pc_kartenmini, dragend_pc_mister, dragend_pc_sicherung, dragend_pc_town, dragend_pc_pruefen, dragend_pc_seiten, dragend_pc_fenster, dragend_pc_fusion, dragend_pc_patch, dragend_pc_dateien, dragend_pc_stream, dragend_pc_erfolge, dragend_pc_lesen, dragend_pc_merken, dragend_pc_laden, dragend_pc_auswahl, dragend_pc_uebersicht, dragend_pc_linux; print('ok', dragend_pc.VERSION, customtkinter.__version__)"
 
       - name: EXE bauen
         working-directory: pc_tools
@@ -78,6 +82,7 @@ jobs:
           --hidden-import dragend_pc_laden
           --hidden-import dragend_pc_auswahl
           --hidden-import dragend_pc_uebersicht
+          --hidden-import dragend_pc_linux
           --hidden-import dragend_town_pc
           dragend_pc.py
 
@@ -101,4 +106,52 @@ jobs:
           name: Dragend PC ${{ github.ref_name }}
           files: pc_tools/dist/Dragend-PC.exe
           # Der Text des Release steht in pc_tools/RELEASE.md, Englisch zuerst
+          body_path: pc_tools/RELEASE.md
+
+  linux:
+    needs: windows
+    # eine aeltere Ubuntu-Fassung: Das Programm laeuft dann auch auf
+    # aelteren Systemen (die glibc muss mindestens so neu sein wie hier)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pakete
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tk8.6 xvfb fonts-dejavu-core
+          python -m pip install --upgrade pip
+          python -m pip install pillow tkinterdnd2 customtkinter==5.2.2 pyinstaller
+
+      - name: Rechenkern pruefen (bitgenau wie der MiSTer)
+        run: python tools/test_pc_kern.py
+
+      - name: Linux-Teile pruefen
+        run: xvfb-run -a python tools/test_dragend_pc_linux.py
+
+      - name: Programm bauen
+        run: bash pc_tools/bauen_linux.sh
+
+      - name: Programm startet (Selbsttest)
+        run: |
+          # laeuft es nach 15 Sekunden noch, beendet timeout es mit 124
+          set +e
+          xvfb-run -a timeout 15 pc_tools/dist/Dragend-PC
+          test $? -eq 124
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dragend-PC-Linux
+          path: pc_tools/dist/Dragend-PC-Linux.tar.gz
+
+      - name: Ins Release legen
+        if: startsWith(github.ref, 'refs/tags/pc-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Dragend PC ${{ github.ref_name }}
+          files: pc_tools/dist/Dragend-PC-Linux.tar.gz
           body_path: pc_tools/RELEASE.md

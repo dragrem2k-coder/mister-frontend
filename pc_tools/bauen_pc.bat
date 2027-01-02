@@ -71,6 +71,7 @@ echo [2/3] Packen ...
     --hidden-import dragend_pc_laden ^
     --hidden-import dragend_pc_auswahl ^
     --hidden-import dragend_pc_uebersicht ^
+    --hidden-import dragend_pc_linux ^
     --hidden-import dragend_town_pc ^
     dragend_pc.py
 if errorlevel 1 (

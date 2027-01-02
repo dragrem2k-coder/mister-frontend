@@ -142,8 +142,10 @@ SEITEN = [
   ("punkte", [
    ("einen <b>MiSTer FPGA</b>, am besten mit Netzwerk (Kabel oder WLAN)",
     "a <b>MiSTer FPGA</b>, ideally with network (cable or Wi-Fi)"),
-   ("einen <b>PC mit Windows</b> 10 oder 11 und einen Kartenleser",
-    "a <b>PC with Windows</b> 10 or 11 and a card reader"),
+   ("einen <b>PC mit Windows</b> 10 oder 11 und einen Kartenleser. Für "
+    "Linux gibt es eine Beta",
+    "a <b>PC with Windows</b> 10 or 11 and a card reader. There is a beta "
+    "for Linux"),
    ("eine <b>SD-Karte</b>, sinnvoll ab 32 GB. Viele große Spiele liegen "
     "besser auf einer USB-Platte am MiSTer",
     "an <b>SD card</b>, 32 GB or more makes sense. Many large games are "
@@ -158,10 +160,13 @@ SEITEN = [
   ("schritte", [
    ("<div><code>Dragend-PC.exe</code> laden:<br><a href=\"@PC@\">"
     "@GH@/releases/tag/pc-v@PCV@</a><br>Auf GitHub unter <i>Releases</i> ist es "
-    "das mit „pc-v“ im Namen.</div>",
+    "das mit „pc-v“ im Namen. Linux: <code>Dragend-PC-Linux.tar.gz</code> "
+    "entpacken, <code>Dragend-PC</code> starten.</div>",
     "<div>Download <code>Dragend-PC.exe</code>:<br><a href=\"@PC@\">"
     "@GH@/releases/tag/pc-v@PCV@</a><br>On GitHub it is the one with “pc-v” in "
-    "its name under <i>Releases</i>.</div>"),
+    "its name under <i>Releases</i>. Linux: unpack "
+    "<code>Dragend-PC-Linux.tar.gz</code>, start <code>Dragend-PC</code>."
+    "</div>"),
    ("<div>Doppelklick. Windows warnt beim ersten Mal vielleicht vor einem "
     "unbekannten Herausgeber: <i>Weitere Informationen → Trotzdem "
     "ausführen</i>.</div>",
@@ -180,7 +185,7 @@ SEITEN = [
     ("Seite @S:karte@", "page @S:karte@")],
    [("Dragend läuft schon", "Dragend already runs"),
     ("Seite @S:verbinden@", "page @S:verbinden@")],
-   [("Kein Windows-PC da", "No Windows PC at hand"),
+   [("Kein PC da", "No PC at hand"),
     ("Seite @S:ohne@", "page @S:ohne@")]]),
  ], "start"),
 
@@ -331,7 +336,7 @@ SEITEN = [
          "Dragend does not show covers in full size but as prepared "
          "thumbnails. The PC downloads and computes both in minutes, which "
          "takes the MiSTer hours.")),
-  ("bild", "sd", 172),
+  ("bild", "cover", 152),
   ("tabelle", [("Weg", "Way"), ("So geht es", "How it works")], [
    [("Karte im PC", "Card in the PC"),
     ("Seite <i>SD-Karte</i>, <b>Miniaturen auf die Karte rechnen</b>. Liegen "
@@ -345,6 +350,11 @@ SEITEN = [
      "Die Karte bleibt im MiSTer.",
      "Page <i>Thumbnails</i>, <b>Fetch covers and compute thumbnails</b>. The "
      "card stays in the MiSTer.")],
+   [("Fehlende Cover", "Missing covers"),
+    ("Seite <i>Cover</i>, <b>Fehlende laden</b> für ein System oder "
+     "<b>Alle Systeme</b>. Die Miniaturen kommen gleich mit.",
+     "Page <i>Covers</i>, <b>Fetch missing</b> for one system or <b>All "
+     "systems</b>. The thumbnails come along right away.")],
    [("Einzelne Cover", "Single covers"),
     ("Seite <i>Cover</i>: System wählen, Bild auf die Zeile ziehen. Ein "
      "Doppelklick zeigt ein Cover und tauscht es.",
@@ -958,11 +968,11 @@ KURZ = [
     "<b>Put Dragend on the card</b>.</div>"),
    ("<div>Karte auswerfen, zurück in den MiSTer, einschalten.</div>",
     "<div>Eject the card, put it back into the MiSTer, switch on.</div>")]),
-  ("merke", ("<b>Ohne Windows-PC:</b> <a href=\"@SKRIPT@\">"
+  ("merke", ("<b>Ohne PC:</b> <a href=\"@SKRIPT@\">"
              "Frontend_Install.sh</a> nach <code>/media/fat/Scripts</code> "
              "kopieren und am MiSTer unter <i>Scripts</i> starten. Dafür "
              "braucht er Internet.",
-             "<b>Without a Windows PC:</b> copy <a href=\"@SKRIPT@\">"
+             "<b>Without a PC:</b> copy <a href=\"@SKRIPT@\">"
              "Frontend_Install.sh</a> to <code>/media/fat/Scripts</code> and "
              "start it on the MiSTer under <i>Scripts</i>. It needs internet "
              "for that.")),

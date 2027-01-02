@@ -660,17 +660,19 @@ python3 /media/fat/frontend/mister_gameinfo.py           # year/genre/players/de
    systems"). Those games are not downloaded, not even in `neu` mode -
    the frontend shows them anyway.
 2. **From the internet**, for whatever is still missing. For each cover
-   in this order, until a picture arrives (since build 484):
-   **thumbnails.libretro.com**, then **Dragend's own web host**, then
+   in this order, until a picture arrives (this order since build 500):
+   **Dragend's own web host**, then **thumbnails.libretro.com**, then
    **GitHub**.
 
 The web host is needed because Libretro lists many covers but does not
 deliver them (on 30 December 2026 one in four of a sample). It has 32
-systems, arcade and DOS are not among them. If it does not answer, the
+systems. Arcade, DOS and Nintendo DS are not among them, those covers still
+come from Libretro. If it does not answer, the
 download carries on without it. If you do not want to use it, create an
 empty file `/media/fat/frontend/cover_host_aus`. The
 source is shown behind every cover (since build 487), and the totals at the
-end. The list of names at the start almost always comes from Libretro, which
+end. New covers show up at once, without a restart (since build 500). The
+list of names at the start almost always comes from Libretro, which
 says nothing about the covers themselves.
 
 **Where the game info comes from:** the libretro database (GitHub) –
@@ -1055,7 +1057,9 @@ Active automatically, no setup needed:
   take on a color matching the current system (NES red, Sega blue, SNES
   purple, etc.).
 - **Pulsing highlight**: a subtle, deliberately slow brightening/dimming
-  of the selection.
+  of the selection. With *System → Appearance → Selection glow* set to
+  OFF you get a calm, dark bar with a line in the system colour, in the
+  game lists too (since build 500).
 - **Glow effect** around the highlight, **drop shadow** under the boxart
   cover — since build 299 a **soft gradient** instead of a flat area
   with a hard edge (see below).
@@ -5135,11 +5139,20 @@ What the browser management can do, as a program of its own – plus a
 few things a program does better. Step by step with pictures:
 [Setting up Dragend with the PC (PDF)](Dragend_with_the_PC_EN.pdf).
 
-**Download:** [Dragend-PC.exe in its own release pc-v2.8](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.8) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
+**Download:** [Dragend-PC.exe in its own release pc-v2.9](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.9) (under *Releases* the one with “pc-v” in its name – not the release of Dragend itself) – a single file, no
 installation. Windows may warn on the first start ("unknown publisher"):
-*More info → Run anyway*. Without the EXE (also Linux and Mac): in the
+*More info → Run anyway*. Without the EXE (also on a Mac): in the
 `pc_tools` folder run `python3 dragend_pc.py` (plus `pip install pillow
-tkinterdnd2`), on Windows `starten_pc.bat`.
+tkinterdnd2 customtkinter==5.2.2`), on Windows `starten_pc.bat`.
+
+**Linux (beta, since Dragend PC 2.9):** the same release contains
+`Dragend-PC-Linux.tar.gz`. Unpack it and start `./Dragend-PC`; nothing is
+installed. You need a 64-bit PC with a graphical desktop, about Ubuntu 22.04 or
+newer. Mount an SD card first, for example by opening it in the file manager: the
+program looks in `/media`, `/run/media` and `/mnt`. *Prepare a new card* with
+Mr. Fusion is not available on Linux. Settings and remembered lists are kept in
+`~/.config/dragend-pc`. This version is new and hardly tested yet, please report
+problems on GitHub.
 
 **Setting up – Dragend on the SD card (since Dragend PC 1.7):** page *Set up*;
 Dragend does not have to be running yet.
@@ -5282,8 +5295,8 @@ PC
 1. looks for games without a cover in all systems – the same ones
    *Download covers* on the MiSTer would fetch (no betas, hacks or
    Japan-only versions, the best region per game),
-2. fetches the covers itself, from the same sources (Libretro, since 2.5
-   also Dragend's own web host, then GitHub) with the same matching as
+2. fetches the covers itself, from the same sources (since 2.9 first
+   Dragend's own web host, then Libretro, then GitHub) with the same matching as
    the MiSTer,
 3. stores them as **JPEG**, only in the cover folder of the current mode
    (HDMI `art_hd`, CRT `art`) – the MiSTer's own download stores the PNG
@@ -5316,8 +5329,16 @@ along. On the right for many at once: drop a folder of images
 (sub-folders too) onto the field – or *Choose folder*. The images are matched by file name (*exact* /
 *similar*, as in 13j); clicking a row removes or adds the tick, then
 *Upload selected*. A file name that occurs in several sub-folders counts
-once. *Fetch missing on the MiSTer* starts the box art download for this
-system.
+once.
+
+**Fetching missing covers (since Dragend PC 2.9):** at the top of the *Covers*
+page. *Fetch missing* gets the missing covers of the chosen system on the PC and
+computes the thumbnails for them right away, *All systems* does so for the whole
+collection. On the TV the new pictures are there at once. The thumbnails need Dragend
+build 499 or newer. If an older Dragend did not take them, the MiSTer computes them
+itself, and the program says so. *On the MiSTer* starts the box art download on the
+MiSTer as before, for example if the PC is to be switched off. *Images & PDFs …* also
+gets screenshots, title screens and manuals (see below).
 
 **Swapping existing covers (since Dragend PC 1.9):** switch the list to *All
 games*, search if you like, then double-click the game. A window shows the current

@@ -1,6 +1,6 @@
-# Dragend PC – das Zusatzprogramm für Windows
+# Dragend PC – das Zusatzprogramm für Windows und Linux
 
-**Fertig zum Herunterladen: [Dragend-PC.exe im eigenen Release pc-v2.8](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.8)** – getrennt vom Release von Dragend selbst; unter *Releases* das mit „pc-v“ im Namen.
+**Fertig zum Herunterladen: [Dragend-PC.exe im eigenen Release pc-v2.9](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.9)** – getrennt vom Release von Dragend selbst; unter *Releases* das mit „pc-v“ im Namen. Für Linux liegt dort `Dragend-PC-Linux.tar.gz` (Beta, seit 2.9).
 
 Dragend auf die SD-Karte eines fertigen MiSTer bringen, Cover und Miniaturen
 direkt auf der Karte rechnen, Spielstände auf den PC sichern (alles seit 1.7),
@@ -18,7 +18,7 @@ im Handbuch, Abschnitt 13k.
 | `dragend_pc.py` | Das Programm (Oberfläche: CustomTkinter 5.2.2 auf tkinter, dunkel in den Logo-Farben; Ziehen und Ablegen mit tkinterdnd2) |
 | `dragend_pc_netz.py` | Verbindung zum MiSTer (Port 8090), Suche im Heimnetz |
 | `dragend_pc_arbeit.py` | Miniaturen-, Cover- und ROM-Läufe, seit 1.3 der Komplettlauf (Cover holen + Miniaturen) – ohne Oberfläche |
-| `dragend_pc_cover.py` | Fehlende Cover am PC holen – Zuordnung wortgleich aus `mister_boxart.py` (seit 1.3) |
+| `dragend_pc_cover.py` | Fehlende Cover am PC holen, erst vom Webhost, dann Libretro, dann GitHub – Zuordnung wortgleich aus `mister_boxart.py` (seit 1.3) |
 | `dragend_pc_karte.py` | Dragend auf die SD-Karte bringen – dieselben Regeln wie `Frontend_Install_Offline.sh` (seit 1.7) |
 | `dragend_pc_kartenmini.py` | Cover und Miniaturen auf der SD-Karte: der Komplettlauf ohne MiSTer (seit 1.7) |
 | `dragend_pc_mister.py` | Lässt Dragends eigenen Code am PC die Karte ansehen und den Miniaturen-Auftrag schreiben, in einem eigenen Prozess (seit 1.7) |
@@ -36,6 +36,7 @@ im Handbuch, Abschnitt 13k.
 | `dragend_pc_laden.py` | Das Fenster „Bilder & Anleitungen laden“: aus den Sammlungen von update_all, je System oder Spiel, ab Build 498 (seit 2.7) |
 | `dragend_pc_uebersicht.py` | In diesem Fenster die Übersicht über alle Systeme, mit Kreuzen und Vorher/Nachher (seit 2.8) |
 | `dragend_pc_auswahl.py` | Die Auswahlliste mit Mausrad, überall im Programm (seit 2.8) |
+| `dragend_pc_linux.py` | Was unter Linux anders ist: Mausrad, Umgebung für fremde Programme (seit 2.9) |
 | `dragend_pc_stream.py` | Die Seite „Streamer“: Schalter, Timer und Todeszähler des Stream-Overlays, ab Build 473 (seit 2.1) |
 | `dragend_pc_update.py` | Hinweis auf neue Fassungen (seit 1.7) |
 | `dragend_kern.py` | Der Rechenkern – Kopien aus `fe/art.py`, Byte für Byte geprüft |
@@ -43,10 +44,13 @@ im Handbuch, Abschnitt 13k.
 | `RELEASE.md` | Der Text des Release auf GitHub, Englisch zuerst |
 | `bauen_pc.bat` | Die EXE selbst bauen (sonst baut sie GitHub) |
 | `starten_pc.bat` | Ohne EXE mit Python starten |
+| `bauen_linux.sh` | Das Programm für Linux selbst bauen (sonst baut es GitHub) |
+| `LINUX.txt` | Liegt dem Linux-Paket bei |
 
 **Wie die EXE auf GitHub entsteht:** `.github/workflows/dragend_pc.yml`
 baut sie auf einem Windows-Rechner von GitHub, prüft den Rechenkern und
-legt bei einem Tag `pc-v…` ein Release mit `Dragend-PC.exe` an:
+legt bei einem Tag `pc-v…` ein Release mit `Dragend-PC.exe` an. Danach baut ein
+zweiter Auftrag die Linux-Fassung und legt sie dazu (seit 2.9):
 
 ```
 git tag pc-v1.0

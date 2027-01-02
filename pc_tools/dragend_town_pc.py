@@ -44,6 +44,9 @@ import urllib.request
 
 HIER = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 VERSION = "1.1"
+# unter Linux gibt es "Segoe UI" nicht
+SCHRIFT = "Segoe UI" if sys.platform == "win32" else "DejaVu Sans"
+SCHRIFT_ZEICHEN = "Segoe UI Symbol" if sys.platform == "win32" else SCHRIFT
 TITEL = "Dragend-Town"
 KENNUNG = ("DragendTownPC/%s "
            "(+https://github.com/dragrem2k-coder/mister-frontend)" % VERSION)
@@ -549,14 +552,14 @@ class App(object):
             bg=F["akzent"] if haupt else F["feld"],
             fg="#ffffff" if haupt else F["text"],
             activebackground=F["akzent_hell"], activeforeground="#ffffff",
-            font=("Segoe UI", 10, "bold" if haupt else "normal"),
+            font=(SCHRIFT, 10, "bold" if haupt else "normal"),
             padx=self.px(12), pady=self.px(5), **kw)
 
     def _schild(self, wo, text, farbe="text", groesse=10, fett=False, **kw):
         kw.setdefault("bg", wo["bg"])
         return self.tk.Label(
             wo, text=text, fg=F[farbe], anchor="w", justify="left",
-            font=("Segoe UI", groesse, "bold" if fett else "normal"), **kw)
+            font=(SCHRIFT, groesse, "bold" if fett else "normal"), **kw)
 
     def _kopf(self):
         tk, p = self.tk, self.px
@@ -565,7 +568,7 @@ class App(object):
         if self.bild_klein:
             tk.Label(k, image=self.bild_klein, bg=F["bg"]).pack(side="left")
         self.zahnrad = self._knopf(k, "⚙", self.einstellungen)
-        self.zahnrad.configure(font=("Segoe UI Symbol", 13), padx=p(8),
+        self.zahnrad.configure(font=(SCHRIFT_ZEICHEN, 13), padx=p(8),
                                pady=0)
         self.zahnrad.pack(side="right")
         m = tk.Frame(k, bg=F["bg"])
@@ -589,7 +592,7 @@ class App(object):
         self.s_feld = tk.Entry(
             self.unten, textvariable=self.s_text, relief="flat", bd=0,
             bg=F["feld"], fg=F["text"], insertbackground=F["text"],
-            font=("Segoe UI", 11))
+            font=(SCHRIFT, 11))
         self.s_feld.pack(side="left", fill="x", expand=True, ipady=p(6))
         self.s_feld.bind("<Return>", lambda _e: self.schicken())
 
@@ -819,7 +822,7 @@ class App(object):
             self._schild(e, name, "leise", 9).pack(anchor="w",
                                                    pady=(p(6), p(2)))
             f = tk.Entry(e, bg=F["feld"], fg=F["text"], relief="flat",
-                         insertbackground=F["text"], font=("Segoe UI", 10),
+                         insertbackground=F["text"], font=(SCHRIFT, 10),
                          highlightthickness=p(3),
                          highlightbackground=F["feld"],
                          highlightcolor=F["rand"],
@@ -846,7 +849,7 @@ class App(object):
             tk.Checkbutton(
                 e, text=text, variable=var, bg=F["bg"], fg=F["text"],
                 activebackground=F["bg"], activeforeground=F["text"],
-                selectcolor=F["feld"], font=("Segoe UI", 10), bd=0,
+                selectcolor=F["feld"], font=(SCHRIFT, 10), bd=0,
                 highlightthickness=0, anchor="w").pack(
                     fill="x", pady=(p(8), 0))
         e.bind("<Configure>", lambda ev: [w.configure(wraplength=ev.width)
@@ -966,6 +969,9 @@ def main(argv=()):
     import tkinter as tk
     windows_vorbereiten()
     root = tk.Tk()
+    if sys.platform.startswith("linux"):
+        import dragend_pc_linux
+        dragend_pc_linux.mausrad(root)
     # Dragend PC (1.9) gibt seine Sprache mit
     App(root, argv[0] if argv and argv[0] in TEXTE else None)
     root.mainloop()

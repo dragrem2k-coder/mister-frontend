@@ -67,8 +67,8 @@ GRUPPEN = [
                    "der Seite gezeichnet, nicht bei jedem Scrollschritt.",
               vorgabe="AN", marken=("sofort",)),
          dict(kinds=("pulse_effect",), titel="Markierungs-Schimmer",
-              text="Die Auswahl hellt sich langsam auf und ab. Aus steht eine "
-                   "feste Hervorhebung da.",
+              text="Die Auswahl hellt sich langsam auf und ab. Aus: eine "
+                   "ruhige Fläche mit einem Strich in der Systemfarbe.",
               vorgabe="AN", marken=("sofort",)),
          dict(kinds=("zeitmaschine_an",),
               titel="Zeitmaschine",
@@ -277,8 +277,8 @@ GRUPPEN = [
          dict(kinds=("boxart_download",),
               titel="Cover nachladen",
               text="Lädt fehlende Cover: zuerst was MiSTer schon hat (Update "
-                   "All, Artpacks), dann aus dem Netz (Libretro, Webhost von "
-                   "Dragend, GitHub). Am besten "
+                   "All, Artpacks), dann aus dem Netz (Webhost von Dragend, "
+                   "Libretro, GitHub). Am besten "
                    "geeignet sind Boxarts, Screenshots und Anleitungen aus "
                    "Update All (Settings → Extra Content) – sie liegen genau "
                    "dort, wo das Frontend sucht. Seit Build 435 auf Wunsch "

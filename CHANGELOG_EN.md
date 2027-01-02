@@ -13,6 +13,18 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **Dragend PC 2.9: fetch missing covers on the PC.** On the *Covers* page, *Fetch missing*
+  gets them for one system, *All systems* for the whole collection. The PC computes the
+  thumbnails right away (build 500).
+- **Dragend PC 2.9 is also available for Linux, as a beta.** The same release has
+  `Dragend-PC-Linux.tar.gz`: unpack and start. *Prepare a new card* is missing there (build
+  500, a user's wish).
+- **Covers come from Dragend's own web host first**, then from Libretro, then from GitHub, on
+  the MiSTer and on the PC (build 500).
+- **Freshly downloaded covers show up at once.** Until now they were missing until a restart
+  if a system had no cover folder before, for example Nintendo DS (build 500).
+- **"Selection glow: OFF" now works in the game lists too.** You get a calm bar with a line in
+  the system colour (build 500, reported by a user).
 - **The menu on X now uses tiles.** The game at the top with cover, play time and
   achievements, below it a picture with a short name for each entry. Prefer the list? Create
   the empty file `/media/fat/frontend/menue_liste` (build 499).

@@ -12,6 +12,7 @@ Hinweis. Abschalten: Haken unter "Einrichten".
 """
 import json
 import re
+import sys
 import urllib.request
 
 _REPO = "dragrem2k-coder/mister-frontend"
@@ -21,7 +22,9 @@ BUILD_URL = ("https://raw.githubusercontent.com/%s/main/frontend/"
              "LATEST_BUILD.json" % _REPO)
 SEITE = "https://github.com/%s/releases/tag/pc-v%%s" % _REPO
 UA = {"User-Agent": "Dragend-PC/1.0 (+https://github.com/%s)" % _REPO}
-EXE = "Dragend-PC.exe"
+# 2.9: die Linux-Fassung ist ein eigenes Paket im selben Release
+EXE = "Dragend-PC.exe" if sys.platform == "win32" else \
+    "Dragend-PC-Linux.tar.gz"
 MAX = 2 * 1024 * 1024
 
 

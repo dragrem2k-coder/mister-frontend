@@ -719,17 +719,19 @@ python3 /media/fat/frontend/mister_gameinfo.py           # Jahr/Genre/Spieler/En
    Cover in … Systemen“). Diese Spiele werden nicht geladen, auch
    nicht im Modus `neu` - das Frontend zeigt sie ohnehin an.
 2. **Aus dem Netz**, für alles, was dann noch fehlt. Je Cover der Reihe
-   nach, bis ein Bild kommt (seit Build 484):
-   **thumbnails.libretro.com**, dann der **Webhost von Dragend**, dann
+   nach, bis ein Bild kommt (seit Build 500 in dieser Folge): der
+   **Webhost von Dragend**, dann **thumbnails.libretro.com**, dann
    **GitHub**.
 
 Den Webhost braucht es, weil Libretro viele Cover zwar in seiner Liste
 führt, aber nicht ausliefert (am 30.12.2026 jedes vierte einer
-Stichprobe). Er hat 32 Systeme, Arcade und DOS sind nicht dabei.
+Stichprobe). Er hat 32 Systeme. Arcade, DOS und Nintendo DS sind nicht
+dabei, dort kommt das Cover weiter von Libretro.
 Antwortet er nicht, geht es ohne ihn weiter. Wer ihn nicht nutzen will,
 legt eine leere Datei `/media/fat/frontend/cover_host_aus` an. Die
 Quelle steht hinter jedem Cover (seit Build 487), am Ende die Summe je
-Quelle. Die Namensliste am Anfang kommt fast immer von Libretro, das sagt
+Quelle. Neue Cover sind sofort zu sehen, ohne Neustart (seit Build 500).
+Die Namensliste am Anfang kommt fast immer von Libretro, das sagt
 über die Cover selbst nichts.
 
 **Woher die Spielinfos kommen:** aus der libretro-Datenbank (GitHub) –
@@ -1240,7 +1242,10 @@ Automatisch aktiv, keine Einrichtung nötig:
   Artbox-Rahmen färben sich passend zum aktuellen System (NES-Rot,
   Sega-Blau, SNES-Lila usw.).
 - **Pulsierende Markierung**: dezentes, bewusst langsames
-  Aufhellen/Abdunkeln der Auswahl.
+  Aufhellen/Abdunkeln der Auswahl. Mit *System → Aussehen →
+  Markierungs-Schimmer* auf AUS bleibt eine ruhige, dunkle Fläche mit
+  einem Strich in der Systemfarbe, auch in den Spielelisten (seit
+  Build 500).
 - **Glow-Effekt** um die Markierung, **Schlagschatten** unter dem
   Boxart-Cover — seit Build 299 ein **weicher Verlauf** statt einer
   Fläche mit harter Kante (siehe unten).
@@ -5638,12 +5643,21 @@ paar Dinge, die ein Programm besser kann. Schritt für Schritt mit Bildern:
 [Dragend mit dem PC einrichten (PDF)](Dragend_mit_dem_PC.pdf). Das Nötigste
 auf zwei Seiten: [Kurzanleitung (PDF)](Dragend_Kurzanleitung.pdf).
 
-**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v2.8](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.8) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
+**Herunterladen:** [Dragend-PC.exe im eigenen Release pc-v2.9](https://github.com/dragrem2k-coder/mister-frontend/releases/tag/pc-v2.9) (unter *Releases* das mit „pc-v“ im Namen – nicht das Release von Dragend selbst) – eine
 einzelne Datei, keine Installation. Windows warnt beim ersten Start
 womöglich („unbekannter Herausgeber“): *Weitere Informationen →
-Trotzdem ausführen*. Ohne EXE (auch Linux und Mac): im Ordner
+Trotzdem ausführen*. Ohne EXE (auch auf dem Mac): im Ordner
 `pc_tools` `python3 dragend_pc.py` (dazu `pip install pillow
-tkinterdnd2`), unter Windows `starten_pc.bat`.
+tkinterdnd2 customtkinter==5.2.2`), unter Windows `starten_pc.bat`.
+
+**Linux (Beta, seit Dragend PC 2.9):** im selben Release liegt
+`Dragend-PC-Linux.tar.gz`. Entpacken, `./Dragend-PC` starten, installiert wird
+nichts. Gebraucht wird ein 64-Bit-PC mit grafischer Oberfläche, etwa ab Ubuntu
+22.04. Eine SD-Karte vorher einhängen, zum Beispiel im Dateimanager öffnen: Das
+Programm sucht unter `/media`, `/run/media` und `/mnt`. *Neue Karte vorbereiten*
+mit Mr. Fusion gibt es unter Linux nicht. Einstellungen und Gemerktes liegen in
+`~/.config/dragend-pc`. Diese Fassung ist neu und noch kaum erprobt, Fehler bitte
+auf GitHub melden.
 
 **Neu einrichten – Dragend auf die SD-Karte (seit Dragend PC 1.7):** Seite
 *Einrichten*, dafür muss Dragend noch nicht laufen.
@@ -5792,8 +5806,8 @@ PC
 1. sucht in allen Systemen die Spiele ohne Cover – dieselben, für die
    auch *Cover nachladen* am MiSTer laden würde (ohne Beta, Hacks und
    rein japanische Fassungen, je Spiel die beste Region),
-2. holt die Cover selbst, aus denselben Quellen (Libretro, seit 2.5 auch
-   der Webhost von Dragend, dann GitHub) und mit derselben Zuordnung wie
+2. holt die Cover selbst, aus denselben Quellen (seit 2.9 erst der
+   Webhost von Dragend, dann Libretro, dann GitHub) und mit derselben Zuordnung wie
    der MiSTer,
 3. legt sie als **JPEG** ab, und zwar nur im Cover-Ordner der jetzigen
    Betriebsart (HDMI `art_hd`, CRT `art`) – der MiSTer legt beim eigenen
@@ -5828,8 +5842,16 @@ mit. Rechts für viele auf einmal: einen Ordner mit Bildern (auch mit
 Unterordnern) auf das Feld ziehen – oder *Ordner wählen*. Die Bilder werden über den Dateinamen zugeordnet
 (*genau* / *ähnlich*, wie in 13j); per Klick auf eine Zeile kommt der
 Haken weg oder dazu, dann *Ausgewählte hochladen*. Ein Dateiname, der in
-mehreren Unterordnern vorkommt, zählt einmal. *Fehlende am MiSTer laden*
-startet den Boxart-Download für dieses System.
+mehreren Unterordnern vorkommt, zählt einmal.
+
+**Fehlende Cover laden (seit Dragend PC 2.9):** Oben auf der Seite *Cover*.
+*Fehlende laden* holt am PC die fehlenden Cover des gewählten Systems und rechnet
+gleich die Miniaturen dazu, *Alle Systeme* macht das für die ganze Sammlung. Am
+Fernseher sind die neuen Bilder danach sofort da. Die Miniaturen brauchen Dragend ab
+Build 499. Hat ein älteres Dragend sie nicht angenommen, rechnet der MiSTer sie selbst,
+das steht dann da. *Am MiSTer laden* startet wie bisher den Boxart-Download auf dem
+MiSTer, zum Beispiel wenn der PC danach ausgehen soll. *Bilder & PDFs …* holt auch
+Screenshots, Titelbilder und Anleitungen (siehe unten).
 
 **Vorhandene Cover tauschen (seit Dragend PC 1.9):** Über der Liste auf *Alle
 Spiele* umschalten, auf Wunsch suchen, dann ein Doppelklick auf das Spiel. Ein

@@ -17157,3 +17157,23 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
 - Am Ende eines Laufs kommt einmal `/api/docs_ende`, erst dann liest Dragend neu.
 - `ZUSATZ` in `fe/anleitung.py`: Die Anleitungen der CD-Systeme liegen beim Nachbarn.
 - PRUEFUNG: `test_dragend_pc_laden.py` mit nachgebauten Sammlungen, ohne Netz.
+
+## Nachtrag Build 500
+
+- Cover-Quellen: `CoverQuellen.cover()` fragt Webhost, Libretro, GitHub, in dieser Folge. Der
+  Block zwischen den Marken "Webhost" steht wortgleich in `frontend/mister_boxart.py` und
+  `pc_tools/dragend_pc_cover.py`. Arcade, DOS und Nintendo DS hat der Webhost nicht.
+- Nach einem Skript, das Cover bringt: `_cover_nach_skript()` am Ende von `run_script()`. Der
+  Index merkt sich auch fehlende Ordner, ohne das Vergessen blieb ein neuer Ordner (NDS) bis zum
+  Neustart unsichtbar.
+- Markierung: Farben nur ueber `_markier_farben(akzent)`. Bei Schimmer AUS zeichnet der Aufrufer
+  den Strich in der Systemfarbe dazu. Der leichte Zeichenweg (`_draw_dynamic_*`) und der volle
+  muessen dasselbe Bild liefern.
+- Dragend PC: `CoverHolen` in `dragend_pc_arbeit.py` ist der Komplettlauf fuer ein System oder
+  alle, danach `NeuMiniLauf` nur fuer das Neue. Einen grossen Auftrag schreibt er nicht.
+- Linux: `dragend_pc_linux.py` (fremde Programme nur mit `umgebung()` starten), `bauen_linux.sh` und der zweite Auftrag in
+  `.github/workflows/dragend_pc.yml`. Ein neues Modul gehoert in `bauen_pc.bat`, `bauen_linux.sh`
+  und den Workflow, der Test vergleicht alle drei. Auf Dragrems PC gibt es kein Linux: Geprueft
+  ist dort nur, was sich nachspielen laesst, den Rest macht der Auftrag auf GitHub.
+- PRUEFUNG: `test_cover_nach_skript_500.py`, `test_markierung_500.py`,
+  `test_dragend_pc_holen.py`, `test_dragend_pc_linux.py`, `test_mini_neu_499.py` (Test 5b).

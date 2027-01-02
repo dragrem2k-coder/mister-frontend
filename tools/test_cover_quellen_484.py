@@ -109,16 +109,18 @@ check("die grossen Systeme sind dabei",
 
 for WO, M in (("MiSTer", MB), ("PC", PC)):
     print("Test 2 (%s): Reihenfolge" % WO)
-    n = Netz(lib={"A.png": PNG + b"lib"}, host={"A.png": PNG + b"host",
-                                                "B.png": PNG + b"host"},
+    # Build 500 (NUTZER): erst der Webhost, dann Libretro, dann GitHub
+    n = Netz(host={"A.png": PNG + b"host"}, lib={"A.png": PNG + b"lib",
+                                                 "B.png": PNG + b"lib"},
              git={"B.png": PNG + b"git", "C.png": PNG + b"git"})
     q = M.CoverQuellen(n)
-    check("Libretro zuerst, dann fragt niemand weiter",
-          q.cover(DB, "A.png") == PNG + b"lib" and n.wo() == ["lib"], n.log)
+    check("Webhost zuerst, dann fragt niemand weiter",
+          q.cover(DB, "A.png") == PNG + b"host"
+          and set(n.wo()) == {"host"}, n.log)
     n.log[:] = []
-    check("404 bei Libretro: Webhost, GitHub bleibt aussen vor",
-          q.cover(DB, "B.png") == PNG + b"host"
-          and n.wo() == ["lib", "host", "host"], n.log)
+    check("nicht beim Webhost: Libretro, GitHub bleibt aussen vor",
+          q.cover(DB, "B.png") == PNG + b"lib"
+          and n.wo() == ["lib"], n.log)
     check("nirgends sonst: GitHub", q.cover(DB, "C.png") == PNG + b"git")
     check("gar nicht da: None", q.cover(DB, "D.png") is None)
     check("gezaehlt", q.zahl == {"Libretro": 1, "Webhost": 1, "GitHub": 1},

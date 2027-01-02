@@ -17,6 +17,7 @@ import tempfile
 import time
 import webbrowser
 
+import dragend_pc_linux as LINUX                         # noqa: E402
 import dragend_pc_netz as NETZ
 
 AB_BUILD = 480
@@ -128,7 +129,7 @@ def oeffnen(pfad):
         os.startfile(pfad)
     else:
         subprocess.Popen(["open" if sys.platform == "darwin"
-                          else "xdg-open", pfad])
+                          else "xdg-open", pfad], env=LINUX.umgebung())
 
 
 # --------------------------------------------------------- Oberflaeche

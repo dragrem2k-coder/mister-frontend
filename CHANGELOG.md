@@ -13,6 +13,18 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Dragend PC 2.9: fehlende Cover am PC laden.** Auf der Seite *Cover* holt *Fehlende
+  laden* sie für ein System, *Alle Systeme* für die ganze Sammlung. Die Miniaturen rechnet
+  der PC gleich mit (Build 500).
+- **Dragend PC 2.9 gibt es auch für Linux, als Beta.** Im selben Release liegt
+  `Dragend-PC-Linux.tar.gz`: entpacken, starten. *Neue Karte vorbereiten* fehlt dort
+  (Build 500, Wunsch eines Nutzers).
+- **Cover kommen zuerst vom Webhost von Dragend**, dann von Libretro, dann von GitHub, am
+  MiSTer und am PC (Build 500).
+- **Nachgeladene Cover sind sofort zu sehen.** Bisher fehlten sie bis zum Neustart, wenn ein
+  System vorher noch keinen Cover-Ordner hatte, zum Beispiel Nintendo DS (Build 500).
+- **„Markierungs-Schimmer: AUS“ gilt auch in den Spielelisten.** Dort steht jetzt eine ruhige
+  Fläche mit einem Strich in der Systemfarbe (Build 500, von einem Nutzer gemeldet).
 - **Das Menü auf X sind jetzt Kacheln.** Oben das Spiel mit Cover, Spielzeit und Erfolgen,
   darunter für jeden Punkt ein Bild mit kurzem Namen. Lieber die Liste? Leere Datei
   `/media/fat/frontend/menue_liste` anlegen (Build 499).

@@ -12,6 +12,8 @@ Oberflaeche abfragt (stand() liefert eine Kopie), und jeder anhaltbar:
   CoverLauf     - Bilder einem System zuordnen (ueber den Dateinamen, wie
                   die Webseite) und die gewaehlten als Cover hochladen.
   RomLauf       - Dateien/Ordner (mit Unterordnern) in ein System laden.
+  CoverHolen    - (2.9) fehlende Cover fuer ein System oder fuer alle am
+                  PC holen und nur zu diesen die Miniaturen rechnen
   KomplettLauf  - (Build 416) fehlende Cover am PC holen, hochladen, den
                   Auftrag am MiSTer anstossen und gleich die Miniaturen
                   rechnen - ein Durchgang, der MiSTer rechnet nichts.
@@ -605,6 +607,7 @@ class KomplettLauf(_Lauf):
         self.mini = None
         self.lokal = {}
         self._lokal_bytes = 0
+        self.da = {}                 # System -> [Name], eben geladen
         self._setzen(abschnitt="suchen", sys_gesamt=0, sys_fertig=0,
                      geprueft=0,
                      gesamt=0, fertig=0, geladen=0, nicht_gefunden=0,
@@ -618,22 +621,25 @@ class KomplettLauf(_Lauf):
                 :MELDUNGEN_MAX]
         return d
 
-    def _lauf(self):
+    def _cover_laden(self, systeme=None):
+        """Suchen und laden, fuer alle Systeme oder nur diese. -> False:
+        angehalten."""
         k = self.klient
         profil = (k.info() or {}).get("profil")
         if profil not in ("hd", "sd"):
             raise Fehler(self.ZU_ALT)
         # ---- suchen
-        systeme = [s["key"] for s in k.systeme()
-                   if isinstance(s, dict) and isinstance(s.get("key"), str)]
+        if systeme is None:
+            systeme = [s["key"] for s in k.systeme() if isinstance(s, dict)
+                       and isinstance(s.get("key"), str)]
         self._setzen(sys_gesamt=len(systeme))
         arbeit = []                     # (sk, eintrag)
         for sk in systeme:
             if self._stopp.is_set():
-                return
+                return False
             fehlend = self._fehlend(sk)
             if fehlend is None:
-                return                                  # angehalten
+                return False                            # angehalten
             self._plus("ohne_db", sum(1 for e in fehlend if not e.get("db")))
             arbeit += [(sk, e) for e in COVER.auswahl(fehlend)]
             self._plus("sys_fertig")
@@ -641,7 +647,11 @@ class KomplettLauf(_Lauf):
         # ---- laden
         if arbeit:
             self._laden(arbeit, profil)
-        if self._stopp.is_set():
+        return not self._stopp.is_set()
+
+    def _lauf(self):
+        k = self.klient
+        if not self._cover_laden():
             return
         # ---- auftrag
         self._setzen(abschnitt="auftrag")
@@ -748,7 +758,45 @@ class KomplettLauf(_Lauf):
         self._plus("geladen")
         self._plus("gespart", max(0, len(roh) - len(daten)))
         with self._sperre:
+            self.da.setdefault(sk, []).append(e["name"])
             if self._lokal_bytes + len(daten) <= self.LOKAL_MAX:
                 for p in (erg or {}).get("pfade") or []:
                     self.lokal[p] = daten
                 self._lokal_bytes += len(daten)
+
+
+class CoverHolen(KomplettLauf):
+    """2.9: fehlende Cover am PC holen und gleich die Miniaturen dazu.
+
+    NUTZER: "Covers nachladen sollte auch schon am PC-Programm gehen, damit
+    dort auch gleich die Miniaturen mit vorbereitet werden."
+
+    Anders als der KomplettLauf fuer ein einzelnes System, und gerechnet
+    wird nur zu den Covern, die eben dazukamen (NeuMiniLauf). Kommt der
+    MiSTer dazu gerade nicht, rechnet er sie beim Ansehen selbst."""
+
+    def __init__(self, klient, build, sk=None, **kw):
+        KomplettLauf.__init__(self, klient, **kw)
+        self.build, self.sk = build, sk
+        self._setzen(spaeter=False)
+
+    def _lauf(self):
+        try:
+            self._cover_laden(None if self.sk is None else [self.sk])
+        finally:
+            if self.da and not self._stopp.is_set():
+                self._minis()
+
+    def _minis(self):
+        self._setzen(abschnitt="miniaturen")
+        m = self.mini = NeuMiniLauf(self.klient, self.build,
+                                    sorted(self.da.items()), self.prozesse,
+                                    self._stopp, schlaf=self.schlaf)
+        try:
+            m._lauf()
+        except PinNoetig:
+            raise
+        except Fehler:
+            m._setzen(spaeter=True)
+        m._setzen(phase="fertig")
+        self._setzen(spaeter=m.stand()["spaeter"])

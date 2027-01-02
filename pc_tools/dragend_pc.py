@@ -85,6 +85,7 @@ import dragend_pc_seiten as SEITEN                       # noqa: E402
 import dragend_pc_stream as STREAM                       # noqa: E402
 import dragend_pc_erfolge as ERFOLGE                     # noqa: E402
 import dragend_pc_lesen as LESEN                         # noqa: E402
+import dragend_pc_linux as LINUX                         # noqa: E402
 import dragend_pc_merken as MERKEN                       # noqa: E402
 import dragend_pc_fusion as FUSION                       # noqa: E402
 import dragend_pc_fenster as FENSTER                     # noqa: E402
@@ -93,7 +94,7 @@ import dragend_pc_auswahl as AUSWAHL                     # noqa: E402
 import dragend_pc_laden as LADEN                         # noqa: E402
 import dragend_pc_uebersicht as UEBERSICHT               # noqa: E402
 
-VERSION = "2.8"
+VERSION = "2.9"
 # Ab diesem Frontend-Build kann der MiSTer alles, was das Programm fragt
 # (er meldet seinen Build seit 394 in /api/info). Aelter: Hinweis.
 MINDEST_BUILD = 394
@@ -271,7 +272,12 @@ TEXTE = {
         "abgelegt.",
         "cv_sub": "Fehlende Cover finden und ergänzen – einzeln oder ganze "
         "Ordner.", "k_spiele": "Spiele", "k_mit": "mit Cover",
-        "k_fehlen": "fehlen", "boxart": "Fehlende am MiSTer laden",
+        "k_fehlen": "fehlen", "boxart": "Am MiSTer laden",
+        "ch_start": "Fehlende laden", "ch_alle": "Alle Systeme",
+        "ch_fertig": "Fertig: %s Cover geladen, %s nicht gefunden.",
+        "ch_nichts": "Hier fehlt kein Cover, das sich laden ließe.",
+        "ch_angehalten": "Angehalten: %s Cover geladen.",
+        "ch_spaeter": "Die Miniaturen dazu rechnet der MiSTer beim Ansehen.",
         "boxart_keins": "Für dieses System gibt es keinen Boxart-Download.",
         "boxart_laeuft": "Boxart-Download läuft …", "boxart_fertig":
         "Boxart-Download beendet.", "ohne_cover": "Ohne Cover (%s)",
@@ -501,7 +507,13 @@ TEXTE = {
         "ko_angehalten": "Stopped: %s covers fetched, %s thumbnails stored.",
         "cv_sub": "Find missing covers and add them – one by one or whole "
         "folders.", "k_spiele": "Games", "k_mit": "with cover",
-        "k_fehlen": "missing", "boxart": "Fetch missing on the MiSTer",
+        "k_fehlen": "missing", "boxart": "On the MiSTer",
+        "ch_start": "Fetch missing", "ch_alle": "All systems",
+        "ch_fertig": "Done: %s covers fetched, %s not found.",
+        "ch_nichts": "No cover is missing here that could be fetched.",
+        "ch_angehalten": "Stopped: %s covers fetched.",
+        "ch_spaeter": "The MiSTer computes their thumbnails when you look "
+        "at them.",
         "boxart_keins": "There is no box art download for this system.",
         "boxart_laeuft": "Box art download running …", "boxart_fertig":
         "Box art download finished.", "ohne_cover": "Without cover (%s)",
@@ -647,9 +659,12 @@ def miniatur_bild(roh, breite=MINI_B, hoehe=MINI_H):
 
 def fortschritt_text(art, st, t):
     """Die Zeile unter dem Balken - ohne tkinter, damit pruefbar."""
-    if art == "komplett":
+    if art in ("komplett", "holen"):
         # Build 416: der Komplettlauf - je Abschnitt eine eigene Zeile
         ab = st.get("abschnitt")
+        if art == "holen" and ab == "miniaturen":
+            return fortschritt_text("cover", {"mini": st.get("mini") or {}},
+                                    t)
         if ab == "miniaturen" and isinstance(st.get("mini"), dict):
             return fortschritt_text("mini", st["mini"], t)
         if ab == "auftrag":
@@ -1356,7 +1371,10 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
             hover_color=F["feld"], text_color=F["tuerkis"], height=24,
             font=self._schrift(12),
             command=self.mf_fenster)
-        self.ka_k_mister.pack(anchor="w", padx=10, pady=(0, 8))
+        if sys.platform == "win32":      # Mr. Fusion schreibt nur dort
+            self.ka_k_mister.pack(anchor="w", padx=10, pady=(0, 8))
+        else:
+            self._label(k, "", 4).pack()
 
         k = self._karte(s)
         k.pack(fill="x", pady=12)
@@ -1560,17 +1578,25 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
         self._seitenkopf(s, t["n_cover"], t["cv_sub"])
         z = ctk.CTkFrame(s, fg_color="transparent")
         z.pack(fill="x")
-        self.cv_sys = self._menue(z, self.cv_system_neu)
+        self.cv_sys = self._menue(z, self.cv_system_neu, 200)
         self.cv_sys.pack(side="left")
-        self.cv_k_boxart = self._knopf(z, t["boxart"], self.cv_boxart)
-        self.cv_k_boxart.pack(side="left", padx=10)
+        # 2.9: am PC holen und gleich die Miniaturen dazu
+        self.cv_k_holen = self._knopf(z, t["ch_start"], self.cv_holen,
+                                      haupt=True, width=110)
+        self.cv_k_holen.pack(side="left", padx=(8, 0))
+        self.cv_k_alle = self._knopf(
+            z, t["ch_alle"], lambda: self.cv_holen(True), width=100)
+        self.cv_k_alle.pack(side="left", padx=6)
         self._knopf(z, t["ld_knopf"], lambda: self.ld_fenster(
-            self.cv_sys, self._ld_von_liste(self.cv_fbaum))).pack(
-                side="left", padx=(0, 10))
-        self.cv_boxinfo = self._label(z, "", 12, farbe=F["leise"])
-        self.cv_boxinfo.pack(side="left")
+            self.cv_sys, self._ld_von_liste(self.cv_fbaum)),
+            width=110).pack(side="left")
+        self.cv_k_boxart = self._knopf(z, t["boxart"], self.cv_boxart,
+                                       width=110)
+        self.cv_k_boxart.pack(side="left", padx=6)
+        self.cv_boxinfo = self._label(s, "", 12, farbe=F["leise"], height=16)
+        self.cv_boxinfo.pack(anchor="w", pady=(6, 0))
         kz = ctk.CTkFrame(s, fg_color="transparent")
-        kz.pack(fill="x", pady=12)
+        kz.pack(fill="x", pady=(4, 12))
         kz.columnconfigure((0, 1, 2), weight=1, uniform="k")
         k1, self.cv_k_spiele, _ = self._kachel(kz, t["k_spiele"])
         k2, self.cv_k_mit, self.cv_k_balken = self._kachel(
@@ -1648,15 +1674,19 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
             ("an", "✓", 30, False), ("bild", t["c_bild"], 120, True),
             ("spiel", t["c_spiel"], 100, True),
             ("treffer", t["c_treffer"], 76, False)), hoehe=6)
+        # erst der Fuss: In einem kleinen Fenster wird die Liste kuerzer,
+        # Knoepfe und Balken bleiben zu sehen (2.9)
+        fuss = ctk.CTkFrame(vk, fg_color="transparent")
+        fuss.pack(side="bottom", fill="x")
         rahmen.pack(fill="both", expand=True, padx=12)
         self.cv_baum.bind("<Button-1>", self.cv_klick)
         self.cv_baum.tag_configure("genau", foreground=F["gruen"])
         self.cv_baum.tag_configure("aehnlich", foreground=F["gelb"])
         self.cv_baum.tag_configure("keiner", foreground=F["rot"])
-        self.cv_info = self._label(vk, "", 11, farbe=F["leise"],
+        self.cv_info = self._label(fuss, "", 11, farbe=F["leise"],
                                    wraplength=380, justify="left")
         self.cv_info.pack(anchor="w", padx=14, pady=(6, 0))
-        zz = ctk.CTkFrame(vk, fg_color="transparent")
+        zz = ctk.CTkFrame(fuss, fg_color="transparent")
         zz.pack(fill="x", padx=14, pady=8)
         self.cv_k_hoch = self._knopf(zz, t["auswahl_hoch"], self.cv_hoch,
                                      haupt=True, state="disabled")
@@ -1664,13 +1694,13 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
         self.cv_k_stopp = self._knopf(zz, t["anhalten"], self.anhalten,
                                       state="disabled")
         self.cv_k_stopp.pack(side="left", padx=8)
-        self.cv_balken = ctk.CTkProgressBar(vk, progress_color=F["akzent"],
+        self.cv_balken = ctk.CTkProgressBar(fuss, progress_color=F["akzent"],
                                             fg_color=F["rand"], height=8)
         self.cv_balken.set(0)
         self.cv_balken.pack(fill="x", padx=14)
-        self.cv_text = self._label(vk, "", 11, farbe=F["leise"])
+        self.cv_text = self._label(fuss, "", 11, farbe=F["leise"])
         self.cv_text.pack(anchor="w", padx=14)
-        self.cv_meld = self._label(vk, "", 11, farbe=F["rot"],
+        self.cv_meld = self._label(fuss, "", 11, farbe=F["rot"],
                                    wraplength=380, justify="left")
         self.cv_meld.pack(anchor="w", padx=14, pady=(0, 10))
 
@@ -2347,6 +2377,7 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
                 frei and not st.get("angefordert")) else "disabled")
             self.mi_k_komplett.configure(state="normal" if (
                 frei and not st.get("angefordert")) else "disabled")
+            self.cv_k_alle.configure(state="normal" if frei else "disabled")
             if self._mini_poll:
                 self.root.after_cancel(self._mini_poll)
                 self._mini_poll = None
@@ -2412,6 +2443,10 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
                                                        st["spiele"], fehlen))
             self.cv_k_boxart.configure(
                 state="normal" if st.get("boxart") else "disabled")
+            self.cv_k_holen.configure(state="normal" if st.get("boxart")
+                                      and not (self.lauf is not None
+                                               and self.lauf.laeuft())
+                                      else "disabled")
             if not self._boxart_poll:
                 self.cv_boxinfo.configure(
                     text="" if st.get("boxart") else t["boxart_keins"])
@@ -2536,6 +2571,14 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
         if liste:
             self._lauf_starten("cover", ARB.CoverLauf(
                 self.klient, s["key"], liste, self.mister_build))
+
+    def cv_holen(self, alle=False):
+        """2.9: fehlende Cover am PC holen, samt Miniaturen."""
+        s = self._sys(self.cv_sys)
+        if (s is None and not alle) or not self._bereit():
+            return
+        self._lauf_starten("holen", ARB.CoverHolen(
+            self.klient, self.mister_build, None if alle else s["key"]))
 
     def cv_boxart(self):
         s = self._sys(self.cv_sys)
@@ -2969,6 +3012,8 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
                              self.mi_k_stopp),
                 "cover": (self.cv_balken, self.cv_text, self.cv_meld,
                           self.cv_k_stopp),
+                "holen": (self.cv_balken, self.cv_text, self.cv_meld,
+                          self.cv_k_stopp),
                 "rom": (self.rom_balken, self.rom_text, self.rom_meld,
                         self.rom_k_stopp)}[art]
 
@@ -2977,7 +3022,7 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
         Dazwischen kann das Programm zugehen."""
         if art == "rom":
             self.me_vergessen(None, lauf.sk, lauf.klient)
-        elif art == "cover":
+        elif art in ("cover", "holen"):      # holen: sk None heisst alle
             self.me_vergessen("cover", lauf.sk, lauf.klient)
         elif art == "komplett":
             self.me_vergessen("cover", None, lauf.klient)
@@ -2992,6 +3037,7 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
         self._me_lauf(art, lauf)
         self.lauf, self.lauf_art = lauf, art
         for k in (self.mi_k_start, self.mi_k_auftrag, self.cv_k_hoch,
+                  self.cv_k_holen, self.cv_k_alle,
                   self.rom_k_hoch, self.mi_k_komplett, self.ka_k_start,
                   self.ka_k_paket, self.sd_k_start, self.sd_k_paket,
                   self.si_k_start, self.si_k_zurueck, self.sd_k_pruefen):
@@ -3091,6 +3137,8 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
                         st.get("geladen", 0), st.get("nicht_gefunden", 0),
                         "%.1f" % (st.get("gespart", 0) / 1048576.0),
                         m.get("neu", 0))
+            elif art == "holen":
+                msg = self._ch_text(st)
             elif art == "mini":
                 if not (st.get("neu") or st.get("da") or st.get("fehler")) \
                         and st.get("phase") == "fertig":
@@ -3107,9 +3155,9 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
                 self.taskleiste.blinken()
             self.root.bell()
             self._meldung("showinfo", msg)
-        if art == "cover":
+        if art in ("cover", "holen"):
             # die hochgeladenen nicht noch einmal anbieten
-            for z in self.cover_zeilen:
+            for z in self.cover_zeilen if art == "cover" else ():
                 z["an"] = False
             self.cv_stand_laden()
             self._cv_zeigen()
@@ -3118,6 +3166,21 @@ class App(SEITEN.Seiten, FENSTER.Fenster, DATEIEN.Dateien, STREAM.Stream,
                 state="normal" if self.rom_liste else "disabled")
             self.rom_liste_laden()
         self.mi_stand_laden()
+
+    def _ch_text(self, st):
+        t, n = self.t, st.get("geladen", 0)
+        neu = (st.get("mini") or {}).get("neu", 0)
+        if st.get("phase") == "angehalten":
+            msg = t["ch_angehalten"] % n
+        elif not st.get("gesamt"):
+            return t["ch_nichts"]
+        else:
+            msg = t["ch_fertig"] % (n, st.get("nicht_gefunden", 0))
+        if neu:
+            msg += "\n" + t["mn_fertig"] % neu
+        if n and (st.get("spaeter") or st.get("phase") == "angehalten"):
+            msg += "\n" + t["ch_spaeter"]
+        return msg
 
     def schliessen(self):
         if self._mf_schreibt():
@@ -3185,7 +3248,9 @@ def main():
         TOWN.FENSTER.main(sys.argv[2:])
         return
     windows_kennung()
+    LINUX.browser()
     root, dnd = fenster_bauen()
+    LINUX.mausrad(root)
     App(root, dnd=dnd)
     root.mainloop()
 

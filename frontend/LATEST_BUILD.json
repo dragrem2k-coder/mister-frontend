@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-499",
-  "summary": "Neues Aussehen: Menü auf X als Kacheln, Erfolge als Abzeichen, eckige Kacheln auf der Hauptseite. Dein Hintergrundbild scheint durch Schrift und Karten. Dazu Dragend PC 2.8 mit Übersicht für alle Systeme.",
-  "details": "BUILD 499. Abschalten mit leeren Dateien in /media/fat/frontend: menue_liste (Listen statt Kacheln und Abzeichen), abzeichen_rund (runde Abzeichen), glas_aus (deckende Flächen). Dragend PC 2.8 rechnet zu neuen Covern gleich die Miniaturen."
+  "build_id": "2026-11-28-500",
+  "summary": "Neue Cover sind sofort zu sehen und kommen zuerst vom Dragend-Webhost. Schimmer AUS gilt auch in Spielelisten. Dazu Dragend PC 2.9: fehlende Cover samt Miniaturen am PC laden, auch für Linux (Beta).",
+  "details": "BUILD 500. Reihenfolge der Cover-Quellen: Webhost, Libretro, GitHub. Den Webhost schaltet die leere Datei /media/fat/frontend/cover_host_aus ab. Nach Cover nachladen vergisst Dragend die gemerkten Ordner, ein Neustart ist nicht mehr noetig."
 }

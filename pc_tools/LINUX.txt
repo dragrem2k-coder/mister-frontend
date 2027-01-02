@@ -1,0 +1,40 @@
+Dragend PC for Linux (beta)
+===========================
+
+Unpack and start:
+
+    tar xzf Dragend-PC-Linux.tar.gz
+    ./Dragend-PC
+
+Needs a 64-bit PC (x86_64) with a graphical desktop, about Ubuntu 22.04 or
+newer. Nothing is installed. Settings are kept in ~/.config/dragend-pc.
+
+SD card: mount it first, for example by opening it in your file manager.
+The program looks in /media, /run/media and /mnt. Unmount the card before you
+pull it out.
+
+Not available on Linux: "Prepare a new card" with Mr. Fusion.
+
+Please report problems at
+https://github.com/dragrem2k-coder/mister-frontend/issues
+
+
+Dragend PC für Linux (Beta)
+===========================
+
+Entpacken und starten:
+
+    tar xzf Dragend-PC-Linux.tar.gz
+    ./Dragend-PC
+
+Gebraucht wird ein 64-Bit-PC (x86_64) mit grafischer Oberfläche, etwa ab
+Ubuntu 22.04. Installiert wird nichts. Die Einstellungen liegen in
+~/.config/dragend-pc.
+
+SD-Karte: vorher einhängen, zum Beispiel im Dateimanager öffnen. Das Programm
+sucht in /media, /run/media und /mnt. Vor dem Herausziehen aushängen.
+
+Unter Linux gibt es „Neue Karte vorbereiten“ mit Mr. Fusion nicht.
+
+Probleme bitte melden unter
+https://github.com/dragrem2k-coder/mister-frontend/issues

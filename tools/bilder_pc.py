@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Die Bilder fuer die Anleitung zum PC-Programm (Dragend PC 2.8).
+"""Die Bilder fuer die Anleitung zum PC-Programm (Dragend PC 2.9).
 
 Zeigt jede Seite des echten Programms mit erfundenen Beispieldaten und legt
 die Bilder nach docs/_anleitung_assets/pc_<seite>_<sprache>.png. Kein MiSTer,
@@ -9,8 +9,8 @@ customtkinter, und das Fenster muss kurz vorne liegen.
 
     python3 tools/bilder_pc.py de|en [Seite ...]
 
-Seiten: karte neu sd mister roms lesen uebersicht laden erfolge town stream. "stream" laedt
-das Stream-Overlay des MiSTer und braucht unter Windows ein Ersatzmodul fuer
+Seiten: karte neu sd mister roms cover lesen uebersicht laden erfolge town
+stream. "stream" laedt das Stream-Overlay des MiSTer und braucht unter Windows ein Ersatzmodul fuer
 fcntl im PYTHONPATH.
 """
 import os
@@ -102,6 +102,10 @@ class Klient(object):
     def lesen(self, _sk):
         return [[n, n, "" if i in (3, 7, 9) else "pdf"]
                 for i, n in enumerate(sorted(TITEL))]
+
+    def cover_stand(self, sk):
+        return {"key": sk, "spiele": 134, "mit": 128, "boxart": True,
+                "fehlend": [spiel(i, sk) for i in (1, 3, 4, 7, 8, 10)]}
 
     def docs_stand(self, sk):
         # je System etwas anderes, das Super Nintendo bleibt wie in "laden"
@@ -232,7 +236,8 @@ app.status.configure(text="%s  ·  MiSTer" % app.t["verbunden"],
                      text_color=app.F["gruen"] if hasattr(app, "F")
                      else PC.F["gruen"])
 app._systeme_fuellen()
-for n, seite in (("sd", "sd"), ("mister", "lw"), ("roms", "rom"), ("lesen", "lesen"),
+for n, seite in (("sd", "sd"), ("mister", "lw"), ("roms", "rom"),
+                 ("cover", "cover"), ("lesen", "lesen"),
                  ("erfolge", "erfolge"), ("town", "town")):
     if not soll(n):
         continue

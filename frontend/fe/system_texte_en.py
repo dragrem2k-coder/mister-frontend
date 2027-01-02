@@ -509,8 +509,8 @@ TEXTE = {
         None, None),
     "pulse_effect": (
         "Selection glow",
-        "The selection slowly brightens and dims. When off, there is a "
-        "static highlight.",
+        "The selection slowly brightens and dims. When off: a calm "
+        "bar with a line in the system colour.",
         "ON", None),
     "weihnachten": (
         "Christmas decoration",
@@ -910,7 +910,7 @@ TEXTE = {
     "boxart_download": (
         "Download covers",
         "Downloads missing covers: first what MiSTer already has (Update All, "
-        "art packs), then from the internet (Libretro, Dragend's web host, "
+        "art packs), then from the internet (Dragend's web host, Libretro, "
         "GitHub). Best suited are box "
         "art, screenshots and manuals from Update All (Settings → Extra "
         "Content) – they are exactly where the frontend looks. Since build "

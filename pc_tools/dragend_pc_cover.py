@@ -8,7 +8,7 @@ nutzt, dann soll es auch weiterhin am MiSTer selbst gehen. Fehlerfrei".
 
 DER PC TUT HIER, WAS mister_boxart.py AUF DEM MISTER TUT - nur schneller:
 die Coverliste je libretro-Datenbank holen, jedem Spiel ohne Cover das
-passende Bild zuordnen, laden. Dieselben Quellen (Libretro, Webhost,
+passende Bild zuordnen, laden. Dieselben Quellen (Webhost, Libretro,
 GitHub), dieselbe Zuordnung - die Funktionen unten von
 IGNORE_ROM_BASENAMES bis dedupe_key() und CoverQuellen sind WORTGLEICHE
 KOPIEN aus
@@ -167,9 +167,9 @@ def http_get(url, timeout=45, oeffnen=None):
 
 # ---- Webhost (Anfang) ----
 # Build 484: Libretro fuehrt viele Cover in seiner Liste, liefert sie dann
-# aber nicht aus (HTTP 404, gemessen am 30.12.2026: jedes vierte). Danach
-# kommt deshalb der Webhost von Dragend, dann GitHub. Dort liegen nur
-# PNG/JPG, je Datenbank ein Ordner. Fuer Arcade und DOS gibt es dort nichts.
+# aber nicht aus (HTTP 404, gemessen am 30.12.2026: jedes vierte). Deshalb
+# gibt es den Webhost von Dragend, seit Build 500 fragt er ihn zuerst, dann
+# Libretro, dann GitHub. Dort liegen nur PNG/JPG, je Datenbank ein Ordner. Fuer Arcade und DOS gibt es dort nichts.
 COVER_HOST = "http://dennsen86clips.de/boxarts/png/"
 COVER_HOST_ORDNER = {
     "Amstrad - CPC": "Amstrad",
@@ -213,8 +213,9 @@ def ist_bild(daten):
 
 
 class CoverQuellen(object):
-    """Ein Cover holen: Libretro, dann der Webhost, dann GitHub. Es zaehlt
-    nur ein echtes Bild, sonst ist die naechste Quelle dran.
+    """Ein Cover holen: Webhost (seit Build 500 zuerst), dann Libretro,
+    dann GitHub. Es zaehlt nur ein echtes Bild, sonst ist die naechste
+    Quelle dran.
 
     Antwortet der Webhost zweimal hintereinander gar nicht, bleibt er eine
     Minute aussen vor, beim naechsten Mal zwei, dann vier. Sonst wartete
@@ -318,8 +319,8 @@ class CoverQuellen(object):
 
     def cover(self, db, name):
         """Die Bytes des Covers oder None."""
-        for quelle, hole in (("Libretro", self._libretro),
-                             ("Webhost", self._host),
+        for quelle, hole in (("Webhost", self._host),
+                             ("Libretro", self._libretro),
                              ("GitHub", self._github)):
             try:
                 daten = hole(db, name)

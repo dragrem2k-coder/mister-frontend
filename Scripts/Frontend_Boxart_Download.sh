@@ -4,8 +4,8 @@
 # Legt Cover unter /media/fat/frontend/art/ (bzw. art_hd/ fuer
 # HD) ab. Zuerst wird nachgesehen, was update_all (Game Artwork
 # DBs) schon auf die Karte gelegt hat - das wird nicht geladen.
-# Der Rest kommt aus dem Netz: Libretro, Webhost von Dragend,
-# GitHub (Build 484). Details siehe Kopfkommentar in
+# Der Rest kommt aus dem Netz: Webhost von Dragend, Libretro,
+# GitHub (Build 500). Details siehe Kopfkommentar in
 # mister_boxart.py.
 #
 # Startbar aus dem MiSTer-OSD (Scripts), aus der Scripts-

@@ -3,7 +3,7 @@
 """
 mister_boxart.py - Boxart-Downloader fuer den MiSTer
 ========================================================
-v4.2
+v4.3
 Keine Abhaengigkeiten - nur Python-Standardbibliothek.
 
 ZWEI STUFEN, automatisch der Reihe nach (Build 336):
@@ -13,9 +13,9 @@ ZWEI STUFEN, automatisch der Reihe nach (Build 336):
      steht gleich am Anfang auf dem Bildschirm. Was dort liegt, wird
      nicht geladen: das Frontend zeigt es ohnehin. Kostet null
      Bandbreite und null Platz.
-  1. DAS NETZ: fuer alles, was dann noch fehlt, PNG-Cover von
-     thumbnails.libretro.com. Kommt von dort kein Bild, vom Webhost von
-     Dragend, zuletzt von GitHub (siehe CoverQuellen, Build 484).
+  1. DAS NETZ: fuer alles, was dann noch fehlt, das Cover vom Webhost
+     von Dragend (seit Build 500 zuerst). Hat er es nicht, kommt es von
+     thumbnails.libretro.com, zuletzt von GitHub (siehe CoverQuellen).
 
 Aufruf (SSH oder ueber die Scripts-Kategorie des Frontends):
   python3 /media/fat/frontend/mister_boxart.py            # alle Systeme, CRT-Profil
@@ -44,6 +44,8 @@ fuer immer uebersprungen. Der Lauf dauert damit natuerlich so lange wie
 beim ersten Mal - er laesst sich jederzeit abbrechen und fortsetzen.
 
 Versionshistorie:
+  v4.3 - (Build 500) Wunsch des Nutzers: zuerst der Webhost, dann
+         Libretro, dann GitHub.
   v4.2 - (Build 484) Der Webhost ist wieder dabei, diesmal hinter
          Libretro: Dort fehlt jedes vierte Cover, das die Liste nennt.
          Verweise bei GitHub werden aufgeloest. Den Webhost abschalten:
@@ -453,7 +455,7 @@ def original_ablegen(out_dir, rom, daten):
 
 
 # ---------------------------------------------------------------------------
-# DOWNLOAD: Libretro, Webhost, GitHub (Build 484), siehe Modul-Docstring.
+# DOWNLOAD: Webhost, Libretro, GitHub (Build 500), siehe Modul-Docstring.
 # ---------------------------------------------------------------------------
 
 LIBRETRO_BASE = "https://thumbnails.libretro.com"
@@ -706,9 +708,9 @@ def http_get(url, timeout=45):
 # Dieser Block steht wortgleich in pc_tools/dragend_pc_cover.py.
 # ---- Webhost (Anfang) ----
 # Build 484: Libretro fuehrt viele Cover in seiner Liste, liefert sie dann
-# aber nicht aus (HTTP 404, gemessen am 30.12.2026: jedes vierte). Danach
-# kommt deshalb der Webhost von Dragend, dann GitHub. Dort liegen nur
-# PNG/JPG, je Datenbank ein Ordner. Fuer Arcade und DOS gibt es dort nichts.
+# aber nicht aus (HTTP 404, gemessen am 30.12.2026: jedes vierte). Deshalb
+# gibt es den Webhost von Dragend, seit Build 500 fragt er ihn zuerst, dann
+# Libretro, dann GitHub. Dort liegen nur PNG/JPG, je Datenbank ein Ordner. Fuer Arcade und DOS gibt es dort nichts.
 COVER_HOST = "http://dennsen86clips.de/boxarts/png/"
 COVER_HOST_ORDNER = {
     "Amstrad - CPC": "Amstrad",
@@ -752,8 +754,9 @@ def ist_bild(daten):
 
 
 class CoverQuellen(object):
-    """Ein Cover holen: Libretro, dann der Webhost, dann GitHub. Es zaehlt
-    nur ein echtes Bild, sonst ist die naechste Quelle dran.
+    """Ein Cover holen: Webhost (seit Build 500 zuerst), dann Libretro,
+    dann GitHub. Es zaehlt nur ein echtes Bild, sonst ist die naechste
+    Quelle dran.
 
     Antwortet der Webhost zweimal hintereinander gar nicht, bleibt er eine
     Minute aussen vor, beim naechsten Mal zwei, dann vier. Sonst wartete
@@ -857,8 +860,8 @@ class CoverQuellen(object):
 
     def cover(self, db, name):
         """Die Bytes des Covers oder None."""
-        for quelle, hole in (("Libretro", self._libretro),
-                             ("Webhost", self._host),
+        for quelle, hole in (("Webhost", self._host),
+                             ("Libretro", self._libretro),
                              ("GitHub", self._github)):
             try:
                 daten = hole(db, name)
@@ -1138,7 +1141,7 @@ def update_all_melden(wurzeln=None):
               "Extra Content -> Game Artwork DBs laedt fertige Cover fuer "
               "fast alle Systeme; danach muss hier kaum noch etwas geladen "
               "werden.")
-    print("Geladen wird nur, was dann noch fehlt (Libretro, Webhost, GitHub).")
+    print("Geladen wird nur, was dann noch fehlt (Webhost, Libretro, GitHub).")
     return systeme, cover
 
 
@@ -1223,8 +1226,8 @@ def process_system(syskey, roms, ext_sysname_map, art_base, remote_dir, box, ges
     #                                   Cover, laeuft schon oben; was
     #                                   dort liegt, kommt gar nicht erst
     #                                   in diese Liste
-    #   1. das Netz                   - Libretro, Webhost, GitHub (siehe
-    #                                   CoverQuellen, Build 484)
+    #   1. das Netz                   - Webhost, Libretro, GitHub (siehe
+    #                                   CoverQuellen, Build 500)
     still_missing = [(n, sysname) for sysname, names in by_sysname.items()
                      for n in names]
 
