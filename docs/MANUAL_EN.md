@@ -488,10 +488,10 @@ the keyboard just type - and shows every setting that matches, with its
 group in brackets. It also finds what is only mentioned in the
 explanation. The hits can be changed right there.
 
-**Simple view (since build 492):** shows only the entries of the system
+**Show fewer settings (since build 492, "Simple view" until build 496):** shows only the entries of the system
 menu you really need, in six folders. The switch is at the very bottom,
-directly under *System*: **Simple view** hides the rest, **Show all
-settings** brings it back. It is on with a new card. If you already use
+directly under *System*: **Show fewer settings** hides the rest, **Show
+all settings** brings it back. It is on with a new card. If you already use
 Dragend, you still see everything.
 
 | Folder | Contains |
@@ -1457,7 +1457,9 @@ according to the core's own guide.
   button touches.
 - **Covers and game info** come with *Download covers* and *Download game info*.
 - **Achievements** are not available yet, as there is no core with RetroAchievements.
-- *Continue where you left off* does not know the DS yet. The core keeps its own saves.
+- ***Continue where you left off*** works since build 497 (section 8r-2), with the official
+  core from `NDS_20270101.rbf` on. The older NDS4MiSTer has only one slot, so nothing is
+  remembered there.
 
 ## 8h-4. Remembered filters with a name of your own (Build 250)
 
@@ -3347,7 +3349,7 @@ on.
 - **Continue Playing on the main page** shows all games with a remembered spot
   (twelve at most, newest first) with their last picture.
 - **It works with** NES, SNES, PlayStation, Game Boy, Game Boy Color, Game Boy
-  Advance and Master System. **Not** with Mega Drive, PC Engine, N64, Super
+  Advance, Master System and, since build 497, Nintendo DS. **Not** with Mega Drive, PC Engine, N64, Super
   Game Boy, Virtual Boy, arcade, computers and netplay cores.
 - **Nothing is remembered** if you leave through the MiSTer menu (F12) or
   simply switch off.
@@ -3623,14 +3625,15 @@ you would have to know the file exists.
 
 ## 8r-5. The button legend (Build 257)
 
-Bottom right, next to the network symbol and the clock, you now get
+At the bottom centre you get (until build 496 on the right, next to the
+network symbol and the clock):
 
 ```
 A:Open  B:Back  X:Menu  Y:Music
 ```
 
 **Since build 488 in the lists too**, in every view and in the system
-menu, to the left of the number:
+menu, centred as well since build 497:
 
 ```
 L2:Favorite  A:Start  B:Back  X:Menu  Y:Music      12/300
@@ -3638,8 +3641,10 @@ L2:Favorite  A:Start  B:Back  X:Menu  Y:Music      12/300
 
 A tells you what happens next: *Start* on a game, *Open* on a folder,
 *Select* on a setting. L2 is only shown where it can set a favorite. The
-song title runs at the left of the same line. It keeps room for 24
-characters; if that gets tight, "Y:Music" goes first, then "L2:Favorite".
+song title runs at the left of the same line. It keeps at least 16
+characters next to the legend and scrolls. If there is no room in the
+centre, the legend sits on the right next to the number. If that gets tight
+too, "Y:Music" goes first, then "L2:Favorite".
 
 **Y instead of L2 for the favorite** (since build 489): the switch *Y button
 in lists* under *Input & language* swaps the two in the lists. Y then sets
@@ -5695,7 +5700,7 @@ The three switches only appear once Town is set up in the browser (see
 
 | Entry | Action |
 |---|---|
-| Simple view / Show all settings (since build 492) | `menue_einfach` |
+| Show fewer settings / Show all settings (since build 492) | `menue_einfach` |
 | Open MiSTer OSD | `osd` |
 | Reboot the MiSTer | `reboot` |
 | Quit Dragend | `quit` |

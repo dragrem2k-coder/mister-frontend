@@ -636,7 +636,7 @@ TEXTE = {
         "Remember where you stopped",
         "Leave a game with the pad combination or Esc and Dragend remembers "
         "the spot, with a picture. At the next start you choose “Continue” "
-        "or “Start over”. Works with NES, SNES, PSX, Game Boy, GBA and "
+        "or “Start over”. Works with NES, SNES, PSX, Game Boy, GBA, DS and "
         "Master System and uses savestate slot 4 if it is free.",
         "ON", None),
     "eigen_liste": (
@@ -810,7 +810,7 @@ TEXTE = {
         "ON", None),
     # -- Wartung ----------------------------------------------------------------------
     "menue_einfach": (
-        "Simple view",
+        "Show fewer settings",
         "Shows only the most important entries of the system menu, in six "
         "folders. \"Show all settings\" brings back the rest. Hidden "
         "settings keep working as set, and \"Find a setting\" always finds "

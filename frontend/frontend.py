@@ -12681,12 +12681,16 @@ class Frontend:
         # die beiden bei langen Titeln.
         pos_w = self._position_zeichnen(ox, footer_y, s)
         # Build 488: die Tastenlegende links neben der Zahl
-        pos_w += self._listenlegende_zeichnen(ox, footer_y, s, pos_w)
+        leg_w = self._listenlegende_zeichnen(ox, footer_y, s, pos_w)
+        pos_w += leg_w
         # Songtitel als Laufschrift in der Fusszeile - bleibt so an
         # derselben Stelle sichtbar, egal ob/wie viel Platz das
         # Boxart-Panel gerade braucht.
         abstand = self.LISTE_ABSTAND * s if pos_w else 0
         foot_maxc = max(0, (W - 2 * ox - pos_w - abstand) // (8 * s))
+        self._titel_merk["zeichen"] = (
+            max(6, min(self.LISTE_TITEL, foot_maxc)) if leg_w
+            else self.LISTE_TITEL)
         if foot_maxc >= 6:
             track_display = self.track_marquee_text(foot_maxc)
             if track_display:
@@ -13010,14 +13014,24 @@ class Frontend:
 
     LISTE_ABSTAND = 16            # Punkte zwischen den Teilen der Fusszeile
     LISTE_TITEL = 24              # so viele Zeichen behaelt ein Songtitel
+    LISTE_TITEL_MITTE = 16        # und so viele, damit sie mittig steht (497)
+    # Build 497: so breit ist der Songtitel in der Fusszeile gerade
+    _titel_merk = {"zeichen": LISTE_TITEL}
     # Gemerkte Texte. An der Klasse und nicht an der Instanz: deren Werte
     # vergleicht der Roehrenprozess des Dragend-OSD nach jedem Schritt.
     _legende_merk = {}
 
-    def _listenlegende(self, frei, ls, s):
-        """Der Text der Tastenlegende in einer Liste oder "" (Build 488,
-        Wunsch eines Nutzers: wer Dragend neu hat, findet Favorit und
-        Menue sonst nicht).
+    def _listenlegende(self, frei, ls, s, halb=0):
+        """Die Tastenlegende in einer Liste: (Text, Breite des Blocks,
+        mittig?) - Text "" heisst keine. Build 488, Wunsch eines Nutzers:
+        wer Dragend neu hat, findet Favorit und Menue sonst nicht.
+
+        BUILD 497, MITTIG (Wunsch eines Nutzers): Passt der Block um die
+        Bildmitte, steht er dort, sonst rechts neben der Zahl. Dafuer gibt
+        ein Songtitel bis auf LISTE_TITEL_MITTE Zeichen nach, er laeuft ja
+        durch. Der Block rechnet mit dem laengsten Text und steht in der
+        ganzen Liste fest; kuerzere Zeilen sitzen darin rechts.
+        halb: Punkte vom linken Rand der Zeile bis zur Bildmitte.
 
         A heisst nach dem, was markiert ist: Starten (Spiel), Oeffnen
         (Ordner), Waehlen (Einstellungen). L2 steht nur bei Eintraegen,
@@ -13033,19 +13047,31 @@ class Frontend:
         v = getattr(self, "view", None)
         items = v.get("items") if v else None
         if self.page != 1 or not items or not 0 <= self.item_i < len(items):
-            return ""
+            return "", 0, False
         it = items[self.item_i]
         titel = self._track_mq_name
+        platz_r = 2 * (frei - halb)          # so breit darf er mittig sein
+        platz_l = 2 * halb
         if titel:
+            platz_l -= 2 * s * (min(self.LISTE_TITEL_MITTE, len(titel)) * 8
+                                + self.LISTE_ABSTAND)
             frei -= (min(self.LISTE_TITEL, len(titel)) * 8 * s
                      + self.LISTE_ABSTAND * s)
+        mitte = min(platz_r, platz_l) if halb else 0
         oeffnen = t("legende_oeffnen")       # wechselt mit der Sprache
         fav = WT.bewertbar(it[1], it[2])
         # Die Zeile entsteht bei jedem Schritt neu, und auf dem Geraet
         # kostet jedes Zusammensetzen Zeit - also einmal je Lage.
         getauscht = y_favorit()
-        lage = (it[1], fav, frei, ls, oeffnen, getauscht)
         merk = self._legende_merk
+        # Gibt es in dieser Liste ueberhaupt etwas fuer "Favorit"? Ohne
+        # (Systemmenue, Cores) zaehlt es fuer die Mitte nicht mit.
+        liste = (id(items), len(items), items[0][0], items[-1][0])
+        mit_fav = fav or merk.get(liste)
+        if mit_fav is None:
+            mit_fav = merk[liste] = any(WT.bewertbar(e[1], e[2])
+                                        for e in items)
+        lage = (it[1], fav, frei, mitte, ls, oeffnen, getauscht, mit_fav)
         if lage in merk:
             return merk[lage]
         if len(merk) > 200:
@@ -13065,18 +13091,22 @@ class Frontend:
             return "  ".join("%s:%s" % p for p in paare)
 
         laengstes = max((oeffnen, starten, waehlen), key=len)
-        for vorn, hinten in (([l2], bx + y), ([l2], bx), ([], bx)):
-            if (len(text(vorn + [(t("legende_a"), laengstes)] + hinten))
-                    * 8 * ls <= frei):
-                merk[lage] = text((vorn if fav else [])
-                                  + [(t("legende_a"), a)] + hinten)
+        vorn_l2 = [l2] if mit_fav else []
+        for vorn, hinten in ((vorn_l2, bx + y), (vorn_l2, bx), ([], bx)):
+            block = (len(text(vorn + [(t("legende_a"), laengstes)] + hinten))
+                     * 8 * ls)
+            if block <= mitte or block <= frei:
+                merk[lage] = (text((vorn if fav else [])
+                                   + [(t("legende_a"), a)] + hinten),
+                              block, block <= mitte)
                 return merk[lage]
-        merk[lage] = ""
-        return ""
+        merk[lage] = ("", 0, False)
+        return merk[lage]
 
     def _listenlegende_zeichnen(self, ox, footer_y, s, rechts):
-        """Die Legende in die Fusszeile der Liste (Build 488). Liefert, wie
-        viel Platz sie samt Abstand nach rechts belegt (0: keine).
+        """Die Legende in die Fusszeile der Liste (Build 488), seit Build
+        497 mittig, wenn sie dort passt. Liefert, wie viel Platz sie bis
+        zur Zahl rechts belegt (0: keine).
 
         GERUFEN NUR AUS _fusszeile_zeichnen(): Zahl, Legende, Songtitel
         und Meldungen teilen sich diese Zeile, und sie hat genau einen
@@ -13088,14 +13118,18 @@ class Frontend:
             return 0
         ls = max(1, s - 1)           # dieselbe Stufe wie auf der Hauptseite
         luft = self.LISTE_ABSTAND * s if rechts else 0
-        text = self._listenlegende(W - 2 * ox - rechts - luft, ls, s)
+        text, block, mittig = self._listenlegende(
+            W - 2 * ox - rechts - luft, ls, s, W // 2 - ox)
         if not text:
             return 0
         breite = len(text) * 8 * ls
+        ende = (W + block) // 2 if mittig else W - ox - rechts - luft
         # auf derselben Grundlinie wie die groessere Zahl daneben
-        self.fb.text(W - ox - rechts - luft - breite,
+        self.fb.text(ende - breite,
                      footer_y + 7 * (s - ls), text, ls, C_DIM)
-        return luft + breite
+        # Mittig zaehlt der ganze Block: der Songtitel links davon soll
+        # beim Blaettern nicht breiter und schmaler werden
+        return W - ox - rechts - ende + (block if mittig else breite)
 
     def _draw_status_bar(self, L, message=None):
         """Netzwerksymbol (nur wenn verbunden) + Uhrzeit unten rechts
@@ -13405,7 +13439,8 @@ class Frontend:
             LOG("Netplay-Zahl:\n" + traceback.format_exc())
 
     def _draw_tastenlegende(self, L, y, rechts, message=None):
-        """Die Tastenlegende links neben Symbol und Uhr (Build 257).
+        """Die Tastenlegende links neben Symbol und Uhr (Build 257), seit
+        Build 497 in der Bildmitte, wenn dort Platz ist.
 
         DREI GRUENDE, AUS DENEN SIE AUCH MAL NICHT ERSCHEINT - und
         alle drei sind Absicht:
@@ -13452,6 +13487,7 @@ class Frontend:
         x = rechts - self.LEGENDE_ABSTAND * s - breite
         if x < frei_ab:
             return
+        x = max(frei_ab, min(x, (W - breite) // 2))
         fb.text(x, y, text, ls, C_DIM, C_BG)
         return x
 
@@ -18574,6 +18610,13 @@ class Frontend:
         off = min(self.track_mq_off, len(name) - maxc)
         return name[off:off + maxc]
 
+    def _titel_zeichen(self):
+        """So viele Zeichen des Songtitels sind gerade zu sehen - danach
+        richtet sich die Laufschrift. In den Listen sind es neben der
+        mittigen Tastenlegende weniger als sonst (Build 497)."""
+        return (self._titel_merk["zeichen"] if self.page == 1
+                else self.LISTE_TITEL)
+
     def _track_marquee_needs_scroll(self, maxc):
         # NEUES FEATURE (Nutzerwunsch: "Musik-Laufschrift haette ich auch
         # gerne noch ein und ausschaltbar"): einziger Pruefpunkt, den
@@ -18617,6 +18660,10 @@ class Frontend:
             self.track_mq_off = min(max_off, self.track_mq_off + step)
             if self.track_mq_off >= max_off:
                 self.track_mq_pause = 6
+        else:
+            # Build 497: Das Fenster wurde eben breiter (Liste verlassen) -
+            # der Versatz steht schon am Ende und finge sonst nie mehr an
+            self.track_mq_off, self.track_mq_pause = max_off, 6
         return True
 
     def _pulse_factor(self):
@@ -18937,7 +18984,8 @@ class Frontend:
             # Track-Laufschrift (echte Spaltenbreite kennt erst
             # draw()) - reicht, um zu wissen ob ueberhaupt gescrollt
             # werden muss.
-            track_needs = self._track_marquee_needs_scroll(24)
+            track_needs = self._track_marquee_needs_scroll(
+                self._titel_zeichen())
             need_mq = self.marquee_needed()
             # Aufwach-Zeit = das KLEINSTE aller gerade relevanten
             # Intervalle, nicht eine Prioritaetsreihenfolge - sonst
@@ -19802,7 +19850,9 @@ class Frontend:
                 # "not nav_active": siehe ausfuehrliche Begruendung weiter
                 # oben - kein Animations-Tick, solange nachweislich
                 # navigiert wird.
-                if track_needs and not nav_active and self._track_marquee_tick(24):
+                if (track_needs and not nav_active
+                        and self._track_marquee_tick(
+                            self._titel_zeichen())):
                     redraw_marquee = True
                 # NEUES FEATURE (siehe eq_effect_enabled() in
                 # fe/settings.py): gleiches Muster wie beim Schimmer-

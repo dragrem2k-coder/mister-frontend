@@ -218,13 +218,13 @@ in question.
 
 - `Help / overview`
 - `Presentation`
-- `Dragend v5.5 - Build 496`
+- `Dragend v5.5 - Build 497`
 - `Secrets`
 - `Credits`
 
 ### Directly under System (4 entries)
 
-- `Simple view`
+- `Show fewer settings`
 - `Open MiSTer OSD`
 - `Restart MiSTer`
 - `Quit Dragend`

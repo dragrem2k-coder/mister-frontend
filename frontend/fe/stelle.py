@@ -31,6 +31,7 @@ import hashlib
 import json
 import mmap
 import os
+import re
 import struct
 import threading
 import time
@@ -59,7 +60,19 @@ KERNE = {
     "gba": ("GBA", 3.0),
     "gameboy": ("GAMEBOY", 2.0),
     "sms": ("SMS", 2.0),
+    "nds": ("NDS", 3.0),
 }
+
+# Nintendo DS (Build 497). Vier Plaetze hat erst der offizielle Core; die
+# Vorgaenger (NDS4MiSTer, zuletzt NDS_20261228.rbf) kennen nur einen auf F1.
+AB_FASSUNG = {"nds": 20270101}
+# Seine Savestates sind bis zu 6 MB gross, geschrieben von den CPUs des DS.
+# Gemessen am 02.01.2027 mit 3 MB: 3,1 s, das Laden danach rund 1 s
+FRISTEN = {"nds": 8.0}
+# Das ROM kommt ganz in den Speicher: so viele MB je Sekunde, mindestens.
+# Bis dahin nimmt der Core keine Taste an. Gemessen mit 32 MB: nach 2,0 und
+# 3,4 s zu frueh, nach 4,7 bis 6,0 s angenommen.
+LADEN_MB = {"nds": 14.0}
 
 SPEICHERN_FRIST = 3.5          # gemessen hoechstens 1,7 s
 NEU_SCHUTZ = 60.0              # so lange ueberschreibt ein Neustart nichts
@@ -100,8 +113,31 @@ def umschalten():
 
 def kern(rbf):
     """(Ordner, Wartezeit) fuer einen Core - oder None. Der Name muss
-    ganz stimmen: "GAMEBOY_netplay" und "GBA2P" sind andere Cores."""
-    return KERNE.get(_norm(_core(rbf)))
+    ganz stimmen: "GAMEBOY_netplay" und "GBA2P" sind andere Cores. Zu alte
+    Fassungen (AB_FASSUNG) zaehlen nicht, eine ohne Datum im Namen schon."""
+    name = _norm(_core(rbf))
+    if name in AB_FASSUNG:
+        datum = re.search(r"_(\d{8})(?:\.rbf)?$", str(rbf), re.I)
+        if datum and int(datum.group(1)) < AB_FASSUNG[name]:
+            return None
+    return KERNE.get(name)
+
+
+def frist(rbf):
+    """So lange darf der Core zum Speichern brauchen."""
+    return FRISTEN.get(_norm(_core(rbf)), SPEICHERN_FRIST)
+
+
+def fruehestens(rbf, rom):
+    """So lange nach dem Start wartet das erste F4."""
+    mb_s = LADEN_MB.get(_norm(_core(rbf)))
+    mehr = 0.0
+    if mb_s:
+        try:
+            mehr = os.path.getsize(rom) / (mb_s * 1048576)
+        except OSError:
+            pass
+    return kern(rbf)[1] + mehr
 
 
 def moeglich(rom, rbf, ftype="f"):
@@ -491,8 +527,8 @@ class Sitzung(object):
         """F4 druecken und nachsehen. True: das Bild der Stelle ist da,
         None: gedrueckt, aber am Bild nicht zu erkennen, False: nein."""
         soll = (laden().get(schluessel(self.rom)) or {}).get("sig")
-        if self.ende.wait(kern(self.rbf)[1] + (BLIND_MEHR if leer(soll)
-                                               else 0)):
+        if self.ende.wait(fruehestens(self.rbf, self.rom)
+                          + (BLIND_MEHR if leer(soll) else 0)):
             return False
         # Erst jetzt nach dem Bild sehen: Beim Start hat der PSX-Core noch
         # keins
@@ -537,7 +573,7 @@ class Sitzung(object):
     def merken(self, weg=""):
         """Beim Verlassen, solange der Core noch laeuft. True, wenn die
         Stelle liegt. Das Spiel laeuft dabei weiter, hoechstens
-        SPEICHERN_FRIST lang. weg: "f1" oder "pad_combo", siehe unten."""
+        frist() lang. weg: "f1" oder "pad_combo", siehe unten."""
         self.beenden()
         schl, daten = schluessel(self.rom), dict(laden())
         alt = daten.get(schl) or {}
@@ -596,7 +632,7 @@ class Sitzung(object):
         neu = {"titel": self.titel, "arg": self.arg, "sig": sig,
                "rbf": _ohne_datum(self.rbf), "setname": self.setname,
                "fassung": fassung, "bild": datei, "stand": None}
-        bis = time.monotonic() + SPEICHERN_FRIST
+        bis = time.monotonic() + frist(self.rbf)
         while True:
             fertig = self._geschrieben(plaetze, vorher)
             if fertig:
@@ -642,7 +678,7 @@ class Sitzung(object):
     def im_menue(self, gemerkt):
         """Nach der Rueckkehr. Erst jetzt hat MiSTer den gewoehnlichen
         Spielstand geschrieben - und einen Savestate, der laenger als
-        SPEICHERN_FRIST brauchte, vielleicht auch."""
+        frist() brauchte, vielleicht auch."""
         self.beenden()
         if self.spaet:
             plaetze, vorher, neu = self.spaet

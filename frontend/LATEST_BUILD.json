@@ -1,5 +1,5 @@
 {
-  "build_id": "2026-11-28-496",
-  "summary": "Nintendo DS ist jetzt ein eigenes System, mit Covern, Spieldaten und Ladebildschirm. Die Kategorie erscheint, sobald Core und Spiele da sind. Mit F10 gewählte Ansichten der Hauptseite bleiben.",
-  "details": "BUILD 496. Der Core NDS gehört nach _Console, die Spiele (.nds) nach games/NDS. Er braucht ein SDRAM-Modul mit 32 MB, für DSi-Spiele 64 MB. Cover und Spieldaten holst du mit „Cover nachladen“ und „Spieldaten nachladen“. Erfolge gibt es für DS-Spiele auf dem MiSTer noch nicht. Die Ansicht der Hauptseite, die du mit F10 oder Select+Y wählst, bleibt jetzt auch nach einem Neustart."
+  "build_id": "2026-11-28-497",
+  "summary": "Sofort weiterspielen geht jetzt auch beim Nintendo DS. Die Tastenleiste steht in der Mitte, und „Einfache Ansicht“ heißt jetzt „Weniger Einstellungen zeigen“.",
+  "details": "BUILD 497. Für den Nintendo DS brauchst du den offiziellen Core ab NDS_20270101.rbf, den update_all mitbringt. Die ältere Fassung NDS4MiSTer hat nur einen Speicherplatz, dort merkt sich Dragend nichts. Die Tastenleiste steht auf der Hauptseite und in den Listen in der Mitte, ein langer Songtitel läuft links davon durch."
 }

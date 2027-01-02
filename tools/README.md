@@ -17099,3 +17099,22 @@ Nutzer (nach fuenf Entwuerfen, mit Dragends Zeichenfunktionen gerendert):
   daneben stehen (so erfaehrt es der Roehrenprozess). Das Systemmenue wird erst beim
   Hineingehen neu gebaut (`_system_alt`). Schreiben kostet am Geraet rund 19 ms.
 - PRUEFUNG: `test_nds_496.py`, `test_ansicht_merken_496.py`.
+
+## Nachtrag Build 497
+
+- Sofort weiterspielen fuer den Nintendo DS (`fe/stelle.py`): nur der offizielle Core hat vier
+  Plaetze (F1 bis F4), `AB_FASSUNG` schliesst aeltere am Datum im Dateinamen aus. NDS4MiSTer
+  speicherte am Geraet auf Alt+F4 nichts, es kennt nur F1. Der Kopf des Savestates ist der
+  uebliche (Zaehler, Worte), `heil()` passt unveraendert.
+- Der Core nimmt eine Taste erst an, wenn das ROM ganz im Speicher ist: `fruehestens()` rechnet
+  die Groesse ein (`LADEN_MB`). Zum Speichern gilt `frist()`. Am Geraet gemessen mit 32 MB ROM:
+  Speichern 3,1 s, Laden rund 1 s, nach dem Neustart angenommen ab 4,7 bis 6,0 s.
+- Tastenlegende: `_listenlegende()` liefert (Text, Breite des Blocks, mittig?). Der Block rechnet
+  mit dem laengsten Text der Liste, sonst wanderte er beim Blaettern. Ob es in der Liste
+  Favoriten geben kann, steht in `_legende_merk`.
+- Der Songtitel laeuft so breit, wie er zu sehen ist (`_titel_zeichen()`), nicht mehr fest mit 24
+  Zeichen. Wird das Fenster breiter, steht der Versatz schon am Ende: `_track_marquee_tick()`
+  faengt dann neu an.
+- Aus "Einfache Ansicht" wurde "Weniger Einstellungen zeigen" (englisch "Show fewer settings").
+  Der alte Name steht in `STICHWORTE`, die Suche findet ihn weiter.
+- PRUEFUNG: `test_ds_leiste_497.py`.

@@ -13,6 +13,15 @@ English: [`CHANGELOG_EN.md`](CHANGELOG_EN.md)
 
 ## Nach v5.5 — noch nicht veröffentlicht
 
+- **Sofort weiterspielen geht jetzt auch beim Nintendo DS.** Beim Verlassen merkt sich
+  Dragend die Stelle samt Bild, beim nächsten Start machst du dort weiter. Nötig ist der
+  offizielle Core ab `NDS_20270101.rbf`, den update_all mitbringt. Die ältere Fassung
+  NDS4MiSTer hat nur einen Speicherplatz, dort merkt sich Dragend nichts (Build 497).
+- **Die Tastenleiste steht in der Mitte.** Auf der Hauptseite und in den Listen. Ein langer
+  Songtitel links davon bekommt dafür etwas weniger Platz und läuft weiter durch
+  (Build 497, Wunsch eines Nutzers).
+- **„Einfache Ansicht“ heißt jetzt „Weniger Einstellungen zeigen“**, denn genau das tut sie
+  (Build 497, Hinweis eines Nutzers).
 - **Nintendo DS ist dabei.** Liegen der Core (`_Console/NDS_….rbf`) und Spiele
   (`games/NDS`, Endung `.nds`) auf deinem MiSTer, erscheint die Kategorie von selbst: mit
   Covern, Spieldaten, eigenem Abzeichen und Ladebildschirm. Der Core braucht ein

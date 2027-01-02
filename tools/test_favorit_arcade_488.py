@@ -306,13 +306,13 @@ for lied in ("", "Kurz", LANG):
         check("%dx%d, Lied %-4s: nichts ueberlappt, Titel lesbar"
               % (w, h, lied[:4]), frei and kaesten
               and kaesten[-1][1] <= w - w * fm.OVERSCAN_X // 100
-              and (not nur(tx)[2] or len(titel) >= min(len(lied), 24)), tx)
+              and (not nur(tx)[2] or len(titel) >= min(len(lied), 16)), tx)
 _fe, tx = legende(MISCH, 1, lied=LANG)
-check("mit Musik faellt zuerst Y weg, L2 bleibt",
-      nur(tx)[2] == "L2:Favorit  A:Starten  B:Zurück  X:Menü", tx)
+check("seit Build 497 bleibt mit Musik alles stehen, der Titel gibt nach",
+      nur(tx)[2] == "L2:Favorit  A:Starten  B:Zurück  X:Menü  Y:Musik", tx)
 _fe, tx = legende(MISCH, 0, lied=LANG)
 check("  beim Ordner daneben genauso",
-      nur(tx)[2] == "A:Öffnen  B:Zurück  X:Menü", tx)
+      nur(tx)[2] == "A:Öffnen  B:Zurück  X:Menü  Y:Musik", tx)
 _fe, tx = legende(SPIELE, 0, w=320, h=240)
 check("auf der Roehre gibt es sie nicht", not nur(tx)[2], tx)
 _fe, tx = legende(SPIELE[:5], 0, w=320, h=240)
@@ -335,7 +335,7 @@ for lied, sprache, i in (("", "de", 1), ("", "de", 0), (LANG, "de", 1),
     fe._track_mq_name = lied
     fe.item_i = i
     fe.view = {"items": MISCH}
-    lagen.append(fe._listenlegende(1300, 2, 3))
+    lagen.append(fe._listenlegende(1300, 2, 3)[0])
 check("gemerkt, aber nie veraltet", lagen == [
     "L2:Favorit  A:Starten  B:Zurück  X:Menü  Y:Musik",
     "A:Öffnen  B:Zurück  X:Menü  Y:Musik",
@@ -349,7 +349,7 @@ fe._track_mq_name = ""
 fe.view = {"items": ALLES}
 lagen = []
 for fe.item_i in (0, 1, 2, 3, 4, 3, 0):
-    lagen.append(fe._listenlegende(1300, 2, 3).split("  B:")[0])
+    lagen.append(fe._listenlegende(1300, 2, 3)[0].split("  B:")[0])
 check("und je Art der richtige Text", lagen == [
     "A:Öffnen", "L2:Favorit  A:Starten", "L2:Favorit  A:Starten",
     "A:Starten", "A:Wählen", "A:Starten", "A:Öffnen"], lagen)

@@ -224,13 +224,13 @@ gerade geht.
 
 - `Hilfe / Übersicht`
 - `Vorführung`
-- `Dragend v5.5 - Build 496`
+- `Dragend v5.5 - Build 497`
 - `Geheimnisse`
 - `Mitwirkende`
 
 ### Direkt unter System (4 Eintraege)
 
-- `Einfache Ansicht`
+- `Weniger Einstellungen zeigen`
 - `MiSTer-OSD öffnen`
 - `MiSTer neu starten`
 - `Dragend beenden`

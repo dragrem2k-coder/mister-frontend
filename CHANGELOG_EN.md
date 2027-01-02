@@ -13,6 +13,15 @@ Deutsch: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## After v5.5 — not released yet
 
+- **Continue where you left off now works with the Nintendo DS.** When you leave a game,
+  Dragend remembers the spot and a picture, and you carry on there at the next start. It
+  needs the official core from `NDS_20270101.rbf` on, which update_all brings. The older
+  NDS4MiSTer has only one slot, so nothing is remembered there (build 497).
+- **The button legend is centred.** On the main page and in the lists. A long song title to
+  its left gets a little less room for that and keeps scrolling (build 497, a user's
+  wish).
+- **"Simple view" is now called "Show fewer settings"**, because that is what it does
+  (build 497, suggested by a user).
 - **Nintendo DS has joined.** If the core (`_Console/NDS_….rbf`) and games (`games/NDS`,
   file type `.nds`) are on your MiSTer, the category appears by itself: with covers, game
   info, its own badge and loading screen. The core needs a 32 MB SDRAM module, 64 MB for DSi

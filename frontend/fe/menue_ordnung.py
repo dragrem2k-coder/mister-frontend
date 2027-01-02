@@ -153,7 +153,8 @@ STICHWORTE = {
     "overscan_y": "overscan bildrand crt roehre border",
     "crt_test": "crt roehre geometrie testbild test pattern",
     "fb_size": "aufloesung resolution 1080p 720p",
-    "menue_einfach": "einfach erweitert experte simple advanced expert all",
+    "menue_einfach": "einfache ansicht erweitert experte simple view reduced "
+                     "advanced expert all",
     "pakete": "aussehen design skin vorlage fertig preset layout look",
     "theme": "farbe farben dunkel hell theme colour color dark light",
     "schrift": "font zeichen",

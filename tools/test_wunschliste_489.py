@@ -241,7 +241,7 @@ def legende():
     fe.cats[0] = ("SNES", {"items": [SPIEL] * 3, "folders": {}}, "SNES")
     fe._track_mq_name = ""
     fe.draw()
-    return fe._listenlegende(1800, 2, 3)
+    return fe._listenlegende(1800, 2, 3)[0]
 
 
 fm.Frontend._sync_track_marquee = lambda self, *a, **k: None

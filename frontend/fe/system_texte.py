@@ -412,7 +412,7 @@ GRUPPEN = [
               text="Verlässt du ein Spiel mit der Pad-Kombination oder Esc, "
                    "merkt sich Dragend die Stelle samt Bild. Beim nächsten "
                    "Start wählst du „Weiterspielen“ oder „Neu starten“. Geht "
-                   "bei NES, SNES, PSX, Game Boy, GBA und Master System und "
+                   "bei NES, SNES, PSX, Game Boy, GBA, DS und Master System und "
                    "nutzt Savestate-Platz 4, wenn er frei ist.",
               vorgabe="AN", marken=("sofort",)),
          dict(kinds=("eigen_liste",), titel="Eigene Einstellungen je Spiel",
@@ -963,7 +963,7 @@ GRUPPEN = [
     ("sys_direkt", "Direkt unter System",
      "Ohne Ordner, ganz unten im Systemmenü.",
      [
-         dict(kinds=("menue_einfach",), titel="Einfache Ansicht",
+         dict(kinds=("menue_einfach",), titel="Weniger Einstellungen zeigen",
               text="Zeigt im Systemmenü nur die wichtigsten Punkte, in "
                    "sechs Ordnern. „Alle Einstellungen zeigen“ bringt den "
                    "Rest zurück. Was nicht zu sehen ist, wirkt weiter wie "

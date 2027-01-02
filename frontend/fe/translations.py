@@ -1129,7 +1129,8 @@ TRANSLATIONS = {
         "de": "Wertungen einstellen"},
     "sys_direkt": {"en": "Directly under System", "de": "Direkt unter System"},
     # Build 492: die einfache Ansicht
-    "sys_einf_an": {"en": "Simple view", "de": "Einfache Ansicht"},
+    "sys_einf_an": {"en": "Show fewer settings",
+                    "de": "Weniger Einstellungen zeigen"},
     "sys_einf_aus": {"en": "Show all settings",
                      "de": "Alle Einstellungen zeigen"},
     "sys_einf_ort": {"en": "All: %s", "de": "Alle: %s"},

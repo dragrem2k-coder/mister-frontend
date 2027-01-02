@@ -241,7 +241,7 @@ for schirm in ((1920, 1080), (320, 240)):
     check(wo + "'Alle Einstellungen zeigen': fuenfzehn Gruppen dazu, man "
           "bleibt auf dem Schalter", st[1]["n"] == 20
           and st[1]["wahl"] == "menue_einfach"
-          and st[1]["text"] == "Einfache Ansicht", st[1])
+          and st[1]["text"] == "Weniger Einstellungen zeigen", st[1])
     check(wo + "noch einmal: wieder einfach", st[2]["n"] == 11
           and st[2]["wahl"] == "menue_einfach" and SE.menue_einfach(), st[2])
     check(wo + "das zweite Bild auf der Roehre merkt es",
@@ -255,7 +255,7 @@ for schirm in ((1920, 1080), (320, 240)):
           and st[5]["nav"] == [], st[2:])
     SE.overscan_schreiben(7, 5)
     fm.Frontend._overscan_anwenden()
-st, f = fahren(["ok"] + ["letter:" + c for c in "einfache ansi"]
+st, f = fahren(["ok"] + ["letter:" + c for c in "weniger einst"]
                + [fertig, "ok"])
 check("aus der Suche heraus umschalten: zurueck ins Systemmenue",
       st[-2]["wahl"] == "menue_einfach" and st[-1]["nav"] == []

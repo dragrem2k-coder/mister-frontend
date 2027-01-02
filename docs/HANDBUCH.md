@@ -505,10 +505,11 @@ wird auch, was nur in der Erklärung steht ("Lautstärke" findet "Musik",
 "wlan" findet "Netzwerk & Bluetooth"). Umlaute dürfen als ae, oe, ue
 getippt werden. Die Treffer lassen sich dort direkt schalten.
 
-**Einfache Ansicht (seit Build 492):** zeigt im Systemmenü nur die
+**Weniger Einstellungen zeigen (seit Build 492, bis Build 496 „Einfache
+Ansicht“):** zeigt im Systemmenü nur die
 Punkte, die man wirklich braucht, in sechs Ordnern. Der Schalter steht
-ganz unten, direkt unter *System*: **Einfache Ansicht** blendet den Rest
-aus, **Alle Einstellungen zeigen** bringt ihn zurück. Auf einer neuen
+ganz unten, direkt unter *System*: **Weniger Einstellungen zeigen**
+blendet den Rest aus, **Alle Einstellungen zeigen** bringt ihn zurück. Auf einer neuen
 Karte ist sie an. Wer Dragend schon benutzt, sieht weiter alles.
 
 | Ordner | Enthält |
@@ -1694,7 +1695,9 @@ Dateien mit 512 MB brauchen laut Anleitung des Cores rund fünf Minuten.
   ein Mausknopf tippt.
 - **Cover und Spieldaten** kommen mit *Cover nachladen* und *Spieldaten nachladen*.
 - **Erfolge** gibt es noch nicht, dafür fehlt ein Core mit RetroAchievements.
-- *Sofort weiterspielen* kennt den DS noch nicht. Spielstände legt der Core selbst an.
+- ***Sofort weiterspielen*** geht seit Build 497 (Abschnitt 8r-2), mit dem offiziellen
+  Core ab `NDS_20270101.rbf`. Die ältere Fassung NDS4MiSTer hat nur einen Speicherplatz,
+  dort merkt sich Dragend nichts.
 
 ## 8h-4. Gemerkte Filter mit eigenem Namen (Build 250)
 
@@ -3718,7 +3721,7 @@ nichts.
 - **Weiterspielen auf der Hauptseite** zeigt alle Spiele mit gemerkter Stelle
   (höchstens zwölf, das neueste zuerst) mit ihrem letzten Bild.
 - **Es geht bei** NES, SNES, PlayStation, Game Boy, Game Boy Color, Game Boy
-  Advance und Master System. **Nicht** bei Mega Drive, PC Engine, N64, Super
+  Advance, Master System und seit Build 497 Nintendo DS. **Nicht** bei Mega Drive, PC Engine, N64, Super
   Game Boy, Virtual Boy, Arcade, Computern und Netplay-Cores.
 - **Nicht gemerkt wird**, wenn du über F12 ins MiSTer-Menü gehst oder einfach
   ausschaltest.
@@ -4020,14 +4023,15 @@ gibt.
 
 ## 8r-5. Die Tastenlegende (Build 257)
 
-Unten rechts, neben Netzwerksymbol und Uhr, steht jetzt
+Unten in der Mitte steht (bis Build 496 rechts, neben Netzwerksymbol und
+Uhr):
 
 ```
 A:Öffnen  B:Zurück  X:Menü  Y:Musik
 ```
 
 **Seit Build 488 auch in den Listen**, in jeder Ansicht und im
-Systemmenü, links neben der Zahl:
+Systemmenü, seit Build 497 ebenfalls in der Mitte:
 
 ```
 L2:Favorit  A:Starten  B:Zurück  X:Menü  Y:Musik      12/300
@@ -4036,8 +4040,9 @@ L2:Favorit  A:Starten  B:Zurück  X:Menü  Y:Musik      12/300
 Bei A steht, was gleich passiert: *Starten* bei einem Spiel, *Öffnen* bei
 einem Ordner, *Wählen* bei einer Einstellung. L2 steht nur dort, wo es
 einen Favoriten setzen kann. Links in derselben Zeile läuft der Songtitel.
-Er behält Platz für 24 Zeichen; wird es dadurch eng, fällt erst
-„Y:Musik“ weg, dann „L2:Favorit“.
+Er behält neben der Legende mindestens 16 Zeichen und läuft durch. Ist in
+der Mitte kein Platz, steht die Legende rechts neben der Zahl. Wird es auch
+dort eng, fällt erst „Y:Musik“ weg, dann „L2:Favorit“.
 
 **Y statt L2 für den Favoriten** (seit Build 489): Der Schalter *Y-Taste in
 Listen* unter *Eingabe & Sprache* tauscht die beiden in den Listen. Y setzt
@@ -6215,7 +6220,7 @@ Die drei Schalter erscheinen erst, wenn Town im Browser eingerichtet ist
 
 | Menüpunkt | Aktion |
 |---|---|
-| Einfache Ansicht / Alle Einstellungen zeigen (seit Build 492) | `menue_einfach` |
+| Weniger Einstellungen zeigen / Alle Einstellungen zeigen (seit Build 492) | `menue_einfach` |
 | MiSTer-OSD öffnen | `osd` |
 | MiSTer neu starten | `reboot` |
 | Dragend beenden | `quit` |
